@@ -18250,9 +18250,9 @@ $(function() {
 <div class="line"><a id="l19828" name="l19828"></a><span class="lineno">19828</span> </div>
 <div class="line"><a id="l19830" name="l19830"></a><span class="lineno">19830</span>        json_value(string_t&amp;&amp; value) : <a class="code hl_enumvalue" href="namespacedetail.html#a917c3efabea8a20dc72d9ae2c673d632ab45cffe084dd3d20d928bee85e7b0f21">string</a>(create&lt;string_t&gt;(std::move(value))) {}</div>
 <div class="line"><a id="l19831" name="l19831"></a><span class="lineno">19831</span> </div>
-<div class="line"><a id="l19833" name="l19833"></a><span class="lineno">19833</span>        json_value(<span class="keyword">const</span> object_t&amp; value) : object(create&lt;object_t&gt;(value)) {}</div>
+<div class="line"><a id="l19833" name="l19833"></a><span class="lineno">19833</span>        json_value(<span class="keyword">const</span> object_t&amp; value) : <a class="code hl_enumvalue" href="namespacedetail.html#a917c3efabea8a20dc72d9ae2c673d632aa8cfde6331bd59eb2ac96f8911c4b666">object</a>(create&lt;object_t&gt;(value)) {}</div>
 <div class="line"><a id="l19834" name="l19834"></a><span class="lineno">19834</span> </div>
-<div class="line"><a id="l19836" name="l19836"></a><span class="lineno">19836</span>        json_value(object_t&amp;&amp; value) : object(create&lt;object_t&gt;(std::move(value))) {}</div>
+<div class="line"><a id="l19836" name="l19836"></a><span class="lineno">19836</span>        json_value(object_t&amp;&amp; value) : <a class="code hl_enumvalue" href="namespacedetail.html#a917c3efabea8a20dc72d9ae2c673d632aa8cfde6331bd59eb2ac96f8911c4b666">object</a>(create&lt;object_t&gt;(std::move(value))) {}</div>
 <div class="line"><a id="l19837" name="l19837"></a><span class="lineno">19837</span> </div>
 <div class="line"><a id="l19839" name="l19839"></a><span class="lineno">19839</span>        json_value(<span class="keyword">const</span> array_t&amp; value) : array(create&lt;array_t&gt;(value)) {}</div>
 <div class="line"><a id="l19840" name="l19840"></a><span class="lineno">19840</span> </div>
@@ -18291,7 +18291,7 @@ $(function() {
 <div class="line"><a id="l19878" name="l19878"></a><span class="lineno">19878</span>                }</div>
 <div class="line"><a id="l19879" name="l19879"></a><span class="lineno">19879</span>                <span class="keywordflow">else</span></div>
 <div class="line"><a id="l19880" name="l19880"></a><span class="lineno">19880</span>                {</div>
-<div class="line"><a id="l19881" name="l19881"></a><span class="lineno">19881</span>                    stack.reserve(object-&gt;size());</div>
+<div class="line"><a id="l19881" name="l19881"></a><span class="lineno">19881</span>                    stack.reserve(<a class="code hl_enumvalue" href="namespacedetail.html#a917c3efabea8a20dc72d9ae2c673d632aa8cfde6331bd59eb2ac96f8911c4b666">object</a>-&gt;size());</div>
 <div class="line"><a id="l19882" name="l19882"></a><span class="lineno">19882</span>                    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp;&amp; it : *<span class="keywordtype">object</span>)</div>
 <div class="line"><a id="l19883" name="l19883"></a><span class="lineno">19883</span>                    {</div>
 <div class="line"><a id="l19884" name="l19884"></a><span class="lineno">19884</span>                        stack.push_back(std::move(it.second));</div>

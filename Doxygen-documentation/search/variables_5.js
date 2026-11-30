@@ -12,6 +12,5 @@ var searchData=
   ['eval_9',['eval',['../structwxm_1_1cmdline_1_1Settings.html#a897e124305628c176cdc8957fcde3391',1,'wxm::cmdline::Settings']]],
   ['exitonerror_10',['exitOnError',['../structwxm_1_1cmdline_1_1Settings.html#a6479895ac26450e444837dacbf27b741',1,'wxm::cmdline::Settings']]],
   ['extension_11',['extension',['../structSaveAsDefault.html#a1d2b1604558fbc16adc74b55b4a95597',1,'SaveAsDefault']]],
-  ['extra_12',['extra',['../structHasherCommon.html#a03e75c1d881d8453488635f0f7e630a9',1,'HasherCommon']]],
-  ['extramaximaargs_13',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]]
+  ['extramaximaargs_12',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]]
 ];

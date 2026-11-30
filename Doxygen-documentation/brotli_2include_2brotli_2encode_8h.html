@@ -93,12 +93,6 @@ Include dependency graph for encode.h:</div>
 <div class="center"><iframe scrolling="no" frameborder="0" src="brotli_2include_2brotli_2encode_8h__incl.svg" width="275" height="286"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
 </div>
 </div>
-</div><div class="textblock"><div class="dynheader">
-This graph shows which files directly or indirectly include this file:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="brotli_2include_2brotli_2encode_8h__dep__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-</div>
 </div>
 <p><a href="brotli_2include_2brotli_2encode_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -156,9 +150,9 @@ typedef enum <a class="el" href="brotli_2include_2brotli_2encode_8h.html#aed29c9
 <tr class="separator:a1bd662f137583d5949e2ac9d5a177e19"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a93608bf1e1ffa4024f110405fdb2c94f"><td class="memItemLeft" align="right" valign="top"><a id="a93608bf1e1ffa4024f110405fdb2c94f" name="a93608bf1e1ffa4024f110405fdb2c94f"></a>
 typedef enum <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a9a8f89a2fd7678ae0cfca1dee4b12fab">BrotliEncoderParameter</a>&#160;</td><td class="memItemRight" valign="bottom"><b>BrotliEncoderParameter</b></td></tr>
-<tr class="memdesc:a93608bf1e1ffa4024f110405fdb2c94f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options to be used with BrotliEncoderSetParameter. <br /></td></tr>
+<tr class="memdesc:a93608bf1e1ffa4024f110405fdb2c94f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options to be used with <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a068874cc94e7b3563c4791a9bc5894bd" title="Sets the specified parameter to the given encoder instance.">BrotliEncoderSetParameter</a>. <br /></td></tr>
 <tr class="separator:a93608bf1e1ffa4024f110405fdb2c94f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab14c96477af86d34cdc1de48d233b74f"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structBrotliEncoderStateStruct.html">BrotliEncoderStateStruct</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="brotli_2include_2brotli_2encode_8h.html#ab14c96477af86d34cdc1de48d233b74f">BrotliEncoderState</a></td></tr>
+<tr class="memitem:ab14c96477af86d34cdc1de48d233b74f"><td class="memItemLeft" align="right" valign="top">typedef struct BrotliEncoderStateStruct&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="brotli_2include_2brotli_2encode_8h.html#ab14c96477af86d34cdc1de48d233b74f">BrotliEncoderState</a></td></tr>
 <tr class="memdesc:ab14c96477af86d34cdc1de48d233b74f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opaque structure that holds encoder state.  <br /></td></tr>
 <tr class="separator:ab14c96477af86d34cdc1de48d233b74f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6bad5cd4b3dd2f5d290450f8d69e3cfd"><td class="memItemLeft" align="right" valign="top"><a id="a6bad5cd4b3dd2f5d290450f8d69e3cfd" name="a6bad5cd4b3dd2f5d290450f8d69e3cfd"></a>
@@ -274,7 +268,7 @@ BROTLI_ENC_EXTRA_API size_t&#160;</td><td class="memItemRight" valign="bottom"><
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">typedef struct <a class="el" href="structBrotliEncoderStateStruct.html">BrotliEncoderStateStruct</a> <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ab14c96477af86d34cdc1de48d233b74f">BrotliEncoderState</a></td>
+          <td class="memname">typedef struct BrotliEncoderStateStruct <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ab14c96477af86d34cdc1de48d233b74f">BrotliEncoderState</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -368,16 +362,16 @@ The whole content of input buffer is considered to be the content of metadata bl
 <p><a class="el" href="brotli_2include_2brotli_2encode_8h.html#aa6fdd56b234eddc40cd8b79a0ecc70a7" title="Options for BROTLI_PARAM_MODE parameter.">BrotliEncoderMode</a> enumerates all available values. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a9a8f89a2fd7678ae0cfca1dee4b12faba11e8c7def1638f8f31676d233c7c64d6" name="a9a8f89a2fd7678ae0cfca1dee4b12faba11e8c7def1638f8f31676d233c7c64d6"></a>BROTLI_PARAM_QUALITY&#160;</td><td class="fielddoc"><p>The main compression speed-density lever. </p>
-<p>The higher the quality, the slower the compression. <a class="el" href="classRange.html">Range</a> is from <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a94ffc03fed43e8491e998fe74ce42a40" title="Minimal value for BROTLI_PARAM_QUALITY parameter.">BROTLI_MIN_QUALITY</a> to <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ac4582a47de1127136ffe7e7d2b1a6b05" title="Maximal value for BROTLI_PARAM_QUALITY parameter.">BROTLI_MAX_QUALITY</a>. </p>
+<p>The higher the quality, the slower the compression. Range is from <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a94ffc03fed43e8491e998fe74ce42a40" title="Minimal value for BROTLI_PARAM_QUALITY parameter.">BROTLI_MIN_QUALITY</a> to <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ac4582a47de1127136ffe7e7d2b1a6b05" title="Maximal value for BROTLI_PARAM_QUALITY parameter.">BROTLI_MAX_QUALITY</a>. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a9a8f89a2fd7678ae0cfca1dee4b12fabae3d363e61b30ea4ae9e08db2d0dfa3d4" name="a9a8f89a2fd7678ae0cfca1dee4b12fabae3d363e61b30ea4ae9e08db2d0dfa3d4"></a>BROTLI_PARAM_LGWIN&#160;</td><td class="fielddoc"><p>Recommended sliding LZ77 window size. </p>
 <p>Encoder may reduce this value, e.g. if input is much smaller than window size.</p>
 <p>Window size is <code>(1 &lt;&lt; value) - 16</code>.</p>
-<p><a class="el" href="classRange.html">Range</a> is from <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ab152537842374c78cce31064d2c4f0c5" title="Minimal value for BROTLI_PARAM_LGWIN parameter.">BROTLI_MIN_WINDOW_BITS</a> to <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a5a8f8b31992980fdf1e34ad8a2e822e8" title="Maximal value for BROTLI_PARAM_LGWIN parameter.">BROTLI_MAX_WINDOW_BITS</a>. </p>
+<p>Range is from <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ab152537842374c78cce31064d2c4f0c5" title="Minimal value for BROTLI_PARAM_LGWIN parameter.">BROTLI_MIN_WINDOW_BITS</a> to <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a5a8f8b31992980fdf1e34ad8a2e822e8" title="Maximal value for BROTLI_PARAM_LGWIN parameter.">BROTLI_MAX_WINDOW_BITS</a>. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a9a8f89a2fd7678ae0cfca1dee4b12fabaa2a5a09ba4fe98841bb0c8f844f9cf78" name="a9a8f89a2fd7678ae0cfca1dee4b12fabaa2a5a09ba4fe98841bb0c8f844f9cf78"></a>BROTLI_PARAM_LGBLOCK&#160;</td><td class="fielddoc"><p>Recommended input block size. </p>
 <p>Encoder may reduce this value, e.g. if input is much smaller than input block size.</p>
-<p><a class="el" href="classRange.html">Range</a> is from <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a0d235077d87601d89ef51aa09eb907d3" title="Minimal value for BROTLI_PARAM_LGBLOCK parameter.">BROTLI_MIN_INPUT_BLOCK_BITS</a> to <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ac4fa7009ad322063e2c6975a1b9cb9d7" title="Maximal value for BROTLI_PARAM_LGBLOCK parameter.">BROTLI_MAX_INPUT_BLOCK_BITS</a>.</p>
+<p>Range is from <a class="el" href="brotli_2include_2brotli_2encode_8h.html#a0d235077d87601d89ef51aa09eb907d3" title="Minimal value for BROTLI_PARAM_LGBLOCK parameter.">BROTLI_MIN_INPUT_BLOCK_BITS</a> to <a class="el" href="brotli_2include_2brotli_2encode_8h.html#ac4fa7009ad322063e2c6975a1b9cb9d7" title="Maximal value for BROTLI_PARAM_LGBLOCK parameter.">BROTLI_MAX_INPUT_BLOCK_BITS</a>.</p>
 <dl class="section note"><dt>Note</dt><dd>Bigger input block size allows better compression, but consumes more memory. <br  />
  The rough formula of memory used for temporary input storage is <code>3 &lt;&lt; lgBlock</code>. </dd></dl>
 </td></tr>
@@ -391,16 +385,16 @@ The whole content of input buffer is considered to be the content of metadata bl
 </td></tr>
 <tr><td class="fieldname"><a id="a9a8f89a2fd7678ae0cfca1dee4b12faba579cc2c55788b70a0bd37efcdf73ea50" name="a9a8f89a2fd7678ae0cfca1dee4b12faba579cc2c55788b70a0bd37efcdf73ea50"></a>BROTLI_PARAM_NPOSTFIX&#160;</td><td class="fielddoc"><p>Recommended number of postfix bits (NPOSTFIX). </p>
 <p>Encoder may change this value.</p>
-<p><a class="el" href="classRange.html">Range</a> is from 0 to <a class="el" href="constants_8h.html#a9aab06d3024988a2e3543ab1df7341b0" title="Maximal number of &quot;postfix&quot; bits.">BROTLI_MAX_NPOSTFIX</a>. </p>
+<p>Range is from 0 to <a class="el" href="constants_8h.html#a9aab06d3024988a2e3543ab1df7341b0" title="Maximal number of &quot;postfix&quot; bits.">BROTLI_MAX_NPOSTFIX</a>. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a9a8f89a2fd7678ae0cfca1dee4b12faba1cbd778644a1306982bf55fb229d6dc9" name="a9a8f89a2fd7678ae0cfca1dee4b12faba1cbd778644a1306982bf55fb229d6dc9"></a>BROTLI_PARAM_NDIRECT&#160;</td><td class="fielddoc"><p>Recommended number of direct distance codes (NDIRECT). </p>
 <p>Encoder may change this value.</p>
-<p><a class="el" href="classRange.html">Range</a> is from 0 to (15 &lt;&lt; NPOSTFIX) in steps of (1 &lt;&lt; NPOSTFIX). </p>
+<p>Range is from 0 to (15 &lt;&lt; NPOSTFIX) in steps of (1 &lt;&lt; NPOSTFIX). </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a9a8f89a2fd7678ae0cfca1dee4b12faba3bacc3f5f55a2f4bd1f53a7bd6dcc587" name="a9a8f89a2fd7678ae0cfca1dee4b12faba3bacc3f5f55a2f4bd1f53a7bd6dcc587"></a>BROTLI_PARAM_STREAM_OFFSET&#160;</td><td class="fielddoc"><p>Number of bytes of input stream already processed by a different instance. </p>
 <dl class="section note"><dt>Note</dt><dd>It is important to configure all the encoder instances with same parameters (except this one) in order to allow all the encoded parts obey the same restrictions implied by header.</dd></dl>
 <p>If offset is not 0, then stream header is omitted. In any case output start is byte aligned, so for proper streams stitching "predecessor" stream must be flushed.</p>
-<p><a class="el" href="classRange.html">Range</a> is not artificially limited, but all the values greater or equal to maximal window size have the same effect. Values greater than 2**30 are not allowed. </p>
+<p>Range is not artificially limited, but all the values greater or equal to maximal window size have the same effect. Values greater than 2**30 are not allowed. </p>
 </td></tr>
 </table>
 

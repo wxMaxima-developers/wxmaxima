@@ -15,11 +15,8 @@ var searchData=
   ['generatorwrapper_3c_20u_20_3e_12',['GeneratorWrapper&lt; U &gt;',['../classCatch_1_1Generators_1_1GeneratorWrapper.html',1,'Catch::Generators']]],
   ['genwiz_13',['GenWiz',['../classGenWiz.html',1,'']]],
   ['genwizpanel_14',['GenWizPanel',['../classGenWizPanel.html',1,'']]],
-  ['gif_5fstate_15',['gif_state',['../structgif__state.html',1,'']]],
-  ['gifdataobject_16',['GifDataObject',['../classAnimationCell_1_1GifDataObject.html',1,'AnimationCell']]],
-  ['glyph_17',['Glyph',['../classwoff2_1_1Glyph.html',1,'woff2']]],
-  ['glyphlistentry_18',['GlyphListEntry',['../classGlyphListEntry.html',1,'']]],
-  ['greedymetablockarena_19',['GreedyMetablockArena',['../structGreedyMetablockArena.html',1,'']]],
-  ['greeksidebar_20',['GreekSidebar',['../classGreekSidebar.html',1,'']]],
-  ['groupcell_21',['GroupCell',['../classGroupCell.html',1,'']]]
+  ['gifdataobject_15',['GifDataObject',['../classAnimationCell_1_1GifDataObject.html',1,'AnimationCell']]],
+  ['glyph_16',['Glyph',['../classwoff2_1_1Glyph.html',1,'woff2']]],
+  ['greeksidebar_17',['GreekSidebar',['../classGreekSidebar.html',1,'']]],
+  ['groupcell_18',['GroupCell',['../classGroupCell.html',1,'']]]
 ];

@@ -283,21 +283,32 @@ Architecture &amp; GUI</h1>
     the exit anyway. To check the handover live, run without one.
 - &lt;strong&gt;PDF export (&lt;tt&gt;src/graphical_io/PdfExport.{h,cpp}&lt;/tt&gt;, &lt;tt&gt;cmake/WxmPdfDoc.cmake&lt;/tt&gt;)
   draws the worksheet with the cells' own &lt;tt&gt;Draw()&lt;/tt&gt; onto a &lt;tt&gt;wxPdfDC&lt;/tt&gt; from
-  wxPdfDocument, which is a git submodule (&lt;tt&gt;thirdparty/wxpdfdoc&lt;/tt&gt;, our fork
-  wxMaxima-developers/wxpdfdoc, compiled into a static library by our own
-  CMake).** Without the submodule the build works and the export is off
-  (the maintainer prefers that to stopping configure, 2026-11). The configure
-  summary and Help &gt; Troubleshooting say why and how to get it; the reason
-  reaches the app as &lt;tt&gt;WXM_WXPDFDOC_MISSING_REASON&lt;/tt&gt; in &lt;tt&gt;BuildConfig.h&lt;/tt&gt;.
-  Every CI checkout except CodeQL's and Coverity's therefore passes
-  &lt;tt&gt;submodules: true&lt;/tt&gt;, and the release job appends the submodule to its
-  &lt;tt&gt;git archive&lt;/tt&gt; tarball &amp;ndash; GitHub's own "Source code" archives lack it, so
-  packagers want the release's &lt;tt&gt;wxmaxima-\&lt;version\&gt;.tar.xz&lt;/tt&gt;. Things worth
+  wxPdfDocument, vendored in &lt;tt&gt;thirdparty/wxpdfdoc&lt;/tt&gt; (a copy of the parts of
+  our fork wxMaxima-developers/wxpdfdoc we compile, built into a static
+  library by our own CMake).&lt;/strong&gt; It was a git submodule until 2026-11, but
+  GitHub's automatic "Source code" archives never contain submodules, so
+  everyone building from one got no PDF export. &lt;strong&gt;Never edit the vendored
+  files&lt;/strong&gt;: &lt;tt&gt;thirdparty/update-wxpdfdoc.sh&lt;/tt&gt; replaces the directory wholesale
+  and records the source commit in &lt;tt&gt;thirdparty/wxpdfdoc/VENDORED.md&lt;/tt&gt;; it
+  copies only what &lt;tt&gt;thirdparty/CMakeLists.txt&lt;/tt&gt; compiles (no samples, docs,
+  font definition files, brotli encoder or zint), so a source file added to
+  that CMake list has to be added to the script too. The
+  &lt;tt&gt;update_wxpdfdoc&lt;/tt&gt; workflow runs the script and opens a PR: by hand from
+  the fork's main, and on a monthly schedule only once the repository
+  variable &lt;tt&gt;WXPDFDOC_SCHEDULED_SOURCE&lt;/tt&gt; is set &amp;ndash; to &lt;tt&gt;upstream&lt;/tt&gt; once
+  utelle/wxpdfdoc has our changes (then drop the &lt;tt&gt;SetEmbedAllFonts(true)&lt;/tt&gt;
+  calls; see the workflow's header). &lt;tt&gt;-DWXM_USE_WXPDFDOC=OFF&lt;/tt&gt; still turns
+  the export off; the configure summary and Help &gt; Troubleshooting then say
+  why (&lt;tt&gt;WXM_WXPDFDOC_MISSING_REASON&lt;/tt&gt; in &lt;tt&gt;BuildConfig.h&lt;/tt&gt;), as they do when
+  fontconfig is missing. CodeQL and Coverity build with it off, because
+  their findings in vendored code aren't ours to fix and neither tool can
+  leave compiled paths out; flawfinder prunes &lt;tt&gt;thirdparty&lt;/tt&gt;, and clang-tidy's
+  file regex is anchored to &lt;tt&gt;^\$PWD/src/&lt;/tt&gt;. Things worth
   knowing before changing it:
-  - **The fork is where PDF features belong&lt;/strong&gt;: font fallback, embedding all
+  - &lt;strong&gt;The fork is where PDF features belong&lt;/strong&gt;: font fallback, embedding all
     fonts and tagging live there, with tests (&lt;tt&gt;make check&lt;/tt&gt;), so they can go
     upstream to utelle/wxpdfdoc later. A fork fix is a PR there plus a
-    submodule bump here.
+    run of &lt;tt&gt;thirdparty/update-wxpdfdoc.sh&lt;/tt&gt; (or the workflow) here.
   - &lt;strong&gt;Text size&lt;/strong&gt;: &lt;tt&gt;wxPdfDC&lt;/tt&gt; scaled fonts by the &lt;em&gt;screen's&lt;/em&gt; PPI (72 on macOS),
     so output differed between machines; &lt;tt&gt;SetFontResolution(96)&lt;/tt&gt; pins it,
     matching the 96-dpi layout the export does (zoom = 720/96 x print scale).

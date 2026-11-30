@@ -143,7 +143,7 @@ to PDF" driver:</p>
 <li>characters the worksheet's fonts lack (Greek letters or maths symbols in a Latin-only font) are taken from another installed font that has them, as wxWidgets does on screen (<a class="el" href="classwxPdfDocument.html" title="Class representing a PDF document.">wxPdfDocument</a>'s font fallback);</li>
 <li>the PDF is tagged: a structure tree tells screen readers and text extraction what is a heading, a paragraph, code, a formula or a figure, in reading order. <a class="el" href="classA.html">A</a> formula carries <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s linear form of it as its alternate text and its MathML as an associated file, and a figure (a plot) the command that drew it.</li>
 </ul>
-<p>The drawing needs <a class="el" href="classwxPdfDocument.html" title="Class representing a PDF document.">wxPdfDocument</a> (thirdparty/wxpdfdoc, see cmake/WxmPdfDoc.cmake): without it, <a class="el" href="classPdfExport.html#a30e287866685ebad5470ffac7c22230f" title="Was wxMaxima built with the PDF export?">Available()</a> is false and <a class="el" href="classPdfExport.html#a35546c717a909c15b2c9ef3946e2f508" title="Writes the PDF. Returns false if the file could not be written.">Write()</a> fails.</p>
+<p>The drawing needs <a class="el" href="classwxPdfDocument.html" title="Class representing a PDF document.">wxPdfDocument</a> (vendored in thirdparty/wxpdfdoc, see cmake/WxmPdfDoc.cmake): without it, <a class="el" href="classPdfExport.html#a30e287866685ebad5470ffac7c22230f" title="Was wxMaxima built with the PDF export?">Available()</a> is false and <a class="el" href="classPdfExport.html#a35546c717a909c15b2c9ef3946e2f508" title="Writes the PDF. Returns false if the file could not be written.">Write()</a> fails.</p>
 <p>The export uses a copy of the worksheet laid out with a configuration of its own, the way <a class="el" href="classPrintout.html">Printout</a> does, so the worksheet itself is left alone. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a65608474ca7284861ab1d97008adf44f" name="a65608474ca7284861ab1d97008adf44f"></a>
@@ -214,7 +214,7 @@ to PDF" driver:</p>
 </div><div class="memdoc">
 
 <p>What Help &gt; Troubleshooting says about the PDF export. </p>
-<p>Without it, this names the reason CMake found when configuring the build (the git submodule wasn't checked out, fontconfig is missing, ...), the same reason the configure step's feature summary prints. </p>
+<p>Without it, this names the reason CMake found when configuring the build (fontconfig is missing, it was switched off, ...), the same reason the configure step's feature summary prints. </p>
 
 </div>
 </div>

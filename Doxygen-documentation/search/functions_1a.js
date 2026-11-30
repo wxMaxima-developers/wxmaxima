@@ -37,7 +37,7 @@ var searchData=
   ['_7ewxpdfannotationwidget_34',['~wxPdfAnnotationWidget',['../classwxPdfAnnotationWidget.html#ad8aee871e7bbeb5947b1250a24258d70',1,'wxPdfAnnotationWidget']]],
   ['_7ewxpdfarray_35',['~wxPdfArray',['../classwxPdfArray.html#aa430975f7433ebe57d02a056a77f7496',1,'wxPdfArray']]],
   ['_7ewxpdfaxialgradient_36',['~wxPdfAxialGradient',['../classwxPdfAxialGradient.html#a4f62bfc4a02bcfc7562d7b6437828cf9',1,'wxPdfAxialGradient']]],
-  ['_7ewxpdfbarcodecreator_37',['~wxPdfBarCodeCreator',['../classwxPdfBarCodeCreator.html#ac04e1128a8fa820b1062101f187509f7',1,'wxPdfBarCodeCreator']]],
+  ['_7ewxpdfbarcodecreator_37',['~wxPdfBarCodeCreator',['../classwxPdfBarCodeCreator.html#ab43f060b342502339b9be9424ddec57a',1,'wxPdfBarCodeCreator']]],
   ['_7ewxpdfbarcodezint_38',['~wxPdfBarcodeZint',['../classwxPdfBarcodeZint.html#a3e80a5b8bc2803574dbe274570c5873f',1,'wxPdfBarcodeZint']]],
   ['_7ewxpdfbookmark_39',['~wxPdfBookmark',['../classwxPdfBookmark.html#abaf54e26f0f0563cf0685d1b4029901f',1,'wxPdfBookmark']]],
   ['_7ewxpdfboolean_40',['~wxPdfBoolean',['../classwxPdfBoolean.html#a939cf51073ac0a35df7d95628b8bf7d3',1,'wxPdfBoolean']]],
