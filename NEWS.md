@@ -2,6 +2,45 @@
 
 - Worksheets can be exported to Typst (`.typ`) via File → Export, and
   "Copy as Typst" copies a selection as Typst markup (GH #2687).
+- Help > About names the libraries wxMaxima is made with, wxWidgets and
+  wxPdfDocument, with their web sites, and the third-party notices now
+  include wxPdfDocument's licence and those of the code it contains.
+- Ctrl+Z undoes the worksheet's last change even while the cursor sits in
+  a cell that wasn't edited since it got there. Before, the cell claimed the
+  undo for itself and nothing happened -- most visibly right after changing
+  a cell's type (Ctrl+Shift+1...7, Ctrl+Shift+Esc), which could not be undone.
+- Printing and the PDF export now fit a matrix shown in full (the
+  "show in full" setting, or `wx_matrix(..., oversized=full)`) that doesn't
+  fit the page. One that is too wide is shrunk to the width of the page, but
+  not below 60% of its size; one that would need more than that is split
+  into blocks of columns printed one below the other, each headed
+  "Columns m to n", as spreadsheets print. One taller than a page continues
+  on the next page between two rows, its brackets closed at the bottom of
+  each page and opened again on the next. Elided matrices print as before,
+  and the worksheet itself is unchanged.
+- Printing breaks pages like the PDF export: a heading is no longer left
+  alone at the bottom of a page, and what follows a page break cell is
+  printed (it used to be left out unless the page was full anyway).
+- New: File > Export can write a PDF, and `wxworksheettopdf("file.pdf")`
+  does the same from a batch file or a Maxima program. Unlike printing to
+  PDF, the text stays text in the worksheet's own fonts, embedded in the
+  file; characters those fonts lack (Greek letters, maths symbols) are
+  taken from another installed font, as on screen; and the PDF is tagged
+  for screen readers: headings, paragraphs, code, figures and formulas,
+  each formula with its linear form as alternate text and its MathML
+  attached. The headings also become the PDF's bookmarks, which PDF
+  viewers show as a table of contents. Built with wxPdfDocument, now a git submodule in
+  `thirdparty/wxpdfdoc`: after updating a checkout, run
+  `git submodule update --init`. Without it the build still works, but
+  without the PDF export; the configure summary and Help > Troubleshooting
+  say why. The `wxmaxima-<version>.tar.xz` attached to each release
+  contains it; GitHub's own "Source code" archives don't.
+- New: on macOS and Linux, copied cells and output are also offered as a
+  PDF, which is how macOS programs (Keynote, Pages, Preview, ...) take
+  vector graphics: text stays text, in the worksheet's fonts, which are
+  embedded. The PDF's page is exactly as big as what was copied.
+- A copy of whole cells as an image (bitmap, SVG, EMF) cut off the end of
+  the widest line: the room for the cell brackets was left out of its width.
 - Thirteen texts could never be translated although they were marked for
   translation, among them the "Padé Approximation..." and web tutorial
   menu entries, the Greek sidebar's context menu, the "No offline manual

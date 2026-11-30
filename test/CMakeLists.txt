@@ -98,7 +98,7 @@ if(NOT XMLLINT)
 elseif(NOT UNZIP)
     message(STATUS "unzip not found. .wxmx file XML validation will be skipped.")
 else()
-    message(STATUS "Found xmllint and unzip. XML validity validation enabled.")
+    message(STATUS "Found xmllint and unzip. XML validation enabled.")
 endif()
 
 # Copy the .wxm files to the binary dir so they can be used as test case without
@@ -442,6 +442,17 @@ if(GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/check-tarball-dotfiles.cmake"
     )
     set_property(TEST source_tarball_has_no_dotfiles APPEND PROPERTY LABELS unittest)
+endif()
+
+# wxworksheettopdf() through a real Maxima (needs the PDF export, i.e. the
+# thirdparty/wxpdfdoc submodule).
+if(WXM_USE_WXPDFDOC)
+    add_test(
+        NAME wxworksheettopdf_batch
+        COMMAND ${CMAKE_COMMAND}
+                -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+                -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check-worksheettopdf.cmake)
 endif()
 
 add_test(

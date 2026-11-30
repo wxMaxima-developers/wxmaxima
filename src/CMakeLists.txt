@@ -101,6 +101,9 @@ set(GRAPHICAL_IO_SOURCE_FILES
     BitmapOut.cpp
     EMFout.cpp
     OutCommon.cpp
+    PageBreaks.cpp
+    PDFout.cpp
+    PdfExport.cpp
     Printout.cpp
     SVGout.cpp
 )
@@ -437,6 +440,16 @@ if(WXM_ENABLE_PRECOMPILED_HEADERS)
   # Without this set() the option precompiled a header that included nothing
   # and saved nothing: turning it on changed a full build's time by 0%.
   set(USE_PRECOMP_HEADER "1")
+  # clang stamps the modification time of the header into the .pch, so a
+  # PCH rebuilt from identical sources still differs, and ccache (which hashes
+  # the .pch into the key of everything that uses it) never gets a hit on any
+  # of wxmaxima's own sources in CI, where the PCH is rebuilt every run. The
+  # build system already rebuilds the PCH whenever a header in it changes,
+  # so the timestamp check this switches off adds nothing.
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(wxmaxima PRIVATE
+      "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-Xclang -fno-pch-timestamp>")
+  endif()
 else()
   set(USE_PRECOMP_HEADER "0")
 endif()
@@ -453,6 +466,11 @@ if(FRIBIDI_FOUND)
     target_link_libraries(wxmaxima ${Fribidi_LIBRARIES} ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 else()
     target_link_libraries(wxmaxima ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+endif()
+
+# The PDF export, see cmake/WxmPdfDoc.cmake
+if(WXM_USE_WXPDFDOC)
+    target_link_libraries(wxmaxima wxm_wxpdfdoc)
 endif()
 
 if(COMPILE_SUCCEEDED)
@@ -509,6 +527,10 @@ if(WXM_FUZZ)
     set(FUZZ_APP_SOURCES ${SOURCE_FILES})
     list(REMOVE_ITEM FUZZ_APP_SOURCES main.cpp)
     add_library(wxmFuzzApp OBJECT ${FUZZ_APP_SOURCES})
+    if(WXM_USE_WXPDFDOC)
+        # For the include path; the fuzzers below link the library itself.
+        target_link_libraries(wxmFuzzApp wxm_wxpdfdoc)
+    endif()
     target_compile_features(wxmFuzzApp PUBLIC cxx_std_20)
     target_compile_options(wxmFuzzApp PRIVATE ${WXM_FUZZ_INSTRUMENT})
     set(FUZZ_DIR ${CMAKE_SOURCE_DIR}/test/fuzz)
@@ -520,6 +542,9 @@ if(WXM_FUZZ)
         target_compile_options(fuzz_${FT} PRIVATE ${WXM_FUZZ_INSTRUMENT})
         target_link_options(fuzz_${FT} PRIVATE ${WXM_FUZZ_ENGINE})
         target_link_libraries(fuzz_${FT} ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+        if(WXM_USE_WXPDFDOC)
+            target_link_libraries(fuzz_${FT} wxm_wxpdfdoc)
+        endif()
     endforeach()
     # The command line needs nothing but wxBase, so its fuzzer is built from
     # the few files involved instead of the whole application: it compiles in
@@ -552,6 +577,11 @@ if(WXM_UNIT_TESTS)
         # below (test/unit_tests/CMakeLists.txt), which is only about linking
         # the already-compiled object files into each test executable.
         target_link_libraries(wxmTestApp Fribidi::Fribidi)
+    endif()
+    if(WXM_USE_WXPDFDOC)
+        # wxmTestApp compiles PdfExport.cpp, which needs wxPdfDocument's
+        # headers; WXM_TESTAPP_EXTRA_LIBS links the library into the tests.
+        target_link_libraries(wxmTestApp wxm_wxpdfdoc)
     endif()
 endif()
 
@@ -853,6 +883,15 @@ endif()
 if(WXM_BUNDLES_GNUPLOT)
     file(READ "${CMAKE_SOURCE_DIR}/THIRD-PARTY-NOTICES-Gnuplot.txt" gnuplot_license)
     file(APPEND "${CMAKE_BINARY_DIR}/THIRD-PARTY-NOTICES.txt" "${gnuplot_license}")
+endif()
+# wxPdfDocument (thirdparty/wxpdfdoc) is compiled into the binary whenever
+# the PDF export is built, see cmake/WxmPdfDoc.cmake.
+if(WXM_USE_WXPDFDOC)
+    file(READ "${CMAKE_SOURCE_DIR}/THIRD-PARTY-NOTICES-wxPdfDoc.txt" wxpdfdoc_license)
+    file(APPEND "${CMAKE_BINARY_DIR}/THIRD-PARTY-NOTICES.txt" "${wxpdfdoc_license}")
+    # Read at configure time: re-configure when it changes.
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${CMAKE_SOURCE_DIR}/THIRD-PARTY-NOTICES-wxPdfDoc.txt")
 endif()
 add_custom_command(
         OUTPUT ${CMAKE_BINARY_DIR}/wxm_thirdparty_notices.h

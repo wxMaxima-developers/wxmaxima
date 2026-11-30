@@ -562,7 +562,23 @@ wxworksheettotex("report.tex", documentclass="report", documentclassoptions="12p
 | `documentclass`        | overrides the LaTeX `\documentclass` (e.g. `"article"`, `"report"`)  |
 | `documentclassoptions` | overrides its options (e.g. `"12pt,a4paper"`)                        |
 
-Support for `wxworksheettopdf()` is planned.
+<div id="wxworksheettopdf"></div>
+
+`wxworksheettopdf()` exports the worksheet to a PDF file, as **File → Export** does when a `.pdf` file is chosen:
+
+```maxima
+wxworksheettopdf("report.pdf")$
+wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
+```
+
+| option      | meaning                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `title`     | the document title PDF viewers show (default: the worksheet's title cell, or the file name) |
+| `language`  | the document's language, e.g. `"en"` or `"de-AT"` (default: the language of _wxMaxima_'s menus) |
+| `paper`     | `a4` (default), `a3`, `a5`, `letter` or `legal`                                          |
+| `landscape` | `false` (default), `true`                                                                |
+
+The PDF looks like a printout, with the print scale and margins set in the configuration dialog (the margins are taken as millimetres). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also *tagged*: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries _Maxima_'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the `language` option is for.
 
 ## Plotting
 
@@ -989,7 +1005,7 @@ wx_matrix(matrix(["Name", "Value"], ["X", 10], ["Y", 20]),
 
 `wx_matrix()` doesn't display anything itself: it returns the matrix with the formatting attached, which is used whenever that value is displayed. So it can be stored in a variable and displayed later, formatted, and a matrix ended with `$` isn't displayed at all. A new matrix calculated from it, for example by adding to it or transposing it, is displayed the normal way again.
 
-A matrix cannot be broken into lines the way a long sum can. So by default wxMaxima leaves out the middle rows and columns of a matrix that is too large for the window and marks the gap with `⋯`, `⋮` and `⋱`, the way a large matrix is written by hand. The first and last rows and columns always stay visible, and hovering the mouse over the matrix tells which rows and columns are not shown. The option _Matrices too large for the window_ in the _Worksheet_ tab of the configuration dialog can instead draw such a matrix in full, which makes the whole worksheet scroll sideways, or show it in a box the size of the window, with scrollbars of its own; there the mouse wheel scrolls the worksheet, unless that matrix or something inside it is selected, and such a matrix is printed with its middle rows and columns left out. Whether it is elided or shown in a scrolling box, every other row and column of such a matrix is faintly shaded, so that a row or a column is easy to follow across it; a matrix that fits the window stays plain, unless `wx_matrix()`'s `banding` option says otherwise. All of this affects only what is shown on screen and printed: copying, saving and exporting the matrix always include every entry. `wx_matrix()`'s `oversized` option overrides that option for a single matrix; a matrix it asks to scroll is still elided on paper, and exporting a matrix as an image still always shows all of it. Double-clicking a matrix that is elided or shown in a scrolling box opens a window of its own that shows all of it; the window can be resized and scrolled, and _Escape_ closes it. _Ctrl+F_ in that window searches the matrix: each match selects the entry it is in and scrolls it into view, and searching again steps on to the next matching entry.
+A matrix cannot be broken into lines the way a long sum can. So by default wxMaxima leaves out the middle rows and columns of a matrix that is too large for the window and marks the gap with `⋯`, `⋮` and `⋱`, the way a large matrix is written by hand. The first and last rows and columns always stay visible, and hovering the mouse over the matrix tells which rows and columns are not shown. The option _Matrices too large for the window_ in the _Worksheet_ tab of the configuration dialog can instead draw such a matrix in full, which makes the whole worksheet scroll sideways, or show it in a box the size of the window, with scrollbars of its own; there the mouse wheel scrolls the worksheet, unless that matrix or something inside it is selected, and such a matrix is printed with its middle rows and columns left out. Whether it is elided or shown in a scrolling box, every other row and column of such a matrix is faintly shaded, so that a row or a column is easy to follow across it; a matrix that fits the window stays plain, unless `wx_matrix()`'s `banding` option says otherwise. All of this affects only what is shown on screen and printed: copying, saving and exporting the matrix always include every entry. `wx_matrix()`'s `oversized` option overrides that option for a single matrix; a matrix it asks to scroll is still elided on paper, and exporting a matrix as an image still always shows all of it. On paper -- printing and the PDF export -- a matrix that is drawn in full but is too wide for the page is shrunk to fit it, though not below 60% of its size; one that would have to shrink further is split into blocks of columns printed one below the other, each headed with the numbers of its columns. A matrix taller than a page continues on the next page between two of its rows. Double-clicking a matrix that is elided or shown in a scrolling box opens a window of its own that shows all of it; the window can be resized and scrolled, and _Escape_ closes it. _Ctrl+F_ in that window searches the matrix: each match selects the entry it is in and scrolls it into view, and searching again steps on to the next matching entry.
 
 ## Bug reporting
 

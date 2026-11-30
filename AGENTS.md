@@ -723,6 +723,53 @@ a local TCP socket.
     (xfsettingsd does) asks for every format at copy time, which renders
     them all. Nothing wxMaxima can do about that, and its data survives
     the exit anyway. To check the handover live, run without one.
+- **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
+  draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
+  wxPdfDocument, which is a git submodule (`thirdparty/wxpdfdoc`, our fork
+  wxMaxima-developers/wxpdfdoc, compiled into a static library by our own
+  CMake).** Without the submodule the build works and the export is off
+  (the maintainer prefers that to stopping configure, 2026-11). The configure
+  summary and Help > Troubleshooting say why and how to get it; the reason
+  reaches the app as `WXM_WXPDFDOC_MISSING_REASON` in `BuildConfig.h`.
+  Every CI checkout except CodeQL's and Coverity's therefore passes
+  `submodules: true`, and the release job appends the submodule to its
+  `git archive` tarball -- GitHub's own "Source code" archives lack it, so
+  packagers want the release's `wxmaxima-<version>.tar.xz`. Things worth
+  knowing before changing it:
+  - **The fork is where PDF features belong**: font fallback, embedding all
+    fonts and tagging live there, with tests (`make check`), so they can go
+    upstream to utelle/wxpdfdoc later. A fork fix is a PR there plus a
+    submodule bump here.
+  - **Text size**: `wxPdfDC` scaled fonts by the *screen's* PPI (72 on macOS),
+    so output differed between machines; `SetFontResolution(96)` pins it,
+    matching the 96-dpi layout the export does (zoom = 720/96 x print scale).
+  - **wxMaxima draws variables with `wxFONTSTYLE_SLANT`**, which
+    wxPdfDocument used to treat as upright; `test_PdfExport` checks an
+    italic font is embedded.
+  - **The structure tree**: the library itself opens `/Document`; each group
+    is a heading (H1-H6), P, Figure+Caption, or a Div of Lbl (prompt), Code
+    (input) and output chunks split as the HTML export splits them -- Lbl,
+    Figure (alt "Graphics created by: <input>"), P for prose, Formula with
+    `OutCommon::AccessibleText()` as alt text and MathML as an associated
+    file (none for ASCII-art output). Pages break between blocks, headings
+    stay with what follows -- `wxm::BreakIntoPages()`
+    (`PageBreaks.{h,cpp}`), which printing (`Printout`) uses too, so a
+    change there changes both; `test_PageBreaks` covers it. `test_PdfExport` decodes the PDF itself (no
+    external tools), so it runs everywhere; set `WXM_PDF_DUMP_DIR` to keep
+    the PDFs and their decoded text for a look with `pdffonts` or pikepdf.
+  - **Bookmarks** (the outline) come from the headings. wxPdfDocument needs
+    each outline level's parent one level up and silently links a skipped
+    level to the wrong one, so a bookmark's level is the number of open
+    headings above it, not the heading's own depth.
+- **The clipboard's PDF (`src/graphical_io/PDFout.{h,cpp}`)** is a
+  one-page PDF cut to the copied cells, made from `OutCommon` like the SVG.
+  The page size is only known after the layout, which needs a DC measuring
+  as the PDF will, so the `wxPdfDC` is in "template mode" (it owns no
+  document and adds no pages) on a `wxPdfDocument` whose one page is added
+  after the layout. Offered as `com.adobe.pdf` on macOS and
+  `application/pdf` elsewhere, but not on Windows, where no program takes a
+  PDF from the clipboard. macOS' wxClipboard renders every format at copy
+  time, so this costs every copy there.
 - **"Copy as HTML" (GH #2265/#2266/#2267) -- `WorksheetExport::
   SelectionToSelfContainedHTML()` / `Worksheet::CopyHTML()`:** a right-click
   context menu item placing a *self-contained* HTML document on the
@@ -1870,6 +1917,7 @@ tried without rebuilding.
 - **Branches and pull requests:** one branch per feature or bugfix, cut fresh from `main`, PR when it is finished -- see "Branches and pull requests" at the top of this file for why reusing one long-lived branch has already caused trouble.
 - **Red CI:** fixing a failure is welcome whoever caused it, and causing one is nobody's fault -- but never make a test pass by removing or weakening it. See "A red CI is everyone's to fix" at the top of this file.
 - **Ubuntu CI jobs install packages through `.github/actions/apt-install`**, which keeps the downloaded `.deb`s in the Actions cache. Some runners get package files from `azure.archive.ubuntu.com` at tens of kB/s (package lists from the same host stay fast), which made the install step alone take 26-37 minutes and got jobs cancelled by `timeout-minutes` before compiling anything (2026-10-26). A job cancelled at exactly its timeout with the log ending in `Get:` lines is this, not a hanging test. Use the action for a new job's packages rather than a bare `apt-get install`.
+- **The compiling CI jobs go through ccache (`.github/actions/ccache` + `ccache-save`).** The first restores the job's cache and sets `CMAKE_<LANG>_COMPILER_LAUNCHER=ccache` in the environment, so no `cmake` line changes; the second prints the hit rate, evicts everything this job didn't touch, and saves the cache on `main` only (pull requests start from main's). Each job needs its own `key` and must install ccache itself, before the action. Precompiled headers need `CCACHE_SLOPPINESS=pch_defines,time_macros` (the action sets it), or ccache doesn't cache anything that includes `precomp.h`. **`pch_defines` is only safe together with `CCACHE_DEPEND=true`** (also set by the action): without depend mode, a direct-mode miss falls back to comparing preprocessor output, which has no `#define`s left, so a configure that only changed a macro in the generated `BuildConfig.h` got the old `.gch` back (2026-11, "'WXM_WXPDFDOC_MISSING_REASON' was not declared" on #2683). Depend mode hashes the headers the compiler's `-MD` output lists instead, which both Ninja and Make builds pass; with clang the PCH also needs `-Xclang -fno-pch-timestamp` (`src/CMakeLists.txt`), or every PCH user misses (measured: 89% hits on an unchanged tree without it, 100% with it). Measured locally (Debug, unity, PCH, unit tests, 4 cores): 569 s without ccache, 507 s with an empty cache, 49 s with one `.cpp` changed, 333 s with `Cell.h` changed; what's left is linking. Not used in the MSVC jobs (Visual Studio generator), CodeQL or Coverity (both need to see the compiler actually run).
 - **clang-tidy (`.clang-tidy`, `clang_tidy.yml`) fails CI for the check categories that are already clean** -- the workflow's `-warnings-as-errors` list, `bugprone-*`, `clang-analyzer-*`, `misc-*` and `modernize-*` so far; the other enabled categories are only reported. Only a handful of modernize checks are enabled (override, nullptr, make_unique, `= default`/`= delete`, emplace, range-for, C++ headers); the rest of that family (trailing return types, `[[nodiscard]]` everywhere, `auto` everywhere, ...) would be churn. Don't trust `-fix` blindly: its range-for loops name the variable after the container (`m_diffEntrie`, or one that shadows a member), and inserting a header re-sorts the whole include block. Clean up one category per PR, then add it to that list. Silence a deliberate exception with `// NOLINT(<check>): <reason>` on that line rather than disabling the check, and disable a check in `.clang-tidy` only with a comment saying why it is noise here. The checks found real bugs the first time round (a cell type that drew nothing, a typo in the TeX export, menu entries running their neighbour's command; the analyzer then found a use after free in the animation RTF export), so don't treat a new warning as style. **clang-tidy only sees the Linux build**: code behind
 `#ifdef __WXMSW__`/`__WXOSX__` is never analysed, which is how a `std::move()` of a
 string that the Windows and macOS branches still used shipped (2026-10, found by PREfast in
