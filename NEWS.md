@@ -1,5 +1,10 @@
 # Current development version
 
+- No more "id should first be reserved" assertion (GH #2660) on macOS when
+  a new window was opened after another had been closed, or when a
+  right-click menu of the table of contents was opened a second time. The
+  ids of the recent-documents menus and of a few popup menus were released
+  when the menu using them was destroyed, and asserted when used again.
 - wxPdfDocument, which the PDF export is made with, is now part of
   wxMaxima's source code (in `thirdparty/wxpdfdoc`) instead of a git
   submodule, so the export is built from GitHub's automatic "Source code"
