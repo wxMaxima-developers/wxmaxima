@@ -24,8 +24,18 @@
 #   WXMATHML_LISP  src/wxMathML.lisp
 #   INPUT_FILE     a file holding what is sent to Maxima's standard input
 #   REGEX_FILE     a file holding the regular expression
+# Optional:
+#   RAW_MAXIMA     if true, WXMATHML_LISP is not loaded: the test is about
+#                  Maxima itself (see test/MaximaContract.cmake)
 
-foreach(var MAXIMA WXMATHML_LISP INPUT_FILE REGEX_FILE)
+set(required MAXIMA INPUT_FILE REGEX_FILE)
+if(RAW_MAXIMA)
+  set(init_lisp)
+else()
+  list(APPEND required WXMATHML_LISP)
+  set(init_lisp "--init-lisp=${WXMATHML_LISP}")
+endif()
+foreach(var ${required})
   if(NOT ${var})
     message(FATAL_ERROR "${var} isn't set. Is Maxima installed?")
   endif()
@@ -36,7 +46,7 @@ file(READ "${REGEX_FILE}" expected_regex)
 # Naming the same variable for both streams merges them in the order Maxima
 # wrote them.
 execute_process(
-  COMMAND "${MAXIMA}" --quiet "--init-lisp=${WXMATHML_LISP}"
+  COMMAND "${MAXIMA}" --quiet ${init_lisp}
   INPUT_FILE "${INPUT_FILE}"
   OUTPUT_VARIABLE maxima_output
   ERROR_VARIABLE maxima_output

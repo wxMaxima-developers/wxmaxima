@@ -1,0 +1,268 @@
+name: maxima_master
+
+# Runs wxMaxima's tests against Maxima's development version (its git master).
+#
+# Why: wxMaxima relies on far more of Maxima than its documented interface --
+# Maxima's internal Lisp functions, the text of its prompts, questions and
+# error messages, plot and draw internals. Maxima's developers can't see
+# those assumptions, and every other CI job tests against a released Maxima
+# from a distribution, so a change on Maxima's master that breaks wxMaxima
+# was only noticed once a user built it (GH #2659, retrieve's new argument).
+# This job notices within a day instead, while the Maxima change is fresh
+# and the range of Maxima commits to look at is short.
+#
+# What it runs:
+#   1. The contract tests (test/MaximaContract.cmake, `ctest -L
+#      maxima_contract`): one test per assumption wxMaxima makes about Maxima,
+#      each saying which wxMaxima code relies on it. A failure here names the
+#      assumption that changed.
+#   2. Every other test that talks to Maxima: wxMathML.lisp's output tests
+#      and the batch runs of real worksheets.
+# The unit tests are not built: they never start a Maxima, and every push
+# runs them already.
+#
+# A red scheduled run opens an issue (or comments on the open one) naming
+# the Maxima commit tested, the last Maxima commit that passed, and the
+# failed tests; the next green run closes it. Before acting on one: a
+# failure can be an intended Maxima change wxMaxima has to follow, or a
+# Maxima regression worth reporting upstream. Either way the test stays --
+# see "A red CI is everyone's to fix" in AGENTS.md.
+#
+# Maxima is built with SBCL, which most Maxima developers use. GCL, which
+# Debian and Ubuntu ship, has bitten us too (system() without a shell on
+# Ubuntu 26.04); a second Lisp could be added as a matrix entry.
+
+on:
+  schedule:
+    # Daily at 03:17 UTC, a quiet time for the shared runners.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  # So that a change to this job or to the contract tests is tried out on
+  # its own branch before it is merged. Such runs never touch the issue.
+  push:
+    paths:
+      - .github/workflows/maxima_master.yml
+      - test/MaximaContract.cmake
+      - test/check-wxMathML.cmake
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ISSUE_TITLE: "Maxima's development version fails wxMaxima's tests"
+
+jobs:
+  test_against_maxima_master:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      maxima_commit: ${{ steps.clone.outputs.commit }}
+      maxima_version: ${{ steps.clone.outputs.version }}
+    steps:
+      - name: Checkout wxMaxima
+        uses: actions/checkout@v7
+        with:
+          # thirdparty/wxpdfdoc, for the PDF export
+          submodules: true
+          fetch-depth: 1
+
+      - name: install_packages
+        # Maxima's build needs a Lisp (sbcl), autotools and texinfo (for the
+        # manual, which wxMaxima's help code reads); the rest is what
+        # compile_2404 builds wxMaxima with, plus what the tests need.
+        uses: ./.github/actions/apt-install
+        with:
+          packages: sbcl autoconf automake texinfo python3 ccache cmake gettext libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev gnuplot-nox netcat-openbsd xvfb dbus at-spi2-core
+
+      - name: Clone Maxima's master
+        id: clone
+        # SourceForge hosts Maxima's repository; the GitHub mirror is only a
+        # fallback for when SourceForge is down, which happens.
+        run: |
+          set -eu
+          git clone --depth 1 https://git.code.sf.net/p/maxima/code maxima-src \
+            || git clone --depth 1 https://github.com/calyau/maxima maxima-src
+          commit=$(git -C maxima-src rev-parse HEAD)
+          version=$(sed -n 's/^AC_INIT(\[maxima\], *\[\([^]]*\)\].*/\1/p' maxima-src/configure.ac)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Testing against Maxima $version, commit $commit" | tee -a "$GITHUB_STEP_SUMMARY"
+          git -C maxima-src log -1 --format='%ad %an: %s' --date=iso | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Restore a Maxima built from the same commit
+        # A rebuild takes about ten minutes; Maxima's master doesn't move
+        # every day.
+        id: maxima_cache
+        uses: actions/cache@v6
+        with:
+          path: ~/maxima-master
+          key: maxima-master-sbcl-${{ runner.os }}-${{ steps.clone.outputs.commit }}
+
+      - name: Build Maxima
+        if: steps.maxima_cache.outputs.cache-hit != 'true'
+        working-directory: maxima-src
+        run: |
+          set -eu
+          ./bootstrap
+          # An SBCL executable starts faster than a core file, which matters
+          # for hundreds of test runs.
+          ./configure --enable-sbcl-exec --prefix="$HOME/maxima-master"
+          make -j"$(nproc)"
+          make install
+
+      - name: Check the Maxima we built
+        run: |
+          "$HOME/maxima-master/bin/maxima" --version
+          echo 'build_info();' | "$HOME/maxima-master/bin/maxima" --very-quiet
+
+      - name: ccache
+        # compile_2404's cache: this job compiles with exactly its compiler
+        # and flags, so nearly everything is a hit. Not saved from here (the
+        # ccache-save action only saves on pushes to main), so the two jobs
+        # can't overwrite each other's cache.
+        uses: ./.github/actions/ccache
+        with:
+          key: compile_2404
+
+      - name: configure
+        run: |
+          export CXXFLAGS="-Wall -Wextra"
+          export LANG=en_US.UTF-8
+          cmake -S . -B build -DMAXIMA="$HOME/maxima-master/bin/maxima"
+
+      - name: Contract tests
+        # Need no wxMaxima build: they only run Maxima.
+        id: contract
+        run: |
+          cd build
+          export HOME=$(pwd)
+          ctest -L maxima_contract --output-on-failure \
+            || { cp Testing/Temporary/LastTestsFailed.log ../failed-contract.log; exit 1; }
+
+      - name: compile
+        if: ${{ !cancelled() }}
+        run: cmake --build build
+
+      - name: All other tests that use Maxima
+        id: tests
+        if: ${{ !cancelled() }}
+        # The same environment and exclusion as compile_latest_and_test's
+        # run_tests step; see there for why.
+        run: |
+          cd build
+          export HOME=$(pwd)
+          export CTEST_OUTPUT_ON_FAILURE=1
+          GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a \
+            ctest -j 2 -LE maxima_contract -E "multithreadtest" \
+            || { cp Testing/Temporary/LastTestsFailed.log ../failed-other.log; exit 1; }
+
+      - name: List the failed tests
+        if: ${{ failure() }}
+        run: |
+          {
+            echo "### Failed tests"
+            echo
+            if [ -s failed-contract.log ] || [ -s failed-other.log ]; then
+              cat failed-contract.log failed-other.log 2>/dev/null | sed 's/^[0-9]*:/- /'
+            else
+              echo "(none recorded: the build or the setup failed)"
+            fi
+          } | tee failed-tests.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record what was tested
+        if: ${{ !cancelled() }}
+        run: |
+          echo "${{ steps.clone.outputs.commit }}" > maxima-commit.txt
+          [ -f failed-tests.md ] || echo "" > failed-tests.md
+
+      - name: Upload what was tested
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: maxima-master-result
+          path: |
+            maxima-commit.txt
+            failed-tests.md
+          retention-days: 90
+
+  report:
+    # Keeps one issue open while Maxima's master fails our tests. Only for
+    # scheduled and manual runs on main: a branch trying out a change to
+    # this job must not open issues.
+    needs: test_against_maxima_master
+    if: >-
+      ${{ !cancelled() && github.repository == 'wxMaxima-developers/wxmaxima'
+          && github.ref == 'refs/heads/main' && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RESULT: ${{ needs.test_against_maxima_master.result }}
+      COMMIT: ${{ needs.test_against_maxima_master.outputs.maxima_commit }}
+      VERSION: ${{ needs.test_against_maxima_master.outputs.maxima_version }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Fetch this run's list of failed tests
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: maxima-master-result
+          path: this-run
+
+      - name: Find the last Maxima commit that passed
+        # From the artifact of the newest green run, so the issue names the
+        # range of Maxima commits that broke something.
+        run: |
+          set -u
+          good=""
+          id=$(gh run list --workflow maxima_master.yml --branch main --status success \
+                 --limit 1 --json databaseId --jq '.[0].databaseId' || true)
+          if [ -n "$id" ] && gh run download "$id" -n maxima-master-result -D last-good; then
+            good=$(cat last-good/maxima-commit.txt)
+          fi
+          echo "GOOD=$good" >> "$GITHUB_ENV"
+
+      - name: Open, update or close the issue
+        run: |
+          set -eu
+          issue=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" \
+                    --json number,title --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          commit_link="[\`${COMMIT:0:10}\`](https://sourceforge.net/p/maxima/code/ci/$COMMIT/)"
+          if [ "$RESULT" = success ]; then
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "Passing again with Maxima $VERSION at $commit_link: $RUN_URL"
+              gh issue close "$issue"
+            fi
+            exit 0
+          fi
+          {
+            echo "The [daily run against Maxima's development version]($RUN_URL) failed."
+            echo
+            echo "- Maxima tested: $VERSION at $commit_link"
+            if [ -n "$GOOD" ]; then
+              echo "- Last Maxima commit that passed: [\`${GOOD:0:10}\`](https://sourceforge.net/p/maxima/code/ci/$GOOD/)."
+              echo "  The change is in \`git log ${GOOD:0:10}..${COMMIT:0:10}\` in Maxima's repository, unless wxMaxima's main changed in between."
+            fi
+            echo
+            if [ -s this-run/failed-tests.md ]; then
+              cat this-run/failed-tests.md
+            else
+              echo "No list of failed tests: the job failed before running them (see the run)."
+            fi
+            echo
+            echo "A failing \`maxima_contract_*\` test names the assumption about Maxima that changed;"
+            echo "test/MaximaContract.cmake says which wxMaxima code relies on it."
+          } > body.md
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file body.md
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file body.md
+          fi

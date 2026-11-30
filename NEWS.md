@@ -1,5 +1,12 @@
 # Current development version
 
+- wxMaxima is now tested daily against Maxima's development version, so
+  that a change in Maxima that wxMaxima depends on is noticed within a day
+  rather than by the first user to build it. `test/MaximaContract.cmake`
+  lists, one test each, what wxMaxima assumes about Maxima beyond its
+  documented interface: the internal functions and variables wxMathML.lisp
+  uses, how prompts, questions and error messages look, and how help and
+  plots are handed over.
 - Help > About names the libraries wxMaxima is made with, wxWidgets and
   wxPdfDocument, with their web sites, and the third-party notices now
   include wxPdfDocument's licence and those of the code it contains.

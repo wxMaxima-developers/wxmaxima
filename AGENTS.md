@@ -1458,6 +1458,21 @@ tried without rebuilding.
   and doesn't start where the cell does --
   `EvaluationQueue::CommandPositionInCell()` maps that back; before it, the
   cursor landed in the wrong statement of a multi-statement cell.
+- **Every assumption about Maxima beyond its documented interface belongs
+  in `test/MaximaContract.cmake`** (`ctest -L maxima_contract`): an
+  internal Lisp function or variable wxMathML.lisp uses or replaces, the
+  shape of a prompt, question or error message the C++ side recognises, a
+  plot/draw internal. Each test says which wxMaxima code relies on it.
+  `.github/workflows/maxima_master.yml` builds Maxima's git master daily
+  (SBCL) and runs those plus every other Maxima-using test against it; a red
+  scheduled run opens or updates the issue "Maxima's development version
+  fails wxMaxima's tests" with the last Maxima commit that passed, and the
+  next green run closes it. This exists because Maxima's developers can't
+  see what we rely on, and every other job tests a released Maxima, so
+  retrieve's new argument (GH #2659) was found by a user. Known drift it
+  already shows: Maxima's master no longer has the Lisp variable `linel`,
+  which `wx-print-variable` still binds (harmless there: `$linel` is what
+  counts, but SBCL prints a style warning while loading wxMathML.lisp).
 - **`m_configCommands` (`wxMaxima.cpp`):** the string of startup/config commands
   sent to Maxima on connect (and again whenever settings change while it's
   running). **Every entry in it MUST be a `:lisp-quiet (...)` directive --
