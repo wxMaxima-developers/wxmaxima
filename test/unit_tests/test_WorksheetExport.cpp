@@ -875,7 +875,10 @@ SCENARIO("Typst export succeeds, is deterministic and contains the document") {
     RequireIdenticalTrees(SnapshotDir(dir1), SnapshotDir(dir2));
   }
 
-  const wxString typ = ReadTextFile(dir1 + wxS("/doc.typ"));
+  // wxTextOutputStream writes the platform's line ends (\r\n on Windows);
+  // the expectations below are written with \n.
+  wxString typ = ReadTextFile(dir1 + wxS("/doc.typ"));
+  typ.Replace(wxS("\r\n"), wxS("\n"));
   INFO(typ.ToStdString());
 
   THEN("the document defines its helpers and contains the content") {
