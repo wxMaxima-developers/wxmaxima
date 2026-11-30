@@ -82,6 +82,7 @@ public:
   wxString ToOMML() const override;
   wxString ToString() const override;
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   void SetAltCopyText(const wxString &text) override { m_altCopyText = text; }

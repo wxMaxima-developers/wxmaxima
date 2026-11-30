@@ -29,6 +29,7 @@
 */
 
 #include "SubSupCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "TextCell.h"
 #include "ExptCell.h"
@@ -362,6 +363,21 @@ wxString SubSupCell::ToTeX() const {
     s += "_" + TeXGroup(m_postSubCell->ListToTeX());
 
   return s;
+}
+
+wxString SubSupCell::ToTypst() const {
+  wxString sup;
+  if (m_postSupCell) {
+    sup = m_postSupCell->ListToTypst();
+    // A matrix power is written in angle brackets, as the worksheet shows it
+    if (m_matrixOpen)
+      sup = wxS("⟨ ") + sup + wxS(" ⟩");
+  }
+  return wxm::typst::Attach(
+    m_baseCell->ListToTypst(), sup,
+    m_postSubCell ? m_postSubCell->ListToTypst() : wxString(),
+    m_preSupCell ? m_preSupCell->ListToTypst() : wxString(),
+    m_preSubCell ? m_preSubCell->ListToTypst() : wxString());
 }
 
 wxString SubSupCell::ToMathML() const {

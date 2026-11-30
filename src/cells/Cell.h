@@ -812,6 +812,11 @@ public:
   virtual wxString ListToMatlab() const;
   //! Convert this list to its LaTeX representation
   virtual wxString ListToTeX() const;
+  /*! Convert this list to Typst maths (GH #2687)
+
+    Labels and forced line breaks start a new line of the equation.
+  */
+  virtual wxString ListToTypst() const;
   //! Convert this list to a representation fit for saving in a .wxmx file
   virtual wxString ListToXML() const;
 
@@ -874,6 +879,14 @@ public:
     x+1 they only add noise.
   */
   static bool TeXNeedsGrowingDelimiters(const wxString &tex);
+
+  /*! Convert this cell to Typst maths (GH #2687)
+
+    Typst needs no counterpart of TeXGroup() or TeXNeedsGrowingDelimiters():
+    the helpers in TypstMarkup.h group scripts and arguments, and Typst sizes
+    matching delimiters to their contents by itself.
+  */
+  virtual wxString ToTypst() const;
   //! Convert this cell to a representation fit for saving in a .wxmx file
   virtual wxString ToXML() const;
   virtual wxString GetXMLFlags() const;

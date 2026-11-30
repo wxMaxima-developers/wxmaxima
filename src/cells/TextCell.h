@@ -78,6 +78,7 @@ public:
   wxString ToString() const override;
   const wxString GetDisplayedString() const override {return m_displayedText;}
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   bool IsOperator() const override;

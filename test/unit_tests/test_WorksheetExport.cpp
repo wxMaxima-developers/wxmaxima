@@ -841,6 +841,84 @@ SCENARIO("TeX export succeeds, is deterministic and contains the document") {
   }
 }
 
+/*! Compiles an exported Typst document, if the typst compiler is installed.
+
+  Skipped where it isn't, like the LaTeX check above.
+*/
+static void RequireTypstCompiles(const wxString &typPath) {
+  const wxFileName typFile(typPath);
+  wxArrayString out, err;
+  wxExecuteEnv env;
+  env.cwd = typFile.GetPath();
+  const long rc = wxExecute(wxS("typst compile \"") + typFile.GetFullName() +
+                              wxS("\" out_typst.pdf"),
+                            out, err, wxEXEC_SYNC, &env);
+  if (rc < 0)
+    return; // typst not installed -> skip cleanly
+  // Collected first: an INFO() only lasts until the end of its block
+  wxString messages;
+  for (const auto &line : err)
+    messages += line + wxS("\n");
+  INFO(messages.ToStdString());
+  REQUIRE(rc == 0);
+}
+
+SCENARIO("Typst export succeeds, is deterministic and contains the document") {
+  BuildDocumentOnce();
+
+  const wxString dir1 = MakeExportDir(wxS("typst_run1"));
+  const wxString dir2 = MakeExportDir(wxS("typst_run2"));
+  REQUIRE(g_ws->ExportToTypst(dir1 + wxS("/doc.typ")));
+  REQUIRE(g_ws->ExportToTypst(dir2 + wxS("/doc.typ")));
+
+  THEN("both runs produce byte-identical file trees") {
+    RequireIdenticalTrees(SnapshotDir(dir1), SnapshotDir(dir2));
+  }
+
+  const wxString typ = ReadTextFile(dir1 + wxS("/doc.typ"));
+  INFO(typ.ToStdString());
+
+  THEN("the document defines its helpers and contains the content") {
+    REQUIRE(typ.Contains(wxS("#let wxinput(label, body)")));
+    REQUIRE(typ.Contains(wxS("#let wxoutput(label, body)")));
+    RequireContainsSentinels(typ);
+    REQUIRE(typ.Contains(wxS("= ExportNetSectionHeading")));
+    REQUIRE(typ.Contains(wxS("```maxima\nfactor(xexportnet^2-1);\n```")));
+    // The link is a #link() with the address unescaped (GH #2396)
+    REQUIRE(typ.Contains(
+      wxS("#link(\"https://example.org/a_b%20c?x=1&y=2#top\")")));
+  }
+
+  THEN("non-math output is text, and a warning is red") {
+    REQUIRE(typ.Contains(wxS("#text(fill: red)[ExportNetWarning: replaced a &"
+                             " b \\< c]")));
+    REQUIRE(typ.Contains(wxS("#wxoutput[(%o9)][\"ExportNetString value\"]")));
+  }
+
+  THEN("2-D ASCII art keeps its alignment in a raw block") {
+    REQUIRE(typ.Contains(wxS("#wxoutput[(%o11)][```\n"
+                             "                        2\n"
+                             "    ExportNetAsciiArt x  + 1\n")));
+  }
+
+  THEN("every image the document names was written") {
+    size_t images = 0;
+    for (size_t pos = typ.find(wxS("image(\"")); pos != wxString::npos;
+         pos = typ.find(wxS("image(\""), pos + 1)) {
+      const size_t start = pos + 7;
+      const wxString file = typ.Mid(start, typ.find(wxS("\""), start) - start);
+      INFO(file.ToStdString());
+      REQUIRE(wxFileExists(dir1 + wxS("/") + file));
+      images++;
+    }
+    INFO("images: " << images);
+  }
+
+  THEN("the document compiles") {
+    RequireTypstCompiles(dir1 + wxS("/doc.typ"));
+  }
+}
+
 SCENARIO("Batch (.mac) and .wxm export succeed, are deterministic and complete") {
   BuildDocumentOnce();
 

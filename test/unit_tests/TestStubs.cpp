@@ -7,6 +7,7 @@
 #include "CellPtr.cpp"
 #include "TextStyle.cpp"
 #include "FontVariantCache.cpp"
+#include "TypstMarkup.cpp"
 
 #if !DISABLE_CELLPOINTER_STUBS
 #include "CellPointers.cpp"
@@ -64,6 +65,7 @@ bool GroupCell::Recalculate() const { return false; }
 void GroupCell::Hide(bool) {}
 wxString GroupCell::ToXML() const { return {}; }
 wxString GroupCell::ToTeX() const { return {}; }
+wxString GroupCell::ToTypst() const { return {}; }
 wxString GroupCell::ToRTF() const { return {}; }
 Cell::Range GroupCell::GetInnerCellsInRect(const wxRect &) const { return {}; }
 const wxString GroupCell::GetToolTip(wxPoint) const { return {}; }

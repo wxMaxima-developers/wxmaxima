@@ -28,6 +28,7 @@
 */
 
 #include "ListCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 ListCell::ListCell(GroupCell *group, Configuration *config,
@@ -166,6 +167,10 @@ wxString ListCell::ToTeX() const {
   if (TeXNeedsGrowingDelimiters(inner))
     return wxS("\\left[ ") + inner + wxS("\\right] ");
   return wxS("[") + inner + wxS("]");
+}
+
+wxString ListCell::ToTypst() const {
+  return wxS("[") + m_innerCell->ListToTypst() + wxS("]");
 }
 
 wxString ListCell::ToOMML() const {

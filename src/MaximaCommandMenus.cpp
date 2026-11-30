@@ -1253,6 +1253,15 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
             m_wxMaxima.StatusExportFailed();
           } else
             m_wxMaxima.StatusExportFinished();
+        } else if (file.Lower().EndsWith(wxS(".typ"))) {
+          m_wxMaxima.StatusExportStart();
+          fileExt = wxS("typ");
+          wxBusyCursor crs;
+          if (!m_wxMaxima.GetWorksheet()->ExportToTypst(file)) {
+            LoggingMessageBox(_("Exporting to Typst failed!"), _("Error!"), wxOK);
+            m_wxMaxima.StatusExportFailed();
+          } else
+            m_wxMaxima.StatusExportFinished();
         } else if (file.Lower().EndsWith(wxS(".mac"))) {
           m_wxMaxima.StatusExportStart();
 
@@ -1844,6 +1853,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     if (m_wxMaxima.GetWorksheet()->CanCopy())
       m_wxMaxima.GetWorksheet()->CopyTeX();
   }
+  else if(event.GetId() == EventIDs::menu_copy_typst_from_worksheet) {
+    if (m_wxMaxima.GetWorksheet()->CanCopy())
+      m_wxMaxima.GetWorksheet()->CopyTypst();
+  }
   else if(event.GetId() == EventIDs::popid_copy_mathml) {
     if (m_wxMaxima.GetWorksheet()->CanCopy())
       m_wxMaxima.GetWorksheet()->CopyMathML();
@@ -2402,6 +2415,10 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_copy_tex){
     if (m_wxMaxima.GetWorksheet()->CanCopy())
       m_wxMaxima.GetWorksheet()->CopyTeX();
+  }
+  else if(event.GetId() == EventIDs::popid_copy_typst){
+    if (m_wxMaxima.GetWorksheet()->CanCopy())
+      m_wxMaxima.GetWorksheet()->CopyTypst();
   }
   else if(event.GetId() == EventIDs::popid_copy_text){
     if (m_wxMaxima.GetWorksheet()->CanCopy())

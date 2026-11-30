@@ -75,6 +75,11 @@ const wxString ProductCell::GetLaTeXCommandName() const
   return wxS("\\prod");
 }
 
+const wxString ProductCell::GetTypstCommandName() const
+{
+  return wxS("product");
+}
+
 const wxString ProductCell::GetUnicodeSymbol() const
 {
   return wxS("\u220F");

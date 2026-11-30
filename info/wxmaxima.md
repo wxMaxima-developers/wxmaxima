@@ -24,7 +24,7 @@ Extensive documentation for _Maxima_ is  [available in the internet](https://max
 
 ### WxMaxima
 
-_WxMaxima_ is a graphical user interface that provides the full functionality and flexibility of _Maxima_. WxMaxima offers users a graphical display and many features that make working with _Maxima_ easier. For example _wxMaxima_ allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file or as a LaTeX file. Documentation for _wxMaxima_, including workbooks to illustrate aspects of its use, is online at the _wxMaxima_ [help site](https://wxMaxima-developers.github.io/wxmaxima/help.html), as well as via the help menu.
+_WxMaxima_ is a graphical user interface that provides the full functionality and flexibility of _Maxima_. WxMaxima offers users a graphical display and many features that make working with _Maxima_ easier. For example _wxMaxima_ allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file, as a LaTeX file or as a Typst file. Documentation for _wxMaxima_, including workbooks to illustrate aspects of its use, is online at the _wxMaxima_ [help site](https://wxMaxima-developers.github.io/wxmaxima/help.html), as well as via the help menu.
 
 ![wxMaxima window](./wxMaximaWindow.png){ id=img_wxMaximaWindow }
 
@@ -320,6 +320,12 @@ A cell's output can be selected, and explored part by part, without a mouse:
 ### Raw TeX in the TeX export
 
 If a text cell begins with `TeX:` the TeX export contains the literal text that follows the `TeX:` marker. Using this feature allows the entry of TeX markup within the _wxMaxima_ workbook.
+
+### Typst export
+
+[Typst](https://typst.app) is a typesetting system whose formula syntax is similar to LaTeX's, but shorter. **File → Export** can write a worksheet as a Typst (`.typ`) file, and **Edit → Copy as Typst** (also in the right-click menu) copies the selection: part of an output becomes a formula between `$ … $`, whole cells become what the export makes of them. The exported document defines two small functions, `wxinput` and `wxoutput`, that put the prompts and labels beside the input and the output; changing them changes the look of every cell. Plots and images are written into a folder named after the document, with `_img` appended; an animation shows its first frame.
+
+Typst reads a name of several letters as one variable, so names like `abc` are exported as strings (`"abc"`), which Typst sets upright, and functions it doesn't know as `op("asinh")`.
 
 ## File Formats
 

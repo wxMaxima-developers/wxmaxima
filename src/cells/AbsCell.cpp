@@ -30,6 +30,7 @@
 */
 
 #include "AbsCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "TextCell.h"
 #include <utility>
@@ -142,6 +143,10 @@ wxString AbsCell::ToTeX() const {
   if (TeXNeedsGrowingDelimiters(inner))
     return wxS("\\left| ") + inner + wxS("\\right| ");
   return wxS("|") + inner + wxS("|");
+}
+
+wxString AbsCell::ToTypst() const {
+  return wxS("abs(") + wxm::typst::Arg(m_innerCell->ListToTypst()) + wxS(")");
 }
 
 wxString AbsCell::ToMathML() const {

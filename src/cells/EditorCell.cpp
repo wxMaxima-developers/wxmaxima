@@ -39,6 +39,7 @@
 #include "MarkDown.h"
 #include "UnicodeNames.h"
 #include "UrlDetection.h"
+#include "TypstMarkup.h"
 #include "wxMaxima.h"
 #include "wxMaximaFrame.h"
 #include <algorithm>
@@ -664,6 +665,27 @@ wxString EditorCell::ToTeX() const {
     text = text.Mid(5, text.Length());
   }
   return text;
+}
+
+wxString EditorCell::ToTypst() const {
+  // Code is shown verbatim
+  if (m_type == MC_TYPE_INPUT)
+    return wxm::typst::RawBlock(m_text, wxS("maxima"));
+  // A text cell's links become #link()s, which want the address unescaped,
+  // so they are taken out before the escaping and put back afterwards.
+  // Headings keep theirs as text, as the LaTeX export does.
+  std::vector<wxString> links;
+  wxString text = m_text;
+  if (m_type == MC_TYPE_TEXT)
+    text = wxm::ProtectUrls(text, links);
+  text = wxm::typst::Markup(text, m_type == MC_TYPE_TEXT);
+  if (m_type == MC_TYPE_TEXT) {
+    MarkDownTypst markDown(m_configuration);
+    text = markDown.MarkDown(text);
+  }
+  return wxm::RestoreUrls(text, links, [](const wxString &url) {
+    return wxS("#link(") + wxm::typst::String(url) + wxS(")");
+  });
 }
 
 wxString EditorCell::ToXML() const {

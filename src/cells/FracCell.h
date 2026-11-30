@@ -100,6 +100,7 @@ public:
   wxString ToOMML() const override;
   wxString ToString() const override;
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   //! Fractions in exponents are shown in their linear form.

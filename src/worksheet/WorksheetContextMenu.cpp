@@ -164,6 +164,8 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                              wxEmptyString, wxITEM_NORMAL);
           copyAsMenu->Append(EventIDs::popid_copy_tex, _("Copy as LaTeX"), wxEmptyString,
                              wxITEM_NORMAL);
+          copyAsMenu->Append(EventIDs::popid_copy_typst, _("Copy as Typst"), wxEmptyString,
+                             wxITEM_NORMAL);
           copyAsMenu->Append(EventIDs::popid_copy_text, _("Copy as plain text"),
                              wxEmptyString, wxITEM_NORMAL);
           if (singleGroup && worksheet.CanCopyAsMathML())
@@ -321,6 +323,8 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
           popupMenu.Append(EventIDs::popid_copy_matlab, _("Copy for Octave/Matlab"),
                            wxEmptyString, wxITEM_NORMAL);
           popupMenu.Append(EventIDs::popid_copy_tex, _("Copy as LaTeX"), wxEmptyString,
+                           wxITEM_NORMAL);
+          popupMenu.Append(EventIDs::popid_copy_typst, _("Copy as Typst"), wxEmptyString,
                            wxITEM_NORMAL);
           popupMenu.Append(EventIDs::popid_copy_text, _("Copy as plain text"),
                            wxEmptyString, wxITEM_NORMAL);

@@ -28,6 +28,7 @@
 */
 
 #include "SqrtCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 #define SIGN_FONT_SCALE 2.0
@@ -144,6 +145,10 @@ wxString SqrtCell::ToMatlab() const {
 
 wxString SqrtCell::ToTeX() const {
   return wxS("\\sqrt{") + m_innerCell->ListToTeX() + wxS("}");
+}
+
+wxString SqrtCell::ToTypst() const {
+  return wxS("sqrt(") + wxm::typst::Arg(m_innerCell->ListToTypst()) + wxS(")");
 }
 
 wxString SqrtCell::ToMathML() const {

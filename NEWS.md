@@ -1,5 +1,7 @@
 # Current development version
 
+- Worksheets can be exported to Typst (`.typ`) via File → Export, and
+  "Copy as Typst" copies a selection as Typst markup (GH #2687).
 - Thirteen texts could never be translated although they were marked for
   translation, among them the "Padé Approximation..." and web tutorial
   menu entries, the Greek sidebar's context menu, the "No offline manual
