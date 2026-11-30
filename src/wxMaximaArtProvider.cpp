@@ -72,6 +72,7 @@
 #include "art/config/styles.h"
 #include "art/config/view-refresh.h"
 #include "art/config/accessibility.h"
+#include "art/config/page-settings.h"
 #include "art/config/ai-chat.h"
 #include "art/config/toolbar.h"
 
@@ -173,6 +174,8 @@ wxBitmapBundle wxMaximaArtProvider::CreateBitmapBundle(const wxArtID& id,
     return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(AI_CHAT_SVG_GZ, AI_CHAT_SVG_GZ_SIZE).mb_str(), artsize);
   } else if (id == wxmaximaART_CONFIG_TOOLBAR) {
     return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(TOOLBAR_SVG_GZ, TOOLBAR_SVG_GZ_SIZE).mb_str(), artsize);
+  } else if (id == wxmaximaART_CONFIG_PAGE_SETTINGS) {
+    return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(PAGE_SETTINGS_SVG_GZ, PAGE_SETTINGS_SVG_GZ_SIZE).mb_str(), artsize);
   } else {
     return wxNullBitmap;
   }

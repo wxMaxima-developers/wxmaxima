@@ -476,6 +476,9 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
     if (!(doczoom.ToLong(&zoom)))
       zoom = 100;
     document->SetZoomFactor(static_cast<double>(zoom) / 100.0);
+    // The paper the document's author chose to print it on, if any
+    m_wxMaxima.m_configuration.DocumentPageSettings(
+      wxm::PageSettings::FromXML(xmldoc.GetRoot()));
   }
 
   document->InsertGroupCells(

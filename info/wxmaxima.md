@@ -463,6 +463,12 @@ If this option isn’t set _wxMaxima_ behaves more like a modern cellphone app:
 
 The toolbar is made of sections, like the "Open" and "Save" buttons, the evaluation buttons or the drop-down list that sets the type of a cell. The "Toolbar" tab of the configuration dialog lists them in the order the toolbar shows them in: drag a section to another place, or select it and press "Up" or "Down", to move it, and uncheck it to hide it. The flexible space pushes every section after it to the right edge of the window. "Default order" restores the original arrangement. Sections can also be shown or hidden by right-clicking the toolbar.
 
+### Page settings and the page view
+
+The "Page settings" tab of the configuration dialog sets the paper the worksheet is printed and exported to PDF on: its size and orientation, the margins (in millimetres) and the print scale, which makes everything on paper bigger or smaller. Its "Default" tab is what every document is printed with; its "This document" tab, which **Edit → Page Settings...** opens on its own, can give the current document settings of its own instead. These are saved in the document's `.wxmx` file, so the document is printed on the same paper wherever it is opened (a `.wxm` file doesn't keep them).
+
+**View → Page View** shows the worksheet the way it will be printed: it becomes as wide as the printable part of the page, so lines break where they will on paper, a matrix too large for the page is shrunk or split as it will be when printed, images get the size they will have on paper, and a dashed line marks where each page ends. The page view can be switched on and off at any time; it stays on for the next window opened.
+
 ### Where is the configuration saved?
 
 If you are using Unix/Linux, the configuration information will be saved in a file `.wxMaxima` in your home directory (if you are using wxWidgets \< 3.1.1), or `.config/wxMaxima.conf` ((XDG-Standard) if wxWidgets >= 3.1.1 is used). You can retrieve the wxWidgets version from the command `wxbuild_info();` or by using the menu option Help->About. [wxWidgets](https://www.wxwidgets.org/) is the cross-platform GUI library, which is the base for _wxMaxima_ (therefore the `wx` in the name).
@@ -569,10 +575,10 @@ wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
 | ----------- | ---------------------------------------------------------------------------------------- |
 | `title`     | the document title PDF viewers show (default: the worksheet's title cell, or the file name) |
 | `language`  | the document's language, e.g. `"en"` or `"de-AT"` (default: the language of _wxMaxima_'s menus) |
-| `paper`     | `a4` (default), `a3`, `a5`, `letter` or `legal`                                          |
-| `landscape` | `false` (default), `true`                                                                |
+| `paper`     | `a4`, `a3`, `a5`, `letter` or `legal` (default: the paper of the page settings)          |
+| `landscape` | `false`, `true` (default: the orientation of the page settings)                          |
 
-The PDF looks like a printout, with the print scale and margins set in the configuration dialog (the margins are taken as millimetres). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also *tagged*: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries _Maxima_'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the `language` option is for.
+The PDF looks like a printout, on the paper, with the margins and the print scale, of the document's page settings (see "Page settings and the page view"). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also *tagged*: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries _Maxima_'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the `language` option is for.
 
 ## Plotting
 

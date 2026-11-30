@@ -1026,7 +1026,8 @@ void Image::Recalculate(double scale) {
     return;
   }
 
-  int viewPortHeight = m_configuration->GetCanvasSize().y - 1;
+  // In the page view an image may be as tall as a page, as on paper.
+  int viewPortHeight = m_configuration->GetLayoutCanvasSize().y - 1;
   int viewPortWidth = m_configuration->GetLineWidth();
 
   if (viewPortHeight < 10)

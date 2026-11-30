@@ -115,6 +115,9 @@ Configuration::Configuration(const Configuration &o) :
   m_printMargin_Bot(o.m_printMargin_Bot),
   m_printMargin_Left(o.m_printMargin_Left),
   m_printMargin_Right(o.m_printMargin_Right),
+  m_printPaper(o.m_printPaper),
+  m_printOrientation(o.m_printOrientation),
+  m_documentPageSettings(o.m_documentPageSettings),
   m_rightToLeftDocument(o.m_rightToLeftDocument),
   m_showBrackets(o.m_showBrackets),
   m_printBrackets(o.m_printBrackets),
@@ -249,6 +252,8 @@ void Configuration::ResetAllToDefaults() {
   m_printMargin_Bot = 10;
   m_printMargin_Left = 10;
   m_printMargin_Right = 10;
+  m_printPaper = wxPAPER_A4;
+  m_printOrientation = wxPORTRAIT;
 
   m_wizardTab = 0;
   m_fontRenderability.ClearValues();
@@ -1067,7 +1072,7 @@ long Configuration::GetLineWidth() const {
 
   // If that was suspiciously wide we reduce the default line width again.
   if ((lineWidth >= Scale_Px(GetDefaultFontSize().Get()) * LineWidth_em()) &&
-      (!GetPrinting()))
+      (!PaperLayout()))
     lineWidth = Scale_Px(GetDefaultFontSize().Get()) * LineWidth_em();
   return lineWidth;
 }
@@ -1108,6 +1113,69 @@ long Configuration::GetAsciiArtColumns() const {
 
 //   return memcmp(a.GetData(), b.GetData(), bytes) == 0;
 // }
+
+wxm::PageSettings Configuration::DefaultPageSettings() const {
+  wxm::PageSettings settings;
+  settings.paper = static_cast<wxPaperSize>(m_printPaper);
+  settings.orientation = static_cast<wxPrintOrientation>(m_printOrientation);
+  settings.marginTop = m_printMargin_Top;
+  settings.marginBottom = m_printMargin_Bot;
+  settings.marginLeft = m_printMargin_Left;
+  settings.marginRight = m_printMargin_Right;
+  settings.scale = m_printScale;
+  return settings.Sanitize();
+}
+
+void Configuration::DefaultPageSettings(const wxm::PageSettings &settings) {
+  if (m_pageView && !m_documentPageSettings && (settings != DefaultPageSettings()))
+    RecalculateForce();
+  m_printPaper = settings.paper;
+  m_printOrientation = settings.orientation;
+  m_printMargin_Top = settings.marginTop;
+  m_printMargin_Bot = settings.marginBottom;
+  m_printMargin_Left = settings.marginLeft;
+  m_printMargin_Right = settings.marginRight;
+  m_printScale = settings.scale;
+}
+
+void Configuration::DocumentPageSettings(const std::optional<wxm::PageSettings> &settings) {
+  if (m_pageView && (PageSettingsInUse() != (settings ? *settings : DefaultPageSettings())))
+    RecalculateForce();
+  m_documentPageSettings = settings;
+}
+
+void Configuration::PageView(bool pageView) {
+  if (m_pageView == pageView)
+    return;
+  m_pageView = pageView;
+  RecalculateForce();
+}
+
+wxSize Configuration::PageSizeInWorksheet() const {
+  const wxRealPoint size = PageSettingsInUse().PrintableSizeAt96Dpi();
+  return wxSize(static_cast<wxCoord>(std::lround(size.x * GetZoomFactor())),
+                static_cast<wxCoord>(std::lround(size.y * GetZoomFactor())));
+}
+
+wxCoord Configuration::PageViewLeftEdge() const {
+  // Printout sets the indentation to 0 if the brackets are printed and
+  // leaves it at its default (3/2 of a bracket's width) if they aren't.
+  const wxCoord indentOnPaper = PrintBrackets() ? 0 : 3 * GetCellBracketWidth() / 2;
+  return std::max<wxCoord>(0, GetIndent() - indentOnPaper);
+}
+
+wxSize Configuration::WorksheetCanvasSize(wxSize clientSize) const {
+  if (!m_pageView)
+    return clientSize;
+  return wxSize(PageViewLeftEdge() + PageSizeInWorksheet().x, clientSize.y);
+}
+
+wxSize Configuration::GetLayoutCanvasSize() const {
+  const wxSize canvas = GetCanvasSize();
+  if (!m_pageView || GetPrinting())
+    return canvas;
+  return wxSize(canvas.x, PageSizeInWorksheet().y);
+}
 
 void Configuration::SetZoomFactor(double newzoom) {
   if(m_zoomFactor == newzoom)
@@ -1464,6 +1532,8 @@ Configuration::ScalarConfigSettings() {
     {wxS("Print/Margin/Bot"), &Configuration::m_printMargin_Bot},
     {wxS("Print/Margin/Left"), &Configuration::m_printMargin_Left},
     {wxS("Print/Margin/Right"), &Configuration::m_printMargin_Right},
+    {wxS("Print/Paper"), &Configuration::m_printPaper},
+    {wxS("Print/Orientation"), &Configuration::m_printOrientation},
     {wxS("printBrackets"), &Configuration::m_printBrackets},
     {wxS("printScale"), &Configuration::m_printScale},
     {wxS("recentItems"), &Configuration::m_recentItems},

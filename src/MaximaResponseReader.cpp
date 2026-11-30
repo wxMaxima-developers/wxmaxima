@@ -110,8 +110,8 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
         if (paper == wxPAPER_NONE)
           m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
             wxString::Format(
-              _("wxworksheettopdf: unknown paper \"%s\"; using A4. "
-                "Known papers: a3, a4, a5, letter, legal."),
+              _("wxworksheettopdf: unknown paper \"%s\"; using the document's "
+                "page settings. Known papers: a3, a4, a5, letter, legal."),
               content),
             MC_TYPE_WARNING);
         else

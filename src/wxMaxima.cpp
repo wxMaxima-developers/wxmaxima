@@ -427,6 +427,13 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
     GetWorksheet()->SetDropTarget(new MyDropTarget(this));
 #endif
 
+  // View > Page view stays on for new windows once it has been switched on.
+  if (GetWorksheet()) {
+    bool pageView = false;
+    wxConfig::Get()->Read(wxS("pageView"), &pageView);
+    GetWorksheet()->SetPageView(pageView);
+  }
+
   StatusMaximaBusy(StatusBar::MaximaStatus::disconnected);
 
   // Lets the MCP server's evaluation_status/read_variables/watch_variable
@@ -859,6 +866,8 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_squareMatrixParens);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_noMatrixParens);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_fullscreen);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_view);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_settings);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_show_logwindow);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, ToolBar::tb_hideCode);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_bitmap);
@@ -2209,7 +2218,7 @@ void wxMaxima::StartScreenshot() {
     break;
   }
   case wxm::ScreenshotTarget::Kind::Config: {
-    auto *config = new ConfigDialogue(this);
+    auto *config = new ConfigDialogue(this, &m_configuration);
     if (static_cast<std::size_t>(m_screenshotScene.target.page) <
         config->GetBookCtrl()->GetPageCount())
       config->GetBookCtrl()->SetSelection(
@@ -2457,6 +2466,20 @@ void wxMaxima::ExportWorksheetToTex(const wxString &filename,
 ///--------------------------------------------------------------------------------
 
 
+void wxMaxima::SetDocumentPageSettings(const std::optional<wxm::PageSettings> &settings) {
+  if (m_configuration.DocumentPageSettings() == settings)
+    return;
+  const wxm::PageSettings before = m_configuration.PageSettingsInUse();
+  m_configuration.DocumentPageSettings(settings);
+  if (!GetWorksheet())
+    return;
+  // They are saved in the document.
+  GetWorksheet()->SetSaved(false);
+  ResetTitle(false);
+  if (m_configuration.PageSettingsInUse() != before)
+    GetWorksheet()->PageSettingsChanged();
+}
+
 void wxMaxima::UpdateMenus() {
   if (!GetWorksheet())
     return;
@@ -2480,6 +2503,7 @@ void wxMaxima::UpdateMenus() {
   m_MenuBar->EnableItem(EventIDs::menu_copy_text_from_worksheet,
                         GetWorksheet()->CanCopy());
   m_MenuBar->EnableItem(wxID_SELECTALL, GetWorksheet()->GetTree() != nullptr);
+  m_MenuBar->Check(EventIDs::menu_page_view, GetWorksheet()->PageView());
   m_MenuBar->EnableItem(wxID_UNDO, GetWorksheet()->CanUndo());
   m_MenuBar->EnableItem(wxID_REDO, GetWorksheet()->CanRedo());
   m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, m_pid > 0);

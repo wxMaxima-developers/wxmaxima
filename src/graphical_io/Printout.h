@@ -37,6 +37,7 @@
 #include <vector>
 
 #include "cells/GroupCell.h"
+#include "graphical_io/PageSettings.h"
 
 class Printout : public wxPrintout
 {
@@ -64,7 +65,18 @@ public:
 
   void OnPreparePrinting() override;
 
+  //! The paper the worksheet is printed on: the document's, if it has its own
+  const wxm::PageSettings &GetPageSettings() const { return m_pageSettings; }
+
+  /*! The part of the page inside the margins, in device units
+
+    The margins come from the page settings, in mm.
+  */
+  wxRect PrintableArea();
+
 private:
+  //! The page settings this printout uses, see GetPageSettings()
+  wxm::PageSettings m_pageSettings;
   //! The copy of the worksheet we print
   std::unique_ptr<GroupCell> m_tree;
   //! The worksheet y coordinate each page starts at (see wxm::BreakIntoPages())

@@ -225,8 +225,8 @@
 ;;   title      the document title (default: the worksheet's title cell)
 ;;   language   the document language as a BCP 47 tag, e.g. "de" or "en-GB"
 ;;              (default: the language of wxMaxima's user interface)
-;;   paper      a3, a4 (default), a5, letter or legal
-;;   landscape  true for landscape pages
+;;   paper      a3, a4, a5, letter or legal (default: the page settings')
+;;   landscape  true for landscape pages (default: the page settings')
 (defun $wxworksheettopdf (filename &rest opts)
   (wxexport-emit "pdf" filename opts))
 

@@ -102,6 +102,7 @@ set(GRAPHICAL_IO_SOURCE_FILES
     EMFout.cpp
     OutCommon.cpp
     PageBreaks.cpp
+    PageSettings.cpp
     PDFout.cpp
     PdfExport.cpp
     Printout.cpp
@@ -130,6 +131,7 @@ set(DIALOG_SOURCE_FILES
     LicenseDialog.cpp
     LoggingMessageDialog.cpp
     MaxSizeChooser.cpp
+    PageSettingsPanel.cpp
     ResolutionChooser.cpp
     TipOfTheDay.cpp
     ConfigDialogue.cpp

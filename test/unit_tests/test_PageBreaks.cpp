@@ -32,6 +32,7 @@
 #include <wx/app.h>
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
+#include <wx/dcsvg.h>
 #include <wx/fileconf.h>
 #include <wx/frame.h>
 #include <wx/filename.h>
@@ -45,11 +46,15 @@
 #include "cells/CellList.h"
 #include "cells/GroupCell.h"
 #include "cells/MatrCell.h"
+#include "cells/ImgCell.h"
 #include "graphical_io/PageBreaks.h"
+#include "graphical_io/PageSettings.h"
 #include "graphical_io/Printout.h"
 #include "worksheet/Worksheet.h"
 
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <vector>
 
 #define CATCH_CONFIG_RUNNER
@@ -446,6 +451,226 @@ SCENARIO("Printing a matrix taller than a page prints every page of it") {
     CHECK(HasInk(paper.ConvertToImage()));
     dc.SelectObject(paper);
   }
+}
+
+SCENARIO("Page settings know their paper's size") {
+  wxm::PageSettings page;
+  page.paper = wxPAPER_A4;
+  page.marginLeft = page.marginRight = 10;
+  page.marginTop = page.marginBottom = 20;
+  THEN("A4 portrait is 210 x 297 mm, landscape the other way round") {
+    CHECK(page.PaperSizeMm().x == Approx(210));
+    CHECK(page.PaperSizeMm().y == Approx(297));
+    page.orientation = wxLANDSCAPE;
+    CHECK(page.PaperSizeMm().x == Approx(297));
+    CHECK(page.PaperSizeMm().y == Approx(210));
+  }
+  THEN("The printable part is what the margins leave") {
+    CHECK(page.PrintableSizeMm().x == Approx(190));
+    CHECK(page.PrintableSizeMm().y == Approx(257));
+  }
+  THEN("In the worksheet's 96 dpi pixels a bigger scale leaves less room") {
+    CHECK(page.PrintableSizeAt96Dpi().x == Approx(190 / 25.4 * 96));
+    page.scale = 2;
+    CHECK(page.PrintableSizeAt96Dpi().x == Approx(190 / 25.4 * 96 / 2));
+  }
+  THEN("Margins wider than the paper still leave something to print on") {
+    page.marginLeft = page.marginRight = 200;
+    CHECK(page.PrintableSizeMm().x >= 10);
+  }
+}
+
+SCENARIO("A document's page settings survive being saved in a .wxmx") {
+  // What WXMXformat.cpp writes into the root element and MaximaFileIO reads
+  const auto root = [](const wxString &attributes) {
+    const wxString xml = wxS("<wxMaximaDocument version=\"1.5\" zoom=\"100\"") +
+      attributes + wxS("></wxMaximaDocument>");
+    const wxScopedCharBuffer utf8 = xml.utf8_str();
+    wxMemoryInputStream in(utf8.data(), utf8.length());
+    auto doc = std::make_unique<wxXmlDocument>();
+    REQUIRE(doc->Load(in));
+    return doc;
+  };
+  GIVEN("Settings that differ from the default in every value") {
+    wxm::PageSettings page;
+    page.paper = wxPAPER_LETTER;
+    page.orientation = wxLANDSCAPE;
+    page.marginTop = 12.5;
+    page.marginBottom = 13;
+    page.marginLeft = 14;
+    page.marginRight = 15;
+    page.scale = 0.8;
+    const auto doc = root(page.ToXMLAttributes());
+    const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
+    THEN("They are read back unchanged") {
+      REQUIRE(read);
+      CHECK(*read == page);
+    }
+  }
+  GIVEN("A document saved without page settings of its own") {
+    const auto doc = root(wxEmptyString);
+    THEN("It uses the default ones") {
+      CHECK(!wxm::PageSettings::FromXML(doc->GetRoot()));
+    }
+  }
+  GIVEN("Page settings nothing could be printed with") {
+    const auto doc = root(wxS(" page_paper=\"99999\" page_orientation=\"sideways\""
+                              " page_margin_top=\"-5\" page_margin_left=\"1e9\""
+                              " page_margin_right=\"nan\" page_scale=\"0\""));
+    const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
+    THEN("They are made sensible") {
+      REQUIRE(read);
+      CHECK(read->paper == wxPAPER_A4);
+      CHECK(read->orientation == wxPORTRAIT);
+      CHECK(read->marginTop == 0);
+      CHECK(read->marginLeft == 100);
+      CHECK(read->marginRight == 0);
+      CHECK(read->scale == Approx(0.1));
+    }
+  }
+}
+
+SCENARIO("A document's own page settings win over the default ones") {
+  const wxm::PageSettings defaults = g_cfg->DefaultPageSettings();
+  wxm::PageSettings own;
+  own.paper = wxPAPER_A5;
+  WHEN("the document has none") {
+    g_cfg->DocumentPageSettings(std::nullopt);
+    THEN("the default ones are used") { CHECK(g_cfg->PageSettingsInUse() == defaults); }
+  }
+  WHEN("the document has some") {
+    g_cfg->DocumentPageSettings(own);
+    THEN("they are used") { CHECK(g_cfg->PageSettingsInUse() == own); }
+    g_cfg->DocumentPageSettings(std::nullopt);
+  }
+  WHEN("the default ones are changed") {
+    wxm::PageSettings changed = defaults;
+    changed.paper = wxPAPER_LETTER;
+    changed.marginLeft = 25;
+    changed.scale = 1.5;
+    g_cfg->DefaultPageSettings(changed);
+    THEN("they are the ones the print margins and scale used to be") {
+      CHECK(g_cfg->DefaultPageSettings() == changed);
+      CHECK(g_cfg->PrintMargin_Left() == 25);
+      CHECK(g_cfg->PrintScale() == 1.5);
+    }
+    g_cfg->DefaultPageSettings(defaults);
+  }
+}
+
+SCENARIO("Printing takes the margins as millimetres") {
+  // They used to be subtracted as device pixels: on a 600 dpi printer a
+  // "10 mm" margin was less than half a millimetre.
+  auto tree = ParseCells(TextGroup(wxS("text"), wxS("Text")));
+  wxm::PageSettings page;
+  page.marginLeft = 25.4;
+  page.marginTop = 2 * 25.4;
+  page.marginRight = 0;
+  page.marginBottom = 25.4;
+  g_cfg->DocumentPageSettings(page);
+  Printout printout(wxS("test"), tree.get(), 1.0);
+  g_cfg->DocumentPageSettings(std::nullopt);
+  wxBitmap paper(600, 800);
+  wxMemoryDC dc(paper);
+  printout.SetDC(&dc);
+  const wxSize ppi = dc.GetPPI();
+  const wxRect printable = printout.PrintableArea();
+  CHECK(printout.GetPageSettings() == page);
+  CHECK(printable.GetLeft() == ppi.x);
+  CHECK(printable.GetTop() == 2 * ppi.y);
+  CHECK(printable.GetWidth() == 600 - ppi.x);
+  CHECK(printable.GetHeight() == 800 - 3 * ppi.y);
+}
+
+SCENARIO("The page view lays the worksheet out as on paper") {
+  wxm::PageSettings page;
+  page.marginLeft = page.marginRight = page.marginTop = page.marginBottom = 10;
+  g_cfg->DocumentPageSettings(page);
+  GIVEN("the screen") {
+    THEN("nothing is laid out for paper, and the window decides the width") {
+      CHECK(!g_cfg->PaperLayout());
+      CHECK(g_cfg->WorksheetCanvasSize(wxSize(1234, 567)) == wxSize(1234, 567));
+    }
+  }
+  GIVEN("the page view") {
+    g_cfg->PageView(true);
+    const wxSize pageSize = g_cfg->PageSizeInWorksheet();
+    THEN("the worksheet is as wide as the printable part of a page") {
+      CHECK(g_cfg->PaperLayout());
+      CHECK(pageSize.x == std::lround(190 / 25.4 * 96 * g_cfg->GetZoomFactor()));
+      CHECK(pageSize.y == std::lround(277 / 25.4 * 96 * g_cfg->GetZoomFactor()));
+      CHECK(g_cfg->WorksheetCanvasSize(wxSize(1234, 567)) ==
+            wxSize(g_cfg->PageViewLeftEdge() + pageSize.x, 567));
+    }
+    THEN("an image is as big as it will be on paper") {
+      // At 96 dpi and a zoom factor of 1 that is its own size
+      if (g_cfg->GetPPI().x == 96)
+        CHECK(g_cfg->PaperImageScale() == Approx(g_cfg->GetZoomFactor()));
+    }
+    WHEN("a matrix shown in full is far too wide for the page") {
+      const wxSize oldCanvas = g_cfg->GetCanvasSize();
+      g_cfg->SetCanvasSize(g_cfg->WorksheetCanvasSize(oldCanvas));
+      auto group = GroupWithOutput(FullMatrixXml(10, 80));
+      Layout(group.get());
+      MatrCell *matr = TheMatrix(group.get());
+      THEN("it is split into blocks of columns, as it will be printed") {
+        CHECK(matr->GetPaperColumnBlocks() > 1);
+      }
+      g_cfg->SetCanvasSize(oldCanvas);
+    }
+    g_cfg->PageView(false);
+  }
+  g_cfg->DocumentPageSettings(std::nullopt);
+}
+
+SCENARIO("On paper an image keeps its size compared to the text") {
+  // Printing used to scale images by the zoom factor (which on paper holds
+  // the printer's resolution) and then by the printer's resolution again:
+  // every plot came out wider than the page and was shrunk to its width,
+  // whatever its size on screen.
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("m;"));
+  ImgCell image(group.get(), g_cfg, wxBitmap(200, 100));
+  if (g_cfg->GetPPI().x != 96)
+    return; // The screen size compared with is the one on a 96 dpi screen
+  const double oldZoom = g_cfg->GetZoomFactor();
+  image.ResetSize();
+  image.Recalculate(AFontSize(10));
+  const wxCoord onScreen = image.GetWidth();
+  // A 600 dpi printer, and the zoom factor Printout uses for it
+  const wxString svgFile = wxFileName::CreateTempFileName(wxS("wxmprinter"));
+  wxSVGFileDC printer(svgFile, 1000, 1000, 600);
+  REQUIRE(printer.GetPPI().x == 600);
+  const double zoom = 600.0 / 96;
+  {
+    OnPaper paper(wxSize(100000, 100000));
+    g_cfg->SetRecalcContext(printer);
+    g_cfg->SetZoomFactor_temporarily(zoom);
+    image.ResetSize();
+    image.Recalculate(AFontSize(10));
+    // As much bigger as everything else on paper is. The 2 are the
+    // borders, a pixel each on screen and Scale_Px(1) on paper; the screen
+    // size is rounded to whole pixels, which the zoom multiplies.
+    CHECK(image.GetWidth() - 2 * g_cfg->Scale_Px(1) == Approx(zoom * (onScreen - 2)).margin(zoom));
+  }
+  g_cfg->SetRecalcContext(*g_dc);
+  g_cfg->SetZoomFactor_temporarily(oldZoom);
+  wxRemoveFile(svgFile);
+}
+
+SCENARIO("Switching the worksheet to the page view makes it as wide as a page") {
+  const wxSize oldCanvas = g_cfg->GetCanvasSize();
+  g_ws->SetPageView(true);
+  THEN("the layout gets a page's width") {
+    CHECK(g_ws->PageView());
+    CHECK(g_cfg->GetCanvasSize().x ==
+          g_cfg->PageViewLeftEdge() + g_cfg->PageSizeInWorksheet().x);
+  }
+  g_ws->SetPageView(false);
+  THEN("and the window's width again when switched off") {
+    CHECK(!g_ws->PageView());
+    CHECK(g_cfg->GetCanvasSize().x == g_ws->GetClientSize().x);
+  }
+  g_cfg->SetCanvasSize(oldCanvas);
 }
 
 class TestApp : public wxApp {

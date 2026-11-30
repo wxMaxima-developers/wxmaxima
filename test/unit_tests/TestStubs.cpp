@@ -40,6 +40,8 @@ wxColour Configuration::GetColor(TextStyle) { return {}; }
 bool Configuration::HideMarkerForThisMessage(const wxString &) { return false; }
 wxBrush Configuration::GetTooltipBrush() const { return *wxWHITE_BRUSH; }
 void Configuration::NotifyOfCellRedraw(const Cell *) {}
+// No page view here: the layout gets the canvas as it is.
+wxSize Configuration::GetLayoutCanvasSize() const { return GetCanvasSize(); }
 // The canvas width, so a test can make room for an image by setting it; 1, as
 // this stub always used to return, while it is unset.
 long Configuration::GetLineWidth() const {

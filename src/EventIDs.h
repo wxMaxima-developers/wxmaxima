@@ -568,6 +568,10 @@ public:
   static const wxWindowIDRef menu_autocomplete_templates;
   static const wxWindowIDRef menu_paste_input;
   static const wxWindowIDRef menu_fullscreen;
+  //! View > Page view: show the worksheet as it would be printed
+  static const wxWindowIDRef menu_page_view;
+  //! Edit > Page settings: the paper the current document is printed on
+  static const wxWindowIDRef menu_page_settings;
   static const wxWindowIDRef menu_show_logwindow;
   static const wxWindowIDRef menu_remove_output;
   static const wxWindowIDRef menu_list_create_from_elements;

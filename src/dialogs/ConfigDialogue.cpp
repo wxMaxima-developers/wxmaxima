@@ -45,6 +45,8 @@
 #include "ArtProvider.h"
 #include "WrappingStaticText.h"
 #include "wxMaximaArtProvider.h"
+#include "PageSettingsPanel.h"
+#include <wx/notebook.h>
 
 
 #include "MathParser.h"
@@ -127,8 +129,8 @@ int ConfigDialogue::GetImageSize() {
   }
 }
 
-ConfigDialogue::ConfigDialogue(wxWindow *parent)
-  : wxPropertySheetDialog() {
+ConfigDialogue::ConfigDialogue(wxWindow *parent, const Configuration *worksheetConfiguration)
+  : wxPropertySheetDialog(), m_worksheetConfiguration(worksheetConfiguration) {
 #ifdef WXM_USE_AI_TOOLS
   // Set true for as long as this dialog's controls exist; an in-flight
   // model fetch reads it before touching any of them (see
@@ -201,7 +203,7 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent)
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_DOCUMENT_EXPORT, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_OPTIONS, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_MEDIA_PLAYBACK_START, wxART_OTHER, wxSize(imgSize, imgSize)));
-  imageList.push_back(wxArtProvider::GetBitmapBundle(wxART_PRINT, wxART_OTHER, wxSize(imgSize, imgSize)));
+  imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_PAGE_SETTINGS, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_VIEW_REFRESH, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_AI_CHAT, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_ACCESSIBILITY, wxART_OTHER, wxSize(imgSize, imgSize)));
@@ -214,7 +216,7 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent)
   m_notebook->AddPage(CreateExportPanel(), _("Export"), false, 3);
   m_notebook->AddPage(CreateOptionsPanel(), _("Options"), false, 4);
   m_notebook->AddPage(CreateStartupPanel(), _("Startup commands"), false, 5);
-  m_notebook->AddPage(CreatePrintPanel(), _("Printout settings"), false, 6);
+  m_notebook->AddPage(CreatePageSettingsPanel(), _("Page settings"), false, 6);
   m_toolBarSections = new ToolBarSectionsPanel(m_notebook);
   m_toolBarSections->SetMinSize(wxSize(GetContentScaleFactor() * mMinPanelWidth,
                                        GetContentScaleFactor() * mMinPanelHeight));
@@ -430,8 +432,6 @@ void ConfigDialogue::SetCheckboxValues() {
                               "screens. Therefore this setting was introduces that selects the "
                               "factor by which the HTML export increases the resolution in respect "
                               "to the default value."));
-  m_printScale->SetToolTip(_("A scale factor for the printout. Helpful for "
-                             "printing big equations on small pdf pages."));
   m_exportContainsWXMX->SetToolTip(
                                    _("If this option is set the .wxmx source of the current file is copied "
                                      "to a place a link to is put into the result of an export."));
@@ -523,10 +523,7 @@ void ConfigDialogue::SetCheckboxValues() {
   m_texPreamble->SetValue(configuration->TexPreamble());
   m_autoSave->SetValue(!configuration->AutoSaveAsTempFile());
 
-  m_printMargin_Right->SetValue(configuration->PrintMargin_Right());
-  m_printMargin_Left->SetValue(configuration->PrintMargin_Left());
-  m_printMargin_Top->SetValue(configuration->PrintMargin_Top());
-  m_printMargin_Bot->SetValue(configuration->PrintMargin_Bot());
+  m_defaultPageSettings->SetSettings(configuration->DefaultPageSettings());
   m_maximaEnvVariables->BeginBatch();
   if (m_maximaEnvVariables->GetNumberRows() > 0)
     m_maximaEnvVariables->DeleteRows(0, m_maximaEnvVariables->GetNumberRows());
@@ -602,7 +599,6 @@ void ConfigDialogue::SetCheckboxValues() {
   m_autoWrap->SetSelection(val);
   m_labelWidth->SetValue(configuration->LabelWidth());
   m_bitmapScale->SetValue(configuration->BitmapScale());
-  m_printScale->SetValue(configuration->PrintScale());
   m_fixReorderedIndices->SetValue(configuration->FixReorderedIndices());
   m_incrementalSearch->SetValue(configuration->IncrementalSearch());
   m_notifyIfIdle->SetValue(configuration->NotifyIfIdle());
@@ -2795,7 +2791,7 @@ bool ConfigDialogue::AddCustomAiProviderDialog() {
 }
 #endif
 
-wxWindow *ConfigDialogue::CreatePrintPanel() {
+wxWindow *ConfigDialogue::CreatePageSettingsPanel() {
   wxScrolled<wxPanel> *panel = new wxScrolled<wxPanel>(m_notebook, wxID_ANY);
   panel->SetScrollRate(5 * GetContentScaleFactor(),
                        5 * GetContentScaleFactor());
@@ -2804,74 +2800,39 @@ wxWindow *ConfigDialogue::CreatePrintPanel() {
 
   wxBoxSizer *vbox = new wxBoxSizer(wxVERTICAL);
 
-  wxStaticBoxSizer *miscSettingsSizer =
-    new wxStaticBoxSizer(wxVERTICAL, panel,
-                         _("Misc settings"));
-  wxBoxSizer *vbox2 = new wxBoxSizer(wxVERTICAL);
-  wxFlexGridSizer *printGrid_sizer = new wxFlexGridSizer(2);
-  printGrid_sizer->AddGrowableCol(1);
-  printGrid_sizer->Add(new wxStaticText(miscSettingsSizer->GetStaticBox(),
-                                        wxID_ANY, _("Print scale:")),
-                       0, wxUP | wxDOWN | wxALIGN_CENTER_VERTICAL, 0);
-  m_printScale = new wxSpinCtrlDouble(
-                                      miscSettingsSizer->GetStaticBox(),
-                                      wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                      wxSize(150 * GetContentScaleFactor(), -1),
-                                      wxSP_ARROW_KEYS, .1, 4, .1);
-  m_printScale->SetDigits(2);
-  m_printScale->SetIncrement(.1);
-  printGrid_sizer->Add(m_printScale, wxSizerFlags().Expand().Border(wxRIGHT,
-                                                                    5 * GetContentScaleFactor()));
-  vbox2->Add(printGrid_sizer, wxSizerFlags().Expand());
-  m_printBrackets = new wxCheckBox(miscSettingsSizer->GetStaticBox(), wxID_ANY,
+  // The paper: the default one, and the current document's, which overrides
+  // it if the document has page settings of its own (saved in its .wxmx).
+  wxNotebook *pages = new wxNotebook(panel, wxID_ANY);
+  m_defaultPageSettings = new PageSettingsPanel(pages, false);
+  pages->AddPage(m_defaultPageSettings, _("Default"), true);
+  if (m_worksheetConfiguration) {
+    m_documentPageSettings =
+      new PageSettingsPanel(pages, true, m_configuration->DefaultPageSettings());
+    m_documentPageSettings->SetDocumentSettings(
+      m_worksheetConfiguration->DocumentPageSettings());
+    pages->AddPage(m_documentPageSettings, _("This document"), false);
+    // A document that uses the default settings shows them, as they have
+    // just been edited.
+    pages->Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, [this](wxBookCtrlEvent &event) {
+      event.Skip();
+      m_documentPageSettings->SetDefaults(m_defaultPageSettings->GetSettings());
+    });
+  }
+  vbox->Add(pages, wxSizerFlags().Expand().Border(wxALL, 5 * GetContentScaleFactor()));
+
+  m_printBrackets = new wxCheckBox(panel, wxID_ANY,
                                    _("Print the cell brackets [drawn to their left]"));
-  vbox2->Add(m_printBrackets, wxSizerFlags());
-  miscSettingsSizer->Add(vbox2, wxSizerFlags().Expand());
-  vbox->Add(miscSettingsSizer, wxSizerFlags().Expand().Border(wxALL, 5 * GetContentScaleFactor()));
-
-  wxStaticBoxSizer *marginSizer =
-    new wxStaticBoxSizer(wxVERTICAL, panel,
-                         _("Print Margins"));
-  wxFlexGridSizer *dimensionSizer = new wxFlexGridSizer(2);
-  dimensionSizer->AddGrowableCol(1);
-  dimensionSizer->Add(new wxStaticText(marginSizer->GetStaticBox(), wxID_ANY, _("Top")),
-                      0, wxUP | wxDOWN | wxALIGN_CENTER_VERTICAL,
-                      0);
-  m_printMargin_Top = new wxSpinCtrl(marginSizer->GetStaticBox(), wxID_ANY);
-  m_printMargin_Top->SetRange(0, 100);
-  dimensionSizer->Add(m_printMargin_Top, wxSizerFlags().Expand().Border(wxRIGHT,
-                                                                        5 * GetContentScaleFactor()));
-
-  dimensionSizer->Add(new wxStaticText(marginSizer->GetStaticBox(), wxID_ANY, _("Bottom")),
-                      0, wxUP | wxDOWN | wxALIGN_CENTER_VERTICAL,
-                      0);
-  m_printMargin_Bot = new wxSpinCtrl(marginSizer->GetStaticBox(), wxID_ANY);
-  m_printMargin_Bot->SetRange(0, 100);
-  dimensionSizer->Add(m_printMargin_Bot, wxSizerFlags().Expand().Border(wxRIGHT,
-                                                                        5 * GetContentScaleFactor()));
-
-  dimensionSizer->Add(new wxStaticText(marginSizer->GetStaticBox(), wxID_ANY, _("Left")),
-                      0, wxUP | wxDOWN | wxALIGN_CENTER_VERTICAL,
-                      0);
-  m_printMargin_Left = new wxSpinCtrl(marginSizer->GetStaticBox(), wxID_ANY);
-  m_printMargin_Left->SetRange(0, 100);
-  dimensionSizer->Add(m_printMargin_Left, wxSizerFlags().Expand().Border(wxRIGHT,
-                                                                         5 * GetContentScaleFactor()));
-
-  dimensionSizer->Add(new wxStaticText(marginSizer->GetStaticBox(), wxID_ANY, _("Right")),
-                      0, wxUP | wxDOWN | wxALIGN_CENTER_VERTICAL,
-                      0);
-  m_printMargin_Right = new wxSpinCtrl(marginSizer->GetStaticBox(), wxID_ANY);
-  m_printMargin_Right->SetRange(0, 100);
-  dimensionSizer->Add(m_printMargin_Right, wxSizerFlags().Expand().Border(wxRIGHT,
-                                                                          5 * GetContentScaleFactor()));
-  marginSizer->Add(dimensionSizer, wxSizerFlags().Expand());
-  vbox->Add(marginSizer,
-            wxSizerFlags().Expand().Border(wxALL, 5 * GetContentScaleFactor()));
+  vbox->Add(m_printBrackets, wxSizerFlags().Border(wxALL, 5 * GetContentScaleFactor()));
   panel->SetSizer(vbox);
   panel->FitInside();
 
   return panel;
+}
+
+std::optional<wxm::PageSettings> ConfigDialogue::DocumentPageSettings() const {
+  if (!m_documentPageSettings)
+    return std::nullopt;
+  return m_documentPageSettings->GetDocumentSettings();
 }
 
 TextStyle ConfigDialogue::GetSelectedStyle() const {
@@ -3152,7 +3113,6 @@ void ConfigDialogue::WriteSettings() {
   configuration->LabelWidth(m_labelWidth->GetValue());
   configuration->RecentItems(m_recentItems->GetValue());
   configuration->BitmapScale(m_bitmapScale->GetValue());
-  configuration->PrintScale(m_printScale->GetValue());
   configuration->FixReorderedIndices(m_fixReorderedIndices->GetValue());
   configuration->IncrementalSearch(m_incrementalSearch->GetValue());
   configuration->NotifyIfIdle(m_notifyIfIdle->GetValue());
@@ -3234,10 +3194,7 @@ void ConfigDialogue::WriteSettings() {
   configuration->DigitGrouping(m_digitGrouping->GetValue());
   configuration->DigitGroupingMinDigits(m_digitGroupingMinDigits->GetValue());
 
-  configuration->PrintMargin_Right(m_printMargin_Right->GetValue());
-  configuration->PrintMargin_Left(m_printMargin_Left->GetValue());
-  configuration->PrintMargin_Top(m_printMargin_Top->GetValue());
-  configuration->PrintMargin_Bot(m_printMargin_Bot->GetValue());
+  configuration->DefaultPageSettings(m_defaultPageSettings->GetSettings());
 
   configuration->TeXExponentsAfterSubscript(
                                             m_TeXExponentsAfterSubscript->GetValue());

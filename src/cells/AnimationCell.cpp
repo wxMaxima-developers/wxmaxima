@@ -28,7 +28,6 @@
 */
 
 // 72 points per inch / 96 pixels per inch
-#define PRINT_SIZE_MULTIPLIER (72.0 / 96.0)
 
 #include "AnimationCell.h"
 #include "CellImpl.h"
@@ -286,9 +285,9 @@ void AnimationCell::Recalculate(AFontSize fontsize) const {
     // Make the cell as big as the biggest image plus its border.
     for (auto &i : m_images) {
       if (i != nullptr) {
-        if (m_configuration->GetPrinting()) {
-          i->Recalculate(m_configuration->GetZoomFactor() *
-                         PRINT_SIZE_MULTIPLIER);
+        if (m_configuration->PaperLayout()) {
+          // As big as on paper (Configuration::PaperImageScale())
+          i->Recalculate(m_configuration->PaperImageScale());
         } else {
           i->Recalculate(m_configuration->GetZoomFactor());
         }
@@ -332,9 +331,8 @@ void AnimationCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
     dc->DrawRectangle(wxRect(m_currentPoint.x, m_currentPoint.y - m_center, m_width, m_height));
 
     wxBitmap bitmap =
-      (m_configuration->GetPrinting()
-       ? m_images.at(m_displayed)->GetBitmap(
-                                             m_configuration->GetZoomFactor() * PRINT_SIZE_MULTIPLIER)
+      (m_configuration->PaperLayout()
+       ? m_images.at(m_displayed)->GetBitmap(m_configuration->PaperImageScale())
        : m_images.at(m_displayed)->GetBitmap());
     bitmapDC.SelectObject(bitmap);
 

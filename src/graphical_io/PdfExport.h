@@ -30,6 +30,7 @@
 #include <wx/string.h>
 #include <wx/cmndata.h>
 #include <memory>
+#include <optional>
 #include <vector>
 
 class Cell;
@@ -74,10 +75,10 @@ public:
       wxMaxima's user interface".
     */
     wxString language;
-    //! The paper size
-    wxPaperSize paper = wxPAPER_A4;
-    //! Portrait or landscape
-    wxPrintOrientation orientation = wxPORTRAIT;
+    //! The paper size; unset means the page settings' (Configuration::PageSettingsInUse())
+    std::optional<wxPaperSize> paper;
+    //! Portrait or landscape; unset means the page settings'
+    std::optional<wxPrintOrientation> orientation;
     //! Write a tagged (accessible) PDF?
     bool tagged = true;
   };
@@ -86,10 +87,10 @@ public:
 
     \param tree The first GroupCell of the worksheet. Only read: the export
                 works on a copy.
-    \param source The worksheet's configuration. The settings that decide what
-                  is shown (code cells, the print scale and margins, the
-                  styles) are taken from the user's configuration, as
-                  printing does.
+    \param source The worksheet's configuration. Whether code cells are
+                  shown and the page settings (paper, margins, scale; the
+                  document's own, if it has any) are taken from it; the
+                  styles from the user's configuration, as printing does.
   */
   PdfExport(GroupCell *tree, const Configuration *source, const Options &options);
   ~PdfExport();

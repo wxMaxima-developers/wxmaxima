@@ -772,6 +772,27 @@ a local TCP socket.
     each outline level's parent one level up and silently links a skipped
     level to the wrong one, so a bookmark's level is the number of open
     headings above it, not the heading's own depth.
+- **Page settings and the page view (discussion #2688,
+  `src/graphical_io/PageSettings.{h,cpp}`, `src/dialogs/PageSettingsPanel.{h,cpp}`).**
+  `Configuration::PageSettingsInUse()` is the one place printing, the PDF
+  export and View > Page View ask for the paper: the document's own settings
+  (`DocumentPageSettings()`, saved as `page_*` attributes on the .wxmx root,
+  reset by `Worksheet::ClearDocument()`, never written to wxConfig) or else
+  the defaults (`DefaultPageSettings()`, which are the old `Print/Margin/*`
+  and `printScale` keys plus `Print/Paper` and `Print/Orientation`). Margins
+  are millimetres everywhere; `Printout` used to subtract them as device
+  pixels. **`Configuration::PaperLayout()` vs `GetPrinting()`**: code that
+  decides a *size or a line break* for paper (matrices, images,
+  `LineWidth_em()`) asks `PaperLayout()`, which the page view sets too; code
+  that decides *looks* (colours, the screen-only markers, which bitmap to
+  blit) keeps asking `GetPrinting()`. A new paper-only layout rule that asks
+  `GetPrinting()` makes the page view stop matching the printout. The page
+  view only changes the canvas *width* (`WorksheetCanvasSize()`); things
+  that need a page's height use `GetLayoutCanvasSize()`, because the
+  canvas height still drives Page Up/Down. Images on paper are scaled by
+  `PaperImageScale()`; before 2026-11 printing used zoom x 3/4, which counted
+  the printer's resolution twice and stretched every plot to the page width
+  (`test_PageBreaks` catches that with a 600 dpi `wxSVGFileDC`).
 - **The clipboard's PDF (`src/graphical_io/PDFout.{h,cpp}`)** is a
   one-page PDF cut to the copied cells, made from `OutCommon` like the SVG.
   The page size is only known after the layout, which needs a DC measuring

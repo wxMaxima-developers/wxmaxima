@@ -29,7 +29,6 @@
 */
 
 // 72 points per inch / 96 pixels per inch
-#define PRINT_SIZE_MULTIPLIER (72.0 / 96.0)
 #define SELECTION_BORDER_WDTH Scale_Px(3)
 
 #include "ImgCell.h"
@@ -143,10 +142,11 @@ void ImgCell::Recalculate(AFontSize fontsize) const {
     //  - This doesn't cost much time and
     //  - as image cell's sizes might change when the resolution does
     //    we might have intermittent calculation issues otherwise
-    if (m_configuration->GetPrinting()) {
-      m_image->Recalculate(m_configuration->GetZoomFactor() *
-                           PRINT_SIZE_MULTIPLIER);
-      m_imageBorderWidth = Scale_Px(1);
+    if (m_configuration->PaperLayout()) {
+      // As big as on paper (in the page view, too)
+      m_image->Recalculate(m_configuration->PaperImageScale());
+      if (m_configuration->GetPrinting())
+        m_imageBorderWidth = Scale_Px(1);
     } else
       m_image->Recalculate();
     m_width = m_image->m_width + 2 * m_imageBorderWidth;
@@ -177,8 +177,11 @@ void ImgCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
     if (m_drawRectangle || m_drawBoundingBox)
       dc->DrawRectangle(wxRect(point.x, point.y - m_center, m_width, m_height));
 
+    // GetBitmap() recalculates the image's size for the scale it is given:
+    // in the page view that has to be the one Recalculate() used.
     wxBitmap bitmap =
       (m_configuration->GetPrinting() ? m_image->GetUnscaledBitmap()
+       : m_configuration->PaperLayout() ? m_image->GetBitmap(m_configuration->PaperImageScale())
        : m_image->GetBitmap());
     bitmapDC.SelectObject(bitmap);
 

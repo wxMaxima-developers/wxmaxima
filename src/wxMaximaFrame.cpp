@@ -876,6 +876,9 @@ void wxMaximaFrame::SetupEditMenu() {
                      EventIDs::popid_comment_selection, _("Comment selection\tCtrl+/"),
                      _("Comment out the currently selected text"), wxITEM_NORMAL);
   m_EditMenu->AppendSeparator();
+  m_EditMenu->Append(EventIDs::menu_page_settings, _("Page Settings..."),
+                     _("The paper this document is printed and exported to PDF on"),
+                     wxITEM_NORMAL);
 #if defined __WXOSX__
   // is it really necessary to name the menu on OSX other as the default?
   m_EditMenu->Append(wxID_PREFERENCES, _("Preferences...\tCtrl+,"), _("Configure wxMaxima"));
@@ -1009,6 +1012,9 @@ void wxMaximaFrame::SetupViewMenu() {
                               _("Display string quotation marks"));
 
   m_viewMenu->AppendSeparator();
+  m_viewMenu->AppendCheckItem(EventIDs::menu_page_view, _("Page View"),
+                              _("Show the worksheet as wide as the printed page, laid "
+                                "out as it will be printed, with the page breaks marked"));
   m_viewMenu->Append(wxID_ZOOM_IN, _("Zoom &In\tCtrl++"), _("Zoom in 10%"));
   m_viewMenu->Append(wxID_ZOOM_OUT, _("Zoom Ou&t\tCtrl+-"), _("Zoom out 10%"));
   // zoom submenu

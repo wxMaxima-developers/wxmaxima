@@ -601,6 +601,13 @@ public:
     for that to work.
   */
   void OnPaint(wxPaintEvent &event);
+  /*! In the page view: draws a dashed line where each page but the first starts
+
+    \param pageStarts What wxm::BreakIntoPages() says for a page's height.
+    \param top, bottom The part of the worksheet being redrawn.
+  */
+  void DrawPageBreaks(wxDC &dc, const std::vector<wxCoord> &pageStarts,
+                      wxCoord top, wxCoord bottom);
   //! Draws a groupcell on the DC
   void DrawGroupCell(wxDC &dc, wxDC &adc, GroupCell &cell);
   /*! Draws a groupcell in a bitmap and then blits it onto the DC
@@ -2033,6 +2040,21 @@ public:
 
   // methods for zooming the document in and out
   void SetZoomFactor(double newzoom);
+
+  /*! Shows the worksheet as it would be printed, or as wide as the window again
+
+    See Configuration::PageView(): the worksheet becomes as wide as a page,
+    matrices and images are laid out as on paper and a dashed line marks
+    where each page ends.
+  */
+  void SetPageView(bool pageView);
+  //! Is the worksheet shown as it would be printed? See SetPageView()
+  bool PageView() const { return m_configuration->PageView(); }
+  /*! Lays the worksheet out anew after the page settings have changed
+
+    Only needed in the page view: nothing else on screen depends on them.
+  */
+  void PageSettingsChanged();
 
   void CommentSelection();
 
