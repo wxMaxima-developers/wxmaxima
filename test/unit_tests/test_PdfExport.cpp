@@ -368,8 +368,8 @@ std::string Utf8(wxUint32 c) {
 } // namespace
 
 SCENARIO("PDF export is available in this build") {
-  // cmake/WxmPdfDoc.cmake decides that; this makes a CI job without the
-  // submodule fail loudly instead of skipping every check below.
+  // cmake/WxmPdfDoc.cmake decides that; this makes a CI job built without
+  // it fail loudly instead of skipping every check below.
 #ifdef WXM_USE_WXPDFDOC
   CHECK(PdfExport::Available());
   CHECK(PdfExport::Diagnosis().Contains(wxS("wxPdfDocument")));

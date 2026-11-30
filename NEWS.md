@@ -1,5 +1,10 @@
 # Current development version
 
+- wxPdfDocument, which the PDF export is made with, is now part of
+  wxMaxima's source code (in `thirdparty/wxpdfdoc`) instead of a git
+  submodule, so the export is built from GitHub's automatic "Source code"
+  archives, too. `thirdparty/update-wxpdfdoc.sh` refreshes the copy, and
+  `-DWXM_USE_WXPDFDOC=OFF` still builds without it.
 - Help > About names the libraries wxMaxima is made with, wxWidgets and
   wxPdfDocument, with their web sites, and the third-party notices now
   include wxPdfDocument's licence and those of the code it contains.

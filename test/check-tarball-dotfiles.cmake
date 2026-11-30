@@ -23,15 +23,10 @@ foreach(var GIT_EXECUTABLE SOURCE_DIR WORK_DIR)
   endif()
 endforeach()
 
-# The release tarball also contains the git submodules (thirdparty/wxpdfdoc,
-# appended by the release job in compile_ubuntu.yml, since git archive leaves
-# submodules out), so their own git archive is checked as well -- if they are
-# checked out.
+# Vendored code (thirdparty/wxpdfdoc) is part of this tree, so it is covered
+# too; thirdparty/update-wxpdfdoc.sh deletes the dot files it would bring.
 file(MAKE_DIRECTORY "${WORK_DIR}")
 set(trees "${SOURCE_DIR}")
-if(EXISTS "${SOURCE_DIR}/thirdparty/wxpdfdoc/.git")
-  list(APPEND trees "${SOURCE_DIR}/thirdparty/wxpdfdoc")
-endif()
 
 set(total 0)
 foreach(tree IN LISTS trees)
