@@ -44,9 +44,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
       - name: Cache wxWidgets
         uses: actions/cache@v6
         env:

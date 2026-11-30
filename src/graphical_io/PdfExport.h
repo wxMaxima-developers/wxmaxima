@@ -52,7 +52,7 @@ class GroupCell;
     alternate text and its MathML as an associated file, and a figure (a
     plot) the command that drew it.
 
-  The drawing needs wxPdfDocument (thirdparty/wxpdfdoc, see
+  The drawing needs wxPdfDocument (vendored in thirdparty/wxpdfdoc, see
   cmake/WxmPdfDoc.cmake): without it, Available() is false and Write() fails.
 
   The export uses a copy of the worksheet laid out with a configuration of
@@ -112,7 +112,7 @@ public:
   /*! What Help > Troubleshooting says about the PDF export
 
     Without it, this names the reason CMake found when configuring the build
-    (the git submodule wasn't checked out, fontconfig is missing, ...), the
+    (fontconfig is missing, it was switched off, ...), the
     same reason the configure step's feature summary prints.
   */
   static wxString Diagnosis();

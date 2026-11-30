@@ -1,5 +1,10 @@
 # Current development version
 
+- wxPdfDocument, which the PDF export is made with, is now part of
+  wxMaxima's source code (in `thirdparty/wxpdfdoc`) instead of a git
+  submodule, so the export is built from GitHub's automatic "Source code"
+  archives, too. `thirdparty/update-wxpdfdoc.sh` refreshes the copy, and
+  `-DWXM_USE_WXPDFDOC=OFF` still builds without it.
 - The log line and Help > Troubleshooting now say which SVG renderer the
   loaded wxWidgets really uses, found by rendering a test image, instead of
   trusting the wx/setup.h wxMaxima was compiled against. If the two disagree
