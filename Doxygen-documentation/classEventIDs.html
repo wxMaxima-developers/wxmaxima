@@ -70,6 +70,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pub-static-attribs">Static Public Attributes</a>  </div>
   <div class="headertitle"><div class="title">EventIDs Class Reference</div></div>
 </div><!--header-->
@@ -80,6 +81,12 @@ $(function() {
 
 <p><code>#include &lt;<a class="el" href="EventIDs_8h_source.html">EventIDs.h</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a857b9215482c2f2484de9cd1defcec3c"><td class="memItemLeft" align="right" valign="top">static wxWindowID&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEventIDs.html#a857b9215482c2f2484de9cd1defcec3c">ReserveIdRange</a> (int count)</td></tr>
+<tr class="memdesc:a857b9215482c2f2484de9cd1defcec3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserves <code>count</code> consecutive ids for the program's whole lifetime.  <br /></td></tr>
+<tr class="separator:a857b9215482c2f2484de9cd1defcec3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a13cc341d0e8d047c19e1b982344bc156"><td class="memItemLeft" align="right" valign="top"><a id="a13cc341d0e8d047c19e1b982344bc156" name="a13cc341d0e8d047c19e1b982344bc156"></a>
@@ -2221,7 +2228,41 @@ static const wxWindowIDRef&#160;</td><td class="memItemRight" valign="bottom"><b
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The class that contains all event IDs <a class="el" href="classwxMaxima.html">wxMaxima</a> needs. </p>
-</div><h2 class="groupheader">Field Documentation</h2>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a857b9215482c2f2484de9cd1defcec3c" name="a857b9215482c2f2484de9cd1defcec3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a857b9215482c2f2484de9cd1defcec3c">&#9670;&#160;</a></span>ReserveIdRange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxWindowID EventIDs::ReserveIdRange </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>count</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reserves <code>count</code> consecutive ids for the program's whole lifetime. </p>
+<p>Reserves <code>count</code> consecutive ids and keeps every one of them reserved.</p>
+<p>Returns the first one. Unlike wxWindow::NewControlId(count), the ids stay reserved after a menu item using them has been destroyed, so the next menu can use them again (GH #2660). Use it for every range of ids.</p>
+<p>wxWindow::NewControlId(count) only <em>reserves</em> the ids. The first time one of them is used &ndash; by a menu item, a tool or a window, all of which hold their id in a wxWindowIDRef &ndash; its reference count starts; when the last such user is destroyed, wxWidgets hands the id back to the free pool. The static wxWindowIDRef each range is stored in only holds the range's <em>first</em> id, so every other id of the range was returned to the pool as soon as the menu using it went away: the recent-documents menu of a closed window, or a right-click menu once it closed. Using such an id again &ndash; the next window's recent-documents menu, the next right-click &ndash; made wxWidgets assert "id
+should first be reserved" (GH #2660, seen on macOS, where a new window is created in the same process), and the pool was free to give the id to something else meanwhile.</p>
+<p>Holding a wxWindowIDRef on every id of the range for the program's lifetime keeps them all reserved, as the single-id entries of this file already are. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Field Documentation</h2>
 <a id="a880faeebc10c4a36fb9114f7ddbc455e" name="a880faeebc10c4a36fb9114f7ddbc455e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a880faeebc10c4a36fb9114f7ddbc455e">&#9670;&#160;</a></span>menu_copy_uuid</h2>
 
