@@ -732,7 +732,7 @@ a local TCP socket.
   everyone building from one got no PDF export. **Never edit the vendored
   files**: `thirdparty/update-wxpdfdoc.sh` replaces the directory wholesale
   and records the source commit in `thirdparty/wxpdfdoc/VENDORED.md`; it
-  copies only what `cmake/WxmPdfDoc.cmake` compiles (no samples, docs,
+  copies only what `thirdparty/CMakeLists.txt` compiles (no samples, docs,
   font definition files, brotli encoder or zint), so a source file added to
   that CMake list has to be added to the script too. The
   `update_wxpdfdoc` workflow runs the script and opens a PR: by hand from

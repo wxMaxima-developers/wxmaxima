@@ -9,7 +9,7 @@ repository below and run that script again.
 - Commit: 2b151c66d810815b218411175b827a57eff9075a (2026-11-25)
 - Version: wxPdfDocument 1.4.1
 
-Only what `cmake/WxmPdfDoc.cmake` compiles is copied, plus the licences:
+Only what `thirdparty/CMakeLists.txt` compiles is copied, plus the licences:
 `include/`, `src/` (without the barcode code, which needs the zint
 library) and the WOFF2 decoder with brotli's decompressor from
 `thirdparty/woff2/`. Left out are the samples, documentation, build

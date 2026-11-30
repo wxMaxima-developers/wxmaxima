@@ -5,7 +5,7 @@
 # submodule, but GitHub's automatic "Source code" archives never contain
 # submodules, so everyone building from one of those got a wxMaxima without
 # PDF export. The library is therefore copied into the source tree instead --
-# only the parts cmake/WxmPdfDoc.cmake compiles, plus the licences: no samples,
+# only the parts thirdparty/CMakeLists.txt compiles, plus the licences: no samples,
 # documentation, build systems, font definition files (the export only uses
 # the system's fonts and the compiled-in core font metrics) or the zint
 # barcode library.
@@ -116,7 +116,7 @@ repository below and run that script again.
 - Commit: $commit ($commit_date)
 - Version: ${version:-unknown}
 
-Only what \`cmake/WxmPdfDoc.cmake\` compiles is copied, plus the licences:
+Only what \`thirdparty/CMakeLists.txt\` compiles is copied, plus the licences:
 \`include/\`, \`src/\` (without the barcode code, which needs the zint
 library) and the WOFF2 decoder with brotli's decompressor from
 \`thirdparty/woff2/\`. Left out are the samples, documentation, build
