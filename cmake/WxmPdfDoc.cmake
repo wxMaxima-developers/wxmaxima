@@ -7,27 +7,29 @@
 # font lacks are taken from another installed font, as on screen), embedding
 # every font, and tagged (accessible) PDF with MathML attached to formulas.
 #
-# It is a git submodule in thirdparty/wxpdfdoc, compiled into a static
-# library here: wxpdfdoc's own build systems (autotools, premake, Visual
-# Studio projects) can't be driven from a CMake build, and a system-wide
-# wxPdfDocument would lack the fork's features.
+# A copy of the parts of it we compile lives in thirdparty/wxpdfdoc
+# (vendored, not a git submodule: GitHub's automatic "Source code" archives
+# never contain submodules). thirdparty/update-wxpdfdoc.sh refreshes it, and
+# thirdparty/wxpdfdoc/VENDORED.md says which commit it is. It is compiled
+# into a static library (by thirdparty/CMakeLists.txt): wxpdfdoc's own build
+# systems (autotools, premake, Visual Studio projects) can't be driven from a
+# CMake build, and a system-wide wxPdfDocument would lack the fork's
+# features.
 #
 # Sets WXM_USE_WXPDFDOC (ON if the library is built) and defines the target
 # wxm_wxpdfdoc.
 
-option(WXM_USE_WXPDFDOC "Build the PDF export (needs the thirdparty/wxpdfdoc git submodule)" ON)
+option(WXM_USE_WXPDFDOC "Build the PDF export (with the wxPdfDocument copy in thirdparty/wxpdfdoc)" ON)
 
 set(WXM_WXPDFDOC_DIR "${CMAKE_SOURCE_DIR}/thirdparty/wxpdfdoc")
 # Why there is no PDF export, if there is none: for the feature summary and,
 # through BuildConfig.h, for Help > Troubleshooting.
 set(WXM_WXPDFDOC_MISSING_REASON "")
 
+# The copy is part of the source tree, so this only happens if a packager
+# removed it (or a refresh went wrong).
 if(WXM_USE_WXPDFDOC AND NOT EXISTS "${WXM_WXPDFDOC_DIR}/include/wx/pdfstructure.h")
-    if(EXISTS "${WXM_WXPDFDOC_DIR}/include/wx/pdfdocument.h")
-        set(WXM_WXPDFDOC_MISSING_REASON "thirdparty/wxpdfdoc is a wxPdfDocument without tagged PDF support, older than the version this wxMaxima expects. Run git submodule update in the source tree, or build from the wxmaxima-<version>.tar.xz attached to the release, which contains it.")
-    else()
-        set(WXM_WXPDFDOC_MISSING_REASON "The git submodule thirdparty/wxpdfdoc is not checked out (GitHub's own Source code archives never contain it). Run git submodule update --init in the source tree, or build from the wxmaxima-<version>.tar.xz attached to the release, which contains it.")
-    endif()
+    set(WXM_WXPDFDOC_MISSING_REASON "thirdparty/wxpdfdoc, the copy of wxPdfDocument that is part of wxMaxima's source code, is missing or incomplete. Restore it from wxMaxima's source archive or git, or run thirdparty/update-wxpdfdoc.sh.")
     message(STATUS "PDF export disabled: ${WXM_WXPDFDOC_MISSING_REASON}")
     set(WXM_USE_WXPDFDOC OFF)
 endif()

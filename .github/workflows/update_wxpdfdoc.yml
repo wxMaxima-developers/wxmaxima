@@ -1,0 +1,128 @@
+name: update_wxpdfdoc
+
+# Refreshes the vendored copy of wxPdfDocument (thirdparty/wxpdfdoc, what the
+# PDF export is drawn with) and opens a pull request with the result. The
+# copying itself is thirdparty/update-wxpdfdoc.sh; this only decides what to
+# copy from, and when.
+#
+# Two sources:
+#
+# - "fork": the main branch of our fork, wxMaxima-developers/wxpdfdoc, which
+#   carries what wxMaxima needs and upstream doesn't have yet (font
+#   fallback, tagged PDF, ...). Run this by hand after merging a fork PR.
+# - "upstream": the latest release of utelle/wxpdfdoc.
+#
+# The scheduled run is OFF until upstream contains our fork's changes:
+# switching to an upstream release before that would drop the features the
+# export depends on (test_PdfExport would fail, or the build would). To turn
+# it on, set the repository variable WXPDFDOC_SCHEDULED_SOURCE (Settings >
+# Secrets and variables > Actions > Variables) to "upstream" -- or to "fork"
+# for a monthly refresh from the fork. Once on upstream code, also remove the
+# SetEmbedAllFonts(true) calls in src/graphical_io/PdfExport.cpp and
+# PDFout.cpp: the upstream-bound version of that change embeds fonts in
+# PDF/A mode instead and has no such function.
+#
+# Two things to know about the pull requests this opens:
+# - They come from the GITHUB_TOKEN, and GitHub doesn't start workflows for
+#   events caused by that token, so CI doesn't run on them by itself. Close
+#   and reopen the pull request (or push to its branch) to start it.
+# - "Allow GitHub Actions to create and approve pull requests" has to be on
+#   (Settings > Actions > General), or the last step fails.
+
+on:
+  schedule:
+    # The 3rd of each month, 05:41 UTC -- an odd minute, as GitHub delays
+    # jobs scheduled on the hour. Does nothing while
+    # vars.WXPDFDOC_SCHEDULED_SOURCE is unset; see above.
+    - cron: '41 5 3 * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Copy from our fork (main) or from the latest upstream release'
+        type: choice
+        options: [fork, upstream]
+        default: fork
+      ref:
+        description: 'Branch, tag or commit to copy instead (optional)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update_wxpdfdoc:
+    if: github.event_name == 'workflow_dispatch' || vars.WXPDFDOC_SCHEDULED_SOURCE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout_git
+        uses: actions/checkout@v7
+
+      - name: Decide what to copy
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source || vars.WXPDFDOC_SCHEDULED_SOURCE }}
+          REF: ${{ inputs.ref }}
+        run: |
+             case "$SOURCE" in
+               fork)
+                 repo=https://github.com/wxMaxima-developers/wxpdfdoc.git
+                 ref="${REF:-main}" ;;
+               upstream)
+                 repo=https://github.com/utelle/wxpdfdoc.git
+                 if [ -z "$REF" ]; then
+                   REF=$(gh api repos/utelle/wxpdfdoc/releases/latest --jq .tag_name)
+                 fi
+                 ref="$REF" ;;
+               *)
+                 echo "::error::Unknown source '$SOURCE' (expected fork or upstream)"
+                 exit 1 ;;
+             esac
+             echo "repo=$repo" >> "$GITHUB_OUTPUT"
+             echo "ref=$ref" >> "$GITHUB_OUTPUT"
+             echo "Copying $ref from $repo"
+
+      - name: Copy
+        run: |
+             thirdparty/update-wxpdfdoc.sh --repo "${{ steps.source.outputs.repo }}" \
+                                            --ref "${{ steps.source.outputs.ref }}"
+             git add -A thirdparty/wxpdfdoc
+             if git diff --cached --quiet; then
+               echo "thirdparty/wxpdfdoc is up to date."
+               echo "CHANGED=no" >> "$GITHUB_ENV"
+             else
+               git diff --cached --stat
+               echo "CHANGED=yes" >> "$GITHUB_ENV"
+             fi
+
+      - name: Open a pull request
+        if: env.CHANGED == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ steps.source.outputs.repo }}
+          REF: ${{ steps.source.outputs.ref }}
+        run: |
+             commit=$(sed -n 's/^- Commit: \([0-9a-f]*\).*/\1/p' thirdparty/wxpdfdoc/VENDORED.md)
+             branch="update-wxpdfdoc/${commit:0:12}"
+             # One pull request per commit of wxPdfDocument: a later run for
+             # the same commit would only open a duplicate.
+             if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+               echo "Branch $branch exists already; nothing to do."
+               exit 0
+             fi
+             git config user.name "github-actions[bot]"
+             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+             git checkout -b "$branch"
+             git commit -m "Update the vendored wxPdfDocument to $REF
+
+             From $REPO_URL, commit $commit, by
+             thirdparty/update-wxpdfdoc.sh (.github/workflows/update_wxpdfdoc.yml)."
+             git push origin "$branch"
+             gh pr create --base main --head "$branch" \
+               --title "Update the vendored wxPdfDocument to $REF" \
+               --body "Made by the update_wxpdfdoc workflow: thirdparty/wxpdfdoc is now $REF of $REPO_URL (commit $commit), copied by thirdparty/update-wxpdfdoc.sh.
+
+             CI doesn't start on its own for a pull request the workflow opened: close and reopen this one to run it. Check that test_PdfExport passes before merging."

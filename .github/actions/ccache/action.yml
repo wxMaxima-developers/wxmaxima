@@ -29,9 +29,16 @@ inputs:
       cannot use.
     required: true
   max-size:
-    description: Upper bound for the cache, as for ccache's max_size.
+    description: >
+      Upper bound for the cache while the job runs, as for ccache's
+      max_size. It has to hold the restored cache and everything this job
+      adds at the same time: when it was 600M, the sanitizer build's cache
+      outgrew it mid-build (0.7 GB, 97 cleanups) and the next run found
+      only 56% of an unchanged tree. It costs nothing in the repository's
+      cache quota, since ccache-save trims the cache to what this job used
+      before saving it.
     required: false
-    default: 600M
+    default: 2G
   ccache:
     description: >
       How to run ccache from the runner's own bash. Only needs setting where

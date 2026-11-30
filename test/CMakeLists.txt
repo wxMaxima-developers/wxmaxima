@@ -447,8 +447,20 @@ if(GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
     set_property(TEST source_tarball_has_no_dotfiles APPEND PROPERTY LABELS unittest)
 endif()
 
-# wxworksheettopdf() through a real Maxima (needs the PDF export, i.e. the
-# thirdparty/wxpdfdoc submodule).
+# thirdparty/update-wxpdfdoc.sh, which refreshes the vendored wxPdfDocument,
+# tried out on a fake wxpdfdoc repository (no network needed): it must copy
+# exactly what is vendored now and leave out samples, zint, dot files, ...
+if(GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/thirdparty/wxpdfdoc/include")
+    add_test(
+        NAME check-update-wxpdfdoc
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/check-update-wxpdfdoc.sh"
+                "${CMAKE_SOURCE_DIR}"
+                "${CMAKE_CURRENT_BINARY_DIR}/update-wxpdfdoc-check")
+    set_property(TEST check-update-wxpdfdoc APPEND PROPERTY LABELS unittest)
+endif()
+
+# wxworksheettopdf() through a real Maxima (needs the PDF export, built from
+# the vendored thirdparty/wxpdfdoc).
 if(WXM_USE_WXPDFDOC)
     add_test(
         NAME wxworksheettopdf_batch
@@ -1788,6 +1800,7 @@ set(WXM_POSIX_TESTS
   check-wxmx-validity_intervals
   check-markdown
   check-shell-completion
+  check-update-wxpdfdoc
   check-lintian
   check-rpmlint)
 

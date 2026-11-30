@@ -33,6 +33,14 @@ race:libjavascriptcoregtk-4.1.so.0
 # in several).
 race:g_realloc
 race:g_main_context_unref
+# The same hand-over, third shape: the main thread wakes that context up by
+# write()ing its eventfd, which the WebKit thread created (seen in
+# test_HelpBrowserContent on 2026-11-30). TSan reports a file descriptor
+# created on one thread and used on another without a lock it can see. The
+# GLib frames are unsymbolized (g_wakeup_signal is internal), so match the
+# eventfd() interceptor in the creating stack instead. wxMaxima never calls
+# eventfd() itself; only GLib's wakeups do.
+race:eventfd
 # GDK locks a GRecMutex through GLib and unlocks it itself; TSan reports that
 # as unlocking a mutex the thread doesn't hold.
 mutex:libgdk-3.so.0

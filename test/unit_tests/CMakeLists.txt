@@ -176,6 +176,14 @@ target_include_directories(test_WizardCatalog PRIVATE ${CMAKE_SOURCE_DIR}/src ${
 target_link_libraries(test_WizardCatalog PRIVATE ${wxWidgets_LIBRARIES})
 add_test(WizardCatalog test_WizardCatalog)
 
+# Every id of EventIDs' id ranges stays reserved after the menu using it is
+# gone, so the next window's or popup's menu can use it again (GH #2660).
+# Needs no GUI: it uses the ids the way a menu item does, via wxWindowIDRef.
+add_executable(test_EventIdRanges test_EventIdRanges.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EventIdRanges PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
+target_link_libraries(test_EventIdRanges PRIVATE ${wxWidgets_LIBRARIES})
+add_test(EventIdRanges test_EventIdRanges)
+
 # The Matrix menu's wizards put each field where its label says (GH #647).
 add_executable(test_MatrixWizardRules test_MatrixWizardRules.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
 target_include_directories(test_MatrixWizardRules PRIVATE ${CMAKE_SOURCE_DIR}/src)
@@ -395,7 +403,8 @@ add_test(NAME SvgSize
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SvgSize>")
 
 # Plots are only made as SVG if wxWidgets' SVG renderer draws text, which
-# only LunaSVG does; checked against what wx/setup.h says the renderer is.
+# only LunaSVG does; checked against what wx/setup.h says the renderer is,
+# and so is the run-time probe telling NanoSVG and LunaSVG apart.
 add_executable(test_SvgTextProbe
     test_SvgTextProbe.cpp ${CMAKE_SOURCE_DIR}/src/SvgBitmap.cpp
     ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})

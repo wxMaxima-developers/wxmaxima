@@ -35,8 +35,6 @@ jobs:
       - name: Checkout_git
         uses: actions/checkout@v7
         with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
           fetch-depth: 1
       - name: check-translations-not-wiped
         run: |
@@ -61,8 +59,6 @@ jobs:
       - name: Checkout_git
         uses: actions/checkout@v7
         with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
           # We must fetch at least the immediate parents so that if this is
           # a pull request then we can checkout the head.
           fetch-depth: 15
@@ -175,13 +171,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/Version')
         run: |
              VERSION="${GITHUB_REF_NAME#Version-}"
+             # thirdparty/wxpdfdoc (the PDF export) is vendored, so this
+             # already contains it.
              git archive --prefix="wxmaxima-${VERSION}/" -o "wxmaxima-${VERSION}.tar" HEAD
-             # git archive leaves submodules out: append thirdparty/wxpdfdoc,
-             # without which the PDF export isn't built. Its .gitattributes
-             # keeps its dot files out, like ours (source_tarball_has_no_dotfiles).
-             git -C thirdparty/wxpdfdoc archive --prefix="wxmaxima-${VERSION}/thirdparty/wxpdfdoc/" -o "$PWD/wxpdfdoc.tar" HEAD
-             tar --concatenate -f "wxmaxima-${VERSION}.tar" wxpdfdoc.tar
-             rm wxpdfdoc.tar
              xz -9 "wxmaxima-${VERSION}.tar"
              mv "wxmaxima-${VERSION}.tar.xz" build-release/
              # sha256sum records whatever path it's given; strip the
@@ -216,8 +208,6 @@ jobs:
       - name: Checkout_git
         uses: actions/checkout@v7
         with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
           # We must fetch at least the immediate parents so that if this is
           # a pull request then we can checkout the head.
           fetch-depth: 15
@@ -283,9 +273,6 @@ jobs:
     steps:
       - name: Checkout_git
         uses: actions/checkout@v7
-        with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
       - name: install_packages
         # Caches the downloaded .debs; see the action for why.
         uses: ./.github/actions/apt-install
@@ -351,8 +338,6 @@ jobs:
       - name: Checkout_git
         uses: actions/checkout@v7
         with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
           # We must fetch at least the immediate parents so that if this is
           # a pull request then we can checkout the head.
           fetch-depth: 15
@@ -409,9 +394,6 @@ jobs:
     steps:
       - name: Checkout_git
         uses: actions/checkout@v7
-        with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
       - name: install_packages
         # Caches the downloaded .debs; see the action for why.
         uses: ./.github/actions/apt-install
@@ -448,8 +430,6 @@ jobs:
       - name: Checkout_git
         uses: actions/checkout@v7
         with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
           # We must fetch at least the immediate parents so that if this is
           # a pull request then we can checkout the head.
           fetch-depth: 15

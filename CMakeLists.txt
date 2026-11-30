@@ -231,7 +231,6 @@ endif()
 message(STATUS "Found wxWidgets: (found version \"${wxWidgets_VERSION_STRING}\")")
 include(${wxWidgets_USE_FILE})
 include(${CMAKE_SOURCE_DIR}/cmake/WxmFeatureSummary.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/WxmPdfDoc.cmake)
 
 # A static Windows wxWidgets built with LunaSVG (USE_LUNASVG=1, which makes
 # SVG plots possible, see SvgBitmap::RendersText()) needs its libwxlunasvg.a
@@ -265,6 +264,12 @@ if(CYGWIN)
     include_directories(AFTER SYSTEM "${CMAKE_SOURCE_DIR}/cmake/cygwin-wx-compat")
   endif()
 endif()
+
+# Only now: WxmPdfDoc.cmake adds thirdparty/ as a subdirectory, and a
+# subdirectory takes the include directories and wxWidgets_LIBRARIES as they
+# are when it is added. Included any earlier, wxPdfDocument missed the
+# Cygwin stand-in above and every file of it failed to compile there.
+include(${CMAKE_SOURCE_DIR}/cmake/WxmPdfDoc.cmake)
 
 # The AI tools (the AI chat sidebar, the AI connection monitor and their
 # options tab) only work reliably from wxWidgets 3.3.4 on, so older versions
