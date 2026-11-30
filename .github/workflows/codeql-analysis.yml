@@ -48,10 +48,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # No submodules: thirdparty/wxpdfdoc is third-party code whose
-          # findings aren't ours to fix, and CodeQL can't leave compiled paths out
-          # of its results. The build then has no PDF export (clang-tidy
-          # still analyses PdfExport.cpp).
           # We must fetch at least the immediate parents so that if this is
           # a pull request then we can checkout the head.
           fetch-depth: 15
@@ -79,7 +75,11 @@ jobs:
           mkdir build
           touch build build/build.ninja
           cd build
-          cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug ..
+          # Without the PDF export: thirdparty/wxpdfdoc is vendored third-party
+          # code whose findings aren't ours to fix, and CodeQL can't leave
+          # compiled paths out of its results (clang-tidy still analyses
+          # PdfExport.cpp).
+          cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWXM_USE_WXPDFDOC=OFF ..
           cmake --build .
           cd ..
 

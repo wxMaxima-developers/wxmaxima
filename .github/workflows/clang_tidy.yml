@@ -23,9 +23,6 @@ jobs:
     steps:
       - name: Checkout_git
         uses: actions/checkout@v7
-        with:
-          # thirdparty/wxpdfdoc, for the PDF export
-          submodules: true
       - name: install_packages
         # Caches the downloaded .debs; see the action for why.
         uses: ./.github/actions/apt-install

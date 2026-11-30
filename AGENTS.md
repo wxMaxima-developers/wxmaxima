@@ -725,21 +725,32 @@ a local TCP socket.
     the exit anyway. To check the handover live, run without one.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
-  wxPdfDocument, which is a git submodule (`thirdparty/wxpdfdoc`, our fork
-  wxMaxima-developers/wxpdfdoc, compiled into a static library by our own
-  CMake).** Without the submodule the build works and the export is off
-  (the maintainer prefers that to stopping configure, 2026-11). The configure
-  summary and Help > Troubleshooting say why and how to get it; the reason
-  reaches the app as `WXM_WXPDFDOC_MISSING_REASON` in `BuildConfig.h`.
-  Every CI checkout except CodeQL's and Coverity's therefore passes
-  `submodules: true`, and the release job appends the submodule to its
-  `git archive` tarball -- GitHub's own "Source code" archives lack it, so
-  packagers want the release's `wxmaxima-<version>.tar.xz`. Things worth
+  wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of
+  our fork wxMaxima-developers/wxpdfdoc we compile, built into a static
+  library by our own CMake).** It was a git submodule until 2026-11, but
+  GitHub's automatic "Source code" archives never contain submodules, so
+  everyone building from one got no PDF export. **Never edit the vendored
+  files**: `thirdparty/update-wxpdfdoc.sh` replaces the directory wholesale
+  and records the source commit in `thirdparty/wxpdfdoc/VENDORED.md`; it
+  copies only what `thirdparty/CMakeLists.txt` compiles (no samples, docs,
+  font definition files, brotli encoder or zint), so a source file added to
+  that CMake list has to be added to the script too. The
+  `update_wxpdfdoc` workflow runs the script and opens a PR: by hand from
+  the fork's main, and on a monthly schedule only once the repository
+  variable `WXPDFDOC_SCHEDULED_SOURCE` is set -- to `upstream` once
+  utelle/wxpdfdoc has our changes (then drop the `SetEmbedAllFonts(true)`
+  calls; see the workflow's header). `-DWXM_USE_WXPDFDOC=OFF` still turns
+  the export off; the configure summary and Help > Troubleshooting then say
+  why (`WXM_WXPDFDOC_MISSING_REASON` in `BuildConfig.h`), as they do when
+  fontconfig is missing. CodeQL and Coverity build with it off, because
+  their findings in vendored code aren't ours to fix and neither tool can
+  leave compiled paths out; flawfinder prunes `thirdparty`, and clang-tidy's
+  file regex is anchored to `^$PWD/src/`. Things worth
   knowing before changing it:
   - **The fork is where PDF features belong**: font fallback, embedding all
     fonts and tagging live there, with tests (`make check`), so they can go
     upstream to utelle/wxpdfdoc later. A fork fix is a PR there plus a
-    submodule bump here.
+    run of `thirdparty/update-wxpdfdoc.sh` (or the workflow) here.
   - **Text size**: `wxPdfDC` scaled fonts by the *screen's* PPI (72 on macOS),
     so output differed between machines; `SetFontResolution(96)` pins it,
     matching the 96-dpi layout the export does (zoom = 720/96 x print scale).
@@ -956,7 +967,10 @@ a local TCP socket.
   `wxBitmapBundle::FromSVG()` does `#if wxUSE_NANOSVG ... #elif
   wxUSE_LUNASVG`, so turning LunaSVG on changes nothing unless NanoSVG is
   turned off as well (`setup_inc.h` claims LunaSVG overrides it; the code
-  doesn't). The minGW job patches `include/wx/msw/setup.h` for exactly that
+  doesn't). Still true in wxWidgets master as of 2026-11. Which renderer the
+  *loaded* library uses is found at run time (`SvgBitmap::RendererInUse()`:
+  a clip path, which NanoSVG ignores), since the `setup.h` wxMaxima was
+  compiled against can describe a different wxWidgets than the one loaded. The minGW job patches `include/wx/msw/setup.h` for exactly that
   and builds with `USE_LUNASVG=1`; a static build then also needs
   `libwxlunasvg.a`, which FindwxWidgets doesn't know (top-level
   `CMakeLists.txt` adds it). LunaSVG reads fonts only from the system font
@@ -1917,7 +1931,7 @@ tried without rebuilding.
 - **Branches and pull requests:** one branch per feature or bugfix, cut fresh from `main`, PR when it is finished -- see "Branches and pull requests" at the top of this file for why reusing one long-lived branch has already caused trouble.
 - **Red CI:** fixing a failure is welcome whoever caused it, and causing one is nobody's fault -- but never make a test pass by removing or weakening it. See "A red CI is everyone's to fix" at the top of this file.
 - **Ubuntu CI jobs install packages through `.github/actions/apt-install`**, which keeps the downloaded `.deb`s in the Actions cache. Some runners get package files from `azure.archive.ubuntu.com` at tens of kB/s (package lists from the same host stay fast), which made the install step alone take 26-37 minutes and got jobs cancelled by `timeout-minutes` before compiling anything (2026-10-26). A job cancelled at exactly its timeout with the log ending in `Get:` lines is this, not a hanging test. Use the action for a new job's packages rather than a bare `apt-get install`.
-- **The compiling CI jobs go through ccache (`.github/actions/ccache` + `ccache-save`).** The first restores the job's cache and sets `CMAKE_<LANG>_COMPILER_LAUNCHER=ccache` in the environment, so no `cmake` line changes; the second prints the hit rate, evicts everything this job didn't touch, and saves the cache on `main` only (pull requests start from main's). Each job needs its own `key` and must install ccache itself, before the action. Precompiled headers need `CCACHE_SLOPPINESS=pch_defines,time_macros` (the action sets it), or ccache doesn't cache anything that includes `precomp.h`. **`pch_defines` is only safe together with `CCACHE_DEPEND=true`** (also set by the action): without depend mode, a direct-mode miss falls back to comparing preprocessor output, which has no `#define`s left, so a configure that only changed a macro in the generated `BuildConfig.h` got the old `.gch` back (2026-11, "'WXM_WXPDFDOC_MISSING_REASON' was not declared" on #2683). Depend mode hashes the headers the compiler's `-MD` output lists instead, which both Ninja and Make builds pass; with clang the PCH also needs `-Xclang -fno-pch-timestamp` (`src/CMakeLists.txt`), or every PCH user misses (measured: 89% hits on an unchanged tree without it, 100% with it). Measured locally (Debug, unity, PCH, unit tests, 4 cores): 569 s without ccache, 507 s with an empty cache, 49 s with one `.cpp` changed, 333 s with `Cell.h` changed; what's left is linking. Not used in the MSVC jobs (Visual Studio generator), CodeQL or Coverity (both need to see the compiler actually run).
+- **The compiling CI jobs go through ccache (`.github/actions/ccache` + `ccache-save`).** The first restores the job's cache and sets `CMAKE_<LANG>_COMPILER_LAUNCHER=ccache` in the environment, so no `cmake` line changes; the second prints the hit rate, evicts everything this job didn't touch (so the 2G `max-size` only matters while the job runs; 600M was too small for the sanitizer build and cost it half its hits), and saves the cache on `main` only (pull requests start from main's). Each job needs its own `key` and must install ccache itself, before the action. Precompiled headers need `CCACHE_SLOPPINESS=pch_defines,time_macros` (the action sets it), or ccache doesn't cache anything that includes `precomp.h`. **`pch_defines` is only safe together with `CCACHE_DEPEND=true`** (also set by the action): without depend mode, a direct-mode miss falls back to comparing preprocessor output, which has no `#define`s left, so a configure that only changed a macro in the generated `BuildConfig.h` got the old `.gch` back (2026-11, "'WXM_WXPDFDOC_MISSING_REASON' was not declared" on #2683). Depend mode hashes the headers the compiler's `-MD` output lists instead, which both Ninja and Make builds pass; with clang the PCH also needs `-Xclang -fno-pch-timestamp` (`src/CMakeLists.txt`), or every PCH user misses (measured: 89% hits on an unchanged tree without it, 100% with it). Measured locally (Debug, unity, PCH, unit tests, 4 cores): 569 s without ccache, 507 s with an empty cache, 49 s with one `.cpp` changed, 333 s with `Cell.h` changed; what's left is linking. Not used in the MSVC jobs (Visual Studio generator), CodeQL or Coverity (both need to see the compiler actually run).
 - **clang-tidy (`.clang-tidy`, `clang_tidy.yml`) fails CI for the check categories that are already clean** -- the workflow's `-warnings-as-errors` list, `bugprone-*`, `clang-analyzer-*`, `misc-*` and `modernize-*` so far; the other enabled categories are only reported. Only a handful of modernize checks are enabled (override, nullptr, make_unique, `= default`/`= delete`, emplace, range-for, C++ headers); the rest of that family (trailing return types, `[[nodiscard]]` everywhere, `auto` everywhere, ...) would be churn. Don't trust `-fix` blindly: its range-for loops name the variable after the container (`m_diffEntrie`, or one that shadows a member), and inserting a header re-sorts the whole include block. Clean up one category per PR, then add it to that list. Silence a deliberate exception with `// NOLINT(<check>): <reason>` on that line rather than disabling the check, and disable a check in `.clang-tidy` only with a comment saying why it is noise here. The checks found real bugs the first time round (a cell type that drew nothing, a typo in the TeX export, menu entries running their neighbour's command; the analyzer then found a use after free in the animation RTF export), so don't treat a new warning as style. **clang-tidy only sees the Linux build**: code behind
 `#ifdef __WXMSW__`/`__WXOSX__` is never analysed, which is how a `std::move()` of a
 string that the Windows and macOS branches still used shipped (2026-10, found by PREfast in
