@@ -59,6 +59,13 @@ public:
   static constexpr int NumberOfSuggestions = 10;
   //! How many IDs have we reserved for table of contents depths
   static constexpr int NumberOfTocLevels = 6;
+  /*! Reserves \p count consecutive ids for the program's whole lifetime
+
+    Returns the first one. Unlike wxWindow::NewControlId(count), the ids stay
+    reserved after a menu item using them has been destroyed, so the next
+    menu can use them again (GH #2660). Use it for every range of ids.
+  */
+  static wxWindowID ReserveIdRange(int count);
 /*! @{
   This list serves several purposes:
   - wxwidgets uses this list to tell us what kind of events it has to inform us about.

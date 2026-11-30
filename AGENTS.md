@@ -725,21 +725,32 @@ a local TCP socket.
     the exit anyway. To check the handover live, run without one.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
-  wxPdfDocument, which is a git submodule (`thirdparty/wxpdfdoc`, our fork
-  wxMaxima-developers/wxpdfdoc, compiled into a static library by our own
-  CMake).** Without the submodule the build works and the export is off
-  (the maintainer prefers that to stopping configure, 2026-11). The configure
-  summary and Help > Troubleshooting say why and how to get it; the reason
-  reaches the app as `WXM_WXPDFDOC_MISSING_REASON` in `BuildConfig.h`.
-  Every CI checkout except CodeQL's and Coverity's therefore passes
-  `submodules: true`, and the release job appends the submodule to its
-  `git archive` tarball -- GitHub's own "Source code" archives lack it, so
-  packagers want the release's `wxmaxima-<version>.tar.xz`. Things worth
+  wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of
+  our fork wxMaxima-developers/wxpdfdoc we compile, built into a static
+  library by our own CMake).** It was a git submodule until 2026-11, but
+  GitHub's automatic "Source code" archives never contain submodules, so
+  everyone building from one got no PDF export. **Never edit the vendored
+  files**: `thirdparty/update-wxpdfdoc.sh` replaces the directory wholesale
+  and records the source commit in `thirdparty/wxpdfdoc/VENDORED.md`; it
+  copies only what `thirdparty/CMakeLists.txt` compiles (no samples, docs,
+  font definition files, brotli encoder or zint), so a source file added to
+  that CMake list has to be added to the script too. The
+  `update_wxpdfdoc` workflow runs the script and opens a PR: by hand from
+  the fork's main, and on a monthly schedule only once the repository
+  variable `WXPDFDOC_SCHEDULED_SOURCE` is set -- to `upstream` once
+  utelle/wxpdfdoc has our changes (then drop the `SetEmbedAllFonts(true)`
+  calls; see the workflow's header). `-DWXM_USE_WXPDFDOC=OFF` still turns
+  the export off; the configure summary and Help > Troubleshooting then say
+  why (`WXM_WXPDFDOC_MISSING_REASON` in `BuildConfig.h`), as they do when
+  fontconfig is missing. CodeQL and Coverity build with it off, because
+  their findings in vendored code aren't ours to fix and neither tool can
+  leave compiled paths out; flawfinder prunes `thirdparty`, and clang-tidy's
+  file regex is anchored to `^$PWD/src/`. Things worth
   knowing before changing it:
   - **The fork is where PDF features belong**: font fallback, embedding all
     fonts and tagging live there, with tests (`make check`), so they can go
     upstream to utelle/wxpdfdoc later. A fork fix is a PR there plus a
-    submodule bump here.
+    run of `thirdparty/update-wxpdfdoc.sh` (or the workflow) here.
   - **Text size**: `wxPdfDC` scaled fonts by the *screen's* PPI (72 on macOS),
     so output differed between machines; `SetFontResolution(96)` pins it,
     matching the 96-dpi layout the export does (zoom = 720/96 x print scale).
@@ -956,7 +967,10 @@ a local TCP socket.
   `wxBitmapBundle::FromSVG()` does `#if wxUSE_NANOSVG ... #elif
   wxUSE_LUNASVG`, so turning LunaSVG on changes nothing unless NanoSVG is
   turned off as well (`setup_inc.h` claims LunaSVG overrides it; the code
-  doesn't). The minGW job patches `include/wx/msw/setup.h` for exactly that
+  doesn't). Still true in wxWidgets master as of 2026-11. Which renderer the
+  *loaded* library uses is found at run time (`SvgBitmap::RendererInUse()`:
+  a clip path, which NanoSVG ignores), since the `setup.h` wxMaxima was
+  compiled against can describe a different wxWidgets than the one loaded. The minGW job patches `include/wx/msw/setup.h` for exactly that
   and builds with `USE_LUNASVG=1`; a static build then also needs
   `libwxlunasvg.a`, which FindwxWidgets doesn't know (top-level
   `CMakeLists.txt` adds it). LunaSVG reads fonts only from the system font
@@ -1458,6 +1472,21 @@ tried without rebuilding.
   and doesn't start where the cell does --
   `EvaluationQueue::CommandPositionInCell()` maps that back; before it, the
   cursor landed in the wrong statement of a multi-statement cell.
+- **Every assumption about Maxima beyond its documented interface belongs
+  in `test/MaximaContract.cmake`** (`ctest -L maxima_contract`): an
+  internal Lisp function or variable wxMathML.lisp uses or replaces, the
+  shape of a prompt, question or error message the C++ side recognises, a
+  plot/draw internal. Each test says which wxMaxima code relies on it.
+  `.github/workflows/maxima_master.yml` builds Maxima's git master daily
+  (SBCL) and runs those plus every other Maxima-using test against it; a red
+  scheduled run opens or updates the issue "Maxima's development version
+  fails wxMaxima's tests" with the last Maxima commit that passed, and the
+  next green run closes it. This exists because Maxima's developers can't
+  see what we rely on, and every other job tests a released Maxima, so
+  retrieve's new argument (GH #2659) was found by a user. Known drift it
+  already shows: Maxima's master no longer has the Lisp variable `linel`,
+  which `wx-print-variable` still binds (harmless there: `$linel` is what
+  counts, but SBCL prints a style warning while loading wxMathML.lisp).
 - **`m_configCommands` (`wxMaxima.cpp`):** the string of startup/config commands
   sent to Maxima on connect (and again whenever settings change while it's
   running). **Every entry in it MUST be a `:lisp-quiet (...)` directive --
@@ -1917,7 +1946,7 @@ tried without rebuilding.
 - **Branches and pull requests:** one branch per feature or bugfix, cut fresh from `main`, PR when it is finished -- see "Branches and pull requests" at the top of this file for why reusing one long-lived branch has already caused trouble.
 - **Red CI:** fixing a failure is welcome whoever caused it, and causing one is nobody's fault -- but never make a test pass by removing or weakening it. See "A red CI is everyone's to fix" at the top of this file.
 - **Ubuntu CI jobs install packages through `.github/actions/apt-install`**, which keeps the downloaded `.deb`s in the Actions cache. Some runners get package files from `azure.archive.ubuntu.com` at tens of kB/s (package lists from the same host stay fast), which made the install step alone take 26-37 minutes and got jobs cancelled by `timeout-minutes` before compiling anything (2026-10-26). A job cancelled at exactly its timeout with the log ending in `Get:` lines is this, not a hanging test. Use the action for a new job's packages rather than a bare `apt-get install`.
-- **The compiling CI jobs go through ccache (`.github/actions/ccache` + `ccache-save`).** The first restores the job's cache and sets `CMAKE_<LANG>_COMPILER_LAUNCHER=ccache` in the environment, so no `cmake` line changes; the second prints the hit rate, evicts everything this job didn't touch, and saves the cache on `main` only (pull requests start from main's). Each job needs its own `key` and must install ccache itself, before the action. Precompiled headers need `CCACHE_SLOPPINESS=pch_defines,time_macros` (the action sets it), or ccache doesn't cache anything that includes `precomp.h`. **`pch_defines` is only safe together with `CCACHE_DEPEND=true`** (also set by the action): without depend mode, a direct-mode miss falls back to comparing preprocessor output, which has no `#define`s left, so a configure that only changed a macro in the generated `BuildConfig.h` got the old `.gch` back (2026-11, "'WXM_WXPDFDOC_MISSING_REASON' was not declared" on #2683). Depend mode hashes the headers the compiler's `-MD` output lists instead, which both Ninja and Make builds pass; with clang the PCH also needs `-Xclang -fno-pch-timestamp` (`src/CMakeLists.txt`), or every PCH user misses (measured: 89% hits on an unchanged tree without it, 100% with it). Measured locally (Debug, unity, PCH, unit tests, 4 cores): 569 s without ccache, 507 s with an empty cache, 49 s with one `.cpp` changed, 333 s with `Cell.h` changed; what's left is linking. Not used in the MSVC jobs (Visual Studio generator), CodeQL or Coverity (both need to see the compiler actually run).
+- **The compiling CI jobs go through ccache (`.github/actions/ccache` + `ccache-save`).** The first restores the job's cache and sets `CMAKE_<LANG>_COMPILER_LAUNCHER=ccache` in the environment, so no `cmake` line changes; the second prints the hit rate, evicts everything this job didn't touch (so the 2G `max-size` only matters while the job runs; 600M was too small for the sanitizer build and cost it half its hits), and saves the cache on `main` only (pull requests start from main's). Each job needs its own `key` and must install ccache itself, before the action. Precompiled headers need `CCACHE_SLOPPINESS=pch_defines,time_macros` (the action sets it), or ccache doesn't cache anything that includes `precomp.h`. **`pch_defines` is only safe together with `CCACHE_DEPEND=true`** (also set by the action): without depend mode, a direct-mode miss falls back to comparing preprocessor output, which has no `#define`s left, so a configure that only changed a macro in the generated `BuildConfig.h` got the old `.gch` back (2026-11, "'WXM_WXPDFDOC_MISSING_REASON' was not declared" on #2683). Depend mode hashes the headers the compiler's `-MD` output lists instead, which both Ninja and Make builds pass; with clang the PCH also needs `-Xclang -fno-pch-timestamp` (`src/CMakeLists.txt`), or every PCH user misses (measured: 89% hits on an unchanged tree without it, 100% with it). Measured locally (Debug, unity, PCH, unit tests, 4 cores): 569 s without ccache, 507 s with an empty cache, 49 s with one `.cpp` changed, 333 s with `Cell.h` changed; what's left is linking. Not used in the MSVC jobs (Visual Studio generator), CodeQL or Coverity (both need to see the compiler actually run).
 - **clang-tidy (`.clang-tidy`, `clang_tidy.yml`) fails CI for the check categories that are already clean** -- the workflow's `-warnings-as-errors` list, `bugprone-*`, `clang-analyzer-*`, `misc-*` and `modernize-*` so far; the other enabled categories are only reported. Only a handful of modernize checks are enabled (override, nullptr, make_unique, `= default`/`= delete`, emplace, range-for, C++ headers); the rest of that family (trailing return types, `[[nodiscard]]` everywhere, `auto` everywhere, ...) would be churn. Don't trust `-fix` blindly: its range-for loops name the variable after the container (`m_diffEntrie`, or one that shadows a member), and inserting a header re-sorts the whole include block. Clean up one category per PR, then add it to that list. Silence a deliberate exception with `// NOLINT(<check>): <reason>` on that line rather than disabling the check, and disable a check in `.clang-tidy` only with a comment saying why it is noise here. The checks found real bugs the first time round (a cell type that drew nothing, a typo in the TeX export, menu entries running their neighbour's command; the analyzer then found a use after free in the animation RTF export), so don't treat a new warning as style. **clang-tidy only sees the Linux build**: code behind
 `#ifdef __WXMSW__`/`__WXOSX__` is never analysed, which is how a `std::move()` of a
 string that the Windows and macOS branches still used shipped (2026-10, found by PREfast in
@@ -1926,6 +1955,9 @@ change touches them. Four analyzer checks are off because they only misfire on w
 - **A test that needs a POSIX shell goes into `WXM_POSIX_TESTS`** (`test/CMakeLists.txt`). That list labels its tests `needs_posix`, and the Windows jobs run `ctest -LE "unittest|needs_posix"`, so this is how a test that runs a `.sh` helper (`check-lintian.sh`, `check-xml-validity.sh`, ...) or otherwise assumes `/bin/sh` stays off MSW. A test missing from it fails there as `BAD_COMMAND`, which is how the minGW job went red on `main` in 2026-09 with four such tests. Configure now refuses a test whose `COMMAND` is a `check-*.sh` helper unless it is in the list, but that guard only recognises that one shape: a test that reaches a shell some other way still has to be added by hand. **A test that only sends Maxima a command and checks its output needs no shell at all**: use `wxm_add_wxmathml_test()`, which runs on every platform (GH #1775). Its regex is CMake's dialect, not grep's, so `(`, `)`, `+`, `?` and `|` need a backslash, and it searches stderr as well as stdout -- the old shell script searched stdout only, which made `load_symbol` fail wherever Maxima prints errors to stderr.
 - **A menu entry that opens the standard text-field wizard is one entry in `wxm::WizardCatalog()`** (`src/wizards/WizardCatalog.{h,cpp}`): title, description, a `#n#` command rule and its fields, and the menu/sidebar IDs that open it. `wxMaxima`'s constructor binds every ID listed there to `MaximaCommandMenus::CatalogWizard()`, so no `Bind()` and no `else if` branch is needed -- a forgotten `Bind()` is exactly how "Dito, and evaluate the result" sat in the Calculus menu doing nothing. `test_WizardCatalog` checks that each rule uses exactly the fields its wizard has. The Calculus, Numerical, Simplify, Equations, Matrix, List and Statistics menus and the worksheet's context menu have moved; the remaining `CommandWiz()` calls build their defaults at run time (the word under the cursor, a rewritten `%`) and stay in their handlers. When moving a wizard, **copy its strings byte for byte**: they are existing msgids, and changing one makes its translations fuzzy, so a wording fix is a commit of its own. A wizard label must be `_("...")`, not `wxS()`, or it is never offered for translation. The catalog is built inside a function, not at static initialisation, so `_()` runs once the language is set. A wizard needing checkboxes, choices, a grid or a file picker still gets a class of its own.
 - **Command-line options are defined once, in `src/CommandLineOptions.h`, and parsed GUI-free in `src/CommandLine.{h,cpp}`** (`wxm::cmdline::Parse()`/`Interpret()`; main.cpp only acts on the resulting `Settings`). Parse through `Parse()`, never a bare `wxCmdLineParser::Parse()`: wxWidgets asserts on an option like `--+` whose name is empty, and `Parse()` works around that (found by the `fuzz_cmdline` libFuzzer target, `test/fuzz/`, which needs only wxBase and builds in seconds). Hand the parser the argument vector, not a re-joined string: re-joining made `wxmxdiff` compare the executable itself. `main.cpp` builds its `wxCmdLineParser` description from it, and `wxmaxima-genopts` (`src/genopts.cpp`, a build-time tool without wxWidgets, since wxMaxima itself starts its GUI before parsing its arguments) writes the bash/zsh/fish completions and the English man page's OPTIONS section from it (`data/CMakeLists.txt`; the man template has a `WXMAXIMA-GENERATED-OPTIONS` marker). The German man page and the manual's "Command-line arguments" list are hand-written (and translated), so the ctest `command_line_options_documented` fails until a new option is described there too; `check-shell-completion` runs the generated completions. Keep `OpenableExtensions` in step with `ClassifyFileForOpening()` -- `test_FileOpenKind` checks it.
+- **Event, menu and window ids are reserved with `wxWindow::NewControlId()` and held in a `wxWindowIDRef`, never fixed numbers** (`EventIDs.cpp`). Hard-coded ids collided: MSW only has 15 bits for them. Two rules make reserved ids safe:
+  - **A menu item, a tool and a window each hold their id in a `wxWindowIDRef`, and wxWidgets frees an auto id as soon as its last reference is gone.** So an id that will be used again after the menu or window using it is destroyed (the next window's menus, the next right-click) must be held by a `wxWindowIDRef` that outlives them: a static one in `EventIDs`, or a member of the object that rebuilds the menu. Storing `NewControlId()`'s result in a plain `int` is only fine for something used once.
+  - **A range of ids comes from `EventIDs::ReserveIdRange(count)`, never from `NewControlId(count)` stored in one `wxWindowIDRef`.** That holds only the range's first id; the others were freed by the first menu that used them, and the next one asserted "id should first be reserved" (GH #2660: every new window's "Open recent" menu after another window had closed). A range built per object at run time (`HelpBrowser`, `GenWizPanel`) keeps a `std::vector<wxWindowIDRef>` with one entry per id instead. Only wxWidgets builds with `wxUSE_AUTOID_MANAGEMENT` count references -- macOS does, Debian's and Ubuntu's wxGTK don't -- so a mistake here shows up on macOS only; `test_EventIdRanges` checks the `EventIDs` ranges, but only where that setting is on.
 - **Git Environment:** Note that running `git diff` might launch the visual diff tool `meld` instead of outputting to the terminal. Always use `git diff --no-ext-diff` if you need terminal output.
 - **String Literals & Translations:** Use the `wxS()` macro for all string literals and `_()` for user-facing translatable strings. A translatable literal containing characters outside ASCII goes through `TR_()` (`StringUtils.h`), which decodes it with `wxS()` at compile time; never `_(wxS("..."))`, which xgettext does not extract at all -- thirteen strings sat untranslatable that way until 2026-11, and the ctest `check-translatable-literals` now fails on it.
 - **Logging:** Use `wxLogMessage()` for debugging; messages are visible in **View -> Toggle Log Window** or by using the option `--logtostderr`.

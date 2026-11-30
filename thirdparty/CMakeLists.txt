@@ -25,8 +25,9 @@ set(WXM_WXPDFDOC_SOURCES
     crypto/random.cpp crypto/saslprep.cpp crypto/sha256.cpp
     crypto/sha384.cpp crypto/sha512.cpp crypto/unicode_norm.cpp
     woff/woff2converter.cpp woff/woffconverter.cpp)
-# Left out: pdfbarcode.cpp and pdfbarcodezint.cpp, which need the zint
-# barcode library and nothing else uses.
+# Left out (and not vendored): pdfbarcode.cpp and pdfbarcodezint.cpp,
+# which need the zint barcode library and nothing else uses. A file
+# added here has to be copied by thirdparty/update-wxpdfdoc.sh, too.
 list(TRANSFORM WXM_WXPDFDOC_SOURCES PREPEND "${WXM_WXPDFDOC_DIR}/src/")
 # The WOFF2 decoder (and the brotli decompressor it needs) is bundled
 # with wxpdfdoc.
