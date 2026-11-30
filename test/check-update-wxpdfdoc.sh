@@ -51,17 +51,22 @@ commit=$(git -C "$fake" rev-parse HEAD)
 sh "$srcdir/thirdparty/update-wxpdfdoc.sh" --source "$fake" --dest "$out"
 
 status=0
-if ! diff -r -x VENDORED.md "$vendored" "$out"; then
+# VENDORED.md names a different commit by design; compare everything else.
+# With git rather than diff(1), which the Windows ARM job's shell lacks.
+mv "$out/VENDORED.md" "$work/VENDORED.md"
+cp -R "$vendored" "$work/expected"
+rm "$work/expected/VENDORED.md"
+if ! git diff --no-index --stat --exit-code -- "$work/expected" "$out"; then
     echo "FAIL: the script's copy differs from thirdparty/wxpdfdoc (see above)." >&2
     status=1
 fi
-if ! grep -q "^- Commit: $commit " "$out/VENDORED.md"; then
+if ! grep -q "^- Commit: $commit " "$work/VENDORED.md"; then
     echo "FAIL: VENDORED.md doesn't name commit $commit:" >&2
-    cat "$out/VENDORED.md" >&2
+    cat "$work/VENDORED.md" >&2
     status=1
 fi
 for section in "Repository:" "Ref:" "Version: wxPdfDocument"; do
-    if ! grep -q -- "^- $section" "$out/VENDORED.md"; then
+    if ! grep -q -- "^- $section" "$work/VENDORED.md"; then
         echo "FAIL: VENDORED.md lacks \"$section\"" >&2
         status=1
     fi
