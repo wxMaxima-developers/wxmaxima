@@ -956,7 +956,10 @@ a local TCP socket.
   `wxBitmapBundle::FromSVG()` does `#if wxUSE_NANOSVG ... #elif
   wxUSE_LUNASVG`, so turning LunaSVG on changes nothing unless NanoSVG is
   turned off as well (`setup_inc.h` claims LunaSVG overrides it; the code
-  doesn't). The minGW job patches `include/wx/msw/setup.h` for exactly that
+  doesn't). Still true in wxWidgets master as of 2026-11. Which renderer the
+  *loaded* library uses is found at run time (`SvgBitmap::RendererInUse()`:
+  a clip path, which NanoSVG ignores), since the `setup.h` wxMaxima was
+  compiled against can describe a different wxWidgets than the one loaded. The minGW job patches `include/wx/msw/setup.h` for exactly that
   and builds with `USE_LUNASVG=1`; a static build then also needs
   `libwxlunasvg.a`, which FindwxWidgets doesn't know (top-level
   `CMakeLists.txt` adds it). LunaSVG reads fonts only from the system font

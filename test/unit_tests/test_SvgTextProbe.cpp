@@ -63,6 +63,87 @@ SCENARIO("The log says why plots are or aren't SVG") {
     REQUIRE(diagnosis.Contains(wxS("option for scalable plots is hidden")));
 }
 
+// The run-time probe tells the renderers apart by a clip path, which only
+// LunaSVG honours. On a sane install it agrees with wx/setup.h.
+SCENARIO("The renderer found at run time is the one wx/setup.h names") {
+#if wxUSE_NANOSVG
+  REQUIRE(SvgBitmap::RendererInUse() == SvgBitmap::Renderer::nanoSVG);
+#elif defined(wxUSE_LUNASVG) && wxUSE_LUNASVG
+  REQUIRE(SvgBitmap::RendererInUse() == SvgBitmap::Renderer::lunaSVG);
+#else
+  REQUIRE(SvgBitmap::RendererInUse() == SvgBitmap::Renderer::none);
+#endif
+  // ...and so no note about mismatching headers is added
+  REQUIRE(!SvgBitmap::TextRenderingDiagnosis(SvgBitmap::RendersText())
+          .Contains(wxS("Note:")));
+}
+
+namespace {
+SvgBitmap::RendererFacts Facts(SvgBitmap::Renderer renderer, bool rendersText,
+                               bool headersNano, bool headersLuna,
+                               const wxString &compiled = wxS("3.3.2"),
+                               const wxString &runtime = wxS("3.3.2")) {
+  SvgBitmap::RendererFacts facts;
+  facts.renderer = renderer;
+  facts.rendersText = rendersText;
+  facts.headersNanoSVG = headersNano;
+  facts.headersLunaSVG = headersLuna;
+  facts.compiledVersion = compiled;
+  facts.runtimeVersion = runtime;
+  return facts;
+}
+} // namespace
+
+SCENARIO("The diagnosis names the renderer that is really used") {
+  GIVEN("A LunaSVG that draws text") {
+    const wxString text = SvgBitmap::TextRenderingDiagnosis(
+      Facts(SvgBitmap::Renderer::lunaSVG, true, false, true));
+    REQUIRE(text.Contains(wxS("are available")));
+    REQUIRE(!text.Contains(wxS("Note:")));
+  }
+  GIVEN("A LunaSVG that finds no font") {
+    const wxString text = SvgBitmap::TextRenderingDiagnosis(
+      Facts(SvgBitmap::Renderer::lunaSVG, false, false, true));
+    REQUIRE(text.Contains(wxS("DejaVu Sans")));
+    REQUIRE(!text.Contains(wxS("Note:")));
+  }
+  GIVEN("A wxWidgets built with both renderers") {
+    const wxString text = SvgBitmap::TextRenderingDiagnosis(
+      Facts(SvgBitmap::Renderer::nanoSVG, false, true, true));
+    THEN("it says that NanoSVG wins, and how to switch it off") {
+      REQUIRE(text.Contains(wxS("LunaSVG as well")));
+      REQUIRE(text.Contains(wxS("-DwxUSE_NANOSVG=OFF")));
+      REQUIRE(text.Contains(wxS("--without-nanosvg")));
+      REQUIRE(!text.Contains(wxS("Note:")));
+    }
+  }
+  GIVEN("Headers of a LunaSVG-only wxWidgets, but a NanoSVG one loaded") {
+    // The case that made wxMaxima blame NanoSVG on a wxWidgets built without
+    // it: the setup.h wxMaxima was compiled with isn't the loaded library's.
+    const wxString text = SvgBitmap::TextRenderingDiagnosis(
+      Facts(SvgBitmap::Renderer::nanoSVG, false, false, true,
+            wxS("3.3.3"), wxS("3.2.4")));
+    THEN("it names both wxWidgets and the renderer actually used") {
+      REQUIRE(text.Contains(wxS("wxWidgets 3.2.4 renders SVG with NanoSVG")));
+      REQUIRE(text.Contains(wxS("Note:")));
+      REQUIRE(text.Contains(wxS("3.3.3")));
+      REQUIRE(text.Contains(wxS("names LunaSVG")));
+    }
+  }
+  GIVEN("Same version, but the headers disagree with the library") {
+    const wxString text = SvgBitmap::TextRenderingDiagnosis(
+      Facts(SvgBitmap::Renderer::lunaSVG, true, true, true));
+    REQUIRE(text.Contains(wxS("are available")));
+    REQUIRE(text.Contains(wxS("Note:")));
+  }
+  GIVEN("No renderer at all") {
+    const wxString text = SvgBitmap::TextRenderingDiagnosis(
+      Facts(SvgBitmap::Renderer::none, false, false, false));
+    REQUIRE(text.Contains(wxS("no SVG at all")));
+    REQUIRE(text.Contains(wxS("--with-lunasvg")));
+  }
+}
+
 SCENARIO("Asking twice gives the same answer") {
   REQUIRE(SvgBitmap::RendersText() == SvgBitmap::RendersText());
 }

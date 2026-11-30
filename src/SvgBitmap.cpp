@@ -30,6 +30,8 @@
 #include <wx/zstream.h>
 #include <wx/image.h>
 #include <wx/log.h>
+#include <wx/utils.h>
+#include <wx/versioninfo.h>
 #include "SvgBitmap.h"
 #include "invalidImage.h"
 
@@ -116,37 +118,145 @@ bool ProbeTextRendering() {
 }
 } // namespace
 
-wxString SvgBitmap::TextRenderingDiagnosis(bool rendersText) {
-  const wxString wxVersion = wxString::Format(wxS("%d.%d.%d"), wxMAJOR_VERSION,
-                                              wxMINOR_VERSION, wxRELEASE_NUMBER);
-  if (rendersText)
-    return wxS("SVG plots are available: wxWidgets ") + wxVersion +
-      wxS(" renders SVG with LunaSVG, which draws text.");
-  const wxString consequence =
-    wxS(" Plots are made as PNG and the option for scalable plots is hidden.");
-  // wxBitmapBundle::FromSVG() uses NanoSVG whenever it is compiled in, even
-  // if LunaSVG is, too.
-#if wxUSE_NANOSVG
+namespace {
+//! Is the pixel at (x, y) of a rendered bitmap drawn, i.e. not transparent?
+bool PixelDrawn(const wxImage &image, int x, int y) {
+  if (!image.HasAlpha())
+    return true;
+  return image.GetAlpha(x, y) != 0;
+}
+
+//! See SvgBitmap::RendererInUse()
+SvgBitmap::Renderer ProbeRenderer() {
+  // A black square of which a clip path keeps only the left half
+  char svg[] =
+    "<svg width=\"16\" height=\"16\" xmlns=\"http://www.w3.org/2000/svg\">"
+    "<defs><clipPath id=\"left\"><rect x=\"0\" y=\"0\" width=\"8\" height=\"16\"/>"
+    "</clipPath></defs>"
+    "<rect x=\"0\" y=\"0\" width=\"16\" height=\"16\" fill=\"black\" "
+    "clip-path=\"url(#left)\"/></svg>";
+  wxBitmapBundle bundle = wxBitmapBundle::FromSVG(svg, wxSize(16, 16));
+  if (!bundle.IsOk())
+    return SvgBitmap::Renderer::none;
+  wxBitmap bitmap = bundle.GetBitmap(wxSize(16, 16));
+  if (!bitmap.IsOk())
+    return SvgBitmap::Renderer::none;
+  wxImage image = bitmap.ConvertToImage();
+  if (!image.IsOk() || (image.GetWidth() != 16) || (image.GetHeight() != 16))
+    return SvgBitmap::Renderer::none;
+  // Nothing drawn where nothing is clipped: no working renderer
+  if (!PixelDrawn(image, 3, 8))
+    return SvgBitmap::Renderer::none;
+  return PixelDrawn(image, 12, 8) ? SvgBitmap::Renderer::nanoSVG
+                                  : SvgBitmap::Renderer::lunaSVG;
+}
+
+//! A renderer's name, as wxWidgets' build options spell it
+wxString RendererName(SvgBitmap::Renderer renderer) {
+  switch (renderer) {
+  case SvgBitmap::Renderer::nanoSVG:
+    return wxS("NanoSVG");
+  case SvgBitmap::Renderer::lunaSVG:
+    return wxS("LunaSVG");
+  case SvgBitmap::Renderer::none:
+    break;
+  }
+  return wxS("none");
+}
+} // namespace
+
+SvgBitmap::Renderer SvgBitmap::RendererInUse() {
+  static const Renderer renderer = ProbeRenderer();
+  return renderer;
+}
+
+SvgBitmap::RendererFacts SvgBitmap::CurrentRendererFacts(bool rendersText) {
+  RendererFacts facts;
+  facts.rendersText = rendersText;
+  facts.renderer = RendererInUse();
+#if defined(wxUSE_NANOSVG) && wxUSE_NANOSVG
+  facts.headersNanoSVG = true;
+#endif
 #if defined(wxUSE_LUNASVG) && wxUSE_LUNASVG
-  return wxS("wxWidgets ") + wxVersion +
-    wxS(" was built with both NanoSVG and LunaSVG, and NanoSVG, which draws "
-        "no text, wins.") + consequence +
-    wxS(" Building wxWidgets with wxUSE_NANOSVG=OFF makes it use LunaSVG.");
-#else
-  return wxS("wxWidgets ") + wxVersion +
-    wxS(" renders SVG with NanoSVG, which draws no text.") + consequence +
-    wxS(" Scalable plots need a wxWidgets >= 3.3.2 built with wxUSE_LUNASVG=builtin "
-        "and wxUSE_NANOSVG=OFF.");
+  facts.headersLunaSVG = true;
 #endif
-#elif defined(wxUSE_LUNASVG) && wxUSE_LUNASVG
-  return wxS("wxWidgets ") + wxVersion +
-    wxS(" renders SVG with LunaSVG, but a test text came out blank: LunaSVG "
-        "found neither Arial nor DejaVu Sans in the system font "
-        "directories.") + consequence;
-#else
-  return wxS("wxWidgets ") + wxVersion +
-    wxS(" was built without an SVG renderer.") + consequence;
-#endif
+  facts.compiledVersion = wxString::Format(wxS("%d.%d.%d"), wxMAJOR_VERSION,
+                                           wxMINOR_VERSION, wxRELEASE_NUMBER);
+  const wxVersionInfo runtime = wxGetLibraryVersionInfo();
+  facts.runtimeVersion = wxString::Format(wxS("%d.%d.%d"), runtime.GetMajor(),
+                                          runtime.GetMinor(), runtime.GetMicro());
+  return facts;
+}
+
+wxString SvgBitmap::TextRenderingDiagnosis(bool rendersText) {
+  return TextRenderingDiagnosis(CurrentRendererFacts(rendersText));
+}
+
+wxString SvgBitmap::TextRenderingDiagnosis(const RendererFacts &facts) {
+  const wxString wxName = wxS("wxWidgets ") + facts.runtimeVersion;
+  // wxBitmapBundle::FromSVG() uses NanoSVG whenever it is compiled in, even
+  // next to LunaSVG: still so in wxWidgets' master branch in 2026-11, although
+  // setup_inc.h's comment claims LunaSVG overrides NanoSVG. Both of
+  // wxWidgets' build systems' spellings, since packagers use either.
+  const wxString howToGetLunaSVG =
+    wxS(" Scalable plots need a wxWidgets >= 3.3.2 built with LunaSVG and "
+        "without NanoSVG: CMake options -DwxUSE_LUNASVG=builtin "
+        "-DwxUSE_NANOSVG=OFF, or configure options --with-lunasvg "
+        "--without-nanosvg.");
+  wxString text;
+  if (facts.rendersText)
+    text = wxS("SVG plots are available: ") + wxName +
+      wxS(" renders SVG with LunaSVG, which draws text.");
+  else {
+    const wxString consequence =
+      wxS(" Plots are made as PNG and the option for scalable plots is hidden.");
+    switch (facts.renderer) {
+    case Renderer::nanoSVG:
+      text = wxName + wxS(" renders SVG with NanoSVG, which draws no text.");
+      if (facts.headersLunaSVG)
+        text += wxS(" It was built with LunaSVG as well, but uses NanoSVG "
+                    "whenever both are compiled in.");
+      text += consequence + howToGetLunaSVG;
+      break;
+    case Renderer::lunaSVG:
+      text = wxName + wxS(" renders SVG with LunaSVG, but a test text came out "
+                      "blank: LunaSVG found neither Arial nor DejaVu Sans in "
+                      "the system font directories.") + consequence;
+      break;
+    case Renderer::none:
+      text = wxName + wxS(" renders no SVG at all.") + consequence + howToGetLunaSVG;
+      break;
+    }
+  }
+
+  // The headers wxMaxima was compiled against describe a different
+  // wxWidgets than the one that was loaded: that is the thing to fix first,
+  // and the reason a rebuilt wxWidgets seemingly changes nothing.
+  const bool headersSayNano = facts.headersNanoSVG;
+  const bool headersSayLuna = facts.headersLunaSVG && !facts.headersNanoSVG;
+  const bool rendererMismatch =
+    ((facts.renderer == Renderer::nanoSVG) && !headersSayNano) ||
+    ((facts.renderer == Renderer::lunaSVG) && !headersSayLuna);
+  if (rendererMismatch || (facts.compiledVersion != facts.runtimeVersion)) {
+    wxString headers;
+    if (facts.headersNanoSVG && facts.headersLunaSVG)
+      headers = wxS("NanoSVG and LunaSVG");
+    else if (facts.headersNanoSVG)
+      headers = wxS("NanoSVG");
+    else if (facts.headersLunaSVG)
+      headers = wxS("LunaSVG");
+    else
+      headers = wxS("no SVG renderer");
+    text += wxS(" Note: wxMaxima was compiled against the headers of "
+                "wxWidgets ") + facts.compiledVersion +
+      wxS(", whose wx/setup.h names ") + headers +
+      wxS(", but the wxWidgets library it runs with is ") +
+      facts.runtimeVersion + wxS(" and uses ") + RendererName(facts.renderer) +
+      wxS(". More than one wxWidgets is probably installed: check which "
+          "wx-config wxMaxima was configured with and which library is "
+          "loaded (ldd on Linux).");
+  }
+  return text;
 }
 
 bool SvgBitmap::RendersText() {
