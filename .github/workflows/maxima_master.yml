@@ -114,10 +114,21 @@ jobs:
           make -j"$(nproc)"
           make install
 
-      - name: Check the Maxima we built
+      - name: Check the Maxima we built, and put it first in PATH
+        # The batch tests start wxMaxima, which finds Maxima through PATH,
+        # not through CMake's MAXIMA: without this they would test whatever
+        # other Maxima the runner has, or fail to find one at all.
         run: |
           "$HOME/maxima-master/bin/maxima" --version
           echo 'build_info();' | "$HOME/maxima-master/bin/maxima" --very-quiet
+          echo "$HOME/maxima-master/bin" >> "$GITHUB_PATH"
+
+      - name: Make sure the tests will find that Maxima
+        run: |
+          set -eu
+          found=$(command -v maxima)
+          echo "maxima in PATH: $found"
+          test "$found" = "$HOME/maxima-master/bin/maxima"
 
       - name: ccache
         # compile_2404's cache: this job compiles with exactly its compiler
