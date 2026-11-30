@@ -1,5 +1,12 @@
 # Current development version
 
+- wxMaxima is now tested daily against Maxima's development version, so
+  that a change in Maxima that wxMaxima depends on is noticed within a day
+  rather than by the first user to build it. `test/MaximaContract.cmake`
+  lists, one test each, what wxMaxima assumes about Maxima beyond its
+  documented interface: the internal functions and variables wxMathML.lisp
+  uses, how prompts, questions and error messages look, and how help and
+  plots are handed over.
 - No more "id should first be reserved" assertion (GH #2660) on macOS when
   a new window was opened after another had been closed, or when a
   right-click menu of the table of contents was opened a second time. The

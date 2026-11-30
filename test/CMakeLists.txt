@@ -232,6 +232,9 @@ function(wxm_add_wxmathml_test name input regex)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/check-wxMathML.cmake")
 endfunction()
 
+# What wxMaxima assumes about Maxima itself, one test per assumption.
+include(${CMAKE_CURRENT_SOURCE_DIR}/MaximaContract.cmake)
+
 # A (very simple) test, if wxMathML.lisp file works (creates the expected XML output).
 wxm_add_wxmathml_test(check-wxMathML.lisp_1
     "1+1;"
