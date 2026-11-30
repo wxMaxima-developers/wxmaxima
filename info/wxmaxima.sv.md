@@ -170,6 +170,8 @@ När du börjar skapa arbetsbladet kanske du vill välja en annan celltyp i
 menyn "Cell", till exempel en titelcell eller en textcell som beskriver vad
 du ska göra.
 
+The cell the cursor is in can be turned into another type with the keyboard: <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd> makes it a text cell, <kbd>2</kbd> to <kbd>7</kbd> make it a title, section, subsection, subsubsection, heading 5 or heading 6, the same numbers that insert these cells with <kbd>CTRL</kbd> alone, and <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ESC</kbd> makes it a code cell.
+
 När du rör dig mellan cellerna syns också den blinkande vågräta markören där
 du kan infoga en cell i arbetsbladet. Börja skriva en formel för att infoga
 en matematikcell eller välj en annan celltyp i menyn.
@@ -839,7 +841,36 @@ wxworksheettotex("report.tex", documentclass="report", documentclassoptions="12p
 | `documentclass`        | åsidosätter LaTeX-kommandot `\documentclass` (t.ex. `"article"`, `"report"`) |
 | `documentclassoptions` | åsidosätter dess alternativ (t.ex. `"12pt,a4paper"`)                  |
 
-Stöd för `wxworksheettopdf()` planeras.
+<div id="wxworksheettopdf"></div>
+
+`wxworksheettopdf()` exports the worksheet to a PDF file, as **File →
+Export** does when a `.pdf` file is chosen:
+
+```maxima
+wxworksheettopdf("report.pdf")$
+wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
+```
+
+| option      | meaning                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `title`     | the document title PDF viewers show (default: the worksheet's title cell, or the file name) |
+| `language`  | the document's language, e.g. `"en"` or `"de-AT"` (default: the language of _wxMaxima_'s menus) |
+| `paper`     | `a4` (default), `a3`, `a5`, `letter` or `legal`                                          |
+| `landscape` | `false` (default), `true`                                                                |
+
+The PDF looks like a printout, with the print scale and margins set in the
+configuration dialog (the margins are taken as millimetres). Unlike a
+printout to a PDF printer, it keeps the text as text, in the worksheet's
+fonts, all of which are embedded in the file; characters that the
+worksheet's fonts lack, Greek letters and mathematical symbols for example,
+are taken from another installed font that has them. The PDF is also
+*tagged*: screen readers and other assistive technology can tell headings,
+text, code and formulas apart and read them in the right order. Each formula
+carries _Maxima_'s linear notation of it as its spoken description and its
+MathML, which screen readers that understand MathML present as a formula,
+and each plot the command that created it. Screen readers need to know the
+document's language to pronounce it, which is what the `language` option is
+for.
 
 ## Diagramritning
 
@@ -1429,32 +1460,35 @@ variabel och visas med sin formatering senare, och en matris som avslutas
 med `$` visas inte alls. En ny matris som beräknas utifrån den, till exempel
 genom addition eller transponering, visas på vanligt sätt igen.
 
-En matris kan inte radbrytas som en lång summa. Därför utelämnar wxMaxima
-som standard raderna och kolumnerna i mitten av en matris som är för stor
-för fönstret och markerar luckan med `⋯`, `⋮` och `⋱`, på samma sätt som en
-stor matris skrivs för hand. De första och sista raderna och kolumnerna
-förblir alltid synliga. Om du håller muspekaren över matrisen visas vilka
-rader och kolumner som har utelämnats. Inställningen _Matriser som är för
-stora för fönstret_ på fliken _Arbetsblad_ i inställningsdialogen kan i
-stället visa hela matrisen, vilket gör att hela arbetsbladet kan rullas i
-sidled, eller visa den i en ruta som är lika stor som fönstret och har egna
-rullningslister. Där rullar mushjulet arbetsbladet om inte matrisen eller
-något inuti den är markerat. En sådan matris skrivs ut med raderna och
-kolumnerna i mitten utelämnade. Oavsett om matrisens mitt utelämnas eller
-matrisen visas i en rullningsbar ruta skuggas varannan rad och kolumn svagt
-så att de blir lätta att följa genom matrisen. En matris som ryms i fönstret
-förblir oskuggad, om inte alternativet `banding` för `wx_matrix()` anger
-något annat. Allt detta påverkar bara det som visas på skärmen och skrivs
-ut: vid kopiering, sparande och export ingår alltid alla
-matriselement. Alternativet `oversized` för `wx_matrix()` åsidosätter
-inställningen för en enskild matris. En matris som enligt det alternativet
-ska rullas får ändå sin mitt utelämnad på papper, och när en matris
-exporteras som bild visas alltid hela matrisen. Dubbelklicka på en matris
-vars mitt utelämnas eller som visas i en rullningsbar ruta för att öppna ett
-eget fönster som visar hela matrisen. Fönstret kan storleksändras och
-rullas, och _Escape_ stänger det. _Ctrl+F_ i detta fönster söker i matrisen:
-varje träff markerar elementet där den finns och rullar fram det, och en ny
-sökning går vidare till nästa matchande element.
+A matrix cannot be broken into lines the way a long sum can. So by default
+wxMaxima leaves out the middle rows and columns of a matrix that is too
+large for the window and marks the gap with `⋯`, `⋮` and `⋱`, the way a
+large matrix is written by hand. The first and last rows and columns always
+stay visible, and hovering the mouse over the matrix tells which rows and
+columns are not shown. The option _Matrices too large for the window_ in the
+_Worksheet_ tab of the configuration dialog can instead draw such a matrix
+in full, which makes the whole worksheet scroll sideways, or show it in a
+box the size of the window, with scrollbars of its own; there the mouse
+wheel scrolls the worksheet, unless that matrix or something inside it is
+selected, and such a matrix is printed with its middle rows and columns left
+out. Whether it is elided or shown in a scrolling box, every other row and
+column of such a matrix is faintly shaded, so that a row or a column is easy
+to follow across it; a matrix that fits the window stays plain, unless
+`wx_matrix()`'s `banding` option says otherwise. All of this affects only
+what is shown on screen and printed: copying, saving and exporting the
+matrix always include every entry. `wx_matrix()`'s `oversized` option
+overrides that option for a single matrix; a matrix it asks to scroll is
+still elided on paper, and exporting a matrix as an image still always shows
+all of it. On paper -- printing and the PDF export -- a matrix that is drawn
+in full but is too wide for the page is shrunk to fit it, though not below
+60% of its size; one that would have to shrink further is split into blocks
+of columns printed one below the other, each headed with the numbers of its
+columns. A matrix taller than a page continues on the next page between two
+of its rows. Double-clicking a matrix that is elided or shown in a scrolling
+box opens a window of its own that shows all of it; the window can be
+resized and scrolled, and _Escape_ closes it. _Ctrl+F_ in that window
+searches the matrix: each match selects the entry it is in and scrolls it
+into view, and searching again steps on to the next matching entry.
 
 ## Rapportera fel
 
