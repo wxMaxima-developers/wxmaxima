@@ -395,7 +395,8 @@ add_test(NAME SvgSize
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SvgSize>")
 
 # Plots are only made as SVG if wxWidgets' SVG renderer draws text, which
-# only LunaSVG does; checked against what wx/setup.h says the renderer is.
+# only LunaSVG does; checked against what wx/setup.h says the renderer is,
+# and so is the run-time probe telling NanoSVG and LunaSVG apart.
 add_executable(test_SvgTextProbe
     test_SvgTextProbe.cpp ${CMAKE_SOURCE_DIR}/src/SvgBitmap.cpp
     ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})

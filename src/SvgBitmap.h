@@ -75,6 +75,38 @@ public:
     scalable plots. Not translated: it is meant for a bug report.
   */
   static wxString TextRenderingDiagnosis(bool rendersText);
+
+  //! Which SVG renderer wxWidgets' wxBitmapBundle::FromSVG() turned out to use
+  enum class Renderer {
+    none,    //!< FromSVG() made no usable bitmap at all
+    nanoSVG, //!< Ignores clip paths and text
+    lunaSVG  //!< Honours clip paths and draws text, if it finds a font
+  };
+  /*! The SVG renderer wxWidgets actually uses, found out at run time.
+
+    wx/setup.h only tells which renderers the headers wxMaxima was compiled
+    against were configured with. The library loaded at run time can differ
+    (a second wxWidgets installed elsewhere, a library rebuilt with other
+    options), and when both renderers are compiled in, FromSVG() picks
+    NanoSVG. So this renders a rectangle with a clip path that cuts away its
+    right half: NanoSVG ignores clip paths and fills all of it, LunaSVG
+    honours them. Rendered once, on first use, on the GUI thread.
+  */
+  static Renderer RendererInUse();
+
+  //! What TextRenderingDiagnosis() bases its text on
+  struct RendererFacts {
+    bool rendersText = false;          //!< RendersText()'s result
+    Renderer renderer = Renderer::none; //!< RendererInUse()'s result
+    bool headersNanoSVG = false;       //!< wxUSE_NANOSVG in our wx/setup.h
+    bool headersLunaSVG = false;       //!< wxUSE_LUNASVG in our wx/setup.h
+    wxString compiledVersion;          //!< wxWidgets version of our headers
+    wxString runtimeVersion;           //!< wxWidgets version actually loaded
+  };
+  //! The facts about this process' wxWidgets
+  static RendererFacts CurrentRendererFacts(bool rendersText);
+  //! TextRenderingDiagnosis() for given facts, so that every case is testable
+  static wxString TextRenderingDiagnosis(const RendererFacts &facts);
   /*! An "invalid bitmap" sign */
   static wxBitmap GetInvalidBitmap(int targetSize);
 private:

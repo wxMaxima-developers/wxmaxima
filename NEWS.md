@@ -1,5 +1,10 @@
 # Current development version
 
+- The log line and Help > Troubleshooting now say which SVG renderer the
+  loaded wxWidgets really uses, found by rendering a test image, instead of
+  trusting the wx/setup.h wxMaxima was compiled against. If the two disagree
+  (e.g. a second wxWidgets installed elsewhere) they say so, and the advice
+  on getting scalable plots names configure's options as well as CMake's.
 - Help > About names the libraries wxMaxima is made with, wxWidgets and
   wxPdfDocument, with their web sites, and the third-party notices now
   include wxPdfDocument's licence and those of the code it contains.

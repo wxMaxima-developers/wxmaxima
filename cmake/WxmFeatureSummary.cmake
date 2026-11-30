@@ -182,9 +182,15 @@ function(wxm_feature_summary)
   # --- Scalable (SVG) plots --------------------------------------------------
   # Plots are only made as SVG if the renderer draws text, see
   # SvgBitmap::RendersText(). wxBitmapBundle::FromSVG() uses NanoSVG, which
-  # draws no text, whenever it is compiled in -- even next to LunaSVG.
+  # draws no text, whenever it is compiled in -- even next to LunaSVG (still
+  # so in wxWidgets' master branch in 2026-11, although the comment in its
+  # setup_inc.h claims that LunaSVG overrides NanoSVG). This reads the setup.h
+  # of the wxWidgets found here; which renderer the library loaded at run time
+  # uses, SvgBitmap::RendererInUse() finds out.
   set(svg_name "Scalable (SVG) plots")
-  set(svg_how "Needs a wxWidgets >= 3.3.2 built with wxUSE_LUNASVG=builtin and wxUSE_NANOSVG=OFF.")
+  set(svg_how "Needs a wxWidgets >= 3.3.2 built with LunaSVG and without NanoSVG:"
+    "CMake: -DwxUSE_LUNASVG=builtin -DwxUSE_NANOSVG=OFF,"
+    "configure: --with-lunasvg --without-nanosvg.")
   if(NOT wx_headers_usable)
     wxm_feature_line("${svg_name}" "unknown")
   else()
@@ -193,11 +199,12 @@ function(wxm_feature_summary)
     if(nanosvg AND lunasvg)
       wxm_feature_line("${svg_name}" "no (plots are PNG)"
         "wxWidgets was built with both NanoSVG and LunaSVG, and NanoSVG, which"
-        "draws no text, wins. Rebuild wxWidgets with wxUSE_NANOSVG=OFF.")
+        "draws no text, wins. Rebuild wxWidgets without NanoSVG"
+        "(CMake: -DwxUSE_NANOSVG=OFF, configure: --without-nanosvg).")
     elseif(nanosvg)
       wxm_feature_line("${svg_name}" "no (plots are PNG)"
         "wxWidgets renders SVG with NanoSVG, which draws no text."
-        "${svg_how}")
+        ${svg_how})
     elseif(lunasvg)
       if(APPLE OR WIN32)
         set(font "Arial")
@@ -209,7 +216,7 @@ function(wxm_feature_summary)
     else()
       wxm_feature_line("${svg_name}" "no (plots are PNG)"
         "wxWidgets was built without an SVG renderer."
-        "${svg_how}")
+        ${svg_how})
     endif()
   endif()
 
