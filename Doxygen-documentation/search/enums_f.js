@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['section_0',['Section',['../ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aa',1,'ToolBarSections']]]
+  ['renderer_0',['Renderer',['../classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63',1,'SvgBitmap']]]
 ];

@@ -10,5 +10,6 @@ var searchData=
   ['loadfile_7',['loadfile',['../classAutoComplete.html#a6225a91b46c0459755a62de137620b29ae79474d174763269e5ba387002436e43',1,'AutoComplete']]],
   ['loadpackage_8',['loadPackage',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea4d553a3a18da4295f0c93050ee4a3a05',1,'wxm']]],
   ['longnumbers_9',['longNumbers',['../structwxm_1_1WorksheetPreview.html#a506c05bcdfee84eaadde34c4e7c5f1e2ac2105b3a5f98d60f3923acc6c7cbc7f4',1,'wxm::WorksheetPreview']]],
-  ['low_10',['Low',['../classBackgroundTask.html#a217da7631d4231f559cbad8f0e7e1566a28d0edd045e05cf5af64e35ae0c4c6ef',1,'BackgroundTask']]]
+  ['low_10',['Low',['../classBackgroundTask.html#a217da7631d4231f559cbad8f0e7e1566a28d0edd045e05cf5af64e35ae0c4c6ef',1,'BackgroundTask']]],
+  ['lunasvg_11',['lunaSVG',['../classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63acf267887932d067bd11d0ce97ae5a3d0',1,'SvgBitmap']]]
 ];

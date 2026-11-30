@@ -151,6 +151,7 @@ var menudata={children:[
 {text:"n",url:"functions_enum.html#index_n"},
 {text:"o",url:"functions_enum.html#index_o"},
 {text:"p",url:"functions_enum.html#index_p"},
+{text:"r",url:"functions_enum.html#index_r"},
 {text:"t",url:"functions_enum.html#index_t"}]},
 {text:"Enumerator",url:"functions_eval.html",children:[
 {text:"a",url:"functions_eval.html#index_a"},

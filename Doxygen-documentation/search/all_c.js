@@ -122,5 +122,6 @@ var searchData=
   ['lookslikemathml_119',['LooksLikeMathML',['../MathImport_8cpp.html#a3d2ebe8f78c8fee1b4b8e93821352ca8',1,'wxm']]],
   ['low_120',['Low',['../classBackgroundTask.html#a217da7631d4231f559cbad8f0e7e1566a28d0edd045e05cf5af64e35ae0c4c6ef',1,'BackgroundTask']]],
   ['lowercasedefinitions_121',['LowercaseDefinitions',['../classGreekSidebar.html#a9d7ccb613441f64a4f91829d60cb5dff',1,'GreekSidebar']]],
-  ['lzwdecode_122',['LZWDecode',['../classwxPdfParser.html#a1591e10314a58887252d9c4d18c2f139',1,'wxPdfParser']]]
+  ['lunasvg_122',['lunaSVG',['../classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63acf267887932d067bd11d0ce97ae5a3d0',1,'SvgBitmap']]],
+  ['lzwdecode_123',['LZWDecode',['../classwxPdfParser.html#a1591e10314a58887252d9c4d18c2f139',1,'wxPdfParser']]]
 ];

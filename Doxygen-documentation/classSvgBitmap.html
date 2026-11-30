@@ -70,6 +70,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a>  </div>
   <div class="headertitle"><div class="title">SvgBitmap Class Reference</div></div>
@@ -93,6 +95,21 @@ Collaboration diagram for SvgBitmap:</div>
 </div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSvgBitmap_1_1RendererFacts.html">RendererFacts</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What <a class="el" href="classSvgBitmap.html#a440ec90876ecb399c121942526494b05" title="Why SVG plots are available or not, given RendersText()&#39;s result.">TextRenderingDiagnosis()</a> bases its text on.  <a href="structSvgBitmap_1_1RendererFacts.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a4a8ad3f3b2496896ad27e9e1e200ec63"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63">Renderer</a> { <a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63a334c4a4c42fdb79d7ebc3e73b517e6f8">none</a>
+, <a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63a0d243b7d4b2229704319e00f159d2627">nanoSVG</a>
+, <a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63acf267887932d067bd11d0ce97ae5a3d0">lunaSVG</a>
+ }</td></tr>
+<tr class="memdesc:a4a8ad3f3b2496896ad27e9e1e200ec63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which SVG renderer wxWidgets' wxBitmapBundle::FromSVG() turned out to use.  <a href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63">More...</a><br /></td></tr>
+<tr class="separator:a4a8ad3f3b2496896ad27e9e1e200ec63"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ab37b2860baeb8c1e1f0cd60731c9d528"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSvgBitmap.html#ab37b2860baeb8c1e1f0cd60731c9d528">SvgBitmap</a> (wxWindow *window, const unsigned char *data, const size_t len, int width=640, int height=480)</td></tr>
@@ -124,6 +141,17 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a440ec90876ecb399c121942526494b05"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSvgBitmap.html#a440ec90876ecb399c121942526494b05">TextRenderingDiagnosis</a> (bool rendersText)</td></tr>
 <tr class="memdesc:a440ec90876ecb399c121942526494b05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why SVG plots are available or not, given <a class="el" href="classSvgBitmap.html#acc2672d7389610532a9622ae57af88c5" title="Does the SVG renderer wxWidgets was built with draw text?">RendersText()</a>'s result.  <br /></td></tr>
 <tr class="separator:a440ec90876ecb399c121942526494b05"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1407d18e48af5517dad93b6e1e0e0a9c"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63">Renderer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSvgBitmap.html#a1407d18e48af5517dad93b6e1e0e0a9c">RendererInUse</a> ()</td></tr>
+<tr class="memdesc:a1407d18e48af5517dad93b6e1e0e0a9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The SVG renderer wxWidgets actually uses, found out at run time.  <br /></td></tr>
+<tr class="separator:a1407d18e48af5517dad93b6e1e0e0a9c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d985bfffe1154ae6e6312481dfdd1d5"><td class="memItemLeft" align="right" valign="top"><a id="a3d985bfffe1154ae6e6312481dfdd1d5" name="a3d985bfffe1154ae6e6312481dfdd1d5"></a>
+static <a class="el" href="structSvgBitmap_1_1RendererFacts.html">RendererFacts</a>&#160;</td><td class="memItemRight" valign="bottom"><b>CurrentRendererFacts</b> (bool rendersText)</td></tr>
+<tr class="memdesc:a3d985bfffe1154ae6e6312481dfdd1d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The facts about this process' wxWidgets. <br /></td></tr>
+<tr class="separator:a3d985bfffe1154ae6e6312481dfdd1d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a98827deaf2b97f512b6a4600b8e2cd34"><td class="memItemLeft" align="right" valign="top"><a id="a98827deaf2b97f512b6a4600b8e2cd34" name="a98827deaf2b97f512b6a4600b8e2cd34"></a>
+static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>TextRenderingDiagnosis</b> (const <a class="el" href="structSvgBitmap_1_1RendererFacts.html">RendererFacts</a> &amp;facts)</td></tr>
+<tr class="memdesc:a98827deaf2b97f512b6a4600b8e2cd34"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSvgBitmap.html#a440ec90876ecb399c121942526494b05" title="Why SVG plots are available or not, given RendersText()&#39;s result.">TextRenderingDiagnosis()</a> for given facts, so that every case is testable. <br /></td></tr>
+<tr class="separator:a98827deaf2b97f512b6a4600b8e2cd34"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3cb094555331124576038b9300fd9631"><td class="memItemLeft" align="right" valign="top"><a id="a3cb094555331124576038b9300fd9631" name="a3cb094555331124576038b9300fd9631"></a>
 static wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetInvalidBitmap</b> (int targetSize)</td></tr>
 <tr class="memdesc:a3cb094555331124576038b9300fd9631"><td class="mdescLeft">&#160;</td><td class="mdescRight">An "invalid bitmap" sign. <br /></td></tr>
@@ -132,7 +160,40 @@ static wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetInvalid
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classA.html">A</a> wxBitmap with a constructor that generates the image from SVG. </p>
 <p>The rendering is done by wxWidgets (wxBitmapBundle::FromSVG()); this class only unpacks our embedded data and keeps the bundle around, so a new size is rendered from the vector data again rather than scaled from pixels. </p>
-</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="a4a8ad3f3b2496896ad27e9e1e200ec63" name="a4a8ad3f3b2496896ad27e9e1e200ec63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a8ad3f3b2496896ad27e9e1e200ec63">&#9670;&#160;</a></span>Renderer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63">SvgBitmap::Renderer</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Which SVG renderer wxWidgets' wxBitmapBundle::FromSVG() turned out to use. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a4a8ad3f3b2496896ad27e9e1e200ec63a334c4a4c42fdb79d7ebc3e73b517e6f8" name="a4a8ad3f3b2496896ad27e9e1e200ec63a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"><p>FromSVG() made no usable bitmap at all. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a4a8ad3f3b2496896ad27e9e1e200ec63a0d243b7d4b2229704319e00f159d2627" name="a4a8ad3f3b2496896ad27e9e1e200ec63a0d243b7d4b2229704319e00f159d2627"></a>nanoSVG&#160;</td><td class="fielddoc"><p>Ignores clip paths and text. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a4a8ad3f3b2496896ad27e9e1e200ec63acf267887932d067bd11d0ce97ae5a3d0" name="a4a8ad3f3b2496896ad27e9e1e200ec63acf267887932d067bd11d0ce97ae5a3d0"></a>lunaSVG&#160;</td><td class="fielddoc"><p>Honours clip paths and draws text, if it finds a font. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ab37b2860baeb8c1e1f0cd60731c9d528" name="ab37b2860baeb8c1e1f0cd60731c9d528"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab37b2860baeb8c1e1f0cd60731c9d528">&#9670;&#160;</a></span>SvgBitmap()</h2>
 
@@ -190,6 +251,34 @@ static wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetInvalid
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a1407d18e48af5517dad93b6e1e0e0a9c" name="a1407d18e48af5517dad93b6e1e0e0a9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1407d18e48af5517dad93b6e1e0e0a9c">&#9670;&#160;</a></span>RendererInUse()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSvgBitmap.html#a4a8ad3f3b2496896ad27e9e1e200ec63">SvgBitmap::Renderer</a> SvgBitmap::RendererInUse </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The SVG renderer wxWidgets actually uses, found out at run time. </p>
+<p>wx/setup.h only tells which renderers the headers <a class="el" href="classwxMaxima.html">wxMaxima</a> was compiled against were configured with. The library loaded at run time can differ (a second wxWidgets installed elsewhere, a library rebuilt with other options), and when both renderers are compiled in, FromSVG() picks NanoSVG. So this renders a rectangle with a clip path that cuts away its right half: NanoSVG ignores clip paths and fills all of it, LunaSVG honours them. Rendered once, on first use, on the GUI thread. </p>
+
+</div>
+</div>
 <a id="acc2672d7389610532a9622ae57af88c5" name="acc2672d7389610532a9622ae57af88c5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acc2672d7389610532a9622ae57af88c5">&#9670;&#160;</a></span>RendersText()</h2>
 
