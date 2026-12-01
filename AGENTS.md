@@ -2517,6 +2517,12 @@ which loads on demand -- keep the detail there rather than growing this file.
   size change on partial breakup), and the parent's guard then strands it at a
   stale width -- which is how parens ended up too narrow for their contents.
   Recurse every time and let each child's own changed-flag decide.
+- **Widths don't add up.** A word is not as wide as the sum of its glyphs,
+  nor a sentence as the sum of its words (kerning, shaping, every glyph's
+  advance rounded to whole pixels), and a text is not equally wide on two
+  DCs. Measure the very string you draw, a prefix for a position inside it,
+  and draw cell text through `Configuration::DrawText()`, which on paper puts
+  each word where `TextExtent()` measured it. Invariant 6 in the skill.
 - **List caches must be invalidated when the configuration counter changes.**
   Cached per-list geometry (`m_listCacheCfgCnt` and friends) survives a
   configuration change unless it is stamped with the counter and compared on

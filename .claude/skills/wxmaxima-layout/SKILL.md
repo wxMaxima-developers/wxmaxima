@@ -40,7 +40,7 @@ The `timeout` path time-slices (50 ms by default) so a huge worksheet stays
 responsive; a cell whose layout is cancelled mid-flight is the subject of one of
 the traps below.
 
-## The five invariants
+## The six invariants
 
 **1. Scheduling is not doing.** `RequestRecalculation()` only marks work
 pending; `RecalculateIfNeeded()` performs it. Never read a size or position on
@@ -91,6 +91,26 @@ again (`UnBreakUpCells()` walks the same draw list). `BreakUpCells()` now
 breaks a nested cell only if the wide cell it was found in actually broke.
 Debug builds assert this in `Cell::Draw()`; `test_LayoutInvariants`'
 "Nothing inside a subscript is broken into lines" pins it.
+
+**6. Widths don't add up: measure what you draw, as one piece.** The width
+of a word is not the sum of its glyphs' widths, and the width of a sentence
+is not the sum of its words' widths: kerning and ligatures act across the
+seams, shaping (Arabic, Indic scripts) changes glyphs by their neighbours,
+and a text engine rounds every glyph's advance to a whole device pixel, so
+the rounding error grows with the number of glyphs. So the piece a layout
+measures and the piece it draws must be the same string; where a caret or a
+selection edge is needed inside it, measure the prefix up to there
+(`TextCell::CharacterX()`, `EditorCell::SelectionLineSpan()`), never add up
+per-character or per-word widths. The same holds across devices: a text
+measured on one DC and drawn on another lands at a different width. On paper
+(page view, printing, PDF) that is deliberate -- `Configuration::TextExtent()`
+measures as a printer would, whatever DC draws -- so
+`Configuration::DrawText()` places each word at the paper position of the
+text in front of it and only one word's error remains. Measured: drawn in
+one piece, "        respect " (DejaVu Sans 11pt) came out 4 px wider on
+screen than on paper and covered most of the space before the next word
+(Maxima's `? describe;` in the page view, 2026-12). Draw cell text on paper
+through `Configuration::DrawText()`, not `wxDC::DrawText()`.
 
 ## Recurring bug shapes
 

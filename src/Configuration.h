@@ -425,6 +425,20 @@ public:
   //! TextExtent(), with wxDC::GetTextExtent()'s signature
   void TextExtent(wxDC *dc, const wxString &text, wxCoord *width, wxCoord *height,
                   wxCoord *descent = nullptr) const;
+  /*! Draw a text whose extent TextExtent() measured
+
+    Outside PaperLayout() this is just dc->DrawText(). On paper the text was
+    measured as a printer would print it, but the DC it is drawn on spaces
+    the characters its own way -- a screen rounds every advance to a whole
+    pixel, a space of DejaVu Sans 11pt from 4.6 to 5 pixels -- so drawn in
+    one piece a text can end several pixels left or right of where the
+    layout put its end, which ate the gap to the next word in the page view
+    (Maxima's "? describe;", a line indented by 8 spaces). So each word is
+    drawn where TextExtent() says it starts and only the error inside one
+    word remains. Text containing right-to-left characters is drawn in one
+    piece, since its words aren't drawn in the order they are stored.
+  */
+  void DrawText(wxDC *dc, const wxString &text, wxCoord x, wxCoord y) const;
   /*! The scale an image is drawn at on paper and in the page view
 
     An image is as big, compared to the text next to it, as on a screen at

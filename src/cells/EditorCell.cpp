@@ -2031,7 +2031,7 @@ void EditorCell::DrawSnippetText(wxDC *dc, const StyledText &snippet,
                                  wxCoord x, wxCoord y) const {
   const std::vector<size_t> &gaps = snippet.GetDigitGaps();
   if (gaps.empty()) {
-    dc->DrawText(snippet.GetText(), x, y);
+    m_configuration->DrawText(dc, snippet.GetText(), x, y);
     return;
   }
   const wxString &text = snippet.GetText();
@@ -2039,7 +2039,7 @@ void EditorCell::DrawSnippetText(wxDC *dc, const StyledText &snippet,
   for (size_t i = 0; i <= gaps.size(); i++) {
     const size_t groupEnd = (i < gaps.size()) ? gaps[i] : text.Length();
     const wxString group = text.Mid(groupStart, groupEnd - groupStart);
-    dc->DrawText(group, x, y);
+    m_configuration->DrawText(dc, group, x, y);
     x += m_configuration->TextExtent(dc, group).GetWidth() + DigitGroupGapWidth();
     groupStart = groupEnd;
   }

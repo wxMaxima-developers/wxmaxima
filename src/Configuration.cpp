@@ -28,6 +28,7 @@
 
 #include "BuildConfig.h"
 #include "Configuration.h"
+#include "Bidi.h"
 #ifdef WXM_USE_AI_TOOLS
 #include "ai/AiProvider.h"
 #endif
@@ -1226,6 +1227,38 @@ void Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *width,
     *width = extent.x;
   if (height)
     *height = extent.y;
+}
+
+void Configuration::DrawText(wxDC *dc, const wxString &text, wxCoord x,
+                             wxCoord y) const {
+  if (!PaperLayout()) {
+    dc->DrawText(text, x, y);
+    return;
+  }
+  for (const auto &run : Bidi::GetRuns(text, false))
+    if (run.rightToLeft) {
+      dc->DrawText(text, x, y);
+      return;
+    }
+  // Each word starts where the paper measurement of everything in front of
+  // it ends. The whitespace between the words isn't drawn at all.
+  const auto isSpace = [](wxUniChar ch) {
+    return (ch == wxS(' ')) || (ch == wxS('\t')) || (ch == wxS('\u00A0'));
+  };
+  const size_t length = text.Length();
+  size_t pos = 0;
+  while (pos < length) {
+    while ((pos < length) && isSpace(text[pos]))
+      ++pos;
+    if (pos >= length)
+      break;
+    size_t end = pos;
+    while ((end < length) && !isSpace(text[end]))
+      ++end;
+    const wxCoord wordX = (pos == 0) ? x : x + TextExtent(dc, text.Left(pos)).GetWidth();
+    dc->DrawText(text.Mid(pos, end - pos), wordX, y);
+    pos = end;
+  }
 }
 
 wxSize Configuration::PageSizeInWorksheet() const {

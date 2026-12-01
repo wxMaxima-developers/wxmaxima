@@ -59,6 +59,10 @@ void Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *width,
   if (height)
     *height = extent.y;
 }
+void Configuration::DrawText(wxDC *dc, const wxString &text, wxCoord x,
+                             wxCoord y) const {
+  dc->DrawText(text, x, y);
+}
 // The canvas width, so a test can make room for an image by setting it; 1, as
 // this stub always used to return, while it is unset.
 long Configuration::GetLineWidth() const {
