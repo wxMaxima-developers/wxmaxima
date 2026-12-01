@@ -343,6 +343,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>PageView</b> (bool pa
 void&#160;</td><td class="memItemRight" valign="bottom"><b>TextExtent</b> (wxDC *dc, const wxString &amp;text, wxCoord *width, wxCoord *height, wxCoord *descent=nullptr) const</td></tr>
 <tr class="memdesc:ad42d05e7d87e1b9f7dad0de23734e8bf"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a>, with wxDC::GetTextExtent()'s signature. <br /></td></tr>
 <tr class="separator:ad42d05e7d87e1b9f7dad0de23734e8bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2af087ad4bd3c365d2fe1052a30cc2fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a2af087ad4bd3c365d2fe1052a30cc2fb">DrawText</a> (wxDC *dc, const wxString &amp;text, wxCoord x, wxCoord y) const</td></tr>
+<tr class="memdesc:a2af087ad4bd3c365d2fe1052a30cc2fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw a text whose extent <a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a> measured.  <br /></td></tr>
+<tr class="separator:a2af087ad4bd3c365d2fe1052a30cc2fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a204a6d5a033e11e883a482f3f9090d3b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a204a6d5a033e11e883a482f3f9090d3b">PaperImageScale</a> () const</td></tr>
 <tr class="memdesc:a204a6d5a033e11e883a482f3f9090d3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The scale an image is drawn at on paper and in the page view.  <br /></td></tr>
 <tr class="separator:a204a6d5a033e11e883a482f3f9090d3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1966,6 +1969,49 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Whether images are to be drawn on the TS_IMAGE_BACKDROP colour right now. </p>
 <p><a class="el" href="classPrinting.html" title="Sets the configuration&#39;s &quot;printing&quot; flag until this class is left.">Printing</a> never needs the "dark background" variant: paper is white. </p>
+
+</div>
+</div>
+<a id="a2af087ad4bd3c365d2fe1052a30cc2fb" name="a2af087ad4bd3c365d2fe1052a30cc2fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2af087ad4bd3c365d2fe1052a30cc2fb">&#9670;&#160;</a></span>DrawText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Configuration::DrawText </td>
+          <td>(</td>
+          <td class="paramtype">wxDC *&#160;</td>
+          <td class="paramname"><em>dc</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxCoord&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxCoord&#160;</td>
+          <td class="paramname"><em>y</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Draw a text whose extent <a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a> measured. </p>
+<p>Outside <a class="el" href="classConfiguration.html#a952a85928d8f464dc6d596d5475ef765" title="Is the worksheet laid out the way it would be on paper?">PaperLayout()</a> this is just dc-&gt;<a class="el" href="classConfiguration.html#a2af087ad4bd3c365d2fe1052a30cc2fb" title="Draw a text whose extent TextExtent() measured.">DrawText()</a>. On paper the text was measured as a printer would print it, but the DC it is drawn on spaces the characters its own way &ndash; a screen rounds every advance to a whole pixel, a space of DejaVu Sans 11pt from 4.6 to 5 pixels &ndash; so drawn in one piece a text can end several pixels left or right of where the layout put its end, which ate the gap to the next word in the page view (<a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s "? describe;", a line indented by 8 spaces). So each word is drawn where <a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a> says it starts and only the error inside one word remains. Text containing right-to-left characters is drawn in one piece, since its words aren't drawn in the order they are stored. </p>
 
 </div>
 </div>

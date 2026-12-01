@@ -187,7 +187,7 @@ Lettere greche</h4>
 <td class="markdownTableBodyCenter">T   </td><td class="markdownTableBodyCenter">Theta   </td><td class="markdownTableBodyCenter">P   </td><td class="markdownTableBodyCenter">Pi   </td><td class="markdownTableBodyCenter">O   </td><td class="markdownTableBodyCenter">Omega   </td></tr>
 </table>
 <p>Le lettere greche si possono inserire anche tramite la barra laterale «Lettere greche».</p>
-<p><a class="anchor" id="autotoc_md416"></a> </p><h5>Attenzione: caratteri dall'aspetto identico</h5>
+<p><a class="anchor" id="autotoc_md417"></a> </p><h5>Attenzione: caratteri dall'aspetto identico</h5>
 <p>Diverse lettere latine somigliano a lettere greche, ad es. la lettera latina «A» e la lettera greca «Alfa». Benché appaiano identiche, sono due caratteri Unicode diversi, rappresentati da punti di codice Unicode (numeri) diversi.</p>
 <p>Questo può creare problemi se si assegna un valore alla variabile <a class="el" href="classA.html">A</a> e poi si usa la lettera greca Alfa per fare qualcosa con questa variabile, soprattutto nelle stampe. Anche per la lettera greca mi (usata pure come prefisso per micro) esistono due punti di codice Unicode diversi.</p>
 <p>La barra laterale «Lettere greche» offre perciò l'opzione di non rendere disponibili i caratteri dall'aspetto identico (modificabile tramite il menu del tasto destro).</p>
@@ -300,28 +300,28 @@ Lettere greche</h4>
 <p>Symbols one needs often can be added to the "Symbols" sidebar in the "Options" tab of the configuration dialog (Edit -&gt; Configure), where they can also be given a keyboard shortcut. <a class="el" href="classA.html">A</a> letter with accents counts as one symbol there and gets one button. The Greek letters and the symbols the sidebars show anyway can be given a keyboard shortcut there, too, or by right-clicking their button in the sidebar. <a class="el" href="classA.html">A</a> shortcut has to contain <code>Ctrl</code> or <code>Alt</code> or be a function key, and types its symbol while the worksheet has the keyboard focus. The configuration dialog warns if a menu entry already uses the same keys.</p>
 <p>Si noti che la maggior parte di questi simboli (con l'importante eccezione dei simboli logici) non ha un significato particolare in <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> e verrà quindi interpretata come caratteri ordinari. Se <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> è compilato con un Lisp che non supporta i caratteri Unicode, possono causare un messaggio di errore.</p>
 <p>Può capitare che, ad es., i caratteri greci o i simboli matematici non siano inclusi nel carattere tipografico scelto; in tal caso non possono essere visualizzati. Per risolvere il problema, scegliere altri caratteri (tramite: Modifica -&gt; Configura -&gt; Stile).</p>
-<h3><a class="anchor" id="autotoc_md417"></a>
+<h3><a class="anchor" id="autotoc_md418"></a>
 Sostituzione dei caratteri Unicode</h3>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> will replace several Unicode characters with their respective <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> expressions, e.g. <code>²</code> with <code>^2</code>, <code>³</code> with <code>^3</code>, <code>≠</code> with <code>#</code> or <code>≤</code> with <code>&lt;=</code>.</p>
 <p>Unicode characters that stand for a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> name are instead defined as <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> aliases of that name when <a class="el" href="classwxMaxima.html">wxMaxima</a> starts <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>: <code>π</code> for <code>pi</code>, <code>ⅈ</code> for <code>i</code>, <code>ⅇ</code> for <code>e</code>, <code>∞</code> for <code>inf</code>, the (mathematical) Sigma sign (which is not the same Unicode character as the corresponding Greek letter) for <code>sum</code>, <code>∏</code> for <code>product</code>, <code>∫</code> for <code>integrate</code>, the square root sign for <code>sqrt</code> and <code>⋀</code>, <code>⋁</code>, <code>⊻</code>, <code>⊼</code>, <code>⊽</code>, <code>⇒</code>, <code>⇔</code> and <code>¬</code> for <code>and</code>, <code>or</code>, <code>xor</code>, <code>nand</code>, <code>nor</code>, <code>implies</code>, <code>equiv</code> and <code>not</code>. This means they work in files loaded by <code>batch()</code> or <code>load()</code>, too, and <code>aliases</code> lists the names they stand for. As <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> reads these characters as letters they need to be separated from neighbouring names by spaces in such a file: <code>a⋀b</code> is a variable name, <code>a ⋀ b</code> means <code>a and b</code>. In an input cell <a class="el" href="classwxMaxima.html">wxMaxima</a> adds these spaces automatically. It also puts parenthesis around a number or a variable that directly follows the square root sign, so <code>√2</code> means <code>sqrt(2)</code>.</p>
 <p>Unicode codifica diverse frazioni «comuni» come un unico punto di codice: <code>¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝, ⅞</code></p>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> le sostituisce con la loro rappresentazione in <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, ad es. <code>(1/4)</code>, prima che l'input venga inviato a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. Esistono anche <code>⅟</code>, che viene sostituito da <code>1/</code>, e <code>↉</code> (usato nel baseball), che viene sostituito da <code>(0/3)</code>.</p>
 <p>Nelle celle di input si consiglia di usare <b>codice <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></b> (e non questi punti di codice Unicode). Motivo: (a) può darsi che il carattere tipografico usato per l'input matematico non li contenga; (b) se si salva il documento come file <code>wxm</code>, di solito può essere letto da <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (a riga di comando), dove naturalmente queste sostituzioni non funzionano. Possono però comparire se si copia e incolla una formula da un altro documento.</p>
-<h3><a class="anchor" id="autotoc_md418"></a>
+<h3><a class="anchor" id="autotoc_md419"></a>
 Pannelli laterali</h3>
 <p>È possibile accedere più velocemente ai comandi <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> più importanti o a cose come il sommario, finestre con messaggi diagnostici o la cronologia degli ultimi comandi emessi utilizzando i riquadri laterali. Questi possono essere abilitati utilizzando il menu "Visualizza". Tutti possono essere spostati in altre posizioni all'interno o all'esterno della finestra <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>. Altro riquadro utile è quello che permette di inserire le lettere greche utilizzando il mouse.</p>
 <p><img src="./SidePanes.png" alt="Esempio di diversi pannelli laterali" class="inline"/></p>
 <p>Nel riquadro laterale "sommario" è possibile elevare o abbassare di livello un'intestazione; è sufficiente fare clic sull'intestazione con il tasto destro del mouse e selezionare il tipo di intestazione successiva superiore o inferiore.</p>
 <p><img src="./Sidepane-TOC-convert-headings.png" alt="Eleva o abbassa le intestazioni nel riquadro laterale del
 sommario" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md419"></a>
+<h3><a class="anchor" id="autotoc_md420"></a>
 Output MathML</h3>
 <p>Diversi elaboratori di testi e programmi simili riconoscono l'input <a href="https://www.w3.org/Math/">MathML</a> e lo inseriscono automaticamente come equazione 2<a class="el" href="classD.html">D</a> modificabile, oppure (come LibreOffice) hanno un editor di formule che offre la funzione «importa MathML dagli appunti». Altri supportano la matematica in RTF. <em>WxMaxima</em> offre perciò diverse voci nel menu del tasto destro.</p>
-<h3><a class="anchor" id="autotoc_md420"></a>
+<h3><a class="anchor" id="autotoc_md421"></a>
 Pasting LaTeX or MathML formulas</h3>
 <p><b>Edit → Paste LaTeX/MathML as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> Code</b> (also in the right-click menu) converts a formula from the clipboard into a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> command, for example one copied from a paper, a web page or an equation editor. LaTeX may come with or without <code>$…$</code>, <code>\(…\)</code> or <code>\[…\]</code> around it, so <code>\int_0^1 \frac{\sin x}{x}\,dx</code> becomes <code>integrate(sin(x)/x,x,0,1)</code>. The command goes where the cursor is, or into a new code cell. MathML pasted into a code cell with the ordinary <b>Paste</b> is converted the same way, since nobody wants the XML in a code cell. If MathML copied with <b>Copy as MathML</b> is pasted back, the result is the original command: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> adds it to the MathML as an annotation.</p>
 <p>LaTeX and MathML describe what a formula looks like, not what it means, so the conversion has to interpret it. Fractions, roots, powers, subscripts (<code>x_1</code> becomes the name <code>x_1</code>, <code>a_{n+1}</code> the array element <code>a[n+1]</code>), functions with or without parentheses (<code>\sin 2x</code>), <code>\frac{d}{dx}</code>, &lsquo;f&rsquo;(x)<code>, integrals ending in</code>dx<code>, sums and products with limits,</code>\lim_{x\to 0}<code>, </code>|x|<code>and matrices are understood. An</code>e<code>is Euler’s number, but an</code>i<code>is only the imaginary unit when set upright (</code>\mathrm{i}<code>), as it more often is an index. <a class="el" href="classA.html">A</a> product of a name and parentheses, like</code>x(y+1)<code>, is taken as a product unless the name is</code>f<code>,</code>g<code>,</code>h<code>or longer than one letter. Anything without a single meaning, like</code>\pm<code>,</code>\dots` or text, isn’t guessed at: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> says what it couldn’t convert instead. Check the command before evaluating it.</p>
-<h3><a class="anchor" id="autotoc_md421"></a>
+<h3><a class="anchor" id="autotoc_md422"></a>
 Supporto per Markdown</h3>
 <p><em>WxMaxima</em> supporta un insieme di convenzioni standard di <a href="https://en.wikipedia.org/wiki/Markdown">Markdown</a> che non entrano in conflitto con la notazione matematica. Uno di questi elementi sono gli elenchi puntati.</p>
 <div class="fragment"><div class="line">Testo normale</div>
@@ -340,17 +340,17 @@ Supporto per Markdown</h3>
 </div><!-- fragment --><p>L'output TeX e HTML di <em>WxMaxima</em> riconosce anche <code>=&gt;</code> e lo sostituisce con il simbolo Unicode corrispondente:</p>
 <div class="fragment"><div class="line">cogito =&gt; sum.</div>
 </div><!-- fragment --><p>Altri simboli riconosciuti dall'esportazione in HTML e TeX sono <code>&lt;=</code> e <code>&gt;=</code> per i confronti, una doppia freccia a due punte (<code>&lt;=&gt;</code>), le frecce semplici (<code>&lt;-&gt;</code>, <code>-&gt;</code> e <code>&lt;-</code>) e <code>+/-</code> come il segno corrispondente. Nell'output TeX vengono riconosciuti anche <code>&lt;&lt;</code> e <code>&gt;&gt;</code>.</p>
-<h3><a class="anchor" id="autotoc_md422"></a>
+<h3><a class="anchor" id="autotoc_md423"></a>
 Links in text cells</h3>
 <p><a class="el" href="classA.html">A</a> web address in a text cell that starts with <code><a href="http://">http://</a></code>, <code><a href="https://">https://</a></code> or <code>mailto:</code> is shown as a link. Since clicking into a text cell places the cursor there, a link is followed by <code>CTRL</code>+clicking it (<code>CMD</code>+clicking on macOS), or by right-clicking it and choosing "Open Link"; hovering over it shows where it leads. The HTML export turns it into a link, the TeX export into a <code>\url{}</code>. Links are always recognized from the text itself, so nothing about them is stored in the file.</p>
 <p>Links in a code cell's comments (<code>/* ... */</code>) work the same way. Elsewhere in code, for example inside a string, an address is <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> syntax and is not a link.</p>
 <p>The same goes for web addresses in <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'s output, for example in a string printed by <code>print("See https://wxmaxima-developers.github.io/wxmaxima/")</code>: <code>CTRL</code>+clicking the address or choosing "Open Link" from its context menu opens it, while a plain click still selects the output.</p>
-<h3><a class="anchor" id="autotoc_md423"></a>
+<h3><a class="anchor" id="autotoc_md424"></a>
 Bold, italic, underlined and struck-through text</h3>
 <p>Text in a text cell, a title or a section heading can be made bold, italic, underlined or struck through. Select the text and press the respective button in the toolbar; pressing the button again removes that formatting from the selection. With nothing selected the button switches the formatting on or off for what is typed next. The buttons are hidden by right-clicking the toolbar and unchecking "Text formatting buttons". Code cells cannot be formatted: their colors already show the syntax of the code.</p>
 <p>Superscript and subscript buttons work the same way: they make the text smaller and raise it above or lower it below the line, as in <a class="el" href="classE.html">E</a> = mc² or H₂O. <a class="el" href="classA.html">A</a> character cannot be both, so switching one of them on switches the other off. <a class="el" href="classA.html">A</a> line that contains a superscript, a subscript or a character that is taller than the font's usual ones, for example an emoji, gets as much additional room as it needs.</p>
 <p>The formatting is saved in <code>.wxmx</code> files. Older versions of <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> open such a file without the formatting but keep all of the text. <code>.wxm</code> files, the exports and the clipboard contain the text without its formatting.</p>
-<h3><a class="anchor" id="autotoc_md424"></a>
+<h3><a class="anchor" id="autotoc_md425"></a>
 Tasti di scelta rapida</h3>
 <p>La maggior parte dei tasti di scelta rapida si trova nel testo dei rispettivi menu. Dal momento che sono effettivamente presi dal testo del menu e quindi possono essere personalizzati dalle traduzioni di <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> per soddisfare le esigenze degli utenti della tastiera locale, non vengono documentati quì. Alcuni tasti di scelta rapida o alias di tasti di scelta rapida, tuttavia, non sono documentati neanche nei menu:</p>
 <ul>
@@ -358,7 +358,7 @@ Tasti di scelta rapida</h3>
 <li><code>CTRL</code>+<code>TAB</code> o <code>CTRL</code>+<code>SHIFT</code>+<code>TAB</code> attiva il completamento automatico.</li>
 <li><code>MAIUSC</code>+<code>SPAZIO</code> inserisce uno spazio non divisibile.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md425"></a>
+<h3><a class="anchor" id="autotoc_md426"></a>
 Exploring output with the keyboard</h3>
 <p><a class="el" href="classA.html">A</a> cell's output can be selected, and explored part by part, without a mouse:</p>
 <ul>
@@ -370,24 +370,24 @@ Exploring output with the keyboard</h3>
 <li><code>SHIFT</code>+<code>LEFT</code> and <code>SHIFT</code>+<code>RIGHT</code> grow or shrink the selection over the neighbouring parts; in a matrix, <code>SHIFT</code> and any arrow key grow the selected entry into a block of entries.</li>
 <li>The context-menu key or <code>SHIFT</code>+<code>F10</code> opens the right-click menu for the selection, so it can be copied in any format.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md426"></a>
+<h3><a class="anchor" id="autotoc_md427"></a>
 TeX grezzo nell'esportazione TeX</h3>
 <p>Se una cella di testo inizia con <code>TeX:</code>, l'esportazione TeX contiene il testo letterale che segue l'indicatore <code>TeX:</code>. L'utilizzo di questa funzione consente l'inserimento del marcatore TeX all'interno della cartella di lavoro <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
-<h2><a class="anchor" id="autotoc_md427"></a>
+<h2><a class="anchor" id="autotoc_md428"></a>
 Formati di file</h2>
 <p>Il materiale sviluppato in una sessione <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> può essere archiviato per un uso successivo in uno dei seguenti tre modi:</p>
-<h3><a class="anchor" id="autotoc_md428"></a>
+<h3><a class="anchor" id="autotoc_md429"></a>
 .mac</h3>
 <p>I file <code>.mac</code> sono normali file di testo che contengono comandi <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Possono essere letti usando il comando <code>batch()</code> o <code>load()</code> di <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> o la voce di menu File/File batch di <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
 <p>Un esempio viene mostrato di seguito. <code>Quadratic.mac</code> definisce una funzione e successivamente genera un grafico con <code>wxdraw2d()</code>. Successivamente viene stampato il contenuto del file <code>Quadratic.mac</code> e viene valutata la nuova funzione definita <code>f()</code>.</p>
 <p><img src="./BatchImage.png" alt="Caricare un file con `batch()`" class="inline"/></p>
 <p>Attenzione: anche se il file <code>Quadratic.mac</code> ha una normale estensione di <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (<code>.mac</code>), può essere letto solo da <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, perché il comando <code>wxdraw2d()</code> è un'estensione di <a class="el" href="classwxMaxima.html">wxMaxima</a> a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (a riga di comando) ignorerà il comando sconosciuto <code>wxdraw2d()</code> e lo ristamperà come output.</p>
 <p>Si può usare i file <code>.mac</code> per scrivere la propria libreria di macro. Ma dal momento che non contengono informazioni strutturali sufficienti, non possono essere rilette come sessioni <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
-<h3><a class="anchor" id="autotoc_md429"></a>
+<h3><a class="anchor" id="autotoc_md430"></a>
 .wxm</h3>
 <p>I file <code>.wxm</code> contengono il foglio di lavoro tranne l'output di <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Con le versioni di <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> &gt;5.38 possono essere letti con la funzione <code>load()</code> di <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, proprio come i file .mac. Beh, quasi sempre. Le domande (come <code>asksign(x)</code>) sono problematiche, perché la risposta viene scritta nel file <code>.wxm</code> (così da poterla proporre dopo il caricamento), ma <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> non può valutarla. Si può evitare che <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> faccia domande dichiarando con <code>assume()</code> le proprietà che <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> vuole conoscere.</p>
 <p>Con questo formato di testo semplice a volte è inevitabile che i fogli di lavoro che usano funzionalità nuove non siano compatibili con le versioni precedenti di <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
-<h4><a class="anchor" id="autotoc_md430"></a>
+<h4><a class="anchor" id="autotoc_md431"></a>
 Formato dei file wxm</h4>
 <p>È un semplice file di testo (lo si può aprire con un editor di testo) che contiene il contenuto delle celle sotto forma di speciali commenti di <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>.</p>
 <p>Inizia con il seguente commento:</p>
@@ -413,10 +413,10 @@ Formato dei file wxm</h4>
 <div class="fragment"><div class="line">/* [wxMaxima: fold    start ] */</div>
 <div class="line">...</div>
 <div class="line">/* [wxMaxima: fold    end   ] */</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md431"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md432"></a>
 .wxmx</h3>
 <p>Questo formato di file basato su XML salva il foglio di lavoro completo, inclusi elementi come il fattore di zoom e la watchlist. È il formato di file preferito.</p>
-<h4><a class="anchor" id="autotoc_md432"></a>
+<h4><a class="anchor" id="autotoc_md433"></a>
 Formato dei file wxmx</h4>
 <p>Un file <code>wxmx</code> sembra un formato binario, ma lo si può gestire con strumenti già inclusi nel sistema operativo. È un file zip che si può decomprimere con <code>unzip</code> (eventualmente rinominandolo prima, affinché il programma di decompressione del sistema operativo lo riconosca). Non usiamo la funzione di compressione, ma solo la possibilità di riunire più file in uno: le immagini sono già compresse e il resto è semplice testo (probabilmente molto più piccolo delle grandi immagini incluse).</p>
 <p>Contiene i seguenti file:</p>
@@ -427,7 +427,7 @@ Formato dei file wxmx</h4>
 <li><code>content.xml</code>: un documento XML che contiene le varie celle del documento in formato XML.</li>
 </ul>
 <p>Quindi, se qualcosa va storto, si può decomprimere un documento di <a class="el" href="classwxMaxima.html">wxMaxima</a> (eventualmente rinominandolo prima in file <code>zip</code>), modificare il file <code>content.xml</code> con un editor di testo o sostituire un'immagine danneggiata, ricomprimere i file e rinominare lo <code>zip</code> in file <code>wxmx</code>: si ottiene così un file <code>wxmx</code> modificato.</p>
-<h2><a class="anchor" id="autotoc_md433"></a>
+<h2><a class="anchor" id="autotoc_md434"></a>
 Opzioni di configurazione</h2>
 <p>Per alcune variabili di configurazione comuni <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> offre due modalità di configurazione:</p>
 <ul>
@@ -435,10 +435,10 @@ Opzioni di configurazione</h2>
 <li>Inoltre, i valori per la maggior parte delle variabili di configurazione possono essere modificati per la sessione corrente solo sovrascrivendo i loro valori dal foglio di lavoro, come mostrato di seguito.</li>
 </ul>
 <p><img src="./wxMaxima_configuration_001.png" alt="Configurazione wxMaxima 1" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md434"></a>
+<h3><a class="anchor" id="autotoc_md435"></a>
 Frequenza dei fotogrammi predefinita delle animazioni</h3>
 <p>La frequenza di quadro dell'animazione usata per le nuove animazioni è conservata nella variabile <code>wxanimate_framerate</code>. Il valore iniziale che questa variabile conterrà in un nuovo foglio di lavoro può essere modificato utilizzando la finestra di configurazione.</p>
-<h3><a class="anchor" id="autotoc_md435"></a>
+<h3><a class="anchor" id="autotoc_md436"></a>
 Dimensione predefinita dei grafici nelle nuove sessioni di &lt;em&gt;maxima&lt;/em&gt;</h3>
 <p>Al prossimo riavvio, i grafici incorporati nel foglio di lavoro verranno creati con questa dimensione se il valore di <code>wxplot_size</code> non viene modificato da <em>maxima</em>.</p>
 <p>Per impostare la dimensione del grafico di un singolo grafico è possibile utilizzare solo la seguente notazione che imposta il valore di una variabile per un solo comando:</p>
@@ -448,7 +448,7 @@ Dimensione predefinita dei grafici nelle nuove sessioni di &lt;em&gt;maxima&lt;/
 <div class="line">       x,-5,5</div>
 <div class="line">   )</div>
 <div class="line">), wxplot_size=[480,480]$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md436"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md437"></a>
 Chiusura automatica delle parentesi nei campi di testo</h3>
 <p>Questa opzione abilita due cose:</p>
 <ul>
@@ -456,7 +456,7 @@ Chiusura automatica delle parentesi nei campi di testo</h3>
 <li>In a code cell a comment opened by <code>/*</code> is closed by an inserted <code>*/</code>. Typing <code>*/</code> in front of it moves the cursor past it instead.</li>
 <li>Se il testo è selezionato e viene premuto uno di questi tasti, questo verrà inserito in una coppia di segni corrispondenti.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md437"></a>
+<h3><a class="anchor" id="autotoc_md438"></a>
 Non salvare automaticamente il foglio di lavoro</h3>
 <p>Se questa opzione è impostata, il file in cui si trova il foglio di lavoro verrà sovrascritto solo su richiesta dell'utente. Tuttavia, in caso di arresto anomalo/interruzione dell'alimentazione/... una copia di backup recente sarà ancora disponibile nella directory temp.</p>
 <p>Se questa opzione non è impostata, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> si comporta più come una moderna app per cellulari:</p>
@@ -464,18 +464,18 @@ Non salvare automaticamente il foglio di lavoro</h3>
 <li>I file vengono salvati automaticamente all'uscita</li>
 <li><a class="el" href="classE.html">E</a> il file verrà automaticamente salvato ogni 3 minuti.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md438"></a>
+<h3><a class="anchor" id="autotoc_md439"></a>
 Arranging the toolbar</h3>
 <p>The toolbar is made of sections, like the "Open" and "Save" buttons, the evaluation buttons or the drop-down list that sets the type of a cell. The "Toolbar" tab of the configuration dialog lists them in the order the toolbar shows them in: drag a section to another place, or select it and press "Up" or "Down", to move it, and uncheck it to hide it. The flexible space pushes every section after it to the right edge of the window. "Default order" restores the original arrangement. Sections can also be shown or hidden by right-clicking the toolbar.</p>
-<h3><a class="anchor" id="autotoc_md439"></a>
+<h3><a class="anchor" id="autotoc_md440"></a>
 Dove viene salvata la configurazione?</h3>
 <p>Su Unix/Linux la configurazione viene salvata nel file <code>.<a class="el" href="classwxMaxima.html">wxMaxima</a></code> nella cartella home (con wxWidgets &lt; 3.1.1) oppure in <code>.config/wxMaxima.conf</code> ((standard XDG) con wxWidgets &gt;= 3.1.1). La versione di wxWidgets si può ricavare con il comando <code>wxbuild_info();</code> oppure dalla voce di menu Aiuto-&gt;Informazioni. <a href="https://www.wxwidgets.org/">wxWidgets</a> è la libreria multipiattaforma per interfacce grafiche su cui si basa <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> (da cui il <code>wx</code> nel nome). (Poiché il nome del file inizia con un punto, <code>.<a class="el" href="classwxMaxima.html">wxMaxima</a></code> o <code>.config</code> saranno nascosti.)</p>
 <p>Se si sta usando Windows, la configurazione verrà memorizzata nel registro di sistema. Le voci per <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> sono nella seguente posizione nel registro: <code>HKEY_CURRENT_USER\Software\<a class="el" href="classwxMaxima.html">wxMaxima</a></code></p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md440"></a>
+<h1><a class="anchor" id="autotoc_md441"></a>
 Estensioni a &lt;em&gt;Maxima&lt;/em&gt;</h1>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> è principalmente un'interfaccia utente grafica per <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. In quanto tale, il suo scopo principale è passare i comandi a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> e riportare i risultati dell'esecuzione di tali comandi. In alcuni casi, tuttavia, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> aggiunge funzionalità a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. È stata menzionata la capacità di <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> di generare report esportando il contenuto di una cartella di lavoro in file HTML e LaTeX. Questa sezione descrive alcuni modi in cui <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> migliora l'inclusione della grafica in una sessione.</p>
-<h2><a class="anchor" id="autotoc_md441"></a>
+<h2><a class="anchor" id="autotoc_md442"></a>
 Variabili con pedice</h2>
 <div id="wxsubscripts"></div><p><code>wxsubscripts</code> stabilisce se (e come) <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> mette automaticamente a pedice parti dei nomi delle variabili:</p>
 <p>Se vale <code>false</code>, la funzione è disattivata: <a class="el" href="classwxMaxima.html">wxMaxima</a> non mette automaticamente a pedice le parti dei nomi delle variabili che seguono un trattino basso.</p>
@@ -491,7 +491,7 @@ wxsubscripts" class="inline"/></p>
 subscripted" using the command <code>wxdeclare_subscripted(variable_name);</code> or <code>wxdeclare_subscripted([variable_name1,variable_name2,...]);</code> Declaring a variable as subscripted can be reverted using the following command: <code>wxdeclare_subscripted(variable_name,false);</code>, which also keeps a variable the rules above do cover from being subscripted.</p>
 <div id="wxdeclare_subscript"></div><p><code>wxdeclare_subscript(text_snippet);</code> or <code>wxdeclare_subscript([text_snippet1,text_snippet2,...]);</code> instead declares a text snippet: every variable whose name ends in an underscore followed by that snippet is subscripted, however long the two parts are.</p>
 <p>Questi valori si possono impostare anche con il menu «Vista-&gt;Autopedice».</p>
-<h2><a class="anchor" id="autotoc_md442"></a>
+<h2><a class="anchor" id="autotoc_md443"></a>
 Messaggi per l'utente nella barra di stato</h2>
 <div id="wxstatusbar"></div><p>I comandi a esecuzione prolungata possono fornire feedback all'utente nella barra di stato. Questo feedback all'utente viene sostituito da qualsiasi nuovo feedback inserito lì (consentendo di utilizzarlo come indicatore di avanzamento) e viene eliminato non appena il comando corrente inviato a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> viene terminato. È sicuro usare <code>wxstatusbar()</code> anche nelle librerie che potrebbero essere usate semplicemente solo con <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (invece che con <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>): Se <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> non è presente, il comando <code>wxstatusbar()</code> non viene valutato.</p>
 <div class="fragment"><div class="line">for i:1 thru 10 do (</div>
@@ -502,7 +502,7 @@ Messaggi per l'utente nella barra di stato</h2>
 <div class="line">    /* l&#39;esecuzione del programma (qui: di 3 secondi) */</div>
 <div class="line">    ?sleep(3)</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md443"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md444"></a>
 Esportare il foglio di lavoro dall'interno di Maxima</h2>
 <div id="wxworksheettohtml"></div><p>Il comando <code>wxworksheettohtml()</code> esporta il foglio di lavoro corrente in un file HTML dall'interno di una sessione di <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> in esecuzione, il che è comodo per esportazioni tramite script o in modalità batch. Come <code>wxstatusbar()</code>, può essere usato senza rischi in codice che potrebbe girare anche in <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> semplice (da console): se <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> non è presente, il comando resta semplicemente non valutato.</p>
 <div class="fragment"><div class="line">wxworksheettohtml(&quot;report.html&quot;)$</div>
@@ -545,10 +545,10 @@ Esportare il foglio di lavoro dall'interno di Maxima</h2>
 <td class="markdownTableBodyNone"><code>landscape</code>   </td><td class="markdownTableBodyNone"><code>false</code> (default), <code>true</code>   </td></tr>
 </table>
 <p>The PDF looks like a printout, with the print scale and margins set in the configuration dialog (the margins are taken as millimetres). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also <em>tagged</em>: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the <code>language</code> option is for.</p>
-<h2><a class="anchor" id="autotoc_md444"></a>
+<h2><a class="anchor" id="autotoc_md445"></a>
 Grafici</h2>
 <p>Fare diagrammi (che ha fondamentalmente a che fare con la grafica) è un luogo in cui un'interfaccia utente grafica dovrà fornire alcune estensioni al programma originale.</p>
-<h3><a class="anchor" id="autotoc_md445"></a>
+<h3><a class="anchor" id="autotoc_md446"></a>
 Incorporare un grafico nel foglio di lavoro</h3>
 <div id="wxplot2d"></div> <div id="wxplot3d"></div> <div id="wximplicit_plot"></div> <div id="wxcontour_plot"></div><p>Normalmente <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> fa aprire al programma esterno <em>Gnuplot</em> una finestra separata per ogni diagramma che crea. Poiché spesso è comodo incorporare i grafici nel foglio di lavoro, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> fornisce un proprio insieme di funzioni di disegno che differiscono dalle corrispondenti funzioni di <em>maxima</em> solo per il nome: hanno tutte il prefisso «wx».</p>
 <p>Le seguenti funzioni di disegno hanno una controparte wx:</p>

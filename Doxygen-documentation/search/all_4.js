@@ -122,12 +122,13 @@ var searchData=
   ['drawsidebar_119',['DrawSidebar',['../classDrawSidebar.html',1,'']]],
   ['drawsidebar_2ecpp_120',['DrawSidebar.cpp',['../DrawSidebar_8cpp.html',1,'']]],
   ['drawsidebar_2eh_121',['DrawSidebar.h',['../DrawSidebar_8h.html',1,'']]],
-  ['drawthiscell_122',['DrawThisCell',['../classGroupCell.html#a7ff377260545903db8b720cc0de22a60',1,'GroupCell::DrawThisCell()'],['../classCell.html#a843593aae2abe1a871907b895f697123',1,'Cell::DrawThisCell()']]],
-  ['drawwiz_123',['DrawWiz',['../classDrawWiz.html',1,'']]],
-  ['drawwiz_2ecpp_124',['DrawWiz.cpp',['../DrawWiz_8cpp.html',1,'']]],
-  ['drawwiz_2eh_125',['DrawWiz.h',['../DrawWiz_8h.html',1,'']]],
-  ['dtoa_5fimpl_126',['dtoa_impl',['../namespacedetail_1_1dtoa__impl.html',1,'detail']]],
-  ['dump_127',['dump',['../classdetail_1_1serializer.html#ae73c1bac64bcc810923b9f1261af8b09',1,'detail::serializer::dump()'],['../classbasic__json.html#a85df48caed9e341bb14d98ab88891d1e',1,'basic_json::dump()']]],
-  ['dynamic_5funique_5fptr_5fcast_128',['dynamic_unique_ptr_cast',['../CellPtr_8h.html#a1ffe8176d4a398d39ce60e2c2e036f21',1,'CellPtr.h']]],
-  ['dynamicappend_129',['DynamicAppend',['../classCellListBuilder.html#a1aec3bfc435500cb8d57d885c01b3968',1,'CellListBuilder::DynamicAppend(std::unique_ptr&lt; Cell &gt; &amp;&amp;cells)'],['../classCellListBuilder.html#a74f512fe3ebf8fdc153b63d044e6722c',1,'CellListBuilder::DynamicAppend(Cell *cells)']]]
+  ['drawtext_122',['DrawText',['../classConfiguration.html#a2af087ad4bd3c365d2fe1052a30cc2fb',1,'Configuration']]],
+  ['drawthiscell_123',['DrawThisCell',['../classGroupCell.html#a7ff377260545903db8b720cc0de22a60',1,'GroupCell::DrawThisCell()'],['../classCell.html#a843593aae2abe1a871907b895f697123',1,'Cell::DrawThisCell()']]],
+  ['drawwiz_124',['DrawWiz',['../classDrawWiz.html',1,'']]],
+  ['drawwiz_2ecpp_125',['DrawWiz.cpp',['../DrawWiz_8cpp.html',1,'']]],
+  ['drawwiz_2eh_126',['DrawWiz.h',['../DrawWiz_8h.html',1,'']]],
+  ['dtoa_5fimpl_127',['dtoa_impl',['../namespacedetail_1_1dtoa__impl.html',1,'detail']]],
+  ['dump_128',['dump',['../classbasic__json.html#a85df48caed9e341bb14d98ab88891d1e',1,'basic_json::dump()'],['../classdetail_1_1serializer.html#ae73c1bac64bcc810923b9f1261af8b09',1,'detail::serializer::dump()']]],
+  ['dynamic_5funique_5fptr_5fcast_129',['dynamic_unique_ptr_cast',['../CellPtr_8h.html#a1ffe8176d4a398d39ce60e2c2e036f21',1,'CellPtr.h']]],
+  ['dynamicappend_130',['DynamicAppend',['../classCellListBuilder.html#a1aec3bfc435500cb8d57d885c01b3968',1,'CellListBuilder::DynamicAppend(std::unique_ptr&lt; Cell &gt; &amp;&amp;cells)'],['../classCellListBuilder.html#a74f512fe3ebf8fdc153b63d044e6722c',1,'CellListBuilder::DynamicAppend(Cell *cells)']]]
 ];
