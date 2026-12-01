@@ -26,7 +26,7 @@
   wxWidgets' own geometry restore reads "Maximized" into an uninitialised
   int; wxConfigBase::Read(key, int *) keeps that value when the key is
   missing and asserts it is below INT_MAX, so startup aborted at random with
-  "int overflow in wxConfig::Read". The first scenario hands RestoreField()
+  "int overflow in wxConfig::Read". The first scenario hands RestoreInt()
   exactly the value that made it assert.
 */
 
@@ -83,7 +83,7 @@ SCENARIO("Restoring a field that isn't stored never asserts") {
                             const wxString &, const wxString &) {
         g_failedAsserts++;
       });
-    const bool found = persistent.RestoreField(wxS("Maximized"), &value);
+    const bool found = persistent.RestoreInt(wxS("Maximized"), &value);
     wxSetAssertHandler(oldHandler);
 
     THEN("the field is reported as missing, without an assertion") {
