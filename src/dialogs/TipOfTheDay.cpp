@@ -28,6 +28,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "TipOfTheDay.h"
+#include "PersistentTLW.h"
 #include "Image.h"
 #include "SvgBitmap.h"
 #include <cstdlib>
@@ -299,7 +300,7 @@ TipOfTheDay::TipOfTheDay(wxWindow *parent)
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Expand().Proportion(1));
 
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   config->Write(wxS("tipNum"), m_num + 1);
   SetSizerAndFit(vbox);
 }

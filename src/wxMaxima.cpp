@@ -33,6 +33,7 @@
 */
 
 #include "MaximaTokenizer.h"
+#include "PersistentTLW.h"
 #include "FileOpenKind.h"
 #include "MaximaMenuSync.h"
 #include "BTextCtrl.h"
@@ -1053,7 +1054,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::PropertiesMenu, &m_menuCommands, EventIDs::popid_property_evflag);
   // Make wxWidgets remember the size and position of the wxMaxima window
   SetName(wxS("wxMaxima"));
-  if (!wxPersistenceManager::Get().RegisterAndRestore(this)) {
+  if (!wxm::RegisterAndRestore(this)) {
     // We don't remember the window size from a previous wxMaxima run
     // => Make sure the window is at least half-way big enough to make sense.
     wxSize winSize = wxSize(wxSystemSettings::GetMetric(wxSYS_SCREEN_X) * .75,

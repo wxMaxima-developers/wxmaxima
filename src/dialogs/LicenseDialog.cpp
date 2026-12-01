@@ -26,6 +26,7 @@
 */
 
 #include "LicenseDialog.h"
+#include "PersistentTLW.h"
 #include "wxm_license.h"
 #include "wxm_thirdparty_notices.h"
 #include <wx/mstream.h>
@@ -93,7 +94,7 @@ LicenseDialog::LicenseDialog(wxWindow *parent)
   vbox->Add(buttonSizer, wxSizerFlags(0).Right());
 
   SetName("License");
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   Bind(wxEVT_SIZE, &LicenseDialog::OnSize, this);
   SetSizerAndFit(vbox);
 }

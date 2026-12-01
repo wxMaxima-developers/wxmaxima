@@ -22,6 +22,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Gen2Wiz.h"
+#include "PersistentTLW.h"
 #include <wx/persist/toplevel.h>
 
 Gen2Wiz::Gen2Wiz(const wxString& lab1, const wxString& lab2, const wxString &val1, const wxString &val2,
@@ -59,7 +60,7 @@ Gen2Wiz::Gen2Wiz(const wxString& lab1, const wxString& lab2, const wxString &val
 
   set_properties();
   SetName(title);
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   do_layout();
 }
 
