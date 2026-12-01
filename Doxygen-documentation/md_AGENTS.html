@@ -351,6 +351,18 @@ Architecture &amp; GUI</h1>
   &lt;tt&gt;PaperImageScale()&lt;/tt&gt;; before 2026-11 printing used zoom x 3/4, which counted
   the printer's resolution twice and stretched every plot to the page width
   (&lt;tt&gt;test_PageBreaks&lt;/tt&gt; catches that with a 600 dpi &lt;tt&gt;wxSVGFileDC&lt;/tt&gt;).
+  &lt;strong&gt;Cells measure text with &lt;tt&gt;Configuration::TextExtent()&lt;/tt&gt;, not
+  &lt;tt&gt;wxDC::GetTextExtent()&lt;/tt&gt;&lt;/strong&gt;: whenever &lt;tt&gt;PaperLayout()&lt;/tt&gt; is set (page view,
+  printing, PDF) it measures on one private &lt;tt&gt;wxMemoryDC&lt;/tt&gt;, as a 600 dpi printer
+  would (&lt;tt&gt;PageSettings::layoutDpi&lt;/tt&gt;, a page setting, saved with the document), and converts to the layout's 96 x zoom / scale
+  units per inch &amp;ndash; so all three break lines identically, whatever the real
+  printer resolution. Each output's configuration must therefore carry the page
+  settings it lays out for (&lt;tt&gt;Printout&lt;/tt&gt; and &lt;tt&gt;PdfExport&lt;/tt&gt; set
+  &lt;tt&gt;DocumentPageSettings()&lt;/tt&gt;), since the print scale enters the conversion. Why:
+  a screen's rounding of every glyph advance to a whole pixel made a DejaVu
+  Sans line ~2% shorter than on paper, and 1200 vs 600 dpi still differ ~0.3%.
+  A new text measurement in a cell that bypasses it makes the outputs' line
+  breaks drift apart again.
 - &lt;strong&gt;The clipboard's PDF (&lt;tt&gt;src/graphical_io/PDFout.{h,cpp}&lt;/tt&gt;)** is a
   one-page PDF cut to the copied cells, made from &lt;tt&gt;OutCommon&lt;/tt&gt; like the SVG.
   The page size is only known after the layout, which needs a DC measuring

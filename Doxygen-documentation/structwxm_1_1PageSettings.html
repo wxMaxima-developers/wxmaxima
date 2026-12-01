@@ -76,7 +76,8 @@ $(function() {
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
-<a href="#pub-attribs">Data Fields</a>  </div>
+<a href="#pub-attribs">Data Fields</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a>  </div>
   <div class="headertitle"><div class="title">wxm::PageSettings Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -101,7 +102,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>operator==</b> (const
 <tr class="memdesc:a6e1c9da0031b3580f4fd54f8a4819c7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the printable area in the worksheet's unzoomed pixels.  <br /></td></tr>
 <tr class="separator:a6e1c9da0031b3580f4fd54f8a4819c7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a873aba6d0d1d8eae115c3eacd6d529be"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structwxm_1_1PageSettings.html">PageSettings</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1PageSettings.html#a873aba6d0d1d8eae115c3eacd6d529be">Sanitize</a> ()</td></tr>
-<tr class="memdesc:a873aba6d0d1d8eae115c3eacd6d529be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes the values sensible: margins between 0 and 100 mm, a scale between 0.1 and 4, a paper size wxWidgets knows.  <br /></td></tr>
+<tr class="memdesc:a873aba6d0d1d8eae115c3eacd6d529be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes the values sensible: margins between 0 and 100 mm, a scale between 0.1 and 4, a layout resolution between 72 and 4800 dpi, a paper size wxWidgets knows.  <br /></td></tr>
 <tr class="separator:a873aba6d0d1d8eae115c3eacd6d529be"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac512b92f1f314a3af866b430f58b6ff3"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1PageSettings.html#ac512b92f1f314a3af866b430f58b6ff3">ToXMLAttributes</a> () const</td></tr>
 <tr class="memdesc:ac512b92f1f314a3af866b430f58b6ff3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The attributes a .wxmx's root element stores these settings in.  <br /></td></tr>
@@ -144,6 +145,16 @@ double&#160;</td><td class="memItemRight" valign="bottom"><b>marginRight</b> = 1
 double&#160;</td><td class="memItemRight" valign="bottom"><b>scale</b> = 1.0</td></tr>
 <tr class="memdesc:a3b7d1217bcbc3bf614efa73a0305a2d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes everything on paper bigger (&gt; 1) or smaller (&lt; 1) <br /></td></tr>
 <tr class="separator:a3b7d1217bcbc3bf614efa73a0305a2d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7b3851b9d76eaf68c1d832b93dcf7ac6"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1PageSettings.html#a7b3851b9d76eaf68c1d832b93dcf7ac6">layoutDpi</a> = <a class="el" href="structwxm_1_1PageSettings.html#a4b714f59fd5f9e0914f51968cbde9fbd">DefaultLayoutDpi</a></td></tr>
+<tr class="memdesc:a7b3851b9d76eaf68c1d832b93dcf7ac6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The printer resolution text is measured for, in dots per inch.  <br /></td></tr>
+<tr class="separator:a7b3851b9d76eaf68c1d832b93dcf7ac6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a4b714f59fd5f9e0914f51968cbde9fbd"><td class="memItemLeft" align="right" valign="top"><a id="a4b714f59fd5f9e0914f51968cbde9fbd" name="a4b714f59fd5f9e0914f51968cbde9fbd"></a>
+static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>DefaultLayoutDpi</b> = 600</td></tr>
+<tr class="memdesc:a4b714f59fd5f9e0914f51968cbde9fbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The layoutDpi a document without one gets: the commonest printer resolution. <br /></td></tr>
+<tr class="separator:a4b714f59fd5f9e0914f51968cbde9fbd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The paper a worksheet is printed or exported to PDF on. </p>
@@ -254,7 +265,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><b>scale</b> = 1.0</td
       </table>
 </div><div class="memdoc">
 
-<p>Makes the values sensible: margins between 0 and 100 mm, a scale between 0.1 and 4, a paper size wxWidgets knows. </p>
+<p>Makes the values sensible: margins between 0 and 100 mm, a scale between 0.1 and 4, a layout resolution between 72 and 4800 dpi, a paper size wxWidgets knows. </p>
 <p>Reading a .wxmx someone else wrote must not produce a page nothing fits on. </p>
 
 </div>
@@ -276,6 +287,24 @@ double&#160;</td><td class="memItemRight" valign="bottom"><b>scale</b> = 1.0</td
 
 <p>The attributes a .wxmx's root element stores these settings in. </p>
 <p>Starts with a space; each attribute's name starts with "page_", which no older <a class="el" href="classwxMaxima.html">wxMaxima</a> reads, so older versions just ignore it. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Field Documentation</h2>
+<a id="a7b3851b9d76eaf68c1d832b93dcf7ac6" name="a7b3851b9d76eaf68c1d832b93dcf7ac6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b3851b9d76eaf68c1d832b93dcf7ac6">&#9670;&#160;</a></span>layoutDpi</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long wxm::PageSettings::layoutDpi = <a class="el" href="structwxm_1_1PageSettings.html#a4b714f59fd5f9e0914f51968cbde9fbd">DefaultLayoutDpi</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The printer resolution text is measured for, in dots per inch. </p>
+<p>Every text engine rounds the width of each character to whole device pixels, so a line is a little longer or shorter at one resolution than at another (about 0.3% between 600 and 1200 dpi). The page view, the print preview, the printout and the PDF all measure text as if printed at this resolution, whatever the real one, so they break lines and pages in the same places (<a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">Configuration::TextExtent()</a>). Setting it to the printer's own resolution makes the printed text fit its room exactly. </p>
 
 </div>
 </div>

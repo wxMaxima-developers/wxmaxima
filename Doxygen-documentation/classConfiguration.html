@@ -336,6 +336,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>PageView</b> (bool pa
 <tr class="memitem:a952a85928d8f464dc6d596d5475ef765"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a952a85928d8f464dc6d596d5475ef765">PaperLayout</a> () const</td></tr>
 <tr class="memdesc:a952a85928d8f464dc6d596d5475ef765"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the worksheet laid out the way it would be on paper?  <br /></td></tr>
 <tr class="separator:a952a85928d8f464dc6d596d5475ef765"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d3e72263b31db77766657c8527c7402"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402">TextExtent</a> (wxDC *dc, const wxString &amp;text, wxCoord *descent=nullptr) const</td></tr>
+<tr class="memdesc:a7d3e72263b31db77766657c8527c7402"><td class="mdescLeft">&#160;</td><td class="mdescRight">The extent of a text in the dc's current font, as it will be on paper.  <br /></td></tr>
+<tr class="separator:a7d3e72263b31db77766657c8527c7402"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad42d05e7d87e1b9f7dad0de23734e8bf"><td class="memItemLeft" align="right" valign="top"><a id="ad42d05e7d87e1b9f7dad0de23734e8bf" name="ad42d05e7d87e1b9f7dad0de23734e8bf"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>TextExtent</b> (wxDC *dc, const wxString &amp;text, wxCoord *width, wxCoord *height, wxCoord *descent=nullptr) const</td></tr>
+<tr class="memdesc:ad42d05e7d87e1b9f7dad0de23734e8bf"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a>, with wxDC::GetTextExtent()'s signature. <br /></td></tr>
+<tr class="separator:ad42d05e7d87e1b9f7dad0de23734e8bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a204a6d5a033e11e883a482f3f9090d3b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a204a6d5a033e11e883a482f3f9090d3b">PaperImageScale</a> () const</td></tr>
 <tr class="memdesc:a204a6d5a033e11e883a482f3f9090d3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The scale an image is drawn at on paper and in the page view.  <br /></td></tr>
 <tr class="separator:a204a6d5a033e11e883a482f3f9090d3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3403,6 +3410,44 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Hands out the list of files to save, leaving it empty. </p>
 <p>Lets something that needs the list for itself (the XML on the clipboard, which is rendered whenever a program asks for it) put back whatever a .wxmx being saved at the same time had collected so far. </p>
+
+</div>
+</div>
+<a id="a7d3e72263b31db77766657c8527c7402" name="a7d3e72263b31db77766657c8527c7402"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d3e72263b31db77766657c8527c7402">&#9670;&#160;</a></span>TextExtent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxSize Configuration::TextExtent </td>
+          <td>(</td>
+          <td class="paramtype">wxDC *&#160;</td>
+          <td class="paramname"><em>dc</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxCoord *&#160;</td>
+          <td class="paramname"><em>descent</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The extent of a text in the dc's current font, as it will be on paper. </p>
+<p>Outside <a class="el" href="classConfiguration.html#a952a85928d8f464dc6d596d5475ef765" title="Is the worksheet laid out the way it would be on paper?">PaperLayout()</a> this is just dc-&gt;GetTextExtent(). On paper (the page view, printing, the PDF export) every text is measured on one private DC, as a printer of the page settings' layoutDpi (600 dpi unless the user chose another) would print it, and converted to the layout's units &ndash; whatever DC the text is then drawn on. <a class="el" href="classA.html">A</a> text engine rounds every character's width to whole device pixels, which made a line on a 96 dpi screen ~2% narrower than on paper (DejaVu Sans 10pt: 118.0 mm against 120.2 mm), and a line printed at 1200 dpi or exported to PDF still ~0.3% different from one printed at 600 dpi. Either is enough to move a line break, and with it a page break; measured this way the page view, the print preview, the printout and the PDF break lines and pages in exactly the same places. The text is still drawn with the target's own spacing, so a word can come out a hair shorter or longer than the room it got.</p>
+<p>Every measurement that decides a size in the layout goes through this, and so does every one that has to agree with it (where the caret and the selection are drawn). </p>
 
 </div>
 </div>
