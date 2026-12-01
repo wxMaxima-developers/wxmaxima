@@ -27,6 +27,7 @@
 */
 
 #include "FindReplaceDialog.h"
+#include "PersistentTLW.h"
 #include "cells/EditorCell.h"
 #include <wx/persist/toplevel.h>
 
@@ -60,7 +61,7 @@ FindReplaceDialog::FindReplaceDialog(wxWindow *parent,
   // A search-only dialog is smaller than the full one: don't let the one
   // restore the other's remembered size.
   SetName(searchOnly ? "SearchOnlyFindDialog" : "FindDialog");
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
 
   Bind(wxEVT_ACTIVATE, &FindReplaceDialog::OnActivateEvent, this);
   Bind(wxEVT_CHAR_HOOK, &FindReplaceDialog::OnKeyDown, this);

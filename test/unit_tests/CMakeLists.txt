@@ -518,6 +518,15 @@ add_test(NAME ButtonWrapSizer
 
 # The configuration dialog's style settings/sample worksheet splitter: which
 # direction it splits in, and that it keeps (and remembers) a moved sash.
+# wxm::RegisterAndRestore(): remembering a window's geometry without
+# wxWidgets handing wxConfig an uninitialised int, which asserted at random.
+add_executable(test_PersistentTLW
+    test_PersistentTLW.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_PersistentTLW PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_PersistentTLW PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME PersistentTLW
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PersistentTLW>")
+
 add_executable(test_AdaptiveSplitter
     test_AdaptiveSplitter.cpp ${CMAKE_SOURCE_DIR}/src/dialogs/AdaptiveSplitter.cpp
     ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})

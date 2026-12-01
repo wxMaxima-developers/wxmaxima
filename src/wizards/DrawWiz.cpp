@@ -26,6 +26,7 @@
 */
 
 #include "DrawWiz.h"
+#include "PersistentTLW.h"
 #include "art/draw/Draw_ContourNone.h"
 #include "art/draw/Draw_Implicit.h"
 #include "art/draw/Draw_ContourBase.h"
@@ -119,7 +120,7 @@ ExplicitWiz::ExplicitWiz(wxWindow *parent, Configuration *config,
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
   m_expression->SetValue(expression);
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -230,7 +231,7 @@ ImplicitWiz::ImplicitWiz(wxWindow *parent, Configuration *config,
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
   m_expression->SetValue(expression);
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -361,7 +362,7 @@ AxisWiz::AxisWiz(wxWindow *parent, Configuration *config, int dimensions)
 #endif
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -518,7 +519,7 @@ DrawWiz::DrawWiz(wxWindow *parent, Configuration *config, int dimensions)
   vbox->Add(buttonSizer, wxSizerFlags().Right());
 
   SetName(wxString::Format("Draw_%idWiz", dimensions));
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -577,7 +578,7 @@ Wiz3D::Wiz3D(wxWindow *parent, Configuration *WXUNUSED(config))
   vbox->Add(buttonSizer, wxSizerFlags().Right());
 
   SetName("Draw_Wiz3D");
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -674,7 +675,7 @@ WizContour::WizContour(wxWindow *parent, Configuration *WXUNUSED(config))
   vbox->Add(buttonSizer, wxSizerFlags().Right());
 
   SetName("Draw_ContourWiz");
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -781,7 +782,7 @@ ParametricWiz::ParametricWiz(wxWindow *parent, Configuration *config,
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
   SetName("Draw_%idParametricWiz");
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -858,7 +859,7 @@ WizPoints::WizPoints(wxWindow *parent, Configuration *config, int dimensions,
   vbox->Add(buttonSizer, wxSizerFlags().Right());
   SetName(wxString::Format("Draw_%idPointWiz", dimensions));
   m_data->SetValue(expr);
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -996,7 +997,7 @@ WizDrawAccuracy::WizDrawAccuracy(wxWindow *parent, Configuration *config,
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
   SetName(wxString::Format("Draw_Accuracy%idWiz", dimensions));
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 

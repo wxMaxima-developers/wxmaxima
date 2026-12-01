@@ -44,7 +44,10 @@
 
 #include "Configuration.h"
 
+#include <algorithm>
+#include <climits>
 #include <cstdlib>
+#include <new>
 #include <type_traits>
 #include <variant>
 #include <vector>
@@ -118,6 +121,78 @@ SCENARIO("Every scalar setting in the table round-trips through write and read")
         }
       }
     }
+    wxRemoveFile(file);
+  }
+}
+
+namespace {
+//! How many wxWidgets assertions have failed since the counter was reset
+int g_failedAsserts = 0;
+
+/*! Constructs a Configuration in memory that is first filled with fillValue.
+
+  Whatever the constructor leaves uninitialised keeps that value, so two
+  Configurations built over different fill patterns differ exactly in the
+  members nobody initialised.
+*/
+Configuration *ConfigurationOverPattern(int fillValue) {
+  void *memory = ::operator new(sizeof(Configuration),
+                                std::align_val_t(alignof(Configuration)));
+  std::fill_n(static_cast<int *>(memory), sizeof(Configuration) / sizeof(int),
+              fillValue);
+  return new (memory) Configuration(nullptr, Configuration::temporary);
+}
+
+void DestroyConfiguration(Configuration *cfg) {
+  cfg->~Configuration();
+  ::operator delete(cfg, std::align_val_t(alignof(Configuration)));
+}
+} // namespace
+
+SCENARIO("Every scalar setting is initialised before it is read") {
+  // wxConfigBase::Read(key, int *) starts with `long l = *pi;` and, if the
+  // key isn't stored, keeps that value and asserts `l < INT_MAX`. A table
+  // member nobody initialised therefore made startup abort with "int overflow
+  // in wxConfig::Read" whenever its memory happened to hold 0x7fffffff --
+  // m_aiChatProvider, in every build without the AI tools, did exactly that
+  // and failed random batch tests on CI in 2026-11.
+  GIVEN("an empty configuration file") {
+    const wxString file = wxFileName::CreateTempFileName(wxS("wxm_configtest"));
+    REQUIRE(!file.IsEmpty());
+    wxConfigBase *oldConfig = wxConfig::Get(false);
+    wxConfigBase *fileConfig =
+      new wxFileConfig(wxS("wxMaxima"), wxEmptyString, file);
+    wxConfig::Set(fileConfig);
+
+    WHEN("configurations are built in memory holding INT_MAX and holding 0") {
+      g_failedAsserts = 0;
+      wxAssertHandler_t oldHandler =
+        wxSetAssertHandler([](const wxString &, int, const wxString &,
+                              const wxString &, const wxString &) {
+          g_failedAsserts++;
+        });
+      Configuration *overMaxInt = ConfigurationOverPattern(INT_MAX);
+      Configuration *overZero = ConfigurationOverPattern(0);
+      wxSetAssertHandler(oldHandler);
+
+      THEN("no wxWidgets assertion fails") {
+        CHECK(g_failedAsserts == 0);
+      }
+      THEN("every member of the settings table has the same value in both") {
+        for (const auto &setting : Configuration::ScalarConfigSettings()) {
+          INFO("config key: " << wxString(setting.key).ToStdString());
+          std::visit(
+            [&](auto member) {
+              CHECK(overMaxInt->*member == overZero->*member);
+            },
+            setting.member);
+        }
+      }
+      DestroyConfiguration(overMaxInt);
+      DestroyConfiguration(overZero);
+    }
+    wxConfig::Set(oldConfig);
+    delete fileConfig;
     wxRemoveFile(file);
   }
 }
