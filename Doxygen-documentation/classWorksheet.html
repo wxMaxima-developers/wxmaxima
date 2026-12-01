@@ -270,6 +270,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMouseEnter</b> (wxM
 <tr class="memitem:a73394e056b0f357649503dab879f97ee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a73394e056b0f357649503dab879f97ee">OnPaint</a> (wxPaintEvent &amp;event)</td></tr>
 <tr class="memdesc:a73394e056b0f357649503dab879f97ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is called by wxWidgets when it wants to redraw the worksheet or a part of it.  <br /></td></tr>
 <tr class="separator:a73394e056b0f357649503dab879f97ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad95cb0b3119e6c26009eb88717445612"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ad95cb0b3119e6c26009eb88717445612">DrawPageBreaks</a> (wxDC &amp;dc, const std::vector&lt; wxCoord &gt; &amp;pageStarts, wxCoord top, wxCoord bottom)</td></tr>
+<tr class="memdesc:ad95cb0b3119e6c26009eb88717445612"><td class="mdescLeft">&#160;</td><td class="mdescRight">In the page view: draws a dashed line where each page but the first starts.  <br /></td></tr>
+<tr class="separator:ad95cb0b3119e6c26009eb88717445612"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae01a8b7f8566e71adaa5a67ae29053bb"><td class="memItemLeft" align="right" valign="top"><a id="ae01a8b7f8566e71adaa5a67ae29053bb" name="ae01a8b7f8566e71adaa5a67ae29053bb"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>DrawGroupCell</b> (wxDC &amp;dc, wxDC &amp;adc, <a class="el" href="classGroupCell.html">GroupCell</a> &amp;cell)</td></tr>
 <tr class="memdesc:ae01a8b7f8566e71adaa5a67ae29053bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a groupcell on the DC. <br /></td></tr>
@@ -951,6 +954,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>CopyText</b> () const
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>CopyTeX</b> () const</td></tr>
 <tr class="memdesc:ae7399be990acb439aa8eabd2e7ebc905"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy the TeX representation of the current selection to the clipboard. <br /></td></tr>
 <tr class="separator:ae7399be990acb439aa8eabd2e7ebc905"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f5a3c7781f5e6e22943846e92912474"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a2f5a3c7781f5e6e22943846e92912474">SelectionToTypst</a> () const</td></tr>
+<tr class="memdesc:a2f5a3c7781f5e6e22943846e92912474"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Typst markup of the current selection (GH #2687)  <br /></td></tr>
+<tr class="separator:a2f5a3c7781f5e6e22943846e92912474"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a949b97e4d42470e4575b7c75976a74cd"><td class="memItemLeft" align="right" valign="top"><a id="a949b97e4d42470e4575b7c75976a74cd" name="a949b97e4d42470e4575b7c75976a74cd"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>CopyTypst</b> () const</td></tr>
+<tr class="memdesc:a949b97e4d42470e4575b7c75976a74cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy the Typst representation of the current selection to the clipboard. <br /></td></tr>
+<tr class="separator:a949b97e4d42470e4575b7c75976a74cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8f734b903876fdd6b6e50b7bf95c5b6c"><td class="memItemLeft" align="right" valign="top"><a id="a8f734b903876fdd6b6e50b7bf95c5b6c" name="a8f734b903876fdd6b6e50b7bf95c5b6c"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ConvertSelectionToMathML</b> () const</td></tr>
 <tr class="memdesc:a8f734b903876fdd6b6e50b7bf95c5b6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the current selection to MathML. <br /></td></tr>
@@ -1013,9 +1023,13 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>RTFStart</b> () c
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>RTFEnd</b> () const</td></tr>
 <tr class="memdesc:a377e690362492a35b801df92ce527a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">The end of a RTF document. <br /></td></tr>
 <tr class="separator:a377e690362492a35b801df92ce527a40"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaea30ddc4ca6de8eb92b5ed45ce527fe"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#aaea30ddc4ca6de8eb92b5ed45ce527fe">ExportToTeX</a> (const wxString &amp;file)</td></tr>
-<tr class="memdesc:aaea30ddc4ca6de8eb92b5ed45ce527fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">export to a LaTeX file  <br /></td></tr>
+<tr class="memitem:aaea30ddc4ca6de8eb92b5ed45ce527fe"><td class="memItemLeft" align="right" valign="top"><a id="aaea30ddc4ca6de8eb92b5ed45ce527fe" name="aaea30ddc4ca6de8eb92b5ed45ce527fe"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>ExportToTeX</b> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:aaea30ddc4ca6de8eb92b5ed45ce527fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">export to a LaTeX file <br /></td></tr>
 <tr class="separator:aaea30ddc4ca6de8eb92b5ed45ce527fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af143f6399cae1c2301fb63bba97e4129"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#af143f6399cae1c2301fb63bba97e4129">ExportToTypst</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:af143f6399cae1c2301fb63bba97e4129"><td class="mdescLeft">&#160;</td><td class="mdescRight">export to a Typst file (GH #2687)  <br /></td></tr>
+<tr class="separator:af143f6399cae1c2301fb63bba97e4129"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6457194e71aa17ca2fac95e661bd4dc5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a6457194e71aa17ca2fac95e661bd4dc5">ExportToPDF</a> (const wxString &amp;file, const <a class="el" href="structPdfExport_1_1Options.html">PdfExport::Options</a> &amp;options=<a class="el" href="structPdfExport_1_1Options.html">PdfExport::Options</a>())</td></tr>
 <tr class="memdesc:a6457194e71aa17ca2fac95e661bd4dc5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export to a tagged PDF file, see <a class="el" href="classPdfExport.html" title="Writes a worksheet to a PDF file.">PdfExport</a>.  <br /></td></tr>
 <tr class="separator:a6457194e71aa17ca2fac95e661bd4dc5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1281,6 +1295,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>UnfoldAll</b> ()</td>
 <tr class="memitem:a65e10949a9a88aa0446cd8d3ab749465"><td class="memItemLeft" align="right" valign="top"><a id="a65e10949a9a88aa0446cd8d3ab749465" name="a65e10949a9a88aa0446cd8d3ab749465"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetZoomFactor</b> (double newzoom)</td></tr>
 <tr class="separator:a65e10949a9a88aa0446cd8d3ab749465"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adbb3197f0d9821d2345bbd90709733e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#adbb3197f0d9821d2345bbd90709733e0">SetPageView</a> (bool pageView)</td></tr>
+<tr class="memdesc:adbb3197f0d9821d2345bbd90709733e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows the worksheet as it would be printed, or as wide as the window again.  <br /></td></tr>
+<tr class="separator:adbb3197f0d9821d2345bbd90709733e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae131b124e61239b63a139f7772741dbc"><td class="memItemLeft" align="right" valign="top"><a id="ae131b124e61239b63a139f7772741dbc" name="ae131b124e61239b63a139f7772741dbc"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>PageView</b> () const</td></tr>
+<tr class="memdesc:ae131b124e61239b63a139f7772741dbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the worksheet shown as it would be printed? See <a class="el" href="classWorksheet.html#adbb3197f0d9821d2345bbd90709733e0" title="Shows the worksheet as it would be printed, or as wide as the window again.">SetPageView()</a> <br /></td></tr>
+<tr class="separator:ae131b124e61239b63a139f7772741dbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab35fd4142a8c429ebed203a4671a15f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ab35fd4142a8c429ebed203a4671a15f6">PageSettingsChanged</a> ()</td></tr>
+<tr class="memdesc:ab35fd4142a8c429ebed203a4671a15f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lays the worksheet out anew after the page settings have changed.  <br /></td></tr>
+<tr class="separator:ab35fd4142a8c429ebed203a4671a15f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acf62a7bb5f95a022bc3116bf697781c7"><td class="memItemLeft" align="right" valign="top"><a id="acf62a7bb5f95a022bc3116bf697781c7" name="acf62a7bb5f95a022bc3116bf697781c7"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>CommentSelection</b> ()</td></tr>
 <tr class="separator:acf62a7bb5f95a022bc3116bf697781c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2052,6 +2076,55 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
 
 </div>
 </div>
+<a id="ad95cb0b3119e6c26009eb88717445612" name="ad95cb0b3119e6c26009eb88717445612"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad95cb0b3119e6c26009eb88717445612">&#9670;&#160;</a></span>DrawPageBreaks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::DrawPageBreaks </td>
+          <td>(</td>
+          <td class="paramtype">wxDC &amp;&#160;</td>
+          <td class="paramname"><em>dc</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; wxCoord &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pageStarts</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxCoord&#160;</td>
+          <td class="paramname"><em>top</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxCoord&#160;</td>
+          <td class="paramname"><em>bottom</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>In the page view: draws a dashed line where each page but the first starts. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pageStarts</td><td>What <a class="el" href="PageBreaks_8h.html#aa6262d906b56a333ac18961eb3d9cf39" title="Decides where the pages of a printout or a PDF start.">wxm::BreakIntoPages()</a> says for a page's height. </td></tr>
+    <tr><td class="paramname">top,bottom</td><td>The part of the worksheet being redrawn. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ac801886b6f7a46bfd05cd1255c407cd8" name="ac801886b6f7a46bfd05cd1255c407cd8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac801886b6f7a46bfd05cd1255c407cd8">&#9670;&#160;</a></span>EnterOutputFromInput()</h2>
 
@@ -2204,14 +2277,14 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
 
 </div>
 </div>
-<a id="aaea30ddc4ca6de8eb92b5ed45ce527fe" name="aaea30ddc4ca6de8eb92b5ed45ce527fe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaea30ddc4ca6de8eb92b5ed45ce527fe">&#9670;&#160;</a></span>ExportToTeX()</h2>
+<a id="af143f6399cae1c2301fb63bba97e4129" name="af143f6399cae1c2301fb63bba97e4129"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af143f6399cae1c2301fb63bba97e4129">&#9670;&#160;</a></span>ExportToTypst()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool Worksheet::ExportToTeX </td>
+          <td class="memname">bool Worksheet::ExportToTypst </td>
           <td>(</td>
           <td class="paramtype">const wxString &amp;&#160;</td>
           <td class="paramname"><em>file</em></td><td>)</td>
@@ -2220,7 +2293,7 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
       </table>
 </div><div class="memdoc">
 
-<p>export to a LaTeX file </p>
+<p>export to a Typst file (GH #2687) </p>
 <p>Export the file as TeX code. </p>
 
 </div>
@@ -3279,6 +3352,26 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 </div>
 </div>
+<a id="ab35fd4142a8c429ebed203a4671a15f6" name="ab35fd4142a8c429ebed203a4671a15f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab35fd4142a8c429ebed203a4671a15f6">&#9670;&#160;</a></span>PageSettingsChanged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::PageSettingsChanged </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Lays the worksheet out anew after the page settings have changed. </p>
+<p>Only needed in the page view: nothing else on screen depends on them. </p>
+
+</div>
+</div>
 <a id="a8f9d14795ddb507df7ab922d782cb7e8" name="a8f9d14795ddb507df7ab922d782cb7e8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f9d14795ddb507df7ab922d782cb7e8">&#9670;&#160;</a></span>PasteFromClipboard()</h2>
 
@@ -3914,6 +4007,26 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
 
 </div>
 </div>
+<a id="a2f5a3c7781f5e6e22943846e92912474" name="a2f5a3c7781f5e6e22943846e92912474"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f5a3c7781f5e6e22943846e92912474">&#9670;&#160;</a></span>SelectionToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Worksheet::SelectionToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The Typst markup of the current selection (GH #2687) </p>
+<p>Whole cells become what the Typst export makes of them, without images; part of an output becomes one equation, $ ... $. </p>
+
+</div>
+</div>
 <a id="a1869320e591b04959319004a4c8da4c3" name="a1869320e591b04959319004a4c8da4c3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1869320e591b04959319004a4c8da4c3">&#9670;&#160;</a></span>SelectOutputRect()</h2>
 
@@ -4158,6 +4271,27 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
 
 <p>Inform the user that something happened in a non-active window. </p>
 <p>This command will be ignored if the <a class="el" href="classwxMaxima.html">wxMaxima</a> window is currently active </p>
+
+</div>
+</div>
+<a id="adbb3197f0d9821d2345bbd90709733e0" name="adbb3197f0d9821d2345bbd90709733e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbb3197f0d9821d2345bbd90709733e0">&#9670;&#160;</a></span>SetPageView()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::SetPageView </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>pageView</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Shows the worksheet as it would be printed, or as wide as the window again. </p>
+<p>See <a class="el" href="classConfiguration.html#ab21f13fe8d0eda353500ac96c1100684" title="Is the worksheet shown as it would be printed? (View &gt; Page view)">Configuration::PageView()</a>: the worksheet becomes as wide as a page, matrices and images are laid out as on paper and a dashed line marks where each page ends. </p>
 
 </div>
 </div>

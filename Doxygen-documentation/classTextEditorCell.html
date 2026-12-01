@@ -233,6 +233,9 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ToString</b> (boo
 <tr class="memitem:a6d632aeeaaa9a69dd7f82fdb693ed1a9"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a6d632aeeaaa9a69dd7f82fdb693ed1a9">ToTeX</a> () const override</td></tr>
 <tr class="memdesc:a6d632aeeaaa9a69dd7f82fdb693ed1a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the current cell to LaTeX code.  <br /></td></tr>
 <tr class="separator:a6d632aeeaaa9a69dd7f82fdb693ed1a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa6124bc280c47fb96cc002f7750869e9"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#aa6124bc280c47fb96cc002f7750869e9">ToTypst</a> () const override</td></tr>
+<tr class="memdesc:aa6124bc280c47fb96cc002f7750869e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:aa6124bc280c47fb96cc002f7750869e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a24abc47fc2fb20832d7c30f850936357"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a24abc47fc2fb20832d7c30f850936357">ToXML</a> () const override</td></tr>
 <tr class="memdesc:a24abc47fc2fb20832d7c30f850936357"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the current cell to XML code for inclusion in a .wxmx file.  <br /></td></tr>
 <tr class="separator:a24abc47fc2fb20832d7c30f850936357"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -956,6 +959,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToMat
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToTeX</b> () const</td></tr>
 <tr class="memdesc:a53e936f39dbadd77e21fc51f91d0d14c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to its LaTeX representation. <br /></td></tr>
 <tr class="separator:a53e936f39dbadd77e21fc51f91d0d14c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a722cc013eb1426022b7dd61034012366"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a722cc013eb1426022b7dd61034012366">ListToTypst</a> () const</td></tr>
+<tr class="memdesc:a722cc013eb1426022b7dd61034012366"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:a722cc013eb1426022b7dd61034012366"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a761c4a922949226d09e6c69f0a43f7d9"><td class="memItemLeft" align="right" valign="top"><a id="a761c4a922949226d09e6c69f0a43f7d9" name="a761c4a922949226d09e6c69f0a43f7d9"></a>
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToXML</b> () const</td></tr>
 <tr class="memdesc:a761c4a922949226d09e6c69f0a43f7d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to a representation fit for saving in a .wxmx file. <br /></td></tr>
@@ -4166,6 +4172,34 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
 
 </div>
 </div>
+<a id="a722cc013eb1426022b7dd61034012366" name="a722cc013eb1426022b7dd61034012366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a722cc013eb1426022b7dd61034012366">&#9670;&#160;</a></span>ListToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::ListToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this list to Typst maths (GH #2687) </p>
+<p>Labels and forced line breaks start a new line of the equation. </p>
+
+</div>
+</div>
 <a id="a88eabaa9e35ddd303e35f6d84672eb19" name="a88eabaa9e35ddd303e35f6d84672eb19"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a88eabaa9e35ddd303e35f6d84672eb19">&#9670;&#160;</a></span>MixedDirectionOffset()</h2>
 
@@ -5883,6 +5917,36 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
 <p>Convert the current cell to LaTeX code. </p>
 
 <p>Reimplemented from <a class="el" href="classCell.html#aba177c2ea619f57265f1fecc7a8cd681">Cell</a>.</p>
+
+</div>
+</div>
+<a id="aa6124bc280c47fb96cc002f7750869e9" name="aa6124bc280c47fb96cc002f7750869e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6124bc280c47fb96cc002f7750869e9">&#9670;&#160;</a></span>ToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString EditorCell::ToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this cell to Typst maths (GH #2687) </p>
+<p>Typst needs no counterpart of <a class="el" href="classCell.html#a7c92ad0dd368c30fe13061544187b773" title="Makes a piece of LaTeX usable as the base or the argument of ^ or _.">TeXGroup()</a> or <a class="el" href="classCell.html#a8f041dd6aa0665df08a23e570b0f858c" title="Whether delimiters around this LaTeX need to grow with their contents.">TeXNeedsGrowingDelimiters()</a>: the helpers in <a class="el" href="TypstMarkup_8h.html" title="The building blocks of the Typst export (GH #2687).">TypstMarkup.h</a> group scripts and arguments, and Typst sizes matching delimiters to their contents by itself. </p>
+
+<p>Reimplemented from <a class="el" href="classCell.html#a198fc5cac321c9b5d12f5e069812513a">Cell</a>.</p>
 
 </div>
 </div>

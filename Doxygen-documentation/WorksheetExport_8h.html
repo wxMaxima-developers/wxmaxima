@@ -113,6 +113,9 @@ Functions</h2></td></tr>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::CopyToFile</b> (const wxString &amp;file, <a class="el" href="classCell.html">Cell</a> *start, <a class="el" href="classCell.html">Cell</a> *end, bool asData, double scale, const <a class="el" href="classConfiguration.html">Configuration</a> *const *configuration)</td></tr>
 <tr class="memdesc:a4f60c8534ef2adbd523b33927d994238"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render the cell range into an image file; returns the image's size. <br /></td></tr>
 <tr class="separator:a4f60c8534ef2adbd523b33927d994238"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c1f8365195bf7308b336a83d9ff73bf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a9c1f8365195bf7308b336a83d9ff73bf">WorksheetExport::ExportToTypst</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree, <a class="el" href="classConfiguration.html">Configuration</a> *configuration, const wxString &amp;file)</td></tr>
+<tr class="memdesc:a9c1f8365195bf7308b336a83d9ff73bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the tree to a Typst document (GH #2687)  <br /></td></tr>
+<tr class="separator:a9c1f8365195bf7308b336a83d9ff73bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aca9ac4c16eb950a439cf6f86018638a9"><td class="memItemLeft" align="right" valign="top"><a id="aca9ac4c16eb950a439cf6f86018638a9" name="aca9ac4c16eb950a439cf6f86018638a9"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::ExportToTeX</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree, <a class="el" href="classConfiguration.html">Configuration</a> *configuration, const wxString &amp;file, <a class="el" href="classViewCellPointers.html">ViewCellPointers</a> *cellPointers, <a class="el" href="classGroupCell.html">GroupCell</a> *hCaret)</td></tr>
 <tr class="memdesc:aca9ac4c16eb950a439cf6f86018638a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the tree to a LaTeX document; images go to a &lt;name&gt;_img directory. <br /></td></tr>
@@ -337,6 +340,43 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a9c1f8365195bf7308b336a83d9ff73bf" name="a9c1f8365195bf7308b336a83d9ff73bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c1f8365195bf7308b336a83d9ff73bf">&#9670;&#160;</a></span>ExportToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool WorksheetExport::ExportToTypst </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>tree</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>configuration</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Export the tree to a Typst document (GH #2687) </p>
+<p>Images go to a &lt;name&gt;_img directory beside it, as in the LaTeX export. </p>
 
 </div>
 </div>

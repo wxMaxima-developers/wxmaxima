@@ -449,6 +449,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToMat
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToTeX</b> () const</td></tr>
 <tr class="memdesc:a53e936f39dbadd77e21fc51f91d0d14c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to its LaTeX representation. <br /></td></tr>
 <tr class="separator:a53e936f39dbadd77e21fc51f91d0d14c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a722cc013eb1426022b7dd61034012366"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a722cc013eb1426022b7dd61034012366">ListToTypst</a> () const</td></tr>
+<tr class="memdesc:a722cc013eb1426022b7dd61034012366"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:a722cc013eb1426022b7dd61034012366"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a761c4a922949226d09e6c69f0a43f7d9"><td class="memItemLeft" align="right" valign="top"><a id="a761c4a922949226d09e6c69f0a43f7d9" name="a761c4a922949226d09e6c69f0a43f7d9"></a>
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToXML</b> () const</td></tr>
 <tr class="memdesc:a761c4a922949226d09e6c69f0a43f7d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to a representation fit for saving in a .wxmx file. <br /></td></tr>
@@ -480,6 +483,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToRTF
 <tr class="memitem:aba177c2ea619f57265f1fecc7a8cd681"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#aba177c2ea619f57265f1fecc7a8cd681">ToTeX</a> () const</td></tr>
 <tr class="memdesc:aba177c2ea619f57265f1fecc7a8cd681"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to its LaTeX representation.  <br /></td></tr>
 <tr class="separator:aba177c2ea619f57265f1fecc7a8cd681"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a198fc5cac321c9b5d12f5e069812513a"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a198fc5cac321c9b5d12f5e069812513a">ToTypst</a> () const</td></tr>
+<tr class="memdesc:a198fc5cac321c9b5d12f5e069812513a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:a198fc5cac321c9b5d12f5e069812513a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8db7629e98fbe1a079c81b24e681a22e"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a8db7629e98fbe1a079c81b24e681a22e">ToXML</a> () const</td></tr>
 <tr class="memdesc:a8db7629e98fbe1a079c81b24e681a22e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to a representation fit for saving in a .wxmx file.  <br /></td></tr>
 <tr class="separator:a8db7629e98fbe1a079c81b24e681a22e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2882,6 +2888,34 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 </div>
 </div>
+<a id="a722cc013eb1426022b7dd61034012366" name="a722cc013eb1426022b7dd61034012366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a722cc013eb1426022b7dd61034012366">&#9670;&#160;</a></span>ListToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::ListToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this list to Typst maths (GH #2687) </p>
+<p>Labels and forced line breaks start a new line of the equation. </p>
+
+</div>
+</div>
 <a id="aa0cc4910d52a26419062952d95d294bf" name="aa0cc4910d52a26419062952d95d294bf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa0cc4910d52a26419062952d95d294bf">&#9670;&#160;</a></span>NeedsRecalculation()</h2>
 
@@ -3990,6 +4024,36 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <p>Convert this cell to its LaTeX representation. </p>
 
 <p>Reimplemented in <a class="el" href="classAbsCell.html#ab7605be56d0cb8ca5c1c182516b6e754">AbsCell</a>, <a class="el" href="classAtCell.html#ab3c8a3c2a7a7a52083092208a9222170">AtCell</a>, <a class="el" href="classDiffCell.html#ae988ca013dff9e92b3e0bde89bee7a7d">DiffCell</a>, <a class="el" href="classEditorCell.html#a6d632aeeaaa9a69dd7f82fdb693ed1a9">EditorCell</a>, <a class="el" href="classExptCell.html#a1f927cde010b4e0836d97586f646865d">ExptCell</a>, <a class="el" href="classFracCell.html#a18c4dd26a63e5154e096195b24b58fd2">FracCell</a>, <a class="el" href="classFunCell.html#a7579b53a0843d5ac87209fe2681ed2ac">FunCell</a>, <a class="el" href="classGroupCell.html#a37fb80968a90257f8dfc49877b065fd3">GroupCell</a>, <a class="el" href="classImgCell.html#a66bb4d8ccff17290686d8c28724675fc">ImgCell</a>, <a class="el" href="classIntCell.html#a8d8b553f133bc75b8446de4f54cbb3a5">IntCell</a>, <a class="el" href="classIntervalCell.html#a066f492491b2566a8bd212ff8778808d">IntervalCell</a>, <a class="el" href="classLimitCell.html#a338efbd3aa01ed66098894af4cba7a77">LimitCell</a>, <a class="el" href="classListCell.html#ac2a0e09b1e9cdf7b2d2155b804fbba23">ListCell</a>, <a class="el" href="classMatrCell.html#a91bb94f5351ad934c1c41ec21a7e22c7">MatrCell</a>, <a class="el" href="classParenCell.html#a2a954553489508481830e520bd003471">ParenCell</a>, <a class="el" href="classSetCell.html#a0b21909e3674ea9700e2d00d11a18331">SetCell</a>, <a class="el" href="classSqrtCell.html#a9d17d8d728e09afad04559f80ec52b43">SqrtCell</a>, <a class="el" href="classSubCell.html#a457fa29d2ca332a78aede2922a2e97f5">SubCell</a>, <a class="el" href="classSubSupCell.html#a36aeba51afaace17e4b4cd871a4a565e">SubSupCell</a>, <a class="el" href="classSumCell.html#a71f9db330afdfce9a6b564fb597407da">SumCell</a>, <a class="el" href="classTextCell.html#a22ee78b7d0af748e1557c2893b50cdbb">TextCell</a>, and <a class="el" href="classImgCellBase.html#ad46f444ad93f01554b7b7f4faba65e0a">ImgCellBase</a>.</p>
+
+</div>
+</div>
+<a id="a198fc5cac321c9b5d12f5e069812513a" name="a198fc5cac321c9b5d12f5e069812513a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a198fc5cac321c9b5d12f5e069812513a">&#9670;&#160;</a></span>ToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::ToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this cell to Typst maths (GH #2687) </p>
+<p>Typst needs no counterpart of <a class="el" href="classCell.html#a7c92ad0dd368c30fe13061544187b773" title="Makes a piece of LaTeX usable as the base or the argument of ^ or _.">TeXGroup()</a> or <a class="el" href="classCell.html#a8f041dd6aa0665df08a23e570b0f858c" title="Whether delimiters around this LaTeX need to grow with their contents.">TeXNeedsGrowingDelimiters()</a>: the helpers in <a class="el" href="TypstMarkup_8h.html" title="The building blocks of the Typst export (GH #2687).">TypstMarkup.h</a> group scripts and arguments, and Typst sizes matching delimiters to their contents by itself. </p>
+
+<p>Reimplemented in <a class="el" href="classAbsCell.html#a32d4b1c371f4c0a02b80465cb5e455cb">AbsCell</a>, <a class="el" href="classAtCell.html#a9ada34bd8855231fc75a1d4e5445ed50">AtCell</a>, <a class="el" href="classDiffCell.html#a31ced3f25b14119f24d247905f725143">DiffCell</a>, <a class="el" href="classEditorCell.html#aa6124bc280c47fb96cc002f7750869e9">EditorCell</a>, <a class="el" href="classExptCell.html#a3cd794695c45e5371533cd8b5fdecb1f">ExptCell</a>, <a class="el" href="classFracCell.html#a3a03dc5df33d86e159177b43208964c2">FracCell</a>, <a class="el" href="classFunCell.html#af6f9014c3c8e8e7bab0df054687616dc">FunCell</a>, <a class="el" href="classGroupCell.html#a3822104108864a99636ae2f370aa1e94">GroupCell</a>, <a class="el" href="classImgCell.html#a3788156e2e0c99a368199a1dd76299ad">ImgCell</a>, <a class="el" href="classIntCell.html#ac427230eb6b32764a355bb8df95578ee">IntCell</a>, <a class="el" href="classIntervalCell.html#ab16fcf1216d134149e7670ec5842d8b1">IntervalCell</a>, <a class="el" href="classLimitCell.html#aa7cf8ff1fc6644fe5f347ad2e480adad">LimitCell</a>, <a class="el" href="classListCell.html#a9c81c2fdef102b36e52265cb89e9c312">ListCell</a>, <a class="el" href="classMatrCell.html#a864eb58321043ebfa1e2abe182e36f05">MatrCell</a>, <a class="el" href="classParenCell.html#a663485bc1055328d6a4084bfe043c2bb">ParenCell</a>, <a class="el" href="classSetCell.html#abbff3d5e6829b45eca5e058e779e4ba6">SetCell</a>, <a class="el" href="classSqrtCell.html#a7fd1616788cfdfbaeb20f95d06b17c19">SqrtCell</a>, <a class="el" href="classSubCell.html#ad2e055f4497f529d6c92790887cd6bd6">SubCell</a>, <a class="el" href="classSubSupCell.html#ae3df9c8c0484e787ce57e2304d951af9">SubSupCell</a>, <a class="el" href="classSumCell.html#ae479b7b9b26f849b2efb5a853380de9a">SumCell</a>, and <a class="el" href="classTextCell.html#a081ad5e02663d355e55f65bcf31b648e">TextCell</a>.</p>
 
 </div>
 </div>

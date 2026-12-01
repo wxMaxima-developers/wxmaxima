@@ -140,6 +140,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetCurrentPoint</b> (
 <tr class="memitem:a71f9db330afdfce9a6b564fb597407da"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSumCell.html#a71f9db330afdfce9a6b564fb597407da">ToTeX</a> () const override</td></tr>
 <tr class="memdesc:a71f9db330afdfce9a6b564fb597407da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to its LaTeX representation.  <br /></td></tr>
 <tr class="separator:a71f9db330afdfce9a6b564fb597407da"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae479b7b9b26f849b2efb5a853380de9a"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSumCell.html#ae479b7b9b26f849b2efb5a853380de9a">ToTypst</a> () const override</td></tr>
+<tr class="memdesc:ae479b7b9b26f849b2efb5a853380de9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:ae479b7b9b26f849b2efb5a853380de9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8cc80e4852e6a4ba5c2b05e9937fbe14"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSumCell.html#a8cc80e4852e6a4ba5c2b05e9937fbe14">ToXML</a> () const override</td></tr>
 <tr class="memdesc:a8cc80e4852e6a4ba5c2b05e9937fbe14"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to a representation fit for saving in a .wxmx file.  <br /></td></tr>
 <tr class="separator:a8cc80e4852e6a4ba5c2b05e9937fbe14"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -503,6 +506,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToMat
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToTeX</b> () const</td></tr>
 <tr class="memdesc:a53e936f39dbadd77e21fc51f91d0d14c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to its LaTeX representation. <br /></td></tr>
 <tr class="separator:a53e936f39dbadd77e21fc51f91d0d14c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a722cc013eb1426022b7dd61034012366"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a722cc013eb1426022b7dd61034012366">ListToTypst</a> () const</td></tr>
+<tr class="memdesc:a722cc013eb1426022b7dd61034012366"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:a722cc013eb1426022b7dd61034012366"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a761c4a922949226d09e6c69f0a43f7d9"><td class="memItemLeft" align="right" valign="top"><a id="a761c4a922949226d09e6c69f0a43f7d9" name="a761c4a922949226d09e6c69f0a43f7d9"></a>
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToXML</b> () const</td></tr>
 <tr class="memdesc:a761c4a922949226d09e6c69f0a43f7d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to a representation fit for saving in a .wxmx file. <br /></td></tr>
@@ -741,6 +747,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a67bfef67e5a7a17f07b3ca19def10379"><td class="memItemLeft" align="right" valign="top">const wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classProductCell.html#a67bfef67e5a7a17f07b3ca19def10379">GetLaTeXCommandName</a> () const override</td></tr>
 <tr class="memdesc:a67bfef67e5a7a17f07b3ca19def10379"><td class="mdescLeft">&#160;</td><td class="mdescRight">What LaTeX command name corresponds to this cell?  <br /></td></tr>
 <tr class="separator:a67bfef67e5a7a17f07b3ca19def10379"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad2abcc916eaf41c55a3476d23a0e9923"><td class="memItemLeft" align="right" valign="top">const wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classProductCell.html#ad2abcc916eaf41c55a3476d23a0e9923">GetTypstCommandName</a> () const override</td></tr>
+<tr class="memdesc:ad2abcc916eaf41c55a3476d23a0e9923"><td class="mdescLeft">&#160;</td><td class="mdescRight">What Typst symbol corresponds to this cell?  <br /></td></tr>
+<tr class="separator:ad2abcc916eaf41c55a3476d23a0e9923"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aef2c9f61c4915e1c7d23045cb7e6a6c9"><td class="memItemLeft" align="right" valign="top">const wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classProductCell.html#aef2c9f61c4915e1c7d23045cb7e6a6c9">GetUnicodeSymbol</a> () const override</td></tr>
 <tr class="memdesc:aef2c9f61c4915e1c7d23045cb7e6a6c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">What unicode symbol name corresponds to this cell?  <br /></td></tr>
 <tr class="separator:aef2c9f61c4915e1c7d23045cb7e6a6c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2566,6 +2575,35 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 </div>
 </div>
+<a id="ad2abcc916eaf41c55a3476d23a0e9923" name="ad2abcc916eaf41c55a3476d23a0e9923"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2abcc916eaf41c55a3476d23a0e9923">&#9670;&#160;</a></span>GetTypstCommandName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const wxString ProductCell::GetTypstCommandName </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">protected</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>What Typst symbol corresponds to this cell? </p>
+
+<p>Reimplemented from <a class="el" href="classSumCell.html#ad5179d680645caa11a7ca76c18b66e18">SumCell</a>.</p>
+
+</div>
+</div>
 <a id="aef2c9f61c4915e1c7d23045cb7e6a6c9" name="aef2c9f61c4915e1c7d23045cb7e6a6c9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aef2c9f61c4915e1c7d23045cb7e6a6c9">&#9670;&#160;</a></span>GetUnicodeSymbol()</h2>
 
@@ -3174,6 +3212,34 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <p>Only a <a class="el" href="classTextCell.html" title="A Text cell.">TextCell</a> can, see <a class="el" href="classTextCell.html#ac2f2c93fa0ae1d00fc72750c97353702" title="Mark this cell as the continuation of the text in the cell before it.">TextCell::SetTextContinuation()</a>. <a class="el" href="classA.html">A</a> line break <a class="el" href="classCell.html#a81b738e213a8390ed10aefe8d286ce9d" title="Break lines in this list of cells.">BreakLines_List()</a> puts before such a cell only wraps a long line: it is not part of the text, so copying the text doesn't turn it into a newline. </p>
 
 <p>Reimplemented in <a class="el" href="classTextCell.html#aef4a8b15e3c2deb8e576dd9f35f193d7">TextCell</a>.</p>
+
+</div>
+</div>
+<a id="a722cc013eb1426022b7dd61034012366" name="a722cc013eb1426022b7dd61034012366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a722cc013eb1426022b7dd61034012366">&#9670;&#160;</a></span>ListToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::ListToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this list to Typst maths (GH #2687) </p>
+<p>Labels and forced line breaks start a new line of the equation. </p>
 
 </div>
 </div>
@@ -4380,6 +4446,36 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <p>Convert this cell to its LaTeX representation. </p>
 
 <p>Reimplemented from <a class="el" href="classCell.html#aba177c2ea619f57265f1fecc7a8cd681">Cell</a>.</p>
+
+</div>
+</div>
+<a id="ae479b7b9b26f849b2efb5a853380de9a" name="ae479b7b9b26f849b2efb5a853380de9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae479b7b9b26f849b2efb5a853380de9a">&#9670;&#160;</a></span>ToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString SumCell::ToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this cell to Typst maths (GH #2687) </p>
+<p>Typst needs no counterpart of <a class="el" href="classCell.html#a7c92ad0dd368c30fe13061544187b773" title="Makes a piece of LaTeX usable as the base or the argument of ^ or _.">TeXGroup()</a> or <a class="el" href="classCell.html#a8f041dd6aa0665df08a23e570b0f858c" title="Whether delimiters around this LaTeX need to grow with their contents.">TeXNeedsGrowingDelimiters()</a>: the helpers in <a class="el" href="TypstMarkup_8h.html" title="The building blocks of the Typst export (GH #2687).">TypstMarkup.h</a> group scripts and arguments, and Typst sizes matching delimiters to their contents by itself. </p>
+
+<p>Reimplemented from <a class="el" href="classCell.html#a198fc5cac321c9b5d12f5e069812513a">Cell</a>.</p>
 
 </div>
 </div>

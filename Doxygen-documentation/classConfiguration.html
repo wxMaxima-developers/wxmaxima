@@ -309,8 +309,51 @@ double&#160;</td><td class="memItemRight" valign="bottom"><b>PrintMargin_Left</b
 <tr class="memitem:a0c9b8771304ca526907aafe4ce564329"><td class="memItemLeft" align="right" valign="top"><a id="a0c9b8771304ca526907aafe4ce564329" name="a0c9b8771304ca526907aafe4ce564329"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><b>PrintMargin_Right</b> () const</td></tr>
 <tr class="separator:a0c9b8771304ca526907aafe4ce564329"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa31d227e93f75089755000f984ce50c4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#aa31d227e93f75089755000f984ce50c4">SetZoomFactor</a> (double newzoom)</td></tr>
-<tr class="memdesc:aa31d227e93f75089755000f984ce50c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the zoom factor the worksheet is displayed at.  <br /></td></tr>
+<tr class="memitem:af550e69c2751efd824a35ec8f15a559e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#af550e69c2751efd824a35ec8f15a559e">DefaultPageSettings</a> () const</td></tr>
+<tr class="memdesc:af550e69c2751efd824a35ec8f15a559e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The page settings a document without settings of its own is printed with.  <br /></td></tr>
+<tr class="separator:af550e69c2751efd824a35ec8f15a559e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a14cf47dbf149c396976bbedb6c5f606e"><td class="memItemLeft" align="right" valign="top"><a id="a14cf47dbf149c396976bbedb6c5f606e" name="a14cf47dbf149c396976bbedb6c5f606e"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>DefaultPageSettings</b> (const <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &amp;settings)</td></tr>
+<tr class="memdesc:a14cf47dbf149c396976bbedb6c5f606e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the default page settings, see <a class="el" href="classConfiguration.html#af550e69c2751efd824a35ec8f15a559e" title="The page settings a document without settings of its own is printed with.">DefaultPageSettings()</a> <br /></td></tr>
+<tr class="separator:a14cf47dbf149c396976bbedb6c5f606e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab44f3d79aedb1d712109650f1af9976f"><td class="memItemLeft" align="right" valign="top">const std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#ab44f3d79aedb1d712109650f1af9976f">DocumentPageSettings</a> () const</td></tr>
+<tr class="memdesc:ab44f3d79aedb1d712109650f1af9976f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current document's own page settings, if it has any.  <br /></td></tr>
+<tr class="separator:ab44f3d79aedb1d712109650f1af9976f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0b9df1ae63d852310ea07ed2b4efafb2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a0b9df1ae63d852310ea07ed2b4efafb2">DocumentPageSettings</a> (const std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; &amp;settings)</td></tr>
+<tr class="memdesc:a0b9df1ae63d852310ea07ed2b4efafb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the document page settings of its own, or (with std::nullopt) makes it use the default ones again.  <br /></td></tr>
+<tr class="separator:a0b9df1ae63d852310ea07ed2b4efafb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a884e5f6cacf051faf0f507dc8d27ab05"><td class="memItemLeft" align="right" valign="top"><a id="a884e5f6cacf051faf0f507dc8d27ab05" name="a884e5f6cacf051faf0f507dc8d27ab05"></a>
+<a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a>&#160;</td><td class="memItemRight" valign="bottom"><b>PageSettingsInUse</b> () const</td></tr>
+<tr class="memdesc:a884e5f6cacf051faf0f507dc8d27ab05"><td class="mdescLeft">&#160;</td><td class="mdescRight">The page settings printing, the PDF export and the page view use. <br /></td></tr>
+<tr class="separator:a884e5f6cacf051faf0f507dc8d27ab05"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab21f13fe8d0eda353500ac96c1100684"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#ab21f13fe8d0eda353500ac96c1100684">PageView</a> () const</td></tr>
+<tr class="memdesc:ab21f13fe8d0eda353500ac96c1100684"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the worksheet shown as it would be printed? (View &gt; Page view)  <br /></td></tr>
+<tr class="separator:ab21f13fe8d0eda353500ac96c1100684"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6169e393df5ee91440a7c990161c406f"><td class="memItemLeft" align="right" valign="top"><a id="a6169e393df5ee91440a7c990161c406f" name="a6169e393df5ee91440a7c990161c406f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>PageView</b> (bool pageView)</td></tr>
+<tr class="memdesc:a6169e393df5ee91440a7c990161c406f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Switches the page view on or off, see <a class="el" href="classConfiguration.html#ab21f13fe8d0eda353500ac96c1100684" title="Is the worksheet shown as it would be printed? (View &gt; Page view)">PageView()</a> <br /></td></tr>
+<tr class="separator:a6169e393df5ee91440a7c990161c406f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a952a85928d8f464dc6d596d5475ef765"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a952a85928d8f464dc6d596d5475ef765">PaperLayout</a> () const</td></tr>
+<tr class="memdesc:a952a85928d8f464dc6d596d5475ef765"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the worksheet laid out the way it would be on paper?  <br /></td></tr>
+<tr class="separator:a952a85928d8f464dc6d596d5475ef765"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a204a6d5a033e11e883a482f3f9090d3b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a204a6d5a033e11e883a482f3f9090d3b">PaperImageScale</a> () const</td></tr>
+<tr class="memdesc:a204a6d5a033e11e883a482f3f9090d3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The scale an image is drawn at on paper and in the page view.  <br /></td></tr>
+<tr class="separator:a204a6d5a033e11e883a482f3f9090d3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a786f61063d27f581392b2ae6462251b6"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a786f61063d27f581392b2ae6462251b6">PageSizeInWorksheet</a> () const</td></tr>
+<tr class="memdesc:a786f61063d27f581392b2ae6462251b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">How wide and tall the printable part of a page is in the worksheet.  <br /></td></tr>
+<tr class="separator:a786f61063d27f581392b2ae6462251b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a38c17627b7098ddc96ab41764dd06f5f"><td class="memItemLeft" align="right" valign="top">wxCoord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a38c17627b7098ddc96ab41764dd06f5f">PageViewLeftEdge</a> () const</td></tr>
+<tr class="memdesc:a38c17627b7098ddc96ab41764dd06f5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far right of the paper's left margin the worksheet's x = 0 is.  <br /></td></tr>
+<tr class="separator:a38c17627b7098ddc96ab41764dd06f5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8e5e71f70ed54150407ea08528d54504"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a8e5e71f70ed54150407ea08528d54504">WorksheetCanvasSize</a> (wxSize clientSize) const</td></tr>
+<tr class="memdesc:a8e5e71f70ed54150407ea08528d54504"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size the worksheet window's client area gives the layout.  <br /></td></tr>
+<tr class="separator:a8e5e71f70ed54150407ea08528d54504"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af381c9df9afb17c75af938edda98d187"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#af381c9df9afb17c75af938edda98d187">GetLayoutCanvasSize</a> () const</td></tr>
+<tr class="memdesc:af381c9df9afb17c75af938edda98d187"><td class="mdescLeft">&#160;</td><td class="mdescRight">The room the layout has for one thing, as <a class="el" href="classConfiguration.html#a5e7326216b7fd2fbd4adec92c13c4e6a" title="Reads the size of the current worksheet&#39;s visible window. See SetCanvasSize.">GetCanvasSize()</a>, but in the page view as tall as a page rather than as the window.  <br /></td></tr>
+<tr class="separator:af381c9df9afb17c75af938edda98d187"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa31d227e93f75089755000f984ce50c4"><td class="memItemLeft" align="right" valign="top"><a id="aa31d227e93f75089755000f984ce50c4" name="aa31d227e93f75089755000f984ce50c4"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetZoomFactor</b> (double newzoom)</td></tr>
+<tr class="memdesc:aa31d227e93f75089755000f984ce50c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the zoom factor the worksheet is displayed at. <br /></td></tr>
 <tr class="separator:aa31d227e93f75089755000f984ce50c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a24391a95574b748186966af9ce3092b6"><td class="memItemLeft" align="right" valign="top"><a id="a24391a95574b748186966af9ce3092b6" name="a24391a95574b748186966af9ce3092b6"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetZoomFactor_temporarily</b> (double newzoom)</td></tr>
@@ -1793,6 +1836,27 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 </div>
 </div>
+<a id="af550e69c2751efd824a35ec8f15a559e" name="af550e69c2751efd824a35ec8f15a559e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af550e69c2751efd824a35ec8f15a559e">&#9670;&#160;</a></span>DefaultPageSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> Configuration::DefaultPageSettings </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The page settings a document without settings of its own is printed with. </p>
+<p><a class="el" href="classA.html">A</a> comparison operator for wxImage.</p>
+<p>Edited in the configuration dialog's "Page settings" tab. The margins and the scale are the ones PrintMargin_Top() etc. and <a class="el" href="classConfiguration.html#a7aa083f8a96209a61f7816980ed36e25" title="Hide brackets that are not under the pointer?">PrintScale()</a> return. </p>
+
+</div>
+</div>
 <a id="aa34bf94cb8e69a7700c7b95d63b3a981" name="aa34bf94cb8e69a7700c7b95d63b3a981"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa34bf94cb8e69a7700c7b95d63b3a981">&#9670;&#160;</a></span>DigitGrouping()</h2>
 
@@ -1818,6 +1882,55 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Separate the digit groups of long numbers by a small gap? (GH #192) </p>
 <p>Only affects how numbers are drawn, never their text: see <a class="el" href="DigitGrouping_8h.html" title="Declares where a number gets the small gaps that separate its digit groups (GH #192),...">DigitGrouping.h</a>. </p>
+
+</div>
+</div>
+<a id="ab44f3d79aedb1d712109650f1af9976f" name="ab44f3d79aedb1d712109650f1af9976f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab44f3d79aedb1d712109650f1af9976f">&#9670;&#160;</a></span>DocumentPageSettings() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; &amp; Configuration::DocumentPageSettings </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The current document's own page settings, if it has any. </p>
+<p>Stored in the document's .wxmx, not in the user's configuration: a document with settings of its own is printed on the paper its author chose on every computer. <a class="el" href="classA.html">A</a> document without (std::nullopt) uses <a class="el" href="classConfiguration.html#af550e69c2751efd824a35ec8f15a559e" title="The page settings a document without settings of its own is printed with.">DefaultPageSettings()</a>. Only the worksheet's own configuration has these; <a class="el" href="classConfiguration.html#ac45a218b4f09c6a4c649e0f875dbbe44" title="Read the config from the wxConfig object.">ReadConfig()</a> leaves them alone. </p>
+
+</div>
+</div>
+<a id="a0b9df1ae63d852310ea07ed2b4efafb2" name="a0b9df1ae63d852310ea07ed2b4efafb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b9df1ae63d852310ea07ed2b4efafb2">&#9670;&#160;</a></span>DocumentPageSettings() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Configuration::DocumentPageSettings </td>
+          <td>(</td>
+          <td class="paramtype">const std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>settings</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Gives the document page settings of its own, or (with std::nullopt) makes it use the default ones again. </p>
+<p>Lays the worksheet out anew if the page view shows them. </p>
 
 </div>
 </div>
@@ -2048,6 +2161,26 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>The UI language in effect: the &ndash;language option's, if one was given. </p>
 <p>Everything that has to follow the language the UI actually uses (which manual to show, what the troubleshooting dialog reports) asks this. </p>
+
+</div>
+</div>
+<a id="af381c9df9afb17c75af938edda98d187" name="af381c9df9afb17c75af938edda98d187"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af381c9df9afb17c75af938edda98d187">&#9670;&#160;</a></span>GetLayoutCanvasSize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxSize Configuration::GetLayoutCanvasSize </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The room the layout has for one thing, as <a class="el" href="classConfiguration.html#a5e7326216b7fd2fbd4adec92c13c4e6a" title="Reads the size of the current worksheet&#39;s visible window. See SetCanvasSize.">GetCanvasSize()</a>, but in the page view as tall as a page rather than as the window. </p>
+<p>What decides how a matrix is fit onto paper or how big an image may get is the height of a page; the window's height still decides how far Page Up scrolls, which is why <a class="el" href="classConfiguration.html#a5e7326216b7fd2fbd4adec92c13c4e6a" title="Reads the size of the current worksheet&#39;s visible window. See SetCanvasSize.">GetCanvasSize()</a> isn't changed instead. </p>
 
 </div>
 </div>
@@ -2502,6 +2635,131 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
   </dd>
 </dl>
 <p>The result is only what is wanted: whether it is possible is up to the matrix, which still falls back to eliding where there is nowhere to put scrollbars, and to showing a nested matrix in full. </p>
+
+</div>
+</div>
+<a id="a786f61063d27f581392b2ae6462251b6" name="a786f61063d27f581392b2ae6462251b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a786f61063d27f581392b2ae6462251b6">&#9670;&#160;</a></span>PageSizeInWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxSize Configuration::PageSizeInWorksheet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How wide and tall the printable part of a page is in the worksheet. </p>
+<p><a class="el" href="classConfiguration.html#a884e5f6cacf051faf0f507dc8d27ab05" title="The page settings printing, the PDF export and the page view use.">PageSettingsInUse()</a>'s printable area at the worksheet's zoom factor. </p>
+
+</div>
+</div>
+<a id="ab21f13fe8d0eda353500ac96c1100684" name="ab21f13fe8d0eda353500ac96c1100684"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab21f13fe8d0eda353500ac96c1100684">&#9670;&#160;</a></span>PageView()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Configuration::PageView </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Is the worksheet shown as it would be printed? (View &gt; Page view) </p>
+<p>Then it is as wide as the printable part of a page (<a class="el" href="classConfiguration.html#a884e5f6cacf051faf0f507dc8d27ab05" title="The page settings printing, the PDF export and the page view use.">PageSettingsInUse()</a>), matrices and images are laid out as on paper (<a class="el" href="classConfiguration.html#a952a85928d8f464dc6d596d5475ef765" title="Is the worksheet laid out the way it would be on paper?">PaperLayout()</a>), and the worksheet marks where each page would end. Only the worksheet's own configuration ever has this set. </p>
+
+</div>
+</div>
+<a id="a38c17627b7098ddc96ab41764dd06f5f" name="a38c17627b7098ddc96ab41764dd06f5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38c17627b7098ddc96ab41764dd06f5f">&#9670;&#160;</a></span>PageViewLeftEdge()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxCoord Configuration::PageViewLeftEdge </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How far right of the paper's left margin the worksheet's x = 0 is. </p>
+<p>The worksheet always leaves room for the cell brackets to the left of the cells; on paper that room is only there if the brackets are printed. The page view's page therefore starts this much further right on the screen than at x = 0, so that each line breaks where it would on paper. </p>
+
+</div>
+</div>
+<a id="a204a6d5a033e11e883a482f3f9090d3b" name="a204a6d5a033e11e883a482f3f9090d3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a204a6d5a033e11e883a482f3f9090d3b">&#9670;&#160;</a></span>PaperImageScale()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double Configuration::PaperImageScale </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The scale an image is drawn at on paper and in the page view. </p>
+<p>An image is as big, compared to the text next to it, as on a screen at 96 dpi: a plot 600 pixels wide takes 600/96 inch times the print scale, whatever the resolution of the printer. <a class="el" href="classImage.html#a08f7fedb1da68d6fae615474e7d57197" title="Can be called to specify a specific scale.">Image::Recalculate()</a> multiplies by <a class="el" href="classConfiguration.html#a28bc5b2357e309d3c71ff43c58e21bd7" title="Get the resolution.">GetPPI()</a> / the image's own resolution, which this takes out again.</p>
+<p>Until 2026-11 printing used the zoom factor times 3/4 instead; the zoom factor for paper already contains the printer's resolution, so that counted it twice and made every plot wider than the page, which then shrunk it to exactly the page's width: on paper images had nothing to do with their size on screen. </p>
+
+</div>
+</div>
+<a id="a952a85928d8f464dc6d596d5475ef765" name="a952a85928d8f464dc6d596d5475ef765"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a952a85928d8f464dc6d596d5475ef765">&#9670;&#160;</a></span>PaperLayout()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Configuration::PaperLayout </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Is the worksheet laid out the way it would be on paper? </p>
+<p>True while printing or exporting to PDF, and in the page view. Unlike <a class="el" href="classConfiguration.html#aa71e8052dccf4e1c732b3e738415d868" title="Are we currently printing?">GetPrinting()</a>, this doesn't decide how anything looks (colours, the marks only the screen shows), only how big things are and where lines break: an oversized matrix shrinks or is split, an image gets the size it will have on paper, and lines are only broken at the edge of the page. </p>
 
 </div>
 </div>
@@ -3019,27 +3277,6 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 </div>
 </div>
-<a id="aa31d227e93f75089755000f984ce50c4" name="aa31d227e93f75089755000f984ce50c4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa31d227e93f75089755000f984ce50c4">&#9670;&#160;</a></span>SetZoomFactor()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void Configuration::SetZoomFactor </td>
-          <td>(</td>
-          <td class="paramtype">double&#160;</td>
-          <td class="paramname"><em>newzoom</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Sets the zoom factor the worksheet is displayed at. </p>
-<p><a class="el" href="classA.html">A</a> comparison operator for wxImage. </p>
-
-</div>
-</div>
 <a id="a2522b6ae54e98aa13eccc360c5ba8189" name="a2522b6ae54e98aa13eccc360c5ba8189"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2522b6ae54e98aa13eccc360c5ba8189">&#9670;&#160;</a></span>ShowHelpInSidebarFromOldKey()</h2>
 
@@ -3195,6 +3432,27 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>The color the background of a cell with a mouse-over tooltip is tinted to. </p>
 <p>The text of the cell is drawn on top of it, so it has to stay about as far from the text color as the document background is: on a light background that is a pale yellow, on a dark one a dark amber. The fixed pale yellow that was used on both made light text on a dark background hard to read. The color is opaque (the tint is pre-blended with <code>background</code>) so the result does not depend on whether the DC honours alpha (MSW's plain wxDC does not, which would have made the old color solid pale yellow). </p>
+
+</div>
+</div>
+<a id="a8e5e71f70ed54150407ea08528d54504" name="a8e5e71f70ed54150407ea08528d54504"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e5e71f70ed54150407ea08528d54504">&#9670;&#160;</a></span>WorksheetCanvasSize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxSize Configuration::WorksheetCanvasSize </td>
+          <td>(</td>
+          <td class="paramtype">wxSize&#160;</td>
+          <td class="paramname"><em>clientSize</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The size the worksheet window's client area gives the layout. </p>
+<p>The window's own size, except in the page view: there the worksheet is as wide as a page would be (<a class="el" href="classConfiguration.html#a38c17627b7098ddc96ab41764dd06f5f" title="How far right of the paper&#39;s left margin the worksheet&#39;s x = 0 is.">PageViewLeftEdge()</a> + <a class="el" href="classConfiguration.html#a786f61063d27f581392b2ae6462251b6" title="How wide and tall the printable part of a page is in the worksheet.">PageSizeInWorksheet()</a>). </p>
 
 </div>
 </div>

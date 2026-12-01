@@ -79,11 +79,6 @@ $(function() {
   <div class="headertitle"><div class="title">ConfigDialogue Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
-
-<p>The configuration dialog.  
- <a href="classConfigDialogue.html#details">More...</a></p>
-
-<p><code>#include &lt;<a class="el" href="ConfigDialogue_8h_source.html">ConfigDialogue.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ConfigDialogue:</div>
 <div class="dyncontent">
@@ -109,10 +104,15 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a58672512562a99cc7c4f77783e60224a"><td class="memItemLeft" align="right" valign="top"><a id="a58672512562a99cc7c4f77783e60224a" name="a58672512562a99cc7c4f77783e60224a"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>ConfigDialogue</b> (wxWindow *parent)</td></tr>
-<tr class="memdesc:a58672512562a99cc7c4f77783e60224a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The constructor. <br /></td></tr>
-<tr class="separator:a58672512562a99cc7c4f77783e60224a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac4866c2be27d6f30b56988be44a58093"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfigDialogue.html#ac4866c2be27d6f30b56988be44a58093">ConfigDialogue</a> (wxWindow *parent, const <a class="el" href="classConfiguration.html">Configuration</a> *worksheetConfiguration=nullptr)</td></tr>
+<tr class="memdesc:ac4866c2be27d6f30b56988be44a58093"><td class="mdescLeft">&#160;</td><td class="mdescRight">The constructor.  <br /></td></tr>
+<tr class="separator:ac4866c2be27d6f30b56988be44a58093"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7beb9ed9b1d579f9ac9e38577ebf515"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfigDialogue.html#ab7beb9ed9b1d579f9ac9e38577ebf515">EditsDocumentPageSettings</a> () const</td></tr>
+<tr class="memdesc:ab7beb9ed9b1d579f9ac9e38577ebf515"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does the dialog edit a document's page settings?  <br /></td></tr>
+<tr class="separator:ab7beb9ed9b1d579f9ac9e38577ebf515"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c4615c048f8e780734f8239782e2b32"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfigDialogue.html#a5c4615c048f8e780734f8239782e2b32">DocumentPageSettings</a> () const</td></tr>
+<tr class="memdesc:a5c4615c048f8e780734f8239782e2b32"><td class="mdescLeft">&#160;</td><td class="mdescRight">The page settings the "This document" tab says the document has.  <br /></td></tr>
+<tr class="separator:a5c4615c048f8e780734f8239782e2b32"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a863e15bc9a95a090131f8ab4093372ff"><td class="memItemLeft" align="right" valign="top"><a id="a863e15bc9a95a090131f8ab4093372ff" name="a863e15bc9a95a090131f8ab4093372ff"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>~ConfigDialogue</b> () override</td></tr>
 <tr class="memdesc:a863e15bc9a95a090131f8ab4093372ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">The destructor. <br /></td></tr>
@@ -354,18 +354,6 @@ wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_defaultPlot
 <tr class="memitem:a85e0d8170d83d31acda508e3c7233ba9"><td class="memItemLeft" align="right" valign="top"><a id="a85e0d8170d83d31acda508e3c7233ba9" name="a85e0d8170d83d31acda508e3c7233ba9"></a>
 wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_displayedDigits</b></td></tr>
 <tr class="separator:a85e0d8170d83d31acda508e3c7233ba9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac524ab11724cec770afd0bcf97e58661"><td class="memItemLeft" align="right" valign="top"><a id="ac524ab11724cec770afd0bcf97e58661" name="ac524ab11724cec770afd0bcf97e58661"></a>
-wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_printMargin_Top</b></td></tr>
-<tr class="separator:ac524ab11724cec770afd0bcf97e58661"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2f2bc64b168cda747c9899127b34261b"><td class="memItemLeft" align="right" valign="top"><a id="a2f2bc64b168cda747c9899127b34261b" name="a2f2bc64b168cda747c9899127b34261b"></a>
-wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_printMargin_Bot</b></td></tr>
-<tr class="separator:a2f2bc64b168cda747c9899127b34261b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9e1cd086373429b31f26d87549ec84ce"><td class="memItemLeft" align="right" valign="top"><a id="a9e1cd086373429b31f26d87549ec84ce" name="a9e1cd086373429b31f26d87549ec84ce"></a>
-wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_printMargin_Left</b></td></tr>
-<tr class="separator:a9e1cd086373429b31f26d87549ec84ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2639c0e64851a9ca335e6775004532e7"><td class="memItemLeft" align="right" valign="top"><a id="a2639c0e64851a9ca335e6775004532e7" name="a2639c0e64851a9ca335e6775004532e7"></a>
-wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_printMargin_Right</b></td></tr>
-<tr class="separator:a2639c0e64851a9ca335e6775004532e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af52119d7a108d212eae847a78bc4a461"><td class="memItemLeft" align="right" valign="top"><a id="af52119d7a108d212eae847a78bc4a461" name="af52119d7a108d212eae847a78bc4a461"></a>
 wxRadioButton *&#160;</td><td class="memItemRight" valign="bottom"><b>m_displayNDigits</b></td></tr>
 <tr class="separator:af52119d7a108d212eae847a78bc4a461"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -477,9 +465,6 @@ wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_recentItems
 <tr class="memitem:a38b52180b09e3d3ba3ebcca7de2c3d50"><td class="memItemLeft" align="right" valign="top"><a id="a38b52180b09e3d3ba3ebcca7de2c3d50" name="a38b52180b09e3d3ba3ebcca7de2c3d50"></a>
 wxSpinCtrl *&#160;</td><td class="memItemRight" valign="bottom"><b>m_bitmapScale</b></td></tr>
 <tr class="separator:a38b52180b09e3d3ba3ebcca7de2c3d50"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9bb7f1986975dca6e9894362abf411af"><td class="memItemLeft" align="right" valign="top"><a id="a9bb7f1986975dca6e9894362abf411af" name="a9bb7f1986975dca6e9894362abf411af"></a>
-wxSpinCtrlDouble *&#160;</td><td class="memItemRight" valign="bottom"><b>m_printScale</b></td></tr>
-<tr class="separator:a9bb7f1986975dca6e9894362abf411af"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af7088032c9bb19a1d3a253bc7e112d76"><td class="memItemLeft" align="right" valign="top"><a id="af7088032c9bb19a1d3a253bc7e112d76" name="af7088032c9bb19a1d3a253bc7e112d76"></a>
 wxCheckBox *&#160;</td><td class="memItemRight" valign="bottom"><b>m_fixReorderedIndices</b></td></tr>
 <tr class="separator:af7088032c9bb19a1d3a253bc7e112d76"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -594,11 +579,100 @@ wxVector&lt; wxBitmapBundle &gt;&#160;</td><td class="memItemRight" valign="bott
 <tr class="memdesc:a794d1910caafa070c70ac8cab3a5ae10"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> list containing the pictograms for the tabs. <br /></td></tr>
 <tr class="separator:a794d1910caafa070c70ac8cab3a5ae10"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The configuration dialog. </p>
-<p>This class draws and handles the configuration dialog.</p>
-<p>Code that needs to know the value of the preferences that are set here reads them directly using <code> config-&gt;Read </code>, instead. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ac4866c2be27d6f30b56988be44a58093" name="ac4866c2be27d6f30b56988be44a58093"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4866c2be27d6f30b56988be44a58093">&#9670;&#160;</a></span>ConfigDialogue()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ConfigDialogue::ConfigDialogue </td>
+          <td>(</td>
+          <td class="paramtype">wxWindow *&#160;</td>
+          <td class="paramname"><em>parent</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>worksheetConfiguration</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The constructor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">worksheetConfiguration</td><td>The configuration of the worksheet the dialog was opened from, if any: the "Page settings" tab then also edits that document's own page settings (see <a class="el" href="classConfigDialogue.html#a5c4615c048f8e780734f8239782e2b32" title="The page settings the &quot;This document&quot; tab says the document has.">DocumentPageSettings()</a>). Only read. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a5c4615c048f8e780734f8239782e2b32" name="a5c4615c048f8e780734f8239782e2b32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c4615c048f8e780734f8239782e2b32">&#9670;&#160;</a></span>DocumentPageSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; ConfigDialogue::DocumentPageSettings </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The page settings the "This document" tab says the document has. </p>
+<p>std::nullopt if it uses the default ones. Only meaningful if <a class="el" href="classConfigDialogue.html#ab7beb9ed9b1d579f9ac9e38577ebf515" title="Does the dialog edit a document&#39;s page settings?">EditsDocumentPageSettings()</a>; the caller applies it to the worksheet, as it isn't part of the user's configuration. </p>
+
+</div>
+</div>
+<a id="ab7beb9ed9b1d579f9ac9e38577ebf515" name="ab7beb9ed9b1d579f9ac9e38577ebf515"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7beb9ed9b1d579f9ac9e38577ebf515">&#9670;&#160;</a></span>EditsDocumentPageSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ConfigDialogue::EditsDocumentPageSettings </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Does the dialog edit a document's page settings? </p>
+<p>Only if it was given the worksheet's configuration. </p>
+
+</div>
+</div>
 <a id="a6a3d11ed034adf263350d8aa54a7e28d" name="a6a3d11ed034adf263350d8aa54a7e28d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6a3d11ed034adf263350d8aa54a7e28d">&#9670;&#160;</a></span>WriteSettings()</h2>
 

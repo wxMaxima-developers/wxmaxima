@@ -86,6 +86,7 @@ $(function() {
 <div class="textblock"><code>#include &lt;wx/app.h&gt;</code><br />
 <code>#include &lt;wx/bitmap.h&gt;</code><br />
 <code>#include &lt;wx/dcmemory.h&gt;</code><br />
+<code>#include &lt;wx/dcsvg.h&gt;</code><br />
 <code>#include &lt;wx/fileconf.h&gt;</code><br />
 <code>#include &lt;wx/frame.h&gt;</code><br />
 <code>#include &lt;wx/filename.h&gt;</code><br />
@@ -98,10 +99,14 @@ $(function() {
 <code>#include &quot;<a class="el" href="CellList_8h_source.html">cells/CellList.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="GroupCell_8h_source.html">cells/GroupCell.h</a>&quot;</code><br />
 <code>#include &quot;cells/MatrCell.h&quot;</code><br />
+<code>#include &quot;cells/ImgCell.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="PageBreaks_8h_source.html">graphical_io/PageBreaks.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="PageSettings_8h_source.html">graphical_io/PageSettings.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Printout_8h_source.html">graphical_io/Printout.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Worksheet_8h_source.html">worksheet/Worksheet.h</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;catch2/catch.hpp&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -157,6 +162,27 @@ Functions</h2></td></tr>
 <tr class="memitem:a03e9ad5e256e48da1e531e4291b17654"><td class="memItemLeft" align="right" valign="top"><a id="a03e9ad5e256e48da1e531e4291b17654" name="a03e9ad5e256e48da1e531e4291b17654"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Printing a matrix taller than a page prints every page of it&quot;)</td></tr>
 <tr class="separator:a03e9ad5e256e48da1e531e4291b17654"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aad0aa60903e12ddadc270517410380b7"><td class="memItemLeft" align="right" valign="top"><a id="aad0aa60903e12ddadc270517410380b7" name="aad0aa60903e12ddadc270517410380b7"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Page settings know their paper's size&quot;)</td></tr>
+<tr class="separator:aad0aa60903e12ddadc270517410380b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad681f54928be033dc98a06ee9e7c7a11"><td class="memItemLeft" align="right" valign="top"><a id="ad681f54928be033dc98a06ee9e7c7a11" name="ad681f54928be033dc98a06ee9e7c7a11"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A document's page settings survive being saved in a .wxmx&quot;)</td></tr>
+<tr class="separator:ad681f54928be033dc98a06ee9e7c7a11"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7172ab1bf77f525f9da26b99e5ebff00"><td class="memItemLeft" align="right" valign="top"><a id="a7172ab1bf77f525f9da26b99e5ebff00" name="a7172ab1bf77f525f9da26b99e5ebff00"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A document's own page settings win over the default ones&quot;)</td></tr>
+<tr class="separator:a7172ab1bf77f525f9da26b99e5ebff00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad18cc4dd149eb2b559db6a4248b0f2c8"><td class="memItemLeft" align="right" valign="top"><a id="ad18cc4dd149eb2b559db6a4248b0f2c8" name="ad18cc4dd149eb2b559db6a4248b0f2c8"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Printing takes the margins as millimetres&quot;)</td></tr>
+<tr class="separator:ad18cc4dd149eb2b559db6a4248b0f2c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a459977f6553b62691d45afeb1929648c"><td class="memItemLeft" align="right" valign="top"><a id="a459977f6553b62691d45afeb1929648c" name="a459977f6553b62691d45afeb1929648c"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The page view lays the worksheet out as on paper&quot;)</td></tr>
+<tr class="separator:a459977f6553b62691d45afeb1929648c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d45accedffbd3acc21e2b4216813861"><td class="memItemLeft" align="right" valign="top"><a id="a1d45accedffbd3acc21e2b4216813861" name="a1d45accedffbd3acc21e2b4216813861"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;On paper an image keeps its size compared to the text&quot;)</td></tr>
+<tr class="separator:a1d45accedffbd3acc21e2b4216813861"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa5da252ec644f5aa7ee89cc52952814d"><td class="memItemLeft" align="right" valign="top"><a id="aa5da252ec644f5aa7ee89cc52952814d" name="aa5da252ec644f5aa7ee89cc52952814d"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Switching the worksheet to the page view makes it as wide as a page&quot;)</td></tr>
+<tr class="separator:aa5da252ec644f5aa7ee89cc52952814d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a06df7029011fe181f338255fa9645905"><td class="memItemLeft" align="right" valign="top"><a id="a06df7029011fe181f338255fa9645905" name="a06df7029011fe181f338255fa9645905"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>wxDECLARE_APP</b> (<a class="el" href="classTestApp.html">TestApp</a>)</td></tr>
 <tr class="separator:a06df7029011fe181f338255fa9645905"><td class="memSeparator" colspan="2">&#160;</td></tr>

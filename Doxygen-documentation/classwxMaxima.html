@@ -474,9 +474,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnKeyDown</b> (wxKeyE
 <tr class="memitem:a631676fba885bf2e4ca0e85406532133"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a631676fba885bf2e4ca0e85406532133">ReplaceSuggestion</a> (wxCommandEvent &amp;event)</td></tr>
 <tr class="memdesc:a631676fba885bf2e4ca0e85406532133"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes clicks on suggestions Make the menu item, toolbars and panes visible that should be visible right now.  <br /></td></tr>
 <tr class="separator:a631676fba885bf2e4ca0e85406532133"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4927bc31b09ccfb63d030b9d11a2e896"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a4927bc31b09ccfb63d030b9d11a2e896">UpdateMenus</a> ()</td></tr>
-<tr class="memdesc:a4927bc31b09ccfb63d030b9d11a2e896"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables and disables the Right menu buttons.  <br /></td></tr>
+<tr class="memitem:a4927bc31b09ccfb63d030b9d11a2e896"><td class="memItemLeft" align="right" valign="top"><a id="a4927bc31b09ccfb63d030b9d11a2e896" name="a4927bc31b09ccfb63d030b9d11a2e896"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateMenus</b> ()</td></tr>
+<tr class="memdesc:a4927bc31b09ccfb63d030b9d11a2e896"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables and disables the Right menu buttons. <br /></td></tr>
 <tr class="separator:a4927bc31b09ccfb63d030b9d11a2e896"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ade545781011d0991bc468ee123c7d023"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#ade545781011d0991bc468ee123c7d023">SetDocumentPageSettings</a> (const std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; &amp;settings)</td></tr>
+<tr class="memdesc:ade545781011d0991bc468ee123c7d023"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the document page settings of its own, or (std::nullopt) makes it use the default ones: marks the document as changed and lays the page view out anew.  <br /></td></tr>
+<tr class="separator:ade545781011d0991bc468ee123c7d023"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a767f40bdd57d4bdbce4eed73889e1303"><td class="memItemLeft" align="right" valign="top"><a id="a767f40bdd57d4bdbce4eed73889e1303" name="a767f40bdd57d4bdbce4eed73889e1303"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateToolBar</b> ()</td></tr>
 <tr class="memdesc:a767f40bdd57d4bdbce4eed73889e1303"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables and disables the Right toolbar buttons. <br /></td></tr>
@@ -1712,7 +1716,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1231"></a>
+ <h2><a class="anchor" id="autotoc_md1233"></a>
 Getting configuration</h2>
 
 </div>
@@ -1810,7 +1814,7 @@ Getting configuration</h2>
 
 <p>Inserts command cmd into the worksheet. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1234"></a>
+ <h2><a class="anchor" id="autotoc_md1236"></a>
 Menu and button events</h2>
 
 </div>
@@ -1846,7 +1850,7 @@ Menu and button events</h2>
 <p>Moving the screen update to this function, as well, makes sure that if we get events faster than we can update the screen that doesn't cause lag, but causes screen updates for old events to be dropped if we already have new ones. This normally makes programs feel way more responsive.</p>
 <p>The worksheet is additionally refreshed by a timer task in case that th computer is too busy to ever reach the idle task at all.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1233"></a>
+ <h2><a class="anchor" id="autotoc_md1235"></a>
 Idle event</h2>
 
 </div>
@@ -2020,14 +2024,46 @@ Idle event</h2>
 <p>Set the current working directory file I/O from maxima is relative to. </p>
 <p>ServerEvent is triggered when maxima connects to the socket server.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1228"></a>
+ <h2><a class="anchor" id="autotoc_md1230"></a>
 Socket stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1229"></a>
+ <h2><a class="anchor" id="autotoc_md1231"></a>
 Maxima process stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1230"></a>
+ <h2><a class="anchor" id="autotoc_md1232"></a>
 Dealing with stuff read from the socket</h2>
+
+</div>
+</div>
+<a id="ade545781011d0991bc468ee123c7d023" name="ade545781011d0991bc468ee123c7d023"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade545781011d0991bc468ee123c7d023">&#9670;&#160;</a></span>SetDocumentPageSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::SetDocumentPageSettings </td>
+          <td>(</td>
+          <td class="paramtype">const std::optional&lt; <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>settings</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gives the document page settings of its own, or (std::nullopt) makes it use the default ones: marks the document as changed and lays the page view out anew. </p>
+<p>See <a class="el" href="classConfiguration.html#ab44f3d79aedb1d712109650f1af9976f" title="The current document&#39;s own page settings, if it has any.">Configuration::DocumentPageSettings()</a>.</p>
+<hr  />
+ <h2><a class="anchor" id="autotoc_md1237"></a>
+Menu and button events</h2>
 
 </div>
 </div>
@@ -2130,7 +2166,7 @@ Dealing with stuff read from the socket</h2>
       </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1232"></a>
+ <h2><a class="anchor" id="autotoc_md1234"></a>
 Tips and help</h2>
 
 </div>
@@ -2302,36 +2338,6 @@ Tips and help</h2>
 
 </div>
 </div>
-<a id="a4927bc31b09ccfb63d030b9d11a2e896" name="a4927bc31b09ccfb63d030b9d11a2e896"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4927bc31b09ccfb63d030b9d11a2e896">&#9670;&#160;</a></span>UpdateMenus()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void wxMaxima::UpdateMenus </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Enables and disables the Right menu buttons. </p>
-<hr  />
- <h2><a class="anchor" id="autotoc_md1235"></a>
-Menu and button events</h2>
-
-</div>
-</div>
 <a id="a07184252b5e406dea552d64d265088fd" name="a07184252b5e406dea552d64d265088fd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a07184252b5e406dea552d64d265088fd">&#9670;&#160;</a></span>UpdateRecentDocuments()</h2>
 
@@ -2385,7 +2391,7 @@ Menu and button events</h2>
 
 <p>Updates the slider to show the right frame. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1236"></a>
+ <h2><a class="anchor" id="autotoc_md1238"></a>
 Plot Slider</h2>
 
 </div>

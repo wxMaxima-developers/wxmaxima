@@ -115,6 +115,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>OnBeginDocument</b> (
 <tr class="memitem:a23b3f3c30c741db674d3631d19429b51"><td class="memItemLeft" align="right" valign="top"><a id="a23b3f3c30c741db674d3631d19429b51" name="a23b3f3c30c741db674d3631d19429b51"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnPreparePrinting</b> () override</td></tr>
 <tr class="separator:a23b3f3c30c741db674d3631d19429b51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac2a31e2d8de5b82aa45d0a59b1955131"><td class="memItemLeft" align="right" valign="top"><a id="ac2a31e2d8de5b82aa45d0a59b1955131" name="ac2a31e2d8de5b82aa45d0a59b1955131"></a>
+const <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>GetPageSettings</b> () const</td></tr>
+<tr class="memdesc:ac2a31e2d8de5b82aa45d0a59b1955131"><td class="mdescLeft">&#160;</td><td class="mdescRight">The paper the worksheet is printed on: the document's, if it has its own. <br /></td></tr>
+<tr class="separator:ac2a31e2d8de5b82aa45d0a59b1955131"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6d55d58447d59ad56f295afc37cf59b8"><td class="memItemLeft" align="right" valign="top">wxRect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPrintout.html#a6d55d58447d59ad56f295afc37cf59b8">PrintableArea</a> ()</td></tr>
+<tr class="memdesc:a6d55d58447d59ad56f295afc37cf59b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The part of the page inside the margins, in device units.  <br /></td></tr>
+<tr class="separator:a6d55d58447d59ad56f295afc37cf59b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
 <a id="a364d70c0670470671cd67850a356fdb1" name="a364d70c0670470671cd67850a356fdb1"></a>
@@ -134,6 +141,26 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnPreparePrinting</b>
 
 <p>Decides where the pages start, see <a class="el" href="PageBreaks_8h.html#aa6262d906b56a333ac18961eb3d9cf39" title="Decides where the pages of a printout or a PDF start.">wxm::BreakIntoPages()</a> </p>
 <p>The PDF export breaks its pages the same way. </p>
+
+</div>
+</div>
+<a id="a6d55d58447d59ad56f295afc37cf59b8" name="a6d55d58447d59ad56f295afc37cf59b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d55d58447d59ad56f295afc37cf59b8">&#9670;&#160;</a></span>PrintableArea()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxRect Printout::PrintableArea </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The part of the page inside the margins, in device units. </p>
+<p>The margins come from the page settings, in mm. </p>
 
 </div>
 </div>

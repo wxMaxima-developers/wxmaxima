@@ -2,7 +2,7 @@ var searchData=
 [
   ['page_0',['page',['../structwxm_1_1ScreenshotTarget.html#a706681c87559e675a84ea4524b52fede',1,'wxm::ScreenshotTarget']]],
   ['pane_1',['pane',['../structwxm_1_1ScreenshotTarget.html#aa0e5c8321c4980cac58a24eb8ee31b5a',1,'wxm::ScreenshotTarget']]],
-  ['paper_2',['paper',['../structPdfExport_1_1Options.html#a79f0e3d5250bb272c323b388899635c2',1,'PdfExport::Options']]],
+  ['paper_2',['paper',['../structwxm_1_1PageSettings.html#a33a305f8ef82f62557c161c05009d4c6',1,'wxm::PageSettings::paper()'],['../structPdfExport_1_1Options.html#a12d6f5d0c5a250623c6b918a5b6ae061',1,'PdfExport::Options::paper()']]],
   ['paramdescription_3',['ParamDescription',['../CommandLineOptions_8h.html#aaa0cd9ebfa4b996fa856c159c0a22dd6',1,'wxm::cmdline']]],
   ['params_4',['params',['../structwxm_1_1cmdline_1_1Settings.html#a2b12ff8ee6fd79d9c4b3f95019e1751f',1,'wxm::cmdline::Settings']]],
   ['parent_5',['parent',['../structCell_1_1WideCell.html#af0c1b4599f661de62702c4ea9135b624',1,'Cell::WideCell']]],

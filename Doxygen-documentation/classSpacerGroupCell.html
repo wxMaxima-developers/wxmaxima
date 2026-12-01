@@ -229,6 +229,15 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateConfusableCharW
 <tr class="memitem:a2338c890ada92bf73a2ad41bd7300bc5"><td class="memItemLeft" align="right" valign="top"><a id="a2338c890ada92bf73a2ad41bd7300bc5" name="a2338c890ada92bf73a2ad41bd7300bc5"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ToTeXCodeCell</b> (const wxString &amp;imgDir, const wxString &amp;filename, std::size_t *imgCounter) const</td></tr>
 <tr class="separator:a2338c890ada92bf73a2ad41bd7300bc5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10278578b7ee8f9b2b03b2fe0fa8a43a"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a10278578b7ee8f9b2b03b2fe0fa8a43a">ToTypstCodeCell</a> (const wxString &amp;imgDir, const wxString &amp;filename, std::size_t *imgCounter, bool helpers) const</td></tr>
+<tr class="memdesc:a10278578b7ee8f9b2b03b2fe0fa8a43a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Typst markup of a code cell.  <br /></td></tr>
+<tr class="separator:a10278578b7ee8f9b2b03b2fe0fa8a43a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a334bc2a0aa46755eccde0bb5840a26"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a6a334bc2a0aa46755eccde0bb5840a26">ToTypst</a> (const wxString &amp;imgDir, const wxString &amp;filename, std::size_t *imgCounter) const</td></tr>
+<tr class="memdesc:a6a334bc2a0aa46755eccde0bb5840a26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the cell to Typst markup (GH #2687)  <br /></td></tr>
+<tr class="separator:a6a334bc2a0aa46755eccde0bb5840a26"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3822104108864a99636ae2f370aa1e94"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a3822104108864a99636ae2f370aa1e94">ToTypst</a> () const override</td></tr>
+<tr class="memdesc:a3822104108864a99636ae2f370aa1e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cell's Typst markup without its images, as Copy as Typst wants it.  <br /></td></tr>
+<tr class="separator:a3822104108864a99636ae2f370aa1e94"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad765c2e236d2700a658a5f9eab5e7c61"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#ad765c2e236d2700a658a5f9eab5e7c61">ToXML</a> () const override</td></tr>
 <tr class="memdesc:ad765c2e236d2700a658a5f9eab5e7c61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to a representation fit for saving in a .wxmx file.  <br /></td></tr>
 <tr class="separator:ad765c2e236d2700a658a5f9eab5e7c61"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -736,6 +745,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToMat
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToTeX</b> () const</td></tr>
 <tr class="memdesc:a53e936f39dbadd77e21fc51f91d0d14c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to its LaTeX representation. <br /></td></tr>
 <tr class="separator:a53e936f39dbadd77e21fc51f91d0d14c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a722cc013eb1426022b7dd61034012366"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a722cc013eb1426022b7dd61034012366">ListToTypst</a> () const</td></tr>
+<tr class="memdesc:a722cc013eb1426022b7dd61034012366"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to Typst maths (GH #2687)  <br /></td></tr>
+<tr class="separator:a722cc013eb1426022b7dd61034012366"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a761c4a922949226d09e6c69f0a43f7d9"><td class="memItemLeft" align="right" valign="top"><a id="a761c4a922949226d09e6c69f0a43f7d9" name="a761c4a922949226d09e6c69f0a43f7d9"></a>
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToXML</b> () const</td></tr>
 <tr class="memdesc:a761c4a922949226d09e6c69f0a43f7d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to a representation fit for saving in a .wxmx file. <br /></td></tr>
@@ -973,6 +985,9 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ToTeXImage
 <tr class="memitem:a8d3ab6bd5170f698c992ee2e18e648c9"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a8d3ab6bd5170f698c992ee2e18e648c9">ToTeXAnimation</a> (const <a class="el" href="classCell.html">Cell</a> *tmp, const wxString &amp;imgDir, const wxString &amp;filename, std::size_t *imgCounter)</td></tr>
 <tr class="memdesc:a8d3ab6bd5170f698c992ee2e18e648c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write an animation's frames as images and emit an \animategraphics for it.  <br /></td></tr>
 <tr class="separator:a8d3ab6bd5170f698c992ee2e18e648c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adec9bd88f74304bb455fa3cc276282f2"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#adec9bd88f74304bb455fa3cc276282f2">TypstPreamble</a> (const <a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
+<tr class="memdesc:adec9bd88f74304bb455fa3cc276282f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Typst preamble that defines the helpers ToTypst(imgDir, ...) uses.  <br /></td></tr>
+<tr class="separator:adec9bd88f74304bb455fa3cc276282f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a36965391a620a07fa19229d66bf36a5e"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a36965391a620a07fa19229d66bf36a5e">IsOutputLabel</a> (const <a class="el" href="classCell.html">Cell</a> &amp;cell)</td></tr>
 <tr class="memdesc:a36965391a620a07fa19229d66bf36a5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this output cell one of the labels that start a line, like "(%o1)"?  <br /></td></tr>
 <tr class="separator:a36965391a620a07fa19229d66bf36a5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3827,6 +3842,34 @@ The y position used here must be in sync with the one calculated by <a class="el
 
 </div>
 </div>
+<a id="a722cc013eb1426022b7dd61034012366" name="a722cc013eb1426022b7dd61034012366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a722cc013eb1426022b7dd61034012366">&#9670;&#160;</a></span>ListToTypst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::ListToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert this list to Typst maths (GH #2687) </p>
+<p>Labels and forced line breaks start a new line of the equation. </p>
+
+</div>
+</div>
 <a id="a4e11bf61fa61bf441d5790c7db5269f0" name="a4e11bf61fa61bf441d5790c7db5269f0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4e11bf61fa61bf441d5790c7db5269f0">&#9670;&#160;</a></span>MarkNeedsRecalculate()</h2>
 
@@ -5338,6 +5381,144 @@ true if any cells were unfolded. </dd></dl>
 
 </div>
 </div>
+<a id="a3822104108864a99636ae2f370aa1e94" name="a3822104108864a99636ae2f370aa1e94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3822104108864a99636ae2f370aa1e94">&#9670;&#160;</a></span>ToTypst() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString GroupCell::ToTypst </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The cell's Typst markup without its images, as Copy as Typst wants it. </p>
+
+<p>Reimplemented from <a class="el" href="classCell.html#a198fc5cac321c9b5d12f5e069812513a">Cell</a>.</p>
+
+</div>
+</div>
+<a id="a6a334bc2a0aa46755eccde0bb5840a26" name="a6a334bc2a0aa46755eccde0bb5840a26"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a334bc2a0aa46755eccde0bb5840a26">&#9670;&#160;</a></span>ToTypst() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString GroupCell::ToTypst </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>imgDir</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>filename</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t *&#160;</td>
+          <td class="paramname"><em>imgCounter</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert the cell to Typst markup (GH #2687) </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">imgDir</td><td>The directory images are written to; empty means: there are no files to write images to (Copy as Typst), so they are left out. </td></tr>
+    <tr><td class="paramname">filename</td><td>The base filename for all images </td></tr>
+    <tr><td class="paramname">imgCounter</td><td>Counts the images written so far, so their file names are unique across the document. nullptr is allowed when imgDir is empty. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a10278578b7ee8f9b2b03b2fe0fa8a43a" name="a10278578b7ee8f9b2b03b2fe0fa8a43a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10278578b7ee8f9b2b03b2fe0fa8a43a">&#9670;&#160;</a></span>ToTypstCodeCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString GroupCell::ToTypstCodeCell </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>imgDir</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>filename</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t *&#160;</td>
+          <td class="paramname"><em>imgCounter</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>helpers</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The Typst markup of a code cell. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">imgDir,filename,imgCounter</td><td>As for <a class="el" href="classGroupCell.html#a6a334bc2a0aa46755eccde0bb5840a26" title="Convert the cell to Typst markup (GH #2687)">ToTypst()</a> </td></tr>
+    <tr><td class="paramname">helpers</td><td>Use the wxinput()/wxoutput() helpers of <a class="el" href="classGroupCell.html#adec9bd88f74304bb455fa3cc276282f2" title="The Typst preamble that defines the helpers ToTypst(imgDir, ...) uses.">TypstPreamble()</a> </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ad765c2e236d2700a658a5f9eab5e7c61" name="ad765c2e236d2700a658a5f9eab5e7c61"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad765c2e236d2700a658a5f9eab5e7c61">&#9670;&#160;</a></span>ToXML()</h2>
 
@@ -5364,6 +5545,35 @@ true if any cells were unfolded. </dd></dl>
 <p>Convert this cell to a representation fit for saving in a .wxmx file. </p>
 
 <p>Reimplemented from <a class="el" href="classCell.html#a8db7629e98fbe1a079c81b24e681a22e">Cell</a>.</p>
+
+</div>
+</div>
+<a id="adec9bd88f74304bb455fa3cc276282f2" name="adec9bd88f74304bb455fa3cc276282f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adec9bd88f74304bb455fa3cc276282f2">&#9670;&#160;</a></span>TypstPreamble()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString GroupCell::TypstPreamble </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>configuration</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The Typst preamble that defines the helpers ToTypst(imgDir, ...) uses. </p>
+<p>wxinput() and wxoutput() put a prompt or a label beside the input or the output, like the worksheet does. Copy as Typst doesn't use them, as the document it is pasted into won't have them. </p>
 
 </div>
 </div>
