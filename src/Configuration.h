@@ -424,11 +424,13 @@ public:
   bool PrintMetrics() const { return m_pageView && !GetPrinting(); }
   /*! How much bigger the font is that TextExtent() measures with
 
-    The PDF export's resolution (PdfExport::LayoutPpi) relative to the 96
-    dpi its fonts are scaled for: that is the PDF the user can compare the
-    page view with, and the rounding left at that size is negligible.
+    600 dpi relative to the 96 dpi fonts are scaled for: the most common
+    printer resolution. Printing itself measures on the printer's own DC,
+    so this only decides what the page view expects. Between 600, 720 (the
+    PDF export's layout resolution) and 1200 dpi a line's width differs by
+    about 0.3%, against ~2% between 96 dpi and any of them.
   */
-  static constexpr double PrintMetricsScale() { return 720.0 / 96.0; }
+  static constexpr double PrintMetricsScale() { return 600.0 / 96.0; }
 
   /*! The scale an image is drawn at on paper and in the page view
 
