@@ -70,6 +70,7 @@
 #include <cstdlib>
 #include <map>
 #include <regex>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -731,6 +732,51 @@ SCENARIO("Exporting an empty worksheet gives a valid one-page PDF") {
   CHECK(exporter.GetPageCount() == 1);
   const DecodedPdf pdf = DecodePdf(file);
   CHECK(pdf.Contains("%%EOF"));
+}
+
+SCENARIO("The PDF is made for the paper the page settings ask for") {
+  // The size of the page in points, from its MediaBox
+  const auto pageSize = [](const DecodedPdf &pdf) {
+    static const std::regex mediaBoxRe("/MediaBox \\[0 0 ([0-9.]+) ([0-9.]+)\\]");
+    std::smatch match;
+    REQUIRE(std::regex_search(pdf.text, match, mediaBoxRe));
+    return wxRealPoint(std::stod(match[1]), std::stod(match[2]));
+  };
+  const auto pointsFromMm = [](double mm) { return mm / 25.4 * 72; };
+  const auto exportWith = [](const wxString &name, const std::optional<wxm::PageSettings> &page,
+                             const PdfExport::Options &options) {
+    g_ws->ClearDocument();
+    g_ws->InsertGroupCells(ParseXmlString(Document(TextGroup(wxS("text"), wxS("Text")))),
+                           nullptr);
+    // ClearDocument() makes the document use the default page settings.
+    g_cfg->DocumentPageSettings(page);
+    const wxString file = g_outputDir + wxS("/") + name + wxS(".pdf");
+    PdfExport exporter(g_ws->GetTree(), g_cfg, options);
+    const bool written = exporter.Write(file);
+    g_cfg->DocumentPageSettings(std::nullopt);
+    REQUIRE(written);
+    return DecodePdf(file);
+  };
+  wxm::PageSettings a5Landscape;
+  a5Landscape.paper = wxPAPER_A5;
+  a5Landscape.orientation = wxLANDSCAPE;
+  GIVEN("A document with page settings of its own") {
+    const wxRealPoint size = pageSize(exportWith(wxS("a5landscape"), a5Landscape,
+                                                 PdfExport::Options()));
+    THEN("The PDF has its paper") {
+      CHECK(size.x == Approx(pointsFromMm(210)).margin(1));
+      CHECK(size.y == Approx(pointsFromMm(148)).margin(1));
+    }
+  }
+  GIVEN("A paper asked for explicitly (wxworksheettopdf(..., paper=...))") {
+    PdfExport::Options options;
+    options.paper = wxPAPER_A4;
+    const wxRealPoint size = pageSize(exportWith(wxS("a4landscape"), a5Landscape, options));
+    THEN("That paper wins, in the document's orientation") {
+      CHECK(size.x == Approx(pointsFromMm(297)).margin(1));
+      CHECK(size.y == Approx(pointsFromMm(210)).margin(1));
+    }
+  }
 }
 
 #endif // WXM_USE_WXPDFDOC

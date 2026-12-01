@@ -141,7 +141,10 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
     Configuration::OversizedMatrices mode =
       m_configuration->OversizedMatricesFor(GetOversizedMode());
     MatrixScrollHost *const host = m_configuration->GetMatrixScrollHost();
-    if ((mode == Configuration::OversizedMatrices::scroll) && (host == nullptr))
+    // The page view shows a matrix the way it will be printed, and paper
+    // can't scroll either.
+    if ((mode == Configuration::OversizedMatrices::scroll) &&
+        ((host == nullptr) || m_configuration->PaperLayout()))
       mode = Configuration::OversizedMatrices::elide;
     // Only the outermost matrix scrolls. A viewport inside a viewport would
     // mean two sets of scrollbars for one thing -- and the inner ones, being
@@ -156,7 +159,8 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
     // Configuration::SetCanvasSize()), so this is redone whenever the window
     // or the printed page changes size. A context that never set a canvas
     // size gets the whole matrix, rather than one cut down to nothing.
-    const wxSize canvas = m_configuration->GetCanvasSize();
+    // In the page view the height that counts is a page's, as on paper.
+    const wxSize canvas = m_configuration->GetLayoutCanvasSize();
     // What Cell::BreakLines_List() lets a line of maths use, less the label
     // column that usually sits to the left of the matrix.
     const wxCoord widthBudget = std::max(
@@ -198,7 +202,8 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
                                 2 * MC_TEXT_PADDING) -
                            Scale_Px(5)),
       Scale_Px(150));
-    const bool onPaper = m_configuration->GetPrinting() &&
+    // The page view lays a matrix out as it will be printed, too.
+    const bool onPaper = m_configuration->PaperLayout() &&
       (mode == Configuration::OversizedMatrices::showInFull) &&
       !m_nestedInMatrix && (canvas.x > 0) && (canvas.y > 0) && (m_matWidth > 0) &&
       (m_matHeight > 0) && (m_cells.size() >= m_matWidth * m_matHeight);

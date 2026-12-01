@@ -50,6 +50,7 @@
 #include "dialogs/MatrixViewer.h"
 #include "cells/MatrCell.h"
 #include <wx/numformatter.h>
+#include "graphical_io/PageBreaks.h"
 #include "graphical_io/PDFout.h"
 #include "graphical_io/SVGout.h"
 #include "Version.h"
@@ -290,7 +291,9 @@ Worksheet::Worksheet(wxWindow *parent, int id,
   Bind(wxEVT_SCROLLWIN_PAGEDOWN, &Worksheet::OnScrollEvent, this);
   Bind(wxEVT_SCROLLWIN_THUMBRELEASE, &Worksheet::OnScrollEvent, this);
   Bind(wxEVT_SCROLLWIN_THUMBTRACK, &Worksheet::OnScrollEvent, this);
-  CallAfter([this] {m_configuration->SetCanvasSize(GetClientSize());});
+  CallAfter([this] {
+    m_configuration->SetCanvasSize(m_configuration->WorksheetCanvasSize(GetClientSize()));
+  });
 }
 
 void Worksheet::OnSidebarKey(wxCommandEvent &event) {
@@ -641,6 +644,30 @@ Worksheet::~Worksheet() {
   m_configuration = nullptr;
 }
 
+void Worksheet::DrawPageBreaks(wxDC &dc, const std::vector<wxCoord> &pageStarts,
+                               wxCoord top, wxCoord bottom) {
+  if (pageStarts.size() < 2)
+    return;
+  // As wide as the page: this is also what shows where the page ends to the
+  // right, if the window is wider.
+  const wxCoord left = m_configuration->PageViewLeftEdge();
+  const wxCoord right = left + m_configuration->PageSizeInWorksheet().x;
+  dc.SetPen(*(wxThePenList->FindOrCreatePen(wxColour(128, 128, 128),
+                                            m_configuration->Scale_Px(1),
+                                            wxPENSTYLE_SHORT_DASH)));
+  // The first page starts at the top of the worksheet: no line there. A page
+  // starts at the top of the block that begins it; the line goes just above
+  // it, into the gap that separates that block from the one before.
+  for (std::size_t i = 1; i < pageStarts.size(); i++) {
+    const wxCoord y = pageStarts.at(i) - m_configuration->Scale_Px(2);
+    if (y < top)
+      continue;
+    if (y > bottom)
+      break;
+    dc.DrawLine(left, y, right, y);
+  }
+}
+
 void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
   m_configuration->ClearAndEnableRedrawTracing();
   m_configuration->SetBackgroundBrush(*(wxTheBrushList->FindOrCreateBrush(
@@ -713,6 +740,13 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
     m_configuration->SetVisibleRegion(visibleRegion);
     m_configuration->SetWorksheetPosition(GetPosition());
 
+    // In the page view: where the pages a printout would have start. This
+    // walks the whole worksheet, but only once per paint and only by the
+    // groups' and lines' positions, which is cheap compared to drawing.
+    std::vector<wxCoord> pageStarts;
+    if (m_configuration->PageView() && GetTree())
+      pageStarts = wxm::BreakIntoPages(GetTree(), m_configuration->PageSizeInWorksheet().y);
+
     // Matrices that scroll report in as they are drawn; see MatrixScrollbars.
     m_matrixScrollbars.BeginPaint();
     for (wxRegionIterator regionPart(GetUpdateRegion()); regionPart; ++regionPart) {
@@ -767,6 +801,8 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
           DrawGroupCell(dc, antiAliassingDC, cell);
         }
       }
+
+      DrawPageBreaks(dc, pageStarts, top, bottom);
 
       {
         std::lock_guard<std::mutex> guard(m_drawDCLock);
@@ -1205,6 +1241,26 @@ bool Worksheet::ScrollAnchorVisible() {
   return (y >= view_y) && (y <= view_y + height);
 }
 
+void Worksheet::SetPageView(bool pageView) {
+  if (m_configuration->PageView() == pageView)
+    return;
+  m_configuration->PageView(pageView);
+  PageSettingsChanged();
+}
+
+void Worksheet::PageSettingsChanged() {
+  // The width the layout has to work with
+  UpdateConfigurationClientSize();
+  if (!GetTree())
+    return;
+  // Matrices, images and line breaks depend on the page.
+  GetTree()->ResetSizeList();
+  RequestRecalculation();
+  RequestRedraw();
+  if (GetActiveCell())
+    ScheduleScrollToCell(GetActiveCell());
+}
+
 void Worksheet::SetZoomFactor(double newzoom) {
   // Restrict zoom factors to tenths: If we allow arbitrary floats we sometimes
   // recalculate on requests to change the zoom factor by amounts that are too small to
@@ -1223,6 +1279,8 @@ void Worksheet::SetZoomFactor(double newzoom) {
     return;
 
   m_configuration->SetZoomFactor(newzoom);
+  // In the page view a page's width on screen grows with the zoom.
+  UpdateConfigurationClientSize();
   // Determine if we have a sane thing we can scroll to.
   Cell *cellToScrollTo = nullptr;
   if (CaretVisibleIs())
@@ -1310,6 +1368,8 @@ void Worksheet::ClearDocument() {
   m_layout.CancelPendingRecalculation();
   GetEvaluationQueue().Clear();
   TreeUndo_ClearBuffers();
+  // A new document is printed on the default paper until it says otherwise.
+  m_configuration->DocumentPageSettings(std::nullopt);
 
   m_blinkDisplayCaret = true;
   SetSaved(false);

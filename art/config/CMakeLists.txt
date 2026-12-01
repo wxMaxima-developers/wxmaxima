@@ -12,6 +12,7 @@ set(IMAGE_FILES
         accessibility
         ai-chat
         toolbar
+        page-settings
 )
 
 foreach(file ${IMAGE_FILES})

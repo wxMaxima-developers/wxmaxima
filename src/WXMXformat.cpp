@@ -203,6 +203,11 @@ namespace Format {
           xmlText << wxString::Format(wxS(" activecell=\"%li\""),
                                       static_cast<long>(ActiveCellNumber));
 
+        // The paper this document is printed on, if it has its own: older
+        // wxMaxima versions ignore these attributes.
+        if (configuration->DocumentPageSettings())
+          xmlText << configuration->DocumentPageSettings()->ToXMLAttributes();
+
         // Save the variables list for the "variables" sidepane.
         if (variables.size() > 1) {
           std::size_t varcount = variables.size() - 1;

@@ -518,6 +518,8 @@ const wxWindowIDRef EventIDs::menu_autocomplete(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_autocomplete_templates(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_paste_input(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_fullscreen(wxWindow::NewControlId());
+const wxWindowIDRef EventIDs::menu_page_view(wxWindow::NewControlId());
+const wxWindowIDRef EventIDs::menu_page_settings(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_show_logwindow(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_remove_output(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_list_create_from_elements(wxWindow::NewControlId());

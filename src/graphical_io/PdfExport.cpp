@@ -417,9 +417,16 @@ void PdfExport::Impl::DrawGroup(GroupCell &group) {
 }
 
 bool PdfExport::Impl::Write(const wxString &file) {
+  // The paper the document is printed on (Configuration::PageSettingsInUse()),
+  // unless the caller asked for another one.
+  wxm::PageSettings page = m_source ? m_source->PageSettingsInUse() : wxm::PageSettings();
+  if (m_options.paper)
+    page.paper = *m_options.paper;
+  if (m_options.orientation)
+    page.orientation = *m_options.orientation;
   wxPrintData printData;
-  printData.SetPaperId(m_options.paper);
-  printData.SetOrientation(m_options.orientation);
+  printData.SetPaperId(page.paper);
+  printData.SetOrientation(page.orientation);
   printData.SetFilename(file);
 
   m_dc = std::make_unique<wxPdfDC>(printData);
@@ -456,19 +463,18 @@ bool PdfExport::Impl::Write(const wxString &file) {
   m_configuration->ClipToDrawRegion(false);
   if (m_source)
     m_configuration->ShowCodeCells(m_source->ShowCodeCells());
-  const double printScale = m_source ? m_source->PrintScale() : 1.0;
+  const double printScale = page.scale;
   m_configuration->SetZoomFactor_temporarily(
     static_cast<double>(PdfExport::LayoutPpi) / PdfExport::ReferencePpi * printScale);
 
-  // The print margins are set in the configuration dialog as plain numbers;
-  // here they are millimetres.
+  // The margins are in millimetres.
   const auto mm = [](double millimetres) {
     return static_cast<wxCoord>(millimetres / 25.4 * PdfExport::LayoutPpi);
   };
-  const double marginLeft = m_source ? m_source->PrintMargin_Left() : 10;
-  const double marginRight = m_source ? m_source->PrintMargin_Right() : 10;
-  const double marginTop = m_source ? m_source->PrintMargin_Top() : 10;
-  const double marginBot = m_source ? m_source->PrintMargin_Bot() : 10;
+  const double marginLeft = page.marginLeft;
+  const double marginRight = page.marginRight;
+  const double marginTop = page.marginTop;
+  const double marginBot = page.marginBottom;
   m_marginLeft = mm(marginLeft);
   m_marginTop = mm(marginTop);
   wxCoord pageWidth = 0, pageHeight = 0;

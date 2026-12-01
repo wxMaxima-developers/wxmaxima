@@ -1,5 +1,20 @@
 # Current development version
 
+- Page settings and a page view (discussion #2688). The configuration
+  dialog's "Printout settings" tab is now "Page settings", with a "Default"
+  tab and a "This document" tab: paper size, orientation, margins and print
+  scale, either the default ones or, saved in the document's .wxmx, the
+  document's own (also under Edit > Page Settings...). Printing and the PDF
+  export use them; `wxworksheettopdf()`'s `paper` and `landscape` options
+  still override them. View > Page View shows the worksheet as wide as the
+  printed page, lays matrices and images out as on paper, and marks each
+  page break with a dashed line, placed where printing will break the page.
+- Printing took the margins as printer pixels, not millimetres: on a
+  600 dpi printer a 10 mm margin was less than half a millimetre wide.
+- On paper (printing and the PDF export) images now have the size they
+  have on screen, compared to the text. The printer's resolution was
+  counted twice, so every plot came out wider than the page and was shrunk
+  to its width, whatever its size in the worksheet.
 - Worksheets can be exported to Typst (`.typ`) via File → Export, and
   "Copy as Typst" copies a selection as Typst markup (GH #2687).
 - Fixed wxMaxima occasionally aborting at startup with "int overflow in

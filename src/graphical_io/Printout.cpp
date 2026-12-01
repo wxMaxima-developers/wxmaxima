@@ -40,6 +40,7 @@
 #include <wx/log.h>
 
 #include <algorithm>
+#include <cmath>
 
 
 Printout::Printout(const wxString& title, GroupCell *tree, double scaleFactor)
@@ -58,6 +59,9 @@ Printout::Printout(const wxString& title, GroupCell *tree, double scaleFactor)
   // Settings that apply to printing, but not to displaying
   m_configuration.ClipToDrawRegion(false);
 
+  // The document's own paper, if it has any (Configuration::PageSettingsInUse())
+  m_pageSettings = tree ? tree->GetConfiguration()->PageSettingsInUse()
+                        : m_configuration.DefaultPageSettings();
   // Create our own copy of the worksheet that uses our private configuration
   if (tree) {
     m_configuration.ShowCodeCells(tree->GetConfiguration()->ShowCodeCells());
@@ -82,13 +86,10 @@ bool Printout::OnPrintPage(int num) {
   dc->Clear();
 
   // Set the canvas size
-  wxCoord pageWidth, pageHeight;
-  dc->GetSize(&pageWidth, &pageHeight);
-  pageWidth -= m_configuration.PrintMargin_Left() +
-    m_configuration.PrintMargin_Right();
-  pageHeight -= m_configuration.PrintMargin_Top() +
-    m_configuration.PrintMargin_Bot();
-  m_configuration.SetCanvasSize(wxSize(pageWidth,pageHeight));
+  const wxRect printable = PrintableArea();
+  const wxCoord pageWidth = printable.GetWidth();
+  const wxCoord pageHeight = printable.GetHeight();
+  m_configuration.SetCanvasSize(printable.GetSize());
   wxLogMessage(_("printOut: Setting the page size to (%li,%li)"),
                static_cast<long>(pageWidth),
                static_cast<long>(pageHeight));
@@ -103,8 +104,7 @@ bool Printout::OnPrintPage(int num) {
 
   // Move the origin so the top of the page's part of the worksheet appears
   // at the top margin
-  wxPoint deviceOrigin(m_configuration.PrintMargin_Left(),
-                       m_configuration.PrintMargin_Top() - startpoint);
+  wxPoint deviceOrigin(printable.GetLeft(), printable.GetTop() - startpoint);
   wxLogMessage(_("Printout: Setting the device origin to %lix%li"),
                static_cast<long>(deviceOrigin.x),
                static_cast<long>(deviceOrigin.y)
@@ -179,7 +179,7 @@ void Printout::OnPreparePrinting() {
   // A floating-point division: an integer one rounded 300dpi down to a
   // scale of 3 instead of 3.125, and anything below 96dpi down to 0.
   double scaleFactor = static_cast<double>(printPPI.x) / DPI_REFERENCE *
-    m_configuration.PrintScale();
+    m_pageSettings.scale;
   wxLogMessage(_("Printout: Scalefactor: %e"), scaleFactor);
   m_configuration.SetZoomFactor_temporarily(scaleFactor);
 
@@ -192,13 +192,7 @@ void Printout::OnPreparePrinting() {
   //   wxString("Printer Parameters"));
   // dialog.ShowModal();
 
-  int pageWidth, pageHeight;
-  GetDC()->GetSize(&pageWidth, &pageHeight);
-  pageWidth -= m_configuration.PrintMargin_Left() +
-    m_configuration.PrintMargin_Right();
-  pageHeight -= m_configuration.PrintMargin_Top() +
-    m_configuration.PrintMargin_Bot();
-  m_configuration.SetCanvasSize(wxSize(pageWidth,pageHeight));
+  m_configuration.SetCanvasSize(PrintableArea().GetSize());
 
   //  if (m_configuration.PrintBrackets()) {
   //  if (marginX < m_configuration.Scale_Px(1 + m_configuration.GetBaseIndent()))
@@ -211,6 +205,22 @@ void Printout::OnPreparePrinting() {
   m_configuration.LineWidth_em(10000);
   Recalculate();
   BreakPages();
+}
+
+wxRect Printout::PrintableArea() {
+  wxCoord width = 0, height = 0;
+  GetDC()->GetSize(&width, &height);
+  // The margins are in mm. They used to be subtracted as device pixels,
+  // which on a 600 dpi printer made a "10 mm" margin less than half a mm.
+  const wxSize ppi = GetDC()->GetPPI();
+  const auto px = [](double mm, int dotsPerInch) {
+    return static_cast<wxCoord>(std::lround(mm / 25.4 * std::max(dotsPerInch, 1)));
+  };
+  const wxCoord left = px(m_pageSettings.marginLeft, ppi.x);
+  const wxCoord top = px(m_pageSettings.marginTop, ppi.y);
+  width -= left + px(m_pageSettings.marginRight, ppi.x);
+  height -= top + px(m_pageSettings.marginBottom, ppi.y);
+  return wxRect(left, top, std::max<wxCoord>(width, 1), std::max<wxCoord>(height, 1));
 }
 
 void Printout::Recalculate() {

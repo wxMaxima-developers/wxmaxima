@@ -25,6 +25,7 @@
 */
 
 #include "MaximaCommandMenus.h"
+#include "dialogs/PageSettingsPanel.h"
 #include "graphical_io/PdfExport.h"
 #include <algorithm>
 #include <vector>
@@ -1807,13 +1808,21 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     wxConfigBase *config = wxConfig::Get();
     // Write the changes in the configuration to the disk.
     config->Flush(true);
-    ConfigDialogue *configW = new ConfigDialogue(&m_wxMaxima);
+    ConfigDialogue *configW = new ConfigDialogue(&m_wxMaxima, &m_wxMaxima.m_configuration);
     configW->Centre(wxBOTH);
     auto result = configW->ShowModal();
     if (result == wxID_OK) {
       configW->WriteSettings();
       // Refresh the display as the settings that affect it might have changed.
+      const wxm::PageSettings pageSettingsBefore =
+        m_wxMaxima.m_configuration.PageSettingsInUse();
       m_wxMaxima.m_configuration.ReadConfig();
+      // The document's own page settings aren't part of the configuration
+      // ReadConfig() reads; they are saved in the document.
+      if (configW->EditsDocumentPageSettings())
+        m_wxMaxima.SetDocumentPageSettings(configW->DocumentPageSettings());
+      if (m_wxMaxima.m_configuration.PageSettingsInUse() != pageSettingsBefore)
+        m_wxMaxima.GetWorksheet()->PageSettingsChanged();
       m_wxMaxima.m_configuration.FontChanged();
       if (m_wxMaxima.GetWorksheet()->GetTree())
         m_wxMaxima.GetWorksheet()->GetTree()->FontsChangedList();
@@ -2043,6 +2052,19 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_fullscreen) {
     m_wxMaxima.ShowFullScreen(!m_wxMaxima.IsFullScreen());
+  }
+  else if(event.GetId() == EventIDs::menu_page_view) {
+    const bool pageView = !m_wxMaxima.GetWorksheet()->PageView();
+    m_wxMaxima.GetWorksheet()->SetPageView(pageView);
+    // New windows open the way the last one was switched to.
+    wxConfig::Get()->Write(wxS("pageView"), pageView);
+  }
+  else if(event.GetId() == EventIDs::menu_page_settings) {
+    Configuration &configuration = m_wxMaxima.m_configuration;
+    PageSettingsDialog dialog(&m_wxMaxima, configuration.DocumentPageSettings(),
+                              configuration.DefaultPageSettings());
+    if (dialog.ShowModal() == wxID_OK)
+      m_wxMaxima.SetDocumentPageSettings(dialog.GetDocumentSettings());
   }
   else if(event.GetId() == EventIDs::menu_show_logwindow) {
     // FIXME: if the log window was closed as the parent 'disable' the toggle function, otherwise we risk a crash.
@@ -3569,8 +3591,15 @@ void MaximaCommandMenus::PrintMenu(wxCommandEvent &event) {
   switch (event.GetId()) {
   case wxID_PRINT: {
     wxPrintDialogData printDialogData;
-    if (m_wxMaxima.m_printData)
-      printDialogData.SetPrintData(*m_wxMaxima.m_printData);
+    // The printer last used, but the paper the page settings ask for
+    // (the document's own, if it has any): the worksheet is broken into
+    // pages for that paper.
+    wxPrintData printData =
+      m_wxMaxima.m_printData ? *m_wxMaxima.m_printData : wxPrintData();
+    const wxm::PageSettings page = m_wxMaxima.m_configuration.PageSettingsInUse();
+    printData.SetPaperId(page.paper);
+    printData.SetOrientation(page.orientation);
+    printDialogData.SetPrintData(printData);
     wxPrinter printer(&printDialogData);
     wxString title(_("wxMaxima document"));
 

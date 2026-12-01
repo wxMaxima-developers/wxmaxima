@@ -513,6 +513,10 @@ protected:
   void ReplaceSuggestion(wxCommandEvent &event);   //!< Processes clicks on suggestions
   //! Make the menu item, toolbars and panes visible that should be visible right now.
   void UpdateMenus();        //!< Enables and disables the Right menu buttons
+  /*! Gives the document page settings of its own, or (std::nullopt) makes
+      it use the default ones: marks the document as changed and lays the
+      page view out anew. See Configuration::DocumentPageSettings(). */
+  void SetDocumentPageSettings(const std::optional<wxm::PageSettings> &settings);
   void UpdateToolBar();      //!< Enables and disables the Right toolbar buttons
   void UpdateSlider();       //!< Updates the slider to show the right frame
   /*! Toggle the visibility of a pane

@@ -94,11 +94,33 @@ enum
   Code that needs to know the value of the preferences that are set here reads
   them directly using <code> config->Read </code>, instead.
 */
+class PageSettingsPanel;
+
 class ConfigDialogue : public wxPropertySheetDialog
 {
 public:
-  //! The constructor
-  explicit ConfigDialogue(wxWindow *parent);
+  /*! The constructor
+
+    \param worksheetConfiguration The configuration of the worksheet the
+           dialog was opened from, if any: the "Page settings" tab then also
+           edits that document's own page settings (see
+           DocumentPageSettings()). Only read.
+  */
+  explicit ConfigDialogue(wxWindow *parent,
+                          const Configuration *worksheetConfiguration = nullptr);
+
+  /*! Does the dialog edit a document's page settings?
+
+    Only if it was given the worksheet's configuration.
+  */
+  bool EditsDocumentPageSettings() const { return m_documentPageSettings != nullptr; }
+  /*! The page settings the "This document" tab says the document has
+
+    std::nullopt if it uses the default ones. Only meaningful if
+    EditsDocumentPageSettings(); the caller applies it to the worksheet, as
+    it isn't part of the user's configuration.
+  */
+  std::optional<wxm::PageSettings> DocumentPageSettings() const;
 
   //! The destructor
   ~ConfigDialogue() override;
@@ -235,7 +257,14 @@ private:
 #endif
 
   //! The panel that allows to change the print settings
-  wxWindow *CreatePrintPanel();
+  //! The "Page settings" tab: the default paper and the document's own
+  wxWindow *CreatePageSettingsPanel();
+  //! See the constructor
+  const Configuration *m_worksheetConfiguration = nullptr;
+  //! The default page settings
+  PageSettingsPanel *m_defaultPageSettings = nullptr;
+  //! The current document's page settings; nullptr without a document
+  PageSettingsPanel *m_documentPageSettings = nullptr;
 
   //! The panel that allows to choose which formats to put on the clipboard
   wxWindow *CreateRevertToDefaultsPanel();
@@ -344,10 +373,6 @@ protected:
   wxSpinCtrl *m_defaultPlotWidth;
   wxSpinCtrl *m_defaultPlotHeight;
   wxSpinCtrl *m_displayedDigits;
-  wxSpinCtrl *m_printMargin_Top;
-  wxSpinCtrl *m_printMargin_Bot;
-  wxSpinCtrl *m_printMargin_Left;
-  wxSpinCtrl *m_printMargin_Right;
   wxRadioButton *m_displayNDigits;
   wxRadioButton *m_displayAllDigits;
   wxRadioButton *m_linebreaksInLongNums;
@@ -396,7 +421,6 @@ protected:
   wxSpinCtrl *m_labelWidth;
   wxSpinCtrl *m_recentItems;
   wxSpinCtrl *m_bitmapScale;
-  wxSpinCtrlDouble *m_printScale;
   wxCheckBox *m_fixReorderedIndices;
   wxCheckBox *m_incrementalSearch;
   wxCheckBox *m_notifyIfIdle;

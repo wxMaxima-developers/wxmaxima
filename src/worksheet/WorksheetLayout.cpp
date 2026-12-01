@@ -339,7 +339,10 @@ void WorksheetLayout::RequestFullRecalculation() {
 void WorksheetLayout::UpdateConfigurationClientSize() {
   int clientWidth, clientHeight;
   m_view.GetViewClientSize(&clientWidth, &clientHeight);
-  m_configuration->SetCanvasSize(wxSize(clientWidth, clientHeight));
+  // In the page view the worksheet is as wide as a page (see
+  // Configuration::PageView()).
+  m_configuration->SetCanvasSize(
+    m_configuration->WorksheetCanvasSize(wxSize(clientWidth, clientHeight)));
 }
 
 int WorksheetLayout::GroupCellWidthWithMargins(int cellWidth) const {

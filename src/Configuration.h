@@ -31,6 +31,7 @@
 #include "dialogs/LoggingMessageDialog.h"
 #include "cells/TextStyle.h"
 #include "FontRenderabilityCache.h"
+#include "graphical_io/PageSettings.h"
 #include "MaximaSessionInfo.h"
 #include "RenderContext.h"
 #include "Styles.h"
@@ -351,6 +352,101 @@ public:
   double PrintMargin_Left() const {return m_printMargin_Left;}
   double PrintMargin_Right() const {return m_printMargin_Right;}
 
+  /*! The page settings a document without settings of its own is printed with
+
+    Edited in the configuration dialog's "Page settings" tab. The margins
+    and the scale are the ones PrintMargin_Top() etc. and PrintScale() return.
+  */
+  wxm::PageSettings DefaultPageSettings() const;
+  //! Sets the default page settings, see DefaultPageSettings()
+  void DefaultPageSettings(const wxm::PageSettings &settings);
+
+  /*! The current document's own page settings, if it has any
+
+    Stored in the document's .wxmx, not in the user's configuration: a
+    document with settings of its own is printed on the paper its author
+    chose on every computer. A document without (std::nullopt) uses
+    DefaultPageSettings(). Only the worksheet's own configuration has these;
+    ReadConfig() leaves them alone.
+  */
+  const std::optional<wxm::PageSettings> &DocumentPageSettings() const
+    { return m_documentPageSettings; }
+  /*! Gives the document page settings of its own, or (with std::nullopt)
+      makes it use the default ones again. Lays the worksheet out anew if
+      the page view shows them. */
+  void DocumentPageSettings(const std::optional<wxm::PageSettings> &settings);
+  //! The page settings printing, the PDF export and the page view use
+  wxm::PageSettings PageSettingsInUse() const
+    { return m_documentPageSettings ? *m_documentPageSettings : DefaultPageSettings(); }
+
+  /*! Is the worksheet shown as it would be printed? (View > Page view)
+
+    Then it is as wide as the printable part of a page (PageSettingsInUse()),
+    matrices and images are laid out as on paper (PaperLayout()), and the
+    worksheet marks where each page would end. Only the worksheet's own
+    configuration ever has this set.
+  */
+  bool PageView() const { return m_pageView; }
+  //! Switches the page view on or off, see PageView()
+  void PageView(bool pageView);
+
+  /*! Is the worksheet laid out the way it would be on paper?
+
+    True while printing or exporting to PDF, and in the page view. Unlike
+    GetPrinting(), this doesn't decide how anything looks (colours, the
+    marks only the screen shows), only how big things are and where lines
+    break: an oversized matrix shrinks or is split, an image gets the size it
+    will have on paper, and lines are only broken at the edge of the page.
+  */
+  bool PaperLayout() const { return GetPrinting() || m_pageView; }
+
+  /*! The scale an image is drawn at on paper and in the page view
+
+    An image is as big, compared to the text next to it, as on a screen at
+    96 dpi: a plot 600 pixels wide takes 600/96 inch times the print scale,
+    whatever the resolution of the printer. Image::Recalculate() multiplies
+    by GetPPI() / the image's own resolution, which this takes out again.
+
+    Until 2026-11 printing used the zoom factor times 3/4 instead; the zoom
+    factor for paper already contains the printer's resolution, so that
+    counted it twice and made every plot wider than the page, which then
+    shrunk it to exactly the page's width: on paper images had nothing to do
+    with their size on screen.
+  */
+  double PaperImageScale() const
+    { return GetZoomFactor() * 96.0 / std::max(GetPPI().x, 1); }
+
+  /*! How wide and tall the printable part of a page is in the worksheet
+
+    PageSettingsInUse()'s printable area at the worksheet's zoom factor.
+  */
+  wxSize PageSizeInWorksheet() const;
+
+  /*! How far right of the paper's left margin the worksheet's x = 0 is
+
+    The worksheet always leaves room for the cell brackets to the left of
+    the cells; on paper that room is only there if the brackets are printed.
+    The page view's page therefore starts this much further right on the
+    screen than at x = 0, so that each line breaks where it would on paper.
+  */
+  wxCoord PageViewLeftEdge() const;
+
+  /*! The size the worksheet window's client area gives the layout
+
+    The window's own size, except in the page view: there the worksheet is
+    as wide as a page would be (PageViewLeftEdge() + PageSizeInWorksheet()).
+  */
+  wxSize WorksheetCanvasSize(wxSize clientSize) const;
+
+  /*! The room the layout has for one thing, as GetCanvasSize(), but in the
+      page view as tall as a page rather than as the window
+
+    What decides how a matrix is fit onto paper or how big an image may get
+    is the height of a page; the window's height still decides how far
+    Page Up scrolls, which is why GetCanvasSize() isn't changed instead.
+  */
+  wxSize GetLayoutCanvasSize() const;
+
   //! Sets the zoom factor the worksheet is displayed at
   void SetZoomFactor(double newzoom);
 
@@ -643,7 +739,7 @@ public:
   //! The minimum sensible line width in widths of a letter.
   long LineWidth_em() const
     {
-      if(!GetPrinting())
+      if(!PaperLayout())
         return m_lineWidth_em;
       else
         return 10000;
@@ -1742,6 +1838,14 @@ private:
   double m_printMargin_Bot;
   double m_printMargin_Left;
   double m_printMargin_Right;
+  //! The default paper size, a wxPaperSize. See DefaultPageSettings().
+  long m_printPaper;
+  //! The default paper orientation, a wxPrintOrientation
+  long m_printOrientation;
+  //! See DocumentPageSettings()
+  std::optional<wxm::PageSettings> m_documentPageSettings;
+  //! See PageView()
+  bool m_pageView = false;
   //! Does the document read right-to-left? See RightToLeftDocument().
   bool m_rightToLeftDocument;
   //! Show the cell brackets [displayed left to each group cell showing its extend]?
