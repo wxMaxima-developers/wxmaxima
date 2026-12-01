@@ -1155,30 +1155,63 @@ void Configuration::PageView(bool pageView) {
   RecalculateForce();
 }
 
+namespace {
+/*! The DC Configuration::TextExtent() measures paper text on
+
+  The same one for the page view, printing and the PDF export, whatever DC
+  each of them draws on: that is what makes all three break lines in the
+  same places. Created on first use and never destroyed, since destroying a
+  DC after wxWidgets has shut down at program exit isn't safe.
+*/
+wxMemoryDC &PaperMeasuringDC() {
+  static wxMemoryDC *const dc = [] {
+    auto *memoryDC = new wxMemoryDC;
+    memoryDC->SelectObject(*new wxBitmap(1, 1));
+    return memoryDC;
+  }();
+  return *dc;
+}
+} // namespace
+
 wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descent) const {
   wxCoord width = 0, height = 0, desc = 0;
-  if (!PrintMetrics()) {
+  if (!PaperLayout()) {
     dc->GetTextExtent(text, &width, &height, &desc);
     if (descent)
       *descent = desc;
     return {width, height};
   }
+  // The cell's font is its style's size times the zoom factor; on paper
+  // that size is enlarged once more by the print scale. On the measuring
+  // DC, whose pixels are 1/ppi inch, a font PaperMetricsDpi()/ppi times
+  // that size is measured in 1/PaperMetricsDpi() inch, rounded as a printer
+  // of that resolution rounds.
+  wxMemoryDC &measuringDC = PaperMeasuringDC();
+  const double zoom = GetZoomFactor();
+  const double scale = PageSettingsInUse().scale;
+  const double measuringPpi = std::max(1, measuringDC.GetPPI().y);
   const wxFont font = dc->GetFont();
-  if (!m_printMetricsFont.IsOk() || !m_printMetricsFontFor.IsSameAs(font)) {
+  const double size = font.GetFractionalPointSize() / zoom * scale *
+    PaperMetricsDpi() / measuringPpi;
+  if (!m_printMetricsFont.IsOk() || !m_printMetricsFontFor.IsSameAs(font) ||
+      (m_printMetricsSize != size)) {
     m_printMetricsFontFor = font;
+    m_printMetricsSize = size;
     m_printMetricsFont = font;
-    m_printMetricsFont.SetFractionalPointSize(font.GetFractionalPointSize() *
-                                              PrintMetricsScale());
+    m_printMetricsFont.SetFractionalPointSize(size);
   }
-  dc->SetFont(m_printMetricsFont);
-  dc->GetTextExtent(text, &width, &height, &desc);
-  dc->SetFont(font);
-  const auto down = [](wxCoord v) {
-    return static_cast<wxCoord>(std::lround(v / PrintMetricsScale()));
+  measuringDC.SetFont(m_printMetricsFont);
+  measuringDC.GetTextExtent(text, &width, &height, &desc);
+  // The layout has 96 * zoom / scale units per inch of paper: the printer's
+  // resolution while printing, 720 in the PDF export, the screen's in the
+  // page view.
+  const double unitsPerDot = 96.0 * zoom / scale / PaperMetricsDpi();
+  const auto toLayout = [unitsPerDot](wxCoord v) {
+    return static_cast<wxCoord>(std::lround(v * unitsPerDot));
   };
   if (descent)
-    *descent = down(desc);
-  return {down(width), down(height)};
+    *descent = toLayout(desc);
+  return {toLayout(width), toLayout(height)};
 }
 
 void Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *width,

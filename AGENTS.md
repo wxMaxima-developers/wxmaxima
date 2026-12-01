@@ -794,11 +794,17 @@ a local TCP socket.
   the printer's resolution twice and stretched every plot to the page width
   (`test_PageBreaks` catches that with a 600 dpi `wxSVGFileDC`).
   **Cells measure text with `Configuration::TextExtent()`, not
-  `wxDC::GetTextExtent()`**: in the page view it measures in a font 6.25x as
-  big (600 dpi) and scales back, because the screen's rounding of every glyph advance
-  to a whole pixel made a DejaVu Sans line ~2% shorter than on paper. A new
-  text measurement in a cell that bypasses it makes the page view's line
-  breaks drift from the printout's again.
+  `wxDC::GetTextExtent()`**: whenever `PaperLayout()` is set (page view,
+  printing, PDF) it measures on one private `wxMemoryDC`, as a 600 dpi printer
+  would (`PaperMetricsDpi()`), and converts to the layout's 96 x zoom / scale
+  units per inch -- so all three break lines identically, whatever the real
+  printer resolution. Each output's configuration must therefore carry the page
+  settings it lays out for (`Printout` and `PdfExport` set
+  `DocumentPageSettings()`), since the print scale enters the conversion. Why:
+  a screen's rounding of every glyph advance to a whole pixel made a DejaVu
+  Sans line ~2% shorter than on paper, and 1200 vs 600 dpi still differ ~0.3%.
+  A new text measurement in a cell that bypasses it makes the outputs' line
+  breaks drift apart again.
 - **The clipboard's PDF (`src/graphical_io/PDFout.{h,cpp}`)** is a
   one-page PDF cut to the copied cells, made from `OutCommon` like the SVG.
   The page size is only known after the layout, which needs a DC measuring

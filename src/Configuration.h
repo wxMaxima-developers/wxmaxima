@@ -402,35 +402,35 @@ public:
 
   /*! The extent of a text in the dc's current font, as it will be on paper
 
-    Outside the page view this is just dc->GetTextExtent(). In the page view
-    the text is measured in a font PrintMetricsScale() times as big, and the
-    result scaled back down: a screen's text engine rounds every
-    character's width to whole screen pixels, which made a line up to ~2%
-    wider or narrower than the same line printed at 600 dpi or exported to
-    PDF (DejaVu Sans 10pt: 118.0 mm on screen, 120.2 mm on paper). Measured
-    this way the page view breaks lines, and therefore pages, where the
-    printout does. The text is still drawn with the screen's own spacing, so
-    a word can look a pixel shorter or longer than the room it got.
+    Outside PaperLayout() this is just dc->GetTextExtent(). On paper (the
+    page view, printing, the PDF export) every text is measured on one
+    private DC, as a PaperMetricsDpi() printer would print it, and converted
+    to the layout's units -- whatever DC the text is then drawn on. A text
+    engine rounds every character's width to whole device pixels, which made
+    a line on a 96 dpi screen ~2% narrower than on paper (DejaVu Sans 10pt:
+    118.0 mm against 120.2 mm), and a line printed at 1200 dpi or exported to
+    PDF still ~0.3% different from one printed at 600 dpi. Either is enough
+    to move a line break, and with it a page break; measured this way the
+    page view, the print preview, the printout and the PDF break lines and
+    pages in exactly the same places. The text is still drawn with the
+    target's own spacing, so a word can come out a hair shorter or longer
+    than the room it got.
 
-    Every measurement that decides a size in the worksheet's layout goes
-    through this, and so does every one that has to agree with it (where
-    the caret and the selection are drawn).
+    Every measurement that decides a size in the layout goes through this,
+    and so does every one that has to agree with it (where the caret and the
+    selection are drawn).
   */
   wxSize TextExtent(wxDC *dc, const wxString &text, wxCoord *descent = nullptr) const;
   //! TextExtent(), with wxDC::GetTextExtent()'s signature
   void TextExtent(wxDC *dc, const wxString &text, wxCoord *width, wxCoord *height,
                   wxCoord *descent = nullptr) const;
-  //! Is text measured as on paper? See TextExtent().
-  bool PrintMetrics() const { return m_pageView && !GetPrinting(); }
-  /*! How much bigger the font is that TextExtent() measures with
+  /*! The printer resolution TextExtent() measures paper text for
 
-    600 dpi relative to the 96 dpi fonts are scaled for: the most common
-    printer resolution. Printing itself measures on the printer's own DC,
-    so this only decides what the page view expects. Between 600, 720 (the
-    PDF export's layout resolution) and 1200 dpi a line's width differs by
-    about 0.3%, against ~2% between 96 dpi and any of them.
+    600 dpi, the most common one, for every printer and the PDF export
+    alike: if each measured at its own resolution, a page break could move
+    between the preview and the printout.
   */
-  static constexpr double PrintMetricsScale() { return 600.0 / 96.0; }
+  static constexpr double PaperMetricsDpi() { return 600.0; }
 
   /*! The scale an image is drawn at on paper and in the page view
 
@@ -1878,9 +1878,11 @@ private:
   std::optional<wxm::PageSettings> m_documentPageSettings;
   //! See PageView()
   bool m_pageView = false;
-  //! The last font TextExtent() measured in, and its enlarged version
+  //! The last font TextExtent() measured in, and the one it measured with
   mutable wxFont m_printMetricsFontFor;
   mutable wxFont m_printMetricsFont;
+  //! The size m_printMetricsFont was asked for (a font may round it)
+  mutable double m_printMetricsSize = 0;
   //! Does the document read right-to-left? See RightToLeftDocument().
   bool m_rightToLeftDocument;
   //! Show the cell brackets [displayed left to each group cell showing its extend]?

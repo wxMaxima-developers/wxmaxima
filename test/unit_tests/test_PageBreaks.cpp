@@ -666,6 +666,35 @@ SCENARIO("The page view measures text as a printer does") {
   }
 }
 
+SCENARIO("Every printer, the PDF and the page view measure text alike") {
+  // Each measuring at its own resolution would make a line 0.3% longer at
+  // 1200 dpi than at 600 dpi -- enough to move a page break between the
+  // print preview and the printout.
+  const wxString text = wxS("integrate(sin(x)^2*exp(-a*x), x, 0, inf) + "
+                            "The quick brown fox jumps over the lazy dog");
+  const double oldZoom = g_cfg->GetZoomFactor();
+  const auto widthAtZoom = [&text](double zoom) {
+    g_cfg->SetZoomFactor_temporarily(zoom);
+    // A cell's font is its style's size times the zoom factor
+    g_dc->SetFont(wxFont(wxFontInfo(10).FaceName(wxS("DejaVu Sans")))
+                    .Scaled(static_cast<float>(zoom)));
+    return g_cfg->TextExtent(g_dc, text).x;
+  };
+  {
+    Printing printing(g_cfg);
+    // A 600 dpi printer: one layout unit per dot
+    const double dots = widthAtZoom(600.0 / 96.0);
+    // The screen (page view), the PDF export, 300 and 1200 dpi printers
+    for (const double ppi : {96.0, 300.0, 720.0, 1200.0}) {
+      const double zoom = ppi / 96.0;
+      const double width = widthAtZoom(zoom);
+      INFO(ppi << " dpi: " << width << " units, " << dots << " dots at 600 dpi");
+      CHECK(std::abs(width - dots * ppi / 600.0) <= 0.5 + 1e-9);
+    }
+  }
+  g_cfg->SetZoomFactor_temporarily(oldZoom);
+}
+
 SCENARIO("On paper an image keeps its size compared to the text") {
   // Printing used to scale images by the zoom factor (which on paper holds
   // the printer's resolution) and then by the printer's resolution again:
