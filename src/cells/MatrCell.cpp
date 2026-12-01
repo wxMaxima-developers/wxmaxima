@@ -29,6 +29,7 @@
 */
 
 #include "MatrCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "MatrixScrollHost.h"
 #include "TextCell.h"
@@ -1373,6 +1374,37 @@ wxString MatrCell::ToTeX() const {
   } else
     s += wxS("\\end{array}");
   return s;
+}
+
+wxString MatrCell::ToTypst() const {
+  wxString delim;
+  if (m_specialMatrix)
+    delim = wxS("#none");
+  else
+    switch (m_parenType) {
+    case paren_rounded:
+      delim = wxS("\"(\"");
+      break;
+    case paren_straight:
+      delim = wxS("\"|\"");
+      break;
+    case paren_none:
+      delim = wxS("#none");
+      break;
+    case paren_brackets:
+    case paren_angled:
+      delim = wxS("\"[\"");
+      break;
+    }
+  // Entries are separated by commas, rows by semicolons
+  wxString s = wxS("mat(delim: ") + delim;
+  for (size_t i = 0; i < m_matHeight; i++) {
+    for (size_t j = 0; j < m_matWidth; j++) {
+      s += (j == 0) ? ((i == 0) ? wxS(", ") : wxS("; ")) : wxS(", ");
+      s += wxm::typst::Arg(GetInnerCell(i, j)->ListToTypst());
+    }
+  }
+  return s + wxS(")");
 }
 
 wxString MatrCell::ToMathML() const {

@@ -29,6 +29,7 @@
 */
 
 #include "ConfigDialogue.h"
+#include "PersistentTLW.h"
 #include "AdaptiveSplitter.h"
 #include "SvgBitmap.h"
 #ifdef WXM_USE_AI_TOOLS
@@ -247,7 +248,7 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent, const Configuration *worksheetC
   LayoutDialog();
 
   SetTitle(_("wxMaxima configuration"));
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
 
   SetCheckboxValues();
 

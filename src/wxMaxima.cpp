@@ -33,6 +33,7 @@
 */
 
 #include "MaximaTokenizer.h"
+#include "PersistentTLW.h"
 #include "FileOpenKind.h"
 #include "MaximaMenuSync.h"
 #include "BTextCtrl.h"
@@ -527,6 +528,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_copy_matlab);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_copy_csv);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_copy_tex);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_copy_typst);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_copy_text);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_image);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_animation_save);
@@ -701,6 +703,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, wxID_COPY);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_text_from_worksheet);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_tex_from_worksheet);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_typst_from_worksheet);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_matlab_from_worksheet);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::popid_copy_mathml);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, wxID_UNDO);
@@ -1062,7 +1065,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::PropertiesMenu, &m_menuCommands, EventIDs::popid_property_evflag);
   // Make wxWidgets remember the size and position of the wxMaxima window
   SetName(wxS("wxMaxima"));
-  if (!wxPersistenceManager::Get().RegisterAndRestore(this)) {
+  if (!wxm::RegisterAndRestore(this)) {
     // We don't remember the window size from a previous wxMaxima run
     // => Make sure the window is at least half-way big enough to make sense.
     wxSize winSize = wxSize(wxSystemSettings::GetMetric(wxSYS_SCREEN_X) * .75,
@@ -2489,6 +2492,7 @@ void wxMaxima::UpdateMenus() {
   m_MenuBar->EnableItem(wxID_COPY, GetWorksheet()->CanCopy());
   m_MenuBar->EnableItem(wxID_CUT, GetWorksheet()->CanCut());
   m_MenuBar->EnableItem(EventIDs::menu_copy_tex_from_worksheet, GetWorksheet()->CanCopy());
+  m_MenuBar->EnableItem(EventIDs::menu_copy_typst_from_worksheet, GetWorksheet()->CanCopy());
   m_MenuBar->EnableItem(EventIDs::menu_copy_matlab_from_worksheet,
                         GetWorksheet()->CanCopy());
   m_MenuBar->EnableItem(EventIDs::popid_copy_mathml,

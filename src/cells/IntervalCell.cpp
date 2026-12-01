@@ -28,6 +28,7 @@
 */
 
 #include "IntervalCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 IntervalCell::IntervalCell(GroupCell *group, Configuration *config,
@@ -217,6 +218,13 @@ wxString IntervalCell::ToTeX() const {
   if (TeXNeedsGrowingDelimiters(inner))
     return wxS("\\left[ ") + inner + wxS("\\right] ");
   return wxS("[") + inner + wxS("]");
+}
+
+wxString IntervalCell::ToTypst() const {
+  return wxS("[") +
+    wxm::typst::Join(wxm::typst::Join(m_start->ListToTypst(), wxS("dots.h")),
+                     m_stop->ListToTypst()) +
+    wxS("]");
 }
 
 wxString IntervalCell::ToOMML() const {

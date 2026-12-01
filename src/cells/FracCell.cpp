@@ -28,6 +28,7 @@
 */
 
 #include "FracCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include <utility>
 #include <memory>
@@ -298,6 +299,16 @@ wxString FracCell::ToTeX() const {
       Denom()->ListToTeX() + wxS("}");
   }
   return s;
+}
+
+wxString FracCell::ToTypst() const {
+  // frac() rather than "/": a "/" takes whatever unit stands right before it
+  // as its numerator, which is only right as long as the cells around agree.
+  const wxString num = wxm::typst::Arg(Num()->ListToTypst());
+  const wxString denom = wxm::typst::Arg(Denom()->ListToTypst());
+  if (m_fracStyle == FC_CHOOSE)
+    return wxS("binom(") + num + wxS(", ") + denom + wxS(")");
+  return wxS("frac(") + num + wxS(", ") + denom + wxS(")");
 }
 
 wxString FracCell::ToMathML() const {

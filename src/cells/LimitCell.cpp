@@ -25,6 +25,7 @@
 */
 
 #include "LimitCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "TextCell.h"
 
@@ -143,6 +144,12 @@ wxString LimitCell::ToMatlab() const {
 wxString LimitCell::ToTeX() const {
   return wxS("\\lim_") + TeXGroup(m_under->ListToTeX()) + wxS(" ") +
     m_base->ListToTeX();
+}
+
+wxString LimitCell::ToTypst() const {
+  return wxm::typst::Join(wxm::typst::Attach(wxS("lim"), {},
+                                             m_under->ListToTypst()),
+                          m_base->ListToTypst());
 }
 
 wxString LimitCell::ToMathML() const {

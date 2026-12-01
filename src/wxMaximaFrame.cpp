@@ -836,6 +836,9 @@ void wxMaximaFrame::SetupEditMenu() {
   m_EditMenu->Append(EventIDs::menu_copy_tex_from_worksheet, _("Copy as LaTeX"),
                      _("Copy selection from document in LaTeX format"),
                      wxITEM_NORMAL);
+  m_EditMenu->Append(EventIDs::menu_copy_typst_from_worksheet, _("Copy as Typst"),
+                     _("Copy selection from document in Typst format"),
+                     wxITEM_NORMAL);
   m_EditMenu->Append(EventIDs::popid_copy_mathml, _("Copy as MathML"),
                      _("Copy selection from document in a MathML format many "
                        "word processors can display as 2d equation"),

@@ -203,6 +203,7 @@ set(SOURCE_FILES
     SyntaxErrorLocation.cpp
     MathImport.cpp
     TextBreaks.cpp
+    TypstMarkup.cpp
     ToolBar.cpp
     ToolBarSections.cpp
     TrayIcon.cpp

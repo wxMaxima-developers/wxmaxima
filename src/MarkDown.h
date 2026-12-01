@@ -118,6 +118,45 @@ private:
 };
 
 //! A markdown parser for HTML
+/*! Markdown for the Typst export (GH #2687)
+
+  Typst's own lists are indented lines, which the parser's begin/end markers
+  can't produce. So a list is written as a call instead, with each item a
+  content block: #list([a], [b #list([c], )], ). Nested lists land inside the
+  item they belong to, which is exactly where the parser emits them.
+*/
+class MarkDownTypst : public MarkDownParser
+{
+public:
+  explicit MarkDownTypst(Configuration *cfg);
+
+private:
+  wxString quoteBegin() override
+    { return wxS("#quote(block: true)["); }
+
+  wxString quoteEnd() override
+    { return wxS("]\n"); }
+
+  //! Escaped, as the text is escaped before the markdown is processed
+  wxString quoteChar() override
+    { return wxS("\\>"); }
+
+  wxString itemizeBegin() override
+    { return wxS("#list("); }
+
+  wxString itemizeEnd() override
+    { return wxS(")\n"); }
+
+  wxString itemizeItem() override
+    { return wxS("["); }
+
+  wxString itemizeEndItem() override
+    { return wxS("], "); }
+
+  wxString NewLine() override
+    { return wxS("\n\n"); }
+};
+
 class MarkDownHTML : public MarkDownParser
 {
 public:

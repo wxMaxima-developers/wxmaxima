@@ -26,6 +26,7 @@
 */
 
 #include "ChangeLogDialog.h"
+#include "PersistentTLW.h"
 #include "news_md.h"
 #include <wx/mstream.h>
 #include <wx/string.h>
@@ -134,7 +135,7 @@ ChangeLogDialog::ChangeLogDialog(wxWindow *parent)
   vbox->Add(buttonSizer, wxSizerFlags(0).Right());
 
   SetName("ChangeLog");
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 

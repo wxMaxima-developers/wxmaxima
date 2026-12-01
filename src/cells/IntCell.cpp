@@ -30,6 +30,7 @@
 */
 
 #include "IntCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "TextCell.h"
 #include <memory>
@@ -247,6 +248,17 @@ wxString IntCell::ToTeX() const {
   s += wxS("\\,") + m_var->ListToTeX();
 
   return s;
+}
+
+wxString IntCell::ToTypst() const {
+  wxString s = wxS("integral");
+  if (HasLimits())
+    s = wxm::typst::Attach(s, m_upperLimit->ListToTypst(),
+                           m_lowerLimit->ListToTypst());
+  // The variable starts with the upright "d"; a thin space separates it
+  // from the integrand, as the LaTeX export's "\," does.
+  return wxm::typst::Join(wxm::typst::Join(s, m_base->ListToTypst()),
+                          wxm::typst::Join(wxS("thin"), m_var->ListToTypst()));
 }
 
 wxString IntCell::ToMathML() const {

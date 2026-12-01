@@ -1867,7 +1867,7 @@ private:
   //! The localhost TCP port McpServer listens on, if enabled.
   int m_mcpServerPort;
   //! Which AI provider the AI chat sidebar talks to. See AiChatProvider().
-  int m_aiChatProvider;
+  int m_aiChatProvider = 0;
   wxString m_aiModelAnthropic;
   wxString m_aiModelOpenAI;
   wxString m_aiModelGoogle;

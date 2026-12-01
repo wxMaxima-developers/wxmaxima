@@ -204,6 +204,7 @@ public:
   wxString ToString(bool dontLimitToSelection) const;
   //! Convert the current cell to LaTeX code
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   //! Convert the current cell to XML code for inclusion in a .wxmx file.
   wxString ToXML() const override;
 

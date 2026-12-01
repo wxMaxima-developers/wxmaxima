@@ -29,6 +29,7 @@
 */
 
 #include "ParenCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "VisiblyInvalidCell.h"
 
@@ -288,6 +289,16 @@ wxString ParenCell::ToTeX() const {
     return inner;
   if (TeXNeedsGrowingDelimiters(inner))
     return wxS("\\left( ") + inner + wxS("\\right) ");
+  return wxS("(") + inner + wxS(")");
+}
+
+wxString ParenCell::ToTypst() const {
+  if (!m_innerCell)
+    return wxS("()");
+  const wxString inner = m_innerCell->ListToTypst();
+  if (!m_print)
+    return inner;
+  // Typst sizes matching parentheses to their contents itself
   return wxS("(") + inner + wxS(")");
 }
 

@@ -30,6 +30,7 @@
 // 72 points per inch / 96 pixels per inch
 
 #include "AnimationCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "CellPointers.h"
 #include "ImgCell.h"
@@ -430,6 +431,10 @@ wxString AnimationCell::ToXML() const {
   if (m_framerate > 0)
     flags += wxString::Format(wxS(" fr=\"%g\""), GetFrameRate());
   return wxS("\n<slide") + flags + wxS(">") + images + wxS("</slide>");
+}
+
+wxString AnimationCell::ToTypst() const {
+  return wxm::typst::String(wxString(_(" (Graphics) ")).Trim().Trim(false));
 }
 
 void AnimationCell::SetPPI(int ppi) {

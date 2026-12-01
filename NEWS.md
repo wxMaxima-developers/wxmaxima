@@ -15,6 +15,15 @@
   have on screen, compared to the text. The printer's resolution was
   counted twice, so every plot came out wider than the page and was shrunk
   to its width, whatever its size in the worksheet.
+- Worksheets can be exported to Typst (`.typ`) via File → Export, and
+  "Copy as Typst" copies a selection as Typst markup (GH #2687).
+- Fixed wxMaxima occasionally aborting at startup with "int overflow in
+  wxConfig::Read" (seen on CI, and possible for any user with a build that
+  has wxWidgets' assertions on). Two ints were handed to the configuration
+  reader uninitialised: the AI chat provider setting in builds without the AI
+  tools, which also wrote that garbage into the configuration file, and the
+  "maximized"/"iconized" fields of wxWidgets' own window-geometry restore.
+
 - wxMaxima is now tested daily against Maxima's development version, so
   that a change in Maxima that wxMaxima depends on is noticed within a day
   rather than by the first user to build it. `test/MaximaContract.cmake`

@@ -89,6 +89,7 @@ public:
   wxString ToOMML() const override;
   wxString ToString() const override;
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   void SetAltCopyText(const wxString &text) override { m_altCopyText = text; }
@@ -167,6 +168,8 @@ protected:
   virtual const wxString GetMatlabCommandName() const;
   //! What LaTeX command name corresponds to this cell?
   virtual const wxString GetLaTeXCommandName() const;
+  //! What Typst symbol corresponds to this cell?
+  virtual const wxString GetTypstCommandName() const;
   //! What unicode symbol name corresponds to this cell?
   virtual const wxString GetUnicodeSymbol() const;
   //! Returns the data that creates our SVG symbol

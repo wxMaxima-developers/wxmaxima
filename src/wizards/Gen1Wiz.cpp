@@ -22,6 +22,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Gen1Wiz.h"
+#include "PersistentTLW.h"
 #include <utility>
 #include <wx/persist/toplevel.h>
 #include <wx/windowptr.h>
@@ -56,7 +57,7 @@ Gen1Wiz::Gen1Wiz(wxWindow *parent, int id, Configuration *cfg,
 
   set_properties();
   SetName(title);
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   do_layout();
 }
 

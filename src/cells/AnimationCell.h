@@ -230,6 +230,7 @@ private:
   wxString ToRTF() const override;
   wxString ToString() const override;
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   wxCoord GetMaxWidth() const override;

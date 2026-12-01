@@ -154,6 +154,7 @@ public:
   wxString ToRTF() const override;
   wxString ToString() const override;
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   bool CanPopOut() const override { return m_image && m_image->HasGnuplotSource(); }

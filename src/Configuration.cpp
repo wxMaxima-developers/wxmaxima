@@ -333,8 +333,12 @@ void Configuration::ResetAllToDefaults() {
   m_findDialogDockable = false;
   m_mcpServerEnabled = false;
   m_mcpServerPort = 8765;
-#ifdef WXM_USE_AI_TOOLS
+  // Outside the #ifdef: ScalarConfigSettings() reads and writes this one in
+  // every build, so a build without the AI tools handed wxConfig::Read() an
+  // uninitialised int (an intermittent "int overflow in wxConfig::Read"
+  // assert) and wrote that garbage into the user's configuration.
   m_aiChatProvider = 0; // AiProviderKind::None
+#ifdef WXM_USE_AI_TOOLS
   // A single source of truth for these, via AiProviderDefaultModel(), not a
   // second hardcoded copy here: found live while updating Anthropic's own
   // default to its rolling "-latest" alias -- this file's own copy was the

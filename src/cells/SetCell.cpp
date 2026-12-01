@@ -28,6 +28,7 @@
 */
 
 #include "SetCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 SetCell::SetCell(GroupCell *group, Configuration *config,
@@ -121,6 +122,10 @@ wxString SetCell::ToTeX() const {
     return wxS("\\left\\{ ") + inner + wxS("\\right\\} ");
   // Escaped: bare braces would only group the contents, not draw any
   return wxS("\\{") + inner + wxS("\\}");
+}
+
+wxString SetCell::ToTypst() const {
+  return wxS("{") + m_innerCell->ListToTypst() + wxS("}");
 }
 
 wxString SetCell::ToXML() const {

@@ -32,6 +32,7 @@
 #define SELECTION_BORDER_WDTH Scale_Px(3)
 
 #include "ImgCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "CellPointers.h"
 #include "StringUtils.h"
@@ -227,6 +228,10 @@ wxString ImgCell::ToTeX() const { return _(" (Graphics) "); }
 
 wxSize ImgCell::ToImageFile(wxString filename) {
   return m_image->ToImageFile(filename);
+}
+
+wxString ImgCell::ToTypst() const {
+  return wxm::typst::String(wxString(_(" (Graphics) ")).Trim().Trim(false));
 }
 
 wxString ImgCell::ToRTF() const {
