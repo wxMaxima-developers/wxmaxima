@@ -89,7 +89,10 @@ $(function() {
 <code>#include &lt;wx/filename.h&gt;</code><br />
 <code>#include &lt;wx/log.h&gt;</code><br />
 <code>#include &quot;Configuration.h&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;climits&gt;</code><br />
 <code>#include &lt;cstdlib&gt;</code><br />
+<code>#include &lt;new&gt;</code><br />
 <code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;variant&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -112,6 +115,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ad7aad1e0616b45ccb53309895355aeed"><td class="memItemLeft" align="right" valign="top"><a id="ad7aad1e0616b45ccb53309895355aeed" name="ad7aad1e0616b45ccb53309895355aeed"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Every scalar setting in the table round-trips through <a class="el" href="structcmd_8h.html#af2a3ea719b83f672637febdd87c36c36">write</a> and read&quot;)</td></tr>
 <tr class="separator:ad7aad1e0616b45ccb53309895355aeed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a81f868b4224be6c24a88cc77154e73c5"><td class="memItemLeft" align="right" valign="top"><a id="a81f868b4224be6c24a88cc77154e73c5" name="a81f868b4224be6c24a88cc77154e73c5"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Every scalar setting is initialised before it is read&quot;)</td></tr>
+<tr class="separator:a81f868b4224be6c24a88cc77154e73c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afa9f7da5228c9c527b289e5c122c08e0"><td class="memItemLeft" align="right" valign="top"><a id="afa9f7da5228c9c527b289e5c122c08e0" name="afa9f7da5228c9c527b289e5c122c08e0"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Settings written only by WriteSettings() survive an OK-path round-trip&quot;)</td></tr>
 <tr class="separator:afa9f7da5228c9c527b289e5c122c08e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
