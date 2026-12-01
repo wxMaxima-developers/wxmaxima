@@ -62,6 +62,8 @@ Printout::Printout(const wxString& title, GroupCell *tree, double scaleFactor)
   // The document's own paper, if it has any (Configuration::PageSettingsInUse())
   m_pageSettings = tree ? tree->GetConfiguration()->PageSettingsInUse()
                         : m_configuration.DefaultPageSettings();
+  // They decide how text is measured, too (Configuration::TextExtent())
+  m_configuration.DocumentPageSettings(m_pageSettings);
   // Create our own copy of the worksheet that uses our private configuration
   if (tree) {
     m_configuration.ShowCodeCells(tree->GetConfiguration()->ShowCodeCells());

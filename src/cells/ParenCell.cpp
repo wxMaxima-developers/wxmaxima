@@ -107,7 +107,7 @@ void ParenCell::Recalculate(AFontSize fontsize) const {
     m_height = std::max(m_signHeight.GetOrElse(0), innerCellHeight) + Scale_Px(2);
     m_center = m_height / 2;
 
-    dc->GetTextExtent(wxS("("), &m_charWidth1, &m_charHeight1);
+    m_configuration->TextExtent(dc, wxS("("), &m_charWidth1, &m_charHeight1);
     if (m_charHeight1 < 2)
       m_charHeight1 = 2;
 

@@ -102,6 +102,7 @@ PageSettings &PageSettings::Sanitize() {
   marginLeft = Clamp(marginLeft, 0, 100);
   marginRight = Clamp(marginRight, 0, 100);
   scale = Clamp(scale, 0.1, 4);
+  layoutDpi = std::clamp(layoutDpi, 72L, 4800L);
   return *this;
 }
 
@@ -116,7 +117,8 @@ wxString PageSettings::ToXMLAttributes() const {
     wxS("\" page_margin_bottom=\"") + wxString::FromCDouble(marginBottom) +
     wxS("\" page_margin_left=\"") + wxString::FromCDouble(marginLeft) +
     wxS("\" page_margin_right=\"") + wxString::FromCDouble(marginRight) +
-    wxS("\" page_scale=\"") + wxString::FromCDouble(scale) + wxS("\"");
+    wxS("\" page_scale=\"") + wxString::FromCDouble(scale) +
+    wxString::Format(wxS("\" page_layout_dpi=\"%li\""), layoutDpi);
 }
 
 std::optional<PageSettings> PageSettings::FromXML(const wxXmlNode *root) {
@@ -134,6 +136,10 @@ std::optional<PageSettings> PageSettings::FromXML(const wxXmlNode *root) {
   ReadDouble(root, wxS("page_margin_left"), settings.marginLeft);
   ReadDouble(root, wxS("page_margin_right"), settings.marginRight);
   ReadDouble(root, wxS("page_scale"), settings.scale);
+  // Files written before this attribute existed get the default
+  long dpi;
+  if (root->GetAttribute(wxS("page_layout_dpi")).ToLong(&dpi))
+    settings.layoutDpi = dpi;
   return settings.Sanitize();
 }
 

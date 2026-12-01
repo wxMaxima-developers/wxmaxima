@@ -215,7 +215,11 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
       // made smaller by the factor the matrix is too wide still leaves it a
       // bit too wide: approach the size that fits from above.
       for (int attempt = 0; (attempt < 16) && (fullWidth > paperWidthBudget); attempt++) {
-        const AFontSize next(minimum, tried * (static_cast<double>(paperWidthBudget) / fullWidth));
+        AFontSize next(minimum, tried * (static_cast<double>(paperWidthBudget) / fullWidth));
+        // A matrix a pixel too wide asks for a font so little smaller that
+        // it rounds to the size already tried: try the next smaller one.
+        if (!(next < tried))
+          next = AFontSize(minimum, tried - 0.05);
         if (!(next < tried))
           break;
         tried = next;

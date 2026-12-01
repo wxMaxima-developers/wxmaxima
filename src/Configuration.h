@@ -400,6 +400,31 @@ public:
   */
   bool PaperLayout() const { return GetPrinting() || m_pageView; }
 
+  /*! The extent of a text in the dc's current font, as it will be on paper
+
+    Outside PaperLayout() this is just dc->GetTextExtent(). On paper (the
+    page view, printing, the PDF export) every text is measured on one
+    private DC, as a printer of the page settings' layoutDpi (600 dpi unless
+    the user chose another) would print it, and converted
+    to the layout's units -- whatever DC the text is then drawn on. A text
+    engine rounds every character's width to whole device pixels, which made
+    a line on a 96 dpi screen ~2% narrower than on paper (DejaVu Sans 10pt:
+    118.0 mm against 120.2 mm), and a line printed at 1200 dpi or exported to
+    PDF still ~0.3% different from one printed at 600 dpi. Either is enough
+    to move a line break, and with it a page break; measured this way the
+    page view, the print preview, the printout and the PDF break lines and
+    pages in exactly the same places. The text is still drawn with the
+    target's own spacing, so a word can come out a hair shorter or longer
+    than the room it got.
+
+    Every measurement that decides a size in the layout goes through this,
+    and so does every one that has to agree with it (where the caret and the
+    selection are drawn).
+  */
+  wxSize TextExtent(wxDC *dc, const wxString &text, wxCoord *descent = nullptr) const;
+  //! TextExtent(), with wxDC::GetTextExtent()'s signature
+  void TextExtent(wxDC *dc, const wxString &text, wxCoord *width, wxCoord *height,
+                  wxCoord *descent = nullptr) const;
   /*! The scale an image is drawn at on paper and in the page view
 
     An image is as big, compared to the text next to it, as on a screen at
@@ -1842,10 +1867,17 @@ private:
   long m_printPaper;
   //! The default paper orientation, a wxPrintOrientation
   long m_printOrientation;
+  //! The default resolution text is measured for on paper, see wxm::PageSettings::layoutDpi
+  long m_printLayoutDpi = wxm::PageSettings::DefaultLayoutDpi;
   //! See DocumentPageSettings()
   std::optional<wxm::PageSettings> m_documentPageSettings;
   //! See PageView()
   bool m_pageView = false;
+  //! The last font TextExtent() measured in, and the one it measured with
+  mutable wxFont m_printMetricsFontFor;
+  mutable wxFont m_printMetricsFont;
+  //! The size m_printMetricsFont was asked for (a font may round it)
+  mutable double m_printMetricsSize = 0;
   //! Does the document read right-to-left? See RightToLeftDocument().
   bool m_rightToLeftDocument;
   //! Show the cell brackets [displayed left to each group cell showing its extend]?

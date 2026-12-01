@@ -389,7 +389,7 @@ wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxString &text,
   if (text.empty())
     return {};
 
-  auto const size = dc->GetTextExtent(text);
+  auto const size = m_configuration->TextExtent(dc, text);
   m_sizeCache.emplace_back(size, fontSize, index);
   return size;
 }
@@ -454,7 +454,7 @@ void TextCell::WalkTextRuns(wxDC *dc, wxCoord x, RunFunc &&func) const {
     if (length == 0)
       return;
     const wxString text = m_displayedText.Mid(start, length);
-    const wxCoord width = dc->GetTextExtent(text).GetWidth();
+    const wxCoord width = m_configuration->TextExtent(dc, text).GetWidth();
     func(text, x, width, isLink);
     x += width;
   };
@@ -521,7 +521,7 @@ wxCoord TextCell::CharacterX(std::size_t index) const {
                  const std::size_t runEnd = runStart + text.Length();
                  if (index <= runEnd) {
                    result = (index == runEnd) ? x + width :
-                     x + dc->GetTextExtent(text.Left(index - runStart)).GetWidth();
+                     x + m_configuration->TextExtent(dc, text.Left(index - runStart)).GetWidth();
                    found = true;
                  }
                  runStart = runEnd;
@@ -636,7 +636,7 @@ void TextCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
                      dc->DrawText(text, x, y);
                      if (isLink) {
                        wxCoord w, h, descent;
-                       dc->GetTextExtent(text, &w, &h, &descent);
+                       m_configuration->TextExtent(dc, text, &w, &h, &descent);
                        const wxCoord baseline = y + h - descent + 1;
                        dc->SetPen(*(wxThePenList->FindOrCreatePen(
                                       linkColor, 1, wxPENSTYLE_SOLID)));
@@ -675,7 +675,7 @@ wxCoord TextCell::DrawGroupedDigits(wxDC *dc, const wxString &text, wxCoord x,
     const wxString digits = text.Mid(groupStart, end - groupStart);
     if (draw)
       dc->DrawText(digits, x, y);
-    x += dc->GetTextExtent(digits).GetWidth();
+    x += m_configuration->TextExtent(dc, digits).GetWidth();
     groupStart = end;
   };
   for (const auto pos : m_digitGroupGaps) {

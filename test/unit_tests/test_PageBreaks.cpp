@@ -500,6 +500,7 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
     page.marginLeft = 14;
     page.marginRight = 15;
     page.scale = 0.8;
+    page.layoutDpi = 1200;
     const auto doc = root(page.ToXMLAttributes());
     const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
     THEN("They are read back unchanged") {
@@ -516,7 +517,8 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
   GIVEN("Page settings nothing could be printed with") {
     const auto doc = root(wxS(" page_paper=\"99999\" page_orientation=\"sideways\""
                               " page_margin_top=\"-5\" page_margin_left=\"1e9\""
-                              " page_margin_right=\"nan\" page_scale=\"0\""));
+                              " page_margin_right=\"nan\" page_scale=\"0\""
+                              " page_layout_dpi=\"3\""));
     const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
     THEN("They are made sensible") {
       REQUIRE(read);
@@ -526,6 +528,15 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
       CHECK(read->marginLeft == 100);
       CHECK(read->marginRight == 0);
       CHECK(read->scale == Approx(0.1));
+      CHECK(read->layoutDpi == 72);
+    }
+  }
+  GIVEN("A document saved before the layout resolution was a page setting") {
+    const auto doc = root(wxS(" page_paper=\"9\""));
+    THEN("Its text is measured for 600 dpi") {
+      const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
+      REQUIRE(read);
+      CHECK(read->layoutDpi == 600);
     }
   }
 }
@@ -621,6 +632,94 @@ SCENARIO("The page view lays the worksheet out as on paper") {
     g_cfg->PageView(false);
   }
   g_cfg->DocumentPageSettings(std::nullopt);
+}
+
+SCENARIO("The page view measures text as a printer does") {
+  // A screen's text engine rounds every character's width to whole pixels,
+  // a 600 dpi printer to 1/600 inch. With DejaVu Sans that made this text
+  // about 2% shorter on screen than on paper, so the page view broke lines
+  // (and pages) where the printout didn't.
+  const wxString text = wxS("integrate(sin(x)^2*exp(-a*x), x, 0, inf) + "
+                            "The quick brown fox jumps over the lazy dog");
+  const wxFont font(wxFontInfo(10).FaceName(wxS("DejaVu Sans")));
+  g_dc->SetFont(font);
+  // What a 600 dpi printer measures, in 96 dpi pixels
+  const double printerScale = 600.0 / 96.0;
+  wxFont printerFont(font);
+  printerFont.SetFractionalPointSize(font.GetFractionalPointSize() * printerScale);
+  g_dc->SetFont(printerFont);
+  const double onPaper = g_dc->GetTextExtent(text).x / printerScale;
+  g_dc->SetFont(font);
+  const wxSize onScreen = g_dc->GetTextExtent(text);
+
+  GIVEN("the screen") {
+    THEN("text is measured as the screen measures it") {
+      CHECK(g_cfg->TextExtent(g_dc, text) == onScreen);
+    }
+  }
+  GIVEN("the page view") {
+    g_cfg->PageView(true);
+    const wxSize extent = g_cfg->TextExtent(g_dc, text);
+    THEN("text is as wide as on paper") {
+      INFO("screen: " << onScreen.x << " px, paper: " << onPaper << " px");
+      CHECK(std::abs(extent.x - onPaper) <= 1.5);
+    }
+    THEN("the measurement leaves the DC's font alone") {
+      CHECK(g_dc->GetFont().IsSameAs(font));
+    }
+    THEN("the overload with wxDC's signature measures the same") {
+      wxCoord width = 0, height = 0, descent = 0, descent2 = 0;
+      g_cfg->TextExtent(g_dc, text, &width, &height, &descent);
+      CHECK(wxSize(width, height) == g_cfg->TextExtent(g_dc, text, &descent2));
+      CHECK(descent == descent2);
+    }
+    g_cfg->PageView(false);
+  }
+}
+
+SCENARIO("Every printer, the PDF and the page view measure text alike") {
+  // Each measuring at its own resolution would make a line 0.3% longer at
+  // 1200 dpi than at 600 dpi -- enough to move a page break between the
+  // print preview and the printout.
+  const wxString text = wxS("integrate(sin(x)^2*exp(-a*x), x, 0, inf) + "
+                            "The quick brown fox jumps over the lazy dog");
+  const double oldZoom = g_cfg->GetZoomFactor();
+  const auto widthAtZoom = [&text](double zoom) {
+    g_cfg->SetZoomFactor_temporarily(zoom);
+    // A cell's font is its style's size times the zoom factor
+    g_dc->SetFont(wxFont(wxFontInfo(10).FaceName(wxS("DejaVu Sans")))
+                    .Scaled(static_cast<float>(zoom)));
+    return g_cfg->TextExtent(g_dc, text).x;
+  };
+  {
+    Printing printing(g_cfg);
+    // A 600 dpi printer: one layout unit per dot
+    const double dots = widthAtZoom(600.0 / 96.0);
+    // The screen (page view), the PDF export, 300 and 1200 dpi printers
+    for (const double ppi : {96.0, 300.0, 720.0, 1200.0}) {
+      const double zoom = ppi / 96.0;
+      const double width = widthAtZoom(zoom);
+      INFO(ppi << " dpi: " << width << " units, " << dots << " dots at 600 dpi");
+      CHECK(std::abs(width - dots * ppi / 600.0) <= 0.5 + 1e-9);
+    }
+  }
+  {
+    // Measured for a 1200 dpi printer, text is as wide as it is printed there
+    wxm::PageSettings page = g_cfg->PageSettingsInUse();
+    page.layoutDpi = 1200;
+    g_cfg->DocumentPageSettings(page);
+    Printing printing(g_cfg);
+    const double zoom = 1200.0 / 96.0 * page.scale;
+    const double width = widthAtZoom(zoom);
+    wxFont printerFont = wxFont(wxFontInfo(10).FaceName(wxS("DejaVu Sans")))
+      .Scaled(static_cast<float>(1200.0 / 96.0 * page.scale));
+    g_dc->SetFont(printerFont);
+    const double onPrinter = g_dc->GetTextExtent(text).x;
+    INFO("measured " << width << ", a 1200 dpi printer: " << onPrinter);
+    CHECK(std::abs(width - onPrinter) <= 1.5);
+    g_cfg->DocumentPageSettings(std::nullopt);
+  }
+  g_cfg->SetZoomFactor_temporarily(oldZoom);
 }
 
 SCENARIO("On paper an image keeps its size compared to the text") {

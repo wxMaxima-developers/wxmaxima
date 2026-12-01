@@ -463,6 +463,8 @@ bool PdfExport::Impl::Write(const wxString &file) {
   m_configuration->ClipToDrawRegion(false);
   if (m_source)
     m_configuration->ShowCodeCells(m_source->ShowCodeCells());
+  // Its page settings decide how text is measured (Configuration::TextExtent())
+  m_configuration->DocumentPageSettings(page);
   const double printScale = page.scale;
   m_configuration->SetZoomFactor_temporarily(
     static_cast<double>(PdfExport::LayoutPpi) / PdfExport::ReferencePpi * printScale);
