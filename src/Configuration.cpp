@@ -1155,6 +1155,41 @@ void Configuration::PageView(bool pageView) {
   RecalculateForce();
 }
 
+wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descent) const {
+  wxCoord width = 0, height = 0, desc = 0;
+  if (!PrintMetrics()) {
+    dc->GetTextExtent(text, &width, &height, &desc);
+    if (descent)
+      *descent = desc;
+    return {width, height};
+  }
+  const wxFont font = dc->GetFont();
+  if (!m_printMetricsFont.IsOk() || !m_printMetricsFontFor.IsSameAs(font)) {
+    m_printMetricsFontFor = font;
+    m_printMetricsFont = font;
+    m_printMetricsFont.SetFractionalPointSize(font.GetFractionalPointSize() *
+                                              PrintMetricsScale());
+  }
+  dc->SetFont(m_printMetricsFont);
+  dc->GetTextExtent(text, &width, &height, &desc);
+  dc->SetFont(font);
+  const auto down = [](wxCoord v) {
+    return static_cast<wxCoord>(std::lround(v / PrintMetricsScale()));
+  };
+  if (descent)
+    *descent = down(desc);
+  return {down(width), down(height)};
+}
+
+void Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *width,
+                               wxCoord *height, wxCoord *descent) const {
+  const wxSize extent = TextExtent(dc, text, descent);
+  if (width)
+    *width = extent.x;
+  if (height)
+    *height = extent.y;
+}
+
 wxSize Configuration::PageSizeInWorksheet() const {
   const wxRealPoint size = PageSettingsInUse().PrintableSizeAt96Dpi();
   return wxSize(static_cast<wxCoord>(std::lround(size.x * GetZoomFactor())),

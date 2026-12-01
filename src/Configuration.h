@@ -400,6 +400,36 @@ public:
   */
   bool PaperLayout() const { return GetPrinting() || m_pageView; }
 
+  /*! The extent of a text in the dc's current font, as it will be on paper
+
+    Outside the page view this is just dc->GetTextExtent(). In the page view
+    the text is measured in a font PrintMetricsScale() times as big, and the
+    result scaled back down: a screen's text engine rounds every
+    character's width to whole screen pixels, which made a line up to ~2%
+    wider or narrower than the same line printed at 600 dpi or exported to
+    PDF (DejaVu Sans 10pt: 118.0 mm on screen, 120.2 mm on paper). Measured
+    this way the page view breaks lines, and therefore pages, where the
+    printout does. The text is still drawn with the screen's own spacing, so
+    a word can look a pixel shorter or longer than the room it got.
+
+    Every measurement that decides a size in the worksheet's layout goes
+    through this, and so does every one that has to agree with it (where
+    the caret and the selection are drawn).
+  */
+  wxSize TextExtent(wxDC *dc, const wxString &text, wxCoord *descent = nullptr) const;
+  //! TextExtent(), with wxDC::GetTextExtent()'s signature
+  void TextExtent(wxDC *dc, const wxString &text, wxCoord *width, wxCoord *height,
+                  wxCoord *descent = nullptr) const;
+  //! Is text measured as on paper? See TextExtent().
+  bool PrintMetrics() const { return m_pageView && !GetPrinting(); }
+  /*! How much bigger the font is that TextExtent() measures with
+
+    The PDF export's resolution (PdfExport::LayoutPpi) relative to the 96
+    dpi its fonts are scaled for: that is the PDF the user can compare the
+    page view with, and the rounding left at that size is negligible.
+  */
+  static constexpr double PrintMetricsScale() { return 720.0 / 96.0; }
+
   /*! The scale an image is drawn at on paper and in the page view
 
     An image is as big, compared to the text next to it, as on a screen at
@@ -1846,6 +1876,9 @@ private:
   std::optional<wxm::PageSettings> m_documentPageSettings;
   //! See PageView()
   bool m_pageView = false;
+  //! The last font TextExtent() measured in, and its enlarged version
+  mutable wxFont m_printMetricsFontFor;
+  mutable wxFont m_printMetricsFont;
   //! Does the document read right-to-left? See RightToLeftDocument().
   bool m_rightToLeftDocument;
   //! Show the cell brackets [displayed left to each group cell showing its extend]?

@@ -793,6 +793,12 @@ a local TCP socket.
   `PaperImageScale()`; before 2026-11 printing used zoom x 3/4, which counted
   the printer's resolution twice and stretched every plot to the page width
   (`test_PageBreaks` catches that with a 600 dpi `wxSVGFileDC`).
+  **Cells measure text with `Configuration::TextExtent()`, not
+  `wxDC::GetTextExtent()`**: in the page view it measures in a font 7.5x as
+  big and scales back, because the screen's rounding of every glyph advance
+  to a whole pixel made a DejaVu Sans line ~2% shorter than on paper. A new
+  text measurement in a cell that bypasses it makes the page view's line
+  breaks drift from the printout's again.
 - **The clipboard's PDF (`src/graphical_io/PDFout.{h,cpp}`)** is a
   one-page PDF cut to the copied cells, made from `OutCommon` like the SVG.
   The page size is only known after the layout, which needs a DC measuring

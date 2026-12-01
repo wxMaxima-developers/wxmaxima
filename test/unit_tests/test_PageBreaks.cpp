@@ -623,6 +623,49 @@ SCENARIO("The page view lays the worksheet out as on paper") {
   g_cfg->DocumentPageSettings(std::nullopt);
 }
 
+SCENARIO("The page view measures text as a printer does") {
+  // A screen's text engine rounds every character's width to whole pixels,
+  // a 600 dpi printer to 1/600 inch. With DejaVu Sans that made this text
+  // about 2% shorter on screen than on paper, so the page view broke lines
+  // (and pages) where the printout didn't.
+  const wxString text = wxS("integrate(sin(x)^2*exp(-a*x), x, 0, inf) + "
+                            "The quick brown fox jumps over the lazy dog");
+  const wxFont font(wxFontInfo(10).FaceName(wxS("DejaVu Sans")));
+  g_dc->SetFont(font);
+  // What a 600 dpi printer measures, in 96 dpi pixels
+  const double printerScale = 600.0 / 96.0;
+  wxFont printerFont(font);
+  printerFont.SetFractionalPointSize(font.GetFractionalPointSize() * printerScale);
+  g_dc->SetFont(printerFont);
+  const double onPaper = g_dc->GetTextExtent(text).x / printerScale;
+  g_dc->SetFont(font);
+  const wxSize onScreen = g_dc->GetTextExtent(text);
+
+  GIVEN("the screen") {
+    THEN("text is measured as the screen measures it") {
+      CHECK(g_cfg->TextExtent(g_dc, text) == onScreen);
+    }
+  }
+  GIVEN("the page view") {
+    g_cfg->PageView(true);
+    const wxSize extent = g_cfg->TextExtent(g_dc, text);
+    THEN("text is as wide as on paper") {
+      INFO("screen: " << onScreen.x << " px, paper: " << onPaper << " px");
+      CHECK(std::abs(extent.x - onPaper) <= 1.5);
+    }
+    THEN("the measurement leaves the DC's font alone") {
+      CHECK(g_dc->GetFont().IsSameAs(font));
+    }
+    THEN("the overload with wxDC's signature measures the same") {
+      wxCoord width = 0, height = 0, descent = 0, descent2 = 0;
+      g_cfg->TextExtent(g_dc, text, &width, &height, &descent);
+      CHECK(wxSize(width, height) == g_cfg->TextExtent(g_dc, text, &descent2));
+      CHECK(descent == descent2);
+    }
+    g_cfg->PageView(false);
+  }
+}
+
 SCENARIO("On paper an image keeps its size compared to the text") {
   // Printing used to scale images by the zoom factor (which on paper holds
   // the printer's resolution) and then by the printer's resolution again:

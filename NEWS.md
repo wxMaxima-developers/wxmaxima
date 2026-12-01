@@ -9,6 +9,10 @@
   still override them. View > Page View shows the worksheet as wide as the
   printed page, lays matrices and images out as on paper, and marks each
   page break with a dashed line, placed where printing will break the page.
+- The page view measures text the way a printer does. A screen rounds
+  every character's width to whole pixels, which made a line up to ~2%
+  shorter or longer than on paper, so the page view could break lines and
+  pages where the printout didn't.
 - Printing took the margins as printer pixels, not millimetres: on a
   600 dpi printer a 10 mm margin was less than half a millimetre wide.
 - On paper (printing and the PDF export) images now have the size they

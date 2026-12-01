@@ -799,7 +799,7 @@ void EditorCell::Recalculate(AFontSize fontsize) const {
       // the region ordinary characters move in.
       wxCoord charWidth, charDescent;
       wxDC *dc = m_configuration->GetRecalcDC();
-      dc->GetTextExtent(wxS("äXÄgy"), &charWidth, &m_charHeight, &charDescent);
+      m_configuration->TextExtent(dc, wxS("äXÄgy"), &charWidth, &m_charHeight, &charDescent);
       // The extent of the text of a line that holds nothing but plain text.
       const wxCoord plainHeight = m_charHeight;
       const wxCoord plainAscent = m_charHeight - charDescent;
@@ -830,7 +830,7 @@ void EditorCell::Recalculate(AFontSize fontsize) const {
         std::optional<wxSize> &delta = metricsDelta.at(TextFormat::FontIndex(fontFormat));
         if (!delta) {
           wxCoord w, h, d;
-          dc->GetTextExtent(wxS("äXÄgy"), &w, &h, &d);
+          m_configuration->TextExtent(dc, wxS("äXÄgy"), &w, &h, &d);
           delta = wxSize((h - d) - plainAscent, d - charDescent);
         }
         return *delta;
@@ -859,12 +859,12 @@ void EditorCell::Recalculate(AFontSize fontsize) const {
             if (fontFormat != TextFormat::None) {
               const wxFont previousFont = dc->GetFont();
               dc->SetFont(GetFont(fontFormat));
-              dc->GetTextExtent(textSnippet.GetText(), &tokenwidth, &tokenheight, &descent);
+              m_configuration->TextExtent(dc, textSnippet.GetText(), &tokenwidth, &tokenheight, &descent);
               if (!(fontFormat & TextFormat::VerticalPosition))
                 fontDelta = fontMetricsDelta(fontFormat);
               dc->SetFont(previousFont);
             } else
-              dc->GetTextExtent(textSnippet.GetText(), &tokenwidth, &tokenheight, &descent);
+              m_configuration->TextExtent(dc, textSnippet.GetText(), &tokenwidth, &tokenheight, &descent);
             // Put this snippet's baseline where the plain text has it, moved
             // up or down if it is a superscript or a subscript.
             const wxCoord yOffset = plainAscent - (tokenheight - descent) +
@@ -881,7 +881,7 @@ void EditorCell::Recalculate(AFontSize fontsize) const {
                      !textSnippet.GetDigitGaps().empty())
             tokenwidth = SnippetWidth(textSnippet);
           else
-            dc->GetTextExtent(textSnippet.GetText(), &tokenwidth, &tokenheight);
+            m_configuration->TextExtent(dc, textSnippet.GetText(), &tokenwidth, &tokenheight);
           textSnippet.SetWidth(tokenwidth);
           linewidth += tokenwidth;
           width = std::max(width, linewidth);
@@ -1143,12 +1143,12 @@ void EditorCell::WalkDrawnSnippets(wxDC *dc, SnippetFunc &&onSnippet) {
         if (textSnippet.GetFormat() & TextFormat::WidthAffecting) {
           const wxFont previousFont = dc->GetFont();
           dc->SetFont(GetFont(textSnippet.GetFormat()));
-          dc->GetTextExtent(textSnippet.GetText(), &width, &height);
+          m_configuration->TextExtent(dc, textSnippet.GetText(), &width, &height);
           dc->SetFont(previousFont);
         } else if (!textSnippet.GetDigitGaps().empty())
           width = SnippetWidth(textSnippet);
         else
-          dc->GetTextExtent(textSnippet.GetText(), &width, &height);
+          m_configuration->TextExtent(dc, textSnippet.GetText(), &width, &height);
         textSnippet.SetWidth(width);
       } else
         width = textSnippet.GetWidth();
@@ -1272,14 +1272,14 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
               m_paren2 >= 0 && static_cast<size_t>(m_paren2) < m_text.Length()) {
             wxPoint matchPoint = PositionToPoint(m_paren1);
             wxCoord width, height;
-            dc->GetTextExtent(m_text.at(m_paren1), &width, &height);
+            m_configuration->TextExtent(dc, m_text.at(m_paren1), &width, &height);
             wxRect matchRect(matchPoint.x + 1,
                              matchPoint.y + Scale_Px(2) - m_center + 1,
                              width - 1, height - 1);
             if (m_configuration->InUpdateRegion(matchRect))
               dc->DrawRectangle(CropToUpdateRegion(matchRect));
             matchPoint = PositionToPoint(m_paren2);
-            dc->GetTextExtent(m_text.at(m_paren2), &width, &height);
+            m_configuration->TextExtent(dc, m_text.at(m_paren2), &width, &height);
             matchRect = wxRect(matchPoint.x + 1,
                                matchPoint.y + Scale_Px(2) - m_center + 1,
                                width - 1, height - 1);
@@ -1339,7 +1339,7 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
         // below): that way nothing about the text's measurements can change.
         if (textSnippet.GetFormat() & (TextFormat::Underline | TextFormat::Strikethrough)) {
           wxCoord w, h, descent;
-          dc->GetTextExtent(textSnippet.GetText(), &w, &h, &descent);
+          m_configuration->TextExtent(dc, textSnippet.GetText(), &w, &h, &descent);
           const wxCoord baseline = textY + h - descent;
           dc->SetPen(*(wxThePenList->FindOrCreatePen(
             m_configuration->GetColor(style), 1, wxPENSTYLE_SOLID)));
@@ -1356,7 +1356,7 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
           // Underline the link by hand instead of switching to an underlined
           // font: that way nothing about the text's measurements can change.
           wxCoord w, h, descent;
-          dc->GetTextExtent(textSnippet.GetText(), &w, &h, &descent);
+          m_configuration->TextExtent(dc, textSnippet.GetText(), &w, &h, &descent);
           const wxCoord baseline = textY + h - descent + 1;
           dc->SetPen(*(wxThePenList->FindOrCreatePen(
             m_configuration->GetColor(TS_LINK), 1, wxPENSTYLE_SOLID)));
@@ -1429,14 +1429,14 @@ void EditorCell::SetFont(wxDC *dc) const {
 }
 
 wxSize EditorCell::GetTextSize(wxString const &text) const {
-  const wxDC * const dc = m_configuration->GetRecalcDC();
+  wxDC * const dc = m_configuration->GetRecalcDC();
 
   // If we already know this text piece's size we return the cached value
   if (auto it = m_widths.find(text); it != m_widths.end())
     return it->second;
 
   // Ask wxWidgets to return this text piece's size (slow!)
-  wxSize sz = dc->GetTextExtent(text);
+  wxSize sz = m_configuration->TextExtent(dc, text);
   m_widths[text] = sz;
   return sz;
 }
@@ -1456,7 +1456,7 @@ wxSize EditorCell::GetTextSize(const wxString &text,
   wxDC *dc = m_configuration->GetRecalcDC();
   const wxFont previousFont = dc->GetFont();
   dc->SetFont(GetFont(format));
-  const wxSize sz = dc->GetTextExtent(text);
+  const wxSize sz = m_configuration->TextExtent(dc, text);
   dc->SetFont(previousFont);
   m_widths[key] = sz;
   return sz;
@@ -2040,7 +2040,7 @@ void EditorCell::DrawSnippetText(wxDC *dc, const StyledText &snippet,
     const size_t groupEnd = (i < gaps.size()) ? gaps[i] : text.Length();
     const wxString group = text.Mid(groupStart, groupEnd - groupStart);
     dc->DrawText(group, x, y);
-    x += dc->GetTextExtent(group).GetWidth() + DigitGroupGapWidth();
+    x += m_configuration->TextExtent(dc, group).GetWidth() + DigitGroupGapWidth();
     groupStart = groupEnd;
   }
 }
@@ -4037,7 +4037,7 @@ std::vector<wxCoord> EditorCell::RightToLeftLineOffsets() {
       lineWidth += textSnippet.GetWidth();
     else {
       wxCoord width, height;
-      dc->GetTextExtent(textSnippet.GetText(), &width, &height);
+      m_configuration->TextExtent(dc, textSnippet.GetText(), &width, &height);
       lineWidth += width;
     }
   }
