@@ -33,12 +33,14 @@
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
 #include <wx/dcsvg.h>
+#include <wx/file.h>
 #include <wx/fileconf.h>
 #include <wx/frame.h>
 #include <wx/filename.h>
 #include <wx/image.h>
 #include <wx/log.h>
 #include <wx/mstream.h>
+#include <wx/regex.h>
 #include <wx/xml/xml.h>
 
 #include "Configuration.h"
@@ -720,6 +722,76 @@ SCENARIO("Every printer, the PDF and the page view measure text alike") {
     g_cfg->DocumentPageSettings(std::nullopt);
   }
   g_cfg->SetZoomFactor_temporarily(oldZoom);
+}
+
+namespace {
+//! The texts an SVG file draws, with the x coordinate each starts at
+std::vector<std::pair<wxString, double>> SvgTexts(const wxString &svgFile) {
+  std::vector<std::pair<wxString, double>> texts;
+  wxFile file(svgFile);
+  wxString svg;
+  file.ReadAll(&svg);
+  wxRegEx text(wxS("<text x=\"([-0-9.]+)\"[^>]*>([^<]*)</text>"), wxRE_ADVANCED);
+  REQUIRE(text.IsValid());
+  while (text.Matches(svg)) {
+    double x = 0;
+    text.GetMatch(svg, 1).ToCDouble(&x);
+    texts.emplace_back(text.GetMatch(svg, 2), x);
+    size_t start = 0, length = 0;
+    text.GetMatch(&start, &length, 0);
+    svg = svg.Mid(start + length);
+  }
+  return texts;
+}
+} // namespace
+
+SCENARIO("In the page view each word is drawn where the paper layout put it") {
+  // A screen rounds every character's advance to a whole pixel: drawn in one
+  // piece, "        respect " in DejaVu Sans 11pt came out 4 pixels wider
+  // than the page view had measured it, which swallowed most of the space in
+  // front of the next word ("? describe;").
+  const wxString text = wxS("        respect to <x>");
+  const wxFont font(wxFontInfo(11).FaceName(wxS("DejaVu Sans")));
+  const auto drawn = [&text, &font]() {
+    const wxString svgFile = wxFileName::CreateTempFileName(wxS("wxmdrawtext"));
+    {
+      wxSVGFileDC svg(svgFile, 1000, 100, 96);
+      svg.SetFont(font);
+      g_cfg->DrawText(&svg, text, 10, 20);
+    }
+    auto texts = SvgTexts(svgFile);
+    wxRemoveFile(svgFile);
+    return texts;
+  };
+  GIVEN("the screen") {
+    THEN("the text is drawn in one piece") {
+      const auto texts = drawn();
+      REQUIRE(texts.size() == 1);
+      CHECK(texts[0].second == Approx(10));
+    }
+  }
+  GIVEN("the page view") {
+    g_cfg->PageView(true);
+    const auto texts = drawn();
+    g_dc->SetFont(font);
+    THEN("every word starts where the paper measurement of the text in front of it ends") {
+      REQUIRE(texts.size() == 3);
+      CHECK(texts[0].first == wxS("respect"));
+      CHECK(texts[1].first == wxS("to"));
+      CHECK(texts[2].first.Contains(wxS("x")));
+      CHECK(texts[0].second == Approx(10 + g_cfg->TextExtent(g_dc, wxS("        ")).x));
+      CHECK(texts[1].second ==
+            Approx(10 + g_cfg->TextExtent(g_dc, wxS("        respect ")).x));
+      CHECK(texts[2].second ==
+            Approx(10 + g_cfg->TextExtent(g_dc, wxS("        respect to ")).x));
+    }
+    THEN("there is room between the words") {
+      REQUIRE(texts.size() >= 2);
+      const double respectEnd = texts[0].second + g_dc->GetTextExtent(wxS("respect")).x;
+      CHECK(texts[1].second > respectEnd);
+    }
+    g_cfg->PageView(false);
+  }
 }
 
 SCENARIO("On paper an image keeps its size compared to the text") {

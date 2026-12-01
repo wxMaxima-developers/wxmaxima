@@ -623,7 +623,7 @@ void TextCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
       DrawGroupedDigits(dc, m_displayedText, m_currentPoint.x + padding, y,
                         true);
     else if (!m_hasLinks)
-      dc->DrawText(m_displayedText, m_currentPoint.x + padding, y);
+      m_configuration->DrawText(dc, m_displayedText, m_currentPoint.x + padding, y);
     else {
       // Links (GH #2396) are drawn in the link color and underlined by hand,
       // so that the font and with it the cell's size stay what Recalculate()
@@ -633,7 +633,7 @@ void TextCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
       WalkTextRuns(dc, m_currentPoint.x + padding,
                    [&](const wxString &text, wxCoord x, wxCoord width, bool isLink) {
                      dc->SetTextForeground(isLink ? linkColor : textColor);
-                     dc->DrawText(text, x, y);
+                     m_configuration->DrawText(dc, text, x, y);
                      if (isLink) {
                        wxCoord w, h, descent;
                        m_configuration->TextExtent(dc, text, &w, &h, &descent);
@@ -674,7 +674,7 @@ wxCoord TextCell::DrawGroupedDigits(wxDC *dc, const wxString &text, wxCoord x,
       return;
     const wxString digits = text.Mid(groupStart, end - groupStart);
     if (draw)
-      dc->DrawText(digits, x, y);
+      m_configuration->DrawText(dc, digits, x, y);
     x += m_configuration->TextExtent(dc, digits).GetWidth();
     groupStart = end;
   };
