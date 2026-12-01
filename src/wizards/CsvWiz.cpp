@@ -26,6 +26,7 @@
 */
 
 #include "CsvWiz.h"
+#include "PersistentTLW.h"
 #include <wx/arrstr.h>
 #include <wx/config.h>
 #include <wx/persist/toplevel.h>
@@ -71,7 +72,7 @@ CsvImportWiz::CsvImportWiz(wxWindow *parent, Configuration *config)
 #endif
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 
@@ -146,7 +147,7 @@ CsvExportWiz::CsvExportWiz(wxWindow *parent, Configuration *config,
 #endif
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
-  wxPersistenceManager::Get().RegisterAndRestore(this);
+  wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }
 

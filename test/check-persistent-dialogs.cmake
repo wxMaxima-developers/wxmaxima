@@ -13,12 +13,22 @@
 # whose header declares N classes derived from a dialog class must contain at
 # least N calls to SendDestroyEvent() in the header and source together.
 # A CMake script so it runs on every platform without a build.
+#
+# It also checks that nothing calls wxPersistenceManager's own
+# RegisterAndRestore(): wxWidgets' geometry restore hands wxConfig an
+# uninitialised int, which made startup assert at random ("int overflow in
+# wxConfig::Read"). wxm::RegisterAndRestore() (src/PersistentTLW.h) avoids it.
 cmake_minimum_required(VERSION 3.16)
 
 file(GLOB_RECURSE sources "${SOURCE_DIR}/src/*.cpp")
 set(failures "")
 foreach(cpp IN LISTS sources)
   file(READ "${cpp}" cppText)
+  if(cppText MATCHES "wxPersistenceManager::Get\\(\\)\\.RegisterAndRestore\\(")
+    string(APPEND failures
+      "  ${cpp}: calls wxPersistenceManager::Get().RegisterAndRestore(); "
+      "use wxm::RegisterAndRestore() from PersistentTLW.h\n")
+  endif()
   if(NOT cppText MATCHES "RegisterAndRestore\\(this\\)")
     continue()
   endif()
@@ -44,8 +54,9 @@ endforeach()
 
 if(failures)
   message(FATAL_ERROR
-    "Dialogs registered with wxPersistenceManager whose destructor doesn't "
-    "call SendDestroyEvent() (they crash on closing with wxQt; see "
-    "FindReplaceDialog::~FindReplaceDialog()):\n${failures}")
+    "Windows registered with wxPersistenceManager the wrong way. A dialog's "
+    "destructor has to call SendDestroyEvent() (or it crashes on closing with "
+    "wxQt; see FindReplaceDialog::~FindReplaceDialog()), and registering goes "
+    "through wxm::RegisterAndRestore():\n${failures}")
 endif()
 message(STATUS "Every persistent dialog sends its destroy event itself.")
