@@ -29,9 +29,11 @@
 */
 
 #include "FunCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "TextCell.h"
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <wx/hashmap.h>
 #include <memory>
@@ -144,6 +146,26 @@ wxString FunCell::ToTeX() const {
   if (!arg.IsEmpty() && wxIsalpha(arg[0]))
     return texName->second + wxS(" ") + arg;
   return texName->second + arg;
+}
+
+wxString FunCell::ToTypst() const {
+  // The functions Typst knows as operators: upright, with operator spacing.
+  // Any other name TextCell::ToTypst() makes an op("...") or a single letter.
+  static const std::unordered_set<wxString, wxStringHash> typstNames = {
+    wxS("sin"), wxS("cos"), wxS("tan"), wxS("cot"), wxS("sec"), wxS("csc"),
+    wxS("sinh"), wxS("cosh"), wxS("tanh"), wxS("coth"), wxS("sech"),
+    wxS("csch"), wxS("log"), wxS("exp"), wxS("max"), wxS("min"), wxS("det"),
+    wxS("gcd"), wxS("lcm"), wxS("arg")};
+  const wxString name = (typstNames.count(m_nameCell->ToString()) != 0)
+    ? m_nameCell->ToString()
+    : m_nameCell->ListToTypst();
+  const wxString arg = m_argCell->ListToTypst();
+  // sin(x) is fine as Typst reads it: a name called with an argument it
+  // shows in parentheses. Anything else needs a space, or "sin" and "x"
+  // would run together into the name "sinx".
+  if (arg.StartsWith(wxS("(")))
+    return name + arg;
+  return wxm::typst::Join(name, arg);
 }
 
 wxString FunCell::ToXML() const {

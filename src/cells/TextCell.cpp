@@ -33,7 +33,9 @@
 #include "CellImpl.h"
 #include "DigitGrouping.h"
 #include "StringUtils.h"
+#include "TypstMarkup.h"
 #include <wx/config.h>
+#include <unordered_set>
 
 TextCell::TextCell(GroupCell *group, Configuration *config,
                    const wxString &text, TextStyle style)
@@ -1287,6 +1289,152 @@ wxString TextCell::ToTeX() const {
     text = text + wxS(" ");
 
   return text;
+}
+
+namespace {
+//! Whether text consists of letters and digits only: a name, not an operator
+bool IsAlnumOnly(const wxString &text) {
+  if (text.IsEmpty())
+    return false;
+  for (const auto &chr : text)
+    if (!wxIsalnum(chr) && (chr != wxS('_')) && (chr != wxS('%')))
+      return false;
+  return true;
+}
+} // namespace
+
+wxString TextCell::ToTypst() const {
+  using wxm::typst::MathText;
+  using wxm::typst::String;
+  wxString text = ToString();
+  text.Replace(wxS("−"), wxS("-")); // unicode minus sign
+  const TextStyle style = GetTextStyle();
+
+  const bool isMultSign = (text == wxS("*")) || (text == wxS("·"));
+  // IsHidden() is set for parenthesis that don't need to be shown. A hidden
+  // multiplication sign leaves nothing: in Typst, as in TeX, "a b" already
+  // reads as a product -- except between two names of several letters,
+  // which would run together into one word without the thin space.
+  if (IsHidden() ||
+      (m_configuration->HidemultiplicationSign() && GetHidableMultSign())) {
+    if (isMultSign && GetPrevious() && GetNext() &&
+        (GetPrevious()->GetTextStyle() == TS_VARIABLE) &&
+        (GetNext()->GetTextStyle() == TS_VARIABLE) &&
+        ((GetPrevious()->ToString().Length() > 1) ||
+         (GetNext()->ToString().Length() > 1)))
+      return wxS("thin");
+    // Between two numbers (15.3*10^7) nothing would leave one long number
+    if (isMultSign && GetPrevious() && GetNext()) {
+      const wxString before = GetPrevious()->ToString();
+      const wxString after = GetNext()->ToString();
+      if (!before.IsEmpty() && !after.IsEmpty() && wxIsdigit(before.Last()) &&
+          wxIsdigit(after[0]))
+        return wxS("dot");
+    }
+    return {};
+  }
+
+  if (isMultSign) {
+    // No dot in the "dx" of an integral or the denominator of a d/dt
+    if (GetSuppressMultiplicationDot() ||
+        (GetPrevious() && (GetPrevious()->GetTextStyle() == TS_SPECIAL_CONSTANT) &&
+         (GetPrevious()->ToString() == wxS("d"))))
+      return wxS("thin");
+    return wxS("dot");
+  }
+
+  if ((style == TS_LABEL) || (style == TS_USERLABEL)) {
+    text.Trim(true).Trim(false);
+    return String(text) + wxS(" quad");
+  }
+
+  // Prose: a string, a message, an error, ASCII art. Typst sets a string
+  // upright, keeping its spaces.
+  if ((style == TS_STRING) || (style == TS_TEXT) || (style == TS_ERROR) ||
+      (style == TS_WARNING) || (style == TS_ASCIIMATHS) ||
+      (style == TS_MAIN_PROMPT) || (style == TS_OTHER_PROMPT))
+    return text.IsEmpty() ? wxString() : String(text);
+
+  if (!m_configuration->CheckKeepPercent()) {
+    if (text == wxS("%e"))
+      return wxS("e");
+    if (text == wxS("%i"))
+      return wxS("i");
+    if (text == wxS("%pi"))
+      return wxS("pi");
+    if (text == wxS("%catalan"))
+      return wxS("G");
+  }
+
+  if (style == TS_GREEK_CONSTANT) {
+    // Typst knows the Greek letters by the names Maxima gives them
+    static const std::unordered_set<wxString, wxStringHash> greek = {
+      wxS("alpha"), wxS("beta"), wxS("gamma"), wxS("delta"), wxS("epsilon"),
+      wxS("zeta"), wxS("eta"), wxS("theta"), wxS("iota"), wxS("kappa"),
+      wxS("lambda"), wxS("mu"), wxS("nu"), wxS("xi"), wxS("omicron"),
+      wxS("pi"), wxS("rho"), wxS("sigma"), wxS("tau"), wxS("upsilon"),
+      wxS("phi"), wxS("chi"), wxS("psi"), wxS("omega"), wxS("Alpha"),
+      wxS("Beta"), wxS("Gamma"), wxS("Delta"), wxS("Epsilon"), wxS("Zeta"),
+      wxS("Eta"), wxS("Theta"), wxS("Iota"), wxS("Kappa"), wxS("Lambda"),
+      wxS("Mu"), wxS("Nu"), wxS("Xi"), wxS("Omicron"), wxS("Pi"), wxS("Rho"),
+      wxS("Sigma"), wxS("Tau"), wxS("Upsilon"), wxS("Phi"), wxS("Chi"),
+      wxS("Psi"), wxS("Omega")};
+    wxString name = text;
+    if (name.StartsWith(wxS("%")))
+      name = name.Mid(1);
+    if (greek.count(name) != 0)
+      return name;
+  }
+
+  if (style == TS_SPECIAL_CONSTANT) {
+    if (text == wxS("inf"))
+      return wxS("infinity");
+    if (text == wxS("minf"))
+      return wxS("-infinity");
+    if ((text == wxS("%e")) || (text == wxS("%i")))
+      return text.Mid(1);
+    if (text == wxS("%pi"))
+      return wxS("pi");
+    // The "d" of an integral's "dx" and of a derivative is upright (GH #972)
+    if (text == wxS("d"))
+      return wxS("upright(d)");
+  }
+
+  if (style == TS_FUNCTION) {
+    if (IsAlnumOnly(m_text)) {
+      // A function name: a single letter stays one, a longer one is set
+      // upright with an operator's spacing, as LaTeX's \mathop{} does.
+      if (text.Length() == 1)
+        return MathText(text);
+      return wxS("op(") + String(text) + wxS(")");
+    }
+    // An operator. The arrows Typst writes the way Maxima does; these and
+    // the relations below are Typst shorthands that only work unescaped.
+    if ((m_text == wxS("→")) || (m_text == wxS("->")))
+      return wxS("->");
+    if ((m_text == wxS("➔")) || (m_text == wxS("⟶")) ||
+        (m_text == wxS("-->")))
+      return wxS("-->");
+    if (text == wxS("#"))
+      return wxS("!=");
+    if ((text == wxS("<=")) || (text == wxS(">=")) || (text == wxS(":=")) ||
+        (text == wxS("::=")))
+      return text;
+    if (text == wxS("~"))
+      return wxS("tilde.op");
+  }
+
+  // A variable Maxima shows as one character -- a Greek letter, say -- is
+  // that character.
+  if ((style == TS_VARIABLE) && (m_displayedText.Length() == 1) &&
+      (m_displayedText != wxS(" ")))
+    return MathText(m_displayedText);
+
+  wxString core = text;
+  core.Trim(true).Trim(false);
+  if (core.IsEmpty())
+    return {};
+  return MathText(core);
 }
 
 // NOTE: MathML provides tags for mathematical constants like %pi, %i, %e, ...: <pi/>, <imaginaryi/>, <exponentiale/>, ...

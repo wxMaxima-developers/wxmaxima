@@ -30,6 +30,7 @@
 #include <utility>
 #include <memory>
 #include "BoxCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 BoxCell::BoxCell(GroupCell *group, Configuration *config,
@@ -143,6 +144,11 @@ wxString BoxCell::ToMatlab() const {
 
 wxString BoxCell::ToTeX() const {
   return wxS("\\fbox{") + m_innerCell->ListToTeX() + wxS("}");
+}
+
+wxString BoxCell::ToTypst() const {
+  return wxS("#box(stroke: 0.5pt, inset: 3pt, $") +
+    m_innerCell->ListToTypst() + wxS("$)");
 }
 
 wxString BoxCell::ToMathML() const {

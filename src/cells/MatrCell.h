@@ -297,6 +297,7 @@ public:
   wxString ToRTFTable() const;
   wxString ToString() const override;
   wxString ToTeX() const override;
+  wxString ToTypst() const override;
   wxString ToXML() const override;
 
   void SetSpecialFlag(bool special) { m_specialMatrix = special; }

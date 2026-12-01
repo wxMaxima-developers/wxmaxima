@@ -30,6 +30,7 @@
 #include <utility>
 #include <memory>
 #include "ConjugateCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 ConjugateCell::ConjugateCell(GroupCell *group, Configuration *config,
@@ -123,6 +124,11 @@ wxString ConjugateCell::ToMatlab() const {
 
 wxString ConjugateCell::ToTeX() const {
   return wxS("\\overline{") + m_innerCell->ListToTeX() + wxS("}");
+}
+
+wxString ConjugateCell::ToTypst() const {
+  return wxS("overline(") + wxm::typst::Arg(m_innerCell->ListToTypst()) +
+    wxS(")");
 }
 
 wxString ConjugateCell::ToMathML() const {

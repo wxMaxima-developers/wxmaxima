@@ -486,6 +486,7 @@ public:
   static const wxWindowIDRef menu_print_cellbrackets;
   static const wxWindowIDRef menu_copy_matlab_from_worksheet;
   static const wxWindowIDRef menu_copy_tex_from_worksheet;
+  static const wxWindowIDRef menu_copy_typst_from_worksheet;
   static const wxWindowIDRef menu_copy_text_from_worksheet;
   static const wxWindowIDRef menu_logcontract;
   static const wxWindowIDRef menu_logexpand;
@@ -706,6 +707,7 @@ public:
   static const wxWindowIDRef popid_copy_matlab;
   static const wxWindowIDRef popid_copy_csv;
   static const wxWindowIDRef popid_copy_tex;
+  static const wxWindowIDRef popid_copy_typst;
   static const wxWindowIDRef popid_copy_text;
   static const wxWindowIDRef popid_copy_mathml;
   static const wxWindowIDRef popid_labels_disable;

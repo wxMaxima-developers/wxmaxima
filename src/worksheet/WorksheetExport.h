@@ -78,6 +78,13 @@ std::unique_ptr<Cell> CopySelection(Cell *start, Cell *end, bool asData = false)
 wxSize CopyToFile(const wxString &file, Cell *start, Cell *end, bool asData,
                   double scale, const Configuration *const *configuration);
 
+/*! Export the tree to a Typst document (GH #2687)
+
+  Images go to a <name>_img directory beside it, as in the LaTeX export.
+*/
+bool ExportToTypst(GroupCell *tree, Configuration *configuration,
+                   const wxString &file);
+
 //! Export the tree to a LaTeX document; images go to a <name>_img directory.
 bool ExportToTeX(GroupCell *tree, Configuration *configuration,
                  const wxString &file, ViewCellPointers *cellPointers,

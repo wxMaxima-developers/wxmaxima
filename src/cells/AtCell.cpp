@@ -30,6 +30,7 @@
 #include <memory>
 #include <utility>
 #include "AtCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 AtCell::AtCell(GroupCell *group, Configuration *config,
@@ -114,6 +115,14 @@ wxString AtCell::ToTeX() const {
   s += m_baseCell->ListToTeX();
   s += wxS("\\right|_{") + m_indexCell->ListToTeX() + wxS("}");
   return s;
+}
+
+wxString AtCell::ToTypst() const {
+  // The bar is the symbol bar.v rather than a "|", which Typst would try to
+  // pair with another one.
+  return wxm::typst::Join(m_baseCell->ListToTypst(),
+                          wxm::typst::Attach(wxS("bar.v"), {},
+                                             m_indexCell->ListToTypst()));
 }
 
 wxString AtCell::ToMathML() const {

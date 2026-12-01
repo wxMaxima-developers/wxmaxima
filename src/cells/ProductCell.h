@@ -51,6 +51,7 @@ protected:
   const wxString GetMatlabCommandName() const override;
   //! What LaTeX command name corresponds to this cell?
   const wxString GetLaTeXCommandName() const override;
+  const wxString GetTypstCommandName() const override;
   //! What unicode symbol name corresponds to this cell?
   const wxString GetUnicodeSymbol() const override;
   //! Returns the data that creates our SVG symbol

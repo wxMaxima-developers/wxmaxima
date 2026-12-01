@@ -43,6 +43,7 @@
 #include "LabelCell.h"
 #include "MarkDown.h"
 #include "TextCell.h"
+#include "TypstMarkup.h"
 #include <wx/clipbrd.h>
 #include <wx/scrolwin.h>
 #include <wx/log.h>
@@ -1685,6 +1686,264 @@ wxString GroupCell::ToTeXAnimation(const Cell *tmp, const wxString &imgDir,
     wxS("\\animategraphics[autoplay,loop,width=.95\\linewidth,"
         "height=.80\\textheight,keepaspectratio]{%d}{%s}{0}{%d}"),
     fps, filename + wxS("_img/") + base, frames - 1);
+}
+
+namespace {
+//! The file formats Typst's image() reads
+bool TypstReadsImageFormat(wxString extension) {
+  extension.MakeLower();
+  return (extension == wxS("png")) || (extension == wxS("jpg")) ||
+    (extension == wxS("jpeg")) || (extension == wxS("gif")) ||
+    (extension == wxS("svg")) || (extension == wxS("webp"));
+}
+
+/*! Write an image or the first frame of an animation for the Typst export
+
+  \return The file's name relative to the document, or empty if nothing could
+  be written. An animation becomes its first frame, as Typst documents don't
+  move; an image in a format Typst can't read is converted to PNG.
+*/
+wxString WriteTypstImage(const Cell *cell, const wxString &imgDir,
+                         const wxString &filename, std::size_t *imgCounter) {
+  if ((cell == nullptr) || imgDir.IsEmpty() || (imgCounter == nullptr))
+    return {};
+  if (!wxDirExists(imgDir) && !wxMkdir(imgDir))
+    return {};
+  (*imgCounter)++;
+  const wxString image = filename + wxString::Format(wxS("_%zu"), *imgCounter);
+
+  if (const auto *anim = dynamic_cast<const AnimationCell *>(cell)) {
+    if (anim->Length() <= 0)
+      return {};
+    wxImage frame = anim->GetBitmap(0);
+    if (!frame.IsOk() ||
+        !frame.SaveFile(imgDir + wxS("/") + image + wxS(".png"),
+                        wxBITMAP_TYPE_PNG))
+      return {};
+    return filename + wxS("_img/") + image + wxS(".png");
+  }
+
+  // ToImageFile() isn't const, so it is called on a copy
+  auto const copy = cell->Copy(cell->GetGroup());
+  auto *const img = dynamic_cast<ImgCell *>(copy.get());
+  if (img == nullptr)
+    return {};
+  const wxString extension = img->GetExtension();
+  const wxString file = imgDir + wxS("/") + image + wxS(".") + extension;
+  if (img->ToImageFile(file).x < 0)
+    return {};
+  if (TypstReadsImageFormat(extension))
+    return filename + wxS("_img/") + image + wxS(".") + extension;
+  wxImage converted;
+  if (!converted.LoadFile(file) ||
+      !converted.SaveFile(imgDir + wxS("/") + image + wxS(".png"),
+                          wxBITMAP_TYPE_PNG))
+    return {};
+  wxRemoveFile(file);
+  return filename + wxS("_img/") + image + wxS(".png");
+}
+
+//! The #image() call for a file WriteTypstImage() wrote
+wxString TypstImage(const wxString &file) {
+  return wxS("#image(") + wxm::typst::String(file) + wxS(", width: 95%)");
+}
+
+//! What Copy as Typst shows instead of an image
+wxString TypstGraphicsPlaceholder() {
+  return wxm::typst::Markup(wxString(_(" (Graphics) ")).Trim().Trim(false));
+}
+} // namespace
+
+wxString GroupCell::TypstPreamble(const Configuration *configuration) {
+  // The width of the label column, as the LaTeX export computes it
+  const wxString labelWidth = wxString::FromCDouble(
+    static_cast<double>(configuration->GetLabelWidth()) / 14.0, 2);
+  return wxString(wxS("#set par(justify: false)\n\n")) +
+    wxS("// A code cell's prompt beside its input\n") +
+    wxS("#let wxinput(label, body) = grid(\n") +
+    wxS("  columns: (") + labelWidth + wxS("em, 1fr), column-gutter: 0.5em,\n") +
+    wxS("  text(fill: rgb(\"#ff0000\"), weight: \"bold\", label),\n") +
+    wxS("  text(fill: rgb(\"#0000ff\"), body))\n\n") +
+    wxS("// An output label beside the output\n") +
+    wxS("#let wxoutput(label, body) = grid(\n") +
+    wxS("  columns: (") + labelWidth + wxS("em, 1fr), column-gutter: 0.5em,\n") +
+    wxS("  align: (left + horizon, left + horizon),\n") +
+    wxS("  text(fill: rgb(100, 0, 0), label), body)\n\n");
+}
+
+wxString GroupCell::ToTypst() const {
+  return ToTypst(wxEmptyString, wxEmptyString, nullptr);
+}
+
+wxString GroupCell::ToTypst(const wxString &imgDir, const wxString &filename,
+                            std::size_t *imgCounter) const {
+  const bool document = !imgDir.IsEmpty();
+  wxString str;
+  switch (m_groupType) {
+  case GC_TYPE_PAGEBREAK:
+    return wxS("#pagebreak()\n");
+
+  case GC_TYPE_IMAGE: {
+    const Cell *const caption = m_inputLabel ? m_inputLabel->GetNext() : nullptr;
+    const wxString file =
+      document ? WriteTypstImage(m_output.get(), imgDir, filename, imgCounter)
+               : wxString();
+    if (file.IsEmpty())
+      return TypstGraphicsPlaceholder() + wxS("\n");
+    str = wxS("#figure(") + TypstImage(file).Mid(1);
+    if (caption) {
+      wxString text = caption->ToTypst();
+      text.Trim(true).Trim(false);
+      if (!text.IsEmpty())
+        str += wxS(", caption: [") + text + wxS("]");
+    }
+    return str + wxS(")\n");
+  }
+
+  case GC_TYPE_CODE:
+    return ToTypstCodeCell(imgDir, filename, imgCounter, document);
+
+  default:
+    break;
+  }
+
+  if ((GetEditable() == nullptr) || IsHidden())
+    return {};
+  str = GetEditable()->ToTypst();
+  str.Trim(true).Trim(false);
+  if (str.IsEmpty())
+    return {};
+  // A heading is one line
+  wxString heading = str;
+  heading.Replace(wxS("\n"), wxS(" "));
+  switch (GetEditable()->GetTextStyle()) {
+  case TS_TITLE:
+    return wxS("#align(center, text(size: 2em, weight: \"bold\")[") + heading +
+      wxS("])\n");
+  case TS_SECTION:
+    return wxS("= ") + heading + wxS("\n");
+  case TS_SUBSECTION:
+    return wxS("== ") + heading + wxS("\n");
+  case TS_SUBSUBSECTION:
+    return wxS("=== ") + heading + wxS("\n");
+  case TS_HEADING5:
+    return wxS("==== ") + heading + wxS("\n");
+  case TS_HEADING6:
+    return wxS("===== ") + heading + wxS("\n");
+  default:
+    return str + wxS("\n");
+  }
+}
+
+wxString GroupCell::ToTypstCodeCell(const wxString &imgDir,
+                                    const wxString &filename,
+                                    std::size_t *imgCounter,
+                                    bool helpers) const {
+  using wxm::typst::Markup;
+  wxString str;
+
+  // A block with its prompt or label: beside it in a document, which has
+  // the helpers, in front of it where Copy as Typst pastes it.
+  auto withLabel = [helpers](const wxString &helper, const wxString &label,
+                             const wxString &body) {
+    if (helpers)
+      return wxS("#") + helper + wxS("[") + label + wxS("][") + body +
+        wxS("]\n");
+    if (label.IsEmpty())
+      return body + wxS("\n");
+    return label + wxS(" ") + body + wxS("\n");
+  };
+
+  if (m_configuration->ShowCodeCells() && m_inputLabel &&
+      m_inputLabel->GetNext()) {
+    wxString label = m_inputLabel->ToString();
+    label.Trim(true).Trim(false);
+    // Pasted code is wanted without its prompt
+    str += withLabel(wxS("wxinput"), helpers ? Markup(label) : wxString(),
+                     m_inputLabel->GetNext()->ToTypst());
+  }
+
+  if (!m_output)
+    return str;
+
+  // The output is a run of maths, prose, ASCII art and images. Each of the
+  // first three is collected until something of another kind arrives and
+  // then written as one block, together with the label in front of it.
+  wxString label;
+  wxString math;
+  wxString prose;
+  wxString art;
+  auto flush = [&]() {
+    wxString body;
+    if (!math.IsEmpty())
+      body = wxS("$ ") + math + wxS(" $");
+    else if (!prose.IsEmpty())
+      body = prose;
+    else if (!art.IsEmpty())
+      body = wxm::typst::RawBlock(art);
+    else
+      return;
+    str += withLabel(wxS("wxoutput"), label, body);
+    label.Clear();
+    math.Clear();
+    prose.Clear();
+    art.Clear();
+  };
+
+  // The cells themselves, not the draw list, as in ToTeXCodeCell(): Typst
+  // does its own line breaking (GH #408).
+  for (const Cell &tmp : OnList(m_output.get())) {
+    const TextStyle style = tmp.GetTextStyle();
+    if ((tmp.GetType() == MC_TYPE_IMAGE) || (tmp.GetType() == MC_TYPE_SLIDE)) {
+      flush();
+      const wxString file = WriteTypstImage(&tmp, imgDir, filename, imgCounter);
+      str += withLabel(wxS("wxoutput"), label,
+                       file.IsEmpty() ? TypstGraphicsPlaceholder()
+                                      : TypstImage(file));
+      label.Clear();
+    } else if ((style == TS_LABEL) || (style == TS_USERLABEL)) {
+      flush();
+      label = tmp.ToString();
+      label.Trim(true).Trim(false);
+      label = Markup(label);
+    } else if (style == TS_ASCIIMATHS) {
+      // 2-D ASCII art only reads right with its columns intact: verbatim
+      if (!math.IsEmpty() || !prose.IsEmpty())
+        flush();
+      wxString line = tmp.ToString();
+      while (line.EndsWith(wxS("\n")))
+        line.RemoveLast();
+      if (!art.IsEmpty() && !tmp.IsTextContinuation())
+        art += wxS("\n");
+      art += line;
+    } else if ((style == TS_STRING) || (style == TS_TEXT) ||
+               (style == TS_ERROR) || (style == TS_WARNING)) {
+      // Prose is written as text, not forced through the maths renderer
+      if (!math.IsEmpty() || !art.IsEmpty())
+        flush();
+      wxString text = tmp.ToString();
+      while (text.EndsWith(wxS("\n")))
+        text.RemoveLast();
+      text = Markup(text);
+      if ((style == TS_ERROR) || (style == TS_WARNING))
+        text = wxS("#text(fill: red)[") + text + wxS("]");
+      // A line break in markup is a backslash at the end of the line
+      if (!prose.IsEmpty() && !tmp.IsTextContinuation())
+        prose += wxS(" \\\n");
+      prose += text;
+    } else {
+      const wxString typst = tmp.ToTypst();
+      if (typst.IsEmpty())
+        continue;
+      if (!prose.IsEmpty() || !art.IsEmpty())
+        flush();
+      if (!math.IsEmpty() && tmp.BreakLineHere())
+        math += wxS(" \\ ");
+      math = wxm::typst::Join(math, typst);
+    }
+  }
+  flush();
+  return str;
 }
 
 wxString GroupCell::ToXML() const {

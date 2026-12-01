@@ -72,6 +72,17 @@ jobs:
         uses: ./.github/actions/ccache
         with:
           key: compile_latest_and_test
+      - name: install_typst
+        # test_WorksheetExport compiles the Typst export (GH #2687) if the
+        # typst compiler is installed, and skips that check otherwise. No
+        # distribution packages it yet, so this is the official static
+        # binary, pinned and checksummed.
+        run: |
+             curl -sSL -o /tmp/typst.tar.xz https://github.com/typst/typst/releases/download/v0.13.1/typst-x86_64-unknown-linux-musl.tar.xz
+             echo "7d214bfeffc2e585dc422d1a09d2b144969421281e8c7f5d784b65fc69b5673f  /tmp/typst.tar.xz" | sha256sum -c -
+             tar -xJf /tmp/typst.tar.xz -C /tmp
+             sudo install -m 755 /tmp/typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+             typst --version
       - name: validate_appdata
         # Release-blocker gate, previously a manual checklist step: a malformed
         # appdata file breaks the flatpak/appImage/appstream builders. Catch it

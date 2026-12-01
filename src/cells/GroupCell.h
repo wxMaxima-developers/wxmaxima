@@ -231,6 +231,14 @@ public:
 
   wxString ToTeXCodeCell(const wxString &imgDir, const wxString &filename, std::size_t *imgCounter) const;
 
+  /*! The Typst markup of a code cell
+
+    \param imgDir, filename, imgCounter As for ToTypst()
+    \param helpers Use the wxinput()/wxoutput() helpers of TypstPreamble()
+  */
+  wxString ToTypstCodeCell(const wxString &imgDir, const wxString &filename,
+                           std::size_t *imgCounter, bool helpers) const;
+
   static wxString ToTeXImage(const Cell *tmp, const wxString &imgDir, const wxString &filename, std::size_t *imgCounter);
 
   /*! Write an animation's frames as images and emit an \animategraphics for it.
@@ -242,6 +250,28 @@ public:
   static wxString ToTeXAnimation(const Cell *tmp, const wxString &imgDir, const wxString &filename, std::size_t *imgCounter);
 
   wxString ToTeX() const override;
+
+  /*! Convert the cell to Typst markup (GH #2687)
+
+    \param imgDir The directory images are written to; empty means: there are
+    no files to write images to (Copy as Typst), so they are left out.
+    \param filename The base filename for all images
+    \param imgCounter Counts the images written so far, so their file names
+    are unique across the document. nullptr is allowed when imgDir is empty.
+  */
+  wxString ToTypst(const wxString &imgDir, const wxString &filename,
+                   std::size_t *imgCounter) const;
+
+  //! The cell's Typst markup without its images, as Copy as Typst wants it
+  wxString ToTypst() const override;
+
+  /*! The Typst preamble that defines the helpers ToTypst(imgDir, ...) uses
+
+    wxinput() and wxoutput() put a prompt or a label beside the input or the
+    output, like the worksheet does. Copy as Typst doesn't use them, as the
+    document it is pasted into won't have them.
+  */
+  static wxString TypstPreamble(const Configuration *configuration);
 
   wxString ToXML() const override;
 

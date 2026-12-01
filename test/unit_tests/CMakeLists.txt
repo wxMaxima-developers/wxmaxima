@@ -299,6 +299,15 @@ target_link_libraries(test_SyntaxErrorLocation PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME SyntaxErrorLocation
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SyntaxErrorLocation>")
 
+# The Typst export's escaping and grouping rules (GH #2687), GUI-free
+add_executable(test_TypstMarkup
+    test_TypstMarkup.cpp ${CMAKE_SOURCE_DIR}/src/TypstMarkup.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_TypstMarkup PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_TypstMarkup PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME TypstMarkup
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TypstMarkup>")
+
 # Converting LaTeX and MathML maths to Maxima commands (GH #932, GH #760)
 # needs neither a GUI nor Maxima, so it is tested directly.
 add_executable(test_MathImport
@@ -1172,6 +1181,15 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME TeXRedundancy
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TeXRedundancy>")
+    # What the cells make of Maxima's output in the Typst export (GH #2687).
+    add_executable(test_TypstExport
+        test_TypstExport.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_TypstExport PUBLIC cxx_std_20)
+    target_link_libraries(test_TypstExport PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME TypstExport
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TypstExport>")
     # A matrix power A^^n is shown, exported and saved as one (GH #1005).
     add_executable(test_MatrixPower
         test_MatrixPower.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}

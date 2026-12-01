@@ -29,6 +29,7 @@
 */
 
 #include "DiffCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "GroupCell.h"
 #include "TextCell.h"
@@ -152,6 +153,14 @@ wxString DiffCell::ToTeX() const {
 
   wxString s = diff + function;
   return s;
+}
+
+wxString DiffCell::ToTypst() const {
+  wxString diff = m_diffCell->ListToTypst();
+  // The fraction's "d"s are the upright d TextCell::ToTypst() writes for them
+  if (m_configuration->UsePartialForDiff())
+    diff.Replace(wxS("upright(d)"), wxS("partial"));
+  return wxm::typst::Join(diff, m_baseCell->ListToTypst());
 }
 
 wxString DiffCell::ToMathML() const {

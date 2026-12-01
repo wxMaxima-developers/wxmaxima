@@ -1,5 +1,7 @@
 # Current development version
 
+- Worksheets can be exported to Typst (`.typ`) via File → Export, and
+  "Copy as Typst" copies a selection as Typst markup (GH #2687).
 - Fixed wxMaxima occasionally aborting at startup with "int overflow in
   wxConfig::Read" (seen on CI, and possible for any user with a build that
   has wxWidgets' assertions on). Two ints were handed to the configuration

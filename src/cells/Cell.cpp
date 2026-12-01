@@ -55,6 +55,7 @@
 #include "GroupCell.h"
 #include "TextCell.h"
 #include "VisiblyInvalidCell.h"
+#include "TypstMarkup.h"
 #include <algorithm>
 #include <random>
 #include <utility>
@@ -1110,6 +1111,23 @@ wxString Cell::ListToTeX() const {
         ((tmp.GetTextStyle() == TS_LABEL) || (tmp.BreakLineHere())))
       retval += wxS("\\]\\[");
     retval += tmp.ToTeX();
+  }
+  return retval;
+}
+
+wxString Cell::ToTypst() const { return {}; }
+
+wxString Cell::ListToTypst() const {
+  wxString retval;
+  for (const Cell &tmp : OnList(this)) {
+    // A label or a forced line break starts a new line of the equation --
+    // unless nothing was written yet. In Typst maths a backslash followed by
+    // a space is a line break.
+    if ((!retval.IsEmpty()) &&
+        ((tmp.GetTextStyle() == TS_LABEL) ||
+         (tmp.GetTextStyle() == TS_USERLABEL) || (tmp.BreakLineHere())))
+      retval += wxS(" \\ ");
+    retval = wxm::typst::Join(retval, tmp.ToTypst());
   }
   return retval;
 }

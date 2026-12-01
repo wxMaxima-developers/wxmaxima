@@ -1589,6 +1589,15 @@ public:
   //! Copy the TeX representation of the current selection to the clipboard
   bool CopyTeX() const;
 
+  /*! The Typst markup of the current selection (GH #2687)
+
+    Whole cells become what the Typst export makes of them, without images;
+    part of an output becomes one equation, $ ... $.
+  */
+  wxString SelectionToTypst() const;
+  //! Copy the Typst representation of the current selection to the clipboard
+  bool CopyTypst() const;
+
   //! Convert the current selection to MathML
   wxString ConvertSelectionToMathML() const;
 
@@ -1691,6 +1700,8 @@ public:
 
   //! export to a LaTeX file
   bool ExportToTeX(const wxString &file);
+  //! export to a Typst file (GH #2687)
+  bool ExportToTypst(const wxString &file);
 
   /*! Export to a tagged PDF file, see PdfExport
 

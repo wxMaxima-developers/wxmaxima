@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include "SumCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "TextCell.h"
 #include "sumSign_svg.h"
@@ -303,6 +304,20 @@ wxString SumCell::ToTeX() const {
   else
     s += wxS(" ") + Base()->ListToTeX();
   return s;
+}
+
+const wxString SumCell::GetTypstCommandName() const
+{
+  return wxS("sum");
+}
+
+wxString SumCell::ToTypst() const {
+  const wxString op =
+    wxm::typst::Attach(GetTypstCommandName(), m_over->ListToTypst(),
+                       m_under->ListToTypst());
+  // Parenthesized exactly where the worksheet does it (GH #1536)
+  return wxm::typst::Join(op, m_baseNeedsParen ? m_paren->ToTypst()
+                                               : Base()->ListToTypst());
 }
 
 wxString SumCell::ToOMML() const {

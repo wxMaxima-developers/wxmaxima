@@ -28,6 +28,7 @@
 */
 
 #include "ExptCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "ParenCell.h"
 #include <utility>
@@ -222,6 +223,14 @@ wxString ExptCell::ToTeX() const {
     m_isMatrix ? wxS("{\\langle ") + m_exptCell->ListToTeX() + wxS("\\rangle}")
                : TeXGroup(m_exptCell->ListToTeX());
   return (parenthesized ? base : TeXGroup(base)) + wxS("^") + exponent;
+}
+
+wxString ExptCell::ToTypst() const {
+  wxString exponent = m_exptCell->ListToTypst();
+  // A matrix power is written in angle brackets, as the worksheet shows it
+  if (m_isMatrix)
+    exponent = wxS("⟨ ") + exponent + wxS(" ⟩");
+  return wxm::typst::Attach(m_baseCell->ListToTypst(), exponent);
 }
 
 wxString ExptCell::ExponentToMathML() const {

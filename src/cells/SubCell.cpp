@@ -28,6 +28,7 @@
 */
 
 #include "SubCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 #define SUB_DEC 2
@@ -125,6 +126,11 @@ wxString SubCell::ToMatlab() const {
 wxString SubCell::ToTeX() const {
   return TeXGroup(m_baseCell->ListToTeX()) + wxS("_") +
     TeXGroup(m_indexCell->ListToTeX());
+}
+
+wxString SubCell::ToTypst() const {
+  return wxm::typst::Attach(m_baseCell->ListToTypst(), {},
+                            m_indexCell->ListToTypst());
 }
 
 wxString SubCell::ToMathML() const {

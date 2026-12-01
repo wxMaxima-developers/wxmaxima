@@ -31,6 +31,7 @@
 */
 
 #include "Worksheet.h"
+#include "TypstMarkup.h"
 #include "graphical_io/PdfExport.h"
 #include "BTextCtrl.h"
 #include "WorksheetSizeMath.h"
@@ -2914,6 +2915,56 @@ bool Worksheet::CopyMatlab() const {
   return false;
 }
 
+wxString Worksheet::SelectionToTypst() const {
+  Cell *const start = GetDocumentCellPointers().GetSelectionStart();
+  if (start == nullptr)
+    return {};
+  // Whole cells: their input, their output and the text cells in between
+  if (start->GetType() == MC_TYPE_GROUP) {
+    wxString s;
+    for (const Cell &tmp : OnList(start)) {
+      s += tmp.ToTypst() + wxS("\n");
+      if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
+        break;
+    }
+    return s;
+  }
+  // Part of an output: an equation. Unlike TeX's \tag{}, a label may share
+  // it with what comes before, on a line of its own.
+  wxString math;
+  if (auto block = CopySelectedMatrixBlock())
+    math = block->ToTypst();
+  else
+    for (const Cell &tmp : OnList(start)) {
+      if ((!math.IsEmpty()) &&
+          ((tmp.GetTextStyle() == TS_LABEL) ||
+           (tmp.GetTextStyle() == TS_USERLABEL) || tmp.BreakLineHere()))
+        math += wxS(" \\ ");
+      math = wxm::typst::Join(math, tmp.ToTypst());
+      if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
+        break;
+    }
+  if (math.IsEmpty())
+    return {};
+  return wxS("$ ") + math + wxS(" $");
+}
+
+bool Worksheet::CopyTypst() const {
+  if (GetActiveCell())
+    return false;
+  const wxString s = SelectionToTypst();
+  if (s.IsEmpty())
+    return false;
+  wxASSERT_MSG(!wxTheClipboard->IsOpened(),
+               _("Bug: The clipboard is already opened"));
+  if (wxTheClipboard->Open()) {
+    wxTheClipboard->SetData(new wxTextDataObject(s));
+    wxTheClipboard->Close();
+    return true;
+  }
+  return false;
+}
+
 bool Worksheet::CopyTeX() const {
   if (GetActiveCell())
     return false;
@@ -4938,6 +4989,11 @@ void Worksheet::CodeCellVisibilityChanged() {
 
 /*! Export the file as TeX code
  */
+bool Worksheet::ExportToTypst(const wxString &file) {
+  wxBusyCursor crs;
+  return WorksheetExport::ExportToTypst(GetTree(), m_configuration, file);
+}
+
 bool Worksheet::ExportToTeX(const wxString &file) {
   // Show a busy cursor as long as we export.
   wxBusyCursor crs;

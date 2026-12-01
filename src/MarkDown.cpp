@@ -228,3 +228,19 @@ MarkDownHTML::MarkDownHTML(Configuration *cfg) : MarkDownParser(cfg) {
   regexReplaceList.emplace_back(wxS("\\+/-"), wxS("\u00B1"));
   regexReplaceList.emplace_back(wxS("\u00A0"), wxS("\u00A0"));
 }
+
+MarkDownTypst::MarkDownTypst(Configuration *cfg) : MarkDownParser(cfg) {
+  // The text has already been escaped for Typst (wxm::typst::Markup()) when
+  // this runs, so "<" and ">" arrive as "\<" and "\>". Typst markup has no
+  // shorthands for arrows, so they become the characters themselves.
+  regexReplaceList.emplace_back(wxS(R"(\\<=\\>)"), wxS("⇔"));
+  regexReplaceList.emplace_back(wxS(R"(=\\>)"), wxS("⇒"));
+  regexReplaceList.emplace_back(wxS(R"(\\<-\\>)"), wxS("↔"));
+  regexReplaceList.emplace_back(wxS(R"(-\\>)"), wxS("→"));
+  regexReplaceList.emplace_back(wxS(R"(\\<-)"), wxS("←"));
+  regexReplaceList.emplace_back(wxS(R"(\\<=)"), wxS("≤"));
+  regexReplaceList.emplace_back(wxS(R"(\\>=)"), wxS("≥"));
+  regexReplaceList.emplace_back(wxS(R"(\\>\\>)"), wxS("≫"));
+  regexReplaceList.emplace_back(wxS(R"(\\<\\<)"), wxS("≪"));
+  regexReplaceList.emplace_back(wxS(R"(\+/-)"), wxS("±"));
+}

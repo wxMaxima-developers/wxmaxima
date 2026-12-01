@@ -30,6 +30,7 @@
 #include <utility>
 #include <memory>
 #include "NamedBoxCell.h"
+#include "TypstMarkup.h"
 #include "CellImpl.h"
 
 NamedBoxCell::NamedBoxCell(GroupCell *group, Configuration *config,
@@ -175,6 +176,12 @@ wxString NamedBoxCell::ToMatlab() const {
 
 wxString NamedBoxCell::ToTeX() const {
   return wxS("\\fbox{") + m_innerCell->ListToTeX() + wxS("} % Named Box, Name: ") + m_boxname->ListToTeX() + wxS("\n");
+}
+
+wxString NamedBoxCell::ToTypst() const {
+  // Like the LaTeX export, a box without its name
+  return wxS("#box(stroke: 0.5pt, inset: 3pt, $") +
+    m_innerCell->ListToTypst() + wxS("$)");
 }
 
 wxString NamedBoxCell::ToMathML() const {

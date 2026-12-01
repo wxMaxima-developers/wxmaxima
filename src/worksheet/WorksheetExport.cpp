@@ -851,6 +851,29 @@ bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
   return done;
 }
 
+bool WorksheetExport::ExportToTypst(GroupCell *tree,
+                                    Configuration *configuration,
+                                    const wxString &file) {
+  wxString path, filename, ext;
+  wxFileName::SplitPath(file, &path, &filename, &ext);
+  const wxString imgDir = path + wxS("/") + filename + wxS("_img");
+  std::size_t imgCounter = 0;
+
+  wxFileOutputStream outfile(file);
+  if (!outfile.IsOk())
+    return false;
+  wxTextOutputStream output(outfile);
+
+  output << wxS("// Created with wxMaxima " WXMAXIMA_VERSION "\n\n");
+  output << GroupCell::TypstPreamble(configuration);
+  for (auto &tmp : OnList(tree))
+    output << tmp.ToTypst(imgDir, filename, &imgCounter) << wxS("\n");
+
+  const bool done = !outfile.GetFile()->Error();
+  outfile.Close();
+  return done;
+}
+
 wxString WorksheetExport::RTFStart(Configuration *configuration) {
   // The beginning of the RTF document
   wxString document = wxS("{\\rtf1\\ansi\\deff0\n\n");
