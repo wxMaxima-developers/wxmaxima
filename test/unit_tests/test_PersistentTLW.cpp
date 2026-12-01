@@ -69,11 +69,20 @@ struct EmptyConfig {
 };
 } // namespace
 
+/* Each window below is deleted right away, not Destroy()ed: a persistent
+   object binds to its window's destroy event and only goes away when that
+   event saves and unregisters it, so it has to stay registered until then,
+   and the deletion has to happen while EmptyConfig still points wxConfig at
+   the scratch file. A stack-held PersistentTLW, or an Unregister() before the
+   window dies, leaves the event bound to a deleted object (ThreadSanitizer
+   reports the use after free). */
+
 SCENARIO("Restoring a field that isn't stored never asserts") {
   EmptyConfig config;
   wxFrame *frame = new wxFrame(nullptr, wxID_ANY, wxS("test"));
   frame->SetName(wxS("persistentTLWTest"));
-  wxm::PersistentTLW persistent(frame);
+  wxm::PersistentTLW &persistent = *new wxm::PersistentTLW(frame);
+  wxPersistenceManager::Get().Register(frame, &persistent);
 
   GIVEN("an int holding INT_MAX, as an uninitialised one may") {
     int value = INT_MAX;
@@ -94,7 +103,7 @@ SCENARIO("Restoring a field that isn't stored never asserts") {
       CHECK(value == INT_MAX);
     }
   }
-  frame->Destroy();
+  delete frame;
 }
 
 SCENARIO("A window's geometry survives being saved and restored") {
@@ -106,15 +115,13 @@ SCENARIO("A window's geometry survives being saved and restored") {
   first->SetName(name);
   const bool foundBeforeSaving = wxm::RegisterAndRestore(first);
   first->SetSize(size);
-  wxPersistenceManager::Get().SaveAndUnregister(first);
-  first->Destroy();
+  delete first; // saves its geometry, see above
 
   wxFrame *second = new wxFrame(nullptr, wxID_ANY, wxS("test"));
   second->SetName(name);
   const bool foundAfterSaving = wxm::RegisterAndRestore(second);
   const wxSize restoredSize = second->GetSize();
-  wxPersistenceManager::Get().Unregister(second);
-  second->Destroy();
+  delete second;
 
   THEN("nothing is found before anything was saved") {
     CHECK(!foundBeforeSaving);
