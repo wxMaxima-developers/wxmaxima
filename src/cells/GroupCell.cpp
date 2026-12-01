@@ -1884,7 +1884,7 @@ wxString GroupCell::ToTypstCodeCell(const wxString &imgDir,
     if (!math.IsEmpty())
       body = wxS("$ ") + math + wxS(" $");
     else if (!prose.IsEmpty())
-      body = std::move(prose); // cleared below anyway
+      body.swap(prose); // instead of a copy: prose is cleared below anyway
     else if (!art.IsEmpty())
       body = wxm::typst::RawBlock(art);
     else
