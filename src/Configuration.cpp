@@ -117,6 +117,7 @@ Configuration::Configuration(const Configuration &o) :
   m_printMargin_Right(o.m_printMargin_Right),
   m_printPaper(o.m_printPaper),
   m_printOrientation(o.m_printOrientation),
+  m_printLayoutDpi(o.m_printLayoutDpi),
   m_documentPageSettings(o.m_documentPageSettings),
   m_rightToLeftDocument(o.m_rightToLeftDocument),
   m_showBrackets(o.m_showBrackets),
@@ -254,6 +255,7 @@ void Configuration::ResetAllToDefaults() {
   m_printMargin_Right = 10;
   m_printPaper = wxPAPER_A4;
   m_printOrientation = wxPORTRAIT;
+  m_printLayoutDpi = wxm::PageSettings::DefaultLayoutDpi;
 
   m_wizardTab = 0;
   m_fontRenderability.ClearValues();
@@ -1127,6 +1129,7 @@ wxm::PageSettings Configuration::DefaultPageSettings() const {
   settings.marginLeft = m_printMargin_Left;
   settings.marginRight = m_printMargin_Right;
   settings.scale = m_printScale;
+  settings.layoutDpi = m_printLayoutDpi;
   return settings.Sanitize();
 }
 
@@ -1140,6 +1143,7 @@ void Configuration::DefaultPageSettings(const wxm::PageSettings &settings) {
   m_printMargin_Left = settings.marginLeft;
   m_printMargin_Right = settings.marginRight;
   m_printScale = settings.scale;
+  m_printLayoutDpi = settings.layoutDpi;
 }
 
 void Configuration::DocumentPageSettings(const std::optional<wxm::PageSettings> &settings) {
@@ -1183,16 +1187,17 @@ wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descen
   }
   // The cell's font is its style's size times the zoom factor; on paper
   // that size is enlarged once more by the print scale. On the measuring
-  // DC, whose pixels are 1/ppi inch, a font PaperMetricsDpi()/ppi times
-  // that size is measured in 1/PaperMetricsDpi() inch, rounded as a printer
-  // of that resolution rounds.
+  // DC, whose pixels are 1/ppi inch, a font dpi/ppi times that size is
+  // measured in 1/dpi inch, rounded as a printer of that resolution rounds.
   wxMemoryDC &measuringDC = PaperMeasuringDC();
   const double zoom = GetZoomFactor();
-  const double scale = PageSettingsInUse().scale;
+  const wxm::PageSettings page = PageSettingsInUse();
+  const double scale = page.scale;
+  const double dpi = static_cast<double>(page.layoutDpi);
   const double measuringPpi = std::max(1, measuringDC.GetPPI().y);
   const wxFont font = dc->GetFont();
   const double size = font.GetFractionalPointSize() / zoom * scale *
-    PaperMetricsDpi() / measuringPpi;
+    dpi / measuringPpi;
   if (!m_printMetricsFont.IsOk() || !m_printMetricsFontFor.IsSameAs(font) ||
       (m_printMetricsSize != size)) {
     m_printMetricsFontFor = font;
@@ -1205,7 +1210,7 @@ wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descen
   // The layout has 96 * zoom / scale units per inch of paper: the printer's
   // resolution while printing, 720 in the PDF export, the screen's in the
   // page view.
-  const double unitsPerDot = 96.0 * zoom / scale / PaperMetricsDpi();
+  const double unitsPerDot = 96.0 * zoom / scale / dpi;
   const auto toLayout = [unitsPerDot](wxCoord v) {
     return static_cast<wxCoord>(std::lround(v * unitsPerDot));
   };
@@ -1606,6 +1611,7 @@ Configuration::ScalarConfigSettings() {
     {wxS("Print/Margin/Right"), &Configuration::m_printMargin_Right},
     {wxS("Print/Paper"), &Configuration::m_printPaper},
     {wxS("Print/Orientation"), &Configuration::m_printOrientation},
+    {wxS("Print/LayoutDpi"), &Configuration::m_printLayoutDpi},
     {wxS("printBrackets"), &Configuration::m_printBrackets},
     {wxS("printScale"), &Configuration::m_printScale},
     {wxS("recentItems"), &Configuration::m_recentItems},

@@ -500,6 +500,7 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
     page.marginLeft = 14;
     page.marginRight = 15;
     page.scale = 0.8;
+    page.layoutDpi = 1200;
     const auto doc = root(page.ToXMLAttributes());
     const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
     THEN("They are read back unchanged") {
@@ -516,7 +517,8 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
   GIVEN("Page settings nothing could be printed with") {
     const auto doc = root(wxS(" page_paper=\"99999\" page_orientation=\"sideways\""
                               " page_margin_top=\"-5\" page_margin_left=\"1e9\""
-                              " page_margin_right=\"nan\" page_scale=\"0\""));
+                              " page_margin_right=\"nan\" page_scale=\"0\""
+                              " page_layout_dpi=\"3\""));
     const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
     THEN("They are made sensible") {
       REQUIRE(read);
@@ -526,6 +528,15 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
       CHECK(read->marginLeft == 100);
       CHECK(read->marginRight == 0);
       CHECK(read->scale == Approx(0.1));
+      CHECK(read->layoutDpi == 72);
+    }
+  }
+  GIVEN("A document saved before the layout resolution was a page setting") {
+    const auto doc = root(wxS(" page_paper=\"9\""));
+    THEN("Its text is measured for 600 dpi") {
+      const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
+      REQUIRE(read);
+      CHECK(read->layoutDpi == 600);
     }
   }
 }
@@ -691,6 +702,22 @@ SCENARIO("Every printer, the PDF and the page view measure text alike") {
       INFO(ppi << " dpi: " << width << " units, " << dots << " dots at 600 dpi");
       CHECK(std::abs(width - dots * ppi / 600.0) <= 0.5 + 1e-9);
     }
+  }
+  {
+    // Measured for a 1200 dpi printer, text is as wide as it is printed there
+    wxm::PageSettings page = g_cfg->PageSettingsInUse();
+    page.layoutDpi = 1200;
+    g_cfg->DocumentPageSettings(page);
+    Printing printing(g_cfg);
+    const double zoom = 1200.0 / 96.0 * page.scale;
+    const double width = widthAtZoom(zoom);
+    wxFont printerFont = wxFont(wxFontInfo(10).FaceName(wxS("DejaVu Sans")))
+      .Scaled(static_cast<float>(1200.0 / 96.0 * page.scale));
+    g_dc->SetFont(printerFont);
+    const double onPrinter = g_dc->GetTextExtent(text).x;
+    INFO("measured " << width << ", a 1200 dpi printer: " << onPrinter);
+    CHECK(std::abs(width - onPrinter) <= 1.5);
+    g_cfg->DocumentPageSettings(std::nullopt);
   }
   g_cfg->SetZoomFactor_temporarily(oldZoom);
 }

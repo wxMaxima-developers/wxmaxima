@@ -26,6 +26,7 @@
 #include "PageSettingsPanel.h"
 
 #include <wx/checkbox.h>
+#include <cmath>
 #include <wx/choice.h>
 #include <wx/intl.h>
 #include <wx/paper.h>
@@ -97,6 +98,12 @@ PageSettingsPanel::PageSettingsPanel(wxWindow *parent, bool forDocument,
   m_scale = addNumber(_("Print scale:"), .1, 4, .1, 2,
                       _("A scale factor for the printout. Helpful for "
                         "printing big equations on small pdf pages."));
+  m_layoutDpi = addNumber(_("Measure text for (dpi):"), 72, 4800, 1, 0,
+                          _("Text is measured as a printer of this resolution "
+                            "would print it, so that the page view, the print "
+                            "preview, the printout and the PDF break lines and "
+                            "pages in the same places. Your printer's own "
+                            "resolution makes printed text fit exactly."));
 
   vbox->Add(grid, wxSizerFlags().Expand().Border(wxALL, border));
   SetSizerAndFit(vbox);
@@ -119,6 +126,7 @@ void PageSettingsPanel::SetSettings(const wxm::PageSettings &settings) {
   m_marginLeft->SetValue(settings.marginLeft);
   m_marginRight->SetValue(settings.marginRight);
   m_scale->SetValue(settings.scale);
+  m_layoutDpi->SetValue(static_cast<double>(settings.layoutDpi));
   UpdateEnabled();
 }
 
@@ -133,6 +141,7 @@ wxm::PageSettings PageSettingsPanel::GetSettings() const {
   settings.marginLeft = m_marginLeft->GetValue();
   settings.marginRight = m_marginRight->GetValue();
   settings.scale = m_scale->GetValue();
+  settings.layoutDpi = std::lround(m_layoutDpi->GetValue());
   return settings.Sanitize();
 }
 
@@ -172,10 +181,11 @@ void PageSettingsPanel::UpdateEnabled() {
     m_marginLeft->SetValue(m_defaults.marginLeft);
     m_marginRight->SetValue(m_defaults.marginRight);
     m_scale->SetValue(m_defaults.scale);
+    m_layoutDpi->SetValue(static_cast<double>(m_defaults.layoutDpi));
   }
   for (wxWindow *ctrl : std::initializer_list<wxWindow *>{
       m_paper, m_orientation, m_marginTop, m_marginBottom, m_marginLeft, m_marginRight,
-      m_scale})
+      m_scale, m_layoutDpi})
     ctrl->Enable(!useDefaults);
 }
 

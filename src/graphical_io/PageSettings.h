@@ -60,6 +60,19 @@ struct PageSettings
   double marginRight = 10;
   //! Makes everything on paper bigger (> 1) or smaller (< 1)
   double scale = 1.0;
+  /*! The printer resolution text is measured for, in dots per inch
+
+    Every text engine rounds the width of each character to whole device
+    pixels, so a line is a little longer or shorter at one resolution than
+    at another (about 0.3% between 600 and 1200 dpi). The page view, the
+    print preview, the printout and the PDF all measure text as if printed
+    at this resolution, whatever the real one, so they break lines and pages
+    in the same places (Configuration::TextExtent()). Setting it to the
+    printer's own resolution makes the printed text fit its room exactly.
+  */
+  long layoutDpi = DefaultLayoutDpi;
+  //! The layoutDpi a document without one gets: the commonest printer resolution
+  static constexpr long DefaultLayoutDpi = 600;
 
   bool operator==(const PageSettings &) const = default;
 
@@ -86,7 +99,8 @@ struct PageSettings
   wxRealPoint PrintableSizeAt96Dpi() const;
 
   /*! Makes the values sensible: margins between 0 and 100 mm, a scale
-      between 0.1 and 4, a paper size wxWidgets knows. Reading a .wxmx
+      between 0.1 and 4, a layout resolution between 72 and 4800 dpi, a
+      paper size wxWidgets knows. Reading a .wxmx
       someone else wrote must not produce a page nothing fits on.
   */
   PageSettings &Sanitize();

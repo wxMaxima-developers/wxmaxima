@@ -796,7 +796,7 @@ a local TCP socket.
   **Cells measure text with `Configuration::TextExtent()`, not
   `wxDC::GetTextExtent()`**: whenever `PaperLayout()` is set (page view,
   printing, PDF) it measures on one private `wxMemoryDC`, as a 600 dpi printer
-  would (`PaperMetricsDpi()`), and converts to the layout's 96 x zoom / scale
+  would (`PageSettings::layoutDpi`, a page setting, saved with the document), and converts to the layout's 96 x zoom / scale
   units per inch -- so all three break lines identically, whatever the real
   printer resolution. Each output's configuration must therefore carry the page
   settings it lays out for (`Printout` and `PdfExport` set

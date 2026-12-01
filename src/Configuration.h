@@ -404,7 +404,8 @@ public:
 
     Outside PaperLayout() this is just dc->GetTextExtent(). On paper (the
     page view, printing, the PDF export) every text is measured on one
-    private DC, as a PaperMetricsDpi() printer would print it, and converted
+    private DC, as a printer of the page settings' layoutDpi (600 dpi unless
+    the user chose another) would print it, and converted
     to the layout's units -- whatever DC the text is then drawn on. A text
     engine rounds every character's width to whole device pixels, which made
     a line on a 96 dpi screen ~2% narrower than on paper (DejaVu Sans 10pt:
@@ -424,14 +425,6 @@ public:
   //! TextExtent(), with wxDC::GetTextExtent()'s signature
   void TextExtent(wxDC *dc, const wxString &text, wxCoord *width, wxCoord *height,
                   wxCoord *descent = nullptr) const;
-  /*! The printer resolution TextExtent() measures paper text for
-
-    600 dpi, the most common one, for every printer and the PDF export
-    alike: if each measured at its own resolution, a page break could move
-    between the preview and the printout.
-  */
-  static constexpr double PaperMetricsDpi() { return 600.0; }
-
   /*! The scale an image is drawn at on paper and in the page view
 
     An image is as big, compared to the text next to it, as on a screen at
@@ -1874,6 +1867,8 @@ private:
   long m_printPaper;
   //! The default paper orientation, a wxPrintOrientation
   long m_printOrientation;
+  //! The default resolution text is measured for on paper, see wxm::PageSettings::layoutDpi
+  long m_printLayoutDpi = wxm::PageSettings::DefaultLayoutDpi;
   //! See DocumentPageSettings()
   std::optional<wxm::PageSettings> m_documentPageSettings;
   //! See PageView()

@@ -89,6 +89,7 @@ private:
   wxSpinCtrlDouble *m_marginLeft = nullptr;
   wxSpinCtrlDouble *m_marginRight = nullptr;
   wxSpinCtrlDouble *m_scale = nullptr;
+  wxSpinCtrlDouble *m_layoutDpi = nullptr;
 };
 
 /*! Edit > Page Settings: the paper the current document is printed on

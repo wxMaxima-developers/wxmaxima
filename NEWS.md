@@ -15,6 +15,8 @@
   whole pixels, which made a line up to ~2% shorter or longer than on
   paper, and even 1200 dpi differs from 600 dpi by ~0.3%: enough to move a
   line or page break between the page view, the preview and the printout.
+  The resolution can be changed in the page settings ("Measure text for"),
+  e.g. to a 1200 dpi printer's own, which makes its text fit exactly.
 - Printing took the margins as printer pixels, not millimetres: on a
   600 dpi printer a 10 mm margin was less than half a millimetre wide.
 - On paper (printing and the PDF export) images now have the size they
