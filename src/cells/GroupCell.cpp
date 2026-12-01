@@ -1813,10 +1813,16 @@ wxString GroupCell::ToTypst(const wxString &imgDir, const wxString &filename,
   str.Trim(true).Trim(false);
   if (str.IsEmpty())
     return {};
-  // A heading is one line
-  wxString heading = str;
+  const TextStyle style = GetEditable()->GetTextStyle();
+  if ((style != TS_TITLE) && (style != TS_SECTION) && (style != TS_SUBSECTION) &&
+      (style != TS_SUBSUBSECTION) && (style != TS_HEADING5) &&
+      (style != TS_HEADING6))
+    return str + wxS("\n");
+  // A heading is one line. str isn't needed any more, so it is changed in
+  // place rather than copied.
+  wxString &heading = str;
   heading.Replace(wxS("\n"), wxS(" "));
-  switch (GetEditable()->GetTextStyle()) {
+  switch (style) {
   case TS_TITLE:
     return wxS("#align(center, text(size: 2em, weight: \"bold\")[") + heading +
       wxS("])\n");
@@ -1831,7 +1837,7 @@ wxString GroupCell::ToTypst(const wxString &imgDir, const wxString &filename,
   case TS_HEADING6:
     return wxS("===== ") + heading + wxS("\n");
   default:
-    return str + wxS("\n");
+    return heading + wxS("\n");
   }
 }
 
@@ -1878,7 +1884,7 @@ wxString GroupCell::ToTypstCodeCell(const wxString &imgDir,
     if (!math.IsEmpty())
       body = wxS("$ ") + math + wxS(" $");
     else if (!prose.IsEmpty())
-      body = prose;
+      body = std::move(prose); // cleared below anyway
     else if (!art.IsEmpty())
       body = wxm::typst::RawBlock(art);
     else

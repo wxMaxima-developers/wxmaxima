@@ -1430,11 +1430,10 @@ wxString TextCell::ToTypst() const {
       (m_displayedText != wxS(" ")))
     return MathText(m_displayedText);
 
-  wxString core = text;
-  core.Trim(true).Trim(false);
-  if (core.IsEmpty())
+  text.Trim(true).Trim(false);
+  if (text.IsEmpty())
     return {};
-  return MathText(core);
+  return MathText(text);
 }
 
 // NOTE: MathML provides tags for mathematical constants like %pi, %i, %e, ...: <pi/>, <imaginaryi/>, <exponentiale/>, ...
