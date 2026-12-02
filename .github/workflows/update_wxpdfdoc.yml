@@ -7,20 +7,20 @@ name: update_wxpdfdoc
 #
 # Two sources:
 #
-# - "fork": the main branch of our fork, wxMaxima-developers/wxpdfdoc, which
-#   carries what wxMaxima needs and upstream doesn't have yet (font
-#   fallback, tagged PDF, ...). Run this by hand after merging a fork PR.
-# - "upstream": the latest release of utelle/wxpdfdoc.
+# - "upstream" (the default): utelle/wxpdfdoc. Everything wxMaxima needs from
+#   wxPdfDocument (font fallback, tagged PDF, screen-independent font size,
+#   ...) went upstream in 2026-12, but utelle merged it into a branch of its
+#   own, wxmaxima-features, not into main or a release yet. So "upstream"
+#   copies that branch unless a ref is given. Once a release contains it,
+#   switch the default to the latest release (gh api
+#   repos/utelle/wxpdfdoc/releases/latest); a release without it would drop
+#   features the export depends on, and test_PdfExport or the build would fail.
+# - "fork": the main branch of our fork, wxMaxima-developers/wxpdfdoc. Only
+#   for a change upstream doesn't have (yet): make it there, PR it upstream.
 #
-# The scheduled run is OFF until upstream contains our fork's changes:
-# switching to an upstream release before that would drop the features the
-# export depends on (test_PdfExport would fail, or the build would). To turn
-# it on, set the repository variable WXPDFDOC_SCHEDULED_SOURCE (Settings >
-# Secrets and variables > Actions > Variables) to "upstream" -- or to "fork"
-# for a monthly refresh from the fork. Once on upstream code, also remove the
-# SetEmbedAllFonts(true) calls in src/graphical_io/PdfExport.cpp and
-# PDFout.cpp: the upstream-bound version of that change embeds fonts in
-# PDF/A mode instead and has no such function.
+# The scheduled run is OFF until the repository variable
+# WXPDFDOC_SCHEDULED_SOURCE (Settings > Secrets and variables > Actions >
+# Variables) is set to "upstream" or "fork"; it then refreshes monthly.
 #
 # Two things to know about the pull requests this opens:
 # - They come from the GITHUB_TOKEN, and GitHub doesn't start workflows for
@@ -38,10 +38,10 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: 'Copy from our fork (main) or from the latest upstream release'
+        description: 'Copy from upstream (utelle, branch wxmaxima-features) or from our fork (main)'
         type: choice
-        options: [fork, upstream]
-        default: fork
+        options: [upstream, fork]
+        default: upstream
       ref:
         description: 'Branch, tag or commit to copy instead (optional)'
         required: false
@@ -73,10 +73,8 @@ jobs:
                  ref="${REF:-main}" ;;
                upstream)
                  repo=https://github.com/utelle/wxpdfdoc.git
-                 if [ -z "$REF" ]; then
-                   REF=$(gh api repos/utelle/wxpdfdoc/releases/latest --jq .tag_name)
-                 fi
-                 ref="$REF" ;;
+                 # Not a release yet: see the comment at the top.
+                 ref="${REF:-wxmaxima-features}" ;;
                *)
                  echo "::error::Unknown source '$SOURCE' (expected fork or upstream)"
                  exit 1 ;;

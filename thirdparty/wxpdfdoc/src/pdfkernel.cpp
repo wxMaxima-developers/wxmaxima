@@ -147,7 +147,7 @@ wxPdfDocument::SelectFont(const wxString& family, int style, double size, bool s
   wxString fontFamily = (!family.IsEmpty()) ? family : (m_currentFont != NULL) ? m_currentFont->GetFontFamily() : wxString();
   bool selected = false;
   wxPdfFont regFont = wxPdfFontManager::GetFontManager()->GetFont(fontFamily, style);
-  if (!regFont.IsValid() && !fontFamily.IsEmpty() && (m_embedAllFonts || m_isPdfA1))
+  if (!regFont.IsValid() && !fontFamily.IsEmpty() && m_isPdfA1)
   {
     // The family is not registered (with this style). Since all fonts are
     // embedded anyway, it may be located via the operating system - this
@@ -230,7 +230,7 @@ bool
 wxPdfDocument::SelectFont(const wxPdfFont& requestedFont, int style, double size, bool setFont)
 {
   bool selected = false;
-  // In embed-all-fonts mode a non-embeddable font is replaced here
+  // In PDF/A documents a non-embeddable font is replaced here
   const wxPdfFont font = GetFontToEmbed(requestedFont, style);
   if (font.IsValid())
   {
@@ -241,18 +241,35 @@ wxPdfDocument::SelectFont(const wxPdfFont& requestedFont, int style, double size
     }
     if (wxPdfFontManager::GetFontManager()->InitializeFontData(font))
     {
+      // Text for Symbol and ZapfDingbats is written in their own encoding;
+      // a Unicode replacement font gets it translated (see SetCharacterMap()).
+      // The same font without translation is a different font for the document.
+      wxString charMapName;
+      if (requestedFont.GetType().IsSameAs(wxS("core")) && !font.GetType().IsSameAs(wxS("core")))
+      {
+        wxString requestedFamily = requestedFont.GetFamily().Lower();
+        if (requestedFamily.IsSameAs(wxS("symbol")) || requestedFamily.IsSameAs(wxS("zapfdingbats")))
+        {
+          charMapName = requestedFamily;
+        }
+      }
       wxString fontKey = MakeFontKey(font.GetName(), font.GetEncoding());
+      if (!charMapName.IsEmpty())
+      {
+        fontKey += charMapName;
+      }
       // Test if font is already selected
       if (m_currentFont != NULL)
       {
-        wxString currentFontKey = MakeFontKey(m_currentFont->GetOriginalName(), m_currentFont->GetFont().GetEncoding());
+        wxString currentFontKey = MakeFontKey(m_currentFont->GetOriginalName(), m_currentFont->GetFont().GetEncoding()) +
+                                  m_currentFont->GetCharacterMapName();
         selected = (fontKey.IsSameAs(currentFontKey) && m_fontStyle == (style & wxPDF_FONTSTYLE_BOLDITALIC) && m_fontSizePt == size && !m_inTemplate);
       }
       if (!selected)
       {
         selected = true;
         // Register font in document if it is used for the first time
-        wxPdfFontDetails* currentFont = RegisterFontDetails(font);
+        wxPdfFontDetails* currentFont = RegisterFontDetails(font, charMapName, requestedFont);
 
         // Set current font state
         m_fontFamily  = font.GetFamily().Lower();
@@ -278,9 +295,11 @@ wxPdfDocument::SelectFont(const wxPdfFont& requestedFont, int style, double size
 }
 
 wxPdfFontDetails*
-wxPdfDocument::RegisterFontDetails(const wxPdfFont& font)
+wxPdfDocument::RegisterFontDetails(const wxPdfFont& font, const wxString& charMapName, const wxPdfFont& requestedFont)
 {
-  wxString fontKey = MakeFontKey(font.GetName(), font.GetEncoding());
+  // The same font with translated text (see wxPdfFontDetails::SetCharacterMap())
+  // is a different font for the document
+  wxString fontKey = MakeFontKey(font.GetName(), font.GetEncoding()) + charMapName;
   wxPdfFontDetails* fontDetails = NULL;
   wxPdfFontHashMap::iterator fontIter = (*m_fonts).find(fontKey);
   if (fontIter != (*m_fonts).end())
@@ -293,6 +312,10 @@ wxPdfDocument::RegisterFontDetails(const wxPdfFont& font)
     int i = (int) (*m_fonts).size() + 1;
     fontDetails = new wxPdfFontDetails(i, font);
     (*m_fonts)[fontKey] = fontDetails;
+    if (!charMapName.IsEmpty())
+    {
+      fontDetails->SetCharacterMap(charMapName, requestedFont);
+    }
 
     if (fontDetails->HasDiffs())
     {
@@ -329,7 +352,9 @@ wxPdfDocument::ForceCurrentFont()
 {
   if (m_currentFont != NULL)
   {
-    wxPdfFont currentFont = m_currentFont->GetUserFont();
+    // A replacement font with translated text (Symbol, ZapfDingbats) is
+    // selected via the font it replaces, so that the translation is kept.
+    wxPdfFont currentFont = m_currentFont->GetRequestedFont();
     m_currentFont = NULL;
     SelectFont(currentFont, m_fontStyle, m_fontSizePt);
   }
@@ -2893,8 +2918,8 @@ wxPdfDocument::FindFallbackSlot(wxUint32 codePoint, const wxString& chr)
 {
   // The result only depends on the code point, on the style of the current
   // font (bold text should fall back to a bold font) and on whether all fonts
-  // have to be embedded, so cache it by these.
-  const bool embedAll = m_embedAllFonts || m_isPdfA1;
+  // have to be embedded (PDF/A), so cache it by these.
+  const bool embedAll = m_isPdfA1;
   int style = m_fontStyle & (wxPDF_FONTSTYLE_BOLDITALIC | wxPDF_FONTSTYLE_WEIGHT_MASK);
   wxUint64 cacheKey = (((wxUint64) (wxUint32) style) << 32) | codePoint;
   if (embedAll)
@@ -2949,7 +2974,7 @@ wxPdfDocument::FindFallbackSlot(wxUint32 codePoint, const wxString& chr)
 
   if (found.IsValid() && embedAll)
   {
-    // In embed-all-fonts mode (and for PDF/A) a fallback font must be embedded
+    // In PDF/A documents a fallback font must be embedded
     // like any other font. If it can't be, the embeddable replacement is used,
     // provided that it contains the character, too.
     wxPdfFont embeddable = GetFontToEmbed(found, style);

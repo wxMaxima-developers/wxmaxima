@@ -24,6 +24,7 @@
 
 #include "wx/pdfarraytypes.h"
 #include "wx/pdffont.h"
+#include "wx/pdfencoding.h"
 #include "wx/pdffontdetails.h"
 
 static int
@@ -141,19 +142,61 @@ wxPdfFontDetails::GetUserFont() const
 double
 wxPdfFontDetails::GetStringWidth(const wxString& s, bool withKerning, double charSpacing)
 {
-  return m_font.GetStringWidth(s, withKerning, charSpacing);
+  return m_font.GetStringWidth(MapText(s), withKerning, charSpacing);
 }
 
 wxArrayInt
 wxPdfFontDetails::GetKerningWidthArray(const wxString& s) const
 {
-  return m_font.GetKerningWidthArray(s);
+  return m_font.GetKerningWidthArray(MapText(s));
+}
+
+void
+wxPdfFontDetails::SetCharacterMap(const wxString& encodingName, const wxPdfFont& requestedFont)
+{
+  m_charMapName.Clear();
+  m_charMap.Clear();
+  m_requestedFont = wxPdfFont();
+  wxPdfEncoding encoding;
+  if (!encodingName.IsEmpty() && encoding.SetEncoding(encodingName))
+  {
+    m_charMapName = encodingName.Lower();
+    m_charMap = encoding.GetCMap();
+    m_requestedFont = requestedFont;
+  }
+}
+
+wxPdfFont
+wxPdfFontDetails::GetRequestedFont() const
+{
+  return (m_requestedFont.IsValid()) ? m_requestedFont : GetUserFont();
+}
+
+wxString
+wxPdfFontDetails::MapText(const wxString& s) const
+{
+  if (m_charMap.IsEmpty())
+  {
+    return s;
+  }
+  // The font specific encodings only define the codes 0..255; other
+  // characters can't be shown by the replaced font either and stay as they are.
+  wxString t;
+  t.reserve(s.length());
+  for (wxString::const_iterator ch = s.begin(); ch != s.end(); ++ch)
+  {
+    wxUint32 code = (wxUint32) *ch;
+    wxUint32 unicode = (code < m_charMap.GetCount()) ? m_charMap[code] : 0;
+    // Codes the encoding doesn't define are passed on unchanged as well
+    t.Append((unicode != 0 || code == 0) ? wxUniChar(unicode) : wxUniChar(code));
+  }
+  return t;
 }
 
 bool
 wxPdfFontDetails::CanShow(const wxString& s) const
 {
-  return m_font.CanShow(s);
+  return m_font.CanShow(MapText(s));
 }
 
 const wxPdfFontDescription&
@@ -180,7 +223,7 @@ wxPdfFontDetails::CreateSubsetPrefix() const
 wxString
 wxPdfFontDetails::ConvertCID2GID(const wxString& s)
 {
-  return m_font.ConvertCID2GID(s, m_usedGlyphs, m_subsetGlyphs);
+  return m_font.ConvertCID2GID(MapText(s), m_usedGlyphs, m_subsetGlyphs);
 }
 
 wxString

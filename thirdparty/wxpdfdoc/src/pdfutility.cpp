@@ -285,11 +285,13 @@ wxPdfUtility::MapFontStyle2FontWeight(int fontStyle)
     wxPDF_FONTWEIGHT_MEDIUM,     wxPDF_FONTWEIGHT_SEMIBOLD,   wxPDF_FONTWEIGHT_BOLD
   };
 
+  // Same order as fontWeights: of several flags, the last one wins, so the
+  // weight closest to regular (light styles) or to bold (bold styles) is used.
   static std::vector<int> fontStyleFlags =
   {
-    wxPDF_FONTSTYLE_THIN,      wxPDF_FONTSTYLE_EXTRALIGHT, wxPDF_FONTSTYLE_LIGHT,
-    wxPDF_FONTSTYLE_MEDIUM,    wxPDF_FONTSTYLE_SEMIBOLD,   wxPDF_FONTSTYLE_BOLD,
-    wxPDF_FONTSTYLE_EXTRABOLD, wxPDF_FONTSTYLE_HEAVY,      wxPDF_FONTSTYLE_EXTRAHEAVY
+    wxPDF_FONTSTYLE_THIN,       wxPDF_FONTSTYLE_EXTRALIGHT, wxPDF_FONTSTYLE_LIGHT,
+    wxPDF_FONTSTYLE_EXTRAHEAVY, wxPDF_FONTSTYLE_HEAVY,      wxPDF_FONTSTYLE_EXTRABOLD,
+    wxPDF_FONTSTYLE_MEDIUM,     wxPDF_FONTSTYLE_SEMIBOLD,   wxPDF_FONTSTYLE_BOLD
   };
   static int lightMask = wxPDF_FONTSTYLE_THIN      | wxPDF_FONTSTYLE_EXTRALIGHT | wxPDF_FONTSTYLE_LIGHT;
   static int boldMask  = wxPDF_FONTSTYLE_MEDIUM    | wxPDF_FONTSTYLE_SEMIBOLD   | wxPDF_FONTSTYLE_BOLD |
@@ -324,7 +326,7 @@ wxPdfUtility::MapFontStyle2FontWeight(int fontStyle)
     // bold weight for bold styles.
     for (size_t j = 0; j < fontStyleFlags.size(); ++j)
     {
-      if (fontStyle && fontStyleFlags[j])
+      if (fontStyle & fontStyleFlags[j])
       {
         fontWeight = fontWeights[j];
       }
