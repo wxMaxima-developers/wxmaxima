@@ -267,6 +267,17 @@ public:
     does not, which would have made the old color solid pale yellow).
   */
   static wxColour TooltipMarkerColour(const wxColour &background);
+  /*! The color the page view fills the area right of the page with
+
+    In the page view (PageView()) the worksheet is as wide as the printable
+    part of a page; if the window is wider, what lies right of that would print
+    on the right margin or not at all. Filling it with this color shows where
+    the page ends. It is the document background moved a quarter of the way to
+    a mid gray: a light gray on a light background, a dark gray on a dark one,
+    and a background of a custom color keeps a trace of its hue. Opaque, so it
+    looks the same on DCs that ignore alpha (MSW's plain wxDC).
+  */
+  static wxColour OutsidePageColour(const wxColour &background);
 
   virtual ~Configuration();
 

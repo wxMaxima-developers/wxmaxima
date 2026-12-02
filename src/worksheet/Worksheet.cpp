@@ -770,6 +770,23 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
       dc.SetBrush(m_configuration->GetBackgroundBrush());
       dc.DrawRectangle(unscrolledRect);
 
+      // In the page view, shade what lies right of the page's printable width,
+      // so it is visible where the page ends. Drawn before the cells, so that
+      // output too wide for the page still shows, and shows as overflowing.
+      if (m_configuration->PageView()) {
+        const wxCoord pageRight = m_configuration->PageViewLeftEdge() +
+          m_configuration->PageSizeInWorksheet().x;
+        if (unscrolledRect.GetRight() >= pageRight) {
+          dc.SetBrush(*wxTheBrushList->FindOrCreateBrush(
+            Configuration::OutsidePageColour(
+              m_configuration->GetBackgroundBrush().GetColour()),
+            wxBRUSHSTYLE_SOLID));
+          dc.DrawRectangle(wxRect(wxPoint(std::max(pageRight, unscrolledRect.GetLeft()),
+                                          unscrolledRect.GetTop()),
+                                  unscrolledRect.GetBottomRight()));
+        }
+      }
+
       //
       // Draw the cell contents
       //

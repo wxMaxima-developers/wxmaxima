@@ -595,6 +595,16 @@ wxColour Configuration::TooltipMarkerColour(const wxColour &background) {
                   mix(bg.Blue(), tint.Blue()));
 }
 
+wxColour Configuration::OutsidePageColour(const wxColour &background) {
+  const wxColour bg = background.IsOk() ? background : *wxWHITE;
+  constexpr double amount = 0.25;
+  constexpr double gray = 128;
+  auto mix = [](unsigned char from) {
+    return static_cast<unsigned char>(std::lround(from + (gray - from) * amount));
+  };
+  return wxColour(mix(bg.Red()), mix(bg.Green()), mix(bg.Blue()));
+}
+
 wxString Configuration::FindProgram(const wxString &location) {
   if (location.IsEmpty())
     return location;
