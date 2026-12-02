@@ -60,6 +60,8 @@ A sample application including more than 20 examples demonstrates the different 
 Separate detailed descriptions are available for the \ref makefont and the \ref showfont.
 The chapter \ref writexml describes the supported tags of the simple XML markup language
 used by the method wxPdfDocument::WriteXml.
+The chapter \ref fontreplacement explains how fonts are embedded in PDF/A documents
+and where to get the free fonts that replace the standard fonts there.
 
 wxPdfDocument is hosted at <a href="https://github.com/utelle/wxpdfdoc"><b>GitHub</b></a> since end of 2015.
 For any remark, question or problem, you can leave a message on the <a href="https://github.com/utelle/wxpdfdoc/issues">wxPdfDocument issue tracker</a>
@@ -662,6 +664,143 @@ Several add-ons implemented
 Planning and basic PDF features implemented
 </dd>
 </dl>
+
+*/
+
+/** \page fontreplacement Embedding all fonts in PDF/A documents
+
+\section fontreplwhy Why fonts are replaced
+
+PDF/A requires every font used in a document to be embedded. wxPdfDocument
+can't embed all fonts, though:
+
+\li the 14 Adobe standard fonts (Courier, Helvetica, Times, Symbol and ZapfDingbats
+    in their styles) are only known by their metrics, there is no font program
+    that could be embedded;
+\li the same holds for the Adobe CJK fonts;
+\li a font whose licence forbids embedding must not be embedded.
+
+In a PDF/A-1 document (see wxPdfDocument::SetPdfA1Conformance()) wxPdfDocument
+therefore embeds every font that allows it, even if embedding was disabled for
+it, and replaces each font that can't be embedded by an embeddable one. The
+text keeps its font family as far as the application is concerned
+(wxPdfDocument::GetCurrentFont() still reports Helvetica, for example); only the
+PDF contains the replacement. Documents that are not PDF/A are written as before.
+
+\section fontreplhow How a replacement is chosen
+
+For a font that can't be embedded, wxPdfFontManager::GetEmbeddableFont() tries:
+
+-# the family set with wxPdfFontManager::SetEmbeddableFontReplacement() for the
+   font's family or alias;
+-# for the standard fonts, the built-in list of candidates below, in this order.
+
+A candidate is first searched among the registered fonts, then via the
+operating system's font services (see wxPdfFontManager::RegisterFont(const wxFont&)).
+A system font is only accepted if its
+family name equals the candidate's: the operating system's own substitute for a
+missing font is never used silently. The replacement has the requested style
+(bold, italic) where the family provides it.
+
+If no replacement is found, the font is used without being embedded and a
+warning is logged once per font. The document then doesn't conform to PDF/A.
+
+<table>
+<tr><th>Standard font</th><th>Candidates (in this order)</th></tr>
+<tr><td>Helvetica (alias Arial)</td><td>Liberation Sans, Arimo, Nimbus Sans, Nimbus Sans L, TeX Gyre Heros, FreeSans, Arial, Helvetica</td></tr>
+<tr><td>Times</td><td>Liberation Serif, Tinos, Nimbus Roman, Nimbus Roman No9 L, TeX Gyre Termes, FreeSerif, Times New Roman, Times</td></tr>
+<tr><td>Courier</td><td>Liberation Mono, Cousine, Nimbus Mono PS, Nimbus Mono L, TeX Gyre Cursor, FreeMono, Courier New, Courier</td></tr>
+<tr><td>Symbol</td><td>Standard Symbols PS, Standard Symbols L, Symbol, OpenSymbol</td></tr>
+<tr><td>ZapfDingbats</td><td>D050000L, Dingbats, Zapf Dingbats, Noto Sans Symbols 2, DejaVu Sans</td></tr>
+</table>
+
+\section fontreplsymbol Symbol and ZapfDingbats
+
+Symbol and ZapfDingbats don't use a standard encoding: text written with them is
+in a font specific encoding, where for example "a" stands for a Greek alpha.
+When a Unicode font replaces them, wxPdfDocument translates the text to the
+Unicode characters it denotes (using the encodings \c symbol and
+\c zapfdingbats), for the output as well as for measuring it. A candidate is
+therefore only accepted if it contains these characters. A font that only has a
+"symbol" character map, like the Symbol font shipped with Windows, is skipped.
+
+\section fontreplmetrics Metrics
+
+wxPdfDocument always measures text with the font that is actually embedded,
+so alignment, line breaks and wxPdfDocument::GetStringWidth() match what the PDF
+shows. A replacement only produces the same layout as the standard font,
+however, if its characters have the same widths. These candidates are
+metric-compatible with the standard fonts:
+
+\li Helvetica, Times, Courier: Liberation, Croscore (Arimo, Tinos, Cousine), the
+    URW base 35 fonts (Nimbus), Arial, Times New Roman and Courier New. TeX Gyre
+    and GNU FreeFont are derived from the URW fonts and have nearly the same widths.
+\li Symbol: the URW fonts Standard Symbols PS and Standard Symbols L, and Symbol itself.
+\li ZapfDingbats: only the URW fonts D050000L and Dingbats, and Zapf Dingbats itself.
+
+OpenSymbol, Noto Sans Symbols 2 and DejaVu Sans are only tried after these
+(the fonts Symbol and Zapf Dingbats themselves, which some systems provide,
+are only used if they have a Unicode character map). They
+show the right characters, but with their own widths, so text set in them
+takes more or less room than with the standard font. Forcing the standard
+font's widths onto them isn't an option: PDF/A-1 requires the widths in the PDF
+to match the embedded font program.
+
+\section fontrepldownload Where to get the replacement fonts
+
+wxPdfDocument doesn't include these fonts, because their licences differ from
+wxPdfDocument's. They are free, and the following sources provide them:
+
+<table>
+<tr><th>Fonts</th><th>Covers</th><th>Download</th></tr>
+<tr><td>Liberation</td><td>Helvetica, Times, Courier</td><td>https://github.com/liberationfonts/liberation-fonts</td></tr>
+<tr><td>Croscore (Arimo, Tinos, Cousine)</td><td>Helvetica, Times, Courier</td><td>https://fonts.google.com</td></tr>
+<tr><td>URW base 35 (Nimbus, Standard Symbols PS, D050000L)</td><td>all five</td><td>https://github.com/ArtifexSoftware/urw-base35-fonts</td></tr>
+<tr><td>TeX Gyre (Heros, Termes, Cursor)</td><td>Helvetica, Times, Courier</td><td>https://www.gust.org.pl/projects/e-foundry/tex-gyre</td></tr>
+<tr><td>GNU FreeFont</td><td>Helvetica, Times, Courier</td><td>https://www.gnu.org/software/freefont/</td></tr>
+<tr><td>OpenSymbol</td><td>Symbol</td><td>part of LibreOffice, https://www.libreoffice.org</td></tr>
+<tr><td>Noto Sans Symbols 2</td><td>ZapfDingbats</td><td>https://fonts.google.com/noto</td></tr>
+<tr><td>DejaVu</td><td>ZapfDingbats</td><td>https://dejavu-fonts.github.io</td></tr>
+</table>
+
+\subsection fontrepllinux Linux
+
+Most distributions package these fonts; often some of them are installed
+already. The URW base 35 fonts cover all five standard fonts with matching
+metrics:
+
+\li Debian, Ubuntu: <tt>fonts-urw-base35</tt>, <tt>fonts-liberation</tt>
+    (or <tt>fonts-liberation2</tt>), <tt>fonts-croscore</tt>, <tt>fonts-texgyre</tt>,
+    <tt>fonts-freefont-otf</tt>
+\li Fedora: <tt>urw-base35-fonts</tt>, <tt>liberation-fonts</tt>
+
+\subsection fontreplmacos macOS
+
+macOS ships Arial, Times New Roman and Courier New, so Helvetica, Times and
+Courier are replaced without installing anything. For Symbol and ZapfDingbats,
+or to get the free fonts preferred by the list above, install them, for
+example with Homebrew (<tt>brew install --cask font-liberation</tt>) or by
+opening the downloaded font files with Font Book.
+
+\subsection fontreplwindows Windows
+
+Windows ships Arial, Times New Roman and Courier New, so Helvetica, Times and
+Courier are replaced without installing anything. Windows has no suitable
+replacement for Symbol and ZapfDingbats, though: its Symbol font only has a
+"symbol" character map. Download the URW base 35 fonts and install
+<tt>StandardSymbolsPS</tt> and <tt>D050000L</tt> (right click on the font file,
+then "Install"), or ship them with the application as described below.
+
+\section fontreplapp Shipping replacement fonts with an application
+
+An application that can't rely on the fonts being installed can ship them,
+if their licence allows it, register them and select them as replacements:
+
+\code
+wxPdfFontManager* fontManager = wxPdfFontManager::GetFontManager();
+fontManager->RegisterFont(fontDir + wxS("/StandardSymbolsPS.otf"));
+fontManager->SetEmbeddableFontReplacement(wxS("Symbol"), wxS("Standard Symbols PS"));
+\endcode
 
 */
 

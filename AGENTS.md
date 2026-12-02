@@ -726,7 +726,8 @@ a local TCP socket.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
   wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of
-  our fork wxMaxima-developers/wxpdfdoc we compile, built into a static
+  upstream utelle/wxpdfdoc we compile -- its `wxmaxima-features` branch,
+  where utelle merged our changes in 2026-12 -- built into a static
   library by our own CMake).** It was a git submodule until 2026-11, but
   GitHub's automatic "Source code" archives never contain submodules, so
   everyone building from one got no PDF export. **Never edit the vendored
@@ -735,11 +736,13 @@ a local TCP socket.
   copies only what `thirdparty/CMakeLists.txt` compiles (no samples, docs,
   font definition files, brotli encoder or zint), so a source file added to
   that CMake list has to be added to the script too. The
-  `update_wxpdfdoc` workflow runs the script and opens a PR: by hand from
-  the fork's main, and on a monthly schedule only once the repository
-  variable `WXPDFDOC_SCHEDULED_SOURCE` is set -- to `upstream` once
-  utelle/wxpdfdoc has our changes (then drop the `SetEmbedAllFonts(true)`
-  calls; see the workflow's header). `-DWXM_USE_WXPDFDOC=OFF` still turns
+  `update_wxpdfdoc` workflow runs the script and opens a PR: by hand
+  (from upstream's `wxmaxima-features` by default, switch to its releases
+  once one contains that branch), and monthly once the repository variable
+  `WXPDFDOC_SCHEDULED_SOURCE` is set; see the workflow's header. There is no
+  `SetEmbedAllFonts()` upstream: the system TrueType/OpenType fonts
+  `wxPdfDC` uses are embedded by default, and forcing it for every font
+  happens only in PDF/A-1 mode. `-DWXM_USE_WXPDFDOC=OFF` still turns
   the export off; the configure summary and Help > Troubleshooting then say
   why (`WXM_WXPDFDOC_MISSING_REASON` in `BuildConfig.h`), as they do when
   fontconfig is missing. CodeQL and Coverity build with it off, because
@@ -747,10 +750,11 @@ a local TCP socket.
   leave compiled paths out; flawfinder prunes `thirdparty`, and clang-tidy's
   file regex is anchored to `^$PWD/src/`. Things worth
   knowing before changing it:
-  - **The fork is where PDF features belong**: font fallback, embedding all
-    fonts and tagging live there, with tests (`make check`), so they can go
-    upstream to utelle/wxpdfdoc later. A fork fix is a PR there plus a
-    run of `thirdparty/update-wxpdfdoc.sh` (or the workflow) here.
+  - **PDF features belong in wxPdfDocument, not here**: font fallback,
+    PDF/A font embedding and tagging live there, with tests (`make check`).
+    A fix is a PR to our fork wxMaxima-developers/wxpdfdoc and from there to
+    utelle/wxpdfdoc, then a run of `thirdparty/update-wxpdfdoc.sh` (or the
+    workflow) here -- vendor the fork only while upstream lacks the change.
   - **Text size**: `wxPdfDC` scaled fonts by the *screen's* PPI (72 on macOS),
     so output differed between machines; `SetFontResolution(96)` pins it,
     matching the 96-dpi layout the export does (zoom = 720/96 x print scale).

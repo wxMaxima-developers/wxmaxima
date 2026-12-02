@@ -54,7 +54,7 @@
 
 #include <map>
 
-/// Fonts resolved by wxPdfDocument::GetFontToEmbed() (embed-all-fonts mode)
+/// Fonts resolved by wxPdfDocument::GetFontToEmbed() (PDF/A)
 /**
 * Looking up an embeddable replacement may involve the operating system's font
 * services, so the result is remembered per document. A cached invalid font means
@@ -64,6 +64,15 @@ class wxPdfEmbeddableFontCache
 {
 public:
   std::map<wxString, wxPdfFont> m_fonts; ///< maps "font name|style" to the font to be used
+
+  /// Maps the lower case family of a replacement font to the family it replaces
+  /**
+  * Changing only the style (SetFont(wxEmptyString, wxS("B"))) looks up the
+  * current font's family, which is the replacement family. If that family lacks
+  * the style (or its name isn't known to the operating system, as happened with
+  * the URW fonts on macOS), the replaced family is resolved again instead.
+  */
+  std::map<wxString, wxString> m_replacedFamilies;
 };
 
 #if WXPDFDOC_INHERIT_WXOBJECT
@@ -207,7 +216,6 @@ wxPdfDocument::Initialize(int orientation)
   m_fontSizePt = 12;
   m_decoration = wxPDF_FONTSTYLE_REGULAR;
   m_fontSubsetting = true;
-  m_embedAllFonts = false;
   m_embeddableFontCache = NULL;
 
   m_drawColour  = wxPdfColour();
@@ -813,7 +821,7 @@ wxPdfDocument::AddPage(int orientation, wxSize pageSize)
   }
   if (currentFont != NULL)
   {
-    SetFont(currentFont->GetUserFont(), style, size);
+    SetFont(currentFont->GetRequestedFont(), style, size);
   }
 
   // Restore colours
@@ -1006,7 +1014,7 @@ wxPdfDocument::GetCurrentFont() const
                wxString(_("No font selected.")));
     return wxPdfFont();
   }
-  return m_currentFont->GetUserFont();
+  return m_currentFont->GetRequestedFont();
 }
 
 const wxPdfFontDescription&
@@ -2637,7 +2645,7 @@ wxPdfFont
 wxPdfDocument::GetFontToEmbed(const wxPdfFont& font, int style)
 {
   // PDF/A-1 requires all fonts to be embedded
-  if (!(m_embedAllFonts || m_isPdfA1) || !font.IsValid())
+  if (!m_isPdfA1 || !font.IsValid())
   {
     return font;
   }
@@ -2653,10 +2661,7 @@ wxPdfDocument::GetFontToEmbed(const wxPdfFont& font, int style)
   }
 
   // The font itself can't be embedded: look for a replacement.
-  // Every PDF reader provides the standard fonts, so they are only replaced on
-  // request (explicit replacement) or if PDF/A forbids non-embedded fonts.
-  bool isStandardFont = font.GetType().IsSameAs(wxS("core"));
-  bool useBuiltInReplacements = m_isPdfA1 || !isStandardFont;
+  // PDF/A forbids non-embedded fonts, so even the standard fonts are replaced.
   int searchStyle = (font.GetStyle() | style) & (wxPDF_FONTSTYLE_ITALIC | wxPDF_FONTSTYLE_WEIGHT_MASK);
   wxString key = font.GetName() + wxString::Format(wxS("|%d"), searchStyle);
   if (m_embeddableFontCache == NULL)
@@ -2666,14 +2671,19 @@ wxPdfDocument::GetFontToEmbed(const wxPdfFont& font, int style)
   std::map<wxString, wxPdfFont>::const_iterator cached = m_embeddableFontCache->m_fonts.find(key);
   if (cached == m_embeddableFontCache->m_fonts.end())
   {
-    wxPdfFont replacement = wxPdfFontManager::GetFontManager()->GetEmbeddableFont(font, searchStyle, useBuiltInReplacements);
-    if (!replacement.IsValid() && (useBuiltInReplacements || !isStandardFont))
+    wxPdfFont replacement = wxPdfFontManager::GetFontManager()->GetEmbeddableFont(font, searchStyle);
+    if (!replacement.IsValid())
     {
       wxLogWarning(wxString(wxS("wxPdfDocument::SelectFont: ")) +
                    wxString::Format(_("Font '%s' can't be embedded and no embeddable replacement was found; it is used without embedding."),
                                     font.GetName().c_str()));
     }
     cached = m_embeddableFontCache->m_fonts.insert(std::make_pair(key, replacement)).first;
+    if (replacement.IsValid() && !replacement.GetFamily().IsSameAs(font.GetFamily(), false))
+    {
+      // insert() keeps the first entry: the family that was replaced first
+      m_embeddableFontCache->m_replacedFamilies.insert(std::make_pair(replacement.GetFamily().Lower(), font.GetFamily()));
+    }
   }
   return (cached->second.IsValid()) ? cached->second : font;
 }
@@ -2691,7 +2701,22 @@ wxPdfDocument::FindEmbeddableFont(const wxString& family, int style)
   std::map<wxString, wxPdfFont>::const_iterator cached = m_embeddableFontCache->m_fonts.find(key);
   if (cached == m_embeddableFontCache->m_fonts.end())
   {
-    wxPdfFont font = wxPdfFontManager::GetFontManager()->GetEmbeddableFont(family, searchStyle);
+    wxPdfFontManager* fontManager = wxPdfFontManager::GetFontManager();
+    wxPdfFont font = fontManager->GetEmbeddableFont(family, searchStyle);
+    if (!font.IsValid())
+    {
+      // A replacement family without the requested style: resolve the
+      // replaced family with that style, which may pick another replacement.
+      std::map<wxString, wxString>::const_iterator replaced = m_embeddableFontCache->m_replacedFamilies.find(family.Lower());
+      if (replaced != m_embeddableFontCache->m_replacedFamilies.end())
+      {
+        wxPdfFont replacedFont = fontManager->GetFont(replaced->second, searchStyle);
+        if (replacedFont.IsValid())
+        {
+          font = GetFontToEmbed(replacedFont, searchStyle);
+        }
+      }
+    }
     cached = m_embeddableFontCache->m_fonts.insert(std::make_pair(key, font)).first;
   }
   return cached->second;

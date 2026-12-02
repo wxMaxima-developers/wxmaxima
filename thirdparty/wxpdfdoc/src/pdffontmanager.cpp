@@ -47,6 +47,7 @@
 #include "wx/pdffontdatatruetype.h"
 #include "wx/pdffontdatatype0.h"
 #include "wx/pdffontdatatype1.h"
+#include "wx/pdffontextended.h"
 #include "wx/pdffontparsertruetype.h"
 #include "wx/pdffontparsertype1.h"
 #include "wx/pdfutility.h"
@@ -1740,8 +1741,24 @@ NormalizeFamilyName(const wxString& family)
 * Helvetica/Times/Courier). The system fonts at the end of each list are
 * available on most Windows and macOS installations.
 *
-* Symbol and ZapfDingbats are intentionally missing: they use a font specific
-* encoding, therefore a Unicode replacement would render different glyphs.
+* Symbol and ZapfDingbats use a font specific encoding: text for them is
+* translated to Unicode when a replacement is used (see
+* wxPdfFontDetails::SetCharacterMap()), and a replacement is only accepted
+* if it contains the characters the encoding denotes (see GetEmbeddableFont()).
+*
+* For Symbol and ZapfDingbats the metric-compatible fonts (URW and the
+* original fonts) come before the Unicode fonts with different widths.
+*
+* Where to get the free fonts, if the operating system doesn't provide them
+* (see also the documentation page "fontreplacement" in pdfdocdef.h):
+* \li Liberation: https://github.com/liberationfonts/liberation-fonts
+* \li Croscore (Arimo, Tinos, Cousine): https://fonts.google.com
+* \li URW base 35 (Nimbus, Standard Symbols PS, D050000L): https://github.com/ArtifexSoftware/urw-base35-fonts
+* \li TeX Gyre: https://www.gust.org.pl/projects/e-foundry/tex-gyre
+* \li GNU FreeFont: https://www.gnu.org/software/freefont/
+* \li OpenSymbol: part of LibreOffice, https://www.libreoffice.org
+* \li Noto Sans Symbols 2: https://fonts.google.com/noto
+* \li DejaVu: https://dejavu-fonts.github.io
 */
 struct wxPdfEmbeddableReplacementDesc
 {
@@ -1757,26 +1774,12 @@ const wxPdfEmbeddableReplacementDesc gs_embeddableReplacements[] =
                         wxS("TeX Gyre Termes"), wxS("FreeSerif"), wxS("Times New Roman"), wxS("Times"), NULL } },
   { wxS("courier"),   { wxS("Liberation Mono"), wxS("Cousine"), wxS("Nimbus Mono PS"), wxS("Nimbus Mono L"),
                         wxS("TeX Gyre Cursor"), wxS("FreeMono"), wxS("Courier New"), wxS("Courier"), NULL } },
+  { wxS("symbol"),    { wxS("Standard Symbols PS"), wxS("Standard Symbols L"), wxS("Symbol"), wxS("OpenSymbol"), NULL } },
+  { wxS("zapfdingbats"), { wxS("D050000L"), wxS("Dingbats"), wxS("Zapf Dingbats"),
+                        wxS("Noto Sans Symbols 2"), wxS("DejaVu Sans"), NULL } },
   { NULL,             { NULL } }
 };
 
-#if wxUSE_UNICODE
-/// Map wxPdfDocument font style flags to a numeric (CSS like) font weight
-int
-MapFontStyle2NumericWeight(int fontStyle)
-{
-  if (fontStyle & wxPDF_FONTSTYLE_THIN)       return 100;
-  if (fontStyle & wxPDF_FONTSTYLE_EXTRALIGHT) return 200;
-  if (fontStyle & wxPDF_FONTSTYLE_LIGHT)      return 300;
-  if (fontStyle & wxPDF_FONTSTYLE_MEDIUM)     return 500;
-  if (fontStyle & wxPDF_FONTSTYLE_SEMIBOLD)   return 600;
-  if (fontStyle & wxPDF_FONTSTYLE_BOLD)       return 700;
-  if (fontStyle & wxPDF_FONTSTYLE_EXTRABOLD)  return 800;
-  if (fontStyle & wxPDF_FONTSTYLE_HEAVY)      return 900;
-  if (fontStyle & wxPDF_FONTSTYLE_EXTRAHEAVY) return 1000;
-  return 400;
-}
-#endif
 
 } // anonymous namespace
 
@@ -1857,7 +1860,7 @@ wxPdfFontManagerBase::RegisterSystemFontFamily(const wxString& fontFamily, int f
   {
     fontInfo.Italic();
   }
-  int weight = MapFontStyle2NumericWeight(fontStyle);
+  int weight = wxPdfUtility::MapFontStyle2FontWeight(fontStyle);
 #if wxCHECK_VERSION(3,1,2)
   fontInfo.Weight(weight);
 #else
@@ -1939,9 +1942,31 @@ wxPdfFontManagerBase::GetEmbeddableFont(const wxPdfFont& font, int fontStyle, bo
   {
     AddReplacementCandidates(font.m_fontData->GetAlias(), candidates, useBuiltInReplacements);
   }
+
+  // Text for Symbol and ZapfDingbats is written in their font specific encoding
+  // and translated to Unicode for a replacement font. A candidate that only has
+  // a font specific encoding itself (like the Symbol font of Windows) can't show
+  // the translated text, so the replacement has to contain the Unicode character
+  // the encoding maps "a" to (alpha resp. a dingbat).
+  wxString probe;
+  wxString family = font.GetFamily().Lower();
+  if (family.IsSameAs(wxS("symbol")) || family.IsSameAs(wxS("zapfdingbats")))
+  {
+    wxPdfEncoding encoding;
+    if (encoding.SetEncoding(family))
+    {
+      probe = wxString(wxUniChar(encoding.GetCMap()[(size_t) 'a']));
+    }
+  }
+
   for (size_t j = 0; j < candidates.GetCount(); ++j)
   {
     wxPdfFont replacement = FindEmbeddableFamilyMember(candidates[j], searchStyle);
+    if (replacement.IsValid() && !probe.IsEmpty() &&
+        !(InitializeFontData(replacement) && wxPdfFontExtended(replacement).CanShow(probe)))
+    {
+      replacement = wxPdfFont();
+    }
     if (replacement.IsValid())
     {
       return replacement;

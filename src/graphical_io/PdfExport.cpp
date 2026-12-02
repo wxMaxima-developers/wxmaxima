@@ -447,9 +447,11 @@ bool PdfExport::Impl::Write(const wxString &file) {
                                                   : m_options.language);
   // A PDF viewer shows the title instead of the file name.
   m_doc->SetViewerPreferences(wxPDF_VIEWER_DISPLAYDOCTITLE);
-  // Self-contained: the PDF looks the same on a computer that lacks the
-  // worksheet's fonts. Required for accessible PDF (PDF/UA), too.
-  m_doc->SetEmbedAllFonts(true);
+  // Fonts end up embedded without asking: wxPdfDC draws with the system's
+  // TrueType/OpenType fonts, which wxPdfDocument embeds by default, so the
+  // PDF looks the same on a computer lacking them, as PDF/UA requires
+  // (test_PdfExport checks it). Upstream only forces embedding of *every*
+  // font, standard fonts included, in PDF/A-1 mode.
   // Greek letters and maths symbols the worksheet's text font lacks come
   // from another installed font, as on screen.
   m_doc->SetSystemFontFallback(true);

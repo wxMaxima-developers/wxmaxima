@@ -230,6 +230,44 @@ public:
   */
   size_t WriteCIDSet(wxOutputStream* setData);
 
+  /// Translate the character codes passed to this font
+  /**
+  * Text for the standard fonts Symbol and ZapfDingbats is written in their
+  * font specific encoding: for example "a" shows an alpha in Symbol. If such
+  * a font is replaced by a Unicode font (PDF/A, see
+  * wxPdfDocument::SetPdfA1Conformance()), the text has to be translated to
+  * the Unicode characters it denotes before it is measured or shown.
+  *
+  * \param encodingName the encoding the text is written in (\c symbol or
+  *        \c zapfdingbats); an empty name disables the translation
+  * \param requestedFont the font the application selected, which this font replaces
+  */
+  void SetCharacterMap(const wxString& encodingName, const wxPdfFont& requestedFont);
+
+  /// Get the name of the encoding text for this font is translated from
+  /**
+  * 
+eturn the encoding name, or an empty string if text is used unchanged
+  * \see SetCharacterMap()
+  */
+  wxString GetCharacterMapName() const { return m_charMapName; }
+
+  /// Get the font the application selected, if this font replaces it
+  /**
+  * 
+eturn the replaced font if a character map is set, otherwise the font itself
+  * \see SetCharacterMap()
+  */
+  wxPdfFont GetRequestedFont() const;
+
+  /// Translate text according to the character map
+  /**
+  * \param s the text in the encoding given to SetCharacterMap()
+  * 
+eturn the text in Unicode, or \c s unchanged if no character map is set
+  */
+  wxString MapText(const wxString& s) const;
+
 #if wxUSE_UNICODE
   /// Get the associated encoding converter
   /**
@@ -247,6 +285,10 @@ protected:
   wxPdfFontExtended    m_font;         ///< Extended font for accessing font data
   wxPdfSortedArrayInt* m_usedGlyphs;   ///< Array of used characters
   wxPdfChar2GlyphMap*  m_subsetGlyphs; ///< Glyph substitution map for font subsets
+
+  wxString             m_charMapName;   ///< Encoding the text for this font is written in (empty: none)
+  wxPdfArrayUint32     m_charMap;       ///< Unicode character for each code of that encoding
+  wxPdfFont            m_requestedFont; ///< Font replaced by this one, if a character map is set
 
 private:
   /// Default constructor not available

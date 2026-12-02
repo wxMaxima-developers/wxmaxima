@@ -57,8 +57,10 @@ Pdfout::Pdfout(const Configuration *const *configuration, std::unique_ptr<Cell> 
   wxPdfDocument doc(wxPORTRAIT, 595, 842, wxS("pt"));
   doc.SetCreator(wxString(wxS("wxMaxima ")) + wxS(WXMAXIMA_VERSION));
   doc.SetTitle(OutCommon::AccessibleText(m_tree.get()));
-  // Self-contained: the receiving program may not have the worksheet's fonts.
-  doc.SetEmbedAllFonts(true);
+  // No explicit "embed all fonts" here: wxPdfDC draws with the system's
+  // TrueType/OpenType fonts, which wxPdfDocument embeds by default, so the
+  // PDF is self-contained anyway (test_PdfExport checks that). Forcing it
+  // for every font only exists in PDF/A-1 mode upstream.
   // Greek letters and maths symbols the fonts lack, from another font.
   doc.SetSystemFontFallback(true);
   doc.Open();

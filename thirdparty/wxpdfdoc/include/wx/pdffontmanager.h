@@ -285,14 +285,10 @@ public:
   /**
   * Some fonts can never be embedded into a PDF document: the 14 Adobe standard
   * fonts (Courier, Helvetica, Times, Symbol and ZapfDingbats), the Adobe CJK fonts,
-  * and fonts whose licence does not allow embedding. If a document requests that
-  * all fonts are embedded (see wxPdfDocument::SetEmbedAllFonts()), such a font is
-  * replaced by an embeddable font family. This method defines which family is used
-  * as replacement for a given font family.
-  *
-  * Every PDF reader provides the standard fonts, so in embed-all-fonts mode they are
-  * only replaced if a replacement was defined with this method, or if the document
-  * conforms to PDF/A (which forbids non-embedded fonts).
+  * and fonts whose licence does not allow embedding. PDF/A forbids fonts that are
+  * not embedded, so in a PDF/A document (see wxPdfDocument::SetPdfA1Conformance())
+  * such a font is replaced by an embeddable font family. This method defines which
+  * family is used as replacement for a given font family.
   *
   * The replacement family is tried first. If it is not available, the built-in
   * list of metric-compatible free fonts is tried (see GetEmbeddableFont()).
@@ -301,15 +297,18 @@ public:
   * RegisterFont() or RegisterFontDirectory()) or be installed on the system, so
   * that it can be located via the operating system's font services.
   *
-  * \note The fonts Symbol and ZapfDingbats use a font specific encoding. Text
-  * written with them is reinterpreted using the encoding of the replacement font,
-  * so they should only be replaced by fonts with the same built-in encoding.
-  * Therefore no built-in replacements exist for these two fonts.
+  * \note The fonts Symbol and ZapfDingbats use a font specific encoding: text written
+  * with them ("a" for an alpha) is translated to the Unicode characters it denotes
+  * before a replacement font shows it. Their replacement therefore has to be a
+  * Unicode font containing these characters.
+  *
+  * The free replacement fonts, which of them have the same metrics as the standard
+  * fonts, and where to get them are described in \ref fontreplacement.
   *
   * \param fontFamily the font family (or family alias) to be replaced, i.e. @c Helvetica
   * \param replacementFamily the family of the embeddable replacement font, i.e. <tt>Liberation Sans</tt>.
   *        An empty string removes a previously defined replacement.
-  * \see GetEmbeddableFontReplacement(), GetEmbeddableFont(), wxPdfDocument::SetEmbedAllFonts()
+  * \see GetEmbeddableFontReplacement(), GetEmbeddableFont(), wxPdfDocument::SetPdfA1Conformance()
   */
   void SetEmbeddableFontReplacement(const wxString& fontFamily, const wxString& replacementFamily);
 
@@ -330,7 +329,12 @@ public:
   * \li for the Adobe standard fonts Helvetica, Times and Courier a built-in list of
   *     free fonts with compatible metrics (Liberation, Croscore, URW base 35, TeX Gyre,
   *     GNU FreeFont) followed by the common system fonts Arial, Times New Roman and
-  *     Courier New.
+  *     Courier New;
+  * \li for Symbol: Standard Symbols PS, Standard Symbols L, Symbol and OpenSymbol;
+  *     for ZapfDingbats: D050000L, Dingbats, Zapf Dingbats, Noto Sans Symbols 2 and
+  *     DejaVu Sans. Since text for these fonts is translated to Unicode for the
+  *     replacement (see SetEmbeddableFontReplacement()), a candidate is only used if
+  *     it contains those Unicode characters.
   *
   * Each candidate family is first searched among the registered fonts. If it is not
   * registered yet, wxPdfDocument tries to locate the font via the operating system
@@ -347,7 +351,7 @@ public:
   *        if @c false, only the replacement defined by SetEmbeddableFontReplacement() is tried
   * \return the embeddable font, or an invalid font if neither the font itself
   *         nor any replacement can be embedded
-  * \see SetEmbeddableFontReplacement(), wxPdfDocument::SetEmbedAllFonts()
+  * \see SetEmbeddableFontReplacement(), wxPdfDocument::SetPdfA1Conformance()
   */
   wxPdfFont GetEmbeddableFont(const wxPdfFont& font, int fontStyle = wxPDF_FONTSTYLE_REGULAR,
                               bool useBuiltInReplacements = true);
