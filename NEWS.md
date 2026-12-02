@@ -9,6 +9,8 @@
   still override them. View > Page View shows the worksheet as wide as the
   printed page, lays matrices and images out as on paper, and marks each
   page break with a dashed line, placed where printing will break the page.
+- In the page view, the area right of the page is shaded light gray (dark
+  gray in dark mode), so it is visible where the page ends.
 - The page view, the print preview, printing and the PDF export all
   measure text as a 600 dpi printer does, whatever the screen's or the
   printer's real resolution. A screen rounds every character's width to
