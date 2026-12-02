@@ -1491,6 +1491,9 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:aba92e8bb5a2cc8df560366d1f3f88dea"><td class="memItemLeft" align="right" valign="top">static wxColour&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#aba92e8bb5a2cc8df560366d1f3f88dea">TooltipMarkerColour</a> (const wxColour &amp;background)</td></tr>
 <tr class="memdesc:aba92e8bb5a2cc8df560366d1f3f88dea"><td class="mdescLeft">&#160;</td><td class="mdescRight">The color the background of a cell with a mouse-over tooltip is tinted to.  <br /></td></tr>
 <tr class="separator:aba92e8bb5a2cc8df560366d1f3f88dea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada9597ee5970da6a963318c7888e457e"><td class="memItemLeft" align="right" valign="top">static wxColour&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#ada9597ee5970da6a963318c7888e457e">OutsidePageColour</a> (const wxColour &amp;background)</td></tr>
+<tr class="memdesc:ada9597ee5970da6a963318c7888e457e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The color the page view fills the area right of the page with.  <br /></td></tr>
+<tr class="separator:ada9597ee5970da6a963318c7888e457e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a33c31133e51e360dadbf6e9bb2f31f0b"><td class="memItemLeft" align="right" valign="top"><a id="a33c31133e51e360dadbf6e9bb2f31f0b" name="a33c31133e51e360dadbf6e9bb2f31f0b"></a>
 static const wxString &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>GetEscCode</b> (const wxString &amp;<a class="el" href="ToolBarSections_8cpp.html#ae9babfa19ef17d110412cb778d8ee389">key</a>)</td></tr>
 <tr class="memdesc:a33c31133e51e360dadbf6e9bb2f31f0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieve a symbol for the escape codes that can be typed after hitting the Escape key in the worksheet. <br /></td></tr>
@@ -2625,6 +2628,35 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Run the MCP (Model Context Protocol) server, exposing the current worksheet's contents (cells, table of contents, watched variables) as read-only context an external AI tool can query over a local HTTP connection? Off by default &ndash; this is an opt-in feature, and the server only ever answers requests, it can never make <a class="el" href="classwxMaxima.html">wxMaxima</a> insert, edit or evaluate anything itself. </p>
 <p>See <a class="el" href="McpServer_8h_source.html">src/mcp/McpServer.h</a>. </p>
+
+</div>
+</div>
+<a id="ada9597ee5970da6a963318c7888e457e" name="ada9597ee5970da6a963318c7888e457e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada9597ee5970da6a963318c7888e457e">&#9670;&#160;</a></span>OutsidePageColour()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxColour Configuration::OutsidePageColour </td>
+          <td>(</td>
+          <td class="paramtype">const wxColour &amp;&#160;</td>
+          <td class="paramname"><em>background</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The color the page view fills the area right of the page with. </p>
+<p>In the page view (<a class="el" href="classConfiguration.html#ab21f13fe8d0eda353500ac96c1100684" title="Is the worksheet shown as it would be printed? (View &gt; Page view)">PageView()</a>) the worksheet is as wide as the printable part of a page; if the window is wider, what lies right of that would print on the right margin or not at all. Filling it with this color shows where the page ends. It is the document background moved a quarter of the way to a mid gray: a light gray on a light background, a dark gray on a dark one, and a background of a custom color keeps a trace of its hue. Opaque, so it looks the same on DCs that ignore alpha (MSW's plain wxDC). </p>
 
 </div>
 </div>
