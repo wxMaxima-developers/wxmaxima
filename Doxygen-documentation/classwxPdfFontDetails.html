@@ -83,7 +83,7 @@ $(function() {
 <div class="dynheader">
 Collaboration diagram for wxPdfFontDetails:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classwxPdfFontDetails__coll__graph.svg" width="162" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
+<div class="center"><iframe scrolling="no" frameborder="0" src="classwxPdfFontDetails__coll__graph.svg" width="316" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
 </div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -191,6 +191,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab8cdf6b03eeffc54c370d5a3fe1e4630"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfFontDetails.html#ab8cdf6b03eeffc54c370d5a3fe1e4630">WriteCIDSet</a> (wxOutputStream *setData)</td></tr>
 <tr class="memdesc:ab8cdf6b03eeffc54c370d5a3fe1e4630"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write CID set.  <br /></td></tr>
 <tr class="separator:ab8cdf6b03eeffc54c370d5a3fe1e4630"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a7051548ac20c164931c6d2274aad5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfFontDetails.html#a3a7051548ac20c164931c6d2274aad5d">SetCharacterMap</a> (const wxString &amp;encodingName, const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;requestedFont)</td></tr>
+<tr class="memdesc:a3a7051548ac20c164931c6d2274aad5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate the character codes passed to this font.  <br /></td></tr>
+<tr class="separator:a3a7051548ac20c164931c6d2274aad5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aecd60f797da82c1a0c816a5e0f3f075e"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfFontDetails.html#aecd60f797da82c1a0c816a5e0f3f075e">GetCharacterMapName</a> () const</td></tr>
+<tr class="memdesc:aecd60f797da82c1a0c816a5e0f3f075e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the name of the encoding text for this font is translated from.  <br /></td></tr>
+<tr class="separator:aecd60f797da82c1a0c816a5e0f3f075e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afc8f91b7d95e9d49733ab3050eb7306a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classwxPdfFont.html">wxPdfFont</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfFontDetails.html#afc8f91b7d95e9d49733ab3050eb7306a">GetRequestedFont</a> () const</td></tr>
+<tr class="memdesc:afc8f91b7d95e9d49733ab3050eb7306a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the font the application selected, if this font replaces it.  <br /></td></tr>
+<tr class="separator:afc8f91b7d95e9d49733ab3050eb7306a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a24c19a92c5955fe8ed5c3d39281f7cca"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfFontDetails.html#a24c19a92c5955fe8ed5c3d39281f7cca">MapText</a> (const wxString &amp;s) const</td></tr>
+<tr class="memdesc:a24c19a92c5955fe8ed5c3d39281f7cca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate text according to the character map.  <br /></td></tr>
+<tr class="separator:a24c19a92c5955fe8ed5c3d39281f7cca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -222,6 +234,18 @@ wxPdfSortedArrayInt *&#160;</td><td class="memItemRight" valign="bottom"><b>m_us
 wxPdfChar2GlyphMap *&#160;</td><td class="memItemRight" valign="bottom"><b>m_subsetGlyphs</b></td></tr>
 <tr class="memdesc:a0bdd42e009a466aa1f76e58ef6cb5cb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Glyph substitution map for font subsets. <br /></td></tr>
 <tr class="separator:a0bdd42e009a466aa1f76e58ef6cb5cb9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5657d50bd163a052a52b70dd9728636"><td class="memItemLeft" align="right" valign="top"><a id="ad5657d50bd163a052a52b70dd9728636" name="ad5657d50bd163a052a52b70dd9728636"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_charMapName</b></td></tr>
+<tr class="memdesc:ad5657d50bd163a052a52b70dd9728636"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encoding the text for this font is written in (empty: none) <br /></td></tr>
+<tr class="separator:ad5657d50bd163a052a52b70dd9728636"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbfdf428b30c89198b8d2edc22fe2eb1"><td class="memItemLeft" align="right" valign="top"><a id="afbfdf428b30c89198b8d2edc22fe2eb1" name="afbfdf428b30c89198b8d2edc22fe2eb1"></a>
+wxPdfArrayUint32&#160;</td><td class="memItemRight" valign="bottom"><b>m_charMap</b></td></tr>
+<tr class="memdesc:afbfdf428b30c89198b8d2edc22fe2eb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unicode character for each code of that encoding. <br /></td></tr>
+<tr class="separator:afbfdf428b30c89198b8d2edc22fe2eb1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65018f348952566bd54108c4ee4a28e6"><td class="memItemLeft" align="right" valign="top"><a id="a65018f348952566bd54108c4ee4a28e6" name="a65018f348952566bd54108c4ee4a28e6"></a>
+<a class="el" href="classwxPdfFont.html">wxPdfFont</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_requestedFont</b></td></tr>
+<tr class="memdesc:a65018f348952566bd54108c4ee4a28e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Font replaced by this one, if a character map is set. <br /></td></tr>
+<tr class="separator:a65018f348952566bd54108c4ee4a28e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Class representing the font manager. </p>
@@ -382,6 +406,34 @@ wxPdfChar2GlyphMap *&#160;</td><td class="memItemRight" valign="bottom"><b>m_sub
 
 <p>Get the name of the base encoding of the font. </p>
 <dl class="section return"><dt>Returns</dt><dd>the name of the base encoding </dd></dl>
+
+</div>
+</div>
+<a id="aecd60f797da82c1a0c816a5e0f3f075e" name="aecd60f797da82c1a0c816a5e0f3f075e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecd60f797da82c1a0c816a5e0f3f075e">&#9670;&#160;</a></span>GetCharacterMapName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString wxPdfFontDetails::GetCharacterMapName </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the name of the encoding text for this font is translated from. </p>
+<p>eturn the encoding name, or an empty string if text is used unchanged </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfFontDetails.html#a3a7051548ac20c164931c6d2274aad5d" title="Translate the character codes passed to this font.">SetCharacterMap()</a> </dd></dl>
 
 </div>
 </div>
@@ -644,6 +696,26 @@ wxPdfChar2GlyphMap *&#160;</td><td class="memItemRight" valign="bottom"><b>m_sub
 
 </div>
 </div>
+<a id="afc8f91b7d95e9d49733ab3050eb7306a" name="afc8f91b7d95e9d49733ab3050eb7306a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc8f91b7d95e9d49733ab3050eb7306a">&#9670;&#160;</a></span>GetRequestedFont()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classwxPdfFont.html">wxPdfFont</a> wxPdfFontDetails::GetRequestedFont </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get the font the application selected, if this font replaces it. </p>
+<p>eturn the replaced font if a character map is set, otherwise the font itself </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfFontDetails.html#a3a7051548ac20c164931c6d2274aad5d" title="Translate the character codes passed to this font.">SetCharacterMap()</a> </dd></dl>
+
+</div>
+</div>
 <a id="a6581fa33eaae045bdaf5f49359c1ffad" name="a6581fa33eaae045bdaf5f49359c1ffad"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6581fa33eaae045bdaf5f49359c1ffad">&#9670;&#160;</a></span>GetStringWidth()</h2>
 
@@ -766,6 +838,66 @@ wxPdfChar2GlyphMap *&#160;</td><td class="memItemRight" valign="bottom"><b>m_sub
 
 <p>Check whether the font has differences to WinAnsi encoding. </p>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if the font has encoding differences, <code>false</code> otherwise </dd></dl>
+
+</div>
+</div>
+<a id="a24c19a92c5955fe8ed5c3d39281f7cca" name="a24c19a92c5955fe8ed5c3d39281f7cca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24c19a92c5955fe8ed5c3d39281f7cca">&#9670;&#160;</a></span>MapText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString wxPdfFontDetails::MapText </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>s</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Translate text according to the character map. </p>
+<pre class="fragment">\param s the text in the encoding given to SetCharacterMap()
+</pre><p> eturn the text in Unicode, or <code>s</code> unchanged if no character map is set </p>
+
+</div>
+</div>
+<a id="a3a7051548ac20c164931c6d2274aad5d" name="a3a7051548ac20c164931c6d2274aad5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a7051548ac20c164931c6d2274aad5d">&#9670;&#160;</a></span>SetCharacterMap()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxPdfFontDetails::SetCharacterMap </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>encodingName</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;&#160;</td>
+          <td class="paramname"><em>requestedFont</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Translate the character codes passed to this font. </p>
+<p>Text for the standard fonts Symbol and ZapfDingbats is written in their font specific encoding: for example "a" shows an alpha in Symbol. If such a font is replaced by a Unicode font (PDF/A, see <a class="el" href="classwxPdfDocument.html#a1103eeab93bc0a62eb3c51787482fffc" title="Set PDF/A-1b conformance.">wxPdfDocument::SetPdfA1Conformance()</a>), the text has to be translated to the Unicode characters it denotes before it is measured or shown.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">encodingName</td><td>the encoding the text is written in (<code>symbol</code> or <code>zapfdingbats</code>); an empty name disables the translation </td></tr>
+    <tr><td class="paramname">requestedFont</td><td>the font the application selected, which this font replaces </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

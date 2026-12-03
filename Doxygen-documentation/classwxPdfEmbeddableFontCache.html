@@ -75,7 +75,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Fonts resolved by <a class="el" href="classwxPdfDocument.html#ad1d6d66d625a445b096799ab78a67b4b" title="Get the font to be used for a selected font, honouring the embed-all-fonts mode.">wxPdfDocument::GetFontToEmbed()</a> (embed-all-fonts mode)  
+<p>Fonts resolved by <a class="el" href="classwxPdfDocument.html#ad1d6d66d625a445b096799ab78a67b4b" title="Get the font to be used for a selected font, honouring PDF/A&#39;s font rules.">wxPdfDocument::GetFontToEmbed()</a> (PDF/A)  
  <a href="classwxPdfEmbeddableFontCache.html#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -84,11 +84,32 @@ Data Fields</h2></td></tr>
 std::map&lt; wxString, <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_fonts</b></td></tr>
 <tr class="memdesc:ad3166b7fbeaf916fe84507c05b3b3d64"><td class="mdescLeft">&#160;</td><td class="mdescRight">maps "font name|style" to the font to be used <br /></td></tr>
 <tr class="separator:ad3166b7fbeaf916fe84507c05b3b3d64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5ea0341a776d28aa33a247b60c017b9d"><td class="memItemLeft" align="right" valign="top">std::map&lt; wxString, wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfEmbeddableFontCache.html#a5ea0341a776d28aa33a247b60c017b9d">m_replacedFamilies</a></td></tr>
+<tr class="memdesc:a5ea0341a776d28aa33a247b60c017b9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps the lower case family of a replacement font to the family it replaces.  <br /></td></tr>
+<tr class="separator:a5ea0341a776d28aa33a247b60c017b9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Fonts resolved by <a class="el" href="classwxPdfDocument.html#ad1d6d66d625a445b096799ab78a67b4b" title="Get the font to be used for a selected font, honouring the embed-all-fonts mode.">wxPdfDocument::GetFontToEmbed()</a> (embed-all-fonts mode) </p>
+<div class="textblock"><p>Fonts resolved by <a class="el" href="classwxPdfDocument.html#ad1d6d66d625a445b096799ab78a67b4b" title="Get the font to be used for a selected font, honouring PDF/A&#39;s font rules.">wxPdfDocument::GetFontToEmbed()</a> (PDF/A) </p>
 <p>Looking up an embeddable replacement may involve the operating system's font services, so the result is remembered per document. <a class="el" href="classA.html">A</a> cached invalid font means that no embeddable font was found; the warning about it has already been logged. </p>
-</div><hr/>The documentation for this class was generated from the following file:<ul>
+</div><h2 class="groupheader">Field Documentation</h2>
+<a id="a5ea0341a776d28aa33a247b60c017b9d" name="a5ea0341a776d28aa33a247b60c017b9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ea0341a776d28aa33a247b60c017b9d">&#9670;&#160;</a></span>m_replacedFamilies</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;wxString, wxString&gt; wxPdfEmbeddableFontCache::m_replacedFamilies</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Maps the lower case family of a replacement font to the family it replaces. </p>
+<p>Changing only the style (SetFont(wxEmptyString, wxS("B"))) looks up the current font's family, which is the replacement family. If that family lacks the style (or its name isn't known to the operating system, as happened with the URW fonts on macOS), the replaced family is resolved again instead. </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li>thirdparty/wxpdfdoc/src/<a class="el" href="pdfdocument_8cpp.html">pdfdocument.cpp</a></li>
 </ul>
 </div><!-- contents -->

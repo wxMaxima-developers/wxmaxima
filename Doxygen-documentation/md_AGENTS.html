@@ -284,7 +284,8 @@ Architecture &amp; GUI</h1>
 - &lt;strong&gt;PDF export (&lt;tt&gt;src/graphical_io/PdfExport.{h,cpp}&lt;/tt&gt;, &lt;tt&gt;cmake/WxmPdfDoc.cmake&lt;/tt&gt;)
   draws the worksheet with the cells' own &lt;tt&gt;Draw()&lt;/tt&gt; onto a &lt;tt&gt;wxPdfDC&lt;/tt&gt; from
   wxPdfDocument, vendored in &lt;tt&gt;thirdparty/wxpdfdoc&lt;/tt&gt; (a copy of the parts of
-  our fork wxMaxima-developers/wxpdfdoc we compile, built into a static
+  upstream utelle/wxpdfdoc we compile &amp;ndash; its &lt;tt&gt;wxmaxima-features&lt;/tt&gt; branch,
+  where utelle merged our changes in 2026-12 &amp;ndash; built into a static
   library by our own CMake).&lt;/strong&gt; It was a git submodule until 2026-11, but
   GitHub's automatic "Source code" archives never contain submodules, so
   everyone building from one got no PDF export. &lt;strong&gt;Never edit the vendored
@@ -293,11 +294,13 @@ Architecture &amp; GUI</h1>
   copies only what &lt;tt&gt;thirdparty/CMakeLists.txt&lt;/tt&gt; compiles (no samples, docs,
   font definition files, brotli encoder or zint), so a source file added to
   that CMake list has to be added to the script too. The
-  &lt;tt&gt;update_wxpdfdoc&lt;/tt&gt; workflow runs the script and opens a PR: by hand from
-  the fork's main, and on a monthly schedule only once the repository
-  variable &lt;tt&gt;WXPDFDOC_SCHEDULED_SOURCE&lt;/tt&gt; is set &amp;ndash; to &lt;tt&gt;upstream&lt;/tt&gt; once
-  utelle/wxpdfdoc has our changes (then drop the &lt;tt&gt;SetEmbedAllFonts(true)&lt;/tt&gt;
-  calls; see the workflow's header). &lt;tt&gt;-DWXM_USE_WXPDFDOC=OFF&lt;/tt&gt; still turns
+  &lt;tt&gt;update_wxpdfdoc&lt;/tt&gt; workflow runs the script and opens a PR: by hand
+  (from upstream's &lt;tt&gt;wxmaxima-features&lt;/tt&gt; by default, switch to its releases
+  once one contains that branch), and monthly once the repository variable
+  &lt;tt&gt;WXPDFDOC_SCHEDULED_SOURCE&lt;/tt&gt; is set; see the workflow's header. There is no
+  &lt;tt&gt;SetEmbedAllFonts()&lt;/tt&gt; upstream: the system TrueType/OpenType fonts
+  &lt;tt&gt;wxPdfDC&lt;/tt&gt; uses are embedded by default, and forcing it for every font
+  happens only in PDF/A-1 mode. &lt;tt&gt;-DWXM_USE_WXPDFDOC=OFF&lt;/tt&gt; still turns
   the export off; the configure summary and Help &gt; Troubleshooting then say
   why (&lt;tt&gt;WXM_WXPDFDOC_MISSING_REASON&lt;/tt&gt; in &lt;tt&gt;BuildConfig.h&lt;/tt&gt;), as they do when
   fontconfig is missing. CodeQL and Coverity build with it off, because
@@ -305,10 +308,11 @@ Architecture &amp; GUI</h1>
   leave compiled paths out; flawfinder prunes &lt;tt&gt;thirdparty&lt;/tt&gt;, and clang-tidy's
   file regex is anchored to &lt;tt&gt;^\$PWD/src/&lt;/tt&gt;. Things worth
   knowing before changing it:
-  - &lt;strong&gt;The fork is where PDF features belong&lt;/strong&gt;: font fallback, embedding all
-    fonts and tagging live there, with tests (&lt;tt&gt;make check&lt;/tt&gt;), so they can go
-    upstream to utelle/wxpdfdoc later. A fork fix is a PR there plus a
-    run of &lt;tt&gt;thirdparty/update-wxpdfdoc.sh&lt;/tt&gt; (or the workflow) here.
+  - &lt;strong&gt;PDF features belong in wxPdfDocument, not here&lt;/strong&gt;: font fallback,
+    PDF/A font embedding and tagging live there, with tests (&lt;tt&gt;make check&lt;/tt&gt;).
+    A fix is a PR to our fork wxMaxima-developers/wxpdfdoc and from there to
+    utelle/wxpdfdoc, then a run of &lt;tt&gt;thirdparty/update-wxpdfdoc.sh&lt;/tt&gt; (or the
+    workflow) here &amp;ndash; vendor the fork only while upstream lacks the change.
   - &lt;strong&gt;Text size&lt;/strong&gt;: &lt;tt&gt;wxPdfDC&lt;/tt&gt; scaled fonts by the &lt;em&gt;screen's&lt;/em&gt; PPI (72 on macOS),
     so output differed between machines; &lt;tt&gt;SetFontResolution(96)&lt;/tt&gt; pins it,
     matching the 96-dpi layout the export does (zoom = 720/96 x print scale).

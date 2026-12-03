@@ -101,7 +101,7 @@ var searchData=
   ['registerfont_98',['RegisterFont',['../classwxPdfFontManager.html#a4e31ef2620841368d091d08c8c1d1833',1,'wxPdfFontManager::RegisterFont(const wxFont &amp;font, const wxString &amp;aliasName=wxEmptyString)'],['../classwxPdfFontManager.html#ad66421605717f4a8c65b2b161d399d8c',1,'wxPdfFontManager::RegisterFont(const wxString &amp;fontFileName, const wxString &amp;aliasName=wxEmptyString, int fontIndex=0)'],['../classwxPdfFontManager.html#a4fca2e4c2e84a99e081c711a5aa33598',1,'wxPdfFontManager::RegisterFont(const char *fontData, size_t fontDataSize, const wxString &amp;aliasName=wxEmptyString)']]],
   ['registerfontcjk_99',['RegisterFontCJK',['../classwxPdfFontManager.html#a9a2773081fadb66a897dfbf713b07558',1,'wxPdfFontManager']]],
   ['registerfontcollection_100',['RegisterFontCollection',['../classwxPdfFontManager.html#ab9bec2b52204e5d0349d97fc94b20102',1,'wxPdfFontManager']]],
-  ['registerfontdetails_101',['RegisterFontDetails',['../classwxPdfDocument.html#ad977e1cae0c08cf5a44506e1a499d6f8',1,'wxPdfDocument']]],
+  ['registerfontdetails_101',['RegisterFontDetails',['../classwxPdfDocument.html#a1f210b3a3233a5f8b09d9e64f43462f3',1,'wxPdfDocument']]],
   ['registerfontdirectory_102',['RegisterFontDirectory',['../classwxPdfFontManager.html#a3c4297e4c901bbb209f9dfd8424c81dd',1,'wxPdfFontManager']]],
   ['registersystemfonts_103',['RegisterSystemFonts',['../classwxPdfFontManager.html#a09912e24ce09669d88775ef197bf2847',1,'wxPdfFontManager']]],
   ['regularpolygon_104',['RegularPolygon',['../classwxPdfDocument.html#a9a6596a92a913eb0956b8ff66e2bc608',1,'wxPdfDocument']]],

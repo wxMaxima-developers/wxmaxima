@@ -428,12 +428,6 @@ virtual bool&#160;</td><td class="memItemRight" valign="bottom"><b>AddRadialGrad
 <tr class="memitem:affe76860b7b23db99955768da905c7aa"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#affe76860b7b23db99955768da905c7aa">GetFontSubsetting</a> () const</td></tr>
 <tr class="memdesc:affe76860b7b23db99955768da905c7aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the font embedding mode.  <br /></td></tr>
 <tr class="separator:affe76860b7b23db99955768da905c7aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afb827b605820f81f621d848bb4bcc59b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#afb827b605820f81f621d848bb4bcc59b">SetEmbedAllFonts</a> (bool embedAllFonts=true)</td></tr>
-<tr class="memdesc:afb827b605820f81f621d848bb4bcc59b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets whether all fonts used in the document have to be embedded.  <br /></td></tr>
-<tr class="separator:afb827b605820f81f621d848bb4bcc59b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adad36d28c7fdc4f769312f2d21f96605"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#adad36d28c7fdc4f769312f2d21f96605">GetEmbedAllFonts</a> () const</td></tr>
-<tr class="memdesc:adad36d28c7fdc4f769312f2d21f96605"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether all fonts used in the document have to be embedded.  <br /></td></tr>
-<tr class="separator:adad36d28c7fdc4f769312f2d21f96605"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7cad930ac5945f6c356a181d942d8ca3"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#a7cad930ac5945f6c356a181d942d8ca3">AddFont</a> (const wxString &amp;family, const wxString &amp;style=wxEmptyString, const wxString &amp;file=wxEmptyString)</td></tr>
 <tr class="memdesc:a7cad930ac5945f6c356a181d942d8ca3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Imports a TrueType, TrueTypeUnicode or Type1 font and makes it available.  <br /></td></tr>
 <tr class="separator:a7cad930ac5945f6c356a181d942d8ca3"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -903,10 +897,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:af4747fab307ee8fa88a1d4bb3e36e465"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select font based on <a class="el" href="classwxPdfFont.html" title="Class representing a font providing a basic interface.">wxPdfFont</a> object.  <br /></td></tr>
 <tr class="separator:af4747fab307ee8fa88a1d4bb3e36e465"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad1d6d66d625a445b096799ab78a67b4b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classwxPdfFont.html">wxPdfFont</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#ad1d6d66d625a445b096799ab78a67b4b">GetFontToEmbed</a> (const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;font, int style)</td></tr>
-<tr class="memdesc:ad1d6d66d625a445b096799ab78a67b4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the font to be used for a selected font, honouring the embed-all-fonts mode.  <br /></td></tr>
+<tr class="memdesc:ad1d6d66d625a445b096799ab78a67b4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the font to be used for a selected font, honouring PDF/A's font rules.  <br /></td></tr>
 <tr class="separator:ad1d6d66d625a445b096799ab78a67b4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad3c4b854488f870910c76b488436a14d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classwxPdfFont.html">wxPdfFont</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#ad3c4b854488f870910c76b488436a14d">FindEmbeddableFont</a> (const wxString &amp;family, int style)</td></tr>
-<tr class="memdesc:ad3c4b854488f870910c76b488436a14d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find an embeddable font for a family that is not registered (embed-all-fonts mode)  <br /></td></tr>
+<tr class="memdesc:ad3c4b854488f870910c76b488436a14d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find an embeddable font for a family that is not registered (PDF/A)  <br /></td></tr>
 <tr class="separator:ad3c4b854488f870910c76b488436a14d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a489ed6c54cb0e5c4415bb1e2da4424c8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#a489ed6c54cb0e5c4415bb1e2da4424c8">SetFontSize</a> (double size, bool setSize)</td></tr>
 <tr class="memdesc:a489ed6c54cb0e5c4415bb1e2da4424c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines the size of the current font.  <br /></td></tr>
@@ -1113,9 +1107,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowTextRun</b> (cons
 <tr class="memitem:af8d0b16543ba69858ebf92813d6f77dc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#af8d0b16543ba69858ebf92813d6f77dc">FindFallbackSlot</a> (wxUint32 codePoint, const wxString &amp;chr)</td></tr>
 <tr class="memdesc:af8d0b16543ba69858ebf92813d6f77dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find the fallback font slot for a single code point.  <br /></td></tr>
 <tr class="separator:af8d0b16543ba69858ebf92813d6f77dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad977e1cae0c08cf5a44506e1a499d6f8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classwxPdfFontDetails.html">wxPdfFontDetails</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#ad977e1cae0c08cf5a44506e1a499d6f8">RegisterFontDetails</a> (const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;font)</td></tr>
-<tr class="memdesc:ad977e1cae0c08cf5a44506e1a499d6f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make sure that a font is known to the document (and to the current template)  <br /></td></tr>
-<tr class="separator:ad977e1cae0c08cf5a44506e1a499d6f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1f210b3a3233a5f8b09d9e64f43462f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classwxPdfFontDetails.html">wxPdfFontDetails</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxPdfDocument.html#a1f210b3a3233a5f8b09d9e64f43462f3">RegisterFontDetails</a> (const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;font, const wxString &amp;charMapName=wxEmptyString, const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;requestedFont=<a class="el" href="classwxPdfFont.html">wxPdfFont</a>())</td></tr>
+<tr class="memdesc:a1f210b3a3233a5f8b09d9e64f43462f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make sure that a font is known to the document (and to the current template)  <br /></td></tr>
+<tr class="separator:a1f210b3a3233a5f8b09d9e64f43462f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8473d4ce78a37dc72c3b2b4e398e6a6c"><td class="memItemLeft" align="right" valign="top"><a id="a8473d4ce78a37dc72c3b2b4e398e6a6c" name="a8473d4ce78a37dc72c3b2b4e398e6a6c"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowGlyph</b> (wxUint32 glyph)</td></tr>
 <tr class="memdesc:a8473d4ce78a37dc72c3b2b4e398e6a6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show a single glyph. <br /></td></tr>
@@ -1435,7 +1429,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>wxPdfTable</b></td><
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if the font was added, <code>false</code> if the font is invalid </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Font fallback is disabled by default. </dd>
 <dd>
-If all fonts have to be embedded (<a class="el" href="classwxPdfDocument.html#afb827b605820f81f621d848bb4bcc59b" title="Sets whether all fonts used in the document have to be embedded.">SetEmbedAllFonts()</a>, PDF/A-1), the same rules apply to fallback fonts as to the current font. </dd></dl>
+In PDF/A-1 documents, which have to embed all fonts, the same embedding rules apply to fallback fonts as to the current font. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#a6580bcd600fb91ad65606979fdf605e5" title="Removes all fonts from the list of fallback fonts.">ClearFallbackFonts()</a>, <a class="el" href="classwxPdfDocument.html#a7f06b3e77f4acd40780847344b5325c7" title="Enables or disables the search for fallback fonts among the installed system fonts.">SetSystemFontFallback()</a> </dd></dl>
 
 </div>
@@ -2005,8 +1999,8 @@ If all fonts have to be embedded (<a class="el" href="classwxPdfDocument.html#af
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>(wxLANDSCAPE, 210, 148);</div>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
 <div class="ttc" id="aclasswxPdfDocument_html"><div class="ttname"><a href="classwxPdfDocument.html">wxPdfDocument</a></div><div class="ttdoc">Class representing a PDF document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.h:176</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a1f9a36fb7ee1f809a498ecbfab410285"><div class="ttname"><a href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">wxPdfDocument::SaveAsFile</a></div><div class="ttdeci">virtual bool SaveAsFile(const wxString &amp;name=wxEmptyString)</div><div class="ttdoc">Saves the document to a file on disk.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2233</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_af931354bb12179d2cb240c4d48c250f5"><div class="ttname"><a href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">wxPdfDocument::AddPage</a></div><div class="ttdeci">virtual void AddPage(int orientation=-1, bool useDefaultPageSize=true)</div><div class="ttdoc">Adds a new page to the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:686</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a1f9a36fb7ee1f809a498ecbfab410285"><div class="ttname"><a href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">wxPdfDocument::SaveAsFile</a></div><div class="ttdeci">virtual bool SaveAsFile(const wxString &amp;name=wxEmptyString)</div><div class="ttdoc">Saves the document to a file on disk.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2241</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_af931354bb12179d2cb240c4d48c250f5"><div class="ttname"><a href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">wxPdfDocument::AddPage</a></div><div class="ttdeci">virtual void AddPage(int orientation=-1, bool useDefaultPageSize=true)</div><div class="ttdoc">Adds a new page to the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:694</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -5354,7 +5348,7 @@ R: right align</li>
 </table>
 </div><div class="memdoc">
 
-<p>Find an embeddable font for a family that is not registered (embed-all-fonts mode) </p>
+<p>Find an embeddable font for a family that is not registered (PDF/A) </p>
 <p>Used if a font family requested by name is not registered with the requested style, for example to select the bold style of a replacement font family that was located via the operating system. The result (including failure) is cached per document. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">family</td><td>the requested font family </td></tr>
@@ -5578,35 +5572,6 @@ R: right align</li>
 
 <p>Gets the colour used for all drawing operations. </p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2" title="Defines the colour used for all drawing operations.">SetDrawColour()</a> </dd></dl>
-
-</div>
-</div>
-<a id="adad36d28c7fdc4f769312f2d21f96605" name="adad36d28c7fdc4f769312f2d21f96605"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adad36d28c7fdc4f769312f2d21f96605">&#9670;&#160;</a></span>GetEmbedAllFonts()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual bool wxPdfDocument::GetEmbedAllFonts </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Returns whether all fonts used in the document have to be embedded. </p>
-<dl class="section return"><dt>Returns</dt><dd><code>true</code> if all fonts will be embedded, <code>false</code> otherwise </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>This reflects the setting of <a class="el" href="classwxPdfDocument.html#afb827b605820f81f621d848bb4bcc59b" title="Sets whether all fonts used in the document have to be embedded.">SetEmbedAllFonts()</a> only; PDF/A-1 conformance implies embedding of all fonts in any case. </dd></dl>
 
 </div>
 </div>
@@ -5888,8 +5853,8 @@ R: right align</li>
 </table>
 </div><div class="memdoc">
 
-<p>Get the font to be used for a selected font, honouring the embed-all-fonts mode. </p>
-<p>If all fonts have to be embedded (see <a class="el" href="classwxPdfDocument.html#afb827b605820f81f621d848bb4bcc59b" title="Sets whether all fonts used in the document have to be embedded.">SetEmbedAllFonts()</a>), this returns an embeddable version of the font or an embeddable replacement. If neither exists, a warning is logged once per font and the font itself is returned. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Get the font to be used for a selected font, honouring PDF/A's font rules. </p>
+<p>PDF/A forbids fonts that are not embedded. In a PDF/A document (see <a class="el" href="classwxPdfDocument.html#a1103eeab93bc0a62eb3c51787482fffc" title="Set PDF/A-1b conformance.">SetPdfA1Conformance()</a>) this returns an embeddable version of the font or an embeddable replacement (see <a class="el" href="classwxPdfFontManager.html#a28b514b1f6710d71c03c641d6a061eff" title="Get an embeddable version of a font.">wxPdfFontManager::GetEmbeddableFont()</a>); if neither exists, a warning is logged once per font and the font itself is returned. In other documents the font is returned unchanged. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">font</td><td>the selected font </td></tr>
     <tr><td class="paramname">style</td><td>the requested font style </td></tr>
@@ -6522,14 +6487,14 @@ R: right align</li>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6">SetLineWidth</a>(1);</div>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">Cell</a>(w, 9, title, <a class="code hl_define" href="pdfproperties_8h.html#a6978c6dd2c8fd18e4497ba14e0faaef4">wxPDF_BORDER_FRAME</a>, 1, <a class="code hl_enumvalue" href="pdfproperties_8h.html#ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441">wxPDF_ALIGN_CENTER</a>, 1);</div>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
-<div class="ttc" id="aclasswxPdfDocument_html_a2b5088a06845beb8c31c09dc61ecf3d6"><div class="ttname"><a href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6">wxPdfDocument::SetLineWidth</a></div><div class="ttdeci">virtual void SetLineWidth(double width)</div><div class="ttdoc">Defines the line width.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:837</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a3f9852310dec5e2b0a12f68a515cced7"><div class="ttname"><a href="classwxPdfDocument.html#a3f9852310dec5e2b0a12f68a515cced7">wxPdfDocument::GetStringWidth</a></div><div class="ttdeci">virtual double GetStringWidth(const wxString &amp;s, double charSpacing=0)</div><div class="ttdoc">Returns the length of a string in user unit.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1104</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a9b3235929a2014b2eb4a5cffe6cbe3b7"><div class="ttname"><a href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">wxPdfDocument::SetFont</a></div><div class="ttdeci">virtual bool SetFont(const wxString &amp;family, const wxString &amp;style=wxEmptyString, double size=0)</div><div class="ttdoc">Sets the font used to print character strings.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:895</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_aa74c79eed96713dc1340ecca9bccfc8e"><div class="ttname"><a href="classwxPdfDocument.html#aa74c79eed96713dc1340ecca9bccfc8e">wxPdfDocument::SetX</a></div><div class="ttdeci">virtual void SetX(double x)</div><div class="ttdoc">Defines the abscissa of the current position.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2546</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_aa918843278bbd146bba7aa5100e6f4f2"><div class="ttname"><a href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2">wxPdfDocument::SetDrawColour</a></div><div class="ttdeci">virtual void SetDrawColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for all drawing operations.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3052</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_abd05264ea43ee66b2e4191ca604a4863"><div class="ttname"><a href="classwxPdfDocument.html#abd05264ea43ee66b2e4191ca604a4863">wxPdfDocument::SetTextColour</a></div><div class="ttdeci">virtual void SetTextColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for text.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3260</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_ac80cfa0960299a4f685f709292a61024"><div class="ttname"><a href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">wxPdfDocument::Cell</a></div><div class="ttdeci">virtual void Cell(double w, double h=0., const wxString &amp;txt=wxEmptyString, int border=wxPDF_BORDER_NONE, int ln=0, int align=wxPDF_ALIGN_LEFT, int fill=0, const wxPdfLink &amp;link=wxPdfLink(-1))</div><div class="ttdoc">Prints a cell (rectangular area) with optional borders, background colour and character string.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1228</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_ad3cfd0980c0714361e03fce415cca5f4"><div class="ttname"><a href="classwxPdfDocument.html#ad3cfd0980c0714361e03fce415cca5f4">wxPdfDocument::SetFillColour</a></div><div class="ttdeci">virtual void SetFillColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for all filling operations.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3147</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a2b5088a06845beb8c31c09dc61ecf3d6"><div class="ttname"><a href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6">wxPdfDocument::SetLineWidth</a></div><div class="ttdeci">virtual void SetLineWidth(double width)</div><div class="ttdoc">Defines the line width.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:845</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a3f9852310dec5e2b0a12f68a515cced7"><div class="ttname"><a href="classwxPdfDocument.html#a3f9852310dec5e2b0a12f68a515cced7">wxPdfDocument::GetStringWidth</a></div><div class="ttdeci">virtual double GetStringWidth(const wxString &amp;s, double charSpacing=0)</div><div class="ttdoc">Returns the length of a string in user unit.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1112</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a9b3235929a2014b2eb4a5cffe6cbe3b7"><div class="ttname"><a href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">wxPdfDocument::SetFont</a></div><div class="ttdeci">virtual bool SetFont(const wxString &amp;family, const wxString &amp;style=wxEmptyString, double size=0)</div><div class="ttdoc">Sets the font used to print character strings.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:903</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_aa74c79eed96713dc1340ecca9bccfc8e"><div class="ttname"><a href="classwxPdfDocument.html#aa74c79eed96713dc1340ecca9bccfc8e">wxPdfDocument::SetX</a></div><div class="ttdeci">virtual void SetX(double x)</div><div class="ttdoc">Defines the abscissa of the current position.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2554</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_aa918843278bbd146bba7aa5100e6f4f2"><div class="ttname"><a href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2">wxPdfDocument::SetDrawColour</a></div><div class="ttdeci">virtual void SetDrawColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for all drawing operations.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3077</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_abd05264ea43ee66b2e4191ca604a4863"><div class="ttname"><a href="classwxPdfDocument.html#abd05264ea43ee66b2e4191ca604a4863">wxPdfDocument::SetTextColour</a></div><div class="ttdeci">virtual void SetTextColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for text.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3285</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_ac80cfa0960299a4f685f709292a61024"><div class="ttname"><a href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">wxPdfDocument::Cell</a></div><div class="ttdeci">virtual void Cell(double w, double h=0., const wxString &amp;txt=wxEmptyString, int border=wxPDF_BORDER_NONE, int ln=0, int align=wxPDF_ALIGN_LEFT, int fill=0, const wxPdfLink &amp;link=wxPdfLink(-1))</div><div class="ttdoc">Prints a cell (rectangular area) with optional borders, background colour and character string.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1236</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_ad3cfd0980c0714361e03fce415cca5f4"><div class="ttname"><a href="classwxPdfDocument.html#ad3cfd0980c0714361e03fce415cca5f4">wxPdfDocument::SetFillColour</a></div><div class="ttdeci">virtual void SetFillColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for all filling operations.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3172</div></div>
 <div class="ttc" id="apdfproperties_8h_html_ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441"><div class="ttname"><a href="pdfproperties_8h.html#ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441">wxPDF_ALIGN_CENTER</a></div><div class="ttdeci">@ wxPDF_ALIGN_CENTER</div><div class="ttdoc">Center alignment (or middle alignment for vertical)</div><div class="ttdef"><b>Definition:</b> pdfproperties.h:166</div></div>
 </div><!-- fragment --> </dd></dl>
 
@@ -8342,8 +8307,8 @@ or a combination of them. </td></tr>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">SetFont</a>(wxS(<span class="stringliteral">&quot;&quot;</span>), wxS(<span class="stringliteral">&quot;I&quot;</span>));</div>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">Cell</a>(0, 5, wxS(<span class="stringliteral">&quot;(end of excerpt)&quot;</span>));</div>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
-<div class="ttc" id="aclasswxPdfDocument_html_a8db0f9cbd771b36bb3194bb45875a55f"><div class="ttname"><a href="classwxPdfDocument.html#a8db0f9cbd771b36bb3194bb45875a55f">wxPdfDocument::Ln</a></div><div class="ttdeci">virtual void Ln(double h=-1)</div><div class="ttdoc">Performs a line break.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2204</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_af5d7be7e00c323e6319806354f3955d3"><div class="ttname"><a href="classwxPdfDocument.html#af5d7be7e00c323e6319806354f3955d3">wxPdfDocument::MultiCell</a></div><div class="ttdeci">virtual int MultiCell(double w, double h, const wxString &amp;txt, int border=0, int align=wxPDF_ALIGN_JUSTIFY, int fill=0, int maxline=0)</div><div class="ttdoc">This method allows printing text with line breaks.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1404</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a8db0f9cbd771b36bb3194bb45875a55f"><div class="ttname"><a href="classwxPdfDocument.html#a8db0f9cbd771b36bb3194bb45875a55f">wxPdfDocument::Ln</a></div><div class="ttdeci">virtual void Ln(double h=-1)</div><div class="ttdoc">Performs a line break.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2212</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_af5d7be7e00c323e6319806354f3955d3"><div class="ttname"><a href="classwxPdfDocument.html#af5d7be7e00c323e6319806354f3955d3">wxPdfDocument::MultiCell</a></div><div class="ttdeci">virtual int MultiCell(double w, double h, const wxString &amp;txt, int border=0, int align=wxPDF_ALIGN_JUSTIFY, int fill=0, int maxline=0)</div><div class="ttdoc">This method allows printing text with line breaks.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1412</div></div>
 </div><!-- fragment --> </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7" title="Sets the font used to print character strings.">SetFont()</a>, <a class="el" href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2" title="Defines the colour used for all drawing operations.">SetDrawColour()</a>, <a class="el" href="classwxPdfDocument.html#ad3cfd0980c0714361e03fce415cca5f4" title="Defines the colour used for all filling operations.">SetFillColour()</a>, <a class="el" href="classwxPdfDocument.html#abd05264ea43ee66b2e4191ca604a4863" title="Defines the colour used for text.">SetTextColour()</a>, <a class="el" href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6" title="Defines the line width.">SetLineWidth()</a>, <a class="el" href="classCell.html" title="The base class all cell types the worksheet can consist of are derived from.">Cell()</a>, <a class="el" href="classwxPdfDocument.html#af29daa6329c71397c3db0c1b8dd2465d" title="This method prints text from the current position.">Write()</a>, <a class="el" href="classwxPdfDocument.html#a184b87f8584113345daa22b8eebac93f" title="Enables or disables the automatic page breaking mode.">SetAutoPageBreak()</a> </dd></dl>
 
@@ -8933,8 +8898,8 @@ or a combination of them. </td></tr>
 
 </div>
 </div>
-<a id="ad977e1cae0c08cf5a44506e1a499d6f8" name="ad977e1cae0c08cf5a44506e1a499d6f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad977e1cae0c08cf5a44506e1a499d6f8">&#9670;&#160;</a></span>RegisterFontDetails()</h2>
+<a id="a1f210b3a3233a5f8b09d9e64f43462f3" name="a1f210b3a3233a5f8b09d9e64f43462f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f210b3a3233a5f8b09d9e64f43462f3">&#9670;&#160;</a></span>RegisterFontDetails()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -8946,8 +8911,24 @@ or a combination of them. </td></tr>
           <td class="memname"><a class="el" href="classwxPdfFontDetails.html">wxPdfFontDetails</a> * wxPdfDocument::RegisterFontDetails </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;&#160;</td>
-          <td class="paramname"><em>font</em></td><td>)</td>
+          <td class="paramname"><em>font</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>charMapName</em> = <code>wxEmptyString</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classwxPdfFont.html">wxPdfFont</a> &amp;&#160;</td>
+          <td class="paramname"><em>requestedFont</em> = <code><a class="el" href="classwxPdfFont.html">wxPdfFont</a>()</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
         </tr>
       </table>
   </td>
@@ -8961,6 +8942,8 @@ or a combination of them. </td></tr>
 <p>Assigns a resource index to the font if it is used for the first time. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">font</td><td>the font to register </td></tr>
+    <tr><td class="paramname">charMapName</td><td>encoding of the text for this font, if it has to be translated (see <a class="el" href="classwxPdfFontDetails.html#a3a7051548ac20c164931c6d2274aad5d" title="Translate the character codes passed to this font.">wxPdfFontDetails::SetCharacterMap()</a>); empty for none </td></tr>
+    <tr><td class="paramname">requestedFont</td><td>the font that <code>font</code> replaces, if text is translated </td></tr>
   </table>
   </dd>
 </dl>
@@ -10994,50 +10977,6 @@ or a combination of them. </td></tr>
   </dd>
 </dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#a40cc46dad4000709f267960a8e4cb7b4" title="Defines the pattern used for all filling operations.">SetFillPattern()</a> </dd></dl>
-
-</div>
-</div>
-<a id="afb827b605820f81f621d848bb4bcc59b" name="afb827b605820f81f621d848bb4bcc59b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afb827b605820f81f621d848bb4bcc59b">&#9670;&#160;</a></span>SetEmbedAllFonts()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void wxPdfDocument::SetEmbedAllFonts </td>
-          <td>(</td>
-          <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>embedAllFonts</em> = <code>true</code></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Sets whether all fonts used in the document have to be embedded. </p>
-<p>By default TrueType, OpenType and Type1 fonts are embedded (unless embedding was disabled with <a class="el" href="classwxPdfFont.html#a0e8e7e539677158ad6761b682e5fc029" title="Set embed flag.">wxPdfFont::SetEmbed()</a> or <a class="el" href="classwxPdfFontManager.html#a9bf33a17b6b4ff3ded3a7bb6878375bc" title="Set the default embedding mode.">wxPdfFontManager::SetDefaultEmbed()</a>), while the 14 Adobe standard fonts and the Adobe CJK fonts are never embedded. <a class="el" href="classA.html">A</a> PDF viewer has to substitute fonts that are not embedded, so the document may look different on other systems, and archival formats like PDF/A forbid non-embedded fonts.</p>
-<p>If this mode is enabled, fonts selected afterwards are embedded: </p><ul>
-<li>fonts which allow embedding are embedded even if embedding was disabled for them; </li>
-<li>the 14 Adobe standard fonts, which every PDF reader has to provide, are left unchanged, unless a replacement was defined for them with <a class="el" href="classwxPdfFontManager.html#acbe2aabd13322d5081e57233e638ef54" title="Set the embeddable replacement for a font family.">wxPdfFontManager::SetEmbeddableFontReplacement()</a>; </li>
-<li>other fonts which cannot be embedded (Adobe CJK fonts, fonts whose licence forbids embedding) are replaced by the font defined with <a class="el" href="classwxPdfFontManager.html#acbe2aabd13322d5081e57233e638ef54" title="Set the embeddable replacement for a font family.">wxPdfFontManager::SetEmbeddableFontReplacement()</a>.</li>
-</ul>
-<p>If no embeddable replacement can be found for such a font, the font is used without embedding and a warning is logged (once per font and document).</p>
-<p>This mode is implicitly enabled for documents conforming to PDF/A-1 (see <a class="el" href="classwxPdfDocument.html#a1103eeab93bc0a62eb3c51787482fffc" title="Set PDF/A-1b conformance.">SetPdfA1Conformance()</a>). Since PDF/A forbids non-embedded fonts, standard fonts are replaced in PDF/A documents even without an explicit replacement: for Helvetica (alias Arial), Times and Courier installed metric-compatible free fonts like the Liberation fonts are used automatically (see <a class="el" href="classwxPdfFontManager.html#a28b514b1f6710d71c03c641d6a061eff" title="Get an embeddable version of a font.">wxPdfFontManager::GetEmbeddableFont()</a>).</p>
-<dl class="section note"><dt>Note</dt><dd>Enable this mode before selecting the first font. Fonts selected while the mode was disabled keep their embedding state within the document.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">embedAllFonts</td><td>flag whether all fonts should be embedded </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#adad36d28c7fdc4f769312f2d21f96605" title="Returns whether all fonts used in the document have to be embedded.">GetEmbedAllFonts()</a>, <a class="el" href="classwxPdfFontManager.html#a28b514b1f6710d71c03c641d6a061eff" title="Get an embeddable version of a font.">wxPdfFontManager::GetEmbeddableFont()</a> </dd></dl>
 
 </div>
 </div>
@@ -13160,8 +13099,8 @@ It is also possible to pass an empty string. In that case, the current family is
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>();</div>
 <div class="line"><span class="comment">// ... add content ...</span></div>
 <div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;book.pdf&quot;</span>));</div>
-<div class="ttc" id="aclasswxPdfDocument_html_a16eb3759d3067ba9703a835af0fcc19a"><div class="ttname"><a href="classwxPdfDocument.html#a16eb3759d3067ba9703a835af0fcc19a">wxPdfDocument::SetTitle</a></div><div class="ttdeci">virtual void SetTitle(const wxString &amp;title)</div><div class="ttdoc">Defines the title of the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2296</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a59fb2a51659186a5410cc0cd21bcb4ea"><div class="ttname"><a href="classwxPdfDocument.html#a59fb2a51659186a5410cc0cd21bcb4ea">wxPdfDocument::SetAuthor</a></div><div class="ttdeci">virtual void SetAuthor(const wxString &amp;author)</div><div class="ttdoc">Defines the author of the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2310</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a16eb3759d3067ba9703a835af0fcc19a"><div class="ttname"><a href="classwxPdfDocument.html#a16eb3759d3067ba9703a835af0fcc19a">wxPdfDocument::SetTitle</a></div><div class="ttdeci">virtual void SetTitle(const wxString &amp;title)</div><div class="ttdoc">Defines the title of the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2304</div></div>
+<div class="ttc" id="aclasswxPdfDocument_html_a59fb2a51659186a5410cc0cd21bcb4ea"><div class="ttname"><a href="classwxPdfDocument.html#a59fb2a51659186a5410cc0cd21bcb4ea">wxPdfDocument::SetAuthor</a></div><div class="ttdeci">virtual void SetAuthor(const wxString &amp;author)</div><div class="ttdoc">Defines the author of the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2318</div></div>
 </div><!-- fragment --> </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#a59fb2a51659186a5410cc0cd21bcb4ea" title="Defines the author of the document.">SetAuthor()</a>, <a class="el" href="classwxPdfDocument.html#a1356c33ad49c4f8d5e2647b4b093b252" title="Defines the creator of the document.">SetCreator()</a>, <a class="el" href="classwxPdfDocument.html#af4cf687ea40894375d8c0a1473cd0373" title="Associates keywords with the document,.">SetKeywords()</a>, <a class="el" href="classwxPdfDocument.html#ac7b1877897c9b2d9fd6e9dc83c50c291" title="Defines the subject of the document.">SetSubject()</a> </dd></dl>
 
