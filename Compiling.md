@@ -119,6 +119,12 @@ sudo apt-get build-dep wxmaxima
 You must use the apt-get install command when the version you are building has dependencies
 which are not listed as dependencies in your distro's repository version of wxmaxima.
 
+### openSUSE build prerequisites
+
+```sh
+sudo zypper install gcc gcc-c++ make wxWidgets-3_2-devel ibus-gtk ibus-gtk3 gettext-tools cmake pandoc-cli po4a fribidi-devel
+```
+
 ### macOS X prerequisites
 
 On macOS X you most probably need the command-line compiler one can tell
@@ -213,8 +219,8 @@ right-to-left support, or that target a system libfribidi doesn't cover, can
 skip the `-dev` package entirely.
 
 The package is called `libfribidi-dev` on Debian/Ubuntu, `fribidi-devel` on
-Fedora/RHEL, `fribidi` on Homebrew/MacPorts/Arch, and `mingw-w64-x86_64-fribidi`
-under MSYS2.
+Fedora/RHEL and SLES/openSUSE, `fribidi` on Homebrew/MacPorts/Arch, and
+`mingw-w64-x86_64-fribidi` under MSYS2.
 
 ## Creating a standalone wxMaxima
 
