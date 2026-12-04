@@ -1572,6 +1572,14 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
         }
 
         case TS_STRING:
+          // TextCell::ToTeX() already escaped the string for text mode, so it
+          // must not be escaped again: that turned its "\#" into "\\#".
+          closeMath();
+          if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n")))
+            str.RemoveLast();
+          str += tmp.ToTeX() + wxS("\n");
+          break;
+
         case TS_TEXT:
         case TS_ERROR:
         case TS_WARNING:
