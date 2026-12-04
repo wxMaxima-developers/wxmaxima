@@ -1,5 +1,9 @@
 # Current development version
 
+- The help sidebar can be resized again when it is docked at the top or
+  bottom of the window. Its minimum height was 400 pixels (twice that on a
+  HiDPI GTK desktop), so there it took half the window and its border
+  could only be dragged away from the edge (GH #2711).
 - LaTeX export: strings are typeset as text, also inside an equation such
   as `build_info()`'s output, where they lost their spaces and became
   italic variables. A string with a `#` or `\` in it no longer breaks the

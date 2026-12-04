@@ -66,6 +66,15 @@ public:
   bool HasContent() const { return m_webView != nullptr || !m_keywords.empty(); }
   //! Show the start page (the manual) if nothing else has been loaded yet
   void ShowStartPageIfEmpty();
+  /*! The size a newly docked or floated help sidebar starts out with.
+
+    Deliberately not the minimum size: wxAUI never lets a dock get smaller
+    than the largest minimum size of the panes in it, and a minimum of this
+    size made the help sidebar impossible to shrink once it was docked at
+    the top or bottom of the window (GH #2711). wxMaximaFrame therefore
+    uses this as the pane's best and floating size only.
+  */
+  wxSize PreferredSize() const { return FromDIP(wxSize(300, 400)); }
 
 private:
   void CreateIfNeeded();

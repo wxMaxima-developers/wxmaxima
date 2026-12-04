@@ -83,7 +83,15 @@ HelpBrowser::HelpBrowser(wxWindow *parent, Configuration *configuration,
   Bind(wxEVT_ACTIVATE, &HelpBrowser::OnActivate, this);
   SetSizer(vbox);
   FitInside();
-  SetMinSize(wxSize(300 * GetContentScaleFactor(), 400 * GetContentScaleFactor()));
+  // Only a small minimum: wxMaximaFrame hands it to wxAUI as the pane's
+  // minimum size, and wxAUI never makes a dock smaller than that. 300x400
+  // here (the size the sidebar should *start* with, see PreferredSize())
+  // meant that docked at the top or bottom of the window the sidebar took
+  // half the screen and its sash could not be dragged towards the edge
+  // (GH #2711). FromDIP() rather than GetContentScaleFactor(): on GTK window
+  // sizes are already in logical pixels, so multiplying by the scale factor
+  // counted HiDPI scaling twice.
+  SetMinSize(FromDIP(wxSize(150, 150)));
 }
 
 wxString HelpBrowser::GetKeyword(wxWindowID id) const {

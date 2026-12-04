@@ -20,7 +20,8 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 /*! \file
-  Tests for HelpBrowser::HasContent() and ShowStartPageIfEmpty().
+  Tests for HelpBrowser::HasContent(), ShowStartPageIfEmpty() and the help
+  sidebar's minimum size.
 
   The help sidebar creates its browser only when something asks for help, so
   until then it is an empty panel. wxMaximaFrame therefore hides it at
@@ -63,6 +64,32 @@ SCENARIO("The help sidebar is empty until help is put into it") {
     WHEN("it is opened by hand before any help was asked for") {
       s.help->ShowStartPageIfEmpty();
       THEN("it shows the start page") { CHECK(s.help->HasContent()); }
+    }
+  }
+}
+
+SCENARIO("The help sidebar can be shrunk wherever it is docked (GH #2711)") {
+  // wxMaximaFrame passes the panel's minimum size to wxAUI as the pane's
+  // minimum, and wxAUI never makes a dock smaller than that. It used to be
+  // 300x400, so docked at the bottom the sidebar filled half the window and
+  // its sash could only be dragged away from the edge.
+  GIVEN("a help sidebar") {
+    HelpSetup s;
+    const wxSize small = s.help->FromDIP(wxSize(150, 150));
+    THEN("its minimum size is small in both directions") {
+      CHECK(s.help->GetMinClientSize().x <= small.x);
+      CHECK(s.help->GetMinClientSize().y <= small.y);
+    }
+    THEN("it still prefers a size a manual page can be read at") {
+      CHECK(s.help->PreferredSize().x > s.help->GetMinClientSize().x);
+      CHECK(s.help->PreferredSize().y > s.help->GetMinClientSize().y);
+    }
+    WHEN("the browser has been created") {
+      s.help->ShowStartPageIfEmpty();
+      THEN("the minimum size stays small") {
+        CHECK(s.help->GetMinClientSize().x <= small.x);
+        CHECK(s.help->GetMinClientSize().y <= small.y);
+      }
     }
   }
 }
