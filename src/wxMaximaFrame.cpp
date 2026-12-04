@@ -573,6 +573,16 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
             m_manager.GetPane(name).window->SetLabel(m_sidebarCaption[paneId]);
         }
     }
+#ifdef USE_WEBVIEW
+  // The loop above makes every sidebar's best and floating size its minimum
+  // size. The help sidebar's minimum is kept small so that it can be resized
+  // wherever it is docked (GH #2711), which would make it open as a tiny
+  // pane, so it starts out at a size a manual page can be read at instead.
+  if(m_helpPane != nullptr)
+    m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_help])
+      .BestSize(m_helpPane->PreferredSize())
+      .FloatingSize(m_helpPane->PreferredSize());
+#endif
 
   // We still have no wizard we can show => hide the wizard until it is invoked.
   m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_wizard]).Show(false);
