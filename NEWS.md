@@ -1,5 +1,9 @@
 # Current development version
 
+- LaTeX export: strings are typeset as text, also inside an equation such
+  as `build_info()`'s output, where they lost their spaces and became
+  italic variables. A string with a `#` or `\` in it no longer breaks the
+  LaTeX document (GH #2708).
 - Page settings and a page view (discussion #2688). The configuration
   dialog's "Printout settings" tab is now "Page settings", with a "Default"
   tab and a "This document" tab: paper size, orientation, margins and print

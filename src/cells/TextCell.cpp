@@ -867,8 +867,13 @@ wxString TextCell::ToTeX() const {
   // mode.
   wxString mathModeEnd = wxS(" ");
 
+  // A string is text, even inside an equation: math mode would drop its
+  // spaces and set its letters as a product of italic variables (GH #2708).
+  // So it is escaped for text mode and wrapped into \text{} further down.
+  const bool stringText = (GetTextStyle() == TS_STRING);
+
   if ((GetTextStyle() == TS_ERROR) || (GetTextStyle() == TS_WARNING) ||
-      (GetTextStyle() == TS_TEXT) ||
+      (GetTextStyle() == TS_TEXT) || stringText ||
       (GetTextStyle() == TS_LABEL) || (GetTextStyle() == TS_USERLABEL) ||
       (GetTextStyle() == TS_MAIN_PROMPT) || (GetTextStyle() == TS_OTHER_PROMPT)) {
     // These are emitted as LaTeX text (see GroupCell::ToTeXCodeCell), so any
@@ -1014,13 +1019,24 @@ wxString TextCell::ToTeX() const {
   text.Replace(wxS("\u2248"), mathModeStart + wxS("\\approx") + mathModeEnd);
   text.Replace(wxS("\u2225"), mathModeStart + wxS("\\parallel") + mathModeEnd);
   text.Replace(wxS("\u27C2"), mathModeStart + wxS("\\bot") + mathModeEnd);
-  text.Replace(wxS("~"), mathModeStart + wxS("\\sim ") + mathModeEnd);
-  text.Replace(wxS("_"), wxS("\\_ "));
-  text.Replace(wxS("$"), wxS("\\$ "));
-  text.Replace(wxS("%"), wxS("\\% "));
-  text.Replace(wxS("&"), wxS("\\& "));
-  text.Replace(wxS("@"), mathModeStart + wxS("@") + mathModeEnd);
-  text.Replace(wxS("#"), mathModeStart + wxS("\\neq") + mathModeEnd);
+  if (stringText) {
+    // In text mode the space after a control symbol like \_ is printed, so
+    // these are ended with {} instead. And a "#" in a string is a "#".
+    text.Replace(wxS("~"), wxS("\\textasciitilde{}"));
+    text.Replace(wxS("_"), wxS("\\_{}"));
+    text.Replace(wxS("$"), wxS("\\${}"));
+    text.Replace(wxS("%"), wxS("\\%{}"));
+    text.Replace(wxS("&"), wxS("\\&{}"));
+    text.Replace(wxS("#"), wxS("\\#{}"));
+  } else {
+    text.Replace(wxS("~"), mathModeStart + wxS("\\sim ") + mathModeEnd);
+    text.Replace(wxS("_"), wxS("\\_ "));
+    text.Replace(wxS("$"), wxS("\\$ "));
+    text.Replace(wxS("%"), wxS("\\% "));
+    text.Replace(wxS("&"), wxS("\\& "));
+    text.Replace(wxS("@"), mathModeStart + wxS("@") + mathModeEnd);
+    text.Replace(wxS("#"), mathModeStart + wxS("\\neq") + mathModeEnd);
+  }
   text.Replace(wxS("\u00A0"), wxS("~")); // A non-breakable space
   text.Replace(wxS("\u219D"), mathModeStart + wxS("\\leadsto") + mathModeEnd);
   text.Replace(wxS("\u2192"),
@@ -1273,7 +1289,11 @@ wxString TextCell::ToTeX() const {
   if ((GetTextStyle() != TS_FUNCTION) && (GetTextStyle() != TS_OUTDATED) &&
       (GetTextStyle() != TS_VARIABLE) && (GetTextStyle() != TS_NUMBER) &&
       (GetTextStyle() != TS_GREEK_CONSTANT) && (GetTextStyle() != TS_SPECIAL_CONSTANT))
-    text.Replace(wxS("^"), wxS("\\textasciicircum"));
+    // The {} keeps a letter that follows from extending the command's name.
+    text.Replace(wxS("^"), wxS("\\textasciicircum{}"));
+
+  if (stringText)
+    text = wxS("\\text{") + text + wxS("}");
 
   if ((GetTextStyle() == TS_MATH) || (GetTextStyle() == TS_STRING)) {
     if (text.Length() > 1) {

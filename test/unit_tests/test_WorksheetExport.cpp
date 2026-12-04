@@ -292,6 +292,39 @@ static const wxChar *const kTextOutputXml = wxS(
   "</mtr></tb></mth>\n"
   "</output>\n"
   "</cell>\n"
+  // build_info()'s output, as wxMathML.lisp sends it (GH #2708): a structure
+  // whose fields are strings full of characters LaTeX treats specially --
+  // underscores, parentheses, a blank line and quotes in the bug-report text.
+  "<cell type=\"code\">\n"
+  "<input><editor type=\"input\"><line>build_info();</line></editor></input>\n"
+  "<output>\n"
+  "<mth><lbl altCopy=\"(%o13)&#9;\">(%o13) </lbl>"
+  "<fn lisp=\"wxxml-function\"><munder altCopy=\"%build_info\"><mrow><mi>%build</mi></mrow><mrow><mi>info</mi></mrow></munder><mrow><p>"
+  "<mrow><mi lisp=\"*var-tag*\">version</mi><mo>=</mo><st>5.50.0</st></mrow><mo>,</mo>"
+  "<mrow><mi lisp=\"*var-tag*\">timestamp</mi><mo>=</mo><st>2024-04-01 09:31:47</st></mrow><mo>,</mo>"
+  "<mrow><mi lisp=\"*var-tag*\">host</mi><mo>=</mo><st>x86_64-pc-linux-gnu</st></mrow><mo>,</mo>"
+  "<mrow><munder altCopy=\"lisp_name\"><mrow><mi>lisp</mi></mrow><mrow><mi>name</mi></mrow></munder><mo>=</mo><st>ECL</st></mrow><mo>,</mo>"
+  "<mrow><munder altCopy=\"lisp_version\"><mrow><mi>lisp</mi></mrow><mrow><mi>version</mi></mrow></munder><mo>=</mo><st>GCL 2.6.14 git tag Version_2_6_15pre7</st></mrow><mo>,</mo>"
+  "<mrow><mi lisp=\"*var-tag*\">maxima_userdir</mi><mo>=</mo><st>/home/user/.maxima</st></mrow><mo>,</mo>"
+  "<mrow><mi lisp=\"*var-tag*\">maxima_objdir</mi><mo>=</mo><st>/root/.maxima/binary/5_46_0/gcl/GCL_2_6_14_git_tag_Version_2_6_15pre7</st></mrow><mo>,</mo>"
+  "<mrow><munder altCopy=\"maxima_frontend_version\"><mrow><mi>maxima_frontend</mi></mrow><mrow><mi>version</mi></mrow></munder><mo>=</mo><st>26.10.0</st></mrow><mo>,</mo>"
+  "<mrow><munder altCopy=\"maxima_frontend_bugreportinfo\"><mrow><mi>maxima_frontend</mi></mrow><mrow><mi>bugreportinfo</mi></mrow></munder><mo>=</mo>"
+  "<st>A problem in the graphical user interface is probably a wxMaxima bug.\n\n"
+  "The wxMaxima bug database is available at\n\n"
+  "    https://github.com/wxMaxima-developers/wxmaxima/issues\n\n"
+  "Submit bug reports by following the 'New issue' link on that page.</st></mrow>"
+  "</p></mrow></fn></mth>\n"
+  "</output>\n"
+  "</cell>\n"
+  // A string on its own, holding every character LaTeX's text mode needs
+  // escaped: it is exported as text, not as maths.
+  "<cell type=\"code\">\n"
+  "<input><editor type=\"input\"><line>strspecial;</line></editor></input>\n"
+  "<output>\n"
+  "<mth><lbl altCopy=\"(%o14)&#9;\">(%o14) </lbl>"
+  "<st>ExportNetSpecial #1 a\\b ^x {y} 50% $z &amp; ~w</st></mth>\n"
+  "</output>\n"
+  "</cell>\n"
   "</wxMaximaDocument>\n");
 
 /*! Fills the worksheet with the real math corpus plus sentinel cells.
@@ -781,6 +814,21 @@ SCENARIO("TeX export succeeds, is deterministic and contains the document") {
     REQUIRE_FALSE(tex.Contains(wxS("\\] \\texttt{%error")));
     // A plain text output line survives too.
     REQUIRE(tex.Contains(wxS("ExportNetTextOutput")));
+  }
+
+  THEN("strings are exported as text, inside an equation, too (GH #2708)") {
+    const wxString tex = ReadTextFile(dir1 + wxS("/doc.tex"));
+    // In math mode the spaces were dropped and every letter became a variable.
+    REQUIRE(tex.Contains(
+      wxS("\\text{\"GCL 2.6.14 git tag Version\\_{}2\\_{}6\\_{}15pre7\"}")));
+    REQUIRE(tex.Contains(wxS("\\text{\"Submit bug reports by following the "
+                             "'New issue' link on that page.\"}")));
+    // A string of its own is text, too, and its special characters stay
+    // characters: a "#" used to become \neq, and then a stray "\\#".
+    REQUIRE(tex.Contains(
+      wxS("\\text{\"ExportNetSpecial \\#{}1 a\\ensuremath{\\backslash}b "
+          "\\textasciicircum{}x \\{y\\} 50\\%{} \\${}z \\&{} "
+          "\\textasciitilde{}w\"}")));
   }
 
   THEN("2-D ASCII-art output keeps its alignment in a verbatim block") {
