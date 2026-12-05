@@ -1,418 +1,206 @@
 # Current development version
 
-- The help sidebar can be resized again when it is docked at the top or
-  bottom of the window. Its minimum height was 400 pixels (twice that on a
-  HiDPI GTK desktop), so there it took half the window and its border
-  could only be dragged away from the edge (GH #2711).
-- LaTeX export: strings are typeset as text, also inside an equation such
-  as `build_info()`'s output, where they lost their spaces and became
-  italic variables. A string with a `#` or `\` in it no longer breaks the
-  LaTeX document (GH #2708).
-- Page settings and a page view (discussion #2688). The configuration
-  dialog's "Printout settings" tab is now "Page settings", with a "Default"
-  tab and a "This document" tab: paper size, orientation, margins and print
-  scale, either the default ones or, saved in the document's .wxmx, the
-  document's own (also under Edit > Page Settings...). Printing and the PDF
-  export use them; `wxworksheettopdf()`'s `paper` and `landscape` options
-  still override them. View > Page View shows the worksheet as wide as the
-  printed page, lays matrices and images out as on paper, and marks each
-  page break with a dashed line, placed where printing will break the page.
-- In the page view, the area right of the page is shaded light gray (dark
-  gray in dark mode), so it is visible where the page ends.
-- The page view, the print preview, printing and the PDF export all
-  measure text as a 600 dpi printer does, whatever the screen's or the
-  printer's real resolution. A screen rounds every character's width to
-  whole pixels, which made a line up to ~2% shorter or longer than on
-  paper, and even 1200 dpi differs from 600 dpi by ~0.3%: enough to move a
-  line or page break between the page view, the preview and the printout.
-  The resolution can be changed in the page settings ("Measure text for"),
-  e.g. to a 1200 dpi printer's own, which makes its text fit exactly.
-  Each word is drawn where that measurement puts it, so words in the page
-  view no longer run into each other.
-- Printing took the margins as printer pixels, not millimetres: on a
-  600 dpi printer a 10 mm margin was less than half a millimetre wide.
-- On paper (printing and the PDF export) images now have the size they
-  have on screen, compared to the text. The printer's resolution was
-  counted twice, so every plot came out wider than the page and was shrunk
-  to its width, whatever its size in the worksheet.
-- Worksheets can be exported to Typst (`.typ`) via File → Export, and
-  "Copy as Typst" copies a selection as Typst markup (GH #2687).
-- Fixed wxMaxima occasionally aborting at startup with "int overflow in
-  wxConfig::Read" (seen on CI, and possible for any user with a build that
-  has wxWidgets' assertions on). Two ints were handed to the configuration
-  reader uninitialised: the AI chat provider setting in builds without the AI
-  tools, which also wrote that garbage into the configuration file, and the
-  "maximized"/"iconized" fields of wxWidgets' own window-geometry restore.
+# 26.12.0
 
-- wxMaxima is now tested daily against Maxima's development version, so
-  that a change in Maxima that wxMaxima depends on is noticed within a day
-  rather than by the first user to build it. `test/MaximaContract.cmake`
-  lists, one test each, what wxMaxima assumes about Maxima beyond its
-  documented interface: the internal functions and variables wxMathML.lisp
-  uses, how prompts, questions and error messages look, and how help and
-  plots are handed over.
-- No more "id should first be reserved" assertion (GH #2660) on macOS when
-  a new window was opened after another had been closed, or when a
-  right-click menu of the table of contents was opened a second time. The
-  ids of the recent-documents menus and of a few popup menus were released
-  when the menu using them was destroyed, and asserted when used again.
-- wxPdfDocument, which the PDF export is made with, is now part of
-  wxMaxima's source code (in `thirdparty/wxpdfdoc`) instead of a git
-  submodule, so the export is built from GitHub's automatic "Source code"
-  archives, too. `thirdparty/update-wxpdfdoc.sh` refreshes the copy, and
-  `-DWXM_USE_WXPDFDOC=OFF` still builds without it.
-- The vendored wxPdfDocument now comes from upstream (utelle/wxpdfdoc,
-  branch `wxmaxima-features`, where our font fallback, tagged PDF and font
-  size fixes were merged) instead of our fork.
-- The log line and Help > Troubleshooting now say which SVG renderer the
-  loaded wxWidgets really uses, found by rendering a test image, instead of
-  trusting the wx/setup.h wxMaxima was compiled against. If the two disagree
-  (e.g. a second wxWidgets installed elsewhere) they say so, and the advice
-  on getting scalable plots names configure's options as well as CMake's.
-- Help > About names the libraries wxMaxima is made with, wxWidgets and
-  wxPdfDocument, with their web sites, and the third-party notices now
-  include wxPdfDocument's licence and those of the code it contains.
-- Ctrl+Z undoes the worksheet's last change even while the cursor sits in
-  a cell that wasn't edited since it got there. Before, the cell claimed the
-  undo for itself and nothing happened -- most visibly right after changing
-  a cell's type (Ctrl+Shift+1...7, Ctrl+Shift+Esc), which could not be undone.
-- Printing and the PDF export now fit a matrix shown in full (the
-  "show in full" setting, or `wx_matrix(..., oversized=full)`) that doesn't
-  fit the page. One that is too wide is shrunk to the width of the page, but
-  not below 60% of its size; one that would need more than that is split
-  into blocks of columns printed one below the other, each headed
-  "Columns m to n", as spreadsheets print. One taller than a page continues
-  on the next page between two rows, its brackets closed at the bottom of
-  each page and opened again on the next. Elided matrices print as before,
-  and the worksheet itself is unchanged.
-- Printing breaks pages like the PDF export: a heading is no longer left
-  alone at the bottom of a page, and what follows a page break cell is
-  printed (it used to be left out unless the page was full anyway).
+This release is about getting worksheets out of wxMaxima, and again was
+developed with substantial help from the AI assistant **Claude**.
+Worksheets can be exported to tagged, accessible PDF and to Typst; page
+settings can be stored in the document, and a page view shows on screen
+where printing will break lines and pages. LaTeX and MathML formulas can be
+pasted as Maxima commands. wxMaxima stays responsive while a command floods
+it with output, the manual is translated into many more languages, and
+there are many smaller fixes.
+
+## PDF, printing and page layout
+
 - New: File > Export can write a PDF, and `wxworksheettopdf("file.pdf")`
   does the same from a batch file or a Maxima program. Unlike printing to
   PDF, the text stays text in the worksheet's own fonts, embedded in the
-  file; characters those fonts lack (Greek letters, maths symbols) are
-  taken from another installed font, as on screen; and the PDF is tagged
-  for screen readers: headings, paragraphs, code, figures and formulas,
-  each formula with its linear form as alternate text and its MathML
-  attached. The headings also become the PDF's bookmarks, which PDF
-  viewers show as a table of contents. Built with wxPdfDocument, now a git submodule in
-  `thirdparty/wxpdfdoc`: after updating a checkout, run
-  `git submodule update --init`. Without it the build still works, but
-  without the PDF export; the configure summary and Help > Troubleshooting
-  say why. The `wxmaxima-<version>.tar.xz` attached to each release
-  contains it; GitHub's own "Source code" archives don't.
+  file; characters those fonts lack (Greek letters, maths symbols) are taken
+  from another installed font, as on screen. The PDF is tagged for screen
+  readers (headings, paragraphs, code, figures and formulas, each formula
+  with its linear form as alternate text and its MathML attached), and the
+  headings become its bookmarks. It is made with wxPdfDocument, whose
+  sources come with wxMaxima's (`thirdparty/wxpdfdoc`);
+  `-DWXM_USE_WXPDFDOC=OFF` builds without it.
 - New: on macOS and Linux, copied cells and output are also offered as a
   PDF, which is how macOS programs (Keynote, Pages, Preview, ...) take
-  vector graphics: text stays text, in the worksheet's fonts, which are
-  embedded. The PDF's page is exactly as big as what was copied.
-- A copy of whole cells as an image (bitmap, SVG, EMF) cut off the end of
-  the widest line: the room for the cell brackets was left out of its width.
-- Thirteen texts could never be translated although they were marked for
-  translation, among them the "Padé Approximation..." and web tutorial
-  menu entries, the Greek sidebar's context menu, the "No offline manual
-  found" messages and two error messages about saving: xgettext doesn't
-  see a string written as `_(wxS("..."))`. A new test keeps it that way.
-- The German, Spanish, French, Italian, Russian, Swedish, Turkish and
-  Ukrainian manuals show screenshots of a wxMaxima in their own language
-  (`info/<lang>/`, made by `ninja screenshots-<lang>`); images not
-  translated yet stay English. A new "screenshots" GitHub workflow
-  regenerates every set and opens a pull request with them.
-- The worksheet's right-click menu now opens the same "Solve",
-  "Substitute" and "Differentiate" wizards as the menus. Its own
-  "Substitute" wizard sent several comma-separated assignments without a
-  list, which Maxima misread as subst(new, old, expression).
-- "Factor Expression" and "Find Root..." in the worksheet's right-click menu
-  did nothing, and neither did the keyboard shortcuts that turn the current
-  cell into another type (Ctrl+Shift+Esc for code, Ctrl+Shift+1 to 6 for
-  text and the headings): nothing was connected to them. Ctrl+Shift+7 now
-  makes a heading 6, and the manual lists these shortcuts.
-- Wizard texts: the "Divide Polynomials" wizard was titled "GCD", the
-  matrix exponent wizard asked for a "Right Matrix" instead of an exponent,
-  and the change-of-variable descriptions, several field labels of the
-  Simplify menu's wizards and the matrix name prompt of "Read matrix" could
-  not be translated.
-- Languages whose manual is less than 5% translated no longer install a
-  copy of the English manual under their own name; the help falls back to
-  the English one, as it did. This saves 2.5 MB of identical files.
-- Questions like "Is n equal to m?" ended in a Lisp error ("invalid number
-  of arguments: 3") with current Maxima from git (#2659).
-- Statistics sidebar: its standard wizards moved into the wizard table.
-  The bar, box and pie charts and the mean, median, variance and standard
-  deviation wizards now start with the selection instead of always with
-  "%", like the other statistics wizards.
-- List menu: its standard wizards moved into the wizard table. "Create
-  list from comma-separated elements" now ends its command with a
-  semicolon, and two wizards lost a "val1=1,val2=2" tooltip on a field
-  that asks for something else.
-- Most of the manual's screenshots are now made by wxMaxima itself, from the
-  scenes in `info/screenshots/`: `ninja screenshots` regenerates them. The
-  new `--screenshot=<file>` option this uses evaluates the
-  file it is given, captures the window, the worksheet's content, a sidebar
-  or a page of the configuration dialog, and exits.
-- Export Matrix/List to CSV: the file name is now quoted properly. A
-  double quote in it could inject Maxima code, and the backslashes of a
-  Windows path were lost, so the file landed somewhere else.
-- wxdraw plots work again with Maxima 5.49 on GCL (Ubuntu 26.04's
-  Maxima): its `system()` no longer went through a shell, so gnuplot was
-  asked to load a file whose name included the quotes around it.
-- New command-line option `--language=<lang>` (for example `de`, `pt_BR`
-  or `zh_CN`) runs wxMaxima in another UI language for one session
-  without changing the configured one, for checking a translation or making
-  screenshots for a translated manual.
-- Matrix menu: its standard wizards moved into the wizard table. The
-  LAPACK wizards' commands now end with a semicolon instead of waiting for
-  one to be typed, and the wizards that consist of nothing but an operator
-  (matrix product, matrix power, Hadamard product and exponent, a matrix row
-  as a list) offer help on that operator.
-- Equations menu: its standard wizards (solve, to_poly_solve, the root
-  finders, ODE solving, initial and boundary conditions, rk(), eliminate,
-  desolve, atvalue) moved into the wizard table.
-- Simplify menu: the substitution, expandwrt(), mainvar, tellrat() and
-  similar wizards now start with the selected expression instead of `%`,
-  and the "Substitute only in parts" wizard shows its "expression to
-  substitute in" hint on the expression field rather than on "New value".
-  The Simplify menu's wizards moved into the wizard table.
-- Numerical → Integrate numerically: the "Cauchy principal value" wizard
-  passed c, a and b to `quad_qawc()` in the wrong places, and the
-  `quad_qawo()` wizard for cos() had no field for the upper limit, which left
-  a `#10#` in the command. The integrand field of these wizards now starts
-  with the selected expression, like the other wizards, instead of `%`. The
-  Numerical menu's wizards moved into the wizard table.
-- Calculus → Change Variable → "Dito, and evaluate the result..." did
-  nothing: the menu entry was never connected to its wizard. The Calculus
-  menu's standard wizards are now described in one table
-  (`src/wizards/WizardCatalog.cpp`) and connected from there, which a test
-  checks entry by entry.
-- wxMaxima no longer stops at start-up with a "Translations: no standard
-  wxWidgets catalogs were found" dialog when the UI language's wxWidgets
-  translation isn't installed. The message goes to the log window instead.
-- The snap is only built for amd64 and arm64 now. The armhf, ppc64el and
-  s390x snaps were never tested and went out of date.
-- `wxmxdiff a.wxmx b.wxmx` compares the two files again: the wxMaxima program
-  itself was passed on as a third file to compare, and file names containing
-  a quote were mangled. A file named `-d` after `--`, or a `-d` given as an
-  option's value (`wxmxdiff --ini -d a b`), no longer stops `wxmxdiff` from
-  comparing.
-- A command-line argument like `--+` or `--=x` is reported as an unknown
-  option instead of tripping an assertion inside wxWidgets.
-- The command line is now parsed by GUI-free code (`src/CommandLine.cpp`),
-  which a new libFuzzer target, `fuzz_cmdline`, fuzzes; it needs no display
-  and builds in seconds.
-- Undoing a change to a code cell that changed its number of lines now
-  gives the cell the height of the restored text again. It used to keep the
-  height of the text it replaced, so its lines overlapped the output and the
-  cells below.
-- Added a complete Swedish translation of the interface and user manual,
-  including the desktop launcher descriptions.
-- The German translation of the manual covers every paragraph again: the
-  245 paragraphs that were untranslated or outdated (fuzzy) are translated.
-- Building wxMaxima no longer changes any file in the source tree: the
-  translated manuals are now made in the build directory. Previously every
-  configure with po4a installed rewrote the translated manuals (and
-  optionally the manual's `.po` files) in the source tree, which caused merge
-  conflicts after every change to the manual. These files are now refreshed
-  by a weekly CI job, which also runs a po4a new enough to do it; the
-  `WXM_PO4A_UPDATE_MANUAL_PO_POT_FILES` option is gone, its replacement is
-  the `update-locale-manual-in-source` target.
-- wxMaxima now installs **shell completions for bash, zsh and fish**, so
-  <kbd>Tab</kbd> completes its command-line options and offers only the
-  files wxMaxima can open. They, the man page's option list and `--help` are
-  all made from one table, so they can no longer disagree. That fixes the
-  old bash completion, which expected a file after `-b` and asked a running
-  wxMaxima for its options on every <kbd>Tab</kbd>, and the man page, which
-  lacked `--debug`, `--single_process`, `--single_thread` and
-  `--wxmathml-lisp` and claimed `--eval` took an argument.
-- **Edit → Paste LaTeX/MathML as Maxima Code** converts a formula from the
-  clipboard into a Maxima command (#932, #760): `\frac{d}{dx}\sin 2x`
+  vector graphics.
+- Page settings (discussion #2688): the configuration dialog's "Printout
+  settings" tab is now "Page settings", with default settings and ones saved
+  in the document's .wxmx (also under Edit > Page Settings...): paper size,
+  orientation, margins and print scale. Printing and the PDF export use
+  them; `wxworksheettopdf()`'s `paper` and `landscape` options still
+  override them.
+- New: View > Page View shows the worksheet as wide as the printed page,
+  lays matrices and images out as on paper, marks each page break with a
+  dashed line and shades the area beyond the page. The page view, the print
+  preview, printing and the PDF export all measure text as a 600 dpi printer
+  does ("Measure text for" in the page settings), so they break lines and
+  pages in the same places.
+- Printing took the margins as printer pixels, not millimetres: on a 600 dpi
+  printer a 10 mm margin was less than half a millimetre wide. Images on
+  paper now have the size they have on screen, compared to the text, instead
+  of being stretched to the page width. A matrix shown in full that is too
+  wide for the page is shrunk (to at most 60%) or split into blocks of
+  columns; one taller than a page continues on the next page between two
+  rows. Pages break like the PDF export's: a heading is no longer left alone
+  at the bottom of a page, and what follows a page break cell is printed.
+- Printing computed its scale with an integer division, which rounded the
+  printer's resolution down to a multiple of 96 dpi.
+
+## Export, copy and paste
+
+- New: worksheets can be exported to Typst (`.typ`) via File > Export, and
+  "Copy as Typst" copies a selection as Typst markup (#2687).
+- New: **Edit > Paste LaTeX/MathML as Maxima Code** converts a formula from
+  the clipboard into a Maxima command (#932, #760): `\frac{d}{dx}\sin 2x`
   becomes `diff(sin(2*x),x)`, `\int_0^1 x^2\,dx` becomes
-  `integrate(x^2,x,0,1)`. Fractions, roots, powers, subscripts, functions
-  with or without parentheses, derivatives, integrals, sums, products,
-  limits, absolute values and matrices are understood; anything without a
-  single meaning, such as `\pm`, is reported instead of guessed. MathML
-  pasted into a code cell with the ordinary Paste is converted, too, and
-  **Copy as MathML** now adds the Maxima command as an
-  `application/x-maxima` annotation, so pasting it back gives exactly the
-  original command.
-- Every maths cell is 88 bytes smaller (136 instead of 224 bytes on 64-bit
-  Linux), so huge results such as an expanded product of 20 factors need
-  noticeably less memory (#804). A cell's ID and any unknown XML attributes
-  are now only stored for the few cells that have them.
-- With `derivabbrev:true`, a derivative inside a product or after a minus
-  sign is no longer put in parentheses: `B*diff(C,x)` now shows as B C_x,
-  as in Maxima's own display (#640). A power or factorial of it keeps them.
-- A matrix power `A^^n` is now shown as A^⟨n⟩, the way Maxima's own 2D
-  display and `tex()` show it (#1005). The brackets grow with a tall
-  exponent such as a fraction. For a matrix `A^n` is the
-  elementwise power in Maxima, so the two used to look the same although
-  they are different results (`A^^-1` is the inverse, `A^-1` the matrix of
-  reciprocals). Hovering over it explains the difference, LaTeX export
-  writes `A^{\langle n\rangle}`, MathML and RTF keep the brackets, and
-  saving and reloading a .wxmx no longer turns a matrix power into an
-  ordinary one. This also holds for an indexed base, `a[1]^^2`.
-- On macOS, wxMaxima looks for Maxima and gnuplot in the installation prefix
-  it was built with first, then in Homebrew's (now also `/opt/homebrew`, its
-  location on Apple silicon) and MacPorts' prefixes (#1347). A package
-  manager therefore no longer needs to patch the source: the
-  `OSX_MACPORTS_PREFIX` and `OSX_MACPORTS_PREFER` macros are gone, and
-  passing its prefix as `CMAKE_INSTALL_PREFIX`, which MacPorts already does,
-  is enough. That prefix may now contain quotes and backslashes.
-- macOS: a gnuplot path containing a double quote or a backslash no longer
-  produces a broken command when wxMaxima tells Maxima where gnuplot is.
-- A command that prints faster than wxMaxima can display the output, such as
-  `for i thru i+1 do disp(i)`, no longer freezes wxMaxima (#2594). The
-  output scrolls by while it arrives, the window reacts to the keyboard and
-  the mouse, and Ctrl+G stops the command. Maxima's output is now handled in
-  slices of 50 ms with the event loop running in between, a run of output
-  lines is laid out once instead of once per line (which made a long output
-  quadratically slower), and Maxima is made to wait instead of wxMaxima
-  buffering its output without limit. Maths output Maxima had already sent
-  when it was interrupted is skipped, and a note says how many lines were.
-  Also fixed: an output tag that arrived split across two reads from Maxima
-  was shown as a line of raw XML.
-- A .wxm file can be loaded by Maxima again whatever its text cells contain,
-  and old wxMaxima versions show the text as it is (#1907). Since 26.09 a
-  `/*` or `*/` in a text cell or heading was written with HTML entities,
-  which also turned every `&` into `&amp;`, and wxMaxima 26.08 and older
-  showed those entities. Now an invisible word joiner (U+2060) goes between
-  the `*` and the `/` instead, and nothing else changes. Files from 26.09
-  and 26.10 are still read correctly. Known answers to Maxima's questions
-  are now saved inside a comment, too: before, Maxima's `batch()` read them
-  as code and failed on any .wxm that had some.
-- Help > Troubleshooting now also says whether this wxMaxima uses libfribidi
-  (and which version), which places the cursor and the selection correctly
-  on lines mixing right-to-left and left-to-right text. With it, the dialog
-  covers every optional feature the configure summary lists.
-- A mouse drag in text Maxima printed -- an error message, a warning,
-  print() output, a string -- now selects characters instead of whole cells
-  (#825), across several lines if need be, so part of a message can be
-  copied. A drag that starts on maths, or leaves the text for maths, selects
-  whole cells, as before.
+  `integrate(x^2,x,0,1)`. Anything without a single meaning, such as `\pm`,
+  is reported instead of guessed. MathML pasted into a code cell is
+  converted, too, and **Copy as MathML** now carries the Maxima command, so
+  pasting it back gives exactly the original command.
+- LaTeX export and "Copy as LaTeX" produce much leaner markup (`x^2`
+  instead of `{{x}^{2}}`, `\sin(x)` instead of `\sin{(x)}`, no `\mathop{}`
+  around ordinary operators, no `\mbox{}` padding). Fixed along the way: an
+  output label showed as "% o1", a set `{1}` lost its braces, `%xi` became
+  the nonexistent `\ui`, and strings lost their spaces inside an equation;
+  a string containing `#` or `\` no longer breaks the document (#2708).
+- Copying entries of a matrix puts them on the clipboard as an RTF table
+  (#959), so a spreadsheet or word processor pastes them into a table's
+  cells, if every entry is text or a number.
+- A copy of whole cells as an image (bitmap, SVG, EMF) no longer cuts off
+  the end of the widest line. Copying an animation as RTF wrote the image
+  into memory that had already been freed.
+- A mouse drag in text Maxima printed (an error message, a warning, print()
+  output, a string) now selects characters instead of whole cells (#825).
+- A .wxm file can be loaded by Maxima's `batch()` again whatever its text
+  cells contain, and old wxMaxima versions show the text as it is (#1907).
+  Since 26.09 a `/*` or `*/` in a text cell was written with HTML entities,
+  which also turned every `&` into `&amp;`; now an invisible word joiner
+  (U+2060) goes between the `*` and the `/`. Files from 26.09 and 26.10 are
+  still read correctly. Known answers to Maxima's questions are now saved
+  inside a comment, too: `batch()` read them as code before.
+
+## Working with Maxima
+
+- A command that prints faster than wxMaxima can display the output, such
+  as `for i thru i+1 do disp(i)`, no longer freezes wxMaxima (#2594). The
+  output scrolls by while it arrives, the window keeps reacting and Ctrl+G
+  stops the command; output Maxima had already sent when it was interrupted
+  is skipped, with a note saying how much.
 - "Forget known answers" in a code cell's context menu and in the Cell menu
-  drops the answers wxMaxima remembers for Maxima's questions (#1018), for
-  the cell under the cursor or for every selected cell. They are then
-  neither offered nor sent again, nor saved with the worksheet, so a
+  drops the answers wxMaxima remembers for Maxima's questions (#1018), so a
   worksheet can be run from scratch.
 - A menu or toolbar command that works on the selection (Simplify, Factor,
-  Expand, Plot, ...) no longer fails when the selection ends in `;` or `$`
-  (#244): "Simplify" on a selected `x^2+2*x+1;` used to send
-  `ratsimp(x^2+2*x+1;);`, a syntax error. Of several selected statements the
-  first one is used, and a selected code cell stands for its input.
-- The CSV import and export wizards remember the field separator again: the
-  one saved last time was read and then thrown away, so they always started
-  with "Semicolon".
-- The manual's troubleshooting section explains the "Broken pipe" a blocked
-  Gnuplot causes on MacOS, and that plots don't need XQuartz there (#1461).
-- The language chooser lists every language under its own name, followed by
-  its name in the current UI language ("Deutsch — German"), so someone who
-  ended up with a UI language they can't read still finds theirs (#849). The
-  list is now sorted, too: it used to come out in hash-table order.
-- Reading Maxima's manual index in the background no longer races with
-  Maxima being restarted meanwhile (for example by opening a file from
-  another folder right after startup): the restarted Maxima's report of its
-  manual folder could rewrite the folder name the background task was
-  reading, which could crash wxMaxima or make it index the wrong folder.
-  Found with ThreadSanitizer.
-- Any symbol can get a keyboard shortcut that types it into the worksheet
-  (#2578): right-click its button in the Greek or the Symbols sidebar, or use
-  the new table in the "Options" tab of the configuration dialog. The table
-  replaces the text field for the Symbols sidebar's extra symbols, and shows
-  which sidebar each symbol is in. A letter with combining accents, like t̄
-  (#2296), now is one symbol with one button, instead of a button for the
-  letter and one for the accent.
-- ESC no longer offers nothing at all for the rest of a session: the list of
-  ESC names (alpha, beta, ...) is filled in the background at startup, and
-  Maxima's list of symbols arriving before that was done stopped it halfway.
-  How often that happened depended on how fast Maxima started.
-- The configuration dialog's AI tab is split into "Contacting AIs" (the AI
-  Chat sidebar's providers and API keys) and the MCP server, whose settings
-  used to sit on the Options tab. It now explains what MCP is and that any
-  program on the computer can read the worksheet while the server runs. The
-  tab no longer disappears when there is no secret store: the MCP server
-  needs none, so its settings stay reachable.
-- Matrix > Classic matrix operations (invert, determinant, rank,
-  eigenvalues, eigenvectors, adjoint, transpose) open a wizard that asks
-  which matrix to use, pre-filled with the selection or `%`, instead of
-  sending the command at once (#647). "Generate Matrix from Expression"
-  asks for rows before columns, like "Enter Matrix", and names its index
-  variables "Row variable" and "Column variable". List > Use list > "apply
-  function to each element" says that it accepts several lists.
-- Copying entries of a matrix -- a block of them dragged across, or all of
-  them -- puts them on the clipboard as an RTF table (#959), so a
-  spreadsheet or word processor pastes them into a table's cells instead of
-  as one equation. This works if every entry is text or a number; a matrix
-  holding fractions, powers and the like is still copied as an equation.
-  Selecting the matrix as a whole, parentheses and all, copies it as an
-  equation as before.
-- LaTeX export and "Copy as LaTeX" produce leaner markup: `x^2` instead of
-  `{{x}^{2}}`, `x_1` instead of `{x_1}`, `\sin(x)` instead of `\sin{(x)}`,
-  plain parentheses and `|...|` unless the contents are taller than a line,
-  no `\left. \right.` around a sum's argument, no `\ensuremath{}` inside
-  maths and no empty equations or `\mbox{}` padding. Operators like `+`, `=`
-  and `,` are no longer `\mathop{}`s, which gave them the spacing of a big
-  operator, and a one-letter function name isn't either, which shifted it
-  vertically. Fixed along the way: a second result of a cell lost its
-  `\displaystyle`, the input prompt's `>` was wrapped in `\ensuremath{}`
-  twice, an output label showed as "% o1", a set `{1}` lost its
-  braces, a limit's arrow came out as `->`, and a sum whose argument the
-  worksheet shows in parentheses is exported with them.
-- ESC, a hexadecimal number and ESC enter that Unicode character again, as
-  the manual says (#2561): the list of symbols closed as soon as the number
-  matched no symbol's name. The list now shows the character the number
-  stands for and its Unicode name next to the names, and each name next to
-  its symbol. A leading `0` or `u+` marks a number that also begins a name.
-- Typing `/*` into a code cell inserts the matching `*/`, the way an
-  opening parenthesis gets its closing one (#1641). Typing `*/` in front of
-  it moves past it, and Backspace on an empty comment removes both halves.
-  This follows the "Auto-insert closing parenthesis" option, and nothing is
-  inserted inside a string.
-- Opening a file wxMaxima doesn't know -- from the command line, with
-  "Open with" or from the Finder -- is refused with one message listing the
-  files, instead of starting a window and a Maxima for each and having Maxima
-  `load()` it. Opening wxmaxima.exe together with its DLLs used to start
-  dozens of windows and Maxima processes at once and make the computer
-  unresponsive, and GCL tries to link a binary given to `load()` in as native
-  code. Lisp and Maxima source packages (`.lisp`, `.lsp`, `.mc`) and demos
-  (`.dem`) still run, but only after asking; compiled Lisp no longer does. A
-  `.wxm`, `.mac` or `.xml` that contains binary data is refused too, and
-  "Load package" still loads whatever file is picked.
-- File names wxMaxima hands to Maxima (`load`, `batch`, `demo`, importing a
-  matrix or list from CSV, adding a folder to the search path) are escaped.
-  A double quote in a file name used to end Maxima's string early, so
-  importing a file with a crafted name could run a command; and a Windows
-  path typed into the CSV import wizard lost its backslashes.
-- The help sidebar no longer opens empty at startup when it was open when
-  wxMaxima was last closed: it appears once it has help to show (F1,
-  "Help on", Maxima's `?`). Opened by hand, it shows the manual.
-- Configuring wxMaxima ends with a summary of its optional features (help
-  sidebar, AI chat sidebar, scalable plots, right-to-left text editing),
-  saying for each missing one why, and how to get it. Several depend on how
-  wxWidgets itself was built, which a packager couldn't easily tell before.
-- Fixes found by clang-tidy's bugprone checks, which a new CI job now keeps
-  clean:
-  - A placeholder for missing output ("?" in red) was never drawn.
-  - LaTeX export turned `%xi` and `%Xi` into the nonexistent `\ui`, and
-    capital Greek letters that look like Latin ones (`%Epsilon`, `%Rho`, ...)
-    into commands LaTeX doesn't know. They now export as `\xi`, `\Xi` and
-    Latin letters.
-  - In the string conversion menu, "char to Ascii code", "Unicode code
-    point to char" and "Unicode code point to UTF8" ran the command of a
-    neighbouring entry, and "UTF8 to Unicode code point" asked for a code
-    point instead of a list of UTF8 numbers.
-  - Printing computed its scale with an integer division, which rounded
-    the printer's resolution down to a multiple of 96 dpi, and down to zero
-    for a printer reporting less.
-- Fixes found by clang's static analyzer, which the clang-tidy CI job now
-  checks too:
-  - Copying an animation as RTF (what a word processor pastes) wrote the
-    image data into memory that had already been freed, so the picture was
-    missing and the program could crash later on.
-  - A label hidden by the label settings, or a user-defined label, showed
-    the wrong text until the next relayout after a settings change; a copied
-    cell showed its automatic label instead of the user-defined one.
-- About 200 places that copied a string, XML document or similar object
-  where a reference or a move would do no longer copy it (Coverity's
-  "copy instead of move" findings).
+  Plot, ...) no longer fails when the selection ends in `;` or `$` (#244).
+- Questions like "Is n equal to m?" no longer end in a Lisp error with
+  current Maxima from git (#2659), and wxdraw plots work with Maxima 5.49
+  on GCL (Ubuntu 26.04's Maxima). wxMaxima is now tested daily against
+  Maxima's development version, and `test/MaximaContract.cmake` lists what
+  it assumes about Maxima beyond its documented interface.
+- Opening a file wxMaxima doesn't know, from the command line, with "Open
+  with" or from the Finder, is refused with one message instead of starting
+  a window and a Maxima for each file (opening wxmaxima.exe with its DLLs
+  used to start dozens). Lisp and Maxima packages and demos still run, but
+  only after asking.
+- File names wxMaxima hands to Maxima (`load`, `batch`, `demo`, CSV import
+  and export, the search path) are escaped: a double quote in a file name
+  could end Maxima's string early and run a command, and Windows paths lost
+  their backslashes. The CSV wizards remember the field separator again.
+- On macOS, wxMaxima looks for Maxima and gnuplot in its own installation
+  prefix first, then in Homebrew's (including `/opt/homebrew`) and MacPorts'
+  (#1347); the `OSX_MACPORTS_PREFIX`/`OSX_MACPORTS_PREFER` macros are gone.
+- The AI chat sidebar retries a request the provider answered with "too
+  many requests" or a temporary server error, instead of failing at once.
+
+## Display and editing
+
+- A matrix power `A^^n` is now shown as A^⟨n⟩, as in Maxima's own display
+  (#1005); it used to look exactly like the elementwise power `A^n`.
+- With `derivabbrev:true`, a derivative inside a product or after a minus
+  sign is no longer put in parentheses (#640).
+- Typing `/*` into a code cell inserts the matching `*/` (#1641), following
+  the "Auto-insert closing parenthesis" option.
+- Any symbol can get a keyboard shortcut that types it (#2578): right-click
+  its button in the Greek or Symbols sidebar, or use the new table in the
+  configuration dialog's "Options" tab. A letter with combining accents,
+  like t̄, is now one symbol with one button (#2296).
+- Ctrl+Z undoes the worksheet's last change even while the cursor sits in a
+  cell that wasn't edited, so changing a cell's type can be undone. Undoing
+  a change that altered a code cell's number of lines gives it the right
+  height again.
+- The keyboard shortcuts that turn the current cell into another type
+  (Ctrl+Shift+Esc, Ctrl+Shift+1 to 7) and "Factor Expression" and "Find
+  Root..." in the right-click menu did nothing; they work now.
+- ESC no longer sometimes offers nothing for a whole session, depending on
+  how fast Maxima started.
+- Every maths cell needs 88 bytes less memory, which helps with huge
+  results (#804).
+- The help sidebar no longer opens empty at startup, and it can be resized
+  again when docked at the top or bottom (#2711). The language chooser lists
+  every language under its own name and is sorted (#849).
+- The configuration dialog's AI tab separates the AI chat providers from
+  the MCP server and explains what the latter makes readable; it stays
+  available without a secret store.
+- Fixed: an occasional "int overflow in wxConfig::Read" abort at startup;
+  an "id should first be reserved" assertion on macOS after closing a window
+  (#2660); a missing-output placeholder that was never drawn; labels showing
+  the wrong text after a settings change; a race that could crash wxMaxima
+  when Maxima was restarted right after startup.
+
+## Wizards
+
+- Matrix > Classic matrix operations (invert, determinant, eigenvalues, ...)
+  ask which matrix to use, pre-filled with the selection, instead of
+  sending the command at once (#647).
+- Most menu wizards are now described in one table that a test checks
+  entry by entry. Fixed with it: "Dito, and evaluate the result" in Calculus
+  > Change Variable did nothing; the Cauchy principal value wizard passed
+  `quad_qawc()` its arguments in the wrong places; the `quad_qawo()` cos()
+  wizard left a `#10#` in the command; three string conversion menu entries
+  ran their neighbour's command; the "Divide Polynomials" wizard was titled
+  "GCD". More wizards start with the selection instead of `%`, and the
+  right-click menu's "Solve", "Substitute" and "Differentiate" use the menus'
+  wizards (its own "Substitute" produced a wrong command for several
+  substitutions).
+
+## Translations and documentation
+
+- A complete Swedish translation of the interface and the manual. The
+  manual is now largely translated into Arabic, Catalan, Chinese
+  (simplified and traditional), Czech, Danish, Finnish, Galician, German,
+  Greek, Hebrew, Hungarian, Italian, Japanese, Norwegian Bokmål, Polish,
+  Portuguese (Brazil), Russian, Spanish, Turkish and Ukrainian.
+- Several manuals show screenshots of a wxMaxima in their own language; the
+  manual's screenshots are now made by wxMaxima itself
+  (`--screenshot=<file>`, `ninja screenshots`). The new `--language=<lang>`
+  option runs one session in another UI language.
+- Thirteen texts marked for translation could never be translated, and
+  several wizard texts weren't marked at all.
+- wxMaxima no longer stops at startup with a dialog when the UI language's
+  wxWidgets translation isn't installed.
+
+## Building and packaging
+
+- Building no longer changes any file in the source tree: the translated
+  manuals are made in the build directory, and a weekly CI job refreshes the
+  translation files. `WXM_PO4A_UPDATE_MANUAL_PO_POT_FILES` is gone.
+- Configuring ends with a summary of the optional features (help sidebar,
+  AI chat, scalable plots, right-to-left text, PDF export) saying why each
+  missing one is missing. Help > Troubleshooting covers the same features,
+  including which SVG renderer the loaded wxWidgets really uses.
+- Shell completions for bash, zsh and fish are installed. They, the man
+  page and `--help` are made from one table of options; `wxmxdiff` compares
+  the two files given again.
+- Languages whose manual is barely translated no longer install a copy of
+  the English manual (2.5 MB saved). The snap is only built for amd64 and
+  arm64.
+- Help > About names wxWidgets and wxPdfDocument, and the third-party
+  notices include wxPdfDocument's licence.
+- clang-tidy, clang's static analyzer, Coverity, Flawfinder and a
+  command-line fuzzer found a number of the bugs listed above; CI now keeps
+  their checks clean. CI compiles through ccache.
 
 # 26.10.0
 
