@@ -116,8 +116,6 @@ add_test(DiffAlgorithm test_DiffAlgorithm)
 
 # The MCP server's Origin/Host checks are plain C++ (see mcp/McpRequestGuard.h),
 # and tested whether or not the AI tools are built.
-# Linked like test_FileOpenKind: with wxWidgets' flags and libraries, since on
-# MinGW an executable without them found no entry point (WinMain).
 add_executable(test_McpRequestGuard test_McpRequestGuard.cpp
     ${CMAKE_SOURCE_DIR}/src/mcp/McpRequestGuard.cpp
     ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})

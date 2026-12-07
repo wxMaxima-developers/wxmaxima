@@ -25,7 +25,8 @@
 
 #include "mcp/McpRequestGuard.h"
 
-#define CATCH_CONFIG_MAIN
+// Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp for why.
+#define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 
 using wxm::mcp::AuthorizationAllowed;
@@ -104,3 +105,4 @@ SCENARIO("The client configuration names the port and the token") {
   CHECK(config.find("\"url\": \"http://127.0.0.1:8765/mcp\"") != std::string::npos);
   CHECK(config.find("\"Authorization\": \"Bearer abc123\"") != std::string::npos);
 }
+int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }
