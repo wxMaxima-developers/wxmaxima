@@ -1,5 +1,9 @@
 # Current development version
 
+- Asking gnuplot which terminals it offers failed if gnuplot's path
+  contained a blank, as in `C:\Program Files`; on Windows such an
+  unquoted command line could even have run `C:\Program.exe`. The path is
+  now quoted.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
