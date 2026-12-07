@@ -763,8 +763,14 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
   // doesn't translate to a LaTeX command still renders instead of vanishing or
   // breaking the build. It must be loaded after amsmath, and only there (pdfTeX
   // has no Unicode-math font machinery; it keeps the inputenc path above).
-  output << wxS(R"TEX(\ifPDFTeX\else
+  // amssymb has the symbols a text cell can contain that plain LaTeX lacks
+  // (\nexists, \blacksquare, \leadsto, ...); unicode-math has them all.
+  output << wxS(R"TEX(\ifPDFTeX
+  \usepackage{amssymb}
+\else
   \usepackage{unicode-math}
+  % unicode-math calls amssymb's \blacksquare (an end-of-proof sign) \QED.
+  \AtBeginDocument{\providecommand{\blacksquare}{\QED}}
 \fi
 )TEX");
 

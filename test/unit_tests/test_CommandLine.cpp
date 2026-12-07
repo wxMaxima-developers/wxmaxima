@@ -26,6 +26,7 @@
 
 #include "CommandLine.h"
 #include "CommandLineOptions.h"
+#include "ExportFormat.h"
 
 #include <wx/filename.h>
 #include <wx/init.h>
@@ -107,6 +108,33 @@ SCENARIO("Options become settings") {
   REQUIRE(parsed.settings.filesToOpen.size() == 2);
   CHECK(parsed.settings.filesToOpen[0] == Absolute(wxS("a.wxm")) + wxS("#123"));
   CHECK(parsed.settings.filesToOpen[1] == Absolute(wxS("b.mac")));
+}
+
+SCENARIO("--export can be given more than once") {
+  Parsed parsed({wxS("wxmaxima"), wxS("--batch"), wxS("--export=a.tex"),
+                 wxS("--export"), wxS("b.html"), wxS("sheet.wxm")});
+  REQUIRE(parsed.result == 0);
+  // In the order given, made absolute, and not mistaken for files to open
+  CHECK(parsed.settings.exports ==
+        std::vector<wxString>{Absolute(wxS("a.tex")), Absolute(wxS("b.html"))});
+  CHECK(parsed.settings.filesToOpen ==
+        std::vector<wxString>{Absolute(wxS("sheet.wxm"))});
+}
+
+SCENARIO("The extension of an export file picks the format") {
+  using wxm::ExportFormat;
+  using wxm::ExportFormatFromFileName;
+  CHECK(ExportFormatFromFileName(wxS("a.html")) == ExportFormat::HTML);
+  CHECK(ExportFormatFromFileName(wxS("a.HTM")) == ExportFormat::HTML);
+  CHECK(ExportFormatFromFileName(wxS("/x.y/a.tex")) == ExportFormat::TeX);
+  CHECK(ExportFormatFromFileName(wxS("a.typ")) == ExportFormat::Typst);
+  CHECK(ExportFormatFromFileName(wxS("a.Pdf")) == ExportFormat::PDF);
+  CHECK(ExportFormatFromFileName(wxS("a.mac")) == ExportFormat::MAC);
+  // Saving is not exporting: --batch already saves the worksheet itself.
+  CHECK_FALSE(ExportFormatFromFileName(wxS("a.wxmx")));
+  CHECK_FALSE(ExportFormatFromFileName(wxS("a.wxm")));
+  CHECK_FALSE(ExportFormatFromFileName(wxS("tex")));
+  CHECK_FALSE(ExportFormatFromFileName(wxS("a.tex.bak")));
 }
 
 SCENARIO("--diff keeps its files to itself") {
