@@ -1,5 +1,12 @@
 # Current development version
 
+- Hardening: on Linux and the BSDs wxMaxima is now built with exploit
+  mitigations (stack protector, stack-clash protection, control-flow
+  protection on x86, `_FORTIFY_SOURCE=3` in optimised builds, a
+  position-independent executable and full RELRO), unless
+  `-DWXM_HARDENING=OFF` is given. On Windows the current directory is no
+  longer searched for DLLs or programs, so a DLL planted next to a
+  worksheet can't be loaded into wxMaxima.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a

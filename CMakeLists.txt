@@ -134,6 +134,9 @@ if(WXM_SANITIZE)
     add_link_options(-fsanitize=${WXM_SANITIZE_FLAGS})
 endif()
 
+# Exploit mitigations (stack protector, _FORTIFY_SOURCE, PIE, full RELRO)
+include(${CMAKE_SOURCE_DIR}/cmake/WxmHardening.cmake)
+
 ##
 # Environment Check
 #
