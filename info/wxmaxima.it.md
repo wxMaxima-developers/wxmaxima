@@ -59,18 +59,17 @@ Un'ampia documentazione di _Maxima_ è  [disponibile su internet](https://maxima
 
 ### WxMaxima
 
-_wxMaxima_ è un'interfaccia utente grafica che fornisce flessibilità e tutte
-le funzionalità di _Maxima_. wxMaxima offre agli utenti una visualizzazione
-grafica e molte caratteristiche che rendono più facile lavorare con
-_Maxima_. Ad esempio _wxMaxima_ consente di esportare il contenuto di una
-qualsiasi cella (o, se necessario, anche qualsiasi parte di una formula)
-come testo, come LaTeX o come specifica MathML con un semplice clic
-destro. In effetti, è possibile esportare un'intera cartella di lavoro, sia
-come file HTML che come file LaTeX. La documentazione per _wxMaxima_,
-comprese le cartelle di lavoro per illustrare gli aspetti del suo utilizzo,
-è online su _wxMaxima_ [sito della
-guida](https://wxMaxima-developers.github.io/wxmaxima/help.html), nonché
-tramite il menu della guida.
+_WxMaxima_ is a graphical user interface that provides the full
+functionality and flexibility of _Maxima_. WxMaxima offers users a graphical
+display and many features that make working with _Maxima_ easier. For
+example _wxMaxima_ allows one to export any cell’s contents (or, if that is
+needed, any part of a formula, as well) as text, as LaTeX or as MathML
+specification at a simple right-click. Indeed, an entire workbook can be
+exported, either as a HTML file, as a LaTeX file or as a Typst
+file. Documentation for _wxMaxima_, including workbooks to illustrate
+aspects of its use, is online at the _wxMaxima_ [help
+site](https://wxMaxima-developers.github.io/wxmaxima/help.html), as well as
+via the help menu.
 
 ![wxMaxima window](./wxMaximaWindow.png){ id=img_wxMaximaWindow }
 
@@ -550,6 +549,22 @@ testo letterale che segue l'indicatore `TeX:`. L'utilizzo di questa funzione
 consente l'inserimento del marcatore TeX all'interno della cartella di
 lavoro _wxMaxima_.
 
+### Typst export
+
+[Typst](https://typst.app) is a typesetting system whose formula syntax is
+similar to LaTeX's, but shorter. **File → Export** can write a worksheet as
+a Typst (`.typ`) file, and **Edit → Copy as Typst** (also in the right-click
+menu) copies the selection: part of an output becomes a formula between `$ …
+$`, whole cells become what the export makes of them. The exported document
+defines two small functions, `wxinput` and `wxoutput`, that put the prompts
+and labels beside the input and the output; changing them changes the look
+of every cell. Plots and images are written into a folder named after the
+document, with `_img` appended; an animation shows its first frame.
+
+Typst reads a name of several letters as one variable, so names like `abc`
+are exported as strings (`"abc"`), which Typst sets upright, and functions
+it doesn't know as `op("asinh")`.
+
 ## Formati di file
 
 Il materiale sviluppato in una sessione _wxMaxima_ può essere archiviato per
@@ -751,6 +766,19 @@ space pushes every section after it to the right edge of the
 window. "Default order" restores the original arrangement. Sections can also
 be shown or hidden by right-clicking the toolbar.
 
+### Page settings and the page view
+
+The "Page settings" tab of the configuration dialog sets the paper the
+worksheet is printed and exported to PDF on: its size and orientation, the
+margins (in millimetres) and the print scale, which makes everything on
+paper bigger or smaller. Its "Default" tab is what every document is printed
+with; its "This document" tab, which **Edit → Page Settings...** opens on
+its own, can give the current document settings of its own instead. These
+are saved in the document's `.wxmx` file, so the document is printed on the
+same paper wherever it is opened (a `.wxm` file doesn't keep them).
+
+**View → Page View** shows the worksheet the way it will be printed: it becomes as wide as the printable part of the page, so lines break where they will on paper, a matrix too large for the page is shrunk or split as it will be when printed, images get the size they will have on paper, and a dashed line marks where each page ends. The page view can be switched on and off at any time; it stays on for the next window opened.
+
 ### Dove viene salvata la configurazione?
 
 Su Unix/Linux la configurazione viene salvata nel file `.wxMaxima` nella cartella home (con wxWidgets \< 3.1.1) oppure in `.config/wxMaxima.conf` ((standard XDG) con wxWidgets >= 3.1.1). La versione di wxWidgets si può ricavare con il comando `wxbuild_info();` oppure dalla voce di menu Aiuto->Informazioni. [wxWidgets](https://www.wxwidgets.org/) è la libreria multipiattaforma per interfacce grafiche su cui si basa _wxMaxima_ (da cui il `wx` nel nome).
@@ -900,22 +928,22 @@ wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
 | ----------- | ---------------------------------------------------------------------------------------- |
 | `title`     | the document title PDF viewers show (default: the worksheet's title cell, or the file name) |
 | `language`  | the document's language, e.g. `"en"` or `"de-AT"` (default: the language of _wxMaxima_'s menus) |
-| `paper`     | `a4` (default), `a3`, `a5`, `letter` or `legal`                                          |
-| `landscape` | `false` (default), `true`                                                                |
+| `paper`     | `a4`, `a3`, `a5`, `letter` or `legal` (default: the paper of the page settings)          |
+| `landscape` | `false`, `true` (default: the orientation of the page settings)                          |
 
-The PDF looks like a printout, with the print scale and margins set in the
-configuration dialog (the margins are taken as millimetres). Unlike a
-printout to a PDF printer, it keeps the text as text, in the worksheet's
-fonts, all of which are embedded in the file; characters that the
-worksheet's fonts lack, Greek letters and mathematical symbols for example,
-are taken from another installed font that has them. The PDF is also
-*tagged*: screen readers and other assistive technology can tell headings,
-text, code and formulas apart and read them in the right order. Each formula
-carries _Maxima_'s linear notation of it as its spoken description and its
-MathML, which screen readers that understand MathML present as a formula,
-and each plot the command that created it. Screen readers need to know the
-document's language to pronounce it, which is what the `language` option is
-for.
+The PDF looks like a printout, on the paper, with the margins and the print
+scale, of the document's page settings (see "Page settings and the page
+view"). Unlike a printout to a PDF printer, it keeps the text as text, in
+the worksheet's fonts, all of which are embedded in the file; characters
+that the worksheet's fonts lack, Greek letters and mathematical symbols for
+example, are taken from another installed font that has them. The PDF is
+also *tagged*: screen readers and other assistive technology can tell
+headings, text, code and formulas apart and read them in the right
+order. Each formula carries _Maxima_'s linear notation of it as its spoken
+description and its MathML, which screen readers that understand MathML
+present as a formula, and each plot the command that created it. Screen
+readers need to know the document's language to pronounce it, which is what
+the `language` option is for.
 
 ## Grafici
 
@@ -2064,6 +2092,7 @@ comando.
 - `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
 - `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
 - `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always.
 - `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 
 Al posto del segno meno, alcuni sistemi operativi potrebbero usare un
@@ -2082,6 +2111,9 @@ calls _wxMaxima_ can tell why it stopped without reading its log:
 - `94`: The data of an image in the worksheet could not be loaded.
 - `95`: An image in the worksheet could not be decoded (only checked with
   `--debug`).
+- `96`: `--screenshot` could not show or save what it was asked for.
+- `97`: `--export` could not write a file, or doesn't know the format its
+  name asks for.
 
 ______________________________________________________________________
 
