@@ -192,6 +192,8 @@ set(SOURCE_FILES
     RecentDocuments.cpp
     RegexSearch.cpp
     Screenshot.cpp
+    Apng.cpp
+    ScreenshotRecorder.cpp
     StatusBar.cpp
     StringUtils.cpp
     SvgBitmap.cpp

@@ -1,5 +1,11 @@
 # Current development version
 
+- The manual can show animations, made automatically like its screenshots:
+  a scene in `info/screenshots/scenes` can type, press keys and wait for
+  Maxima, and wxMaxima records that as an animated PNG, which browsers play
+  and the PDF shows as a still. The first one shows a command being typed
+  and evaluated (issue #278).
+
 # 26.12.0
 
 This release is about getting worksheets out of wxMaxima, and again was

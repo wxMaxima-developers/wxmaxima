@@ -25,8 +25,10 @@
 #include "Screenshot.h"
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
+#include <wx/dcclient.h>
 #include <wx/dcscreen.h>
 #include <wx/image.h>
+#include <wx/defs.h>
 #include <wx/tokenzr.h>
 #include <algorithm>
 
@@ -76,9 +78,25 @@ wxImage wxm::ScreenRect(const wxRect &rect) {
   return bitmap.ConvertToImage();
 }
 
-wxImage wxm::TrimToContent(const wxImage &image, int padding) {
+wxImage wxm::ClientAreaImage(wxWindow *window) {
+  if (!window)
+    return wxImage();
+  const wxSize size = window->GetClientSize();
+  if ((size.GetWidth() <= 0) || (size.GetHeight() <= 0))
+    return wxImage();
+  wxBitmap bitmap(size);
+  {
+    wxClientDC source(window);
+    wxMemoryDC memory(bitmap);
+    if (!memory.Blit(0, 0, size.GetWidth(), size.GetHeight(), &source, 0, 0))
+      return wxImage();
+  }
+  return bitmap.ConvertToImage();
+}
+
+wxRect wxm::ContentRect(const wxImage &image) {
   if (!image.IsOk())
-    return image;
+    return wxRect();
   const int width = image.GetWidth();
   const int height = image.GetHeight();
   const unsigned char red = image.GetRed(0, 0);
@@ -98,16 +116,115 @@ wxImage wxm::TrimToContent(const wxImage &image, int padding) {
         bottom = std::max(bottom, y);
       }
   if (right < 0)
-    return image;
-  left = std::max(0, left - padding);
-  top = std::max(0, top - padding);
-  right = std::min(width - 1, right + padding);
-  bottom = std::min(height - 1, bottom + padding);
-  return image.GetSubImage(wxRect(left, top, right - left + 1, bottom - top + 1));
+    return wxRect();
+  return wxRect(left, top, right - left + 1, bottom - top + 1);
 }
 
+wxImage wxm::TrimToContent(const wxImage &image, int padding) {
+  wxRect content = ContentRect(image);
+  if (content.IsEmpty())
+    return image;
+  content.Inflate(padding);
+  content.Intersect(wxRect(image.GetSize()));
+  return image.GetSubImage(content);
+}
+
+bool wxm::ParseKey(const wxString &text, int &keyCode, int &modifiers) {
+  modifiers = wxMOD_NONE;
+  keyCode = 0;
+  wxString rest = text.Lower();
+  rest.Trim(true).Trim(false);
+  // The key itself may be "+", so only split off what precedes a "+" that
+  // isn't the last character.
+  for (;;) {
+    const int plus = rest.Find('+');
+    if ((plus == wxNOT_FOUND) || (static_cast<std::size_t>(plus) + 1 >= rest.Length()))
+      break;
+    const wxString modifier = rest.Left(static_cast<std::size_t>(plus));
+    if ((modifier == wxS("ctrl")) || (modifier == wxS("control")))
+      modifiers |= wxMOD_CONTROL;
+    else if (modifier == wxS("shift"))
+      modifiers |= wxMOD_SHIFT;
+    else if (modifier == wxS("alt"))
+      modifiers |= wxMOD_ALT;
+    else
+      return false;
+    rest = rest.Mid(static_cast<std::size_t>(plus) + 1);
+  }
+  static const struct {
+    const wxChar *name;
+    int code;
+  } names[] = {
+    {wxS("return"), WXK_RETURN},  {wxS("enter"), WXK_RETURN},
+    {wxS("space"), WXK_SPACE},    {wxS("tab"), WXK_TAB},
+    {wxS("escape"), WXK_ESCAPE},  {wxS("esc"), WXK_ESCAPE},
+    {wxS("backspace"), WXK_BACK}, {wxS("delete"), WXK_DELETE},
+    {wxS("insert"), WXK_INSERT},  {wxS("up"), WXK_UP},
+    {wxS("down"), WXK_DOWN},      {wxS("left"), WXK_LEFT},
+    {wxS("right"), WXK_RIGHT},    {wxS("home"), WXK_HOME},
+    {wxS("end"), WXK_END},        {wxS("pageup"), WXK_PAGEUP},
+    {wxS("pagedown"), WXK_PAGEDOWN}};
+  for (const auto &name : names)
+    if (rest == name.name) {
+      keyCode = name.code;
+      return true;
+    }
+  long function = 0;
+  if (rest.StartsWith(wxS("f")) && (rest.Length() > 1) &&
+      rest.Mid(1).ToLong(&function) && (function >= 1) && (function <= 12)) {
+    keyCode = WXK_F1 + static_cast<int>(function) - 1;
+    return true;
+  }
+  // A single character. Letters as upper case, as key codes are.
+  if ((rest.Length() == 1) && (rest[0] < 128) && wxIsprint(rest[0])) {
+    keyCode = static_cast<int>(wxToupper(rest[0]));
+    return true;
+  }
+  return false;
+}
+
+std::optional<wxm::AnimationStep> wxm::ParseAnimationStep(const wxString &text) {
+  AnimationStep step;
+  wxString rest;
+  if (text.StartsWith(wxS("type:"), &rest)) {
+    if (rest.IsEmpty())
+      return std::nullopt;
+    step.kind = AnimationStep::Kind::Type;
+    step.text = rest;
+    return step;
+  }
+  if (text.StartsWith(wxS("key:"), &rest)) {
+    step.kind = AnimationStep::Kind::Key;
+    if (!ParseKey(rest, step.keyCode, step.modifiers))
+      return std::nullopt;
+    return step;
+  }
+  if (text.Strip(wxString::both) == wxS("wait")) {
+    step.kind = AnimationStep::Kind::Wait;
+    return step;
+  }
+  if (text.StartsWith(wxS("pause:"), &rest)) {
+    long ms = 0;
+    if (!rest.ToLong(&ms) || (ms < 0) || (ms > 60000))
+      return std::nullopt;
+    step.kind = AnimationStep::Kind::Pause;
+    step.ms = static_cast<int>(ms);
+    return step;
+  }
+  return std::nullopt;
+}
+
+namespace {
+//! Reads a frame time in milliseconds; keeps value if there is none.
+void ReadMs(const wxConfigBase &config, const wxString &key, int &value) {
+  long ms = 0;
+  if (config.Read(key, &ms) && (ms >= 0) && (ms <= 60000))
+    value = static_cast<int>(ms);
+}
+} // namespace
+
 std::optional<wxm::ScreenshotScene>
-wxm::ReadScreenshotScene(const wxConfigBase &config) {
+wxm::ReadScreenshotScene(const wxConfigBase &config, wxString *error) {
   ScreenshotScene scene;
   const auto target =
     ParseScreenshotTarget(config.Read(wxS("Screenshot/show"), wxEmptyString));
@@ -135,5 +252,35 @@ wxm::ReadScreenshotScene(const wxConfigBase &config) {
   config.Read(wxS("Screenshot/height"), &height);
   if ((width > 0) && (height > 0))
     scene.size = wxSize(static_cast<int>(width), static_cast<int>(height));
+
+  if (config.HasGroup(wxS("Animation"))) {
+    ScreenshotAnimation animation;
+    for (int i = 1;; ++i) {
+      wxString text;
+      const wxString key = wxString::Format(wxS("Animation/step%i"), i);
+      if (!config.Read(key, &text))
+        break;
+      const auto step = ParseAnimationStep(text);
+      if (!step) {
+        if (error)
+          *error = wxString::Format(wxS("%s: \"%s\" is no step."), key, text);
+        return std::nullopt;
+      }
+      animation.steps.push_back(*step);
+    }
+    ReadMs(config, wxS("Animation/typingMs"), animation.typingMs);
+    ReadMs(config, wxS("Animation/stepMs"), animation.stepMs);
+    ReadMs(config, wxS("Animation/firstMs"), animation.firstMs);
+    ReadMs(config, wxS("Animation/lastMs"), animation.lastMs);
+    // Frames are read from the worksheet's client area, see
+    // ClientAreaImage().
+    if ((scene.target.kind != ScreenshotTarget::Kind::Worksheet) &&
+        (scene.target.kind != ScreenshotTarget::Kind::Cells)) {
+      if (error)
+        *error = wxS("An animation needs show=worksheet or show=cells.");
+      return std::nullopt;
+    }
+    scene.animation = std::move(animation);
+  }
   return scene;
 }

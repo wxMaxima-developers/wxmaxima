@@ -61,6 +61,7 @@
 #endif
 #include <memory>
 #include "Screenshot.h"
+#include "ScreenshotRecorder.h"
 #ifdef __WXMSW__
 #include <windows.h>
 #endif
@@ -275,6 +276,20 @@ private:
   void StartScreenshot();
   //! Saves the screenshot and closes the window
   void TakeScreenshot(wxWindow *window, wxDialog *dialog);
+  //! What the screenshot of window shows right now; see Screenshot.h
+  wxImage CaptureScreenshot(wxWindow *window);
+  //! True if Maxima and the evaluation queue have nothing left to do
+  bool ScreenshotSceneIdle();
+  /*! Records the scene's [Animation] steps, then saves an animated PNG
+
+    The default image of the file -- what a program without APNG support
+    shows, the PDF manual for one -- is the last frame. See Apng.h.
+  */
+  void RecordAnimation(wxWindow *window);
+  //! Saves the recorded frames (cropped for show=cells) and closes the window
+  void SaveAnimation(std::vector<wxm::ApngFrame> frames);
+  //! Carries out the animation's steps, while it is recorded
+  std::unique_ptr<wxm::ScreenshotRecorder> m_screenshotRecorder;
   //! If we use the command line option --maxima=<str>, this variable is not-empty and contains its name
   static wxString maxima_command_line_filename;
   //! True if maxima has sent us the correct Auth string

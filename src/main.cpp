@@ -435,7 +435,12 @@ namespace {
   optional-access check, which then reports every optional in it.
 */
 void RequestScreenshot(const wxString &file) {
-  const auto scene = wxm::ReadScreenshotScene(*wxConfig::Get());
+  wxString error;
+  const auto scene = wxm::ReadScreenshotScene(*wxConfig::Get(), &error);
+  if (!scene && !error.IsEmpty()) {
+    wxMessageOutput::Get()->Printf(wxS("%s\n"), error);
+    exit(1);
+  }
   if (!scene) {
     wxMessageOutput::Get()->Printf(
         _("Screenshot/show: \"%s\" is neither window, worksheet, "
