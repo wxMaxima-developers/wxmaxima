@@ -163,6 +163,11 @@ if(GETTEXT_FOUND AND GETTEXT_MSGFMT_EXECUTABLE AND GETTEXT_MSGMERGE_EXECUTABLE)
 	    COMMENT "Packing the translations to compile them into wxMaxima"
 	    VERBATIM)
 	add_custom_target(wxm_translations_zip DEPENDS "${archive}")
+	# Xcode's build system refuses a custom command's output (here each
+	# .gmo) attached to two targets unless one depends on the other; the
+	# .gmo files belong to gettext_process_po_files()' targets, which the
+	# umbrella target "pofiles" depends on.
+	add_dependencies(wxm_translations_zip pofiles)
     endif()
 
     message(STATUS "The updated POT and PO files were generated in the build directory.")
