@@ -440,6 +440,10 @@ protected:
                                    static_cast<unsigned long>(level), msg));
   }
 };
+void WxmDiagTrace(const wxString &msg) {
+  StdioDebugLog(wxString::Format(wxS("%lld %s"),
+                                 static_cast<long long>(wxGetUTCTimeMillis().GetValue()), msg));
+}
 void StdioDebugLogAtExit() {
   StdioDebugLog(wxString::Format(wxS("%lld atexit reached"),
                                  static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
@@ -704,6 +708,9 @@ bool MyApp::OnInit() {
       DescribeStream(stdout)));
 #endif
   const wxm::cmdline::Settings cmdLine = wxm::cmdline::Interpret(cmdLineParser);
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint after Interpret"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 
   if (cmdLine.singleProcess)
     m_allWindowsInOneProcess = true;
@@ -731,6 +738,9 @@ bool MyApp::OnInit() {
                                    Configuration::m_configfileLocation_override));
   } else
     wxConfig::Set(new wxConfig(wxS("wxMaxima")));
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint after wxConfig::Set"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 
   // Pull the light/dark appearance lever now -- before the first top-level
   // window is created further down -- so the native chrome (menus, toolbars,
@@ -756,6 +766,9 @@ bool MyApp::OnInit() {
   // defers that logging; the message itself is logged below, once
   // m_logWindow exists.
   wxString appearanceLogMsg;
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint before appearance"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
   {
     long appearance = static_cast<long>(Configuration::Appearance::followSystem);
     wxConfig::Get()->Read(wxS("appearance"), &appearance);
@@ -766,9 +779,15 @@ bool MyApp::OnInit() {
         static_cast<Configuration::Appearance>(appearance),
         /*logImmediately=*/false);
   }
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint after appearance"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 
   // if DEBUG=1 show the logwindow at start, else hide it.
   // in wxMaxima.cpp we later read a configuration variable (LogWindow) and show/hide it, according to the previous state (issue #2033).
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint before log window"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 #if (DEBUG==1)
   m_logWindow = new wxLogWindow(nullptr, wxS("wxMaxima log window"), true, false);
 #else

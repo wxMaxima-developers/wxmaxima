@@ -1294,6 +1294,17 @@ wxMaxima::~wxMaxima() {
   // wxMaxima window.
   wxLogMessage("Window count (before closing the current window): %zu",
                wxMaximaFrame::CountWindows());
+#ifdef __WXMSW__
+  {
+    extern void WxmDiagTrace(const wxString &msg);
+    for (auto node = wxTopLevelWindows.GetFirst(); node; node = node->GetNext()) {
+      wxWindow *win = node->GetData();
+      WxmDiagTrace(wxString::Format(wxS("TLW at close: %s \"%s\" shown=%d deleting=%d"),
+                                    win->GetClassInfo()->GetClassName(), win->GetLabel(),
+                                    win->IsShown(), win->IsBeingDeleted()));
+    }
+  }
+#endif
   if (wxMaximaFrame::CountWindows() == 1) {
     // Save the current state of the log window (shown/hidden) and, since the
     // last wxMaxima window is going away, dispose of the log window itself.

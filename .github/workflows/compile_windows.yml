@@ -400,7 +400,9 @@ jobs:
                     if ($gdb -and -not $dumped.ContainsKey($p.ProcessId)) {
                       $dumped[$p.ProcessId] = $true
                       $lines += "  gdb backtrace of pid $($p.ProcessId):"
-                      $lines += (& $gdb.Source -p $p.ProcessId -batch -ex "thread apply all bt 30" 2>&1 | ForEach-Object { "    $_" })
+                      $cmds = "$env:TEMP\gdbcmds.txt"
+                      Set-Content -Path $cmds -Value @("set pagination off", "info threads", "thread apply all bt 40", "detach", "quit")
+                      $lines += (& $gdb.Source -p $p.ProcessId -batch -x $cmds 2>&1 | ForEach-Object { "    $_" })
                     }
                   }
                   Add-Content -Path $log -Value $lines
