@@ -174,8 +174,13 @@ wxString NamedBoxCell::ToMatlab() const {
       wxS(",") + m_boxname->ListToMatlab() + wxS(")");
 }
 
+/*! \\boxed{}, not \\fbox{}: see BoxCell::ToTeX() (GH #2709). The name goes
+  above the box, as Maxima's own tex() puts it; it used to be only a "%" comment,
+  which never showed in the document.
+*/
 wxString NamedBoxCell::ToTeX() const {
-  return wxS("\\fbox{") + m_innerCell->ListToTeX() + wxS("} % Named Box, Name: ") + m_boxname->ListToTeX() + wxS("\n");
+  return wxS("\\stackrel{") + m_boxname->ListToTeX() + wxS("}{\\boxed{") +
+    m_innerCell->ListToTeX() + wxS("}}");
 }
 
 wxString NamedBoxCell::ToTypst() const {

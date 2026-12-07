@@ -35,6 +35,7 @@
 #include "MaximaTokenizer.h"
 #include "PersistentTLW.h"
 #include "FileOpenKind.h"
+#include "ExportFormat.h"
 #include "MaximaMenuSync.h"
 #include "BTextCtrl.h"
 #include <wx/notifmsg.h>
@@ -1890,6 +1891,14 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         // cycles later, so the exit code has to be latched here.)
         if (m_openInitialFileError && m_exitAfterEval)
           m_exitCode = EXIT_FILE_OPEN_FAILED;
+        // Nor has an --export run: there is no document to export.
+        if (m_openInitialFileError && !m_exportFiles.empty() && !m_exitAfterEval) {
+          m_exitCode = EXIT_FILE_OPEN_FAILED;
+          m_exportsDone = true;
+          GetWorksheet()->SetSaved(true);
+          m_fileSaved = true;
+          CallAfter([this]{Close(true);});
+        }
         event.RequestMore();
         return;
       }
@@ -2150,9 +2159,27 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
       // SaveFile is now a no-op when the session has no file name and we are
       // non-interactive (a failed initial load leaves exactly that state); the
       // error exit code for that case is set where the load fails.
+      // --export: the evaluated worksheet, before the batch run's own save
+      // (which may move the document to another file name).
+      if (!m_exportFiles.empty() && !m_exportsDone)
+        RunCommandLineExports();
+
       m_fileIO.SaveFile(false);
       CallAfter([this]{Close();});
     }
+  // --export without --batch: once the document is loaded (and, with --eval,
+  // evaluated), export it and close without asking whether to save -- the
+  // run changed nothing the user asked to keep. Waiting for Maxima's first
+  // prompt as --screenshot does keeps --eval's start from being missed:
+  // m_evalOnStartup only goes false once evaluation has been queued.
+  if (!m_exportFiles.empty() && !m_exportsDone && !m_exitAfterEval &&
+      m_client && !m_maximaBusy && !m_evalOnStartup &&
+      m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
+    RunCommandLineExports();
+    GetWorksheet()->SetSaved(true);
+    m_fileSaved = true;
+    CallAfter([this]{Close(true);});
+  }
   if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_client &&
       !m_maximaBusy && !m_evalOnStartup && m_fileToOpen.IsEmpty() &&
       GetWorksheet()->GetEvaluationQueue().Empty())
@@ -2161,6 +2188,57 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   // If we reach this point wxMaxima truly is idle
   // => Tell wxWidgets it can process its own idle commands, as well.
   event.Skip();
+}
+
+bool wxMaxima::RunCommandLineExports() {
+  m_exportsDone = true;
+  // Blocks until every image (a plot from the last cell, say) is decoded, so
+  // the export gets the plot rather than a placeholder.
+  int imagesDataUnavailable = 0;
+  int imagesDecodeFailed = 0;
+  if (GetWorksheet()->GetTree())
+    GetWorksheet()->GetTree()->TallyImageLoadFailures_RecursivelyList(
+      imagesDataUnavailable, imagesDecodeFailed);
+  bool allOk = true;
+  for (const auto &file : m_exportFiles) {
+    if (ExportWorksheet(file))
+      wxLogMessage(_("Exported the worksheet to %s"), file);
+    else {
+      wxLogMessage(_("Could not export the worksheet to %s"), file);
+      allOk = false;
+    }
+  }
+  if (!allOk)
+    m_exitCode = EXIT_EXPORT_FAILED;
+  return allOk;
+}
+
+bool wxMaxima::ExportWorksheet(const wxString &file) {
+  const auto format = wxm::ExportFormatFromFileName(file);
+  if (!format) {
+    wxLogMessage(_("Don't know how to export to %s: the file name has to end "
+                   "in .html, .tex, .typ, .pdf or .mac."),
+                 file);
+    return false;
+  }
+  wxBusyCursor crs;
+  switch (*format) {
+  case wxm::ExportFormat::HTML:
+    return GetWorksheet()->ExportToHTML(file);
+  case wxm::ExportFormat::TeX:
+    return GetWorksheet()->ExportToTeX(file);
+  case wxm::ExportFormat::Typst:
+    return GetWorksheet()->ExportToTypst(file);
+  case wxm::ExportFormat::MAC:
+    return GetWorksheet()->ExportToMAC(file);
+  case wxm::ExportFormat::PDF:
+    if (!PdfExport::Available()) {
+      wxLogMessage(_("This wxMaxima was built without the PDF export."));
+      return false;
+    }
+    return GetWorksheet()->ExportToPDF(file);
+  }
+  return false;
 }
 
 void wxMaxima::StartScreenshot() {
@@ -4001,6 +4079,7 @@ bool wxMaxima::m_exitOnError = false;
 wxString wxMaxima::m_extraMaximaArgs;
 int wxMaxima::m_exitCode = 0;
 wxString wxMaxima::m_screenshotFile;
+std::vector<wxString> wxMaxima::m_exportFiles;
 wxm::ScreenshotScene wxMaxima::m_screenshotScene;
 // wxRegEx  wxMaxima::m_outputPromptRegEx(wxS("<lbl>.*</lbl>"));
 wxRegEx wxMaxima::m_funRegEx(

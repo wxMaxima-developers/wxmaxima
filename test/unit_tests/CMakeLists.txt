@@ -748,6 +748,16 @@ if(TARGET wxmTestApp)
     add_test(NAME EditorCellLinks
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EditorCellLinks>")
 
+    # How text cells and headings are escaped for the LaTeX export.
+    add_executable(test_EditorCellToTeX
+        test_EditorCellToTeX.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_EditorCellToTeX PUBLIC cxx_std_20)
+    target_link_libraries(test_EditorCellToTeX PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME EditorCellToTeX
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EditorCellToTeX>")
+
     # Which toolbar buttons are active: Redo used to switch the Undo button,
     # and re-created tools could stay active with nothing to act on.
     add_executable(test_ToolBarUndoRedo

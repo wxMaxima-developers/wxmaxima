@@ -142,8 +142,13 @@ wxString BoxCell::ToMatlab() const {
     return wxS("box(") + m_innerCell->ListToMatlab() + wxS(")");
 }
 
+/*! The LaTeX export always is in math mode, and \\fbox{} would set its
+  contents as text: "a^2" in it fails with "Missing $ inserted" (GH #2709).
+  amsmath's \\boxed{} (the preamble loads amsmath) keeps them maths, which
+  is also what Maxima's own tex() writes for box().
+*/
 wxString BoxCell::ToTeX() const {
-  return wxS("\\fbox{") + m_innerCell->ListToTeX() + wxS("}");
+  return wxS("\\boxed{") + m_innerCell->ListToTeX() + wxS("}");
 }
 
 wxString BoxCell::ToTypst() const {

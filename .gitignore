@@ -114,3 +114,8 @@ rules.ninja
 .vscode/
 wxmaxima.code-workspace
 debian/files
+# Python's byte-code cache, written next to a script whenever it is imported
+# (the translation checks in locales/wxMaxima are). One was committed once and
+# shipped in the 26.12.0 source tarball (GH #2715).
+__pycache__/
+*.py[cod]
