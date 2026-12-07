@@ -1,5 +1,10 @@
 # Current development version
 
+- Security: a bare program name, such as the default `maxima` on Linux, is
+  no longer looked for in the current directory first. Started from a
+  folder that contained a file named `maxima`, wxMaxima ran that file
+  instead of Maxima. Looking next to the wxMaxima executable also works
+  now: it used to append the name to the executable's own file name.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
