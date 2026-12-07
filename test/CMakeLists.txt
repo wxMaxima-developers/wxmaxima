@@ -972,15 +972,29 @@ set(WXM_TEX_EXPORT_WORKSHEETS
   texExportSample absCells atCells boxCells conjugateCells diffCells exptCells
   fracCells functionCells intCells intervals limitCells listCells matrixCells
   setCells sqrtCells subCells subsupCells sumCells textcells unicode)
+# The worksheets above are .wxm files in automatic_test_files; these name the
+# file in full: a sample of every cell type, and the testbench meant for
+# trying things out by hand.
+set(WXM_TEX_EXPORT_FILES
+  automatic_test_files/all-celltypes.wxmx
+  automatic_test_files/testbench_all_celltypes.wxm
+  testbench_simple.wxmx)
 set(WXM_TEX_ENGINES pdflatex lualatex xelatex latex)
+set(wxm_tex_export_files)
 foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
+  list(APPEND wxm_tex_export_files automatic_test_files/${wxm_sheet}.wxm)
+endforeach()
+list(APPEND wxm_tex_export_files ${WXM_TEX_EXPORT_FILES})
+foreach(wxm_file IN LISTS wxm_tex_export_files)
+  get_filename_component(wxm_sheet "${wxm_file}" NAME_WE)
   set(wxm_texdir "${CMAKE_CURRENT_BINARY_DIR}/tex_export/${wxm_sheet}")
   add_test(
       NAME tex_export_${wxm_sheet}
       COMMAND ${CMAKE_COMMAND}
               -DMODE=export
               -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
-              -DWORKSHEET=${CMAKE_CURRENT_SOURCE_DIR}/automatic_test_files/${wxm_sheet}.wxm
+              -DWORKSHEET=${CMAKE_CURRENT_SOURCE_DIR}/${wxm_file}
+              -DIMAGEDIR=${CMAKE_CURRENT_SOURCE_DIR}/automatic_test_files
               -DOUTDIR=${wxm_texdir}
               -P ${CMAKE_CURRENT_SOURCE_DIR}/check-tex-export.cmake)
   set_tests_properties(tex_export_${wxm_sheet} PROPERTIES
