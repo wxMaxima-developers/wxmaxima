@@ -43,9 +43,17 @@ ninja -C build screenshots-localised   # all of them
 
 The system needs the language's locale (`locale -a`; on Debian and Ubuntu
 `sudo locale-gen de_DE.UTF-8`): without it wxWidgets doesn't load the
-translation, and the "translated" screenshots come out in English. The `screenshots` GitHub workflow (Actions > screenshots > Run
-workflow) has every locale, makes the English images and every set on one
-machine, so that they look alike, and opens a pull request with them.
+translation, and the "translated" screenshots come out in English. The `screenshots` GitHub workflow has every locale, makes the English images and
+every set on one machine, so that they look alike, and opens a pull request
+with them.
+
+That workflow runs every Monday, and by hand (Actions > screenshots > Run
+workflow). The scenes come out pixel for pixel the same from one run to the
+next, so a week in which nothing changed proposes nothing, and an image
+whose pixels are those on `main` is left out even if its file differs. The
+weekly run reuses the branch `screenshots/weekly`: an unmerged proposal gets
+updated, not joined by another pull request. A pull request a workflow opens
+doesn't start the CI jobs; close and reopen it if they should run.
 
 When the manual is built, a translated manual whose language has a set gets
 its image references rewritten to `<lang>/<name>.png`
