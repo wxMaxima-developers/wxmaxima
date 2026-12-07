@@ -108,9 +108,12 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: tex-exports
-          # Only what TeX needs: the .tex files and the images beside them.
+          # Only what TeX needs: the .tex files, the images beside them and
+          # the .wxmx each document embeds with \attachfile (without it every
+          # compile stops with "<name>.wxmx not found").
           path: |
             build/test/tex_export/**/*.tex
+            build/test/tex_export/**/*.wxmx
             build/test/tex_export/**/*.png
             build/test/tex_export/**/*.gif
             build/test/tex_export/**/*.jpg
