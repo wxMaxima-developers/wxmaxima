@@ -1,5 +1,9 @@
 # Current development version
 
+- Security: the MCP server now needs a password (token), new every time
+  wxMaxima starts. Before, any program on the computer could read the open
+  worksheet through it while it was switched on. The configuration dialog
+  shows the text to paste into the AI tool, with a Copy button.
 - Security: the MCP server (off by default) let web pages through whose
   site name only started with "localhost" or "127.0.0.1", such as
   `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such

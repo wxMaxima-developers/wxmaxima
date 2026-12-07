@@ -28,8 +28,11 @@
 #define CATCH_CONFIG_MAIN
 #include <catch2/catch.hpp>
 
+using wxm::mcp::AuthorizationAllowed;
+using wxm::mcp::ClientConfiguration;
 using wxm::mcp::HostAllowed;
 using wxm::mcp::OriginAllowed;
+using wxm::mcp::SessionToken;
 
 SCENARIO("Pages from this machine and non-browser clients may talk to the MCP server") {
   CHECK(OriginAllowed(""));
@@ -65,4 +68,39 @@ SCENARIO("Web sites may not, even when they look local") {
   CHECK_FALSE(HostAllowed("localhost.attacker.example:2345"));
   CHECK_FALSE(HostAllowed("127.0.0.1.nip.io:2345"));
   CHECK_FALSE(HostAllowed("localhost:2345/x"));
+}
+
+SCENARIO("The session token is long, random-looking and stays the same during a run") {
+  const std::string &token = SessionToken();
+  CHECK(token.size() == 64);
+  CHECK(token.find_first_not_of("0123456789abcdef") == std::string::npos);
+  CHECK(&SessionToken() == &token);
+  // 64 hex digits from a real generator: not all the same digit
+  CHECK(token.find_first_not_of(token[0]) != std::string::npos);
+}
+
+SCENARIO("Only a request carrying the token is let in") {
+  const std::string token = "0123456789abcdef0123456789abcdef"
+                            "0123456789abcdef0123456789abcdef";
+  CHECK(AuthorizationAllowed("Bearer " + token, token));
+  CHECK(AuthorizationAllowed("bearer " + token, token));
+  CHECK(AuthorizationAllowed("  Bearer   " + token + " ", token));
+
+  CHECK_FALSE(AuthorizationAllowed("", token));
+  CHECK_FALSE(AuthorizationAllowed(token, token));
+  CHECK_FALSE(AuthorizationAllowed("Basic " + token, token));
+  CHECK_FALSE(AuthorizationAllowed("Bearer", token));
+  CHECK_FALSE(AuthorizationAllowed("Bearer " + token.substr(1), token));
+  CHECK_FALSE(AuthorizationAllowed("Bearer " + token + "0", token));
+  std::string wrongLast = token;
+  wrongLast.back() = 'x';
+  CHECK_FALSE(AuthorizationAllowed("Bearer " + wrongLast, token));
+  // An empty token never matches, not even an empty one
+  CHECK_FALSE(AuthorizationAllowed("Bearer ", ""));
+}
+
+SCENARIO("The client configuration names the port and the token") {
+  const std::string config = ClientConfiguration(8765, "abc123");
+  CHECK(config.find("\"url\": \"http://127.0.0.1:8765/mcp\"") != std::string::npos);
+  CHECK(config.find("\"Authorization\": \"Bearer abc123\"") != std::string::npos);
 }

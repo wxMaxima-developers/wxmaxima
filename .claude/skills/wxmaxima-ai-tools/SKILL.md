@@ -165,6 +165,16 @@ and not a natural next step.
     same way, since a rebound page's requests still carry its own site name
     there. Off by default (`Configuration::McpServerEnabled()`,
     opt-in on the configuration dialog's AI tab).
+  - **Every request needs the bearer token** `wxm::mcp::SessionToken()`
+    (GH #2740, the maintainer chose a per-run password): 64 hex digits from
+    `std::random_device`, made once per process, so all windows and the
+    configuration dialog share it; compared in constant time
+    (`AuthorizationAllowed()`); 401 with `WWW-Authenticate: Bearer` otherwise.
+    Loopback keeps other computers out, not other programs or users on this
+    one. The dialog shows `ClientConfiguration()` (an `mcpServers` JSON
+    entry with URL and header) with a Copy button. Never log the token. To
+    test the server live, find it in the process's memory (64 hex digits in
+    a writable mapping of /proc/<pid>/mem) or read the dialog.
   - **wxSocketBase::Destroy(), not `delete`/a default-deleter
     `unique_ptr`, for every client connection** -- connections are always
     torn down (both the normal "request handled, close it" path and the

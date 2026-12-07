@@ -20,7 +20,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 /*! \file
   Which HTTP requests the MCP server answers: the checks that keep web pages
-  away from it.
+  and other programs away from it.
 */
 
 #ifndef MCPREQUESTGUARD_H
@@ -51,6 +51,32 @@ bool OriginAllowed(const std::string &origin);
   allowed: browsers always send one.
 */
 bool HostAllowed(const std::string &host);
+
+/*! The token an MCP client must send, new for every run of wxMaxima.
+
+  Without it any program on this computer -- and, on a computer several
+  people use, any of their programs -- could read the worksheet through the
+  server. 32 random bytes from the operating system's random number
+  generator, as 64 hex digits; made once per process, so every wxMaxima
+  window and the configuration dialog show the same one.
+*/
+const std::string &SessionToken();
+
+/*! Does this Authorization header carry the token?
+
+  Expects "Bearer <token>" (the scheme in any case, as HTTP allows). The
+  token is compared in constant time, so the time an answer takes doesn't
+  tell how many leading characters of a guess were right.
+*/
+bool AuthorizationAllowed(const std::string &authorization,
+                          const std::string &token);
+
+/*! What to paste into an MCP client's configuration to reach the server.
+
+  A JSON "mcpServers" entry with the URL and the Authorization header, the
+  form most MCP clients read.
+*/
+std::string ClientConfiguration(int port, const std::string &token);
 
 } // namespace wxm::mcp
 

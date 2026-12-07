@@ -29,6 +29,7 @@
 */
 
 #include "ConfigDialogue.h"
+#include "mcp/McpRequestGuard.h"
 #include "PersistentTLW.h"
 #include "AdaptiveSplitter.h"
 #include "SvgBitmap.h"
@@ -54,6 +55,7 @@
 #include "cells/CellList.h"
 #include "ToolBar.h"
 #include <cstdlib>
+#include <wx/clipbrd.h>
 #include <wx/colordlg.h>
 #include <wx/memtext.h>
 #include <wx/config.h>
@@ -606,6 +608,7 @@ void ConfigDialogue::SetCheckboxValues() {
   m_findDialogDockable->SetValue(configuration->FindDialogDockable());
   m_mcpServerEnabled->SetValue(configuration->McpServerEnabled());
   m_mcpServerPort->SetValue(configuration->McpServerPort());
+  UpdateMcpClientConfig();
 #ifdef WXM_USE_AI_TOOLS
   // The provider controls only exist when there was somewhere safe to keep
   // an API key (see CreateAiPanel()) -- otherwise nothing here to populate.
@@ -2124,10 +2127,10 @@ wxWindow *ConfigDialogue::CreateAiPanel() {
 #endif
 
   // Not everybody knows what MCP is, and turning it on has a security
-  // side: while the server runs, any program on this machine that finds the
-  // port can read the worksheet. Said in a text of its own rather than in
-  // the checkbox, which would get too long to read. Web pages are refused by
-  // McpServer::OriginAllowed() unless they come from localhost.
+  // side: while the server runs, any program the user gives the token to
+  // can read the worksheet. Said in a text of its own rather than in the
+  // checkbox, which would get too long to read. Web pages are refused by
+  // wxm::mcp::OriginAllowed()/HostAllowed() unless they come from localhost.
   wxStaticBoxSizer *externalBox = new wxStaticBoxSizer(
     wxVERTICAL, panel, _("MCP server: letting external AI tools read the worksheet"));
   wxWindow *externalBoxWin = externalBox->GetStaticBox();
@@ -2136,8 +2139,8 @@ wxWindow *ConfigDialogue::CreateAiPanel() {
       externalBoxWin, wxID_ANY,
       _("MCP (Model Context Protocol) is how AI tools -- an AI desktop app "
         "or a coding assistant, for example -- ask a program for context. "
-        "While this server runs, any program on this computer that connects "
-        "to the port below can read the worksheet's cells, table of "
+        "While this server runs, any program on this computer that has the "
+        "password shown below can read the worksheet's cells, table of "
         "contents and watched variables. It cannot insert, edit or evaluate "
         "anything. It only accepts connections from this computer "
         "(localhost), and refuses requests from web pages served by other "
@@ -2160,12 +2163,52 @@ wxWindow *ConfigDialogue::CreateAiPanel() {
   mcpPortSizer->Add(m_mcpServerPort,
                     wxSizerFlags().Border(wxALL, 5 * GetContentScaleFactor()));
   externalBox->Add(mcpPortSizer);
+
+  // The token keeps other programs and users of this computer out; only
+  // whoever the user gives this text to can connect.
+  externalBox->Add(
+    new WrappingStaticText(
+      externalBoxWin, wxID_ANY,
+      _("An AI tool needs this password (token) to connect. It changes "
+        "every time wxMaxima starts. Paste the following into the AI tool's "
+        "MCP configuration:")),
+    wxSizerFlags().Expand().Border(wxALL, 5 * GetContentScaleFactor()));
+  m_mcpClientConfig = new wxTextCtrl(
+    externalBoxWin, wxID_ANY, wxEmptyString, wxDefaultPosition,
+    wxSize(-1, 9 * GetCharHeight()),
+    wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP);
+  m_mcpClientConfig->SetFont(
+    wxFont(wxFontInfo(GetFont().GetPointSize()).Family(wxFONTFAMILY_TELETYPE)));
+  externalBox->Add(m_mcpClientConfig,
+                   wxSizerFlags().Expand().Border(wxALL, 5 * GetContentScaleFactor()));
+  wxButton *copyMcpConfig = new wxButton(externalBoxWin, wxID_ANY, _("Copy"));
+  copyMcpConfig->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+    if (wxTheClipboard->Open()) {
+      wxTheClipboard->SetData(new wxTextDataObject(m_mcpClientConfig->GetValue()));
+      wxTheClipboard->Close();
+    }
+  });
+  externalBox->Add(copyMcpConfig, wxSizerFlags().Border(wxALL, 5 * GetContentScaleFactor()));
+  m_mcpServerPort->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent &) { UpdateMcpClientConfig(); });
+  m_mcpServerPort->Bind(wxEVT_TEXT, [this](wxCommandEvent &event) {
+    UpdateMcpClientConfig();
+    event.Skip();
+  });
+  UpdateMcpClientConfig();
   vbox->Add(externalBox,
             wxSizerFlags().Expand().Border(wxALL, 5 * GetContentScaleFactor()));
 
   panel->SetSizer(vbox);
   panel->FitInside();
   return panel;
+}
+
+void ConfigDialogue::UpdateMcpClientConfig() {
+  if (!m_mcpClientConfig || !m_mcpServerPort)
+    return;
+  m_mcpClientConfig->ChangeValue(wxString::FromUTF8(
+    wxm::mcp::ClientConfiguration(m_mcpServerPort->GetValue(),
+                                  wxm::mcp::SessionToken())));
 }
 
 #ifdef WXM_USE_AI_TOOLS
