@@ -8,6 +8,12 @@
   by default. Large files are compiled in with `#embed` where the compiler
   has it, and with the assembler's `.incbin` or a generated array
   elsewhere (`cmake/WxmEmbed.cmake`).
+- The HTML manual, with its pictures and translations, is compiled into
+  wxMaxima on Windows and macOS, too (`-DWXM_EMBED_HELP=ON` elsewhere).
+  wxMaxima unpacks it into a directory only the user can read
+  (`manual` in wxMaxima's configuration directory) and shows it from there,
+  in the help sidebar or in the web browser, instead of searching for the
+  installed copy.
 
 # 26.12.0
 

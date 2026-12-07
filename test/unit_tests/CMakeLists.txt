@@ -412,6 +412,22 @@ endif()
 add_test(NAME EmbeddedTranslations
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EmbeddedTranslations>")
 
+# The HTML manual compiled into the binary (src/EmbeddedHelp.h). With
+# WXM_EMBED_HELP the real archive is linked in and checked, too.
+add_executable(test_EmbeddedHelp test_EmbeddedHelp.cpp
+    ${CMAKE_SOURCE_DIR}/src/EmbeddedArchive.cpp
+    ${CMAKE_SOURCE_DIR}/src/EmbeddedHelp.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EmbeddedHelp PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_EmbeddedHelp PRIVATE ${wxWidgets_LIBRARIES})
+if(WXM_EMBED_HELP)
+    target_compile_definitions(test_EmbeddedHelp PRIVATE WXM_TEST_REAL_MANUAL)
+    wxm_embed_file(test_EmbeddedHelp test_manual
+        "${CMAKE_BINARY_DIR}/embedded/manual.zip" AFTER wxm_manual_zip)
+endif()
+add_test(NAME EmbeddedHelp
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EmbeddedHelp>")
+
 # How the command line becomes settings needs nothing but wxBase. Some of its
 # scenarios are what fuzz_cmdline (test/fuzz/) found.
 add_executable(test_CommandLine
