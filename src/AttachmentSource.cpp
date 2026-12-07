@@ -51,14 +51,17 @@ wxMemoryBuffer AttachmentSource::Read(const wxString &name) const {
   wxZipInputStream zip(wxmx, wxConvLocal);
   // GetNextEntry() hands the caller ownership of each entry
   std::unique_ptr<wxZipEntry> entry;
+  // Compare the name as stored in the zip (with "/"): GetName()'s default,
+  // the native format, gives "attachments\\1\\x.csv" on Windows, so an
+  // attachment in a subdirectory was never found there.
   while (!zip.Eof()) {
     entry.reset(zip.GetNextEntry());
     if (!entry)
       return result;
-    if (entry->GetName() == name)
+    if (entry->GetName(wxPATH_UNIX) == name)
       break;
   }
-  if (!entry || (entry->GetName() != name))
+  if (!entry || (entry->GetName(wxPATH_UNIX) != name))
     return result;
   // Read straight into the result's own (heap) storage: a chunk buffer big
   // enough to read efficiently is too big for the stack, which matters on
