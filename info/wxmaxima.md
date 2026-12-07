@@ -436,6 +436,19 @@ For some common configuration variables _wxMaxima_ offers two ways of configurin
 
 ![wxMaxima configuration 1](./wxMaxima_configuration_001.png){ id=img_wxMaxima_configuration_001 }
 
+### Show labels
+
+The **Show labels** option in **Edit → Configure → Worksheet** controls the labels shown beside input and output lines. Maxima's automatic labels look like `(%i1)` and `(%o1)`. If a command starts with a descriptive name followed by `:`, for example `expr: a*x^2+b*x+c;`, wxMaxima can show that name as a user-defined label instead.
+
+The available choices are:
+
+- **Automatic labels (%i1, %o1,...):** always show Maxima's automatic labels.
+- **User-defined labels if available:** show a descriptive name when the input provides one and an automatic label otherwise.
+- **Only user-defined labels:** show labels derived from input variable names, not automatic labels.
+- **Never:** hide input and output labels.
+
+To restore the standard Maxima worksheet prompts after using user-defined labels, select **Automatic labels (%i1, %o1,...)**.
+
 ### Default animation framerate
 
 The animation framerate that is used for new animations is kept in the variable `wxanimate_framerate`. The initial value this variable will contain in a new worksheet can be changed using the configuration dialogue.
