@@ -1296,7 +1296,15 @@ wxMaxima::~wxMaxima() {
                wxMaximaFrame::CountWindows());
 #ifdef __WXMSW__
   {
-    extern void WxmDiagTrace(const wxString &msg);
+    // DIAGNOSTIC ONLY: self-contained (the unit tests link this file without main.cpp)
+    auto WxmDiagTrace = [](const wxString &msg) {
+      wxString path;
+      if (!wxGetEnv(wxS("WXM_STDIO_DEBUG_LOG"), &path) || path.IsEmpty())
+        return;
+      wxFile f;
+      if (f.Open(path, wxFile::write_append))
+        f.Write(wxString::Format(wxS("[pid %lu] %s\r\n"), wxGetProcessId(), msg));
+    };
     for (auto node = wxTopLevelWindows.GetFirst(); node; node = node->GetNext()) {
       wxWindow *win = node->GetData();
       WxmDiagTrace(wxString::Format(wxS("TLW at close: %s \"%s\" shown=%d deleting=%d"),

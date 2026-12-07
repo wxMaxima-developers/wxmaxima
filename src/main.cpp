@@ -440,7 +440,7 @@ protected:
                                    static_cast<unsigned long>(level), msg));
   }
 };
-void WxmDiagTrace(const wxString &msg) {
+[[maybe_unused]] static void WxmDiagTrace(const wxString &msg) {
   StdioDebugLog(wxString::Format(wxS("%lld %s"),
                                  static_cast<long long>(wxGetUTCTimeMillis().GetValue()), msg));
 }
