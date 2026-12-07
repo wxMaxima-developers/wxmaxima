@@ -1,5 +1,12 @@
 # Current development version
 
+- Security: pasting a formula nested a few thousand levels deep (MathML is
+  converted on an ordinary paste into a code cell, so a copied web page was
+  enough) crashed wxMaxima, losing unsaved work. Such formulas are now
+  refused with a message. A worksheet file or wxMaxima's XML on the
+  clipboard nested deeply enough crashed it the same way, inside
+  wxWidgets' XML code; its XML is now freed without recursing. "Paste
+  LaTeX/MathML as Maxima code" got a fuzzer of its own (`fuzz_mathimport`).
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
