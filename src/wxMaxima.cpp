@@ -2391,6 +2391,9 @@ void wxMaxima::TakeScreenshot(wxWindow *window, wxDialog *dialog) {
 }
 
 void wxMaxima::RecordAnimation(wxWindow *window) {
+  // Only called for a scene that has an [Animation] group.
+  if (!m_screenshotScene.animation)
+    return;
   // The keystrokes go to whatever has the keyboard focus; a scene types
   // into the worksheet. A blinking cursor would make every frame differ
   // from the one before at random.
@@ -2404,7 +2407,7 @@ void wxMaxima::RecordAnimation(wxWindow *window) {
   GetWorksheet()->SetFocus();
   GetWorksheet()->SetSteadyCaret(true);
   m_screenshotRecorder = std::make_unique<wxm::ScreenshotRecorder>(
-    *m_screenshotScene.animation,
+    m_screenshotScene.animation.value(),
     [this, window] { return CaptureScreenshot(window); },
     [this] { return ScreenshotSceneIdle(); },
     [this](std::vector<wxm::ApngFrame> frames) {
