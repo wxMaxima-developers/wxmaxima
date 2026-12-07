@@ -116,10 +116,15 @@ add_test(DiffAlgorithm test_DiffAlgorithm)
 
 # The MCP server's Origin/Host checks are plain C++ (see mcp/McpRequestGuard.h),
 # and tested whether or not the AI tools are built.
+# Linked like test_FileOpenKind: with wxWidgets' flags and libraries, since on
+# MinGW an executable without them found no entry point (WinMain).
 add_executable(test_McpRequestGuard test_McpRequestGuard.cpp
-    ${CMAKE_SOURCE_DIR}/src/mcp/McpRequestGuard.cpp)
+    ${CMAKE_SOURCE_DIR}/src/mcp/McpRequestGuard.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
 target_include_directories(test_McpRequestGuard PRIVATE ${CMAKE_SOURCE_DIR}/src)
-add_test(McpRequestGuard test_McpRequestGuard)
+target_link_libraries(test_McpRequestGuard PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME McpRequestGuard
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpRequestGuard>")
 
 # The diff viewer's scroll-sync geometry is GUI-free (see dialogs/DiffScrollSync),
 # so it is tested directly, without the heavy wxmTestApp object library.
