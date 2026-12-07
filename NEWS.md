@@ -1,5 +1,10 @@
 # Current development version
 
+- Security: a worksheet file, or wxMaxima's XML on the clipboard, could make
+  wxMaxima overwrite any file the user can write to with a gif: the
+  `gifFile` attribute of an animation, which Maxima sends for
+  `with_slider_draw_bare(..., file_name=...)`, was honoured wherever the
+  animation came from. Now only Maxima's own output can ask for it.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
