@@ -160,6 +160,45 @@ SCENARIO("A broken cell's own TeX is that of the unbroken cell") {
   REQUIRE(power->ToTeX() == unbroken);
 }
 
+SCENARIO("Where the window wraps a broken cell's contents doesn't reach the export") {
+  // Once a fraction is shown in its linear form, the line breaker can put
+  // soft line breaks between the cells of its numerator. ListToTeX() used to
+  // turn each into "\\]\\[", which inside \\frac{} is a TeX error, and
+  // TextCell::ToTeX() put a "\\\\" in front of a multi-letter maths text.
+  const wxString xml = GENERATE(
+    // (a+b+c)/d
+    wxS("<f><r><v>a</v><mo>+</mo><v>b</v><mo>+</mo><v>c</v></r><r><v>d</v></r></f>"),
+    // sqrt(a+b+c)
+    wxS("<q><v>a</v><mo>+</mo><v>b</v><mo>+</mo><v>c</v></q>"),
+    // [a,b,c]
+    wxS("<r list=\"true\"><t listdelim=\"true\">[</t><v>a</v>"
+        "<t listdelim=\"true\">,</t><v>b</v><t listdelim=\"true\">,</t>"
+        "<v>c</v><t listdelim=\"true\">]</t></r>"),
+    // (alpha+beta)/d: names longer than one letter
+    wxS("<f><r><v>alpha</v><mo>+</mo><v>beta</v></r><r><v>d</v></r></f>"));
+  auto group = MakeOutput(xml);
+  const wxString unbroken = group->ToTeX();
+  const wxString unbrokenTypst = group->ToTypst();
+  INFO("xml: " << xml);
+  BreakUpOutput(*group);
+  // A soft line break before every piece of the draw list but the first, as
+  // a very narrow window would put them: the pieces of a broken cell are the
+  // cells of its numerator, radicand, ... themselves.
+  int breaks = 0;
+  for (const Cell &cell : OnDrawList(group->GetOutput()))
+    if (&cell != group->GetOutput()) {
+      cell.SoftLineBreak();
+      ++breaks;
+    }
+  REQUIRE(breaks > 0);
+  const wxString broken = group->ToTeX();
+  INFO("unbroken: " << unbroken);
+  INFO("broken: " << broken);
+  REQUIRE(!broken.Contains(wxS("\\]\\[")));
+  REQUIRE(broken == unbroken);
+  REQUIRE(group->ToTypst() == unbrokenTypst);
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

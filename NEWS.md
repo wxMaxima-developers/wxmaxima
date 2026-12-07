@@ -1,5 +1,10 @@
 # Current development version
 
+- LaTeX and Typst export: a fraction, root, list or set that was too wide
+  for the window no longer breaks the exported document. Where the window
+  wrapped its contents, the export started a new equation (`\]\[`) or a
+  new line inside `\frac{}` or `\sqrt{}`, which TeX refuses; now the
+  export is the same whatever the window width.
 - LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
   were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
   "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.
