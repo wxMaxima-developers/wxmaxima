@@ -1,5 +1,10 @@
 # Current development version
 
+- Security: a worksheet file, or wxMaxima's XML on the clipboard, could make
+  wxMaxima overwrite any file the user can write to with a gif: the
+  `gifFile` attribute of an animation, which Maxima sends for
+  `with_slider_draw_bare(..., file_name=...)`, was honoured wherever the
+  animation came from. Now only Maxima's own output can ask for it.
 - New: Cell > Attach File... attaches a file of any kind (a PDF, a
   spreadsheet, measured data, ...) to the worksheet. It is saved inside the
   .wxmx, can be opened with a double-click or saved elsewhere from its

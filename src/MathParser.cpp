@@ -440,8 +440,14 @@ std::unique_ptr<Cell> MathParser::ParseAnimationTag(wxXmlNode *node, int WXUNUSE
   // animated_gif terminal turns each scene into a frame of its own. This
   // attribute only ever comes fresh from Maxima: it is never saved, so
   // reopening a worksheet doesn't write the file again.
+  //
+  // It is honoured only in Maxima's own output, which is what a parser
+  // without attachments reads. A worksheet file or the XML on the clipboard
+  // comes from anybody, and in there the attribute would let its author
+  // overwrite any file the user can write to with a gif.
   wxString gifFile;
-  if (node->GetAttribute(wxS("gifFile"), &gifFile) && !gifFile.IsEmpty()) {
+  if (ParsesMaximaOutput() &&
+      node->GetAttribute(wxS("gifFile"), &gifFile) && !gifFile.IsEmpty()) {
     const wxSize size = animation->ToGif(gifFile);
     if ((size == wxDefaultSize) || (size == wxSize(1, 1))) {
       // Deferred, as for invalid XML below: no modal dialog from inside the
