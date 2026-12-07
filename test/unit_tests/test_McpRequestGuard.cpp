@@ -25,7 +25,8 @@
 
 #include "mcp/McpRequestGuard.h"
 
-#define CATCH_CONFIG_MAIN
+// Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp for why.
+#define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 
 using wxm::mcp::HostAllowed;
@@ -66,3 +67,5 @@ SCENARIO("Web sites may not, even when they look local") {
   CHECK_FALSE(HostAllowed("127.0.0.1.nip.io:2345"));
   CHECK_FALSE(HostAllowed("localhost:2345/x"));
 }
+
+int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }
