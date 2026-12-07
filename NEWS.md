@@ -1,5 +1,8 @@
 # Current development version
 
+- Help in the browser no longer crashes wxMaxima on a system where no
+  program is registered for `.html` files; it then asks for the system's
+  default browser, also in builds without the help sidebar.
 - Security: a worksheet file, or wxMaxima's XML on the clipboard, could make
   wxMaxima overwrite any file the user can write to with a gif: the
   `gifFile` attribute of an animation, which Maxima sends for

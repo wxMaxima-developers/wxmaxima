@@ -1680,9 +1680,15 @@ void wxMaxima::LaunchHelpBrowser(const wxString& uri) {
       } else if (m_configuration.AutodetectHelpBrowser()) {
         // see https://docs.wxwidgets.org/3.0/classwx_mime_types_manager.html
         auto *manager = wxTheMimeTypesManager;
-        wxFileType *filetype = manager->GetFileTypeFromExtension("html");
+        // nullptr where no program is registered for .html (minimal
+        // desktops, some containers); it used to be dereferenced right away,
+        // so the first help request crashed wxMaxima there.
+        const std::unique_ptr<wxFileType> filetype(
+          manager->GetFileTypeFromExtension("html"));
 
-        wxString command = filetype->GetOpenCommand(uri);
+        wxString command;
+        if (filetype)
+          command = filetype->GetOpenCommand(uri);
         if(!command.IsEmpty())
           {
             wxLogMessage(_("Launching the system's default help browser as %s."),
@@ -1693,12 +1699,12 @@ void wxMaxima::LaunchHelpBrowser(const wxString& uri) {
           }
         else
           {
-#ifdef USE_WEBVIEW
+            // wxLaunchDefaultBrowser() is wx core, not part of the webview:
+            // a build without the help sidebar needs this fallback the most.
             if(wxLaunchDefaultBrowser(uri))
               wxLogMessage(_("Didn't get a help browser launch program command line, but can request the system's default help browser."));
             else
               wxLogMessage(_("Launching the system's default help browser failed."));
-#endif
           }
       } else {
         std::vector<char *>argv;
