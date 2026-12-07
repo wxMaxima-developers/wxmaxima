@@ -1077,8 +1077,13 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
   // "C:\Program Files", and wxExecute() splits an unquoted command line at the
   // first blank -- which made the query fail and, since Windows tries
   // "C:\Program.exe" for such a line, could have run that file instead.
+  // GnuplotCommandName() already quotes m_gnuplotcommand if it contains a
+  // blank, so a quoted path is taken as it is.
+  const wxString quotedBinary =
+    (gnuplotBinary.StartsWith(wxS("\"")) || gnuplotBinary.StartsWith(wxS("'"))) ?
+    gnuplotBinary : wxS("\"") + gnuplotBinary + wxS("\"");
   const wxString gnuplot_query =
-    wxS("\"") + gnuplotBinary + wxS("\" -e \"print GPVAL_TERMINALS\"");
+    quotedBinary + wxS(" -e \"print GPVAL_TERMINALS\"");
   if (wxExecute(gnuplot_query,
                 wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
                 m_wxMaxima.m_gnuplotTerminalQueryProcess, env.get()) < 0)
