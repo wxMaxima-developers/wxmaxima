@@ -2264,12 +2264,12 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_attachment_open){
     if (const AttachmentCell *attachment =
         m_wxMaxima.GetWorksheet()->GetSelectedAttachment())
-      attachment->Open();
+      attachment->Open(m_wxMaxima.GetWorksheet()->GetCurrentFile());
   }
   else if(event.GetId() == EventIDs::popid_attachment_save){
     if (const AttachmentCell *attachment =
         m_wxMaxima.GetWorksheet()->GetSelectedAttachment())
-      attachment->SaveAs(&m_wxMaxima);
+      attachment->SaveAs(&m_wxMaxima, m_wxMaxima.GetWorksheet()->GetCurrentFile());
   }
   else if(event.GetId() == EventIDs::popid_reloadimage){
     if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())

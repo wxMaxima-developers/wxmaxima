@@ -5389,7 +5389,7 @@ bool Worksheet::OpenAttachmentAt(wxPoint position) {
       break;
     const AttachmentCell *attachment = group.GetAttachment();
     if (attachment && attachment->ContainsPoint(point)) {
-      attachment->Open();
+      attachment->Open(GetCurrentFile());
       return true;
     }
   }

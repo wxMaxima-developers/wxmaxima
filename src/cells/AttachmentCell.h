@@ -110,17 +110,31 @@ public:
   /*! Writes the file to a directory only the user can read, and opens it
     with the program the system associates with its type
 
+    \param worksheetFile The file the worksheet was loaded from, if any. On
+           MSW its "Mark of the Web" (which zone it was downloaded from)
+           is copied to the extracted file, so that e.g. an Office
+           document from the internet still opens in Protected View.
     \return false, after telling the user why, if that didn't work, or if
             IsRiskyToOpen() refused.
   */
-  bool Open() const;
+  bool Open(const wxString &worksheetFile) const;
 
   /*! Saves the file under a name the user picks
 
     \param parent The parent window of the file dialog
+    \param worksheetFile As for Open(): its Mark of the Web goes with the file
     \return false if the user cancelled, or the file couldn't be written.
   */
-  bool SaveAs(wxWindow *parent) const;
+  bool SaveAs(wxWindow *parent, const wxString &worksheetFile) const;
+
+  /*! Gives a file the "Mark of the Web" another file has
+
+    MSW records where a downloaded file came from in its Zone.Identifier
+    stream, and programs that open documents use that to decide whether to
+    trust them. A file wxMaxima writes from a downloaded worksheet would lack
+    it. Does nothing on other systems, or if \p from has no such stream.
+  */
+  static void CopyMarkOfTheWeb(const wxString &from, const wxString &to);
 
   //! Writes the file to the given path; returns false on failure
   bool WriteTo(const wxString &path) const;

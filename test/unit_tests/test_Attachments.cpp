@@ -243,6 +243,13 @@ SCENARIO("Attachment names from a file can't escape the directory they are saved
   CHECK(AttachmentCell::SanitizeName(wxS("a:b*c?.txt")) == wxS("a_b_c_.txt"));
   CHECK(AttachmentCell::SanitizeName(wxS("..")) == wxS("attachment"));
   CHECK(AttachmentCell::SanitizeName(wxS("")) == wxS("attachment"));
+  // A right-to-left override would display "evil\u202Efdp.exe" as "evilexe.pdf"
+  CHECK(AttachmentCell::SanitizeName(wxString::FromUTF8("evil\xE2\x80\xAE" "fdp.exe")) ==
+        wxS("evil_fdp.exe"));
+  CHECK(AttachmentCell::SanitizeName(wxString::FromUTF8("a\xE2\x80\x8B" "b.pdf")) ==
+        wxS("a_b.pdf"));
+  CHECK(AttachmentCell::SanitizeName(wxString::FromUTF8("R\xC3\xA9sum\xC3\xA9.pdf")) ==
+        wxString::FromUTF8("R\xC3\xA9sum\xC3\xA9.pdf"));
 }
 
 SCENARIO("Programs and scripts are only offered for saving, not opened") {
@@ -250,6 +257,10 @@ SCENARIO("Programs and scripts are only offered for saving, not opened") {
   CHECK(AttachmentCell::IsRiskyToOpen(wxS("run.SH")));
   CHECK(AttachmentCell::IsRiskyToOpen(wxS("a.js")));
   CHECK(AttachmentCell::IsRiskyToOpen(wxS("no_extension")));
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("macro.xlsm")));
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("help.chm")));
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("disk.iso")));
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("x.settingcontent-ms")));
   CHECK(!AttachmentCell::IsRiskyToOpen(wxS("report.pdf")));
   CHECK(!AttachmentCell::IsRiskyToOpen(wxS("data.csv")));
 }

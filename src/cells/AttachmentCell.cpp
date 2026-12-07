@@ -33,7 +33,6 @@
 #include <wx/filename.h>
 #include <wx/utils.h>
 #include <algorithm>
-#include <array>
 
 AttachmentCell::AttachmentCell(GroupCell *group, Configuration *config,
                                const wxString &name, const wxMemoryBuffer &data)
@@ -102,6 +101,23 @@ const wxString &AttachmentCell::FallbackNotePrefix() {
   return prefix;
 }
 
+namespace {
+/*! Unicode format characters (category Cf) that could disguise a file name
+
+  Bidi overrides and isolates reorder what is displayed, so "evil\u202Efdp.exe"
+  would be shown as "evilexe.pdf"; zero-width characters hide where a name
+  differs from another. wxWidgets has no API for a character's category, so
+  these are the Cf ranges that matter in practice.
+*/
+bool IsInvisibleFormatChar(wxUniChar c) {
+  const auto v = c.GetValue();
+  return (v == 0x00AD) || (v == 0x061C) || (v == 0x180E) ||
+    ((v >= 0x200B) && (v <= 0x200F)) || ((v >= 0x202A) && (v <= 0x202E)) ||
+    ((v >= 0x2060) && (v <= 0x206F)) || (v == 0xFEFF) ||
+    ((v >= 0xFFF9) && (v <= 0xFFFB)) || ((v >= 0xE0000) && (v <= 0xE007F));
+}
+} // namespace
+
 wxString AttachmentCell::SanitizeName(const wxString &name) {
   wxString result = name.AfterLast(wxS('/')).AfterLast(wxS('\\'));
   // Characters MSW doesn't allow in file names, and control characters,
@@ -109,7 +125,8 @@ wxString AttachmentCell::SanitizeName(const wxString &name) {
   static const wxString forbidden(wxS("<>:\"|?*"));
   wxString clean;
   for (const wxUniChar c : result) {
-    if ((c < 32) || (c == 127) || (forbidden.Find(c) != wxNOT_FOUND))
+    if ((c < 32) || (c == 127) || (forbidden.Find(c) != wxNOT_FOUND) ||
+        IsInvisibleFormatChar(c))
       clean += wxS('_');
     else
       clean += c;
@@ -130,15 +147,33 @@ bool AttachmentCell::IsRiskyToOpen(const wxString &name) {
   // Extensions systems run as a program, or as a script, when such a file is
   // opened. Not complete, which is why this only decides what is *offered*:
   // the user still opens the file with a program of their choice.
-  static const std::array<const wxChar *, 40> risky = {
-    wxS("exe"), wxS("com"),  wxS("bat"),    wxS("cmd"),     wxS("msi"),
-    wxS("msp"), wxS("scr"),  wxS("pif"),    wxS("cpl"),     wxS("dll"),
-    wxS("lnk"), wxS("url"),  wxS("reg"),    wxS("inf"),     wxS("hta"),
-    wxS("js"),  wxS("jse"),  wxS("vbs"),    wxS("vbe"),     wxS("wsf"),
-    wxS("wsh"), wxS("ps1"),  wxS("psm1"),   wxS("appref-ms"), wxS("jar"),
-    wxS("sh"),  wxS("bash"), wxS("zsh"),    wxS("csh"),     wxS("command"),
-    wxS("app"), wxS("pkg"),  wxS("desktop"), wxS("run"),    wxS("bin"),
-    wxS("appimage"), wxS("py"), wxS("pl"),  wxS("rb"),      wxS("scpt")};
+  static const wxChar *const risky[] = {
+    // MSW programs, installers, scripts and shortcuts
+    wxS("exe"), wxS("com"), wxS("bat"), wxS("cmd"), wxS("msi"), wxS("msp"),
+    wxS("scr"), wxS("pif"), wxS("cpl"), wxS("dll"), wxS("lnk"), wxS("url"),
+    wxS("reg"), wxS("inf"), wxS("hta"), wxS("js"), wxS("jse"), wxS("vbs"),
+    wxS("vbe"), wxS("wsf"), wxS("wsh"), wxS("ws"), wxS("wsc"), wxS("sct"),
+    wxS("scf"), wxS("shs"), wxS("ps1"), wxS("psm1"), wxS("appref-ms"),
+    wxS("chm"), wxS("msc"), wxS("msix"), wxS("msixbundle"), wxS("appx"),
+    wxS("appxbundle"), wxS("appinstaller"), wxS("application"),
+    wxS("gadget"), wxS("settingcontent-ms"), wxS("library-ms"),
+    wxS("searchconnector-ms"), wxS("diagcab"), wxS("xll"), wxS("mht"),
+    wxS("mhtml"),
+    // Disk images: mounting one drops the Mark of the Web of its contents
+    wxS("iso"), wxS("img"), wxS("vhd"), wxS("vhdx"), wxS("dmg"),
+    // Office documents that may contain macros
+    wxS("docm"), wxS("dotm"), wxS("xlsm"), wxS("xltm"), wxS("xlam"),
+    wxS("pptm"), wxS("potm"), wxS("ppam"), wxS("ppsm"),
+    // Java
+    wxS("jar"), wxS("jnlp"),
+    // Unix shells, macOS and Linux programs, packages and links
+    wxS("sh"), wxS("bash"), wxS("zsh"), wxS("csh"), wxS("command"),
+    wxS("terminal"), wxS("tool"), wxS("workflow"), wxS("action"),
+    wxS("webloc"), wxS("inetloc"), wxS("app"), wxS("pkg"), wxS("desktop"),
+    wxS("run"), wxS("bin"), wxS("appimage"), wxS("deb"), wxS("rpm"),
+    wxS("flatpakref"), wxS("flatpakrepo"), wxS("scpt"),
+    // Interpreted languages
+    wxS("py"), wxS("pyw"), wxS("pyz"), wxS("pyc"), wxS("pl"), wxS("rb")};
   const wxString ext = wxFileName(name).GetExt().Lower();
   if (ext.IsEmpty())
     // A file without an extension may well be a program on Linux and macOS
@@ -159,7 +194,25 @@ bool AttachmentCell::WriteTo(const wxString &path) const {
   return file.Close();
 }
 
-bool AttachmentCell::Open() const {
+void AttachmentCell::CopyMarkOfTheWeb([[maybe_unused]] const wxString &from,
+                                      [[maybe_unused]] const wxString &to) {
+#ifdef __WXMSW__
+  if (from.IsEmpty())
+    return;
+  // An NTFS alternate data stream is opened like a file named file:stream
+  wxFFile source(from + wxS(":Zone.Identifier"), wxS("rb"));
+  if (!source.IsOpened())
+    return;
+  wxString zone;
+  if (!source.ReadAll(&zone, wxConvUTF8) || zone.IsEmpty())
+    return;
+  wxFFile target(to + wxS(":Zone.Identifier"), wxS("wb"));
+  if (target.IsOpened())
+    target.Write(zone, wxConvUTF8);
+#endif
+}
+
+bool AttachmentCell::Open(const wxString &worksheetFile) const {
   if (IsRiskyToOpen(m_fileName)) {
     LoggingMessageBox(
       wxString::Format(_("\"%s\" might be a program. wxMaxima doesn't open such "
@@ -188,6 +241,8 @@ bool AttachmentCell::Open() const {
     wxFileName::Mkdir(dir, wxS_IRUSR | wxS_IWUSR | wxS_IXUSR);
   const wxString path = dir + wxFileName::GetPathSeparator() + m_fileName;
   ok = ok && WriteTo(path);
+  if (ok)
+    CopyMarkOfTheWeb(worksheetFile, path);
   ok = ok && wxLaunchDefaultApplication(path);
   if (!ok)
     LoggingMessageBox(
@@ -196,14 +251,16 @@ bool AttachmentCell::Open() const {
   return ok;
 }
 
-bool AttachmentCell::SaveAs(wxWindow *parent) const {
+bool AttachmentCell::SaveAs(wxWindow *parent, const wxString &worksheetFile) const {
   wxFileDialog dialog(parent, _("Save Attachment As"), wxEmptyString, m_fileName,
                       wxFileSelectorDefaultWildcardStr,
                       wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
   if (dialog.ShowModal() != wxID_OK)
     return false;
-  if (WriteTo(dialog.GetPath()))
+  if (WriteTo(dialog.GetPath())) {
+    CopyMarkOfTheWeb(worksheetFile, dialog.GetPath());
     return true;
+  }
   LoggingMessageBox(
     wxString::Format(_("Could not write \"%s\"."), dialog.GetPath()),
     _("Error"), wxOK | wxICON_ERROR);
