@@ -93,6 +93,12 @@ endif()
 option(WXM_EMBED_TRANSLATIONS
     "Compile the translations into the binary instead of installing .mo files (needs gettext's msgfmt)."
     ${WXM_EMBED_TRANSLATIONS_DEFAULT})
+# The same reasoning for the HTML manual. Its files are still installed to
+# share/doc/wxmaxima, as documentation; wxMaxima itself then shows the
+# compiled-in copy. See src/EmbeddedHelp.h.
+option(WXM_EMBED_HELP
+    "Compile the HTML manual into the binary; wxMaxima then shows that copy instead of searching for the installed one."
+    ${WXM_EMBED_TRANSLATIONS_DEFAULT})
 
 if(DEFINED MACOSX_VERSION_MIN)
     set(CMAKE_OSX_DEPLOYMENT_TARGET ${MACOSX_VERSION_MIN} CACHE STRING FORCE)

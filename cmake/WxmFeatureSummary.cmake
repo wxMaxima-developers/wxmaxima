@@ -246,6 +246,13 @@ function(wxm_feature_summary)
       "gettext (msgfmt, msgmerge) was not found. Install gettext and configure again.")
   endif()
 
+  if(WXM_EMBED_HELP)
+    wxm_feature_line("HTML manual" "compiled into the binary")
+  else()
+    wxm_feature_line("HTML manual" "installed as files"
+      "WXM_EMBED_HELP=ON compiles it into the binary instead.")
+  endif()
+
   message(STATUS "In wxMaxima, Help > Troubleshooting shows what is usable at run time.")
   message(STATUS "")
 endfunction()

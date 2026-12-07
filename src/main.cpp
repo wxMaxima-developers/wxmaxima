@@ -89,6 +89,7 @@
 
 #include "wxMaxima.h"
 #include "wxMaximaArtProvider.h"
+#include "EmbeddedHelp.h"
 #include "EmbeddedTranslations.h"
 
 // On wxGTK2 we support printing only if wxWidgets is compiled with gnome_print.
@@ -114,6 +115,10 @@ FORCE_LINK(gnome_print)
 #ifdef WXM_EMBED_TRANSLATIONS
 // The translation catalogues, compiled in by src/CMakeLists.txt
 WXM_DECLARE_EMBEDDED(translations);
+#endif
+#ifdef WXM_EMBED_HELP
+// The HTML manual, compiled in by src/CMakeLists.txt
+WXM_DECLARE_EMBEDDED(manual);
 #endif
 
 IMPLEMENT_APP_NO_MAIN(MyApp);
@@ -510,6 +515,9 @@ bool MyApp::OnInit() {
   wxString unknownLanguageOption;
   // Said only once the log window exists (see appearanceLogMsg below for why)
   wxString translationsLogMsg;
+#ifdef WXM_EMBED_HELP
+  wxm::EmbeddedHelp::SetArchive(WXM_EMBEDDED(manual));
+#endif
   m_translations = std::make_unique<wxTranslations>();
 #ifdef WXM_EMBED_TRANSLATIONS
   // wxTranslations owns the loader; this pointer is only for the log below.

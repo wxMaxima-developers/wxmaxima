@@ -161,6 +161,7 @@ set(SOURCE_FILES
     DiffAlgorithm.cpp
     Dirstructure.cpp
     EmbeddedArchive.cpp
+    EmbeddedHelp.cpp
     EmbeddedTranslations.cpp
     BackgroundQueue.cpp
     Bidi.cpp
@@ -388,6 +389,11 @@ target_compile_features(wxmaxima PUBLIC cxx_std_20)
 if(WXM_EMBED_TRANSLATIONS)
     wxm_embed_file(wxmaxima translations "${CMAKE_BINARY_DIR}/embedded/translations.zip"
         AFTER wxm_translations_zip)
+endif()
+# The HTML manual, packed by info/CMakeLists.txt (EmbeddedHelp.h)
+if(WXM_EMBED_HELP)
+    wxm_embed_file(wxmaxima manual "${CMAKE_BINARY_DIR}/embedded/manual.zip"
+        AFTER wxm_manual_zip)
 endif()
 
 if(WXM_INTERPROCEDURAL_OPTIMIZATION)

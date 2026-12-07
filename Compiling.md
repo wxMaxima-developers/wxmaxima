@@ -235,6 +235,12 @@ such as an AppImage should turn it on. Either way the translations need
 gettext's `msgfmt` at build time. wxWidgets' own catalogues (`wxstd.mo`)
 always come from the wxWidgets installation.
 
+`WXM_EMBED_HELP` does the same for the HTML manual (about 6 MB as a zip
+archive, pictures and translated manuals included), with the same defaults.
+The manual's files are still installed to `share/doc/wxmaxima`; wxMaxima
+itself unpacks the compiled-in copy into its configuration directory on
+start-up (only the files that differ are written) and shows that one.
+
 Large files are compiled in with `#embed` where the compiler offers it
 (GCC 15, Clang 19 and newer), with the assembler's `.incbin` with older GCC
 and Clang, and as a generated array with MSVC; see `cmake/WxmEmbed.cmake`.
