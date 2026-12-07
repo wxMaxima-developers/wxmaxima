@@ -3,6 +3,18 @@
 - LaTeX export: SVG plots and images (and GIF or WebP images) are written as
   PNG files. They used to be written in their own format, which no TeX
   engine can include, so the document didn't compile.
+- LaTeX export: a document with plots compiles with plain `latex`, too.
+  The DVI file it writes is now meant for dvipdfmx, which can include the
+  PNG plots; dvips, the default, only takes EPS images.
+- LaTeX export of text cells and headings: `{`, `}`, `#`, `^` and `~` are
+  printed as themselves. Braces weren't escaped, which broke the document,
+  `#` became a "not equal" sign and `^` an accent on the next letter. A
+  non-breaking space no longer turns into `\sim`, the lines of a text cell
+  no longer run together, and Markdown arrows like `=>` work again.
+  Symbols from the symbols sidebar compile with every engine: `\mathbbm`
+  and `\Hbar` (which need a package the export doesn't load or don't exist)
+  are gone, ¬ is `\neg` instead of `\setminus` (also in Maxima's output),
+  and ⊽, ⇔, ⊄, ▶ and ↝ are translated.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
