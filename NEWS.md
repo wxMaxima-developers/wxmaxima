@@ -1,5 +1,11 @@
 # Current development version
 
+- New: Cell > Attach File... attaches a file of any kind (a PDF, a
+  spreadsheet, measured data, ...) to the worksheet. It is saved inside the
+  .wxmx, can be opened with a double-click or saved elsewhere from its
+  right-click menu, and can have a caption. Older versions show a note in
+  its place instead, and warn that the worksheet comes from a newer version,
+  as they would lose the file when saving it.
 - On Windows and macOS the translations are now compiled into wxMaxima
   itself instead of being searched for as `.mo` files, so they can neither
   go missing nor be replaced by whoever can write to a directory wxMaxima
