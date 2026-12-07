@@ -126,8 +126,11 @@ if(PANDOC)
 		add_custom_target(build_${FILEBASENAME}.pdf DEPENDS ${FILEBASENAME}.pdf)
 		add_dependencies(pdf build_${FILEBASENAME}.pdf)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.pdf" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.pdf to wxmaxima-en.pdf for consistency (Suggested in issue #2275).
-		install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.pdf  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.pdf\")")
+		# create a symlink from wxmaxima.pdf to wxmaxima-en.pdf for consistency (Suggested in issue #2275),
+		# if there is a wxmaxima.pdf: "all" does not build it, only "make pdf" does.
+		install(CODE "if(EXISTS \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima.pdf\")
+			execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.pdf  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.pdf\")
+		endif()")
 	endfunction()
 
 	function(generate_wxmaxima_documentation_epub FILEBASENAME)
@@ -138,8 +141,11 @@ if(PANDOC)
 		add_custom_target(build_${FILEBASENAME}.epub DEPENDS ${FILEBASENAME}.epub)
 		add_dependencies(epub build_${FILEBASENAME}.epub)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.epub" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.epub to wxmaxima-en.epub for consistency (Suggested in issue #2275).
-		install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.epub  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.epub\")")
+		# create a symlink from wxmaxima.epub to wxmaxima-en.epub for consistency (Suggested in issue #2275),
+		# if there is a wxmaxima.epub: "all" does not build it, only "make epub" does.
+		install(CODE "if(EXISTS \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima.epub\")
+			execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.epub  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.epub\")
+		endif()")
 	endfunction()
 
 	# Create a list of the common part of the name of all the translated manuals.
