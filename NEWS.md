@@ -1,5 +1,9 @@
 # Current development version
 
+- Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
+  and `wxmaxima-en.epub` in the documentation directory when pandoc is
+  found but the PDF and EPUB manuals were not built (`make pdf`,
+  `make epub`), which is what a plain build does.
 - LaTeX export: output lines longer than 80 characters (text printed by
   `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
   crashed on one of 1000 characters.
