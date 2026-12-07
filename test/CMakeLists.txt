@@ -961,6 +961,46 @@ if(MAXIMA)
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check_maxima_spawn_count.cmake)
 endif()
 
+# The LaTeX export compiled by real TeX engines (check-tex-export.cmake). Each
+# worksheet is evaluated and exported once (a fixture), then every engine
+# compiles the result; an engine that isn't installed skips its test, so on CI
+# jobs without TeX only the exports run (which still checks --export).
+# .github/workflows/tex_export.yml installs several TeX Live versions and runs
+# `ctest -L tex_export`. texExportSample.wxm is meant to contain one of
+# everything; the others are here because each tries one kind of cell hard.
+set(WXM_TEX_EXPORT_WORKSHEETS
+  texExportSample absCells atCells boxCells conjugateCells diffCells exptCells
+  fracCells functionCells intCells intervals limitCells listCells matrixCells
+  setCells sqrtCells subCells subsupCells sumCells textcells unicode)
+set(WXM_TEX_ENGINES pdflatex lualatex xelatex latex)
+foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
+  set(wxm_texdir "${CMAKE_CURRENT_BINARY_DIR}/tex_export/${wxm_sheet}")
+  add_test(
+      NAME tex_export_${wxm_sheet}
+      COMMAND ${CMAKE_COMMAND}
+              -DMODE=export
+              -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+              -DWORKSHEET=${CMAKE_CURRENT_SOURCE_DIR}/automatic_test_files/${wxm_sheet}.wxm
+              -DOUTDIR=${wxm_texdir}
+              -P ${CMAKE_CURRENT_SOURCE_DIR}/check-tex-export.cmake)
+  set_tests_properties(tex_export_${wxm_sheet} PROPERTIES
+      FIXTURES_SETUP tex_${wxm_sheet}
+      LABELS tex_export)
+  foreach(wxm_engine IN LISTS WXM_TEX_ENGINES)
+    add_test(
+        NAME tex_compile_${wxm_sheet}_${wxm_engine}
+        COMMAND ${CMAKE_COMMAND}
+                -DMODE=compile
+                -DENGINE=${wxm_engine}
+                -DTEX=${wxm_texdir}/${wxm_sheet}.tex
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check-tex-export.cmake)
+    set_tests_properties(tex_compile_${wxm_sheet}_${wxm_engine} PROPERTIES
+        FIXTURES_REQUIRED tex_${wxm_sheet}
+        SKIP_REGULAR_EXPRESSION "TeX engine [a-z]+ is not installed"
+        LABELS tex_export)
+  endforeach()
+endforeach()
+
 # GH #2276: a --batch run whose input file doesn't exist has nothing to do and
 # must report failure with the dedicated EXIT_FILE_OPEN_FAILED code (92), not
 # the generic 1 every --exit-on-error reason used to share. Chosen as the one

@@ -5,6 +5,14 @@
   wrapped its contents, the export started a new equation (`\]\[`) or a
   new line inside `\frac{}` or `\sqrt{}`, which TeX refuses; now the
   export is the same whatever the window width.
+- New command-line option `--export=<file>`: exports the opened worksheet
+  to HTML, LaTeX, Typst, PDF or a Maxima batch file (the extension picks
+  the format) and exits. Can be given several times; with `--batch` or
+  `--eval` the worksheet is evaluated first.
+- The LaTeX export is now compiled with pdflatex, lualatex, xelatex and
+  latex from several TeX Live versions, weekly and on pull requests that
+  change it (ctest label `tex_export`, workflow `tex_export`), so that a
+  change in TeX that breaks it is noticed before users do.
 - LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
   were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
   "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.
