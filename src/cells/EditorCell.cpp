@@ -43,6 +43,7 @@
 #include "wxMaxima.h"
 #include "wxMaximaFrame.h"
 #include <algorithm>
+#include <array>
 #include <ranges>
 #include <wx/clipbrd.h>
 #include <wx/log.h>
@@ -537,9 +538,23 @@ wxString EditorCell::ToTeX() const {
     std::vector<wxString> links;
     if (m_type == MC_TYPE_TEXT)
       text = wxm::ProtectUrls(text, links);
-    text.Replace(wxS("\u00a0"), wxS("~"));
-    text.Replace(wxS("\\"), wxS("\\ensuremath{\\backslash}"));
-    text.Replace(wxS("^"), wxS("\\^ "));
+    // LaTeX's special characters stand in for themselves only after every
+    // other replacement below has run: the commands those insert contain
+    // backslashes and braces of their own, which mustn't be escaped, and a
+    // non-breaking space becomes a "~", which mustn't turn into \sim. So they
+    // are parked in characters from Unicode's private use area first.
+    // (The URL placeholders use U+E001 and U+E002.)
+    static const std::array<std::pair<wxUniChar, wxString>, 7> special = {{
+        {wxUniChar(0xE010), wxS("\\textbackslash{}")},
+        {wxUniChar(0xE011), wxS("\\{")},
+        {wxUniChar(0xE012), wxS("\\}")},
+        {wxUniChar(0xE013), wxS("\\#")},
+        {wxUniChar(0xE014), wxS("\\textasciitilde{}")},
+        {wxUniChar(0xE015), wxS("\\textasciicircum{}")},
+        {wxUniChar(0xE016), wxS("~")}}};
+    const wxString specialChars = wxS("\\{}#~^\u00a0");
+    for (size_t i = 0; i < special.size(); ++i)
+      text.Replace(wxString(specialChars[i]), wxString(special[i].first));
     text.Replace(wxS("\u00B0"), wxS("\\ensuremath{^\\circ}"));
     text.Replace(wxS("\u2212"), wxS("-")); // unicode minus sign
     text.Replace(wxS("\u2052"), wxS("-")); // commercial minus sign
@@ -552,8 +567,8 @@ wxString EditorCell::ToTeX() const {
     text.Replace(wxS("\u00B2"), wxS("\\ensuremath{^2}"));
     text.Replace(wxS("\u00B3"), wxS("\\ensuremath{^3}"));
     text.Replace(wxS("\u221A"), wxS("\\ensuremath{\\sqrt{}}"));
-    text.Replace(wxS("\u2148"), wxS("\\ensuremath{\\mathbbm{i}}"));
-    text.Replace(wxS("\u2147"), wxS("\\ensuremath{\\mathbbm{e}}"));
+    text.Replace(wxS("\u2148"), wxS("\\ensuremath{\\mathrm{i}}"));
+    text.Replace(wxS("\u2147"), wxS("\\ensuremath{\\mathrm{e}}"));
     text.Replace(wxS("\u210f"), wxS("\\ensuremath{\\hbar}"));
     text.Replace(wxS("\u2203"), wxS("\\ensuremath{\\exists}"));
     text.Replace(wxS("\u2204"), wxS("\\ensuremath{\\nexists}"));
@@ -564,15 +579,19 @@ wxString EditorCell::ToTeX() const {
     text.Replace(wxS("\u22C1"), wxS("\\ensuremath{\\vee}"));
     text.Replace(wxS("\u22bb"), wxS("\\ensuremath{\\oplus}"));
     text.Replace(wxS("\u22BC"), wxS("\\ensuremath{\\overline{\\wedge}}"));
-    text.Replace(wxS("\u22BB"), wxS("\\ensuremath{\\overline{\\vee}}"));
-    text.Replace(wxS("\u00AC"), wxS("\\ensuremath{\\setminus}"));
+    text.Replace(wxS("\u22BD"), wxS("\\ensuremath{\\overline{\\vee}}"));
+    text.Replace(wxS("\u21D4"), wxS("\\ensuremath{\\Leftrightarrow}"));
+    text.Replace(wxS("\u2284"), wxS("\\ensuremath{\\not\\subset}"));
+    text.Replace(wxS("\u25B6"), wxS("\\ensuremath{\\blacktriangleright}"));
+    text.Replace(wxS("\u25B8"), wxS("\\ensuremath{\\blacktriangleright}"));
+    text.Replace(wxS("\u00AC"), wxS("\\ensuremath{\\neg}"));
     text.Replace(wxS("\u22C3"), wxS("\\ensuremath{\\cup}"));
     text.Replace(wxS("\u22C2"), wxS("\\ensuremath{\\cap}"));
     text.Replace(wxS("\u2286"), wxS("\\ensuremath{\\subseteq}"));
     text.Replace(wxS("\u2282"), wxS("\\ensuremath{\\subset}"));
     text.Replace(wxS("\u2288"), wxS("\\ensuremath{\\not\\subseteq}"));
     text.Replace(wxS("\u0127"), wxS("\\ensuremath{\\hbar}"));
-    text.Replace(wxS("\u0126"), wxS("\\ensuremath{\\Hbar}"));
+    text.Replace(wxS("\u0126"), wxS("\\ensuremath{\\bar{H}}"));
     text.Replace(wxS("\u2205"), wxS("\\ensuremath{\\emptyset}"));
     text.Replace(wxS("\u00BD"), wxS("\\ensuremath{\\frac{1}{2}}"));
     text.Replace(wxS("\u03B2"), wxS("\\ensuremath{\\beta}"));
@@ -637,27 +656,31 @@ wxString EditorCell::ToTeX() const {
     text.Replace(wxS("\u220F"), wxS("\\ensuremath{\\prod}"));
     text.Replace(wxS("\u2225"), wxS("\\ensuremath{\\parallel}"));
     text.Replace(wxS("\u27C2"), wxS("\\ensuremath{\\bot}"));
-    text.Replace(wxS("~"), wxS("\\ensuremath{\\sim }"));
     text.Replace(wxS("_"), wxS("\\_"));
     text.Replace(wxS("$"), wxS("\\$"));
     text.Replace(wxS("%"), wxS("\\%"));
     text.Replace(wxS("&"), wxS("\\&"));
     text.Replace(wxS("@"), wxS("\\ensuremath{@}"));
-    text.Replace(wxS("#"), wxS("\\ensuremath{\\neq}"));
-    text.Replace(wxS("\u00A0"), wxS("~")); // A non-breakable space
     text.Replace(wxS("<"), wxS("\\ensuremath{<}"));
     text.Replace(wxS(">"), wxS("\\ensuremath{>}"));
-    text.Replace(wxS("\u219D"), wxS("\\ensuremath{\\leadsto}"));
+    text.Replace(wxS("\u219D"), wxS("\\ensuremath{\\rightsquigarrow}"));
     text.Replace(wxS("\u2192"), wxS("\\ensuremath{\\rightarrow}"));
     text.Replace(wxS("\u27F6"), wxS("\\ensuremath{\\longrightarrow}"));
     // Now we might want to introduce some markdown:
     MarkDownTeX MarkDown(m_configuration);
-    if (m_type != MC_TYPE_INPUT)
+    if (m_type != MC_TYPE_INPUT) {
+      // A heading ends up inside \section{} and friends, where an empty line
+      // (which MarkDown() puts between two lines of text) is an error.
+      if (m_type != MC_TYPE_TEXT)
+        text.Replace(wxS("\n"), wxS(" "));
       text = MarkDown.MarkDown(text);
+    }
     else {
       text.Replace(wxS("\n"), wxS("\\\\\n"));
       text.Replace(wxS(" "), wxS("\\ "));
     }
+    for (const auto &[marker, tex] : special)
+      text.Replace(wxString(marker), tex);
     text = wxm::RestoreUrls(text, links, [](const wxString &url) {
       return wxS("\\url{") + url + wxS("}");
     });
