@@ -329,4 +329,11 @@ if(WXM_EMBED_HELP)
 		COMMENT "Packing the manual to compile it into wxMaxima"
 		VERBATIM)
 	add_custom_target(wxm_manual_zip DEPENDS "${archive}")
+	# Xcode's build system refuses a custom command's output (here each
+	# generated .html) attached to two targets unless one depends on the
+	# other; the .html files belong to the build_<name>.html targets, which
+	# "html" depends on.
+	if(TARGET html)
+		add_dependencies(wxm_manual_zip html)
+	endif()
 endif()
