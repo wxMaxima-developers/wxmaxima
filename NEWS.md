@@ -4,6 +4,32 @@
   `1/(1+1/(...))`. XeLaTeX gave up on a long continued fraction ("DVI stack
   exceeded limit"), and below the second level TeX doesn't make the
   fractions any smaller anyway.
+- On Windows and macOS the translations are now compiled into wxMaxima
+  itself instead of being searched for as `.mo` files, so they can neither
+  go missing nor be replaced by whoever can write to a directory wxMaxima
+  searches. Other builds can do the same with
+  `-DWXM_EMBED_TRANSLATIONS=ON`; distributions keep installing `.mo` files
+  by default. Large files are compiled in with `#embed` where the compiler
+  has it, and with the assembler's `.incbin` or a generated array
+  elsewhere (`cmake/WxmEmbed.cmake`).
+- The HTML manual, with its pictures and translations, is compiled into
+  wxMaxima on Windows and macOS, too (`-DWXM_EMBED_HELP=ON` elsewhere).
+  wxMaxima unpacks it into a directory only the user can read
+  (`manual` in wxMaxima's configuration directory) and shows it from there,
+  in the help sidebar or in the web browser, instead of searching for the
+  installed copy.
+- LaTeX export: a document with plots compiles with plain `latex`, too.
+  The DVI file it writes is now meant for dvipdfmx, which can include the
+  PNG plots; dvips, the default, only takes EPS images.
+- LaTeX export of text cells and headings: `{`, `}`, `#`, `^` and `~` are
+  printed as themselves. Braces weren't escaped, which broke the document,
+  `#` became a "not equal" sign and `^` an accent on the next letter. A
+  non-breaking space no longer turns into `\sim`, the lines of a text cell
+  no longer run together, and Markdown arrows like `=>` work again.
+  Symbols from the symbols sidebar compile with every engine: `\mathbbm`
+  and `\Hbar` (which need a package the export doesn't load or don't exist)
+  are gone, ¬ is `\neg` instead of `\setminus` (also in Maxima's output),
+  and ⊽, ⇔, ⊄, ▶ and ↝ are translated.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
