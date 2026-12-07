@@ -980,6 +980,11 @@ set(WXM_TEX_EXPORT_FILES
   automatic_test_files/testbench_all_celltypes.wxm
   testbench_simple.wxmx)
 set(WXM_TEX_ENGINES pdflatex lualatex xelatex latex)
+# Worksheets with letters no font pdfTeX can use has (testbench_simple's
+# Cyrillic homoglyphs): only the Unicode engines, whose preamble falls back
+# to a font that has them, can typeset these. Keep this list in step with the
+# "unicode_only" one in .github/workflows/tex_export.yml.
+set(WXM_TEX_UNICODE_ONLY testbench_simple)
 set(wxm_tex_export_files)
 foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
   list(APPEND wxm_tex_export_files automatic_test_files/${wxm_sheet}.wxm)
@@ -1000,7 +1005,11 @@ foreach(wxm_file IN LISTS wxm_tex_export_files)
   set_tests_properties(tex_export_${wxm_sheet} PROPERTIES
       FIXTURES_SETUP tex_${wxm_sheet}
       LABELS tex_export)
-  foreach(wxm_engine IN LISTS WXM_TEX_ENGINES)
+  set(wxm_engines ${WXM_TEX_ENGINES})
+  if(wxm_sheet IN_LIST WXM_TEX_UNICODE_ONLY)
+    set(wxm_engines lualatex xelatex)
+  endif()
+  foreach(wxm_engine IN LISTS wxm_engines)
     add_test(
         NAME tex_compile_${wxm_sheet}_${wxm_engine}
         COMMAND ${CMAKE_COMMAND}

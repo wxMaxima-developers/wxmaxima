@@ -1,5 +1,12 @@
 # Current development version
 
+- LaTeX export: letters and signs Latin Modern lacks (Cyrillic, arrows like
+  ↖, ...) are taken from a fallback font (FreeSerif or DejaVu, if installed)
+  with LuaLaTeX and XeLaTeX, instead of silently missing. In maths, letters
+  other than Latin and Greek ones are set in the text font (as umlauts
+  already were), since the maths fonts have none of them.
+- The LaTeX export test also compiles the sample of all cell types and the
+  manual testbench.
 - LaTeX export: a document with plots compiles with plain `latex`, too.
   The DVI file it writes is now meant for dvipdfmx, which can include the
   PNG plots; dvips, the default, only takes EPS images.
