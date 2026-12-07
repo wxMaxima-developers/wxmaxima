@@ -79,6 +79,26 @@ option(WXM_BUNDLES_GNUPLOT
     "This build bundles its own gnuplot binary instead of relying on a separately installed one (e.g. the snap, which stages gnuplot via the maxima snap so it works under strict confinement). Appends gnuplot's own license notice to THIRD-PARTY-NOTICES.txt, since it is then being distributed, not merely recommended." OFF)
 option(WXM_USE_AI_TOOLS
     "Allows to disable the AI integration sidebar." ON)
+# Windows and macOS have always shipped the translations inside the program's
+# own folder or app bundle, so for them compiling them in only changes where
+# the same files sit. Linux distributions often handle translations as files
+# of their own (Ubuntu moves them into language packs, for example), so there
+# it is left to the packager; an AppImage or another self-contained build
+# should turn it on. See src/EmbeddedTranslations.h.
+if(WIN32 OR APPLE)
+    set(WXM_EMBED_TRANSLATIONS_DEFAULT ON)
+else()
+    set(WXM_EMBED_TRANSLATIONS_DEFAULT OFF)
+endif()
+option(WXM_EMBED_TRANSLATIONS
+    "Compile the translations into the binary instead of installing .mo files (needs gettext's msgfmt)."
+    ${WXM_EMBED_TRANSLATIONS_DEFAULT})
+# The same reasoning for the HTML manual. Its files are still installed to
+# share/doc/wxmaxima, as documentation; wxMaxima itself then shows the
+# compiled-in copy. See src/EmbeddedHelp.h.
+option(WXM_EMBED_HELP
+    "Compile the HTML manual into the binary; wxMaxima then shows that copy instead of searching for the installed one."
+    ${WXM_EMBED_TRANSLATIONS_DEFAULT})
 
 if(DEFINED MACOSX_VERSION_MIN)
     set(CMAKE_OSX_DEPLOYMENT_TARGET ${MACOSX_VERSION_MIN} CACHE STRING FORCE)
@@ -270,6 +290,17 @@ endif()
 # are when it is added. Included any earlier, wxPdfDocument missed the
 # Cygwin stand-in above and every file of it failed to compile there.
 include(${CMAKE_SOURCE_DIR}/cmake/WxmPdfDoc.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/WxmEmbed.cmake)
+
+# Compiling the translations in needs them compiled from the .po files first.
+if(WXM_EMBED_TRANSLATIONS)
+    find_package(Gettext)
+    # The same condition locales/wxMaxima/CMakeLists.txt compiles them under.
+    if(NOT (GETTEXT_FOUND AND GETTEXT_MSGFMT_EXECUTABLE AND GETTEXT_MSGMERGE_EXECUTABLE))
+        message(WARNING "WXM_EMBED_TRANSLATIONS needs gettext (msgfmt and msgmerge), which was not found: this wxMaxima will have no translations.")
+        set(WXM_EMBED_TRANSLATIONS OFF)
+    endif()
+endif()
 
 # The AI tools (the AI chat sidebar, the AI connection monitor and their
 # options tab) only work reliably from wxWidgets 3.3.4 on, so older versions
