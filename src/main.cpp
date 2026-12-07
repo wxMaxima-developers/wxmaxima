@@ -69,6 +69,9 @@
 #include <cstdio>    // freopen(), _fdopen(), stdout/stderr/stdin
 #include <cstdint>   // intptr_t
 #include <string>    // std::string, used by the diagnostic StdioDebugLog() only
+#include <cstdlib>   // atexit(), diagnostic only
+#include <wx/log.h>
+#include <wx/time.h>
 #endif
 
 #include "dialogs/ConfigDialogue.h"
@@ -425,6 +428,22 @@ void MyApp::RestoreConsoleMode() {
   CloseHandle(conIn);
 }
 
+
+// DIAGNOSTIC ONLY (Windows batch-hang investigation): mirrors every wxLog
+// message into the WXM_STDIO_DEBUG_LOG file, with a millisecond timestamp,
+// so the last thing a hung CI process did can be read afterwards.
+class StdioDebugLogMirror : public wxLog {
+protected:
+  void DoLogTextAtLevel(wxLogLevel level, const wxString &msg) override {
+    StdioDebugLog(wxString::Format(wxS("%lld log%lu: %s"),
+                                   static_cast<long long>(wxGetUTCTimeMillis().GetValue()),
+                                   static_cast<unsigned long>(level), msg));
+  }
+};
+void StdioDebugLogAtExit() {
+  StdioDebugLog(wxString::Format(wxS("%lld atexit reached"),
+                                 static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+}
 #endif
 
 namespace {
@@ -755,6 +774,14 @@ bool MyApp::OnInit() {
 #else
   m_logWindow = new wxLogWindow(nullptr, wxS("wxMaxima log window"), false, false);
 #endif
+#ifdef __WXMSW__
+  if (!StdioDebugLogPath().IsEmpty()) {
+    new wxLogChain(new StdioDebugLogMirror);
+    wxLog::SetVerbose(true);
+    atexit(StdioDebugLogAtExit);
+    wxLogMessage(wxS("Debug log mirror active, command line: %s"), wxString(GetCommandLineW()));
+  }
+#endif
   if (!appearanceLogMsg.empty())
     wxLogMessage("%s", appearanceLogMsg);
   if (!translationsLogMsg.empty())
@@ -947,6 +974,10 @@ bool MyApp::OnInit() {
 }
 
 int MyApp::OnExit() {
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld MyApp::OnExit"),
+                                 static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
   Configuration::g_stats.Report();
   for(auto i:m_wxMaximaProcesses)
     i->Detach();

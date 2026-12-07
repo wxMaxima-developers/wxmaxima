@@ -381,9 +381,40 @@ jobs:
         run: |
             cd wxMaxima
             cd build
+            # DIAGNOSTIC ONLY: snapshot the process tree (and a gdb backtrace)
+            # whenever a wxmaxima.exe has been running for more than 90 s.
+            $watch = Start-Job -ScriptBlock {
+              param($log)
+              $gdb = Get-Command gdb -ErrorAction SilentlyContinue
+              $dumped = @{}
+              while ($true) {
+                Start-Sleep -Seconds 30
+                $now = Get-Date
+                $all = Get-CimInstance Win32_Process
+                $old = $all | Where-Object { $_.Name -eq 'wxmaxima.exe' -and ($now - $_.CreationDate).TotalSeconds -gt 90 }
+                if ($old) {
+                  $lines = @("[watchdog $($now.ToString('HH:mm:ss.fff'))] long-running wxmaxima.exe; snapshot:")
+                  $lines += $all | Where-Object { $_.Name -match 'wxmaxima|maxima|sbcl|gnuplot|cmd|ctest|cmake|taskkill|conhost|wgnuplot' } |
+                    ForEach-Object { "  pid=$($_.ProcessId) ppid=$($_.ParentProcessId) start=$($_.CreationDate.ToString('HH:mm:ss.fff')) $($_.Name) $($_.CommandLine)" }
+                  foreach ($p in $old) {
+                    if ($gdb -and -not $dumped.ContainsKey($p.ProcessId)) {
+                      $dumped[$p.ProcessId] = $true
+                      $lines += "  gdb backtrace of pid $($p.ProcessId):"
+                      $lines += (& $gdb.Source -p $p.ProcessId -batch -ex "thread apply all bt 30" 2>&1 | ForEach-Object { "    $_" })
+                    }
+                  }
+                  Add-Content -Path $log -Value $lines
+                }
+              }
+            } -ArgumentList "$env:GITHUB_WORKSPACE\wxm_watchdog.log"
             ctest -LE "unittest|needs_posix" -E "multithreadtest" --repeat after-timeout:2 -j 2 --output-on-failure
+            Stop-Job $watch
             cd ..
             cd ..
+      - name: Print watchdog log
+        if: always()
+        run: |
+            if (Test-Path wxm_watchdog.log) { Get-Content wxm_watchdog.log } else { Write-Output "no watchdog log" }
       - name: Print stdio debug log
         # Echoes the trace straight into this job's own console output, in
         # addition to the artifact upload below -- a downloading agent (e.g.
