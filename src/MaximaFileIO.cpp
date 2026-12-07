@@ -25,6 +25,7 @@
 */
 
 #include "MaximaFileIO.h"
+#include "XmlTree.h"
 #include "FileOpenKind.h"
 #include "SaveAsDefaults.h"
 #include "wxMaxima.h"
@@ -270,6 +271,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
 
   // open wxmx file
   wxXmlDocument xmldoc;
+  const wxm::FreeXmlTreeOnExit free_xmldoc(xmldoc);
 
   wxFileInputStream wxmxFile(file);
   wxZipInputStream wxmxContents(wxmxFile);
@@ -552,6 +554,7 @@ bool MaximaFileIO::OpenXML(const wxString &file, Worksheet *document) {
   //  wxWindowUpdateLocker noUpdates(document);
 
   wxXmlDocument xmldoc;
+  const wxm::FreeXmlTreeOnExit free_xmldoc(xmldoc);
 
   // Let's see if we can load the XML contained in this file.
   xmldoc.Load(file);

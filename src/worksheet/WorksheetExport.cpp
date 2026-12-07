@@ -37,6 +37,7 @@
 #include "WXMformat.h"
 #include "WXMXformat.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
@@ -731,6 +732,17 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
   %  XeLaTeX or LuaLaTeX
   \usepackage{fontspec}
 \fi
+% Plain latex writes a DVI file, whose default driver (dvips) can only
+% include EPS images, while the plots are PNG files. dvipdfmx can include
+% them (it finds their size with extractbb, which TeX Live may run). Every
+% package with a driver of its own (graphics, color, hyperref, the l3
+% backend animate uses) has to agree on it, which only a global option
+% achieves; \PassOptionsToPackage{...}{graphicx,color} was ignored.
+\makeatletter
+\ifpdf\else\ifXeTeX\else
+  \g@addto@macro\@classoptionslist{,dvipdfmx}
+\fi\fi
+\makeatother
 \usepackage{graphicx}
 \usepackage{animate}
 \usepackage{url}
@@ -752,8 +764,14 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
   // doesn't translate to a LaTeX command still renders instead of vanishing or
   // breaking the build. It must be loaded after amsmath, and only there (pdfTeX
   // has no Unicode-math font machinery; it keeps the inputenc path above).
-  output << wxS(R"TEX(\ifPDFTeX\else
+  // amssymb has the symbols a text cell can contain that plain LaTeX lacks
+  // (\nexists, \blacksquare, \leadsto, ...); unicode-math has them all.
+  output << wxS(R"TEX(\ifPDFTeX
+  \usepackage{amssymb}
+\else
   \usepackage{unicode-math}
+  % unicode-math calls amssymb's \blacksquare (an end-of-proof sign) \QED.
+  \AtBeginDocument{\providecommand{\blacksquare}{\QED}}
 \fi
 )TEX");
 
@@ -1394,6 +1412,26 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                      const wxString &imgDir, const wxString &filename,
                      const wxString &filename_encoded, int &count) {
   switch (tmp.GetGroupType()) {
+  case GC_TYPE_ATTACHMENT:
+    output << wxS("\n\n<!-- Attachment cell -->\n\n\n");
+    output << wxS("<div class=\"comment\">\n<p>\n");
+    if (const AttachmentCell *attachment = tmp.GetAttachment()) {
+      // The file travels inside the HTML, as a data: URI, so the link
+      // works in a self-contained export as well as next to its image
+      // directory. The download attribute names the file it is saved as.
+      const wxMemoryBuffer &data = attachment->GetData();
+      output << wxS("<a download=\"")
+             << EditorCell::EscapeHTMLChars(attachment->GetFileName())
+             << wxS("\" href=\"data:application/octet-stream;base64,")
+             << wxBase64Encode(data.GetData(), data.GetDataLen()) << wxS("\">")
+             << EditorCell::EscapeHTMLChars(attachment->GetValue())
+             << wxS("</a>\n");
+    }
+    if (tmp.GetEditable() && !tmp.GetEditable()->GetValue().IsEmpty())
+      output << wxS("<br>\n")
+             << EscapeHTMLWithLinks(tmp.GetEditable()->ToString()) << wxS("\n");
+    output << wxS("</p>\n</div>\n");
+    break;
   case GC_TYPE_TEXT:
     output << wxS("\n\n<!-- Text cell -->\n\n\n");
     output << wxS("<div class=\"comment\">\n");
