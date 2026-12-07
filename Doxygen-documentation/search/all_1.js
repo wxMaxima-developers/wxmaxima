@@ -78,7 +78,7 @@ var searchData=
   ['addspotcolour_75',['AddSpotColour',['../classwxPdfDocument.html#aff8520e5471bf6597dc997d0be30a2f4',1,'wxPdfDocument']]],
   ['addstringtotable_76',['AddStringToTable',['../classwxPdfLzwDecoder.html#a51f954f054c685e54125018d46acb400',1,'wxPdfLzwDecoder']]],
   ['addsymbol_77',['AddSymbol',['../classAutoComplete.html#af6f5cfb1876f21f4503c674288fd64f5',1,'AutoComplete::AddSymbol()'],['../classWorksheet.html#acd1214dd3460f81d0ce150fa622516f3',1,'Worksheet::AddSymbol(const wxString &amp;fun, AutoComplete::autoCompletionType type=AutoComplete::command)']]],
-  ['addsymbols_78',['AddSymbols',['../classWorksheet.html#aab5fa404ae90e0581630956d2090c337',1,'Worksheet::AddSymbols()'],['../classAutoComplete.html#aa78e48c9357d6b9a5ffde232ea5881d4',1,'AutoComplete::AddSymbols(const wxXmlDocument &amp;xml)'],['../classAutoComplete.html#ac01de5cf0f57194e555f845f80063c02',1,'AutoComplete::AddSymbols(wxString xml)'],['../classWorksheet.html#a167121b0981451aeeb3575fc3de63a38',1,'Worksheet::AddSymbols()']]],
+  ['addsymbols_78',['AddSymbols',['../classWorksheet.html#a167121b0981451aeeb3575fc3de63a38',1,'Worksheet::AddSymbols()'],['../classAutoComplete.html#aa78e48c9357d6b9a5ffde232ea5881d4',1,'AutoComplete::AddSymbols(const wxXmlDocument &amp;xml)'],['../classAutoComplete.html#ac01de5cf0f57194e555f845f80063c02',1,'AutoComplete::AddSymbols(wxString xml)'],['../classWorksheet.html#aab5fa404ae90e0581630956d2090c337',1,'Worksheet::AddSymbols()']]],
   ['addsymbols_5fbackgroundtask_79',['AddSymbols_Backgroundtask',['../classAutoComplete.html#ae2c2462838bdabc2665c343d678eed6f',1,'AutoComplete']]],
   ['addsymbols_5fbackgroundtask_5fstring_80',['AddSymbols_Backgroundtask_string',['../classAutoComplete.html#ab5aa7a942438bd39ff07b15efc2e6da7',1,'AutoComplete']]],
   ['addtoevaluationqueue_81',['AddToEvaluationQueue',['../classWorksheet.html#afce1fd7d6c34d2d822e2b31bd507aa6b',1,'Worksheet']]],
@@ -211,7 +211,7 @@ var searchData=
   ['authheaders_208',['AuthHeaders',['../classAiProvider.html#a5296acff7352ac86a843ac3d7393b83a',1,'AiProvider']]],
   ['author_209',['author',['../structPdfExport_1_1Options.html#aaee134c7807aabd6946b055bbe068b37',1,'PdfExport::Options']]],
   ['auto_5fsave_5ftimer_5fid_210',['AUTO_SAVE_TIMER_ID',['../classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a747aeb5e353da593544ddd8c328a7f06',1,'wxMaxima']]],
-  ['autoanswer_211',['AutoAnswer',['../classGroupCell.html#ab931481284b2319dfda3704e4ba7a51e',1,'GroupCell::AutoAnswer()'],['../classEditorCell.html#a8613705dab1db8a50d086641afd06262',1,'EditorCell::AutoAnswer()']]],
+  ['autoanswer_211',['AutoAnswer',['../classEditorCell.html#a8613705dab1db8a50d086641afd06262',1,'EditorCell::AutoAnswer()'],['../classGroupCell.html#ab931481284b2319dfda3704e4ba7a51e',1,'GroupCell::AutoAnswer()']]],
   ['autocomplete_212',['Autocomplete',['../classWorksheet.html#aa5c64de0c9f0d73f698ebc73915e7fbd',1,'Worksheet']]],
   ['autocomplete_213',['AutoComplete',['../classAutoComplete.html',1,'']]],
   ['autocomplete_2ecpp_214',['Autocomplete.cpp',['../Autocomplete_8cpp.html',1,'']]],
@@ -227,7 +227,7 @@ var searchData=
   ['autolink_5ftest_224',['Autolink_Test',['../classAutolink__Test.html',1,'Autolink_Test'],['../classAutolink__Test.html#a278d631f9943428c05b17d78f14488e2',1,'Autolink_Test::Autolink_Test()']]],
   ['autoreg_225',['AutoReg',['../structCatch_1_1AutoReg.html',1,'Catch']]],
   ['autosave_226',['AutoSave',['../classMaximaFileIO.html#ab93eb7a241a47d7573cc47310269aad4',1,'MaximaFileIO']]],
-  ['available_227',['Available',['../classPdfExport.html#a30e287866685ebad5470ffac7c22230f',1,'PdfExport::Available()'],['../classPdfout.html#a72606d8a43d8b377ea86565303800ed3',1,'Pdfout::Available()']]],
+  ['available_227',['Available',['../classwxm_1_1EmbeddedHelp.html#aac3197821b94227a3ea0bcbad1427678',1,'wxm::EmbeddedHelp::Available()'],['../classPdfExport.html#a30e287866685ebad5470ffac7c22230f',1,'PdfExport::Available()'],['../classPdfout.html#a72606d8a43d8b377ea86565303800ed3',1,'Pdfout::Available()']]],
   ['axialgradient_228',['AxialGradient',['../classwxPdfDocument.html#a17585e45222725f1b92364343006058a',1,'wxPdfDocument']]],
   ['axiswiz_229',['AxisWiz',['../classAxisWiz.html',1,'']]]
 ];
