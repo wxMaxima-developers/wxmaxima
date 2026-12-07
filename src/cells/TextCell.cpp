@@ -848,6 +848,11 @@ wxString TextCell::ToMatlab() const {
 
 wxString TextCell::ToTeX() const {
   wxString text = ToString();
+  // ToString() ends the text with a newline where the window wraps the line
+  // after it. The export mustn't depend on the window width.
+  if (GetNext() && GetNext()->BreakLineHere() &&
+      !GetNext()->IsTextContinuation() && text.EndsWith(wxS("\n")))
+    text.RemoveLast();
 
   if (!m_configuration->CheckKeepPercent()) {
     if (text == wxS("%e"))
@@ -1301,8 +1306,11 @@ wxString TextCell::ToTeX() const {
 
   if ((GetTextStyle() == TS_MATH) || (GetTextStyle() == TS_STRING)) {
     if (text.Length() > 1) {
-      if (BreakLineHere())
-        // text=wxS("\\ifhmode\\\\fi\n")+text;
+      // Only where Maxima's output itself starts a new line: a soft break is
+      // where the window happened to wrap, which LaTeX decides for itself --
+      // and inside a fraction or a root, where the line breaker also puts
+      // soft breaks, a "\\\\" is a TeX error.
+      if (HasHardLineBreak())
         text = wxS("\\mbox{}\\\\") + text;
       /*      if(GetTextStyle() != TS_MATH)
               text.Replace(wxS(" "), wxS("\\, "));*/
