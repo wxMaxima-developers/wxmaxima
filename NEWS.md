@@ -11,6 +11,11 @@
   into a directory only the user can enter, and only when needed (saving
   no longer writes them out). A data file name containing a quote no
   longer breaks the popped-out script.
+- Security: the MCP server (off by default) let web pages through whose
+  site name only started with "localhost" or "127.0.0.1", such as
+  `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
+  a page could read the open worksheet. It now compares the whole host
+  name of the `Origin` header, and checks the `Host` header, too.
 - Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
   and `wxmaxima-en.epub` in the documentation directory when pandoc is
   found but the PDF and EPUB manuals were not built (`make pdf`,
