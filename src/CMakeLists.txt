@@ -169,6 +169,7 @@ set(SOURCE_FILES
     EventIDs.cpp
     CommandLine.cpp
     FileOpenKind.cpp
+    GnuplotProgram.cpp
     FontRenderabilityCache.cpp
     AttachmentSource.cpp
     Image.cpp

@@ -372,6 +372,15 @@ add_test(NAME CommandLinePrescan
 # Which files wxMaxima agrees to open from the command line, the desktop or
 # the Finder (opening wxmaxima.exe and its DLLs used to start a window and a
 # Maxima per file) is decided GUI-free, so it is tested directly.
+# Which programs wxMaxima runs as gnuplot without asking (GnuplotProgram.h).
+add_executable(test_GnuplotProgram
+    test_GnuplotProgram.cpp ${CMAKE_SOURCE_DIR}/src/GnuplotProgram.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_GnuplotProgram PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_GnuplotProgram PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME GnuplotProgram
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_GnuplotProgram>")
+
 add_executable(test_FileOpenKind
     test_FileOpenKind.cpp ${CMAKE_SOURCE_DIR}/src/FileOpenKind.cpp
     ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
@@ -527,6 +536,7 @@ add_executable(test_Troubleshooting
     test_Troubleshooting.cpp
     ${CMAKE_SOURCE_DIR}/src/TroubleshootingChecks.cpp
     ${CMAKE_SOURCE_DIR}/src/TroubleshootingRunner.cpp
+    ${CMAKE_SOURCE_DIR}/src/GnuplotProgram.cpp
     ${CMAKE_SOURCE_DIR}/src/MaximaAuthLine.cpp
     ${CMAKE_SOURCE_DIR}/src/InterruptChannelHandshake.cpp
     ${CMAKE_SOURCE_DIR}/src/wxMathml.cpp

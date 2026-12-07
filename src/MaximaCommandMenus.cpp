@@ -1720,6 +1720,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
       }
     }
 
+    // Maxima names the gnuplot; a program that isn't one runs only if allowed.
+    if (!m_wxMaxima.m_processManager.MayRunGnuplot(m_wxMaxima.m_gnuplotcommand))
+      return;
+
     wxString gnuplot_popout_tempfilename = wxFileName::CreateTempFileName("wxmaxima_gnuplot_popout_");
     {
       wxFileOutputStream output(gnuplot_popout_tempfilename);
