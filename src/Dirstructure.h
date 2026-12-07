@@ -59,6 +59,17 @@ private:
 public:
   //! The directory the user stores its data in.
   static wxString UserConfDir() {return m_userConfDir;}
+
+  /*! A directory only this user can enter, for wxMaxima's throwaway files
+
+    A mode-0700 "tmp" subdirectory of UserConfDir(). Unlike the shared
+    system temp directory nobody else can plant a file or a symlink there
+    under a name wxMaxima is about to use.
+
+    \return the directory with a trailing path separator, or an empty string
+    if it couldn't be created (UserConfDir() unknown or unusable).
+  */
+  static wxString PrivateTempDir();
   //! Set the directory the user stores its data in.
   static void UserConfDir(const wxString &userConfDir);
 

@@ -47,16 +47,7 @@ namespace {
           wxFileName::CreateTempFileName()'s own default location.
 */
 wxString PrivateTempDir() {
-  wxString dir = Dirstructure::UserConfDir();
-  if (dir.IsEmpty())
-    return {};
-  if (!dir.EndsWith(wxFileName::GetPathSeparator()))
-    dir += wxFileName::GetPathSeparator();
-  dir += wxS("tmp");
-  if (!wxFileName::DirExists(dir) &&
-      !wxFileName::Mkdir(dir, wxS_IRUSR | wxS_IWUSR | wxS_IXUSR, wxPATH_MKDIR_FULL))
-    return {};
-  return dir + wxFileName::GetPathSeparator();
+  return Dirstructure::PrivateTempDir();
 }
 
 wxString MakeTempFilename(const wxString &prefix) {

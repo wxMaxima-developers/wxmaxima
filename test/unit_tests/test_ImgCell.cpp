@@ -41,6 +41,11 @@
 #include "TestStubs.cpp"
 #include "TextCell.cpp"
 #include "VisiblyInvalidCell.cpp"
+
+// Image.cpp writes the gnuplot files it extracts to
+// Dirstructure::PrivateTempDir(). This test doesn't link Dirstructure.cpp;
+// an empty answer means "the system's temp dir", which will do here.
+wxString Dirstructure::PrivateTempDir() { return {}; }
 #include <catch2/catch.hpp>
 
 template <typename C>

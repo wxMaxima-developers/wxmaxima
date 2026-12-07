@@ -1,5 +1,16 @@
 # Current development version
 
+- Security: the gnuplot commands a worksheet brings along with its plots
+  are no longer trusted. "Pop out interactively" on a plot loaded from a
+  file now asks first, as gnuplot commands can run programs. The file names
+  a worksheet gives its gnuplot source and data are no longer used as
+  paths: a name that existed on disk was run instead of the worksheet's own
+  source and deleted when the cell went away, and the files were written
+  under predictable names into the shared temp directory, where another
+  user could have planted a script. They are now written under fresh names
+  into a directory only the user can enter, and only when needed (saving
+  no longer writes them out). A data file name containing a quote no
+  longer breaks the popped-out script.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
