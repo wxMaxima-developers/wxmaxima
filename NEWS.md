@@ -1,5 +1,10 @@
 # Current development version
 
+- LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
+  were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
+  "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.
+  A named box shows its name above the box instead of only in a LaTeX
+  comment (GH #2709).
 - The help sidebar can be resized again when it is docked at the top or
   bottom of the window. Its minimum height was 400 pixels (twice that on a
   HiDPI GTK desktop), so there it took half the window and its border

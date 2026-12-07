@@ -1096,7 +1096,7 @@ bool Cell::TeXNeedsGrowingDelimiters(const wxString &tex) {
   for (const auto &tall :
          {wxS("\\frac"), wxS("\\begin"), wxS("\\sum"), wxS("\\prod"),
           wxS("\\int"), wxS("\\lim"), wxS("\\left"), wxS("\\sqrt"),
-          wxS("\\overline"), wxS("\\fbox")})
+          wxS("\\overline"), wxS("\\boxed")})
     if (tex.Contains(tall))
       return true;
   return false;
