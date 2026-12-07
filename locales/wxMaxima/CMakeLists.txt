@@ -55,9 +55,14 @@ if(GETTEXT_FOUND AND GETTEXT_MSGFMT_EXECUTABLE AND GETTEXT_MSGMERGE_EXECUTABLE)
 
 	# convert the po to mo files and install them
 	gettext_process_po_files(${LANG} ALL PO_FILES ${POFILE})
-	install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${LANG}.gmo"
-	    DESTINATION "share/locale/${LANG}/LC_MESSAGES/"
-	    RENAME "wxMaxima.mo")
+	if(WXM_EMBED_TRANSLATIONS)
+	    # Compiled into the binary instead, see below.
+	    list(APPEND WXM_EMBEDDED_CATALOGUES ${LANG})
+	else()
+	    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${LANG}.gmo"
+		DESTINATION "share/locale/${LANG}/LC_MESSAGES/"
+		RENAME "wxMaxima.mo")
+	endif()
 
   # GH #1711: this used to be guarded by a blanket if(NOT APPLE), but the
   # actual problem it works around is specific to the Xcode generator (see
@@ -127,6 +132,38 @@ if(GETTEXT_FOUND AND GETTEXT_MSGFMT_EXECUTABLE AND GETTEXT_MSGMERGE_EXECUTABLE)
 	# Call msgmerge for each language and create a merged language file
 	add_dependencies(update-locale ${LANG}_po)
     endforeach()
+
+    if(WXM_EMBED_TRANSLATIONS)
+	# One zip archive holding every language's catalogue as <lang>.mo, which
+	# src/CMakeLists.txt compiles into wxmaxima (EmbeddedTranslations.h). The
+	# catalogues are staged under the names they get in the archive first;
+	# the staging directory is emptied each time, so that a language whose
+	# .po file was removed doesn't linger. A fixed time stamp keeps the
+	# archive (and thereby the binary) the same from one build to the next.
+	set(staging "${CMAKE_CURRENT_BINARY_DIR}/embedded_catalogues")
+	set(archive "${CMAKE_BINARY_DIR}/embedded/translations.zip")
+	set(copy_commands "")
+	set(gmo_files "")
+	set(members "")
+	foreach(LANG ${WXM_EMBEDDED_CATALOGUES})
+	    list(APPEND gmo_files "${CMAKE_CURRENT_BINARY_DIR}/${LANG}.gmo")
+	    list(APPEND members "${LANG}.mo")
+	    list(APPEND copy_commands COMMAND ${CMAKE_COMMAND} -E copy
+		"${CMAKE_CURRENT_BINARY_DIR}/${LANG}.gmo" "${staging}/${LANG}.mo")
+	endforeach()
+	add_custom_command(
+	    OUTPUT "${archive}"
+	    COMMAND ${CMAKE_COMMAND} -E remove_directory "${staging}"
+	    COMMAND ${CMAKE_COMMAND} -E make_directory "${staging}" "${CMAKE_BINARY_DIR}/embedded"
+	    ${copy_commands}
+	    COMMAND ${CMAKE_COMMAND} -E chdir "${staging}"
+		${CMAKE_COMMAND} -E tar cf "${archive}" --format=zip
+		"--mtime=2000-01-01 00:00:00 UTC" -- ${members}
+	    DEPENDS ${gmo_files}
+	    COMMENT "Packing the translations to compile them into wxMaxima"
+	    VERBATIM)
+	add_custom_target(wxm_translations_zip DEPENDS "${archive}")
+    endif()
 
     message(STATUS "The updated POT and PO files were generated in the build directory.")
     message(STATUS "Call 'make update-locale' to update the .po files in the source tree, too.")

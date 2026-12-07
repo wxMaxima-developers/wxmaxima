@@ -160,6 +160,8 @@ set(SOURCE_FILES
     Styles.cpp
     DiffAlgorithm.cpp
     Dirstructure.cpp
+    EmbeddedArchive.cpp
+    EmbeddedTranslations.cpp
     BackgroundQueue.cpp
     Bidi.cpp
     EvaluationQueue.cpp
@@ -363,13 +365,14 @@ elseif(APPLE)
         # Dirstructure::LocaleDir()/wxFileTranslationsLoader (main.cpp) look
         # specifically under Contents/Resources/locale/<lang>/LC_MESSAGES/, so
         # the directory is renamed share/locale -> Resources/locale on the way
-        # in, with the per-language nesting itself untouched.
+        # in, with the per-language nesting itself untouched. Not needed if
+        # the translations are compiled into the binary (WXM_EMBED_TRANSLATIONS).
         CODE "include(BundleUtilities)
         # the separate step doesn't know about
         # the values our variables had in the
         # cmakefile so we need to set them again.
         set(BU_CHMOD_BUNDLE_ITEMS TRUE)
-        if(EXISTS \"${CMAKE_BINARY_DIR}/share/locale\")
+        if(NOT ${WXM_EMBED_TRANSLATIONS} AND EXISTS \"${CMAKE_BINARY_DIR}/share/locale\")
           file(COPY \"${CMAKE_BINARY_DIR}/share/locale/\"
                DESTINATION \"${CMAKE_BINARY_DIR}/src/wxmaxima.app/Contents/Resources/locale\")
         endif()
@@ -379,6 +382,13 @@ else()
     add_executable(wxmaxima ${SOURCE_FILES})
 endif()
 target_compile_features(wxmaxima PUBLIC cxx_std_20)
+
+# The translation catalogues, packed by locales/wxMaxima/CMakeLists.txt.
+# Only wxmaxima itself gets them; main.cpp hands them to wxTranslations.
+if(WXM_EMBED_TRANSLATIONS)
+    wxm_embed_file(wxmaxima translations "${CMAKE_BINARY_DIR}/embedded/translations.zip"
+        AFTER wxm_translations_zip)
+endif()
 
 if(WXM_INTERPROCEDURAL_OPTIMIZATION)
     # Enable interprocedural optimization (IPO/LTO), if supported.
