@@ -432,6 +432,20 @@ add_test(
 )
 set_property(TEST check-handled-ids-bound APPEND PROPERTY LABELS unittest)
 
+# "make install" must not leave a symlink pointing at a file it did not
+# install, such as share/doc/wxmaxima/wxmaxima-en.pdf when "make pdf" was
+# never run.
+if(NOT WIN32)
+    add_test(
+        NAME check-installed-symlinks
+        COMMAND "${CMAKE_COMMAND}"
+                "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+                "-DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/installed-symlinks-check"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/check-installed-symlinks.cmake"
+    )
+    set_property(TEST check-installed-symlinks APPEND PROPERTY LABELS unittest)
+endif()
+
 # The source tarball GitHub generates for a release must not contain dot files
 # (GH #2272). Only meaningful in a git checkout, and needs git to look.
 find_package(Git QUIET)

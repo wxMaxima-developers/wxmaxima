@@ -36,6 +36,7 @@
 #include "Cell.h"
 #include "EditorCell.h"
 #include <unordered_map>
+class AttachmentCell;
 
 //! All types a GroupCell can be of
 // This enum's elements must be synchronized with (WXMFormat.h) WXMHeaderId.
@@ -51,7 +52,14 @@ enum GroupType : int8_t
   GC_TYPE_HEADING6,
   GC_TYPE_TEXT,
   GC_TYPE_IMAGE,
-  GC_TYPE_PAGEBREAK
+  GC_TYPE_PAGEBREAK,
+  /*! A file attached to the worksheet: an AttachmentCell as its output, and
+    a caption
+
+    Added last, so the values above (which WXMHeaderId mirrors) stay what
+    they were. A .wxmx stores it as a text cell; see GroupCell::ToXML().
+  */
+  GC_TYPE_ATTACHMENT
 };
 //! Allow Standard c++ streams to print out our enum values as text.
 std::ostream& operator<<(std::ostream& out, const GroupType grouptype);
@@ -446,6 +454,24 @@ public:
 
   //! Call ResetInputLabel() on all cells in the list of cells this GroupCell starts with.
   void ResetInputLabelList();
+  /*! True for the cell types whose output is their content (an image, an
+    attached file), not something a calculation produced
+
+    Such output is never removed with the rest of the worksheet's output,
+    and converting such a cell into another type would lose it.
+  */
+  bool OutputIsContent() const
+    { return (m_groupType == GC_TYPE_IMAGE) || (m_groupType == GC_TYPE_ATTACHMENT); }
+
+  //! The attached file, if this is a GC_TYPE_ATTACHMENT cell that has one
+  AttachmentCell *GetAttachment() const;
+
+  /*! The text a .wxmx stores for an attachment cell, which older versions
+    show instead of it: AttachmentCell::FallbackNote(), then the caption.
+    Also what a .wxm or .mac gets, which can't hold the file.
+  */
+  wxString AttachmentFallbackText() const;
+
   //! @{ folding and unfolding
 
   //! Is this cell foldable?

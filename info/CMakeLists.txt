@@ -70,6 +70,9 @@ if(PANDOC)
 			COMMAND ${REMOVE_HTML5SHIV}
 			COMMENT "Generating ${FILEBASENAME}.html")
 		add_custom_target(build_${FILEBASENAME}.html DEPENDS ${FILEBASENAME}.html)
+		# For the archive of the manual that WXM_EMBED_HELP compiles in
+		set_property(GLOBAL APPEND PROPERTY WXM_MANUAL_HTML_FILES
+			"${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.html")
 		add_dependencies(html build_${FILEBASENAME}.html)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.html" DESTINATION share/doc/wxmaxima OPTIONAL)
 		# create a symlink from wxmaxima.html to wxmaxima-en.html for consistency (Suggested in issue #2275).
@@ -123,8 +126,11 @@ if(PANDOC)
 		add_custom_target(build_${FILEBASENAME}.pdf DEPENDS ${FILEBASENAME}.pdf)
 		add_dependencies(pdf build_${FILEBASENAME}.pdf)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.pdf" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.pdf to wxmaxima-en.pdf for consistency (Suggested in issue #2275).
-		install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.pdf  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.pdf\")")
+		# create a symlink from wxmaxima.pdf to wxmaxima-en.pdf for consistency (Suggested in issue #2275),
+		# if there is a wxmaxima.pdf: "all" does not build it, only "make pdf" does.
+		install(CODE "if(EXISTS \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima.pdf\")
+			execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.pdf  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.pdf\")
+		endif()")
 	endfunction()
 
 	function(generate_wxmaxima_documentation_epub FILEBASENAME)
@@ -135,8 +141,11 @@ if(PANDOC)
 		add_custom_target(build_${FILEBASENAME}.epub DEPENDS ${FILEBASENAME}.epub)
 		add_dependencies(epub build_${FILEBASENAME}.epub)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.epub" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.epub to wxmaxima-en.epub for consistency (Suggested in issue #2275).
-		install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.epub  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.epub\")")
+		# create a symlink from wxmaxima.epub to wxmaxima-en.epub for consistency (Suggested in issue #2275),
+		# if there is a wxmaxima.epub: "all" does not build it, only "make epub" does.
+		install(CODE "if(EXISTS \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima.epub\")
+			execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.epub  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.epub\")
+		endif()")
 	endfunction()
 
 	# Create a list of the common part of the name of all the translated manuals.
@@ -294,5 +303,43 @@ if(UNIX AND NOT APPLE)
 				COMMENT "Making the manual's screenshots in ${lang}")
 			add_dependencies(screenshots-localised screenshots-${lang})
 		endforeach()
+	endif()
+endif()
+
+# The manual as one zip archive, which src/CMakeLists.txt compiles into
+# wxmaxima (WXM_EMBED_HELP, see src/EmbeddedHelp.h): what would be installed
+# to share/doc/wxmaxima, see PackManual.cmake.
+if(WXM_EMBED_HELP)
+	set(archive "${CMAKE_BINARY_DIR}/embedded/manual.zip")
+	get_property(html_files GLOBAL PROPERTY WXM_MANUAL_HTML_FILES)
+	file(GLOB committed_html CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/wxmaxima*.html")
+	file(GLOB pictures CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.png")
+	foreach(lang ${WXM_LOCALISED_IMAGE_LANGUAGES})
+		file(GLOB localised CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${lang}/*.png")
+		list(APPEND pictures ${localised})
+	endforeach()
+	string(REPLACE ";" "," languages "${WXM_LOCALISED_IMAGE_LANGUAGES}")
+	add_custom_command(
+		OUTPUT "${archive}"
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/embedded"
+		COMMAND ${CMAKE_COMMAND}
+			"-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+			"-DBINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+			"-DLANGUAGES=${languages}"
+			"-DOUTPUT=${archive}"
+			-P "${CMAKE_CURRENT_SOURCE_DIR}/PackManual.cmake"
+		DEPENDS ${html_files} ${committed_html} ${pictures}
+			"${CMAKE_CURRENT_BINARY_DIR}/wxmaxima.css"
+			"${CMAKE_CURRENT_SOURCE_DIR}/wxmaxima.svg"
+			"${CMAKE_CURRENT_SOURCE_DIR}/PackManual.cmake"
+		COMMENT "Packing the manual to compile it into wxMaxima"
+		VERBATIM)
+	add_custom_target(wxm_manual_zip DEPENDS "${archive}")
+	# Xcode's build system refuses a custom command's output (here each
+	# generated .html) attached to two targets unless one depends on the
+	# other; the .html files belong to the build_<name>.html targets, which
+	# "html" depends on.
+	if(TARGET html)
+		add_dependencies(wxm_manual_zip html)
 	endif()
 endif()
