@@ -1,5 +1,10 @@
 # Current development version
 
+- Security: the MCP server (off by default) let web pages through whose
+  site name only started with "localhost" or "127.0.0.1", such as
+  `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
+  a page could read the open worksheet. It now compares the whole host
+  name of the `Origin` header, and checks the `Host` header, too.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a

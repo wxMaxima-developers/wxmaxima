@@ -1,0 +1,68 @@
+// -*- mode: c++; c-file-style: "linux"; c-basic-offset: 2; indent-tabs-mode: nil -*-
+//
+//  Copyright (C) 2026 Gunter Königsmann <wxMaxima@physikbuch.de>
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software
+//  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+//
+//  SPDX-License-Identifier: GPL-2.0+
+/*! \file
+  Tests for the MCP server's Origin and Host checks, which keep web pages
+  away from the worksheet. Plain C++, so tested directly.
+*/
+
+#include "mcp/McpRequestGuard.h"
+
+#define CATCH_CONFIG_MAIN
+#include <catch2/catch.hpp>
+
+using wxm::mcp::HostAllowed;
+using wxm::mcp::OriginAllowed;
+
+SCENARIO("Pages from this machine and non-browser clients may talk to the MCP server") {
+  CHECK(OriginAllowed(""));
+  CHECK(OriginAllowed("http://localhost"));
+  CHECK(OriginAllowed("http://localhost:6274"));
+  CHECK(OriginAllowed("https://127.0.0.1:8080"));
+  CHECK(OriginAllowed("http://[::1]:3000"));
+  CHECK(OriginAllowed("HTTP://LocalHost:6274"));
+
+  CHECK(HostAllowed(""));
+  CHECK(HostAllowed("localhost:2345"));
+  CHECK(HostAllowed("127.0.0.1:2345"));
+  CHECK(HostAllowed("127.0.0.1"));
+  CHECK(HostAllowed("[::1]:2345"));
+}
+
+SCENARIO("Web sites may not, even when they look local") {
+  // These all passed the old prefix check: a site called localhost.<something>
+  // can resolve to 127.0.0.1 (DNS rebinding) and then read the answers.
+  CHECK_FALSE(OriginAllowed("http://localhost.attacker.example"));
+  CHECK_FALSE(OriginAllowed("http://127.0.0.1.attacker.example:2345"));
+  CHECK_FALSE(OriginAllowed("http://localhost:2345.attacker.example"));
+  CHECK_FALSE(OriginAllowed("http://localhost@attacker.example"));
+  CHECK_FALSE(OriginAllowed("http://localhostattacker.example"));
+  // Ordinary sites, and pages without a site of their own
+  CHECK_FALSE(OriginAllowed("https://attacker.example"));
+  CHECK_FALSE(OriginAllowed("null"));
+  CHECK_FALSE(OriginAllowed("file://"));
+  CHECK_FALSE(OriginAllowed("http://localhost:"));
+  CHECK_FALSE(OriginAllowed("http://localhost:1234567"));
+
+  CHECK_FALSE(HostAllowed("attacker.example:2345"));
+  CHECK_FALSE(HostAllowed("localhost.attacker.example:2345"));
+  CHECK_FALSE(HostAllowed("127.0.0.1.nip.io:2345"));
+  CHECK_FALSE(HostAllowed("localhost:2345/x"));
+}

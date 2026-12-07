@@ -111,6 +111,7 @@ set(GRAPHICAL_IO_SOURCE_FILES
 list(TRANSFORM GRAPHICAL_IO_SOURCE_FILES PREPEND graphical_io/)
 
 set(MCP_SOURCE_FILES
+    McpRequestGuard.cpp
     McpServer.cpp
     McpTools.cpp
 )
