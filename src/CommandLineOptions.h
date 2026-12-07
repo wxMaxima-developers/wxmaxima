@@ -118,6 +118,12 @@ inline constexpr std::array Options{
          "configuration (see --ini). For the manual's screenshots; needs an "
          "X11 display.",
          "file", Complete::AnyFile},
+  Option{Kind::Option, "", "export",
+         "Export the opened file to <file> and exit without saving it. The "
+         "extension picks the format: .html, .tex, .typ, .pdf or .mac. Can be "
+         "given more than once. With --batch or --eval the file is evaluated "
+         "first.",
+         "file", Complete::AnyFile},
   Option{Kind::Option, "", "wxmathml-lisp",
          "Location of wxMathML.lisp (if not the built-in should be used, "
          "mainly for developers).",

@@ -245,6 +245,8 @@ public:
     EXIT_IMAGE_DECODE_FAILED = 95,
     //! --screenshot could not show or save what it was asked for
     EXIT_SCREENSHOT_FAILED = 96,
+    //! An --export file could not be written, or its format is unknown
+    EXIT_EXPORT_FAILED = 97,
   };
 
   static int GetExitCode(){return m_exitCode;}
@@ -262,7 +264,35 @@ public:
       m_screenshotScene = scene;
     }
 
+  /*! Make this session's window export its worksheet and exit (--export)
+
+    Once the document has been loaded -- and, with --batch or --eval,
+    evaluated -- it is exported to each of files, the format following the
+    extension (wxm::ExportFormatFromFileName()), and the window closes. A
+    --batch run still saves the worksheet as it always does; otherwise the
+    window closes without saving. A failed export sets EXIT_EXPORT_FAILED.
+  */
+  static void RequestExports(const std::vector<wxString> &files)
+    {
+      m_exportFiles = files;
+    }
+
+  /*! Exports the whole worksheet to file, the format following its extension
+
+    Used by --export. Returns false, and logs why, if the extension names no
+    format this build can export to or writing failed; telling the user is
+    the caller's business. (File > Export dispatches on its own, since it
+    shows a message naming the format that failed.)
+  */
+  bool ExportWorksheet(const wxString &file);
+
 private:
+  //! The files --export writes; empty if none were asked for
+  static std::vector<wxString> m_exportFiles;
+  //! True once this window has written its --export files
+  bool m_exportsDone = false;
+  //! Writes every --export file; false if any of them failed
+  bool RunCommandLineExports();
   //! Where --screenshot saves its picture; empty if none was asked for
   static wxString m_screenshotFile;
   //! What the scene's [Screenshot] group asked for
