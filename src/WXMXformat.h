@@ -46,11 +46,25 @@
   "image cannot be loaded" marker but will correctly display the rest of the file.
   - Bumped to version 1.5 when GroupCells were added an attribute that allows them to
   be used as an answer to questions.
+  - Bumped to version 1.6 when files could be attached to a worksheet
+  (GC_TYPE_ATTACHMENT). Older versions show an attachment as a text cell that
+  says what is missing, and lose the file when they save the worksheet. So
+  only a file that contains an attachment says 1.6, which makes them warn
+  that it may not load correctly; every other file still says 1.5 (see
+  DocumentVersionMinor()), as they can open it without losing anything.
+
+  This is the newest version this wxMaxima reads without a warning.
 */
-#define DOCUMENT_VERSION_MINOR 5
+#define DOCUMENT_VERSION_MINOR 6
 
 namespace Format
 {
+  /*! The minor format version a document with these files to save needs
+
+    1.6 if one of them is an attachment, else 1.5. See DOCUMENT_VERSION_MINOR.
+  */
+  int DocumentVersionMinor(const Configuration *configuration);
+
   bool ExportToWXMX(GroupCell *cells, const wxString &file,
                     Configuration *configuration, ViewCellPointers *cellPointers,
                     const std::vector<wxString> &variables, const GroupCell * const cursorCell = nullptr);

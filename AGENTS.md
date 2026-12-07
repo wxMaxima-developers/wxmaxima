@@ -1610,6 +1610,26 @@ tried without rebuilding.
 - **`.wxmx`** -- a ZIP archive holding `content.xml` (the MathML-like XML) plus
   the embedded images. The format version lives in `src/WXMXformat.h`.
 - **`.wxm`** -- the plain-text format, read by `Format::ParseWXMFile()`.
+- **Attachments (`GC_TYPE_ATTACHMENT`, `src/cells/AttachmentCell.{h,cpp}`)
+  are stored disguised as text cells, so older versions open the file.**
+  `<cell type="text" attachment="attachments/<n>/<name>">`, the file at that
+  path in the zip (or in the clipboard document's `<attachments>`), and as
+  the cell's one `<line>` a note (`AttachmentCell::FallbackNote()`, deliberately
+  untranslated, naming 26.12 as the last version without support) followed by
+  the caption; `MathParser::GroupCellFromTextTag()` drops the note again.
+  What older versions do, checked in their sources (19.07 to 26.12): show
+  the note as text; ignore the zip entry; **drop the file when saving**, as
+  `ExportToWXMX()` only writes `Configuration::GetFilesToSave()`; and since
+  26.07 keep the unknown `attachment` attribute. So a file can come back
+  naming an attachment it no longer contains -- it then stays the plain text
+  cell, and the attribute is not written again. To warn before that loss,
+  a document containing an attachment says version 1.6, which makes older
+  versions warn that it "may not load correctly"; every other document still
+  says 1.5 (`Format::DocumentVersionMinor()`), as before. `GC_TYPE_ATTACHMENT`
+  was added *after* `GC_TYPE_PAGEBREAK` because `WXMHeaderId` mirrors the
+  values before it. A `.wxm`/`.mac` gets the note as a comment. Where code
+  asked `GetGroupType() == GC_TYPE_IMAGE` to mean "the output is content, not
+  a result", it now asks `GroupCell::OutputIsContent()`.
 - **`.wxm`'s marker comments are NOT uniformly self-closed -- exactly one
   bug class (GH #1907) comes from that asymmetry.** `WXMHeaders[]`
   (`src/WXMformat.h`/`.cpp`) has two different shapes:

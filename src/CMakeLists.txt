@@ -40,6 +40,7 @@ set(CELL_SOURCE_FILES
     TextCell.cpp
     ProductCell.cpp
     VisiblyInvalidCell.cpp
+    AttachmentCell.cpp
     FontAttribs.cpp
     TextStyle.cpp
     TextFormat.cpp

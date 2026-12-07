@@ -298,6 +298,12 @@ Superscript and subscript buttons work the same way: they make the text smaller 
 
 The formatting is saved in `.wxmx` files. Older versions of _wxMaxima_ open such a file without the formatting but keep all of the text. `.wxm` files, the exports and the clipboard contain the text without its formatting.
 
+### Attached files
+
+**Cell → Attach File...** attaches a file of any kind -- a PDF, a spreadsheet, measured data -- to the worksheet, as a cell of its own after the cursor. The file is saved inside the `.wxmx` file, so it travels with the worksheet. Double-clicking the attachment opens it with the program your system uses for its type; right-clicking it offers "Open Attachment" and "Save Attachment As...". Files that might be programs or scripts (`.exe`, `.sh`, `.js`, files without an extension, ...) are not opened, only saved, as a worksheet can come from anybody. Text typed into the line below the attachment is its caption.
+
+Older versions of _wxMaxima_ (26.12 and before) open such a worksheet and show a text cell instead of the attachment, which names the file and says that it cannot be opened there. If such a version saves the worksheet, the file is lost and only that text remains; to warn about this, they say the worksheet "was saved using a newer version of wxMaxima" when opening it. `.wxm` and `.mac` files cannot contain the file at all: they get the same text, as a comment. The HTML export contains the file as a link that downloads it; the other exports only name it.
+
 ### Hotkeys
 
 Most hotkeys can be found in the text of the respective menus. Since they are actually taken from the menu text and thus can be customized by the translations of _wxMaxima_ to match the needs of users of the local keyboard, we do not document them here. A few hotkeys or hotkey aliases, though, are not documented in the menus:
@@ -416,6 +422,7 @@ It does contain the following files:
 - `mimetype`: this file does contain the mimetype of wxMaxima files: `text/x-wxmathml`
 - `format.txt`: a short description about wxMaxima and the wxmx file format
 - Images (e.g. png, jpeg): inline plots which were produced in the wxMaxima session and included images.
+- `attachments/`: files attached to the worksheet (see "Attached files"), each in a folder of its own, under its original name.
 - `content.xml`: a XML document, which contains the various cells of your document in XML format.
 
 So, if something goes wrong, you can unzip a wxMaxima document (maybe rename it before to a `zip`-file), maybe make changes in the `content.xml` file with a text editor, or replace an broken image, zip the files again, probably rename the `zip` to a `wxmx`-file - and you get another modified `wxmx`-file.
