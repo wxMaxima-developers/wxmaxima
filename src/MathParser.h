@@ -95,6 +95,15 @@ public:
 
   std::unique_ptr<GroupCell> CreateTreeFromXMLNode(wxXmlNode *xmlcells);
 
+  /*! True if this parser reads what Maxima sends, not a worksheet
+
+    A worksheet (a .wxmx, a .xml or the XML on the clipboard) always comes with
+    its attachments, even if there are none, while Maxima's output names files
+    on disk. Only Maxima's output may ask for anything that touches the file
+    system beyond reading: a worksheet can come from anybody.
+  */
+  bool ParsesMaximaOutput() const { return m_attachments.IsEmpty(); }
+
   //! Sets the group the newly parsed cells are provided with
   void SetGroup(GroupCell *group) { m_group = group; }
 

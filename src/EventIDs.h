@@ -612,6 +612,7 @@ public:
   static const wxWindowIDRef menu_unsaved_document_0;
   static const wxWindowIDRef menu_construct_fraction;
   static const wxWindowIDRef menu_insert_image;
+  static const wxWindowIDRef menu_insert_attachment;
   static const wxWindowIDRef menu_stats_mean;
   static const wxWindowIDRef menu_stats_median;
   static const wxWindowIDRef menu_stats_var;
@@ -755,6 +756,8 @@ public:
   static const wxWindowIDRef popid_maxsizechooser;
   static const wxWindowIDRef popid_resolutionchooser;
   static const wxWindowIDRef popid_reloadimage;
+  static const wxWindowIDRef popid_attachment_open;
+  static const wxWindowIDRef popid_attachment_save;
 
   // remark: popid_suggestion2 .. popid_suggestion10 is nowhere used in the code.
   // But we need NumberOfSuggestions (currently 10) IDs, and maybe later the enum

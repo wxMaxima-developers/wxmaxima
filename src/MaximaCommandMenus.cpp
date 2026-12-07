@@ -50,6 +50,7 @@
 #include "wizards/Gen1Wiz.h"
 #include "wizards/GenWiz.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/EditorCell.h"
 #include "cells/ImgCell.h"
 #include "cells/ImgCellBase.h"
@@ -1513,6 +1514,15 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_PAGEBREAK),
                                   m_wxMaxima.GetWorksheet()->GetHCaret());
     return;}
+  else if(event.GetId() == EventIDs::menu_insert_attachment) {
+    const wxString file = wxFileSelector(_("Attach File"), m_wxMaxima.m_lastPath,
+                                         wxEmptyString, wxEmptyString,
+                                         wxFileSelectorDefaultWildcardStr,
+                                         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (!file.IsEmpty())
+      m_wxMaxima.GetWorksheet()->InsertAttachment(file);
+    return;
+  }
   else if((event.GetId() == EventIDs::menu_insert_image) ||
           (event.GetId() == EventIDs::menu_format_image)){
       wxString file = wxFileSelector(
@@ -2267,6 +2277,16 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
     }
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
+  }
+  else if(event.GetId() == EventIDs::popid_attachment_open){
+    if (const AttachmentCell *attachment =
+        m_wxMaxima.GetWorksheet()->GetSelectedAttachment())
+      attachment->Open(m_wxMaxima.GetWorksheet()->GetCurrentFile());
+  }
+  else if(event.GetId() == EventIDs::popid_attachment_save){
+    if (const AttachmentCell *attachment =
+        m_wxMaxima.GetWorksheet()->GetSelectedAttachment())
+      attachment->SaveAs(&m_wxMaxima, m_wxMaxima.GetWorksheet()->GetCurrentFile());
   }
   else if(event.GetId() == EventIDs::popid_reloadimage){
     if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())

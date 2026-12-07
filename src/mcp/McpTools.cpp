@@ -69,6 +69,7 @@ wxString McpTools::GroupTypeName(int groupType) {
   case GC_TYPE_TEXT: return wxS("text");
   case GC_TYPE_IMAGE: return wxS("image");
   case GC_TYPE_PAGEBREAK: return wxS("pagebreak");
+  case GC_TYPE_ATTACHMENT: return wxS("attachment");
   default: return wxS("unknown");
   }
 }
