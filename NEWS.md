@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: a document with plots compiles with plain `latex`, too.
+  The DVI file it writes is now meant for dvipdfmx, which can include the
+  PNG plots; dvips, the default, only takes EPS images.
 - LaTeX export of text cells and headings: `{`, `}`, `#`, `^` and `~` are
   printed as themselves. Braces weren't escaped, which broke the document,
   `#` became a "not equal" sign and `^` an accent on the next letter. A
