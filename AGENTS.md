@@ -753,6 +753,18 @@ a local TCP socket.
     (xfsettingsd does) asks for every format at copy time, which renders
     them all. Nothing wxMaxima can do about that, and its data survives
     the exit anyway. To check the handover live, run without one.
+- **The LaTeX export is compiled by real TeX engines** (`ctest -L tex_export`,
+  `test/check-tex-export.cmake`, `.github/workflows/tex_export.yml`). Each
+  worksheet in `WXM_TEX_EXPORT_WORKSHEETS` (`test/CMakeLists.txt`) is
+  evaluated and exported once with `wxmaxima --batch --export=<file>.tex`
+  (a ctest fixture), then compiled by pdflatex, lualatex, xelatex and latex;
+  an engine that isn't installed skips, so ordinary CI jobs only run the
+  exports. The workflow compiles the same files against the newest TeX Live
+  and the ones Debian and Ubuntu ship, weekly and on PRs touching the
+  exporters, and keeps an issue open while that is red. A glyph missing from
+  the font ("Missing character" in a LuaTeX/XeTeX log) fails a test like an
+  error does: the reader sees nothing there. When an export bug is found,
+  add a case to `test/automatic_test_files/texExportSample.wxm`.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
   wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of

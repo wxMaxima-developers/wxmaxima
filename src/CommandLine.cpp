@@ -245,6 +245,14 @@ Settings Interpret(const wxCmdLineParser &parser) {
     settings.screenshot = screenshotFile.GetFullPath();
   }
 
+  // --export may be given several times; Found() would only report the last.
+  for (const auto &arg : parser.GetArguments())
+    if (arg.GetKind() == wxCMD_LINE_OPTION && arg.GetLongName() == wxS("export")) {
+      wxFileName exportFile(arg.GetStrVal());
+      exportFile.MakeAbsolute();
+      settings.exports.push_back(exportFile.GetFullPath());
+    }
+
   // Appended to Maxima's command line as they are: --extra-args exists to
   // pass several arguments at once.
   if (parser.Found(wxS("l"), &value))

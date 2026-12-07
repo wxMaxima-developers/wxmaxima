@@ -213,6 +213,18 @@ SCENARIO("Cell::TeXGroup() leaves single tokens and whole groups alone") {
   CHECK(Cell::TeXGroup(wxEmptyString) == wxS("{}"));
 }
 
+SCENARIO("A box keeps its contents in math mode (GH #2709)") {
+  // \\fbox{} sets its contents as text, where "a^2" is a LaTeX error.
+  CHECK(TeX(wxS("<hl><e><r><v>a</v></r><r><n>2</n></r></e></hl>")) ==
+        wxS("\\boxed{a^2}"));
+  // A named box shows its name above, as Maxima's tex() does.
+  const wxString named =
+    TeX(wxS("<hl boxname=\"b\"><e><r><v>a</v></r><r><n>2</n></r></e></hl>"));
+  CHECK(named.StartsWith(wxS("\\stackrel{")));
+  CHECK(named.EndsWith(wxS("}{\\boxed{a^2}}")));
+  CHECK_FALSE(named.Contains(wxS("\\fbox")));
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

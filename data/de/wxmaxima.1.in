@@ -4,7 +4,7 @@ wxmaxima, wxmxdiff \- wxWidgets Interface und Diff-Betrachter f\(:ur Maxima
 
 .SH "SYNTAX" 
 .PP 
-\fBwxmaxima\fR [-v] [-h] [-o <str>] [-e] [-b] [-d] [--logtostderr] [--pipe] [--exit-on-error] [--language <lang>] [-f <str>] [-u <str>] [-l <str>] [-X <str>] [-m <str>]  [--enableipc] [--screenshot <file>] [input file...]
+\fBwxmaxima\fR [-v] [-h] [-o <str>] [-e] [-b] [-d] [--logtostderr] [--pipe] [--exit-on-error] [--language <lang>] [-f <str>] [-u <str>] [-l <str>] [-X <str>] [-m <str>]  [--enableipc] [--screenshot <file>] [--export <file>] [input file...]
 
 .SH "BESCHREIBUNG" 
 .PP 
@@ -113,6 +113,10 @@ Erlaubt Maxima die Kontrolle über wxMaxima durch Interprozesskommunikation. Mit
 Wertet die ge\(:offnete Datei aus, speichert einen Screenshot als <file>, sobald Maxima nichts mehr zu tun hat, und beendet das Programm. Was zu sehen ist, steht in der Gruppe [Screenshot] der mit \-\-ini angegebenen Konfigurationsdatei. F\(:ur die Screenshots im Handbuch; ben\(:otigt ein X11-Display.
 
 .TP
+.I \-\-export=<file>
+Exportiert die ge\(:offnete Datei nach <file> und beendet das Programm, ohne sie zu speichern. Die Endung bestimmt das Format: .html, .tex, .typ, .pdf oder .mac. Kann mehrmals angegeben werden. Mit \-\-batch oder \-\-eval wird die Datei vorher ausgewertet.
+
+.TP
 .I \-\-wxmathml-lisp=<str>
 Verwendet die angegebene wxMathML.lisp statt der eingebauten (haupts\(:achlich f\(:ur Entwickler).
 
@@ -148,6 +152,12 @@ Die Daten eines eingebetteten Bildes konnten nicht geladen werden.
 Ein eingebettetes Bild konnte nicht dekodiert oder dargestellt werden (wird nur mit
 .B \-\-debug
 gepr\(:uft).
+.TP
+.B 96
+\-\-screenshot konnte nicht anzeigen oder speichern, was verlangt war.
+.TP
+.B 97
+\-\-export konnte eine Datei nicht schreiben oder kennt das Format nicht, das ihr Name verlangt.
 
 .SH DATEIEN
 .TP

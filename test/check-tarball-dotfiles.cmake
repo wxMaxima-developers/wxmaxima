@@ -8,6 +8,10 @@
 # excludes them all with a single pattern; this checks that it still does, by
 # looking at what `git archive` actually produces rather than at the pattern.
 #
+# It also rejects build droppings that only exist because someone ran
+# something in the source tree and committed the result: Python's byte-code
+# cache shipped in 26.12.0 (GH #2715, locales/wxMaxima/__pycache__).
+#
 # Needs git and a git checkout, so test/CMakeLists.txt only registers it when
 # both are there (a build from the tarball itself has nothing to check).
 #
@@ -63,17 +67,21 @@ foreach(tree IN LISTS trees)
     # a dot.
     if(entry MATCHES "(^|/)\\.")
       list(APPEND offending "${entry}")
+    # Python byte code: generated, interpreter-version specific, never source.
+    elseif(entry MATCHES "(^|/)__pycache__(/|$)" OR entry MATCHES "\\.py[cod]$")
+      list(APPEND offending "${entry}")
     endif()
   endforeach()
 
   if(offending)
     list(JOIN offending "\n  " offending)
     message(FATAL_ERROR
-      "The source tarball (git archive HEAD of ${tree}) would contain dot files:\n"
+      "The source tarball (git archive HEAD of ${tree}) would contain dot files or generated files:\n"
       "  ${offending}\n"
       "Distributions reject these (GH #2272). .gitattributes is meant to "
-      "exclude them all via `.* export-ignore`.")
+      "exclude them all via `.* export-ignore`; Python byte code (GH #2715) "
+      "must not be committed -- .gitignore lists it.")
   endif()
   math(EXPR total "${total} + ${count}")
 endforeach()
-message(STATUS "check-tarball-dotfiles: ${total} entries, no dot files")
+message(STATUS "check-tarball-dotfiles: ${total} entries, no dot files, no byte code")
