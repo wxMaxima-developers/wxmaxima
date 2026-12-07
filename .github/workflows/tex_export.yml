@@ -1,0 +1,293 @@
+name: tex_export
+
+# Compiles wxMaxima's LaTeX export with real TeX engines, from several TeX Live
+# versions.
+#
+# Why: what the LaTeX export writes has to keep compiling while pdfTeX, LuaTeX,
+# XeTeX and the packages the preamble loads move on, and the other CI jobs
+# install no TeX at all, so test_WorksheetExport's own compile check is
+# skipped there. box() exported as \fbox{} (GH #2709) broke every engine and
+# was found by a user.
+#
+# How:
+#   1. `export` builds wxMaxima and runs the ctests `tex_export_<worksheet>`
+#      (see test/check-tex-export.cmake and WXM_TEX_EXPORT_WORKSHEETS in
+#      test/CMakeLists.txt): each worksheet is evaluated by a real Maxima and
+#      written as LaTeX with `wxmaxima --batch --export=<file>.tex`. The .tex
+#      files and their images are passed on as an artifact.
+#   2. `compile` compiles every one of them with pdflatex, lualatex, xelatex
+#      and latex (DVI), once per TeX distribution in its matrix: the newest
+#      TeX Live (the texlive/texlive image, updated as CTAN changes), and the
+#      TeX Live versions Debian and Ubuntu ship. Each failure prints TeX's
+#      error messages in the log and in the job summary.
+#
+# A red scheduled run on main opens an issue (or comments on the open one);
+# the next green run closes it. A failure on the newest TeX Live only is most
+# likely a change in TeX Live, which is what this job exists to notice early.
+# Either way the export gets fixed, not the test -- see "A red CI is
+# everyone's to fix" in AGENTS.md.
+#
+# Locally: install TeX and run `ctest -L tex_export` in a build directory;
+# engines that aren't installed skip their tests.
+
+on:
+  schedule:
+    # Weekly, Mondays 04:41 UTC: TeX Live changes by the week, not by the hour.
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+  # A pull request that changes what the LaTeX export writes is tried with
+  # every engine before it is merged.
+  pull_request:
+    paths:
+      - .github/workflows/tex_export.yml
+      - test/check-tex-export.cmake
+      - test/automatic_test_files/texExportSample.wxm
+      - src/cells/**
+      - src/worksheet/WorksheetExport.*
+      - src/graphical_io/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/tex_export.yml
+      - test/check-tex-export.cmake
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ISSUE_TITLE: "The LaTeX export no longer compiles with a current TeX"
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: install_packages
+        # What compile_2404 builds with and its batch tests need; no TeX here,
+        # so the ctests only export.
+        uses: ./.github/actions/apt-install
+        with:
+          packages: ccache cmake ninja-build gettext libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc gnuplot-nox xvfb dbus at-spi2-core
+
+      - name: ccache
+        uses: ./.github/actions/ccache
+        with:
+          key: tex_export
+
+      - name: configure
+        run: |
+          export LANG=en_US.UTF-8
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_UNITY_BUILD=ON
+
+      - name: compile
+        run: cmake --build build --target wxmaxima
+
+      - name: save the ccache
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/ccache-save
+
+      - name: Export the worksheets to LaTeX
+        run: |
+          cd build
+          export HOME=$(pwd)
+          export CTEST_OUTPUT_ON_FAILURE=1
+          GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a \
+            ctest -j 2 -R '^tex_export_'
+
+      - name: Upload the exported documents
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tex-exports
+          # Only what TeX needs: the .tex files and the images beside them.
+          path: |
+            build/test/tex_export/**/*.tex
+            build/test/tex_export/**/*.png
+            build/test/tex_export/**/*.gif
+            build/test/tex_export/**/*.jpg
+            build/test/tex_export/**/*.pdf
+            build/test/tex_export/**/*.eps
+          if-no-files-found: error
+          retention-days: 14
+
+  compile:
+    needs: export
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The newest TeX Live: this is where a change on CTAN shows up first.
+          - name: TeX Live latest
+            runner: ubuntu-latest
+            container: texlive/texlive:latest
+          # What the distributions ship, oldest first.
+          - name: Debian 12 (TeX Live 2022)
+            runner: ubuntu-latest
+            container: debian:bookworm
+          - name: Ubuntu 24.04 (TeX Live 2023)
+            runner: ubuntu-24.04
+            container: ''
+          - name: Ubuntu latest
+            runner: ubuntu-latest
+            container: ''
+    name: compile (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        # Only for test/check-tex-export.cmake.
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Install TeX (Debian and Ubuntu)
+        if: ${{ matrix.container != 'texlive/texlive:latest' }}
+        # texlive-latex-extra has animate and attachfile2, fonts-lmodern the
+        # OpenType Latin Modern fonts (text and maths) fontspec and
+        # unicode-math use on LuaTeX and XeTeX.
+        run: |
+          set -eu
+          SUDO=""
+          [ "$(id -u)" -eq 0 ] || SUDO=sudo
+          $SUDO apt-get update
+          DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y --no-install-recommends \
+            cmake texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-xetex texlive-fonts-recommended fonts-lmodern \
+            lmodern
+
+      - name: Install CMake (TeX Live image)
+        if: ${{ matrix.container == 'texlive/texlive:latest' }}
+        # The image is Debian-based and has all of TeX Live, but no CMake.
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake
+
+      - name: Versions
+        run: |
+          for engine in pdflatex lualatex xelatex latex; do
+            "$engine" --version | head -1 || echo "$engine: not installed"
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch the exported documents
+        uses: actions/download-artifact@v8
+        with:
+          name: tex-exports
+          path: tex_export
+
+      - name: Compile them
+        shell: bash
+        run: |
+          set -u
+          script="$GITHUB_WORKSPACE/test/check-tex-export.cmake"
+          failed=0
+          passed=0
+          : > failures.md
+          for tex in tex_export/*/*.tex; do
+            for engine in pdflatex lualatex xelatex latex; do
+              name="$(basename "$tex" .tex) with $engine"
+              echo "::group::$name"
+              if cmake -DMODE=compile -DENGINE="$engine" -DTEX="$PWD/$tex" -P "$script" > out.txt 2>&1; then
+                cat out.txt
+                passed=$((passed + 1))
+                echo "::endgroup::"
+              else
+                cat out.txt
+                echo "::endgroup::"
+                echo "::error title=$name::$(basename "$tex") does not compile with $engine"
+                failed=$((failed + 1))
+                {
+                  echo "#### $name"
+                  echo
+                  echo '```'
+                  head -c 4000 out.txt
+                  echo '```'
+                  echo
+                } >> failures.md
+              fi
+            done
+          done
+          {
+            echo "### ${{ matrix.name }}: $passed compiled, $failed failed"
+            echo
+            cat failures.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp failures.md "failures-${{ strategy.job-index }}.md"
+          [ "$failed" -eq 0 ]
+
+      - name: Upload the failures
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tex-failures-${{ strategy.job-index }}
+          path: |
+            failures-*.md
+            tex_export/**/*.log
+          retention-days: 30
+
+  report:
+    # Keeps one issue open while the export doesn't compile somewhere. Only
+    # for scheduled and manual runs on main: pull requests must not open
+    # issues.
+    needs: [export, compile]
+    if: >-
+      ${{ !cancelled() && github.repository == 'wxMaxima-developers/wxmaxima'
+          && github.ref == 'refs/heads/main'
+          && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EXPORT: ${{ needs.export.result }}
+      COMPILE: ${{ needs.compile.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Fetch the failures
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: tex-failures-*
+          merge-multiple: true
+          path: failures
+
+      - name: Open, update or close the issue
+        run: |
+          set -eu
+          issue=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" \
+                    --json number,title --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ "$EXPORT" = success ] && [ "$COMPILE" = success ]; then
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "Compiling with every engine again: $RUN_URL"
+              gh issue close "$issue"
+            fi
+            exit 0
+          fi
+          {
+            echo "The [weekly LaTeX export check]($RUN_URL) failed."
+            echo
+            if [ "$EXPORT" != success ]; then
+              echo "Exporting the worksheets failed, so nothing was compiled; see the run."
+            else
+              cat failures/failures-*.md 2>/dev/null | head -c 60000 \
+                || echo "No list of failures: see the run."
+            fi
+            echo
+            echo "See .github/workflows/tex_export.yml for what is compiled with which TeX."
+          } > body.md
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file body.md
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file body.md
+          fi

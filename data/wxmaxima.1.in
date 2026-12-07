@@ -64,6 +64,14 @@ An embedded image's data could not be loaded at all.
 .B 95
 An embedded image failed to decode or render (only checked with
 .BR \-\-debug ).
+.TP
+.B 96
+.B \-\-screenshot
+could not show or save what it was asked for.
+.TP
+.B 97
+.B \-\-export
+could not write a file, or doesn't know the format its name asks for.
 
 .SH FILES
 .TP

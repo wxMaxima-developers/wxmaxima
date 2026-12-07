@@ -1,5 +1,14 @@
 # Current development version
 
+- New command-line option `--export=<file>`: exports the opened worksheet
+  to HTML, LaTeX, Typst, PDF or a Maxima batch file (the extension picks
+  the format) and exits. Can be given several times; with `--batch` or
+  `--eval` the worksheet is evaluated first.
+- The LaTeX export is now compiled with pdflatex, lualatex, xelatex and
+  latex from several TeX Live versions, weekly and on pull requests that
+  change it (ctest label `tex_export`, workflow `tex_export`), so that a
+  change in TeX that breaks it is noticed before users do.
+
 # 26.12.0
 
 This release is about getting worksheets out of wxMaxima, and again was
