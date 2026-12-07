@@ -123,8 +123,14 @@ TroubleshootingResult CheckTranslations(long language) {
     return Result(check, TroubleshootingStatus::info,
                   wxString::Format(_("The language is %s, which needs no translation."),
                                    wanted.IsEmpty() ? wxString(wxS("English")) : wanted));
+#ifdef WXM_EMBED_TRANSLATIONS
+  wxString details =
+    wxString::Format(_("No translation for %s is built into this wxMaxima, nor was one found in %s."),
+                     wanted, Dirstructure::LocaleDir());
+#else
   wxString details = wxString::Format(_("No translation for %s was found in %s."),
                                       wanted, Dirstructure::LocaleDir());
+#endif
   const wxArrayString available = translations->GetAvailableTranslations(wxS("wxMaxima"));
   if (!available.IsEmpty())
     details += wxS("\n") + _("Translations found:") + wxS(" ") +
