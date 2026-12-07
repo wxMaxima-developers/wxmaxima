@@ -176,6 +176,12 @@ wxString MarkDownParser::MarkDown(wxString str) {
           }
         }
         line = line.Right(line.Length() - index);
+        // A line break in the cell starts a new line in the output, too
+        // (it is shown as one on the screen): without it the last word of a
+        // line and the first one of the next ran together.
+        if (indentationLevels.empty() && (!result.IsEmpty()) &&
+            (!result.EndsWith(itemizeEnd())) && (!result.EndsWith(quoteEnd())))
+          result += NewLine();
         result += line;
       }
     }
@@ -195,26 +201,29 @@ wxString MarkDownParser::MarkDown(wxString str) {
 }
 
 MarkDownTeX::MarkDownTeX(Configuration *cfg) : MarkDownParser(cfg) {
-  regexReplaceList.emplace_back(wxS("#"), wxS("\\\\#"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|<\\|=\\\\verb\\|>\\|"),
+  // EditorCell::ToTeX() has already turned "<" and ">" into
+  // \ensuremath{<} and \ensuremath{>} (and escaped "#") when these run. They
+  // used to look for \verb|<|, which nothing produces any more, so "=>" and
+  // friends stayed as they were.
+  const wxString lt = wxS("\\\\ensuremath\\{<\\}");
+  const wxString gt = wxS("\\\\ensuremath\\{>\\}");
+  regexReplaceList.emplace_back(lt + wxS("=") + gt,
                                 wxS("\\\\ensuremath{\\\\Longleftrightarrow}"));
-  regexReplaceList.emplace_back(wxS("=\\\\verb\\|>\\|"),
+  regexReplaceList.emplace_back(wxS("=") + gt,
                                 wxS("\\\\ensuremath{\\\\Longrightarrow}"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|<\\|-\\\\verb\\|>\\|"),
+  regexReplaceList.emplace_back(lt + wxS("-") + gt,
                                 wxS("\\\\ensuremath{\\\\longleftrightarrow}"));
-  regexReplaceList.emplace_back(wxS("-\\\\verb\\|>\\|"),
+  regexReplaceList.emplace_back(wxS("-") + gt,
                                 wxS("\\\\ensuremath{\\\\longrightarrow}"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|<\\|-"),
+  regexReplaceList.emplace_back(lt + wxS("-"),
                                 wxS("\\\\ensuremath{\\\\longleftarrow}"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|<\\|="),
+  regexReplaceList.emplace_back(lt + wxS("="),
                                 wxS("\\\\ensuremath{\\\\leq}"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|>\\|="),
+  regexReplaceList.emplace_back(gt + wxS("="),
                                 wxS("\\\\ensuremath{\\\\geq}"));
   regexReplaceList.emplace_back(wxS("\\+/-"), wxS("\\\\ensuremath{\\\\pm}"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|>\\|\\\\verb\\|>\\|"),
-                                wxS("\\\\ensuremath{\\\\gg}"));
-  regexReplaceList.emplace_back(wxS("\\\\verb\\|<\\|\\\\verb\\|<\\|"),
-                                wxS("\\\\ensuremath{\\\\ll}"));
+  regexReplaceList.emplace_back(gt + gt, wxS("\\\\ensuremath{\\\\gg}"));
+  regexReplaceList.emplace_back(lt + lt, wxS("\\\\ensuremath{\\\\ll}"));
 }
 
 MarkDownHTML::MarkDownHTML(Configuration *cfg) : MarkDownParser(cfg) {

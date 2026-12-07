@@ -731,6 +731,17 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
   %  XeLaTeX or LuaLaTeX
   \usepackage{fontspec}
 \fi
+% Plain latex writes a DVI file, whose default driver (dvips) can only
+% include EPS images, while the plots are PNG files. dvipdfmx can include
+% them (it finds their size with extractbb, which TeX Live may run). Every
+% package with a driver of its own (graphics, color, hyperref, the l3
+% backend animate uses) has to agree on it, which only a global option
+% achieves; \PassOptionsToPackage{...}{graphicx,color} was ignored.
+\makeatletter
+\ifpdf\else\ifXeTeX\else
+  \g@addto@macro\@classoptionslist{,dvipdfmx}
+\fi\fi
+\makeatother
 \usepackage{graphicx}
 \usepackage{animate}
 \usepackage{url}
@@ -752,8 +763,14 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
   // doesn't translate to a LaTeX command still renders instead of vanishing or
   // breaking the build. It must be loaded after amsmath, and only there (pdfTeX
   // has no Unicode-math font machinery; it keeps the inputenc path above).
-  output << wxS(R"TEX(\ifPDFTeX\else
+  // amssymb has the symbols a text cell can contain that plain LaTeX lacks
+  // (\nexists, \blacksquare, \leadsto, ...); unicode-math has them all.
+  output << wxS(R"TEX(\ifPDFTeX
+  \usepackage{amssymb}
+\else
   \usepackage{unicode-math}
+  % unicode-math calls amssymb's \blacksquare (an end-of-proof sign) \QED.
+  \AtBeginDocument{\providecommand{\blacksquare}{\QED}}
 \fi
 )TEX");
 
