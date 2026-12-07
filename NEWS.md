@@ -1,5 +1,12 @@
 # Current development version
 
+- Hardening: on Linux and the BSDs wxMaxima is now built with exploit
+  mitigations (stack protector, stack-clash protection, control-flow
+  protection on x86, `_FORTIFY_SOURCE=3` in optimised builds, a
+  position-independent executable and full RELRO), unless
+  `-DWXM_HARDENING=OFF` is given. On Windows the current directory is no
+  longer searched for DLLs or programs, so a DLL planted next to a
+  worksheet can't be loaded into wxMaxima.
 - Help in the browser no longer crashes wxMaxima on a system where no
   program is registered for `.html` files; it then asks for the system's
   default browser, also in builds without the help sidebar.
