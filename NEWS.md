@@ -1,5 +1,9 @@
 # Current development version
 
+- Asking gnuplot which terminals it offers failed if gnuplot's path
+  contained a blank, as in `C:\Program Files`; on Windows such an
+  unquoted command line could even have run `C:\Program.exe`. The path is
+  now quoted.
 - Security: pasting a formula nested a few thousand levels deep (MathML is
   converted on an ordinary paste into a code cell, so a copied web page was
   enough) crashed wxMaxima, losing unsaved work. Such formulas are now
