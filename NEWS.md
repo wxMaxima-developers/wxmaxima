@@ -1,5 +1,10 @@
 # Current development version
 
+- `wxmaxima-en.html`/`.pdf`/`.epub` are now symlinks made by the build
+  next to the manual they point at and installed with it, rather than
+  made at install time. They are therefore also installed when
+  `cmake --install --prefix` overrides the configured prefix, which used
+  to leave them out.
 - Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
   and `wxmaxima-en.epub` in the documentation directory when pandoc is
   found but the PDF and EPUB manuals were not built (`make pdf`,

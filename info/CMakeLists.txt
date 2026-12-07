@@ -63,6 +63,35 @@ if(PANDOC)
 	add_custom_target(pdf)
 	add_custom_target(epub)
 	add_custom_target(html ALL)
+
+	# The English manual is also installed as wxmaxima-en.<FORMAT>, next to
+	# the translated wxmaxima.<lang>.<FORMAT> (GH #2275). That name is a
+	# symlink made here in the build directory by the same target that builds
+	# the manual, and installed with it by install(FILES ... OPTIONAL), so it
+	# is installed exactly when the manual was built: "all" builds the HTML
+	# manual, but the PDF and EPUB only on "make pdf" and "make epub".
+	#
+	# It used to be made by install(CODE ...) at install time instead, which
+	# left a dangling link whenever the manual had not been built (GH #2728),
+	# and which wrote the link into the prefix CMake was configured with even
+	# when "cmake --install --prefix" installed everything else elsewhere.
+	#
+	# Not on Windows, where making a symlink needs a privilege most users
+	# lack; there is only wxmaxima.<FORMAT> there.
+	function(wxm_english_manual_alias FILEBASENAME FORMAT)
+		if(WIN32 OR NOT FILEBASENAME STREQUAL "wxmaxima")
+			return()
+		endif()
+		add_custom_command(
+			OUTPUT wxmaxima-en.${FORMAT}
+			COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.${FORMAT} wxmaxima-en.${FORMAT}
+			DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/wxmaxima.${FORMAT}"
+			COMMENT "Linking wxmaxima-en.${FORMAT} to wxmaxima.${FORMAT}")
+		add_custom_target(build_wxmaxima-en.${FORMAT} DEPENDS wxmaxima-en.${FORMAT})
+		add_dependencies(${FORMAT} build_wxmaxima-en.${FORMAT})
+		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/wxmaxima-en.${FORMAT}" DESTINATION share/doc/wxmaxima OPTIONAL)
+	endfunction()
+
 	function(generate_wxmaxima_documentation_html FILEBASENAME)
 		add_custom_command(
 			OUTPUT ${FILEBASENAME}.html
@@ -75,8 +104,7 @@ if(PANDOC)
 			"${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.html")
 		add_dependencies(html build_${FILEBASENAME}.html)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.html" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.html to wxmaxima-en.html for consistency (Suggested in issue #2275).
-		install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.html  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.html\")")
+		wxm_english_manual_alias(${FILEBASENAME} html)
 
 	endfunction()
 
@@ -126,11 +154,7 @@ if(PANDOC)
 		add_custom_target(build_${FILEBASENAME}.pdf DEPENDS ${FILEBASENAME}.pdf)
 		add_dependencies(pdf build_${FILEBASENAME}.pdf)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.pdf" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.pdf to wxmaxima-en.pdf for consistency (Suggested in issue #2275),
-		# if there is a wxmaxima.pdf: "all" does not build it, only "make pdf" does.
-		install(CODE "if(EXISTS \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima.pdf\")
-			execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.pdf  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.pdf\")
-		endif()")
+		wxm_english_manual_alias(${FILEBASENAME} pdf)
 	endfunction()
 
 	function(generate_wxmaxima_documentation_epub FILEBASENAME)
@@ -141,11 +165,7 @@ if(PANDOC)
 		add_custom_target(build_${FILEBASENAME}.epub DEPENDS ${FILEBASENAME}.epub)
 		add_dependencies(epub build_${FILEBASENAME}.epub)
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.epub" DESTINATION share/doc/wxmaxima OPTIONAL)
-		# create a symlink from wxmaxima.epub to wxmaxima-en.epub for consistency (Suggested in issue #2275),
-		# if there is a wxmaxima.epub: "all" does not build it, only "make epub" does.
-		install(CODE "if(EXISTS \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima.epub\")
-			execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink wxmaxima.epub  \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/share/doc/wxmaxima/wxmaxima-en.epub\")
-		endif()")
+		wxm_english_manual_alias(${FILEBASENAME} epub)
 	endfunction()
 
 	# Create a list of the common part of the name of all the translated manuals.
