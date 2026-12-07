@@ -26,6 +26,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Version.h"
+#include "XmlTree.h"
 #include "StringUtils.h"
 #include <utility>
 #include <algorithm>
@@ -37,6 +38,7 @@
 #include "CellPointers.h"
 #include "cells/CellList.h"
 #include "cells/ImgCell.h"
+#include "cells/AttachmentCell.h"
 #include "MathParser.h"
 #include <wx/base64.h>
 #include <wx/log.h>
@@ -49,6 +51,15 @@
 #include <wx/zipstrm.h>
 #include <wx/clipbrd.h>
 namespace Format {
+
+int DocumentVersionMinor(const Configuration *configuration) {
+  for (const auto &file : configuration->GetFilesToSave())
+    if (file.FileName().StartsWith(AttachmentCell::ArchiveDirectory()))
+      return DOCUMENT_VERSION_MINOR;
+  // Nothing in this document needs more than 1.5, which older versions open
+  // without a warning.
+  return 5;
+}
 
   /*
   Save the data as wxmx file
@@ -176,10 +187,16 @@ namespace Format {
         xmlText << wxS(
                        "\n<!--https://wxMaxima-developers.github.io/wxmaxima/-->\n");
 
+        // The cells first: which format version the document needs depends
+        // on what they contain. Writing them also collects the files they
+        // refer to, which go into the zip archive after content.xml.
+        cellPointers->WXMXResetCounter();
+        const wxString cellsXml = cells ? cells->ListToXML() : wxString();
+
         // write document
         xmlText << wxS("\n<wxMaximaDocument version=\"");
         xmlText << DOCUMENT_VERSION_MAJOR << wxS(".");
-        xmlText << DOCUMENT_VERSION_MINOR << wxS("\" zoom=\"");
+        xmlText << DocumentVersionMinor(configuration) << wxS("\" zoom=\"");
         xmlText << int(100.0 * configuration->GetZoomFactor()) << wxS("\"");
 
         std::size_t ActiveCellNumber = 0;
@@ -220,11 +237,7 @@ namespace Format {
 
         xmlText << ">\n";
 
-        // Reset image counter
-        cellPointers->WXMXResetCounter();
-
-        if (cells)
-          xmlText += cells->ListToXML();
+        xmlText += cellsXml;
 
         // Delete all but one control character from the string: there should be
         // no way for them to enter this string, anyway. But sometimes they
@@ -387,13 +400,14 @@ wxString CellsToXMLDocument(const GroupCell *cells, Configuration *configuration
   // apart from ours and put them back afterwards.
   auto filesOfSomeoneElse = configuration->TakeFilesToSave();
 
+  // The cells first, as the format version depends on what they contain
+  const wxString cellsXml = cells ? cells->ListToXML() : wxString();
   wxString xml;
   xml << wxS("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
       << wxS("<wxMaximaDocument version=\"") << DOCUMENT_VERSION_MAJOR
-      << wxS(".") << DOCUMENT_VERSION_MINOR << wxS("\" zoom=\"")
+      << wxS(".") << DocumentVersionMinor(configuration) << wxS("\" zoom=\"")
       << int(100.0 * configuration->GetZoomFactor()) << wxS("\">\n");
-  if (cells)
-    xml << cells->ListToXML();
+  xml << cellsXml;
 
   const auto files = configuration->TakeFilesToSave();
   configuration->SetFilesToSave(std::move(filesOfSomeoneElse));
@@ -417,6 +431,7 @@ std::unique_ptr<GroupCell> TreeFromXMLDocument(const wxString &xml,
   const wxScopedCharBuffer utf8 = xml.utf8_str();
   wxMemoryInputStream istream(utf8.data(), utf8.length());
   wxXmlDocument doc;
+  const wxm::FreeXmlTreeOnExit free_doc(doc);
   {
     wxLogNull suppressParserErrors;
 #if wxCHECK_VERSION(3, 3, 0)

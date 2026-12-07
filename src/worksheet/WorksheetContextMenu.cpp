@@ -121,6 +121,14 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                          wxEmptyString, wxITEM_NORMAL);
       }
     } else if (worksheet.GetDocumentCellPointers().GetSelectionStart()) {
+      // An attached file, or the cell holding it
+      if (worksheet.GetSelectedAttachment()) {
+        popupMenu.Append(EventIDs::popid_attachment_open, _("Open Attachment"),
+                         wxEmptyString, wxITEM_NORMAL);
+        popupMenu.Append(EventIDs::popid_attachment_save,
+                         _("Save Attachment As..."), wxEmptyString, wxITEM_NORMAL);
+        popupMenu.AppendSeparator();
+      }
       // A right click on a link Maxima printed offers to follow it (GH #2396).
       const wxString link = worksheet.GetLinkAt(wxPoint(downx, downy));
       worksheet.SetContextMenuLink(link);
