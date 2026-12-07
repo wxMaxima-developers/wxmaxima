@@ -1,5 +1,9 @@
 # Current development version
 
+- LaTeX export: fractions nested more than 8 deep are written as
+  `1/(1+1/(...))`. XeLaTeX gave up on a long continued fraction ("DVI stack
+  exceeded limit"), and below the second level TeX doesn't make the
+  fractions any smaller anyway.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
