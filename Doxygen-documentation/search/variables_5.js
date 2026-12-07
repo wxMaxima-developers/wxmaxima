@@ -11,6 +11,7 @@ var searchData=
   ['error_5fhandler_8',['error_handler',['../classdetail_1_1serializer.html#a79d25c7416dd71a0db8b10988ec360f7',1,'detail::serializer']]],
   ['eval_9',['eval',['../structwxm_1_1cmdline_1_1Settings.html#a897e124305628c176cdc8957fcde3391',1,'wxm::cmdline::Settings']]],
   ['exitonerror_10',['exitOnError',['../structwxm_1_1cmdline_1_1Settings.html#a6479895ac26450e444837dacbf27b741',1,'wxm::cmdline::Settings']]],
-  ['extension_11',['extension',['../structSaveAsDefault.html#a1d2b1604558fbc16adc74b55b4a95597',1,'SaveAsDefault']]],
-  ['extramaximaargs_12',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]]
+  ['exports_11',['exports',['../structwxm_1_1cmdline_1_1Settings.html#a5b9aed2aeb052bdd5ee6cab5ca9589f6',1,'wxm::cmdline::Settings']]],
+  ['extension_12',['extension',['../structSaveAsDefault.html#a1d2b1604558fbc16adc74b55b4a95597',1,'SaveAsDefault']]],
+  ['extramaximaargs_13',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]]
 ];

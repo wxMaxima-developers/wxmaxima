@@ -123,6 +123,7 @@ Public Types</h2></td></tr>
 &#160;&#160;<a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafaaef18e7887e0f97881fe8b718ff2dd429">EXIT_IMAGE_LOAD_FAILED</a> = 94
 , <a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafaafb378826b0d3e1dbbd6955adea320117">EXIT_IMAGE_DECODE_FAILED</a> = 95
 , <a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9">EXIT_SCREENSHOT_FAILED</a> = 96
+, <a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa607d40eb45ef848f0c772ce352465245">EXIT_EXPORT_FAILED</a> = 97
 <br />
  }</td></tr>
 <tr class="memdesc:a95a985202220a6392975ffe21c92cafa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dedicated exit codes for a &ndash;batch/&ndash;exit-on-error run that aborted (GH #2276): every reason used to share the same generic 1, which left an end user with no way to tell <em>why</em> a batch run failed without re-reading its log.  <a href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafa">More...</a><br /></td></tr>
@@ -171,6 +172,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>DocumentSaved</b> ()<
 void&#160;</td><td class="memItemRight" valign="bottom"><b>LoadImage</b> (const wxString &amp;file)</td></tr>
 <tr class="memdesc:a6c78de2506c518c7804f6690f27c5102"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load an image from a file into the worksheet. <br /></td></tr>
 <tr class="separator:a6c78de2506c518c7804f6690f27c5102"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aae709167c0342389b6e1bf8048a9c4ae"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#aae709167c0342389b6e1bf8048a9c4ae">ExportWorksheet</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:aae709167c0342389b6e1bf8048a9c4ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the whole worksheet to file, the format following its extension.  <br /></td></tr>
+<tr class="separator:aae709167c0342389b6e1bf8048a9c4ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac5db54a12de1656538f2a8e9d572b9f9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#ac5db54a12de1656538f2a8e9d572b9f9">ShowToolBar</a> (bool show)</td></tr>
 <tr class="memdesc:ac5db54a12de1656538f2a8e9d572b9f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows or hides the toolbar.  <br /></td></tr>
 <tr class="separator:ac5db54a12de1656538f2a8e9d572b9f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -345,6 +349,9 @@ static int&#160;</td><td class="memItemRight" valign="bottom"><b>GetExitCode</b>
 <tr class="memitem:a9ea04088e5eac97ae95cafddbd81bd0f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a9ea04088e5eac97ae95cafddbd81bd0f">RequestScreenshot</a> (const wxString &amp;file, const <a class="el" href="structwxm_1_1ScreenshotScene.html">wxm::ScreenshotScene</a> &amp;scene)</td></tr>
 <tr class="memdesc:a9ea04088e5eac97ae95cafddbd81bd0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make this session's window save a screenshot and exit (&ndash;screenshot)  <br /></td></tr>
 <tr class="separator:a9ea04088e5eac97ae95cafddbd81bd0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f6968f1b4e38010e569b18d8ede7d91"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a9f6968f1b4e38010e569b18d8ede7d91">RequestExports</a> (const std::vector&lt; wxString &gt; &amp;files)</td></tr>
+<tr class="memdesc:a9f6968f1b4e38010e569b18d8ede7d91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make this session's window export its worksheet and exit (&ndash;export)  <br /></td></tr>
+<tr class="separator:a9f6968f1b4e38010e569b18d8ede7d91"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a26a749ee8a2ebb3ceb830ffddee88e2b"><td class="memItemLeft" align="right" valign="top"><a id="a26a749ee8a2ebb3ceb830ffddee88e2b" name="a26a749ee8a2ebb3ceb830ffddee88e2b"></a>
 static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>CountWindows</b> ()</td></tr>
 <tr class="separator:a26a749ee8a2ebb3ceb830ffddee88e2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1131,6 +1138,8 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 </td></tr>
 <tr><td class="fieldname"><a id="a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9" name="a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9"></a>EXIT_SCREENSHOT_FAILED&#160;</td><td class="fielddoc"><p>&ndash;screenshot could not show or save what it was asked for </p>
 </td></tr>
+<tr><td class="fieldname"><a id="a95a985202220a6392975ffe21c92cafaa607d40eb45ef848f0c772ce352465245" name="a95a985202220a6392975ffe21c92cafaa607d40eb45ef848f0c772ce352465245"></a>EXIT_EXPORT_FAILED&#160;</td><td class="fielddoc"><p>An &ndash;export file could not be written, or its format is unknown. </p>
+</td></tr>
 </table>
 
 </div>
@@ -1333,6 +1342,27 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 <p>Is THIS worksheet still set to exit on a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> error? </p>
 <p>m_exitOnError records the process-wide &ndash;exit-on-error command line switch and must never be cleared, or one window clearing it would disable exit-on-error for every other window of a &ndash;single_process run (the multithreadtest CI hang: the first worksheet to finish its evaluation queue reset the shared flag, so a later error in a second worksheet dropped it into an interactive session that never exits). Whether exit-on-error is still armed once a worksheet has drained its own queue is therefore tracked per worksheet, here. </p>
+
+</div>
+</div>
+<a id="aae709167c0342389b6e1bf8048a9c4ae" name="aae709167c0342389b6e1bf8048a9c4ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae709167c0342389b6e1bf8048a9c4ae">&#9670;&#160;</a></span>ExportWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool wxMaxima::ExportWorksheet </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exports the whole worksheet to file, the format following its extension. </p>
+<p>Used by &ndash;export. Returns false, and logs why, if the extension names no format this build can export to or writing failed; telling the user is the caller's business. (File &gt; Export dispatches on its own, since it shows a message naming the format that failed.) </p>
 
 </div>
 </div>
@@ -1881,6 +1911,35 @@ Idle event</h2>
 
 <p>Processes clicks on suggestions Make the menu item, toolbars and panes visible that should be visible right now. </p>
 <p>Tries to evaluate next group cell in queue. </p>
+
+</div>
+</div>
+<a id="a9f6968f1b4e38010e569b18d8ede7d91" name="a9f6968f1b4e38010e569b18d8ede7d91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f6968f1b4e38010e569b18d8ede7d91">&#9670;&#160;</a></span>RequestExports()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void wxMaxima::RequestExports </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; wxString &gt; &amp;&#160;</td>
+          <td class="paramname"><em>files</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Make this session's window export its worksheet and exit (&ndash;export) </p>
+<p>Once the document has been loaded &ndash; and, with &ndash;batch or &ndash;eval, evaluated &ndash; it is exported to each of files, the format following the extension (<a class="el" href="ExportFormat_8h.html#a2e55b47e33a4eed3303089327129e77f" title="The format the extension of file asks for, case ignored.">wxm::ExportFormatFromFileName()</a>), and the window closes. <a class="el" href="classA.html">A</a> &ndash;batch run still saves the worksheet as it always does; otherwise the window closes without saving. <a class="el" href="classA.html">A</a> failed export sets EXIT_EXPORT_FAILED. </p>
 
 </div>
 </div>

@@ -1080,6 +1080,7 @@ Command-line arguments</h1>
 <li><code>-m</code> or <code>--maxima=&lt;str&gt;</code>: allows specifying the location of the <em>maxima</em> binary</li>
 <li><code>--enableipc</code>: Lets <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> control <a class="el" href="classwxMaxima.html">wxMaxima</a> via interprocess communications. Use this option with care.</li>
 <li><code>--screenshot=&lt;file&gt;</code>: Evaluate the file that is opened, save a screenshot as <code>&lt;file&gt;</code> once <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> is idle and exit. What the screenshot shows is read from the <code>[Screenshot]</code> group of the configuration file given by <code>--ini</code>. Used for making the screenshots in this manual; see <code>info/screenshots/README.md</code> in <a class="el" href="classwxMaxima.html">wxMaxima</a>'s source code.</li>
+<li><code>--export=&lt;file&gt;</code>: Export the opened file to <code>&lt;file&gt;</code> and exit without saving it. The extension picks the format: <code>.html</code>, <code>.tex</code>, <code>.typ</code>, <code>.pdf</code> or <code>.mac</code>. Can be given more than once, for example <code>wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx</code>. Together with <code>--batch</code> or <code>--eval</code> the file is evaluated before it is exported; <code>--batch</code> also saves it, as always.</li>
 <li><code>--wxmathml-lisp=&lt;str&gt;</code>: Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).</li>
 </ul>
 <p>Instead of a minus, some operating systems might use a dash in front of the command-line switches.</p>
@@ -1092,6 +1093,8 @@ Command-line arguments</h1>
 <li><code>93</code>: Saving the worksheet failed.</li>
 <li><code>94</code>: The data of an image in the worksheet could not be loaded.</li>
 <li><code>95</code>: An image in the worksheet could not be decoded (only checked with <code>--debug</code>).</li>
+<li><code>96</code>: <code>--screenshot</code> could not show or save what it was asked for.</li>
+<li><code>97</code>: <code>--export</code> could not write a file, or doesn't know the format its name asks for.</li>
 </ul>
 <hr  />
 <h1><a class="anchor" id="autotoc_md615"></a>

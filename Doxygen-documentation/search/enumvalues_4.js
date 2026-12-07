@@ -11,12 +11,13 @@ var searchData=
   ['eval1_8',['EVal1',['../classAfterdoc__Test.html#adab0cd7ad3b4875e245ca8f6238a388aae054276790e35692ad0abe10c5b75da4',1,'Afterdoc_Test']]],
   ['eval2_9',['EVal2',['../classAfterdoc__Test.html#adab0cd7ad3b4875e245ca8f6238a388aac849f37624d8d2d68ca72c4a8df9cf99',1,'Afterdoc_Test']]],
   ['evaluate_10',['Evaluate',['../ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aaab086843368d1c92d0a86cbee76b20b6f',1,'ToolBarSections']]],
-  ['exit_5ffile_5fopen_5ffailed_11',['EXIT_FILE_OPEN_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa1ff5f74ae87f27b2f3239dd4a88d2300',1,'wxMaxima']]],
-  ['exit_5ffile_5fsave_5ffailed_12',['EXIT_FILE_SAVE_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa815e9ea7ef14a1fa1fe87fd57e29551c',1,'wxMaxima']]],
-  ['exit_5fimage_5fdecode_5ffailed_13',['EXIT_IMAGE_DECODE_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaafb378826b0d3e1dbbd6955adea320117',1,'wxMaxima']]],
-  ['exit_5fimage_5fload_5ffailed_14',['EXIT_IMAGE_LOAD_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaaef18e7887e0f97881fe8b718ff2dd429',1,'wxMaxima']]],
-  ['exit_5fmaxima_5ferror_15',['EXIT_MAXIMA_ERROR',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa4d7daa8c47689231a4e7d651c7558e37',1,'wxMaxima']]],
-  ['exit_5fscreenshot_5ffailed_16',['EXIT_SCREENSHOT_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9',1,'wxMaxima']]],
-  ['exit_5funanswered_5fquestion_17',['EXIT_UNANSWERED_QUESTION',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa79ef44494781ef42edac4a6309bf3071',1,'wxMaxima']]],
-  ['externalbrowser_18',['externalBrowser',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6c95296278722e7ea1980fae9f25e55d',1,'wxm']]]
+  ['exit_5fexport_5ffailed_11',['EXIT_EXPORT_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa607d40eb45ef848f0c772ce352465245',1,'wxMaxima']]],
+  ['exit_5ffile_5fopen_5ffailed_12',['EXIT_FILE_OPEN_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa1ff5f74ae87f27b2f3239dd4a88d2300',1,'wxMaxima']]],
+  ['exit_5ffile_5fsave_5ffailed_13',['EXIT_FILE_SAVE_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa815e9ea7ef14a1fa1fe87fd57e29551c',1,'wxMaxima']]],
+  ['exit_5fimage_5fdecode_5ffailed_14',['EXIT_IMAGE_DECODE_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaafb378826b0d3e1dbbd6955adea320117',1,'wxMaxima']]],
+  ['exit_5fimage_5fload_5ffailed_15',['EXIT_IMAGE_LOAD_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaaef18e7887e0f97881fe8b718ff2dd429',1,'wxMaxima']]],
+  ['exit_5fmaxima_5ferror_16',['EXIT_MAXIMA_ERROR',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa4d7daa8c47689231a4e7d651c7558e37',1,'wxMaxima']]],
+  ['exit_5fscreenshot_5ffailed_17',['EXIT_SCREENSHOT_FAILED',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9',1,'wxMaxima']]],
+  ['exit_5funanswered_5fquestion_18',['EXIT_UNANSWERED_QUESTION',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa79ef44494781ef42edac4a6309bf3071',1,'wxMaxima']]],
+  ['externalbrowser_19',['externalBrowser',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6c95296278722e7ea1980fae9f25e55d',1,'wxm']]]
 ];
