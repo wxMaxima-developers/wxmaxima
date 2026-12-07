@@ -1,5 +1,12 @@
 # Current development version
 
+- Security: pasting a formula nested a few thousand levels deep (MathML is
+  converted on an ordinary paste into a code cell, so a copied web page was
+  enough) crashed wxMaxima, losing unsaved work. Such formulas are now
+  refused with a message. A worksheet file or wxMaxima's XML on the
+  clipboard nested deeply enough crashed it the same way, inside
+  wxWidgets' XML code; its XML is now freed without recursing. "Paste
+  LaTeX/MathML as Maxima code" got a fuzzer of its own (`fuzz_mathimport`).
 - Hardening: on Linux and the BSDs wxMaxima is now built with exploit
   mitigations (stack protector, stack-clash protection, control-flow
   protection on x86, `_FORTIFY_SOURCE=3` in optimised builds, a

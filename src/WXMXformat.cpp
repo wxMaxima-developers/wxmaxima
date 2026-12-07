@@ -26,6 +26,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Version.h"
+#include "XmlTree.h"
 #include "StringUtils.h"
 #include <utility>
 #include <algorithm>
@@ -430,6 +431,7 @@ std::unique_ptr<GroupCell> TreeFromXMLDocument(const wxString &xml,
   const wxScopedCharBuffer utf8 = xml.utf8_str();
   wxMemoryInputStream istream(utf8.data(), utf8.length());
   wxXmlDocument doc;
+  const wxm::FreeXmlTreeOnExit free_doc(doc);
   {
     wxLogNull suppressParserErrors;
 #if wxCHECK_VERSION(3, 3, 0)
