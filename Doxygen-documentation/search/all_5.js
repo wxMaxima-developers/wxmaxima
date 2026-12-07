@@ -37,8 +37,8 @@ var searchData=
   ['empty_34',['empty',['../classbasic__json.html#ac1e01c92bcf41fb7d857f72e5de7ca11',1,'basic_json::empty()'],['../classjson__pointer.html#a5c3d08bd0a0e99c3377db33600c68a64',1,'json_pointer::empty()']]],
   ['empty_35',['Empty',['../classMaximaItemQueue.html#abd70765ec5337a7e75521d55f4fe8cde',1,'MaximaItemQueue']]],
   ['emptystack_36',['EmptyStack',['../classwxPdfCffDecoder.html#a6515d8d99b0a69af77bd0adfe6735ea5',1,'wxPdfCffDecoder']]],
-  ['enableipc_37',['enableIpc',['../structwxm_1_1cmdline_1_1Settings.html#a4376859b5cafa95ad76433b181dbb71e',1,'wxm::cmdline::Settings']]],
-  ['enableipc_38',['EnableIPC',['../classwxMaxima.html#a6e02774a2efcee9afe6933a7aa36cc48',1,'wxMaxima']]],
+  ['enableipc_37',['EnableIPC',['../classwxMaxima.html#a6e02774a2efcee9afe6933a7aa36cc48',1,'wxMaxima']]],
+  ['enableipc_38',['enableIpc',['../structwxm_1_1cmdline_1_1Settings.html#a4376859b5cafa95ad76433b181dbb71e',1,'wxm::cmdline::Settings']]],
   ['enableitem_39',['EnableItem',['../classMainMenuBar.html#ab476667a74b99d30831c7ad5994c3ece',1,'MainMenuBar']]],
   ['enabletool_40',['EnableTool',['../classToolBar.html#a96bcc761bc712788c9937de257c5ff9b',1,'ToolBar']]],
   ['encode_2eh_41',['encode.h',['../brotli_2include_2brotli_2encode_8h.html',1,'']]],
@@ -171,7 +171,7 @@ var searchData=
   ['external_5fconstructor_3c_20value_5ft_3a_3astring_20_3e_168',['external_constructor&lt; value_t::string &gt;',['../structdetail_1_1external__constructor_3_01value__t_1_1string_01_4.html',1,'detail']]],
   ['externalbrowser_169',['externalBrowser',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6c95296278722e7ea1980fae9f25e55d',1,'wxm']]],
   ['extract_170',['Extract',['../classwxm_1_1EmbeddedHelp.html#a62d0fc661bff05861bc56db2ab052789',1,'wxm::EmbeddedHelp']]],
-  ['extramaximaargs_171',['ExtraMaximaArgs',['../classwxMaxima.html#a2f0f0d79dfcb0df2455c1de2fd3169b7',1,'wxMaxima::ExtraMaximaArgs()'],['../classwxMaxima.html#a3e8b0edd0117a7f64a69c0e17c82ec52',1,'wxMaxima::ExtraMaximaArgs(const wxString &amp;args)']]],
-  ['extramaximaargs_172',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]],
+  ['extramaximaargs_171',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]],
+  ['extramaximaargs_172',['ExtraMaximaArgs',['../classwxMaxima.html#a2f0f0d79dfcb0df2455c1de2fd3169b7',1,'wxMaxima::ExtraMaximaArgs()'],['../classwxMaxima.html#a3e8b0edd0117a7f64a69c0e17c82ec52',1,'wxMaxima::ExtraMaximaArgs(const wxString &amp;args)']]],
   ['extrasymbols_173',['ExtraSymbols',['../classSymbolShortcutsPanel.html#a268575b451026bb2278126558554e534',1,'SymbolShortcutsPanel']]]
 ];

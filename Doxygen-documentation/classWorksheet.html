@@ -329,6 +329,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnDoubleClick</b> (wx
 <tr class="memitem:ab9eba6ff998a546b062c72c4a97841dd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ab9eba6ff998a546b062c72c4a97841dd">OpenMatrixViewerAt</a> (wxPoint position)</td></tr>
 <tr class="memdesc:ab9eba6ff998a546b062c72c4a97841dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a <a class="el" href="classMatrixViewer.html" title="A window that shows a matrix the worksheet only shows part of (GH #2344)">MatrixViewer</a> if there is a partially shown matrix at this point.  <br /></td></tr>
 <tr class="separator:ab9eba6ff998a546b062c72c4a97841dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af86fb25866f4cab33400cb1ad436b308"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#af86fb25866f4cab33400cb1ad436b308">OpenAttachmentAt</a> (wxPoint position)</td></tr>
+<tr class="memdesc:af86fb25866f4cab33400cb1ad436b308"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens the attached file at this point, if there is one.  <br /></td></tr>
+<tr class="separator:af86fb25866f4cab33400cb1ad436b308"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75438158a4e03dc3e6dde313f9fd1b8b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a75438158a4e03dc3e6dde313f9fd1b8b">OnCharInActive</a> (wxKeyEvent &amp;event)</td></tr>
 <tr class="memdesc:a75438158a4e03dc3e6dde313f9fd1b8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Key pressed inside a cell.  <br /></td></tr>
 <tr class="separator:a75438158a4e03dc3e6dde313f9fd1b8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -884,6 +887,12 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>CanDeleteSelection</b
 <tr class="memitem:a5bcbf183125cac43df7f6a93a9f7cc6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a5bcbf183125cac43df7f6a93a9f7cc6b">ScrollSelectedMatrix</a> (const wxMouseEvent &amp;event)</td></tr>
 <tr class="memdesc:a5bcbf183125cac43df7f6a93a9f7cc6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lets a mouse wheel event scroll the selected scrolling matrix (GH #2479)  <br /></td></tr>
 <tr class="separator:a5bcbf183125cac43df7f6a93a9f7cc6b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b73e8b76e910ea0f4107c17ad317ee5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classAttachmentCell.html">AttachmentCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a3b73e8b76e910ea0f4107c17ad317ee5">GetSelectedAttachment</a> () const</td></tr>
+<tr class="memdesc:a3b73e8b76e910ea0f4107c17ad317ee5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The attached file the selection is about, or nullptr.  <br /></td></tr>
+<tr class="separator:a3b73e8b76e910ea0f4107c17ad317ee5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7864d16bae80c2b252d5350104766ac8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a7864d16bae80c2b252d5350104766ac8">InsertAttachment</a> (const wxString &amp;path)</td></tr>
+<tr class="memdesc:a7864d16bae80c2b252d5350104766ac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attaches a file to the worksheet, as a new cell after the cursor.  <br /></td></tr>
+<tr class="separator:a7864d16bae80c2b252d5350104766ac8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7a6848e8ed55dd37f906bef17f31b800"><td class="memItemLeft" align="right" valign="top"><a id="a7a6848e8ed55dd37f906bef17f31b800" name="a7a6848e8ed55dd37f906bef17f31b800"></a>
 <a class="el" href="classImgCell.html">ImgCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetSelectedImgCell</b> () const</td></tr>
 <tr class="memdesc:a7a6848e8ed55dd37f906bef17f31b800"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the selected cell - or nullptr, if the selection isn't an image. <br /></td></tr>
@@ -2507,6 +2516,26 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 </div>
 </div>
+<a id="a3b73e8b76e910ea0f4107c17ad317ee5" name="a3b73e8b76e910ea0f4107c17ad317ee5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b73e8b76e910ea0f4107c17ad317ee5">&#9670;&#160;</a></span>GetSelectedAttachment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classAttachmentCell.html">AttachmentCell</a> * Worksheet::GetSelectedAttachment </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The attached file the selection is about, or nullptr. </p>
+<p>The selection is about an attachment if it is the attachment itself, or the one attachment cell whose bracket was clicked. </p>
+
+</div>
+</div>
 <a id="a136d0ece54129c50310e183ecd7f01ae" name="a136d0ece54129c50310e183ecd7f01ae"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a136d0ece54129c50310e183ecd7f01ae">&#9670;&#160;</a></span>GetSelectedScrollingMatrix()</h2>
 
@@ -2802,6 +2831,27 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 <p>Does this platform have a primary selection? </p>
 <p>X11 (and Wayland, through GTK and Qt) keeps the last selected text in a clipboard of its own that a middle-click pastes. Windows and macOS have no such thing, and wxWidgets can't tell: UsePrimarySelection(true) is accepted everywhere, IsUsingPrimarySelection() then answers true, and on MSW every later clipboard operation silently does nothing. So this is decided at compile time. </p>
+
+</div>
+</div>
+<a id="a7864d16bae80c2b252d5350104766ac8" name="a7864d16bae80c2b252d5350104766ac8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7864d16bae80c2b252d5350104766ac8">&#9670;&#160;</a></span>InsertAttachment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Worksheet::InsertAttachment </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>path</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Attaches a file to the worksheet, as a new cell after the cursor. </p>
+<dl class="section return"><dt>Returns</dt><dd>false, after telling the user why, if the file couldn't be read. </dd></dl>
 
 </div>
 </div>
@@ -3294,6 +3344,33 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 <p>Called if the user is using the scrollbar for scrolling through the document. </p>
 <p>See also OnThumbtrack and OnMouseWheel </p>
+
+</div>
+</div>
+<a id="af86fb25866f4cab33400cb1ad436b308" name="af86fb25866f4cab33400cb1ad436b308"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af86fb25866f4cab33400cb1ad436b308">&#9670;&#160;</a></span>OpenAttachmentAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Worksheet::OpenAttachmentAt </td>
+          <td>(</td>
+          <td class="paramtype">wxPoint&#160;</td>
+          <td class="paramname"><em>position</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens the attached file at this point, if there is one. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td><a class="el" href="classA.html">A</a> point in window (scrolled) coordinates </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if there was an attachment there </dd></dl>
 
 </div>
 </div>

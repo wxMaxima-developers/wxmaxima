@@ -57,7 +57,7 @@ var searchData=
   ['writesubsetfont_54',['WriteSubsetFont',['../classwxPdfFontSubsetTrueType.html#a0b954918b303eec9863b182f49b74f69',1,'wxPdfFontSubsetTrueType']]],
   ['writesymbolshortcuts_55',['WriteSymbolShortcuts',['../classConfiguration.html#ae94c9dbc1ea4b0b7afbfe323f3c307a1',1,'Configuration']]],
   ['writetable_56',['WriteTable',['../classwxPdfTable.html#a481ab0d34683f77565218ec76b96c5cd',1,'wxPdfTable']]],
-  ['writeto_57',['WriteTo',['../classFontRenderabilityCache.html#abd83076fd77f72751a213f6c4ae84077',1,'FontRenderabilityCache']]],
+  ['writeto_57',['WriteTo',['../classFontRenderabilityCache.html#abd83076fd77f72751a213f6c4ae84077',1,'FontRenderabilityCache::WriteTo()'],['../classAttachmentCell.html#a80d39da6d0ee8683cd3cada52adae550',1,'AttachmentCell::WriteTo()']]],
   ['writetomaximastdin_58',['WriteToMaximaStdin',['../classMaximaProcessManager.html#aca13067a67f4d859b46459aa96bbb3b4',1,'MaximaProcessManager']]],
   ['writetopdict_59',['WriteTopDict',['../classwxPdfFontSubsetCff.html#abd06a6598c85f7f2dd977c7d28e324a4',1,'wxPdfFontSubsetCff']]],
   ['writetounicode_60',['WriteToUnicode',['../classwxPdfFontData.html#a98a28fbd3ddd844478bfc05466e2a504',1,'wxPdfFontData']]],

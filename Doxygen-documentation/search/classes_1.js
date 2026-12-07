@@ -27,10 +27,11 @@ var searchData=
   ['assertionreaction_24',['AssertionReaction',['../structCatch_1_1AssertionReaction.html',1,'Catch']]],
   ['asyncoutputtarget_25',['AsyncOutputTarget',['../classWorksheet_1_1AsyncOutputTarget.html',1,'Worksheet']]],
   ['atcell_26',['AtCell',['../classAtCell.html',1,'']]],
-  ['attachmentsource_27',['AttachmentSource',['../classAttachmentSource.html',1,'']]],
-  ['autocomplete_28',['AutoComplete',['../classAutoComplete.html',1,'']]],
-  ['autocompletepopup_29',['AutocompletePopup',['../classAutocompletePopup.html',1,'']]],
-  ['autolink_5ftest_30',['Autolink_Test',['../classAutolink__Test.html',1,'']]],
-  ['autoreg_31',['AutoReg',['../structCatch_1_1AutoReg.html',1,'Catch']]],
-  ['axiswiz_32',['AxisWiz',['../classAxisWiz.html',1,'']]]
+  ['attachmentcell_27',['AttachmentCell',['../classAttachmentCell.html',1,'']]],
+  ['attachmentsource_28',['AttachmentSource',['../classAttachmentSource.html',1,'']]],
+  ['autocomplete_29',['AutoComplete',['../classAutoComplete.html',1,'']]],
+  ['autocompletepopup_30',['AutocompletePopup',['../classAutocompletePopup.html',1,'']]],
+  ['autolink_5ftest_31',['Autolink_Test',['../classAutolink__Test.html',1,'']]],
+  ['autoreg_32',['AutoReg',['../structCatch_1_1AutoReg.html',1,'Catch']]],
+  ['axiswiz_33',['AxisWiz',['../classAxisWiz.html',1,'']]]
 ];
