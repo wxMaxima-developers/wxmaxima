@@ -298,6 +298,50 @@ working without extra checks.
   Read the skill before re-investigating either: most of its length is
   theories already disproven by hard evidence.
 
+- **Compiling data files into the binary: `wxm_embed_file()`
+  (`cmake/WxmEmbed.cmake`), not cmake-bin2h, for anything big.** bin2h's
+  CMake script and the compiler both get slow for megabytes. The generated
+  source tests `__has_embed` and uses `#embed` (GCC 15, Clang 19, also in
+  C++20 mode), else the assembler's `.incbin`; MSVC gets a generated array
+  (`WXM_EMBED_METHOD=array` forces that anywhere). Three traps it already
+  handles, keep them: the `#embed`/asm code sits in a generated header with
+  `#pragma GCC system_header`, because CI builds with `-Wpedantic -Werror`;
+  the generated source carries the file's SHA-256, because neither ccache's
+  depend mode nor an older compiler's `-MD` lists a file `.incbin` reads, so
+  without it a changed file could come back from the cache stale; and the
+  symbols are declared only in files the *executable* compiles
+  (`WXM_DECLARE_EMBEDDED` in `main.cpp`), since wxmTestApp compiles the same
+  sources without the embedded files -- a test that needs one embeds it
+  itself under a name of its own (`test_EmbeddedTranslations`).
+  `test_EmbeddedResource` embeds a fixture both ways, so every compiler
+  checks the array path too.
+- **Translations compiled in (`WXM_EMBED_TRANSLATIONS`, default ON on
+  Windows/macOS only; `src/EmbeddedTranslations.{h,cpp}`).** All `.gmo`
+  files go into one zip (`locales/wxMaxima/CMakeLists.txt`, fixed
+  `--mtime` so the binary is reproducible) and `EmbeddedTranslationsLoader`,
+  a `wxFileTranslationsLoader` subclass set in `main.cpp`, serves the
+  `wxMaxima` domain from it first; `wxstd` and languages that aren't
+  embedded still come from files. **Never `delete` a `wxMsgCatalog`
+  yourself, not even through a `unique_ptr`**: with wxWidgets 3.2 its inline
+  destructor needs `wxPluralFormsCalculatorPtr::~...`, which wxBase doesn't
+  export -- the link fails. And nothing in the loader may `wxLogXXX()`: it
+  runs before the log window exists, when a message becomes a modal dialog
+  (the loader records what it loaded instead; `main.cpp` logs it later, and
+  `EmbeddedArchive` holds a `wxLogNull` around wx's zip reader).
+- **The manual compiled in (`WXM_EMBED_HELP`, `src/EmbeddedHelp.{h,cpp}`,
+  packed by `info/PackManual.cmake`).** It is *unpacked* into
+  `<UserConfDir>/manual` (mode 0700) rather than served from memory through
+  a `wxWebViewFSHandler`: "Show help in a browser" hands the URL to the
+  user's own browser, which can only open real files, and a `memory:` URL
+  is an opaque URL against which WebKit won't resolve the manual's relative
+  `src="./x.png"` links. `wxMaximaManualLocation()` runs from the frame's
+  constructor, so unpacking happens at every start; `Extract()` therefore
+  only rewrites files whose contents differ (temp file + rename, so a second
+  wxMaxima reading the manual never sees half a file). The archive mirrors
+  what `install` puts into `share/doc/wxmaxima`, including the committed
+  `info/wxmaxima.<lang>.html` a build without pandoc/po4a ships;
+  `test_EmbeddedHelp` checks that every `src=` of every compiled-in manual
+  is in the archive.
 - **macOS translation files never reaching the app bundle (GH #1711, closed
   as fixed) -- two independent bugs, neither of which this sandbox (Linux, no
   `.app`/`MACOSX_BUNDLE`/DragNDrop support at all) can actually build or
