@@ -1,5 +1,8 @@
 # Current development version
 
+- Help in the browser no longer crashes wxMaxima on a system where no
+  program is registered for `.html` files; it then asks for the system's
+  default browser, also in builds without the help sidebar.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
