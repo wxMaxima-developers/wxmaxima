@@ -1,5 +1,9 @@
 # Current development version
 
+- The source tarball no longer contains a Python byte-code cache
+  (`locales/wxMaxima/__pycache__`), which had been committed by mistake
+  (#2715).
+
 # 26.12.0
 
 This release is about getting worksheets out of wxMaxima, and again was
