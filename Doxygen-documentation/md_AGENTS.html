@@ -73,7 +73,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>This file contains architectural insights, conventions, and operational knowledge to assist AI agents working on the <a class="el" href="classwxMaxima.html">wxMaxima</a> codebase. <b>Agents are explicitly permitted and encouraged to update this file with new findings that improve context and safety.</b></p>
-<h1><a class="anchor" id="autotoc_md44"></a>
+<h1><a class="anchor" id="autotoc_md45"></a>
 Branches and pull requests</h1>
 <p><b>One branch per feature or bugfix, cut fresh from <code>main</code>, and a pull request once that feature is finished.</b> Give the branch a name that says what it is (<code>claude/publish-portable-zip</code>, <code>claude/fix-qa-disabled-link</code>), not a name that just identifies the agent or the session.</p>
 <p><b>Do not reuse one long-lived branch for a series of unrelated changes.</b> This is worth stating because it has already gone wrong: a single branch was reused for roughly twenty successive PRs, and because each PR's content reached <code>main</code> under different commit ids (so the branch itself was never fast-forwarded), it silently drifted about sixty commits behind. What it still carried then <em>looked</em> like unmerged work but was entirely duplicated in <code>main</code> already &ndash; costing real time to establish before anything could safely be pushed to it. <a class="el" href="classA.html">A</a> branch taken fresh from <code>main</code> per change cannot get into that state.</p>
@@ -82,7 +82,7 @@ Branches and pull requests</h1>
 <li>If an agent's own configuration names a fixed branch to develop on (some session templates do), that instruction conflicts with this one. Prefer this file's workflow, and say so, rather than silently reusing the fixed branch &ndash; but note that a fresh session will start from that template again, so the template itself is what needs changing.</li>
 <li>Keep an unrelated fix out of an existing PR's branch. If something needs fixing while a PR is open, that is a new branch and a new PR, even when the fix is one line.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md45"></a>
+<h1><a class="anchor" id="autotoc_md46"></a>
 A red CI is everyone's to fix</h1>
 <p><b>Who turned CI red does not matter, and a test going red is not a lapse &ndash; it is the test doing the job it was written for.</b> Any test fails eventually; that is the point of having one. So there is nothing to apologise for in causing a red build, nobody is disappointed by it, and there is no reason to spend effort establishing whose change it was except where that genuinely helps fix it.</p>
 <p><b>What matters is that a red CI gets fixed, by whoever is in a position to fix it, whether or not they caused it.</b> Picking up someone else's failure is welcome, not an intrusion or a criticism of them. The alternative is what otherwise happens by default: everyone correctly recognises the failure as not-theirs, nobody owns it, and it stays red for weeks.</p>
@@ -93,7 +93,7 @@ A red CI is everyone's to fix</h1>
 <li><b>Check whose failure it actually is before fixing it.</b> Some red here is neither the tree's nor the change's &ndash; see the sandbox notes under Build System for the missing <code>maxima-index.lisp</code> and absent <code>gnuplot</code>, either of which produces a broad, topically-scattered batch of failures that looks like a serious regression and is not. Establishing that a failure reproduces on an unmodified <code>main</code> costs one worktree and settles it.</li>
 <li><b>It is still its own branch and its own PR</b>, per the section above, even when it is a one-line fix found while something else was open.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md46"></a>
+<h1><a class="anchor" id="autotoc_md47"></a>
 Build System</h1>
 <p>Configure once (a Debug build is the default), then build and run without installing:</p>
 <div class="fragment"><div class="line">cmake -S . -B build -G Ninja</div>
@@ -141,6 +141,8 @@ build"</b> (<code>cmake/WxmFeatureSummary.cmake</code>): help sidebar, AI sideba
 <li><b>Sandbox: missing <code>maxima-index.lisp</code> and its knock-on ctest failures.</b> In this sandbox's container image, <code>/etc/dpkg/dpkg.cfg.d/*</code> has <code>path-exclude=/usr/share/doc/*</code> (a common image-slimming policy), so every package's <code>/usr/share/doc/*</code> content is silently dropped on install &ndash; <code>apt-get install --reinstall maxima maxima-doc</code> does not bring it back. <code>maxima</code>'s own package ships <code>/usr/share/doc/maxima/info/maxima-index.lisp.gz</code> (confirmed by extracting the real <code>.deb</code> with <code>dpkg-deb -x</code>), so its absence here is this sandbox's doc-stripping, not a missing dependency &ndash; the actual <a class="el" href="classwxMaxima.html">wxMaxima</a> <code>.deb</code> (<code>CPACK_DEBIAN_PACKAGE_DEPENDS "maxima, maxima-doc"</code> in <code>src/CMakeLists.txt</code>) already hard-<code>Depends:</code> on both, and a normal install on a normal system is unaffected. Workaround for this sandbox only (not a repo change): `apt-get download maxima &amp;&amp; dpkg-deb -x maxima_*.deb /tmp/x &amp;&amp; gunzip -c /tmp/x/usr/share/doc/maxima/info/maxima-index.lisp.gz &gt; /usr/share/doc/maxima/info/maxima-index.lisp<code>. Without it, <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> logs </code>Warning: SIMPLE-WARNING: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is unable to set up the help system<code>on every startup, and</code>ctest<code>targets that use</code>&ndash;exit-on-error<code> (</code>openMacFiles<code>,</code>openMacFiles2<code>, and most of the</code>*_cmdline_wxmathml<code>/ </code>tutorial_*<code>/similar batch tests in</code>test/CMakeLists.txt`) fail near-instantly on that warning alone. With the workaround applied they pass; the <code>openMacFiles</code>/<code>openMacFiles2</code> timeouts recorded here on 2026-09-14 no longer reproduce (GH #2350: 24 loaded runs, none hung, on <code>main</code> and on a build from before the 2026-09-18 batch-startup race fix). <code>openMacFiles</code> legitimately takes 75-130 s, mostly gnuplot rendering a 60-frame animation, so a ctest <code>--timeout</code> below that reads as a hang. Don't burn time re-diagnosing the help-system symptom from scratch; it is sandbox-only, not something a code change here broke. <b>Neither this workaround nor <code>gnuplot</code>'s installation (below) persists across sandbox instances</b> &ndash; confirmed directly: a session that applied both earlier came back to a broad <code>ctest -<a class="el" href="classE.html">E</a> "tutorial|openMacFiles|_cmdline_wxmathml|wxmaxima_version"</code> run showing 66 of 194 tests failing (<code>boxes</code>, <code>lisp</code>, <code>threadtest</code>, <code>autosave</code>, <code>printf_*</code>, <code>multiplication</code>, <code>config_dialogue_sample</code>, ... &ndash; a broad, cross-cutting spread with no relation to whatever code change was actually being tested that session), which briefly looked like a real regression until re-running a handful of the failing tests in isolation showed the exact <code>maxima-index.lisp</code>/<code>--exit-on-error</code> symptom above. <b><a class="el" href="classA.html">A</a> second, independent gap found the same way, same session: <code>gnuplot</code> itself was not installed at all</b> (<code>threadtest</code> failed with <code>/bin/sh: 1: gnuplot: not found</code>, no relation to the maxima-index.lisp issue). Plain <code>apt-get install gnuplot</code>/<code>gnuplot-nox</code> failed here with an unmet <code>libgd3</code> dependency &ndash; this sandbox's apt sources include a <code>ppa:ondrej/ php</code> entry offering a newer <code>libgd3</code> build than Ubuntu's own archive, and that PPA's package host was blocked by this sandbox's proxy (<code>403</code> on <code>ppa.launchpadcontent.net</code>), while the plain Ubuntu-archive <code>libgd3</code> (also present as a candidate, just lower-priority) was fetchable fine. Fixed with <code>apt-get install libgd3=2.3.3-9ubuntu5 gnuplot-nox</code> (the exact archive version may drift; <code>apt-cache policy libgd3</code> shows both candidates and which one is blocked) &ndash; pinning the plain-archive version explicitly sidesteps the blocked PPA instead of needing the PPA fixed. <b>Moral for future sessions:</b> if a broad ctest run shows a large, topically-scattered batch of failures all at once (rather than one focused area related to the change being tested), suspect a fresh sandbox instance missing one of these two pre-existing workarounds before suspecting a real regression &ndash; re-run 2-3 of the failing tests in isolation and check their actual output for these exact symptoms first, per the "don't burn time re-diagnosing from scratch" note above.</li>
 <li><b>Two intermittent CI failures &ndash; <code>tutorial_10Minutes</code> and <code>lisp_mode</code> &ndash; are documented in full in the <code>wxmaxima-maxima-protocol</code> skill.</b> <b>Both are fixed, and by the same change</b>: the statement <code>tutorial_10Minutes</code> saw silently dropped (GH #2196) was a knock-on of the batch-startup race behind <code>lisp_mode</code> &ndash; the document started evaluating before the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> that replaced the startup one had prompted, so the queue ran one prompt out of step with <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. 5c3627d (2026-09-18) fixed that race; measured on the same machine and load, 10 of 300 tutorial runs failed before it and 0 of 600 after, and all 10 failures showed the race's signature. Two things to know before touching either: <b>an unloaded machine is the one condition guaranteed to hide the <code>lisp_mode</code> race</b> &ndash; it needs CPU contention, not repetition &ndash; and **"cannot
   reproduce" means nothing for <code>tutorial_10Minutes</code> under ~50 attempts.** Read the skill before re-investigating either: most of its length is theories already disproven by hard evidence.</li>
+<li><b>Compiling data files into the binary: <code>wxm_embed_file()</code> (<code>cmake/WxmEmbed.cmake</code>), not cmake-bin2h, for anything big.** bin2h's CMake script and the compiler both get slow for megabytes. The generated source tests <code>__has_embed</code> and uses <code>#embed</code> (GCC 15, Clang 19, also in C++20 mode), else the assembler's <code>.incbin</code>; MSVC gets a generated array (<code>WXM_EMBED_METHOD=array</code> forces that anywhere). Three traps it already handles, keep them: the <code>#embed</code>/asm code sits in a generated header with <code>#pragma GCC system_header</code>, because CI builds with <code>-Wpedantic -Werror</code>; the generated source carries the file's SHA-256, because neither ccache's depend mode nor an older compiler's <code>-MD</code> lists a file <code>.incbin</code> reads, so without it a changed file could come back from the cache stale; and the symbols are declared only in files the <em>executable</em> compiles (<code>WXM_DECLARE_EMBEDDED</code> in <code><a class="el" href="main_8cpp.html" title="The file that defines the starting point of the program.">main.cpp</a></code>), since wxmTestApp compiles the same sources without the embedded files &ndash; a test that needs one embeds it itself under a name of its own (<code>test_EmbeddedTranslations</code>). <code>test_EmbeddedResource</code> embeds a fixture both ways, so every compiler checks the array path too.</b></li>
+<li><b>**Translations compiled in (<code>WXM_EMBED_TRANSLATIONS</code>, default ON on Windows/macOS only; <code>src/EmbeddedTranslations.{h,cpp}</code>).** All <code>.gmo</code> files go into one zip (<code>locales/wxMaxima/CMakeLists.txt</code>, fixed <code>--mtime</code> so the binary is reproducible) and <code><a class="el" href="classEmbeddedTranslationsLoader.html" title="Loads wxMaxima&#39;s translations from the copy compiled into the binary.">EmbeddedTranslationsLoader</a></code>, a <code>wxFileTranslationsLoader</code> subclass set in <code><a class="el" href="main_8cpp.html" title="The file that defines the starting point of the program.">main.cpp</a></code>, serves the <code><a class="el" href="classwxMaxima.html">wxMaxima</a></code> domain from it first; <code>wxstd</code> and languages that aren't embedded still come from files. **Never <code>delete</code> a <code>wxMsgCatalog</code> yourself, not even through a <code>unique_ptr</code></b>: with wxWidgets 3.2 its inline destructor needs <code>wxPluralFormsCalculatorPtr::~...</code>, which wxBase doesn't export &ndash; the link fails. And nothing in the loader may <code>wxLogXXX()</code>: it runs before the log window exists, when a message becomes a modal dialog (the loader records what it loaded instead; <code><a class="el" href="main_8cpp.html" title="The file that defines the starting point of the program.">main.cpp</a></code> logs it later, and <code>EmbeddedArchive</code> holds a <code>wxLogNull</code> around wx's zip reader).</li>
 <li><b>macOS translation files never reaching the app bundle (GH #1711, closed as fixed) &ndash; two independent bugs, neither of which this sandbox (Linux, no <code>.app</code>/<code>MACOSX_BUNDLE</code>/DragNDrop support at all) can actually build or verify.</b> <code><a class="el" href="classDirstructure.html#a07774426dee2c4edafa95ce9f7465661" title="The directory the locale data is to be found in.">Dirstructure::LocaleDir()</a></code>/<code>wxFileTranslationsLoader</code> (see <code><a class="el" href="main_8cpp.html" title="The file that defines the starting point of the program.">main.cpp</a></code>) look specifically under <code>Contents/Resources/locale/&lt;lang&gt;/LC_MESSAGES/wxMaxima.mo</code> at runtime.<ol type="1">
 <li><code>locales/wxMaxima/CMakeLists.txt</code>'s <code>copy_mo_file_${LANG}_for_wxmaxima_local</code> target &ndash; the only thing that populates <code>${CMAKE_BINARY_DIR}/share/locale/&lt;lang&gt;/LC_MESSAGES/wxMaxima.mo</code> with that exact nesting, <code>ALL</code>-tagged so it runs on every normal build &ndash; was unconditionally skipped <code>if(NOT APPLE)</code>, per a comment saying it "does not work with Apple XCode." Confirmed live (Linux, but the CMake logic itself doesn't depend on the platform): a plain <code>ninja</code> in this sandbox, having never explicitly invoked <code>update-locale</code>, still produces a fully populated <code>build/share/locale/*/LC_MESSAGES/*.mo</code> from this target alone &ndash; so on macOS it was producing nothing, full stop. The macOS CI job that actually ships the DMG passes <code>-G Ninja</code>, not Xcode (only a separate, non-packaging smoke-test job uses Xcode) &ndash; narrowed the guard to <code>if(NOT (APPLE AND CMAKE_GENERATOR STREQUAL "Xcode"))</code> instead of excluding all of Apple.</li>
 <li>Separately, <code>src/CMakeLists.txt</code>'s macOS bundle resource list tried to <code>file(GLOB ${CMAKE_BINARY_DIR}/locale/*.mo)</code> into the <code>RESOURCE</code> target property. Two bugs stacked here too: <code>file(GLOB)</code> freezes its result at <em>configure</em> time, before a single build step has run and generated any <code>.mo</code> file at all (confirmed empirically the same way as above &ndash; this glob's directory doesn't exist yet on a fresh configure); and even if the files existed, this pattern is non-recursive and wouldn't match their actual <code>locale/&lt;lang&gt;/LC_MESSAGES/wxMaxima.mo</code> nesting, and CMake's <code>RESOURCE</code> property flattens whatever it <em>does</em> match directly into <code>Contents/Resources</code> with no way to reproduce a subdirectory structure. Fixed by dropping the glob and instead copying the (now-populated, already-correctly-nested) <code>share/locale</code> directory into <code>Contents/Resources/locale</code> via a plain <code>file(COPY ...)</code> inside the existing <code>install(CODE ...)</code> block that already runs <code>fixup_bundle</code> &ndash; the same "has to be a separate step, everything the build produces is
@@ -148,7 +150,7 @@ build"</b> (<code>cmake/WxmFeatureSummary.cmake</code>): help sidebar, AI sideba
 </ol>
 </li>
 </ul>
-<h1><a class="anchor" id="autotoc_md47"></a>
+<h1><a class="anchor" id="autotoc_md48"></a>
 Architecture &amp; GUI</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> is a GUI front-end to the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> CAS; it talks to a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process over a local TCP socket.</p>
 <ul>
@@ -498,7 +500,7 @@ Architecture &amp; GUI</h1>
 </b></li>
 </ul>
 <p><b></b></p>
-<h2><a class="anchor" id="autotoc_md48"></a>
+<h2><a class="anchor" id="autotoc_md49"></a>
 Asynchronous ("background job") output from Maxima</h2>
 <p><b> <b>Implemented and verified, but dormant: nothing in today's single-threaded <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends it.</b> Full design, measurements and rationale live in <code>Doxygen/AsyncMaximaOutput.md</code> &ndash; read that before touching any of it. Only the traps worth knowing from elsewhere are repeated here.</b></p>
 <p><b></p><ul>
@@ -514,7 +516,7 @@ Asynchronous ("background job") output from Maxima</h2>
 </ul>
 <p></b></p>
 <p><b></b></p>
-<h2><a class="anchor" id="autotoc_md49"></a>
+<h2><a class="anchor" id="autotoc_md50"></a>
 Communication with Maxima</h2>
 <p><b> <a class="el" href="classwxMaxima.html">wxMaxima</a> sends Lisp and <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> commands over the socket; <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answers with XML wrapped in known tags. <code><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></code> reads that data on a worker thread, splits it into items (<code><a class="el" href="MaximaItemQueue_8h.html#a987be755838a8e1d0eee072664beb362" title="Splits what Maxima sent into items.">SplitIntoItems()</a></code>) and queues them in a <code><a class="el" href="classMaximaItemQueue.html" title="Items Maxima sent, on their way from the socket thread to the GUI thread.">MaximaItemQueue</a></code>; the main thread takes them in <code>MaximaProcessManager::ProcessItems()</code> and hands each to <code>MaximaEvent()</code>.</b></p>
 <p><b></p><ul>
@@ -599,7 +601,7 @@ Communication with Maxima</h2>
 </ul>
 <p></b></p>
 <p><b></b></p>
-<h2><a class="anchor" id="autotoc_md50"></a>
+<h2><a class="anchor" id="autotoc_md51"></a>
 File Formats</h2>
 <p><b></p><ul>
 <li>**<code>.wxmx</code>** &ndash; a ZIP archive holding <code>content.xml</code> (the MathML-like XML) plus the embedded images. The format version lives in <code><a class="el" href="WXMXformat_8h_source.html">src/WXMXformat.h</a></code>.</li>
@@ -619,7 +621,7 @@ File Formats</h2>
 </ul>
 <p></b></p>
 <p><b></b></p>
-<h2><a class="anchor" id="autotoc_md51"></a>
+<h2><a class="anchor" id="autotoc_md52"></a>
 Translations (&lt;tt&gt;locales/&lt;/tt&gt;)</h2>
 <p><b></p><ul>
 <li><b>One combined <code>.po</code> per language, in <code>locales/wxMaxima/</code>, is the file a translator edits.</b> It covers both <a class="el" href="classwxMaxima.html">wxMaxima</a>'s own UI strings (<code>xgettext</code>-extracted from <code>src/**/*.cpp</code>/<code>*.h</code>) and the manual's prose (<code>po4a</code>-extracted from <code>info/wxmaxima.md</code>). <code>locales/wxMaxima/wxMaxima.pot</code>, the template <code>msgmerge</code> works against, is regenerated as the union of a fresh source scan and <code>locales/manual/wxmaxima.md.pot</code> (<code>msgcat --use-first</code>, preferring <code>wxMaxima.pot</code>'s own header) by the <code>update-locale</code> CMake target.</li>
@@ -646,7 +648,7 @@ Translations (&lt;tt&gt;locales/&lt;/tt&gt;)</h2>
 </ul>
 <p></b></p>
 <p><b></b></p>
-<h1><a class="anchor" id="autotoc_md52"></a>
+<h1><a class="anchor" id="autotoc_md53"></a>
 Conventions &amp; Standards</h1>
 <p><b></p><ul>
 <li><b>Branches and pull requests:</b> one branch per feature or bugfix, cut fresh from <code>main</code>, PR when it is finished &ndash; see "Branches and pull requests" at the top of this file for why reusing one long-lived branch has already caused trouble.</li>
@@ -834,7 +836,7 @@ Conventions &amp; Standards</h1>
     something a firewall/antivirus's network protection would touch, and
     some of it blocks loopback inter-process communication too.
 
-@section autotoc_md53 Layout &amp; Compatibility
+@section autotoc_md54 Layout &amp; Compatibility
 
 The rules below are the ones worth carrying around at all times. The reasoning
 behind them, the pipeline they belong to, and the recurring shapes layout bugs
@@ -932,7 +934,7 @@ which loads on demand &amp;ndash; keep the detail there rather than growing this
   compiles everywhere and does nothing. The same trap applies to any future
   &lt;tt&gt;wxSOMETHING&lt;/tt&gt; shim added there.
 
-@section autotoc_md54 Performance &amp; Documentation Mandates
+@section autotoc_md55 Performance &amp; Documentation Mandates
 
 - &lt;strong&gt;NEWS.md Updates:&lt;/strong&gt; Every non-trivial change MUST be documented in &lt;tt&gt;NEWS.md&lt;/tt&gt; under the "# Current development version" section.
   &lt;strong&gt;When merging &lt;tt&gt;main&lt;/tt&gt; into a branch conflicts in &lt;tt&gt;NEWS.md&lt;/tt&gt;, take &lt;tt&gt;main&lt;/tt&gt;'s side and re-add only your own new entry.&lt;/strong&gt; Keeping "both sides" brings back entries that release prep has since condensed into a version section: on 2026-09-30 three branches in a row put ~190 old lines back above &lt;tt&gt;\# 26.09.0&lt;/tt&gt;. The tag workflow publishes whatever sits under the top heading as the release notes, so that would have become the release body.
@@ -944,12 +946,12 @@ which loads on demand &amp;ndash; keep the detail there rather than growing this
   - Prefer &lt;tt&gt;(intern ...)&lt;/tt&gt; over &lt;tt&gt;read-from-string&lt;/tt&gt; for dynamic symbol generation.
 - &lt;strong&gt;Strict XML Mandate:&lt;/strong&gt; To avoid duplicate attributes, add any new manually-handled XML attribute (e.g., &lt;tt&gt;noneParens="true"&lt;/tt&gt;) to the filter list in &lt;tt&gt;MathParser.cpp&lt;/tt&gt;.
 
-@section autotoc_md55 Visual Documentation (&lt;tt&gt;art/Doxygen/&lt;/tt&gt;)
+@section autotoc_md56 Visual Documentation (&lt;tt&gt;art/Doxygen/&lt;/tt&gt;)
 
 - &lt;strong&gt;Geometry Awareness:&lt;/strong&gt; If modifying &lt;tt&gt;Recalculate()&lt;/tt&gt; or &lt;tt&gt;Draw()&lt;/tt&gt; geometry (padding, center alignment), you MUST update the corresponding SVG diagrams in &lt;tt&gt;art/Doxygen/&lt;/tt&gt;.
 - &lt;strong&gt;Consistency:&lt;/strong&gt; New cell types should have &lt;tt&gt;*Geometry.svg&lt;/tt&gt; and &lt;tt&gt;*LinearGeometry.svg&lt;/tt&gt; (if applicable) diagrams.
 
-@section autotoc_md56 Key Subsystems Map
+@section autotoc_md57 Key Subsystems Map
 
 Deeper, per-subsystem background lives in &lt;tt&gt;.claude/skills/&lt;/tt&gt;, which load only
 when they are relevant &amp;ndash; so that hard-won detail is available without every
@@ -997,13 +999,13 @@ has already been broken.
 </ul>
 <p></code></b></p>
 <p><b><code></code></b></p>
-<h1><a class="anchor" id="autotoc_md57"></a>
+<h1><a class="anchor" id="autotoc_md58"></a>
 Backlog / Future Work</h1>
 <p><b><code> Items the maintainer has flagged as worth doing but hasn't asked for yet &ndash; don't start on these without checking in first, but pick them up if asked for "what's
 next" style work.</code></b></p>
 <p><b><code>Nothing at the moment. Open work lives in GitHub issues rather than here; when an entry above says something is still open, it names the issue that tracks it. (GH #1335, contiguous cell storage, used to be listed here; it was closed as not planned.)</code></b></p>
 <p><b><code></code></b></p>
-<h1><a class="anchor" id="autotoc_md58"></a>
+<h1><a class="anchor" id="autotoc_md59"></a>
 Error resilience</h1>
 <p><b><code></p><ul>
 <li>To err is human =&gt; If your instructions don't seem to make sense feel free to ask. </li>

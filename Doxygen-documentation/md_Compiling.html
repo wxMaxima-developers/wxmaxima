@@ -164,6 +164,10 @@ New optional dependency: libfribidi</h2>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> can optionally link <code>libfribidi</code> for correct caret placement, mouse clicks, arrow-key movement and selection highlighting on a worksheet line that mixes left-to-right and right-to-left text (e.g. a Farsi word next to a German one). It is detected automatically via <code>pkg-config</code> at configure time (<code>WXM_USE_FRIBIDI</code>, a CMake option, defaults to <code>ON</code>) and needs no other configuration; without it (or with <code>-DWXM_USE_FRIBIDI=off</code>) <a class="el" href="classwxMaxima.html">wxMaxima</a> builds and runs exactly as before, just with the older, single-direction-only approximation on a mixed-direction line. Packages that don't need right-to-left support, or that target a system libfribidi doesn't cover, can skip the <code>-dev</code> package entirely.</p>
 <p>The package is called <code>libfribidi-dev</code> on Debian/Ubuntu, <code>fribidi-devel</code> on Fedora/RHEL and SLES/openSUSE, <code>fribidi</code> on Homebrew/MacPorts/Arch, and <code>mingw-w64-x86_64-fribidi</code> under MSYS2.</p>
 <h2><a class="anchor" id="autotoc_md38"></a>
+Translations: compiled in or installed as files</h2>
+<p><code>WXM_EMBED_TRANSLATIONS</code> decides where <a class="el" href="classwxMaxima.html">wxMaxima</a>'s translations go. With it <code>ON</code> (the default on Windows and macOS) the catalogues of every language are compiled into the binary as one zip archive (about 2.3 MB), no <code>.mo</code> files are installed, and <a class="el" href="classwxMaxima.html">wxMaxima</a> prefers those catalogues over any it might find on disk. With it <code>OFF</code> (the default elsewhere) the <code>.mo</code> files are installed to <code>share/locale/&lt;language&gt;/LC_MESSAGES/wxMaxima.mo</code>, as distributions usually want them (for language packs, for example). <a class="el" href="classA.html">A</a> self-contained build such as an AppImage should turn it on. Either way the translations need gettext's <code>msgfmt</code> at build time. wxWidgets' own catalogues (<code>wxstd.mo</code>) always come from the wxWidgets installation.</p>
+<p>Large files are compiled in with <code>#embed</code> where the compiler offers it (GCC 15, Clang 19 and newer), with the assembler's <code>.incbin</code> with older GCC and Clang, and as a generated array with MSVC; see <code>cmake/WxmEmbed.cmake</code>. <code>-DWXM_EMBED_METHOD=array</code> forces the array, should a toolchain's assembler not understand <code>.incbin</code>.</p>
+<h2><a class="anchor" id="autotoc_md39"></a>
 Creating a standalone wxMaxima</h2>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a>, if linked statically, is pretty standalone and therefore fit for creating a portable app:</p>
 <ul>
@@ -175,7 +179,7 @@ Creating a standalone wxMaxima</h2>
 <li>If the translation files are not found, the program will still work, but will be using english.</li>
 <li>And if there are no manual files <a class="el" href="classwxMaxima.html">wxMaxima</a> will redirect the system's web browser to an online version of the manual, instead.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md39"></a>
+<h2><a class="anchor" id="autotoc_md40"></a>
 Troubleshooting</h2>
 <p>If you have problems when compiling <a class="el" href="classwxMaxima.html">wxMaxima</a>, maybe a look in the configurations for various CI-Systems (the files in <code>.github/workflows/</code>) may be helpful to see, how <a class="el" href="classwxMaxima.html">wxMaxima</a> is compiled on these systems.</p>
 <p>If something is not clear / should be improved in that document, please open an issue. This document should help YOU to compile <a class="el" href="classwxMaxima.html">wxMaxima</a>. </p>

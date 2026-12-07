@@ -2,7 +2,7 @@ var searchData=
 [
   ['d_0',['D',['../classD.html',1,'']]],
   ['das_20handbuch_20von_20wxmaxima_1',['Das Handbuch von wxMaxima',['../md_info_wxmaxima_de.html',1,'']]],
-  ['data_2',['data',['../structMaximaItemQueue_1_1Item.html#a7ada8a93843a296a9679325dbe5e4f96',1,'MaximaItemQueue::Item']]],
+  ['data_2',['data',['../structMaximaItemQueue_1_1Item.html#a7ada8a93843a296a9679325dbe5e4f96',1,'MaximaItemQueue::Item::data()'],['../structwxm_1_1EmbeddedData.html#af4709833b81b8a8c1e79f3b8e55509fd',1,'wxm::EmbeddedData::data()']]],
   ['data_3',['Data',['../md_data_README.html',1,'']]],
   ['data_5favailable_4',['DATA_AVAILABLE',['../classMaxima.html#a01e208858ffeeb60e8a1787a580103c8a2080b36a2fb4f54ad73f578aaa74581f',1,'Maxima']]],
   ['datadir_5',['DataDir',['../classDirstructure.html#a68e613bd0efbaf14ce6eee43f8b5e28b',1,'Dirstructure']]],
@@ -35,7 +35,7 @@ var searchData=
   ['deletelist_32',['DeleteList',['../classCellList.html#a4187306b02cdf7f080af6b8ed00fc4b2',1,'CellList']]],
   ['deleteregion_33',['DeleteRegion',['../classWorksheet.html#ae0dbecc3ea6a9ece32350cecdd9896ed',1,'Worksheet']]],
   ['demo_34',['Demo',['../FileOpenKind_8h.html#a7fbcb00d0dd89b3d8fd2cb14290ad5e6af0258b6685684c113bad94d91b8fa02a',1,'wxm']]],
-  ['demodir_35',['DemoDir',['../classMaximaSessionInfo.html#a6a6f3cc201479109c8b4528bcd63d217',1,'MaximaSessionInfo::DemoDir(wxString dir)'],['../classMaximaSessionInfo.html#a46cdf4c7fa4dc6899792f757d26af645',1,'MaximaSessionInfo::DemoDir() const']]],
+  ['demodir_35',['DemoDir',['../classMaximaSessionInfo.html#a46cdf4c7fa4dc6899792f757d26af645',1,'MaximaSessionInfo::DemoDir() const'],['../classMaximaSessionInfo.html#a6a6f3cc201479109c8b4528bcd63d217',1,'MaximaSessionInfo::DemoDir(wxString dir)']]],
   ['demofile_36',['demofile',['../classAutoComplete.html#a6225a91b46c0459755a62de137620b29a653d70d312cae37be23d27c9526317f7',1,'AutoComplete']]],
   ['deprecated_20list_37',['Deprecated List',['../deprecated.html',1,'']]],
   ['descendantpids_38',['DescendantPids',['../ProcessTree_8cpp.html#a5b1840a9ce79d3693f0f304b89efa2c2',1,'DescendantPids(long root, const std::vector&lt; ProcessEntry &gt; &amp;processes):&#160;ProcessTree.cpp'],['../ProcessTree_8h.html#a5b1840a9ce79d3693f0f304b89efa2c2',1,'DescendantPids(long root, const std::vector&lt; ProcessEntry &gt; &amp;processes):&#160;ProcessTree.cpp']]],

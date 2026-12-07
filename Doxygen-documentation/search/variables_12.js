@@ -16,7 +16,7 @@ var searchData=
   ['sidebarwidth_13',['sidebarWidth',['../structwxm_1_1ScreenshotScene.html#a0cb0c7993c661da6f76c8dfb2606970c',1,'wxm::ScreenshotScene']]],
   ['singleprocess_14',['singleProcess',['../structwxm_1_1cmdline_1_1Settings.html#a7cb0fe7d6d815770c49125cf881fff1a',1,'wxm::cmdline::Settings']]],
   ['singlethread_15',['singleThread',['../structwxm_1_1cmdline_1_1Settings.html#abcfdd9b4630fbcbd8852ebc74eb4ee73',1,'wxm::cmdline::Settings']]],
-  ['size_16',['size',['../structwxm_1_1ScreenshotScene.html#a12bdef73997620b65399ee5ff4bde472',1,'wxm::ScreenshotScene']]],
+  ['size_16',['size',['../structwxm_1_1EmbeddedData.html#a894fe7cd4d604e7976a5e1d946dc9464',1,'wxm::EmbeddedData::size()'],['../structwxm_1_1ScreenshotScene.html#a12bdef73997620b65399ee5ff4bde472',1,'wxm::ScreenshotScene::size()']]],
   ['size_5fbits_5fby_5flength_17',['size_bits_by_length',['../structBrotliDictionary.html#aa649f2c2752c8864d92b33ab034bbe67',1,'BrotliDictionary']]],
   ['sizeisstale_18',['sizeIsStale',['../structTrailingGroupGeometry.html#a0628cfa6e780d07852ed6871edb02204',1,'TrailingGroupGeometry']]],
   ['start_19',['start',['../structTextFormat_1_1Run.html#a0b2057dd393de33a1c6dd8edf834a00c',1,'TextFormat::Run']]],
