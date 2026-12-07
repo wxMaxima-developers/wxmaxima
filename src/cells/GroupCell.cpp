@@ -1441,6 +1441,27 @@ wxString TexProtectVerbatim(wxString line) {
   line.Replace(wxS("\\end{verbatim}"), wxS("\\end {verbatim}"));
   return line;
 }
+
+/*! Break a verbatim line that is longer than any page is wide
+
+  Maxima's own line width (linel) is 79 characters, so its ASCII art fits
+  into 80 columns and is left alone. Text printed without line breaks
+  (printf in a loop) can be arbitrarily long, though: it ran off the paper,
+  and XeTeX crashed on a line of 1000 characters ("This can't happen (ext3)"
+  or a segmentation fault, depending on the version).
+ */
+wxString TexWrapVerbatim(const wxString &line) {
+  constexpr std::size_t maxColumns = 80;
+  if (line.Length() <= maxColumns)
+    return line;
+  wxString result;
+  for (std::size_t start = 0; start < line.Length(); start += maxColumns) {
+    if (start > 0)
+      result += wxS("\n");
+    result += line.Mid(start, maxColumns);
+  }
+  return result;
+}
 } // namespace
 
 wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filename,
@@ -1556,9 +1577,17 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
           line.RemoveLast();
         // A piece of a line that was split only to allow wrapping it
         // continues the line before.
-        if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n")))
+        line = TexProtectVerbatim(std::move(line));
+        if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n"))) {
+          // Take the line back out, so the whole of it gets wrapped.
           str.RemoveLast();
-        str += TexProtectVerbatim(std::move(line)) + wxS("\n");
+          const auto lineStart = str.rfind(wxS('\n'));
+          if (lineStart != wxString::npos) {
+            line = str.Mid(lineStart + 1) + line;
+            str.Truncate(lineStart + 1);
+          }
+        }
+        str += TexWrapVerbatim(line) + wxS("\n");
       } else {
         switch (tmp.GetTextStyle()) {
         case TS_LABEL:

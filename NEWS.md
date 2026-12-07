@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: output lines longer than 80 characters (text printed by
+  `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
+  crashed on one of 1000 characters.
 - Asking gnuplot which terminals it offers failed if gnuplot's path
   contained a blank, as in `C:\Program Files`; on Windows such an
   unquoted command line could even have run `C:\Program.exe`. The path is
