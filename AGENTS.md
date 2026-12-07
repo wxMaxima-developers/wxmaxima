@@ -735,6 +735,11 @@ a local TCP socket.
   the font ("Missing character" in a LuaTeX/XeTeX log) fails a test like an
   error does: the reader sees nothing there. When an export bug is found,
   add a case to `test/automatic_test_files/texExportSample.wxm`.
+  A plot that still has its gnuplot script is also written as a vector PDF
+  next to its PNG (`src/GnuplotPdf.{h,cpp}`: the script with every terminal
+  and output replaced by pdfcairo, run synchronously with
+  `Configuration::GnuplotCommand()`), and `\includegraphics` names no
+  extension, so every engine takes the PDF and falls back to the PNG.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
   wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of

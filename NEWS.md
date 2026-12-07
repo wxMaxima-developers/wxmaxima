@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
+  which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
+  so they stay sharp at any size. The PNG remains as the fallback.
 - LaTeX export: SVG plots and images (and GIF or WebP images) are written as
   PNG files. They used to be written in their own format, which no TeX
   engine can include, so the document didn't compile.
