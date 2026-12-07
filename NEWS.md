@@ -1,5 +1,14 @@
 # Current development version
 
+- LaTeX export of text cells and headings: `{`, `}`, `#`, `^` and `~` are
+  printed as themselves. Braces weren't escaped, which broke the document,
+  `#` became a "not equal" sign and `^` an accent on the next letter. A
+  non-breaking space no longer turns into `\sim`, the lines of a text cell
+  no longer run together, and Markdown arrows like `=>` work again.
+  Symbols from the symbols sidebar compile with every engine: `\mathbbm`
+  and `\Hbar` (which need a package the export doesn't load or don't exist)
+  are gone, ¬ is `\neg` instead of `\setminus` (also in Maxima's output),
+  and ⊽, ⇔, ⊄, ▶ and ↝ are translated.
 - LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
   were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
   "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.

@@ -924,9 +924,9 @@ wxString TextCell::ToTeX() const {
   text.Replace(wxS("\u00B3"), mathModeStart + wxS("^3") + mathModeEnd);
   text.Replace(wxS("\u221A"), mathModeStart + wxS("\\sqrt{}") + mathModeEnd);
   text.Replace(wxS("\u2148"),
-               mathModeStart + wxS("\\mathbbm{i}") + mathModeEnd);
+               mathModeStart + wxS("\\mathrm{i}") + mathModeEnd);
   text.Replace(wxS("\u2147"),
-               mathModeStart + wxS("\\mathbbm{e}") + mathModeEnd);
+               mathModeStart + wxS("\\mathrm{e}") + mathModeEnd);
   text.Replace(wxS("\u210f"), mathModeStart + wxS("\\hbar") + mathModeEnd);
   text.Replace(wxS("\u2203"), mathModeStart + wxS("\\exists") + mathModeEnd);
   text.Replace(wxS("\u2204"), mathModeStart + wxS("\\nexists") + mathModeEnd);
@@ -939,9 +939,13 @@ wxString TextCell::ToTeX() const {
   text.Replace(wxS("\u22bb"), mathModeStart + wxS("\\oplus") + mathModeEnd);
   text.Replace(wxS("\u22BC"),
                mathModeStart + wxS("\\overline{\\wedge}") + mathModeEnd);
-  text.Replace(wxS("\u22BB"),
+  text.Replace(wxS("\u22BD"),
                mathModeStart + wxS("\\overline{\\vee}") + mathModeEnd);
-  text.Replace(wxS("\u00AC"), mathModeStart + wxS("\\setminus") + mathModeEnd);
+  text.Replace(wxS("\u21D4"),
+               mathModeStart + wxS("\\Leftrightarrow") + mathModeEnd);
+  text.Replace(wxS("\u2284"),
+               mathModeStart + wxS("\\not\\subset") + mathModeEnd);
+  text.Replace(wxS("\u00AC"), mathModeStart + wxS("\\neg") + mathModeEnd);
   text.Replace(wxS("\u22C3"), mathModeStart + wxS("\\cup") + mathModeEnd);
   text.Replace(wxS("\u22C2"), mathModeStart + wxS("\\cap") + mathModeEnd);
   text.Replace(wxS("\u2286"), mathModeStart + wxS("\\subseteq") + mathModeEnd);
@@ -949,7 +953,7 @@ wxString TextCell::ToTeX() const {
   text.Replace(wxS("\u2288"),
                mathModeStart + wxS("\\not\\subseteq") + mathModeEnd);
   text.Replace(wxS("\u0127"), mathModeStart + wxS("\\hbar") + mathModeEnd);
-  text.Replace(wxS("\u0126"), mathModeStart + wxS("\\Hbar") + mathModeEnd);
+  text.Replace(wxS("\u0126"), mathModeStart + wxS("\\bar{H}") + mathModeEnd);
   text.Replace(wxS("\u2205"), mathModeStart + wxS("\\emptyset") + mathModeEnd);
   text.Replace(wxS("\u00BD"),
                mathModeStart + wxS("\\frac{1}{2}") + mathModeEnd);
@@ -1038,7 +1042,7 @@ wxString TextCell::ToTeX() const {
     text.Replace(wxS("#"), mathModeStart + wxS("\\neq") + mathModeEnd);
   }
   text.Replace(wxS("\u00A0"), wxS("~")); // A non-breakable space
-  text.Replace(wxS("\u219D"), mathModeStart + wxS("\\leadsto") + mathModeEnd);
+  text.Replace(wxS("\u219D"), mathModeStart + wxS("\\rightsquigarrow") + mathModeEnd);
   text.Replace(wxS("\u2192"),
                mathModeStart + wxS("\\rightarrow") + mathModeEnd);
   text.Replace(wxS("\u2794"),
