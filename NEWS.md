@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: a document with plots compiles with plain `latex`, too.
+  The DVI file it writes is now meant for dvipdfmx, which can include the
+  PNG plots; dvips, the default, only takes EPS images.
 - LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
   were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
   "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.
