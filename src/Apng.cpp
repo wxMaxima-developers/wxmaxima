@@ -112,8 +112,8 @@ std::uint32_t wxm::PngCrc(const unsigned char *data, std::size_t length,
                           std::uint32_t crc) {
   static const auto table = [] {
     std::array<std::uint32_t, 256> t{};
-    for (std::uint32_t n = 0; n < 256; ++n) {
-      std::uint32_t c = n;
+    for (std::size_t n = 0; n < t.size(); ++n) {
+      auto c = static_cast<std::uint32_t>(n);
       for (int k = 0; k < 8; ++k)
         c = (c & 1) ? (0xedb88320U ^ (c >> 1)) : (c >> 1);
       t[n] = c;
