@@ -89,6 +89,7 @@
 
 #include "wxMaxima.h"
 #include "wxMaximaArtProvider.h"
+#include "EmbeddedTranslations.h"
 
 // On wxGTK2 we support printing only if wxWidgets is compiled with gnome_print.
 // We have to force gnome_print support to be linked in static builds of
@@ -105,8 +106,14 @@
 #if defined wxUSE_LIBGNOMEPRINT
 #if wxUSE_LIBGNOMEPRINT
 #include <wx/html/forcelnk.h>
+
 FORCE_LINK(gnome_print)
 #endif
+#endif
+
+#ifdef WXM_EMBED_TRANSLATIONS
+// The translation catalogues, compiled in by src/CMakeLists.txt
+WXM_DECLARE_EMBEDDED(translations);
 #endif
 
 IMPLEMENT_APP_NO_MAIN(MyApp);
@@ -504,6 +511,12 @@ bool MyApp::OnInit() {
   // Said only once the log window exists (see appearanceLogMsg below for why)
   wxString translationsLogMsg;
   m_translations = std::make_unique<wxTranslations>();
+#ifdef WXM_EMBED_TRANSLATIONS
+  // wxTranslations owns the loader; this pointer is only for the log below.
+  auto *const embeddedTranslations =
+    new EmbeddedTranslationsLoader(WXM_EMBEDDED(translations));
+  m_translations->SetLoader(embeddedTranslations);
+#endif
   wxTranslations::Set(m_translations.get());
   {
     // If supported: Generate symbolic backtraces on crashes.
@@ -652,15 +665,24 @@ bool MyApp::OnInit() {
       }
     }
     wxTranslations::Get()->AddCatalog(wxS("wxMaxima"));
+#ifdef WXM_EMBED_TRANSLATIONS
+    if (!embeddedTranslations->LoadedEmbedded().IsEmpty())
+      translationsLogMsg = wxS("Translations: using the catalogue for ") +
+        wxJoin(embeddedTranslations->LoadedEmbedded(), wxS(',')) +
+        wxS(" that is compiled into wxMaxima");
+#endif
     /* Add standard wxWidgets catalogs ("wxstd" and possible port-specific catalogs). */
     /* returns false, if no suitable catalog was found, in this case log that.
        Not with wxLogMessage() here: no log target exists yet, so wx's
        wxLogGui fallback would stop the start-up with a modal dialog for a
        mere debug message (seen with a UI language whose wxstd catalogue
        isn't installed). */
-    if (wxTranslations::Get()->AddStdCatalog() == false)
-      translationsLogMsg =
+    if (wxTranslations::Get()->AddStdCatalog() == false) {
+      if (!translationsLogMsg.empty())
+        translationsLogMsg += wxS("\n");
+      translationsLogMsg +=
         wxS("Translations: no standard wxWidgets catalogs were found");
+    }
   }
 
   bool exitAfterEval = false;

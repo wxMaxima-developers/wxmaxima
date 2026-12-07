@@ -1,5 +1,13 @@
 # Current development version
 
+- On Windows and macOS the translations are now compiled into wxMaxima
+  itself instead of being searched for as `.mo` files, so they can neither
+  go missing nor be replaced by whoever can write to a directory wxMaxima
+  searches. Other builds can do the same with
+  `-DWXM_EMBED_TRANSLATIONS=ON`; distributions keep installing `.mo` files
+  by default. Large files are compiled in with `#embed` where the compiler
+  has it, and with the assembler's `.incbin` or a generated array
+  elsewhere (`cmake/WxmEmbed.cmake`).
 - LaTeX export: a document with plots compiles with plain `latex`, too.
   The DVI file it writes is now meant for dvipdfmx, which can include the
   PNG plots; dvips, the default, only takes EPS images.
