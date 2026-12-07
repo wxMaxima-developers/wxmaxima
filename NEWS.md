@@ -5,6 +5,115 @@
   Maxima, and wxMaxima records that as an animated PNG, which browsers play
   and the PDF shows as a still. The first one shows a command being typed
   and evaluated (issue #278).
+- LaTeX and Typst export: a fraction, root, list or set that was too wide
+  for the window no longer breaks the exported document. Where the window
+  wrapped its contents, the export started a new equation (`\]\[`) or a
+  new line inside `\frac{}` or `\sqrt{}`, which TeX refuses; now the
+  export is the same whatever the window width.
+- New command-line option `--export=<file>`: exports the opened worksheet
+  to HTML, LaTeX, Typst, PDF or a Maxima batch file (the extension picks
+  the format) and exits. Can be given several times; with `--batch` or
+  `--eval` the worksheet is evaluated first.
+- The LaTeX export is now compiled with pdflatex, lualatex, xelatex and
+  latex from several TeX Live versions, weekly and on pull requests that
+  change it (ctest label `tex_export`, workflow `tex_export`), so that a
+  change in TeX that breaks it is noticed before users do.
+- LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
+  were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
+  "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.
+  A named box shows its name above the box instead of only in a LaTeX
+  comment (GH #2709).
+- The help sidebar can be resized again when it is docked at the top or
+  bottom of the window. Its minimum height was 400 pixels (twice that on a
+  HiDPI GTK desktop), so there it took half the window and its border
+  could only be dragged away from the edge (GH #2711).
+- LaTeX export: strings are typeset as text, also inside an equation such
+  as `build_info()`'s output, where they lost their spaces and became
+  italic variables. A string with a `#` or `\` in it no longer breaks the
+  LaTeX document (GH #2708).
+- Page settings and a page view (discussion #2688). The configuration
+  dialog's "Printout settings" tab is now "Page settings", with a "Default"
+  tab and a "This document" tab: paper size, orientation, margins and print
+  scale, either the default ones or, saved in the document's .wxmx, the
+  document's own (also under Edit > Page Settings...). Printing and the PDF
+  export use them; `wxworksheettopdf()`'s `paper` and `landscape` options
+  still override them. View > Page View shows the worksheet as wide as the
+  printed page, lays matrices and images out as on paper, and marks each
+  page break with a dashed line, placed where printing will break the page.
+- In the page view, the area right of the page is shaded light gray (dark
+  gray in dark mode), so it is visible where the page ends.
+- The page view, the print preview, printing and the PDF export all
+  measure text as a 600 dpi printer does, whatever the screen's or the
+  printer's real resolution. A screen rounds every character's width to
+  whole pixels, which made a line up to ~2% shorter or longer than on
+  paper, and even 1200 dpi differs from 600 dpi by ~0.3%: enough to move a
+  line or page break between the page view, the preview and the printout.
+  The resolution can be changed in the page settings ("Measure text for"),
+  e.g. to a 1200 dpi printer's own, which makes its text fit exactly.
+  Each word is drawn where that measurement puts it, so words in the page
+  view no longer run into each other.
+- Printing took the margins as printer pixels, not millimetres: on a
+  600 dpi printer a 10 mm margin was less than half a millimetre wide.
+- On paper (printing and the PDF export) images now have the size they
+  have on screen, compared to the text. The printer's resolution was
+  counted twice, so every plot came out wider than the page and was shrunk
+  to its width, whatever its size in the worksheet.
+- Worksheets can be exported to Typst (`.typ`) via File → Export, and
+  "Copy as Typst" copies a selection as Typst markup (GH #2687).
+- Fixed wxMaxima occasionally aborting at startup with "int overflow in
+  wxConfig::Read" (seen on CI, and possible for any user with a build that
+  has wxWidgets' assertions on). Two ints were handed to the configuration
+  reader uninitialised: the AI chat provider setting in builds without the AI
+  tools, which also wrote that garbage into the configuration file, and the
+  "maximized"/"iconized" fields of wxWidgets' own window-geometry restore.
+
+- wxMaxima is now tested daily against Maxima's development version, so
+  that a change in Maxima that wxMaxima depends on is noticed within a day
+  rather than by the first user to build it. `test/MaximaContract.cmake`
+  lists, one test each, what wxMaxima assumes about Maxima beyond its
+  documented interface: the internal functions and variables wxMathML.lisp
+  uses, how prompts, questions and error messages look, and how help and
+  plots are handed over.
+- No more "id should first be reserved" assertion (GH #2660) on macOS when
+  a new window was opened after another had been closed, or when a
+  right-click menu of the table of contents was opened a second time. The
+  ids of the recent-documents menus and of a few popup menus were released
+  when the menu using them was destroyed, and asserted when used again.
+- wxPdfDocument, which the PDF export is made with, is now part of
+  wxMaxima's source code (in `thirdparty/wxpdfdoc`) instead of a git
+  submodule, so the export is built from GitHub's automatic "Source code"
+  archives, too. `thirdparty/update-wxpdfdoc.sh` refreshes the copy, and
+  `-DWXM_USE_WXPDFDOC=OFF` still builds without it.
+- The vendored wxPdfDocument now comes from upstream (utelle/wxpdfdoc,
+  branch `wxmaxima-features`, where our font fallback, tagged PDF and font
+  size fixes were merged) instead of our fork.
+- The log line and Help > Troubleshooting now say which SVG renderer the
+  loaded wxWidgets really uses, found by rendering a test image, instead of
+  trusting the wx/setup.h wxMaxima was compiled against. If the two disagree
+  (e.g. a second wxWidgets installed elsewhere) they say so, and the advice
+  on getting scalable plots names configure's options as well as CMake's.
+- Help > About names the libraries wxMaxima is made with, wxWidgets and
+  wxPdfDocument, with their web sites, and the third-party notices now
+  include wxPdfDocument's licence and those of the code it contains.
+- Ctrl+Z undoes the worksheet's last change even while the cursor sits in
+  a cell that wasn't edited since it got there. Before, the cell claimed the
+  undo for itself and nothing happened -- most visibly right after changing
+  a cell's type (Ctrl+Shift+1...7, Ctrl+Shift+Esc), which could not be undone.
+- Printing and the PDF export now fit a matrix shown in full (the
+  "show in full" setting, or `wx_matrix(..., oversized=full)`) that doesn't
+  fit the page. One that is too wide is shrunk to the width of the page, but
+  not below 60% of its size; one that would need more than that is split
+  into blocks of columns printed one below the other, each headed
+  "Columns m to n", as spreadsheets print. One taller than a page continues
+  on the next page between two rows, its brackets closed at the bottom of
+  each page and opened again on the next. Elided matrices print as before,
+  and the worksheet itself is unchanged.
+- Printing breaks pages like the PDF export: a heading is no longer left
+  alone at the bottom of a page, and what follows a page break cell is
+  printed (it used to be left out unless the page was full anyway).
+- The source tarball no longer contains a Python byte-code cache
+  (`locales/wxMaxima/__pycache__`), which had been committed by mistake
+  (#2715).
 
 # 26.12.0
 

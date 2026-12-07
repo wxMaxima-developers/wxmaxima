@@ -1096,19 +1096,25 @@ bool Cell::TeXNeedsGrowingDelimiters(const wxString &tex) {
   for (const auto &tall :
          {wxS("\\frac"), wxS("\\begin"), wxS("\\sum"), wxS("\\prod"),
           wxS("\\int"), wxS("\\lim"), wxS("\\left"), wxS("\\sqrt"),
-          wxS("\\overline"), wxS("\\fbox")})
+          wxS("\\overline"), wxS("\\boxed")})
     if (tex.Contains(tall))
       return true;
   return false;
 }
 
 wxString Cell::ListToTeX() const {
+  // Called for the contents of another cell: a numerator, a root's radicand,
+  // a list's elements, ... (a whole output is written by
+  // GroupCell::ToTeXCodeCell()). The window's line breaker marks soft breaks
+  // even inside a fraction once that fraction is shown in its linear form, so
+  // a line break must not end up here: "\\]\\[" in the middle of a \\frac{}
+  // is a TeX error, and the export has to be that of the unbroken expression
+  // anyway (GH #408) -- LaTeX breaks its lines itself. Only a label starts a
+  // new equation (unless nothing was written yet, which would leave an empty
+  // one in front).
   wxString retval;
   for (const Cell &tmp : OnList(this)) {
-    // A label or a forced line break starts a new equation -- unless nothing
-    // was written yet, which would only leave an empty one in front.
-    if ((!retval.IsEmpty()) &&
-        ((tmp.GetTextStyle() == TS_LABEL) || (tmp.BreakLineHere())))
+    if ((!retval.IsEmpty()) && (tmp.GetTextStyle() == TS_LABEL))
       retval += wxS("\\]\\[");
     retval += tmp.ToTeX();
   }
@@ -1120,12 +1126,12 @@ wxString Cell::ToTypst() const { return {}; }
 wxString Cell::ListToTypst() const {
   wxString retval;
   for (const Cell &tmp : OnList(this)) {
-    // A label or a forced line break starts a new line of the equation --
-    // unless nothing was written yet. In Typst maths a backslash followed by
-    // a space is a line break.
+    // A label starts a new line of the equation -- unless nothing was written
+    // yet. In Typst maths a backslash followed by a space is a line break.
+    // As in ListToTeX(), the window's soft line breaks don't count.
     if ((!retval.IsEmpty()) &&
         ((tmp.GetTextStyle() == TS_LABEL) ||
-         (tmp.GetTextStyle() == TS_USERLABEL) || (tmp.BreakLineHere())))
+         (tmp.GetTextStyle() == TS_USERLABEL)))
       retval += wxS(" \\ ");
     retval = wxm::typst::Join(retval, tmp.ToTypst());
   }

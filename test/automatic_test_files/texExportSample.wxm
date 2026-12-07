@@ -1,0 +1,169 @@
+/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/
+/* [ Created with wxMaxima version 26.12.0 ] */
+/* [wxMaxima: title   start ]
+LaTeX export sample: everything at once
+   [wxMaxima: title   end   ] */
+
+
+/* [wxMaxima: comment start ]
+This worksheet is exported to LaTeX by the ctests labelled tex_export, and the
+result compiled with every TeX engine that is installed (see
+test/check-tex-export.cmake). It tries to contain one of everything wxMaxima
+can put into a .tex file, so that a change in an engine or a package shows up
+here first. Add to it whenever an export bug is found.
+   [wxMaxima: comment end   ] */
+
+
+/* [wxMaxima: section start ]
+Text that needs escaping: # $ % & _ { } ~ ^ \ < > | "quotes" and `backticks'
+   [wxMaxima: section end   ] */
+
+
+/* [wxMaxima: comment start ]
+Characters LaTeX treats specially: # $ % & _ { } ~ ^ \ < > | -- --- ... ''
+Non-ASCII text: Größe, naïve, façade, Ærø, µ, °, €, ©, ½, ≤ ≥ ≠ ∞ → α β γ Ω.
+A link: https://wxmaxima-developers.github.io/wxmaxima/?a=1&b=2#anchor_x
+ * a bullet point
+ * another one, with 100% & more
+ * and a last one
+   [wxMaxima: comment end   ] */
+
+
+/* [wxMaxima: subsect start ]
+Elementary 2D maths
+   [wxMaxima: subsect end   ] */
+
+
+/* [wxMaxima: input   start ] */
+/* A comment in code: # $ % & _ { } ~ ^ \ */
+(a+b)/(c-d) + sqrt(x^2+1) + abs(y/z) + conjugate(w)*%i;
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+x[1]^2 + x[i,j]^(n+1) + %e^(-t^2/2) + %pi*%gamma + inf + minf;
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+[alpha, beta, gamma, Delta, Omega, %alpha, %phi, theta, lambda, mu];
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+'integrate(f(x),x,a,b) + 'sum(1/k^2,k,1,inf) + 'product(k,k,1,n)
+  + 'limit(sin(x)/x,x,0) + 'diff(f(x),x,2) + 'diff(g(x,y),x,1,y,1);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+'integrate(exp(-x^2),x,minf,inf) = integrate(exp(-x^2),x,minf,inf);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+at(diff(f(x),x),x=0);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: subsect start ]
+Structures
+   [wxMaxima: subsect end   ] */
+
+
+/* [wxMaxima: input   start ] */
+M: matrix([1,x/2,sqrt(3)],[a[1],b^2,-1],[%pi,%e,0]);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+M^^2;
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+{1,2,3}; [a,[b,c],"a string with $ and % and \\"];
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+box(x^2+1); box(y/2, "named"); rembox(box(z));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+f(x) := x^2 + 1; f(t[0]);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+"#$%&_{}~^\\ in a string";
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: subsect start ]
+Long output that is broken into lines
+   [wxMaxima: subsect end   ] */
+
+
+/* [wxMaxima: input   start ] */
+expand((x+y+1)^9);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+100!;
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+float(%pi); bfloat(%pi), fpprec=60; 1.5e-20; 2/3;
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: subsect start ]
+Printed text, plots and tables
+   [wxMaxima: subsect end   ] */
+
+
+/* [wxMaxima: input   start ] */
+print("Printed text: # $ % & _ { } ~ ^", x^2)$
+disp(a/b)$
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+wxdraw2d(explicit(sin(x),x,0,2*%pi), title="A plot")$
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+table_form([[1,2],[x,y^2]]);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+set_display('ascii)$
+(x+1)/(y-1);
+set_display('xml)$
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: heading5 start ]
+A heading five
+   [wxMaxima: heading5 end   ] */
+
+
+/* [wxMaxima: heading6 start ]
+A heading six
+   [wxMaxima: heading6 end   ] */
+
+
+/* [wxMaxima: comment start ]
+The end.
+   [wxMaxima: comment end   ] */
+
+
+
+/* Old versions of Maxima abort on loading files that end in a comment. */
+"Created with wxMaxima 26.12.0"$

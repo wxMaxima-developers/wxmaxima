@@ -28,6 +28,7 @@
 #include "main.h"
 #include "BuildConfig.h"
 #include "Maxima.h"
+#include "ExportFormat.h"
 #include "Dirstructure.h"
 #include "CommandLine.h"
 #include "FileOpenKind.h"
@@ -816,6 +817,27 @@ bool MyApp::OnInit() {
     LoggingMessageDialog::SetNonInteractive();
   }
 
+  if (!cmdLine.exports.empty()) {
+    // One worksheet is exported per run: with several files every window
+    // would write the same export files.
+    if (cmdLine.filesToOpen.size() != 1) {
+      wxMessageOutput::Get()->Printf(
+        _("--export needs exactly one file to export.\n"));
+      exit(wxMaxima::EXIT_EXPORT_FAILED);
+    }
+    for (const auto &file : cmdLine.exports)
+      if (!wxm::ExportFormatFromFileName(file)) {
+        wxMessageOutput::Get()->Printf(
+          _("--export: the name of %s has to end in .html, .tex, .typ, .pdf "
+            "or .mac.\n"),
+          file);
+        exit(wxMaxima::EXIT_EXPORT_FAILED);
+      }
+    wxMaxima::RequestExports(cmdLine.exports);
+    // Nothing may wait for a click on the way.
+    LoggingMessageDialog::SetNonInteractive();
+  }
+
   wxInitAllImageHandlers();
 
   wxFileSystem::AddHandler(new wxZipFSHandler);
@@ -913,10 +935,10 @@ bool MyApp::OnInit() {
     for (const auto &fileToOpen : openable)
       NewWindow(fileToOpen, evalOnStartup, exitAfterEval);
     // Nothing the user asked for can be opened: they have been told, and an
-    // empty window isn't what they wanted. A batch run reports it the way it
-    // reports a file that doesn't exist.
+    // empty window isn't what they wanted. A batch or export run reports it
+    // the way it reports a file that doesn't exist.
     if (openable.empty()) {
-      if (exitAfterEval)
+      if (exitAfterEval || !cmdLine.exports.empty())
         exit(wxMaxima::EXIT_FILE_OPEN_FAILED);
       return false;
     }

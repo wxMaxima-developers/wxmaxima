@@ -122,6 +122,8 @@ struct Settings {
   std::optional<wxString> maxima;
   //! --screenshot: the PNG file to write, made absolute
   std::optional<wxString> screenshot;
+  //! Every --export file, in the order given, made absolute
+  std::vector<wxString> exports;
   //! What --lisp, --extra-args and --use-version add to Maxima's command line
   wxString extraMaximaArgs;
   //! The positional arguments, as given (the files --diff compares)

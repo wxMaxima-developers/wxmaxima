@@ -1377,6 +1377,7 @@ Usually you can start programs with a graphical user interface just by clicking 
 - `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
 - `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
 - `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always.
 - `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 
 Instead of a minus, some operating systems might use a dash in front of the command-line switches.
@@ -1391,6 +1392,8 @@ A successful run exits with status 0. A batch run that had to stop before finish
 - `93`: Saving the worksheet failed.
 - `94`: The data of an image in the worksheet could not be loaded.
 - `95`: An image in the worksheet could not be decoded (only checked with `--debug`).
+- `96`: `--screenshot` could not show or save what it was asked for.
+- `97`: `--export` could not write a file, or doesn't know the format its name asks for.
 
 ______________________________________________________________________
 
