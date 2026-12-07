@@ -1,5 +1,9 @@
 # Current development version
 
+- Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
+  and `wxmaxima-en.epub` in the documentation directory when pandoc is
+  found but the PDF and EPUB manuals were not built (`make pdf`,
+  `make epub`), which is what a plain build does.
 - LaTeX and Typst export: a fraction, root, list or set that was too wide
   for the window no longer breaks the exported document. Where the window
   wrapped its contents, the export started a new equation (`\]\[`) or a
