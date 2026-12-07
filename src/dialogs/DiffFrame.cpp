@@ -19,6 +19,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "DiffFrame.h"
+#include "ClipboardText.h"
 #include "XmlTree.h"
 #include "DiffAlgorithm.h"
 #include "DiffScrollSync.h"
@@ -774,7 +775,7 @@ void DiffFrame::OnCopyCommand(wxCommandEvent &event) {
   else if (id == EventIDs::popid_copy_link) {
     const wxString &link = ws->GetContextMenuLink();
     if (!link.empty() && wxTheClipboard->Open()) {
-      wxTheClipboard->SetData(new wxTextDataObject(link));
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(link));
       wxTheClipboard->Close();
     }
   }

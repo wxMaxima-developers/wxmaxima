@@ -1,5 +1,8 @@
 # Current development version
 
+- With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
+  characters reached programs that ask for the old `STRING` clipboard
+  format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
 - LaTeX export: output lines longer than 80 characters (text printed by
   `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
   crashed on one of 1000 characters.

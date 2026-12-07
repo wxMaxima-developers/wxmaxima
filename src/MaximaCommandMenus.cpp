@@ -25,6 +25,7 @@
 */
 
 #include "MaximaCommandMenus.h"
+#include "ClipboardText.h"
 #include "dialogs/PageSettingsPanel.h"
 #include "graphical_io/PdfExport.h"
 #include <algorithm>
@@ -1673,7 +1674,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
         m_wxMaxima.GetWorksheet()->SetSaved(false);
       }
       if (wxTheClipboard->Open()) {
-        wxTheClipboard->SetData(new wxTextDataObject(uuid));
+        wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(uuid));
         wxTheClipboard->Close();
       }
     }
@@ -2487,7 +2488,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_copy_link){
     const wxString &link = m_wxMaxima.GetWorksheet()->GetContextMenuLink();
     if (!link.empty() && wxTheClipboard->Open()) {
-      wxTheClipboard->SetData(new wxTextDataObject(link));
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(link));
       wxTheClipboard->Close();
     }
   }

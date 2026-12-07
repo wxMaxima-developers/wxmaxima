@@ -31,6 +31,7 @@
 */
 
 #include "Worksheet.h"
+#include "ClipboardText.h"
 #include "TypstMarkup.h"
 #include "graphical_io/PdfExport.h"
 #include "BTextCtrl.h"
@@ -2640,7 +2641,7 @@ bool Worksheet::Copy(bool astext) const {
                  _("Bug: The clipboard is already opened"));
     if (!wxTheClipboard->Open())
       return false;
-    wxTheClipboard->SetData(new wxTextDataObject(GetString()));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(GetString()));
     wxTheClipboard->Close();
     return true;
   }
@@ -2788,7 +2789,7 @@ std::unique_ptr<wxDataObject> Worksheet::CreateSelectionDataObject() const {
   data->Add(new LazyDataObject(m_rtfFormat, rtf));
   data->Add(new LazyDataObject(m_rtfFormat2, rtf));
   data->Add(new LazyDataObject(m_rtfFormat3, rtf), true);
-  data->Add(new wxTextDataObject(contents->text));
+  data->Add(new wxm::ClipboardTextDataObject(contents->text));
   data->Add(new LazyBitmapDataObject(bitmap));
 #ifdef __WXQT__
   // On wxQt the bitmap above reaches nobody -- see LazyPngDataObject.
@@ -2910,7 +2911,7 @@ bool Worksheet::CopyCSV() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(csv));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(csv));
     wxTheClipboard->Close();
     return true;
   }
@@ -2948,7 +2949,7 @@ bool Worksheet::CopyMathML() const {
     data->Add(new MathMLDataObject(s), true);
     data->Add(new MathMLDataObject2(s), true);
     // A fallback for communicating with non-mathML-aware programs
-    data->Add(new wxTextDataObject(s));
+    data->Add(new wxm::ClipboardTextDataObject(s));
     // wxMathML is a HTML5 flavour, as well.
     // See
     // https://github.com/fred-wang/Mathzilla/blob/master/mathml-copy/lib/copy-mathml.js#L21
@@ -2988,7 +2989,7 @@ bool Worksheet::CopyMatlab() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(result));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(result));
     wxTheClipboard->Close();
     return true;
   }
@@ -3038,7 +3039,7 @@ bool Worksheet::CopyTypst() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(s));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(s));
     wxTheClipboard->Close();
     return true;
   }
@@ -3082,7 +3083,7 @@ bool Worksheet::CopyTeX() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(s));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(s));
     wxTheClipboard->Close();
     return true;
   }
@@ -3115,7 +3116,7 @@ bool Worksheet::CopyText() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(result));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(result));
     wxTheClipboard->Close();
     return true;
   }
@@ -3215,7 +3216,7 @@ std::unique_ptr<wxDataObject> Worksheet::CreateCellsDataObject() const {
   data->Add(new LazyDataObject(m_rtfFormat, rtf));
   data->Add(new LazyDataObject(m_rtfFormat2, rtf));
   data->Add(new LazyDataObject(m_rtfFormat3, rtf), true);
-  data->Add(new wxTextDataObject(contents->text));
+  data->Add(new wxm::ClipboardTextDataObject(contents->text));
   data->Add(new wxmDataObject(contents->wxm));
   data->Add(new LazyDataObject(
               m_xmlFormat,
@@ -3270,7 +3271,7 @@ Worksheet::CreateIndependentDataObject(const ClipboardContents &contents) {
       data->Add(new RtfDataObject3(rtf), true);
     }
   }
-  data->Add(new wxTextDataObject(contents.text));
+  data->Add(new wxm::ClipboardTextDataObject(contents.text));
   // An invalid bitmap means it could not be drawn.
   if (contents.bitmap.IsOffered() && contents.bitmap.Get().IsOk())
     data->Add(new wxBitmapDataObject(contents.bitmap.Get()));
@@ -4871,7 +4872,7 @@ bool Worksheet::CopyHTML() const {
   // makes string endings disappear -- see the identical workaround for
   // wxHTMLDataObject in CopyMathML().
   data->Add(new wxHTMLDataObject(html + wxS('\0')), true);
-  data->Add(new wxTextDataObject(html));
+  data->Add(new wxm::ClipboardTextDataObject(html));
 
   wxTheClipboard->SetData(data);
   wxTheClipboard->Close();
@@ -6452,7 +6453,7 @@ void Worksheet::CheckUnixCopy() {
       wxString data = GetString();
       wxLogMessage(_("Middle-click clipboard data: %s"),
                    static_cast<const char*>(data.mb_str()));
-      wxTheClipboard->SetData(new wxTextDataObject(data));
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(data));
       wxTheClipboard->Close();
     }
     wxTheClipboard->UsePrimarySelection(false);

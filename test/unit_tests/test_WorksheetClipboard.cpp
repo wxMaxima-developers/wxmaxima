@@ -111,9 +111,11 @@
 #include "cells/LabelCell.h"
 #include "cells/TextCell.h"
 #include "AttachmentSource.h"
+#include "ClipboardText.h"
 #include "WXMXformat.h"
 
 #include <array>
+#include <clocale>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -290,6 +292,53 @@ static void CheckPdfFlavour(const wxDataObject &data) {
   const std::string pdf = GetData(data, Pdfout::GetDataFormat());
   REQUIRE(pdf.rfind("%PDF-", 0) == 0);
   REQUIRE(pdf.find("%%EOF") != std::string::npos);
+}
+
+/*! Every text flavour carries the text, even where the locale can't encode it.
+
+  GTK offers wxTextDataObject's text as STRING, too, encoded in the C
+  library's locale, which fails for non-ASCII text in the "C" locale. Before
+  wxWidgets 3.3.4 a composite hid that by handing every format its child's
+  preferred-format bytes; since 3.3.4 the STRING flavour came out empty and
+  the scenarios above failed (GH #2748). The object is asked directly here,
+  as 3.3.4's composite does, so wxWidgets 3.2 catches a regression, too.
+*/
+SCENARIO("Every text flavour on the clipboard carries the text (GH #2748)") {
+  GIVEN("a non-ASCII text in the C locale") {
+    // Restores the locale even if a REQUIRE below fails
+    struct CLocale {
+      std::string saved = std::setlocale(LC_CTYPE, nullptr);
+      CLocale() { std::setlocale(LC_CTYPE, "C"); }
+      ~CLocale() { std::setlocale(LC_CTYPE, saved.c_str()); }
+    } cLocale;
+    // A Greek letter and a multiplication dot, which ASCII can't encode
+    const wxString text = wxString::FromUTF8("\xce\xb1\xc2\xb7x");
+    wxm::ClipboardTextDataObject data(text);
+
+    THEN("every format it advertises has data") {
+      const std::vector<wxDataFormat> fmts = GetFormats(data);
+      REQUIRE(!fmts.empty());
+      for (const auto &format : fmts) {
+        const size_t size = data.GetDataSize(format);
+        REQUIRE(size > 0);
+        std::vector<char> buf(size);
+        REQUIRE(data.GetDataHere(format, buf.data()));
+      }
+    }
+    THEN("the legacy STRING flavour is the UTF-8 text a composite used to "
+         "hand out") {
+      if (HasFormat(GetFormats(data), wxDataFormat(wxDF_TEXT)) &&
+          wxTextDataObject(text).GetDataSize(wxDF_TEXT) == 0)
+        REQUIRE(GetData(data, wxDataFormat(wxDF_TEXT)) ==
+                GetData(data, wxDataFormat(wxDF_UNICODETEXT)));
+    }
+    THEN("an encodable text keeps wxWidgets' own encoding") {
+      wxm::ClipboardTextDataObject ascii(wxS("abc"));
+      wxTextDataObject plain(wxS("abc"));
+      for (const auto &format : GetFormats(ascii))
+        REQUIRE(GetData(ascii, format) == GetData(plain, format));
+    }
+  }
 }
 
 SCENARIO("The whole-cell (cut/copy-cells) clipboard object is well-formed") {
