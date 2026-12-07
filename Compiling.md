@@ -222,6 +222,31 @@ The package is called `libfribidi-dev` on Debian/Ubuntu, `fribidi-devel` on
 Fedora/RHEL and SLES/openSUSE, `fribidi` on Homebrew/MacPorts/Arch, and
 `mingw-w64-x86_64-fribidi` under MSYS2.
 
+## Translations: compiled in or installed as files
+
+`WXM_EMBED_TRANSLATIONS` decides where wxMaxima's translations go. With it
+`ON` (the default on Windows and macOS) the catalogues of every language are
+compiled into the binary as one zip archive (about 2.3 MB), no `.mo` files
+are installed, and wxMaxima prefers those catalogues over any it might find
+on disk. With it `OFF` (the default elsewhere) the `.mo` files are installed
+to `share/locale/<language>/LC_MESSAGES/wxMaxima.mo`, as distributions
+usually want them (for language packs, for example). A self-contained build
+such as an AppImage should turn it on. Either way the translations need
+gettext's `msgfmt` at build time. wxWidgets' own catalogues (`wxstd.mo`)
+always come from the wxWidgets installation.
+
+`WXM_EMBED_HELP` does the same for the HTML manual (about 6 MB as a zip
+archive, pictures and translated manuals included), with the same defaults.
+The manual's files are still installed to `share/doc/wxmaxima`; wxMaxima
+itself unpacks the compiled-in copy into its configuration directory on
+start-up (only the files that differ are written) and shows that one.
+
+Large files are compiled in with `#embed` where the compiler offers it
+(GCC 15, Clang 19 and newer), with the assembler's `.incbin` with older GCC
+and Clang, and as a generated array with MSVC; see `cmake/WxmEmbed.cmake`.
+`-DWXM_EMBED_METHOD=array` forces the array, should a toolchain's assembler
+not understand `.incbin`.
+
 ## Creating a standalone wxMaxima
 
 wxMaxima, if linked statically, is pretty standalone and therefore fit for

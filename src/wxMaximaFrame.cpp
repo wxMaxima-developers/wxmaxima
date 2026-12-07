@@ -37,6 +37,7 @@
 #include "ToolbarPane.h"
 #include "ArtProvider.h"
 #include "Dirstructure.h"
+#include "EmbeddedHelp.h"
 #include "MenuHelpString.h"
 #include <string>
 #include <memory>
@@ -2270,13 +2271,16 @@ wxString wxMaximaFrame::wxMaximaManualLocation() {
   }
   wxString lang_short = lang_long.Left(lang_long.Find('_'));
 
-  helpfile =
-    Dirstructure::Get()->HelpDir() + wxS("/wxmaxima.") + lang_long + ".html";
+  // A manual compiled into wxMaxima (WXM_EMBED_HELP) wins over an installed
+  // one; Directory() is empty if there is none.
+  wxString helpDir = wxm::EmbeddedHelp::Directory(Dirstructure::UserConfDir());
+  if (helpDir.IsEmpty())
+    helpDir = Dirstructure::Get()->HelpDir();
+  helpfile = helpDir + wxS("/wxmaxima.") + lang_long + ".html";
   if (!wxFileExists(helpfile))
-    helpfile = Dirstructure::Get()->HelpDir() + wxS("/wxmaxima.") + lang_short +
-      ".html";
+    helpfile = helpDir + wxS("/wxmaxima.") + lang_short + ".html";
   if (!wxFileExists(helpfile))
-    helpfile = Dirstructure::Get()->HelpDir() + wxS("/wxmaxima.html");
+    helpfile = helpDir + wxS("/wxmaxima.html");
 
   /* If wxMaxima is called via ./wxmaxima-local directly from the build
    * directory and *not* installed */
