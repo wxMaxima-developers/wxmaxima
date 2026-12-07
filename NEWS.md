@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: output lines longer than 80 characters (text printed by
+  `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
+  crashed on one of 1000 characters.
 - LaTeX export: a document with plots compiles with plain `latex`, too.
   The DVI file it writes is now meant for dvipdfmx, which can include the
   PNG plots; dvips, the default, only takes EPS images.
