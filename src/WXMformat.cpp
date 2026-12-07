@@ -362,17 +362,26 @@ namespace Format {
       }
       break;
     case GC_TYPE_TEXT:
+    case GC_TYPE_ATTACHMENT:
+      // A .wxm or a .mac is plain text and can't carry the file an
+      // attachment holds: it becomes the comment older versions show instead
+      // of it, which says what is missing.
       if (wxm)
-        retval << Headers.GetStart(groupType) << '\n'
-               << EscapeWXMTextContent(cell->GetEditable()->ToString(true)) << '\n'
-               << Headers.GetEnd(groupType) << '\n';
+        retval << Headers.GetStart(WXM_COMMENT) << '\n'
+               << EscapeWXMTextContent(
+                    (groupType == GC_TYPE_ATTACHMENT)
+                    ? cell->AttachmentFallbackText()
+                    : cell->GetEditable()->ToString(true)) << '\n'
+               << Headers.GetEnd(WXM_COMMENT) << '\n';
       else {
         // A .mac is a Maxima program, which the user may have written in an
         // editor: its comments come back as they were read (GH #2353). Only
         // a text that would end its comment early, or leave it open, is
         // escaped (GH #1907), by the word joiners a .wxm uses, which
         // ParseMACContents() removes again.
-        const wxString text = cell->GetEditable()->ToString(true);
+        const wxString text = (groupType == GC_TYPE_ATTACHMENT)
+          ? cell->AttachmentFallbackText()
+          : cell->GetEditable()->ToString(true);
         retval << wxS("/* ")
                << (IsMaximaCommentBody(text) ? text : InsertWordJoiners(text))
                << wxS(" */\n");
