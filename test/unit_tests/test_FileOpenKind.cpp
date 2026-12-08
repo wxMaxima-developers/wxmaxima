@@ -206,6 +206,52 @@ SCENARIO("File names are quoted for Maxima") {
   }
 }
 
+SCENARIO("Files dropped onto the worksheet") {
+  using wxm::ClassifyDroppedFile;
+  using wxm::FileDropAction;
+  GIVEN("no key held") {
+    THEN("worksheets are opened, as before attachments existed") {
+      CHECK(ClassifyDroppedFile(wxS("/x/a.wxmx"), false, false) == FileDropAction::OpenWorksheet);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.WXM"), false, false) == FileDropAction::OpenWorksheet);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.wxmx~"), false, false) == FileDropAction::OpenWorksheet);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.mac"), false, false) == FileDropAction::OpenWorksheet);
+      CHECK(ClassifyDroppedFile(wxS("/x/content.xml"), false, false) == FileDropAction::OpenWorksheet);
+    }
+    THEN("images become image cells") {
+      CHECK(ClassifyDroppedFile(wxS("/x/a.png"), false, false) == FileDropAction::InsertImage);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.JPG"), false, false) == FileDropAction::InsertImage);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.gif.gif"), false, false) == FileDropAction::InsertImage);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.svgz"), false, false) == FileDropAction::InsertImage);
+    }
+    THEN("a text file's name is inserted") {
+      CHECK(ClassifyDroppedFile(wxS("/x/notes.txt"), false, false) == FileDropAction::InsertFileName);
+    }
+    THEN("everything else is attached, scripts and programs included") {
+      CHECK(ClassifyDroppedFile(wxS("/x/report.pdf"), false, false) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/data.csv"), false, false) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/package.lisp"), false, false) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/setup.exe"), false, false) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/Makefile"), false, false) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/archive.zip"), false, false) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/mycontent.xml"), false, false) == FileDropAction::Attach);
+    }
+  }
+  GIVEN("Shift held") {
+    THEN("any file's name is inserted") {
+      CHECK(ClassifyDroppedFile(wxS("/x/a.wxmx"), true, false) == FileDropAction::InsertFileName);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.pdf"), true, false) == FileDropAction::InsertFileName);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.png"), true, true) == FileDropAction::InsertFileName);
+    }
+  }
+  GIVEN("Ctrl held") {
+    THEN("any file is attached, worksheets and images too") {
+      CHECK(ClassifyDroppedFile(wxS("/x/a.wxmx"), false, true) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.png"), false, true) == FileDropAction::Attach);
+      CHECK(ClassifyDroppedFile(wxS("/x/a.txt"), false, true) == FileDropAction::Attach);
+    }
+  }
+}
+
 int main(int argc, char *argv[]) {
   wxInitializer init;
   return Catch::Session().run(argc, argv);

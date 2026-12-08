@@ -1319,41 +1319,49 @@ wxMaxima::~wxMaxima() {
 
 #if wxUSE_DRAG_AND_DROP
 
-bool MyDropTarget::OnDropFiles(wxCoord WXUNUSED(x), wxCoord WXUNUSED(y),
+bool MyDropTarget::OnDropFiles(wxCoord x, wxCoord y,
                                const wxArrayString &files) {
-  if(!m_wxmax->GetWorksheet())
+  Worksheet *worksheet = m_wxmax->GetWorksheet();
+  if(!worksheet)
     return false;
+
+  // Read once: the user may let go of the key while a long list of files is
+  // handled. WXK_CONTROL is the Cmd key on macOS.
+  const bool insertName = wxGetKeyState(WXK_SHIFT);
+  const bool attach = wxGetKeyState(WXK_CONTROL);
+  // Images and attachments go where they were dropped. Only the first file
+  // moves the cursor: each insertion leaves it behind the new cell, so the
+  // others follow in the order they were dropped in.
+  bool cursorMoved = false;
+  auto moveCursor = [&]() {
+    if (!cursorMoved)
+      worksheet->MoveHCaretToDropPoint(wxPoint(x, y));
+    cursorMoved = true;
+  };
 
   bool success = true;
   for(const auto &file:files)
     {
-      if (wxGetKeyState(WXK_SHIFT) || file.Lower().EndsWith(wxS(".txt"))) {
-        m_wxmax->GetWorksheet()->InsertText(file);
-      }
-      else if (file.Lower().EndsWith(wxS(".wxm")) ||
-               file.Lower().EndsWith(wxS(".wxm~")) ||
-               file.Lower().EndsWith(wxS("contents.xml")) ||
-               file.Lower().EndsWith(wxS(".mac")) ||
-               file.Lower().EndsWith(wxS(".wxmx")) ||
-               file.Lower().EndsWith(wxS(".wxmx~"))) {
-        if (m_wxmax->GetWorksheet()->IsEmpty())
-          {
-            m_wxmax->m_fileIO.OpenFile(file);
-            continue;
-          }
+      switch (wxm::ClassifyDroppedFile(file, insertName, attach)) {
+      case wxm::FileDropAction::InsertFileName:
+        worksheet->InsertText(file);
+        break;
+      case wxm::FileDropAction::OpenWorksheet:
+        if (worksheet->IsEmpty())
+          m_wxmax->m_fileIO.OpenFile(file);
         else
           MyApp::NewWindow(file);
-      }
-      else if (file.Lower().EndsWith(wxS(".png")) ||
-               file.Lower().EndsWith(wxS(".jpeg")) ||
-               file.Lower().EndsWith(wxS(".jpg")) ||
-               file.Lower().EndsWith(wxS(".gif")) ||
-               file.Lower().EndsWith(wxS(".svg")) ||
-               file.Lower().EndsWith(wxS(".svgz"))) {
+        break;
+      case wxm::FileDropAction::InsertImage:
+        moveCursor();
         m_wxmax->LoadImage(file);
+        break;
+      case wxm::FileDropAction::Attach:
+        moveCursor();
+        if (!worksheet->InsertAttachment(file))
+          success = false;
+        break;
       }
-      else
-        success = false;
     }
   return success;
 }
