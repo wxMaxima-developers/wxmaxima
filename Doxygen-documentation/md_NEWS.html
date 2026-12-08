@@ -73,6 +73,8 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li>LaTeX export: letters and signs Latin Modern lacks (Cyrillic, arrows like ↖, ...) are taken from a fallback font (FreeSerif or DejaVu, if installed) with LuaLaTeX and XeLaTeX, instead of silently missing. In maths, letters other than Latin and Greek ones are set in the text font (as umlauts already were), since the maths fonts have none of them.</li>
+<li>The LaTeX export test also compiles the sample of all cell types and the manual testbench.</li>
 <li>LaTeX export: fractions nested more than 8 deep are written as <code>1/(1+1/(...))</code>. XeLaTeX gave up on a long continued fraction ("DVI stack
   exceeded limit"), and below the second level TeX doesn't make the fractions any smaller anyway.</li>
 <li>LaTeX export: SVG plots and images (and GIF or WebP images) are written as PNG files. They used to be written in their own format, which no TeX engine can include, so the document didn't compile.</li>
