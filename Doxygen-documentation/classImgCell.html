@@ -128,6 +128,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>CompressedGnuplotSour
 <tr class="memitem:aefb8bdaacf6d2957ca76e963a929a83e"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#aefb8bdaacf6d2957ca76e963a929a83e">GnuplotSource</a> () const override</td></tr>
 <tr class="memdesc:aefb8bdaacf6d2957ca76e963a929a83e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file with gnuplot commands that created this file.  <br /></td></tr>
 <tr class="separator:aefb8bdaacf6d2957ca76e963a929a83e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a9840626993f2cda3a429a4c7689aca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a3a9840626993f2cda3a429a4c7689aca">GnuplotSourceNeedsApproval</a> () const override</td></tr>
+<tr class="memdesc:a3a9840626993f2cda3a429a4c7689aca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does running <a class="el" href="classImgCell.html#a798227d685590072eb80fd9890558bc0" title="Tell the image which gnuplot files it was made from.">GnuplotSource()</a> need the user's OK first?  <br /></td></tr>
+<tr class="separator:a3a9840626993f2cda3a429a4c7689aca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7ca85da7a53099c90417b19bff2457ae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a7ca85da7a53099c90417b19bff2457ae">ApproveGnuplotSource</a> () override</td></tr>
+<tr class="memdesc:a7ca85da7a53099c90417b19bff2457ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user agreed to run <a class="el" href="classImgCell.html#a798227d685590072eb80fd9890558bc0" title="Tell the image which gnuplot files it was made from.">GnuplotSource()</a>  <br /></td></tr>
+<tr class="separator:a7ca85da7a53099c90417b19bff2457ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa49e0d26994410f2f1c3254fbf89d460"><td class="memItemLeft" align="right" valign="top"><a id="aa49e0d26994410f2f1c3254fbf89d460" name="aa49e0d26994410f2f1c3254fbf89d460"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>LoadImage</b> (const wxString &amp;image, bool remove=true)</td></tr>
 <tr class="separator:aa49e0d26994410f2f1c3254fbf89d460"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -944,6 +950,35 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 <p>Defined in <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a> and <a class="el" href="classEditorCell.html" title="This class defines what the user sees as input cell.">EditorCell</a> </p>
 
 <p>Reimplemented in <a class="el" href="classEditorCell.html#add4b1605ec516805a42af9d667fdf641">EditorCell</a>, and <a class="el" href="classGroupCell.html#ac592a77ab3fed321981f25d68cc16234">GroupCell</a>.</p>
+
+</div>
+</div>
+<a id="a7ca85da7a53099c90417b19bff2457ae" name="a7ca85da7a53099c90417b19bff2457ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ca85da7a53099c90417b19bff2457ae">&#9670;&#160;</a></span>ApproveGnuplotSource()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ImgCell::ApproveGnuplotSource </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The user agreed to run <a class="el" href="classImgCell.html#a798227d685590072eb80fd9890558bc0" title="Tell the image which gnuplot files it was made from.">GnuplotSource()</a> </p>
+
+<p>Reimplemented from <a class="el" href="classCell.html#af47a8ae0e8d28096c60b54599501aca3">Cell</a>.</p>
 
 </div>
 </div>
@@ -2840,6 +2875,36 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 <p>The name of the file with gnuplot commands that created this file. </p>
 
 <p>Implements <a class="el" href="classImgCellBase.html#acebee5f9f73df2724650f4b28ef295e8">ImgCellBase</a>.</p>
+
+</div>
+</div>
+<a id="a3a9840626993f2cda3a429a4c7689aca" name="a3a9840626993f2cda3a429a4c7689aca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a9840626993f2cda3a429a4c7689aca">&#9670;&#160;</a></span>GnuplotSourceNeedsApproval()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ImgCell::GnuplotSourceNeedsApproval </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Does running <a class="el" href="classImgCell.html#a798227d685590072eb80fd9890558bc0" title="Tell the image which gnuplot files it was made from.">GnuplotSource()</a> need the user's OK first? </p>
+<p>True if it came from a worksheet (which can come from anybody, and gnuplot can run any program) and the user hasn't agreed to run it yet. </p>
+
+<p>Reimplemented from <a class="el" href="classCell.html#a63fc84744d4712a06e06cf89385aa656">Cell</a>.</p>
 
 </div>
 </div>

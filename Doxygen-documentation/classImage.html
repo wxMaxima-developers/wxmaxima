@@ -149,6 +149,24 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>GenerateInvalidBitmap
 <tr class="memitem:ae215879f7fdb14b9277fd9ca69227b98"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#ae215879f7fdb14b9277fd9ca69227b98">GnuplotData</a> ()</td></tr>
 <tr class="memdesc:ae215879f7fdb14b9277fd9ca69227b98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the gnuplot data file name of this image.  <br /></td></tr>
 <tr class="separator:ae215879f7fdb14b9277fd9ca69227b98"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a378f0d3cef5793681b6bcc0e5fb9d478"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a378f0d3cef5793681b6bcc0e5fb9d478">GnuplotSourceName</a> ()</td></tr>
+<tr class="memdesc:a378f0d3cef5793681b6bcc0e5fb9d478"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name the gnuplot source is saved under in a .wxmx.  <br /></td></tr>
+<tr class="separator:a378f0d3cef5793681b6bcc0e5fb9d478"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb574bca45472ee27c849613ada3b6ff"><td class="memItemLeft" align="right" valign="top"><a id="acb574bca45472ee27c849613ada3b6ff" name="acb574bca45472ee27c849613ada3b6ff"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GnuplotDataName</b> ()</td></tr>
+<tr class="memdesc:acb574bca45472ee27c849613ada3b6ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name the gnuplot data is saved under in a .wxmx, see <a class="el" href="classImage.html#a378f0d3cef5793681b6bcc0e5fb9d478" title="The name the gnuplot source is saved under in a .wxmx.">GnuplotSourceName()</a> <br /></td></tr>
+<tr class="separator:acb574bca45472ee27c849613ada3b6ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a25159b73f98b8933a2abe9901ddda5d5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a25159b73f98b8933a2abe9901ddda5d5">GnuplotSourceFromWorksheet</a> () const</td></tr>
+<tr class="memdesc:a25159b73f98b8933a2abe9901ddda5d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the gnuplot source came from a worksheet, not from our <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>.  <br /></td></tr>
+<tr class="separator:a25159b73f98b8933a2abe9901ddda5d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9bb89b99749274357e448963137e6cd0"><td class="memItemLeft" align="right" valign="top"><a id="a9bb89b99749274357e448963137e6cd0" name="a9bb89b99749274357e448963137e6cd0"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>GnuplotSourceNeedsApproval</b> () const</td></tr>
+<tr class="memdesc:a9bb89b99749274357e448963137e6cd0"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the gnuplot source is from a worksheet and the user hasn't OK'd running it. <br /></td></tr>
+<tr class="separator:a9bb89b99749274357e448963137e6cd0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab75141d38f8063724dc7298b313ae1a7"><td class="memItemLeft" align="right" valign="top"><a id="ab75141d38f8063724dc7298b313ae1a7" name="ab75141d38f8063724dc7298b313ae1a7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>ApproveGnuplotSource</b> ()</td></tr>
+<tr class="memdesc:ab75141d38f8063724dc7298b313ae1a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user agreed to run this image's gnuplot source. <br /></td></tr>
+<tr class="separator:ab75141d38f8063724dc7298b313ae1a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a415793dbfa4ec00d1baeb3008ab7124d"><td class="memItemLeft" align="right" valign="top"><a id="a415793dbfa4ec00d1baeb3008ab7124d" name="a415793dbfa4ec00d1baeb3008ab7124d"></a>
 const wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>GetGnuplotSource</b> ()</td></tr>
 <tr class="memdesc:a415793dbfa4ec00d1baeb3008ab7124d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the gnuplot source of this image. <br /></td></tr>
@@ -254,6 +272,10 @@ static const wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GetB
 static bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsSafePath</b> (const wxString &amp;path)</td></tr>
 <tr class="memdesc:aa9203329d64e99ec87c0ac2640818f25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the path is in a safe (temporary) directory for deletion. <br /></td></tr>
 <tr class="separator:aa9203329d64e99ec87c0ac2640818f25"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3bb7bd32c579192493aabb91be3179a3"><td class="memItemLeft" align="right" valign="top"><a id="a3bb7bd32c579192493aabb91be3179a3" name="a3bb7bd32c579192493aabb91be3179a3"></a>
+static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GnuplotQuoted</b> (wxString path)</td></tr>
+<tr class="memdesc:a3bb7bd32c579192493aabb91be3179a3"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> file name as a single-quoted gnuplot string. <br /></td></tr>
+<tr class="separator:a3bb7bd32c579192493aabb91be3179a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
@@ -565,7 +587,7 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 </div><div class="memdoc">
 
 <p>Returns the gnuplot source file name of this image. </p>
-<p>If maxima has deleted the temporary file in the meantime or if it comes from a .wxmx file and has never been created from maxima the file is created by this function.</p>
+<p>If maxima has deleted the temporary file in the meantime or if it comes from a worksheet (a .wxmx, .xml or the clipboard) the file is created by this function, under a fresh name in <a class="el" href="classDirstructure.html#aadfdb1d5fe95c1ac569c175ef55b4e3c" title="A directory only this user can enter, for wxMaxima&#39;s throwaway files.">Dirstructure::PrivateTempDir()</a>. The name a worksheet gives is never used as a path: it could name any file.</p>
 <p>If the file cannot be created (for example if no gnuplot source exists/ is known) this function returns wxEmptyString. </p>
 
 </div>
@@ -604,6 +626,54 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 
 <p>Sets the name of the gnuplot source and data file of this image. </p>
 <p>Causes the files to be cached if they are not way too long; As the files are text-only they profit from being compressed and are stored in the memory in their compressed form. </p>
+
+</div>
+</div>
+<a id="a25159b73f98b8933a2abe9901ddda5d5" name="a25159b73f98b8933a2abe9901ddda5d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25159b73f98b8933a2abe9901ddda5d5">&#9670;&#160;</a></span>GnuplotSourceFromWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Image::GnuplotSourceFromWorksheet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True if the gnuplot source came from a worksheet, not from our <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. </p>
+<p><a class="el" href="classA.html">A</a> worksheet can come from anybody, and running its gnuplot source can run any program: gnuplot has system() and friends. </p>
+
+</div>
+</div>
+<a id="a378f0d3cef5793681b6bcc0e5fb9d478" name="a378f0d3cef5793681b6bcc0e5fb9d478"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a378f0d3cef5793681b6bcc0e5fb9d478">&#9670;&#160;</a></span>GnuplotSourceName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Image::GnuplotSourceName </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The name the gnuplot source is saved under in a .wxmx. </p>
+<p>Its file name without the directory, or an empty string if there is no gnuplot source. Unlike <a class="el" href="classImage.html#a299156259e50c7a78733a252e1ed36bc" title="Returns the gnuplot source file name of this image.">GnuplotSource()</a> it creates no file. </p>
 
 </div>
 </div>

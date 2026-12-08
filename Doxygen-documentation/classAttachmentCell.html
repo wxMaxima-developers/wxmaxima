@@ -616,6 +616,12 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToRTF
 <tr class="memitem:ab174dde90689c2e00feba8ee568048a8"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#ab174dde90689c2e00feba8ee568048a8">GnuplotSource</a> () const</td></tr>
 <tr class="memdesc:ab174dde90689c2e00feba8ee568048a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieve the gnuplot source data for this image.  <br /></td></tr>
 <tr class="separator:ab174dde90689c2e00feba8ee568048a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63fc84744d4712a06e06cf89385aa656"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a63fc84744d4712a06e06cf89385aa656">GnuplotSourceNeedsApproval</a> () const</td></tr>
+<tr class="memdesc:a63fc84744d4712a06e06cf89385aa656"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does running <a class="el" href="classCell.html#ab174dde90689c2e00feba8ee568048a8" title="Retrieve the gnuplot source data for this image.">GnuplotSource()</a> need the user's OK first?  <br /></td></tr>
+<tr class="separator:a63fc84744d4712a06e06cf89385aa656"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af47a8ae0e8d28096c60b54599501aca3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#af47a8ae0e8d28096c60b54599501aca3">ApproveGnuplotSource</a> ()</td></tr>
+<tr class="memdesc:af47a8ae0e8d28096c60b54599501aca3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user agreed to run <a class="el" href="classCell.html#ab174dde90689c2e00feba8ee568048a8" title="Retrieve the gnuplot source data for this image.">GnuplotSource()</a>  <br /></td></tr>
+<tr class="separator:af47a8ae0e8d28096c60b54599501aca3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac2c7b0f78b2d1e9e0d2865305fdbe07e"><td class="memItemLeft" align="right" valign="top"><a id="ac2c7b0f78b2d1e9e0d2865305fdbe07e" name="ac2c7b0f78b2d1e9e0d2865305fdbe07e"></a>
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>ProcessEvent</b> (wxKeyEvent &amp;WXUNUSED(event))</td></tr>
 <tr class="memdesc:ac2c7b0f78b2d1e9e0d2865305fdbe07e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes a key event. <br /></td></tr>
@@ -1147,6 +1153,35 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 <p>Can a drag select only some of this cell's characters? </p>
 <p>True for text, not maths: the styles of messages, errors, warnings, ASCII-art and strings. <a class="el" href="classA.html">A</a> drag over maths still selects whole cells. </p>
+
+</div>
+</div>
+<a id="af47a8ae0e8d28096c60b54599501aca3" name="af47a8ae0e8d28096c60b54599501aca3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af47a8ae0e8d28096c60b54599501aca3">&#9670;&#160;</a></span>ApproveGnuplotSource()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void Cell::ApproveGnuplotSource </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The user agreed to run <a class="el" href="classCell.html#ab174dde90689c2e00feba8ee568048a8" title="Retrieve the gnuplot source data for this image.">GnuplotSource()</a> </p>
+
+<p>Reimplemented in <a class="el" href="classAnimationCell.html#a4e3036c5feeb17f7052227bf7debaa32">AnimationCell</a>, and <a class="el" href="classImgCell.html#a7ca85da7a53099c90417b19bff2457ae">ImgCell</a>.</p>
 
 </div>
 </div>
@@ -3090,6 +3125,36 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 <p>wxEmptyString means: No such data. </p>
 
 <p>Reimplemented in <a class="el" href="classAnimationCell.html#a69674af20401792e65d0f48438894491">AnimationCell</a>, <a class="el" href="classImgCell.html#aefb8bdaacf6d2957ca76e963a929a83e">ImgCell</a>, and <a class="el" href="classImgCellBase.html#acebee5f9f73df2724650f4b28ef295e8">ImgCellBase</a>.</p>
+
+</div>
+</div>
+<a id="a63fc84744d4712a06e06cf89385aa656" name="a63fc84744d4712a06e06cf89385aa656"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63fc84744d4712a06e06cf89385aa656">&#9670;&#160;</a></span>GnuplotSourceNeedsApproval()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool Cell::GnuplotSourceNeedsApproval </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Does running <a class="el" href="classCell.html#ab174dde90689c2e00feba8ee568048a8" title="Retrieve the gnuplot source data for this image.">GnuplotSource()</a> need the user's OK first? </p>
+<p>True if it came from a worksheet (which can come from anybody, and gnuplot can run any program) and the user hasn't agreed to run it yet. </p>
+
+<p>Reimplemented in <a class="el" href="classAnimationCell.html#aa4ad06d2bea52ab4ef59efc5122e309d">AnimationCell</a>, and <a class="el" href="classImgCell.html#a3a9840626993f2cda3a429a4c7689aca">ImgCell</a>.</p>
 
 </div>
 </div>

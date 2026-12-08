@@ -102,6 +102,9 @@ Static Public Member Functions</h2></td></tr>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>UserConfDir</b> ()</td></tr>
 <tr class="memdesc:a41e6178b2f12bd89cf47cb1f83e44791"><td class="mdescLeft">&#160;</td><td class="mdescRight">The directory the user stores its data in. <br /></td></tr>
 <tr class="separator:a41e6178b2f12bd89cf47cb1f83e44791"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aadfdb1d5fe95c1ac569c175ef55b4e3c"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDirstructure.html#aadfdb1d5fe95c1ac569c175ef55b4e3c">PrivateTempDir</a> ()</td></tr>
+<tr class="memdesc:aadfdb1d5fe95c1ac569c175ef55b4e3c"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> directory only this user can enter, for <a class="el" href="classwxMaxima.html">wxMaxima</a>'s throwaway files.  <br /></td></tr>
+<tr class="separator:aadfdb1d5fe95c1ac569c175ef55b4e3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a098445ee58c9399ff512e3ed20137f5e"><td class="memItemLeft" align="right" valign="top"><a id="a098445ee58c9399ff512e3ed20137f5e" name="a098445ee58c9399ff512e3ed20137f5e"></a>
 static void&#160;</td><td class="memItemRight" valign="bottom"><b>UserConfDir</b> (const wxString &amp;userConfDir)</td></tr>
 <tr class="memdesc:a098445ee58c9399ff512e3ed20137f5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the directory the user stores its data in. <br /></td></tr>
@@ -168,6 +171,35 @@ static <a class="el" href="classDirstructure.html">Dirstructure</a> *&#160;</td>
 
 </div>
 </div>
+<a id="aadfdb1d5fe95c1ac569c175ef55b4e3c" name="aadfdb1d5fe95c1ac569c175ef55b4e3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aadfdb1d5fe95c1ac569c175ef55b4e3c">&#9670;&#160;</a></span>PrivateTempDir()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Dirstructure::PrivateTempDir </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> directory only this user can enter, for <a class="el" href="classwxMaxima.html">wxMaxima</a>'s throwaway files. </p>
+<p><a class="el" href="classA.html">A</a> mode-0700 "tmp" subdirectory of <a class="el" href="classDirstructure.html#a41e6178b2f12bd89cf47cb1f83e44791" title="The directory the user stores its data in.">UserConfDir()</a>. Unlike the shared system temp directory nobody else can plant a file or a symlink there under a name <a class="el" href="classwxMaxima.html">wxMaxima</a> is about to use.</p>
+<dl class="section return"><dt>Returns</dt><dd>the directory with a trailing path separator, or an empty string if it couldn't be created (<a class="el" href="classDirstructure.html#a41e6178b2f12bd89cf47cb1f83e44791" title="The directory the user stores its data in.">UserConfDir()</a> unknown or unusable). </dd></dl>
+
+</div>
+</div>
 <a id="a9983e2d05056f5e55105a9d5c6cb63b9" name="a9983e2d05056f5e55105a9d5c6cb63b9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9983e2d05056f5e55105a9d5c6cb63b9">&#9670;&#160;</a></span>UserAutocompleteFile()</h2>
 
@@ -198,6 +230,7 @@ static <a class="el" href="classDirstructure.html">Dirstructure</a> *&#160;</td>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/<a class="el" href="Dirstructure_8h_source.html">Dirstructure.h</a></li>
 <li>src/<a class="el" href="Dirstructure_8cpp.html">Dirstructure.cpp</a></li>
+<li>test/unit_tests/test_ImgCell.cpp</li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->
