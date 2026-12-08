@@ -114,6 +114,16 @@ add_executable(test_DiffAlgorithm test_DiffAlgorithm.cpp ${WXM_TEST_SETUP} ${WXM
 target_link_libraries(test_DiffAlgorithm PRIVATE ${wxWidgets_LIBRARIES})
 add_test(DiffAlgorithm test_DiffAlgorithm)
 
+# The MCP server's Origin/Host checks are plain C++ (see mcp/McpRequestGuard.h),
+# and tested whether or not the AI tools are built.
+add_executable(test_McpRequestGuard test_McpRequestGuard.cpp
+    ${CMAKE_SOURCE_DIR}/src/mcp/McpRequestGuard.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_McpRequestGuard PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_McpRequestGuard PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME McpRequestGuard
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpRequestGuard>")
+
 # The diff viewer's scroll-sync geometry is GUI-free (see dialogs/DiffScrollSync),
 # so it is tested directly, without the heavy wxmTestApp object library.
 add_executable(test_DiffScrollSync test_DiffScrollSync.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
@@ -367,6 +377,16 @@ target_include_directories(test_ScreenshotTarget PRIVATE ${CMAKE_SOURCE_DIR}/src
 target_link_libraries(test_ScreenshotTarget PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME ScreenshotTarget
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ScreenshotTarget>")
+
+# The animated-PNG writer the animated screenshots use: chunk layout, CRCs,
+# sequence numbers, and that a plain PNG reader sees the still. GUI-free.
+add_executable(test_Apng
+    test_Apng.cpp ${CMAKE_SOURCE_DIR}/src/Apng.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_Apng PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_Apng PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME Apng
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Apng>")
 
 # --language has to be found before the command line is parsed, since the
 # parser's own messages need the language; that look at the arguments is a
@@ -923,6 +943,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME WorksheetClipboard
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetClipboard>")
+
+    # Files attached to a worksheet, and what older versions see of them
+    add_executable(test_Attachments
+        test_Attachments.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_Attachments PUBLIC cxx_std_20)
+    target_link_libraries(test_Attachments PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME Attachments
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Attachments>")
 
     # GH #794: a middle-click pastes the primary selection, not the Ctrl+C
     # clipboard. Uses the real clipboard, so it needs a display.

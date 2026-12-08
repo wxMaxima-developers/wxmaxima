@@ -37,6 +37,7 @@
 #include "WXMformat.h"
 #include "WXMXformat.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
@@ -1411,6 +1412,26 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                      const wxString &imgDir, const wxString &filename,
                      const wxString &filename_encoded, int &count) {
   switch (tmp.GetGroupType()) {
+  case GC_TYPE_ATTACHMENT:
+    output << wxS("\n\n<!-- Attachment cell -->\n\n\n");
+    output << wxS("<div class=\"comment\">\n<p>\n");
+    if (const AttachmentCell *attachment = tmp.GetAttachment()) {
+      // The file travels inside the HTML, as a data: URI, so the link
+      // works in a self-contained export as well as next to its image
+      // directory. The download attribute names the file it is saved as.
+      const wxMemoryBuffer &data = attachment->GetData();
+      output << wxS("<a download=\"")
+             << EditorCell::EscapeHTMLChars(attachment->GetFileName())
+             << wxS("\" href=\"data:application/octet-stream;base64,")
+             << wxBase64Encode(data.GetData(), data.GetDataLen()) << wxS("\">")
+             << EditorCell::EscapeHTMLChars(attachment->GetValue())
+             << wxS("</a>\n");
+    }
+    if (tmp.GetEditable() && !tmp.GetEditable()->GetValue().IsEmpty())
+      output << wxS("<br>\n")
+             << EscapeHTMLWithLinks(tmp.GetEditable()->ToString()) << wxS("\n");
+    output << wxS("</p>\n</div>\n");
+    break;
   case GC_TYPE_TEXT:
     output << wxS("\n\n<!-- Text cell -->\n\n\n");
     output << wxS("<div class=\"comment\">\n");
