@@ -79,17 +79,18 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>The checks that keep web pages away from the MCP server.  
+<p>The checks that keep web pages and other programs away from the MCP server.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="McpRequestGuard_8h_source.html">McpRequestGuard.h</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cctype&gt;</code><br />
+<code>#include &lt;random&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for McpRequestGuard.cpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="McpRequestGuard_8cpp__incl.svg" width="566" height="183"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
+<div class="center"><iframe scrolling="no" frameborder="0" src="McpRequestGuard_8cpp__incl.svg" width="663" height="183"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
 </div>
 </div>
 </div><table class="memberdecls">
@@ -101,10 +102,81 @@ Functions</h2></td></tr>
 <tr class="memitem:a4a78772fa5914b613bb6526503777b76"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76">wxm::mcp::HostAllowed</a> (const std::string &amp;host)</td></tr>
 <tr class="memdesc:a4a78772fa5914b613bb6526503777b76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is a request with this Host header allowed?  <br /></td></tr>
 <tr class="separator:a4a78772fa5914b613bb6526503777b76"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1608514af37cd199588484c5b322d9a4"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="McpRequestGuard_8cpp.html#a1608514af37cd199588484c5b322d9a4">wxm::mcp::SessionToken</a> ()</td></tr>
+<tr class="memdesc:a1608514af37cd199588484c5b322d9a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The token an MCP client must send, new for every run of <a class="el" href="classwxMaxima.html">wxMaxima</a>.  <br /></td></tr>
+<tr class="separator:a1608514af37cd199588484c5b322d9a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad4c2a84535774115a62c1c5852c94189"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="McpRequestGuard_8cpp.html#ad4c2a84535774115a62c1c5852c94189">wxm::mcp::AuthorizationAllowed</a> (const std::string &amp;authorization, const std::string &amp;token)</td></tr>
+<tr class="memdesc:ad4c2a84535774115a62c1c5852c94189"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does this Authorization header carry the token?  <br /></td></tr>
+<tr class="separator:ad4c2a84535774115a62c1c5852c94189"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa76dbd508b0797ec5b8a15b1c4dada35"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="McpRequestGuard_8cpp.html#aa76dbd508b0797ec5b8a15b1c4dada35">wxm::mcp::ClientConfiguration</a> (int port, const std::string &amp;token)</td></tr>
+<tr class="memdesc:aa76dbd508b0797ec5b8a15b1c4dada35"><td class="mdescLeft">&#160;</td><td class="mdescRight">What to paste into an MCP client's configuration to reach the server.  <br /></td></tr>
+<tr class="separator:aa76dbd508b0797ec5b8a15b1c4dada35"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The checks that keep web pages away from the MCP server. </p>
+<div class="textblock"><p>The checks that keep web pages and other programs away from the MCP server. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="ad4c2a84535774115a62c1c5852c94189" name="ad4c2a84535774115a62c1c5852c94189"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4c2a84535774115a62c1c5852c94189">&#9670;&#160;</a></span>AuthorizationAllowed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool wxm::mcp::AuthorizationAllowed </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>authorization</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>token</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Does this Authorization header carry the token? </p>
+<p>Expects "Bearer &lt;token&gt;" (the scheme in any case, as HTTP allows). The token is compared in constant time, so the time an answer takes doesn't tell how many leading characters of a guess were right. </p>
+
+</div>
+</div>
+<a id="aa76dbd508b0797ec5b8a15b1c4dada35" name="aa76dbd508b0797ec5b8a15b1c4dada35"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa76dbd508b0797ec5b8a15b1c4dada35">&#9670;&#160;</a></span>ClientConfiguration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string wxm::mcp::ClientConfiguration </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>port</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>token</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What to paste into an MCP client's configuration to reach the server. </p>
+<p><a class="el" href="classA.html">A</a> JSON "mcpServers" entry with the URL and the Authorization header, the form most MCP clients read. </p>
+
+</div>
+</div>
 <a id="a4a78772fa5914b613bb6526503777b76" name="a4a78772fa5914b613bb6526503777b76"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4a78772fa5914b613bb6526503777b76">&#9670;&#160;</a></span>HostAllowed()</h2>
 
@@ -145,6 +217,26 @@ Functions</h2></td></tr>
 <p>Is a request with this Origin header allowed? </p>
 <p><a class="el" href="classA.html">A</a> browser sends Origin with every cross-site request. Only pages served from this machine itself (http or https on localhost, 127.0.0.1 or [::1], with any port) are allowed; so are clients that send no Origin at all, which is what non-browser MCP clients do.</p>
 <p>The host is compared as a whole: "http://localhost.example.com" is a web site that can point its name at 127.0.0.1 (DNS rebinding), not localhost. </p>
+
+</div>
+</div>
+<a id="a1608514af37cd199588484c5b322d9a4" name="a1608514af37cd199588484c5b322d9a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1608514af37cd199588484c5b322d9a4">&#9670;&#160;</a></span>SessionToken()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string &amp; wxm::mcp::SessionToken </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The token an MCP client must send, new for every run of <a class="el" href="classwxMaxima.html">wxMaxima</a>. </p>
+<p>Without it any program on this computer &ndash; and, on a computer several people use, any of their programs &ndash; could read the worksheet through the server. 32 random bytes from the operating system's random number generator, as 64 hex digits; made once per process, so every <a class="el" href="classwxMaxima.html">wxMaxima</a> window and the configuration dialog show the same one. </p>
 
 </div>
 </div>
