@@ -304,6 +304,11 @@ Architecture &amp; GUI</h1>
   LuaTeX, interchar tokens on XeTeX), and &lt;tt&gt;TextCell::ToTeX()&lt;/tt&gt; sets letters
   outside Latin/Greek in maths through &lt;tt&gt;\\text{}&lt;/tt&gt;, since unicode-math would
   look them up in the maths font, which has none.
+  A plot that still has its gnuplot script is also written as a vector PDF
+  next to its PNG (&lt;tt&gt;src/GnuplotPdf.{h,cpp}&lt;/tt&gt;: the script with every terminal
+  and output replaced by pdfcairo, run synchronously with
+  &lt;tt&gt;Configuration::GnuplotCommand()&lt;/tt&gt;), and &lt;tt&gt;\\includegraphics&lt;/tt&gt; names no
+  extension, so every engine takes the PDF and falls back to the PNG.
 - &lt;strong&gt;PDF export (&lt;tt&gt;src/graphical_io/PdfExport.{h,cpp}&lt;/tt&gt;, &lt;tt&gt;cmake/WxmPdfDoc.cmake&lt;/tt&gt;)
   draws the worksheet with the cells' own &lt;tt&gt;Draw()&lt;/tt&gt; onto a &lt;tt&gt;wxPdfDC&lt;/tt&gt; from
   wxPdfDocument, vendored in &lt;tt&gt;thirdparty/wxpdfdoc&lt;/tt&gt; (a copy of the parts of

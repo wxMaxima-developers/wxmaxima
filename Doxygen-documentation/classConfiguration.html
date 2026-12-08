@@ -1395,6 +1395,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>Display2d_Unicode</b>
 <tr class="memitem:acc5d45d7f32177b7b746c04aca8fc877"><td class="memItemLeft" align="right" valign="top"><a id="acc5d45d7f32177b7b746c04aca8fc877" name="acc5d45d7f32177b7b746c04aca8fc877"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>Display2d_Unicode</b> () const</td></tr>
 <tr class="separator:acc5d45d7f32177b7b746c04aca8fc877"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aac7f65821b18d9efd5f4a01c8c813727"><td class="memItemLeft" align="right" valign="top">const wxString &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#aac7f65821b18d9efd5f4a01c8c813727">GnuplotCommand</a> () const</td></tr>
+<tr class="memdesc:aac7f65821b18d9efd5f4a01c8c813727"><td class="mdescLeft">&#160;</td><td class="mdescRight">The gnuplot binary the LaTeX export runs to make vector PDFs of plots.  <br /></td></tr>
+<tr class="separator:aac7f65821b18d9efd5f4a01c8c813727"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab3b6d82149ce07df766d0ca5694bce8d"><td class="memItemLeft" align="right" valign="top"><a id="ab3b6d82149ce07df766d0ca5694bce8d" name="ab3b6d82149ce07df766d0ca5694bce8d"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>GnuplotCommand</b> (const wxString &amp;command)</td></tr>
+<tr class="separator:ab3b6d82149ce07df766d0ca5694bce8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a438941a2141859465dc530b76f644b37"><td class="memItemLeft" align="right" valign="top"><a id="a438941a2141859465dc530b76f644b37" name="a438941a2141859465dc530b76f644b37"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>TexPreamble</b> () const</td></tr>
 <tr class="separator:a438941a2141859465dc530b76f644b37"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2496,6 +2502,34 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="aac7f65821b18d9efd5f4a01c8c813727" name="aac7f65821b18d9efd5f4a01c8c813727"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac7f65821b18d9efd5f4a01c8c813727">&#9670;&#160;</a></span>GnuplotCommand()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const wxString &amp; Configuration::GnuplotCommand </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The gnuplot binary the LaTeX export runs to make vector PDFs of plots. </p>
+<p>Set where <a class="el" href="classwxMaxima.html">wxMaxima</a> looks for gnuplot (<a class="el" href="classMaximaProcessManager.html" title="The Maxima process/socket lifecycle extracted from the wxMaxima god class.">MaximaProcessManager</a>:: GnuplotCommandName()); the console one on Windows. Empty until then, and in printing or export configurations that weren't copied from the worksheet's, which then simply write no PDFs. </p>
 
 </div>
 </div>
