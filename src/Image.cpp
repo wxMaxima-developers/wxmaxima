@@ -33,6 +33,7 @@
 
 #include <wx/fs_arc.h>
 #include <wx/buffer.h>
+#include <wx/filefn.h>
 #include <Image.h>
 #include <vector>
 #include <utility>
@@ -913,21 +914,41 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
 
   if (stopToken.stop_requested()) return;
 
+  // Why no data could be read, if none could. Every one of these cases used
+  // to end in the same "No usable image data was found.", which made an
+  // empty file, a missing one and an unreadable one look alike.
+  wxString noDataReason;
   if (!attachments.IsEmpty()) {
     m_compressedImage = attachments.Read(image);
   } else {
     wxFile file;
     // Support relative and absolute paths.
+    wxString fileName = image;
     if (wxFileExists(m_configuration->GetWorkingDirectory() + wxS("/") + image))
-      file.Open(m_configuration->GetWorkingDirectory() + wxS("/") + image);
-    else
-      file.Open(image);
+      fileName = m_configuration->GetWorkingDirectory() + wxS("/") + image;
+    // wxFile::Open() reports its own failure through wxLogSysError(), which
+    // never reaches the user (see AGENTS.md on wxLogXXX). The reason has to
+    // end up in the placeholder image instead, so we look for it ourselves.
+    if (!wxFileExists(fileName))
+      noDataReason = _("The file does not exist.");
+    else if (!wxIsReadable(fileName))
+      noDataReason = _("The file is not readable.");
+    else {
+      wxLogNull suppressor;
+      if (!file.Open(fileName))
+        noDataReason = _("The file cannot be opened.");
+    }
 
     if (file.IsOpened()) {
       std::unique_ptr<wxInputStream> strm (new wxFileInputStream(file));
       bool ok = strm->IsOk();
-      if (ok)
+      if (ok) {
         m_compressedImage = ReadCompressedImage(stopToken, strm.get());
+        if (m_compressedImage.GetDataLen() == 0)
+          noDataReason = _("The file is empty.");
+      }
+      else
+        noDataReason = _("The file cannot be read.");
 
       file.Close();
       if (ok && remove && IsSafePath(image)) {
@@ -943,8 +964,6 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
         }
       }
     }
-    else
-      RecordDataUnavailable(errorAggregator.GetBuffer());
   }
 
   if (stopToken.stop_requested()) return;
@@ -1055,7 +1074,9 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
       }
     }
   } else {
-    RecordDataUnavailable(_("No usable image data was found."));
+    RecordDataUnavailable(noDataReason.IsEmpty()
+                            ? _("No usable image data was found.")
+                            : noDataReason);
   }
 }
 

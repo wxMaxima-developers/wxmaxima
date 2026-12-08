@@ -24,6 +24,8 @@
 #include <wx/sysopt.h>
 #include <wx/dcmemory.h>
 #include <wx/mstream.h>
+#include <wx/file.h>
+#include <wx/filename.h>
 #include <wx/zstream.h>
 #include <algorithm>
 
@@ -353,6 +355,46 @@ SCENARIO("An image's user scale applies after fitting it into the window") {
       }
     }
   }
+}
+
+// Dropping a file onto the worksheet, or inserting it as an image, that
+// wxMaxima can't read used to always say "No usable image data was found.",
+// whether the file was missing, empty or unreadable. The placeholder now
+// says which.
+SCENARIO("An image file that yields no data says why") {
+  Configuration config;
+  wxString dir = wxFileName::CreateTempFileName(wxS("wxm_imgload"));
+  wxRemoveFile(dir);
+  REQUIRE(wxFileName::Mkdir(dir, 0700));
+  GIVEN("a file name that doesn't exist") {
+    Image image(&config, dir + wxS("/missing.gif.gif"), AttachmentSource(), false);
+    THEN("the image is invalid because the file does not exist") {
+      CHECK(image.GetLoadFailureKind() == Image::LoadFailureKind::DataUnavailable);
+      CHECK(image.m_invalidBitmapMessage == _("The file does not exist."));
+    }
+  }
+  GIVEN("an empty file") {
+    wxString name = dir + wxS("/empty.gif.gif");
+    { wxFile f(name, wxFile::write); }
+    Image image(&config, name, AttachmentSource(), false);
+    THEN("the image is invalid because the file is empty") {
+      CHECK(image.GetLoadFailureKind() == Image::LoadFailureKind::DataUnavailable);
+      CHECK(image.m_invalidBitmapMessage == _("The file is empty."));
+    }
+  }
+  GIVEN("a valid image file whose name has two extensions") {
+    wxString name = dir + wxS("/test.png.png");
+    {
+      wxFile f(name, wxFile::write);
+      f.Write(wxmaxima_art_wxmac_doc_png, wxmaxima_art_wxmac_doc_png_size);
+    }
+    Image image(&config, name, AttachmentSource(), false);
+    THEN("it loads") {
+      CHECK(image.GetLoadFailureKind() == Image::LoadFailureKind::None);
+      CHECK(image.GetOriginalWidth() > 1);
+    }
+  }
+  wxFileName::Rmdir(dir, wxPATH_RMDIR_RECURSIVE);
 }
 
 class MyApp : public wxApp

@@ -1,5 +1,8 @@
 # Current development version
 
+- An image that can't be inserted or dropped onto the worksheet now says
+  why: the file does not exist, isn't readable or is empty. All of these
+  used to show "No usable image data was found."
 - Double-clicking a plot, an image or an animation opens it in a window of
   its own, without the worksheet or sidebars, as large as that window; F11
   or a double-click switch it to full screen. SVG plots are rendered anew at
