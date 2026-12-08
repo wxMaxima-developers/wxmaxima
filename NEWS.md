@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: SVG plots and images (and GIF or WebP images) are written as
+  PNG files. They used to be written in their own format, which no TeX
+  engine can include, so the document didn't compile.
 - `wxmaxima-en.html`/`.pdf`/`.epub` are now symlinks made by the build
   next to the manual they point at and installed with it, rather than
   made at install time. They are therefore also installed when

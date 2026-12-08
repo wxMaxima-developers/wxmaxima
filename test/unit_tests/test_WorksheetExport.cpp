@@ -57,6 +57,7 @@
 #include <wx/utils.h>
 #include <wx/xml/xml.h>
 #include <wx/zipstrm.h>
+#include <wx/zstream.h>
 
 #include "Configuration.h"
 #include "MathParser.h"
@@ -66,6 +67,7 @@
 #include "worksheet/Worksheet.h"
 #include "cells/GroupCell.h"
 #include "cells/AnimationCell.h"
+#include "cells/ImgCell.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -1116,6 +1118,54 @@ SCENARIO("An animation exports to LaTeX as \\animategraphics and compiles") {
     REQUIRE(f.IsOpened());
     REQUIRE(f.Write(wxS("\\documentclass{article}\n\\usepackage{graphicx}\n"
                         "\\usepackage{animate}\n\\begin{document}\n") +
+                      tex + wxS("\n\\end{document}\n"),
+                    wxConvUTF8));
+    f.Close();
+    RequireTexCompiles(docTex, wxS("pdflatex"));
+  }
+}
+
+SCENARIO("An SVG image exports to LaTeX as a PNG TeX can include") {
+  // An SVG plot (wxMaxima's default where LunaSVG renders text) or an SVG
+  // image the user inserted used to be written as .svgz, which no TeX engine
+  // can include: "File `doc_img/doc_1' not found".
+  const char svg[] =
+    "<?xml version=\"1.0\"?>"
+    "<svg width=\"40\" height=\"20\" viewBox=\"0 0 40 20\" "
+    "xmlns=\"http://www.w3.org/2000/svg\">"
+    "<rect x=\"10\" y=\"5\" width=\"20\" height=\"10\" fill=\"#ff0000\"/></svg>";
+  wxMemoryOutputStream mstream;
+  {
+    wxZlibOutputStream zstream(mstream, wxZ_BEST_COMPRESSION, wxZLIB_GZIP);
+    zstream.Write(svg, sizeof(svg) - 1);
+  }
+  wxMemoryBuffer svgz;
+  svgz.AppendData(mstream.GetOutputStreamBuffer()->GetBufferStart(),
+                  mstream.GetOutputStreamBuffer()->GetBufferSize());
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+  ImgCell img(group.get(), g_cfg, svgz, wxS("svgz"));
+
+  const wxString dir = MakeExportDir(wxS("svgimg"));
+  std::size_t counter = 0;
+  const wxString tex = GroupCell::ToTeXImage(&img, dir + wxS("/doc_img"),
+                                             wxS("doc"), &counter);
+  INFO(tex.ToStdString());
+
+  THEN("a PNG is written instead of the .svgz") {
+    REQUIRE(tex.Contains(wxS("doc_img/doc_1")));
+    REQUIRE(wxFileExists(dir + wxS("/doc_img/doc_1.png")));
+    REQUIRE_FALSE(wxFileExists(dir + wxS("/doc_img/doc_1.svgz")));
+    wxImage png;
+    REQUIRE(png.LoadFile(dir + wxS("/doc_img/doc_1.png"), wxBITMAP_TYPE_PNG));
+    REQUIRE(png.GetWidth() > 0);
+  }
+
+  THEN("the document compiles") {
+    const wxString docTex = dir + wxS("/doc.tex");
+    wxFFile f(docTex, wxS("wb"));
+    REQUIRE(f.IsOpened());
+    REQUIRE(f.Write(wxS("\\documentclass{article}\n\\usepackage{graphicx}\n"
+                        "\\begin{document}\n") +
                       tex + wxS("\n\\end{document}\n"),
                     wxConvUTF8));
     f.Close();
