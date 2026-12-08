@@ -172,6 +172,8 @@ private:
   void VariableActionMaximaHtmldir(const wxString &value);
   //! Called if maxima tells us the value of the maxima variable <code>gnuplot</code>
   void VariableActionGnuplotCommand(const wxString &value);
+  //! Asks gnuplot (the one GnuplotCommandName() resolved) for its terminals.
+  void StartGnuplotTerminalQuery();
   //! Called if maxima tells us the maxima share dir.
   void VariableActionMaximaSharedir(const wxString &value);
   //! Called if maxima tells us the maxima demo dir.

@@ -1,5 +1,12 @@
 # Current development version
 
+- Security: wxMaxima runs the gnuplot Maxima names (to ask it for its
+  terminals, for "Pop out interactively" and in Help > Troubleshooting)
+  without asking only if the program's name is one of gnuplot's own, such
+  as `gnuplot`, `wgnuplot` or `gnuplot-qt`. Whatever sets Maxima's
+  `gnuplot_command`, a package for example, could otherwise make wxMaxima
+  start any program. Another program has to be allowed once; batch runs
+  don't run it.
 - Security: the MCP server now needs a password (token), new every time
   wxMaxima starts. Before, any program on the computer could read the open
   worksheet through it while it was switched on. The configuration dialog
