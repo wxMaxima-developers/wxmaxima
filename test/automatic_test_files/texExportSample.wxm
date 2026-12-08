@@ -145,6 +145,10 @@ table_form([[1,2],[x,y^2]]);
 /* [wxMaxima: input   start ] */
 set_display('ascii)$
 (x+1)/(y-1);
+matrix([1,2],[3,4/5]);
+'sum(1/k^2,k,1,n);
+'product(k,k,1,n);
+'integrate(f(x),x,0,inf);
 set_display('xml)$
 /* [wxMaxima: input   end   ] */
 

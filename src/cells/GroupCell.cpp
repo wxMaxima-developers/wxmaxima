@@ -1455,9 +1455,40 @@ wxString TexEscapePlainText(wxString text) {
   "\end{verbatim}", which ends the environment early -- so that is the only
   sequence that has to be broken up. (LaTeX ignores the space we insert when
   looking for the end of a verbatim block, so the art keeps its width.)
+
+  Since 5.49, Maxima draws its 2-D display (display2d_unicode) with box-drawing
+  and integral pieces. pdfLaTeX knows none of them ("Unicode character U+2500
+  not set up for use with LaTeX"), and Latin Modern Mono, which typesets
+  verbatim on every engine, has none either. A fallback font won't do: its
+  glyphs would be wider than the monospace ones and break the alignment the
+  art consists of. So each becomes the ASCII character that looks most like
+  it, one column for one column -- roughly what Maxima's ASCII mode draws.
  */
 wxString TexProtectVerbatim(wxString line) {
   line.Replace(wxS("\\end{verbatim}"), wxS("\\end {verbatim}"));
+  static const std::pair<wxUniChar, wxUniChar> asciiFor[] = {
+    {0x2500, '-'},  // ─ fraction bar, product top
+    {0x2502, '|'},  // │ matrix and product sides
+    {0x250C, '+'},  // ┌ matrix corners
+    {0x2510, '+'},  // ┐
+    {0x2514, '+'},  // └
+    {0x2518, '+'},  // ┘
+    {0x252C, '+'},  // ┬ product top
+    {0x2571, '/'},  // ╱ sum sign
+    {0x2572, '\\'}, // ╲ sum sign
+    {0x27E9, '>'},  // ⟩ sum sign
+    {0x203E, '-'},  // ‾ sum sign, bottom
+    {0x2320, '/'},  // ⌠ integral, top
+    {0x23AE, '|'},  // ⎮ integral, middle
+    {0x2321, '/'},  // ⌡ integral, bottom
+  };
+  for (auto ch : line) { // a wxUniCharRef: assigning writes to line
+    for (const auto &[unicode, ascii] : asciiFor)
+      if (ch == unicode) {
+        ch = ascii;
+        break;
+      }
+  }
   return line;
 }
 

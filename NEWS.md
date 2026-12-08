@@ -1,5 +1,10 @@
 # Current development version
 
+- LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
+  bars, matrices, sums and integrals with box-drawing characters, no longer
+  stops pdfLaTeX ("Unicode character U+2500 not set up for use with
+  LaTeX") or leaves gaps with LuaLaTeX and XeLaTeX. These characters are
+  exported as the ASCII characters that look most like them.
 - New: a file dropped onto the worksheet is attached to it, at the place it
   was dropped, unless it is a worksheet (opened, as before) or an image
   (an image cell, as before; now also where it was dropped). Ctrl (Cmd on
