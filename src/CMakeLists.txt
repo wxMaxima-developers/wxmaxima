@@ -112,6 +112,7 @@ set(GRAPHICAL_IO_SOURCE_FILES
 list(TRANSFORM GRAPHICAL_IO_SOURCE_FILES PREPEND graphical_io/)
 
 set(MCP_SOURCE_FILES
+    McpRequestGuard.cpp
     McpServer.cpp
     McpTools.cpp
 )
@@ -197,6 +198,8 @@ set(SOURCE_FILES
     RecentDocuments.cpp
     RegexSearch.cpp
     Screenshot.cpp
+    Apng.cpp
+    ScreenshotRecorder.cpp
     StatusBar.cpp
     StringUtils.cpp
     SvgBitmap.cpp
@@ -209,6 +212,7 @@ set(SOURCE_FILES
     MathImport.cpp
     TextBreaks.cpp
     TypstMarkup.cpp
+    GnuplotPdf.cpp
     ToolBar.cpp
     ToolBarSections.cpp
     TrayIcon.cpp

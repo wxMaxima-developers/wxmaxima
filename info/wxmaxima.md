@@ -92,6 +92,8 @@ If you navigate between the different cells, you will also see the (blinking) ho
 
 The command in a code cell is executed once by pressing <kbd>CTRL</kbd>+<kbd>ENTER</kbd>, <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> or the <kbd>ENTER</kbd> key on the keypad. The _wxMaxima_ default is to enter commands when either <kbd>CTRL</kbd>+<kbd>ENTER</kbd> or <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> is entered, but _wxMaxima_ can be configured to execute commands in response to <kbd>ENTER</kbd>.
 
+![Typing a command into a new cell and sending it to Maxima with SHIFT+ENTER](./EvaluateCell.png){ id=img_EvaluateCell }
+
 ### Command autocompletion
 
 _WxMaxima_ contains an autocompletion feature that is triggered via the menu (Cell/Complete Word) or alternatively by pressing the key combination <kbd>CTRL</kbd>+<kbd>SPACE</kbd>. The autocompletion is context-sensitive. For example, if activated within a unit specification for ezUnits it will offer a list of applicable units.
@@ -435,6 +437,19 @@ For some common configuration variables _wxMaxima_ offers two ways of configurin
 - Also, the values for most configuration variables can be changed for the current session only by overwriting their values from the worksheet, as shown below.
 
 ![wxMaxima configuration 1](./wxMaxima_configuration_001.png){ id=img_wxMaxima_configuration_001 }
+
+### Show labels
+
+The **Show labels** option in **Edit → Configure → Worksheet** controls the labels shown beside input and output lines. Maxima's automatic labels look like `(%i1)` and `(%o1)`. If a command starts with a descriptive name followed by `:`, for example `expr: a*x^2+b*x+c;`, wxMaxima can show that name as a user-defined label instead.
+
+The available choices are:
+
+- **Automatic labels (%i1, %o1,...):** always show Maxima's automatic labels.
+- **User-defined labels if available:** show a descriptive name when the input provides one and an automatic label otherwise.
+- **Only user-defined labels:** show labels derived from input variable names, not automatic labels.
+- **Never:** hide input and output labels.
+
+To restore the standard Maxima worksheet prompts after using user-defined labels, select **Automatic labels (%i1, %o1,...)**.
 
 ### Default animation framerate
 

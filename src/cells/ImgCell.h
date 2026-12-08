@@ -62,6 +62,10 @@ public:
   //! The name of the file with gnuplot commands that created this file
   wxString GnuplotSource() const override
     { return m_image ? m_image->GnuplotSource() : wxString(); }
+  bool GnuplotSourceNeedsApproval() const override
+    { return m_image && m_image->GnuplotSourceNeedsApproval(); }
+  void ApproveGnuplotSource() override
+    { if (m_image) m_image->ApproveGnuplotSource(); }
 
   void LoadImage(const wxString& image, bool remove = true);
 

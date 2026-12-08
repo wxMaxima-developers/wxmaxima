@@ -1449,5 +1449,12 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
   if (m_wxMaxima.m_gnuplotcommand.Contains(" ") && (!m_wxMaxima.m_gnuplotcommand.StartsWith("\"")) &&
       (!m_wxMaxima.m_gnuplotcommand.StartsWith("\'")))
     m_wxMaxima.m_gnuplotcommand = "\"" + m_wxMaxima.m_gnuplotcommand + "\"";
+  // Rendering a plot for the LaTeX export needs no window.
+#ifdef __WINDOWS__
+  if (!m_wxMaxima.m_gnuplotcommand_commandline.IsEmpty())
+    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand_commandline);
+  else
+#endif
+    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand);
 }
 

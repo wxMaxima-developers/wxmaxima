@@ -159,4 +159,114 @@ SCENARIO("A screenshot of cells is cropped to what is drawn") {
   }
 }
 
+SCENARIO("Animation steps and keys are read") {
+  using StepKind = wxm::AnimationStep::Kind;
+  THEN("Text to type is taken as it is, spaces and all") {
+    const auto step = wxm::ParseAnimationStep(wxS("type:f(x) := x^2;"));
+    REQUIRE(step);
+    CHECK(step->kind == StepKind::Type);
+    CHECK(step->text == wxString(wxS("f(x) := x^2;")));
+  }
+  THEN("A key may have modifiers") {
+    const auto step = wxm::ParseAnimationStep(wxS("key:Shift+Return"));
+    REQUIRE(step);
+    CHECK(step->kind == StepKind::Key);
+    CHECK(step->keyCode == WXK_RETURN);
+    CHECK(step->modifiers == wxMOD_SHIFT);
+  }
+  THEN("wait and pause are steps") {
+    REQUIRE(wxm::ParseAnimationStep(wxS("wait")));
+    CHECK(wxm::ParseAnimationStep(wxS("wait"))->kind == StepKind::Wait);
+    const auto pause = wxm::ParseAnimationStep(wxS("pause:500"));
+    REQUIRE(pause);
+    CHECK(pause->kind == StepKind::Pause);
+    CHECK(pause->ms == 500);
+  }
+  THEN("Anything else is refused") {
+    CHECK(!wxm::ParseAnimationStep(wxS("type:")));
+    CHECK(!wxm::ParseAnimationStep(wxS("key:hyper+x")));
+    CHECK(!wxm::ParseAnimationStep(wxS("pause:soon")));
+    CHECK(!wxm::ParseAnimationStep(wxS("pause:-1")));
+    CHECK(!wxm::ParseAnimationStep(wxS("click:10,10")));
+  }
+  THEN("Keys are named the way the README says") {
+    int code = 0;
+    int modifiers = 0;
+    CHECK(wxm::ParseKey(wxS("ctrl+space"), code, modifiers));
+    CHECK(code == WXK_SPACE);
+    CHECK(modifiers == wxMOD_CONTROL);
+    CHECK(wxm::ParseKey(wxS("ctrl+shift+f5"), code, modifiers));
+    CHECK(code == WXK_F5);
+    CHECK(modifiers == (wxMOD_CONTROL | wxMOD_SHIFT));
+    CHECK(wxm::ParseKey(wxS("esc"), code, modifiers));
+    CHECK(code == WXK_ESCAPE);
+    CHECK(modifiers == wxMOD_NONE);
+    // Letters as upper case, as wxWidgets' key codes are.
+    CHECK(wxm::ParseKey(wxS("ctrl+a"), code, modifiers));
+    CHECK(code == 'A');
+    // "+" itself can be a key.
+    CHECK(wxm::ParseKey(wxS("ctrl++"), code, modifiers));
+    CHECK(code == '+');
+    CHECK(!wxm::ParseKey(wxS("f13"), code, modifiers));
+    CHECK(!wxm::ParseKey(wxS(""), code, modifiers));
+  }
+}
+
+SCENARIO("A scene's [Animation] group is read") {
+  GIVEN("A scene with steps and frame times") {
+    const auto config = Config("[Screenshot]\n"
+                               "show=cells\n"
+                               "[Animation]\n"
+                               "step1=type:1+1;\n"
+                               "step2=key:shift+return\n"
+                               "step3=wait\n"
+                               "step5=pause:100\n"
+                               "typingMs=50\n"
+                               "lastMs=2000\n");
+    wxString error;
+    const auto scene = wxm::ReadScreenshotScene(*config, &error);
+    REQUIRE(scene);
+    REQUIRE(scene->animation);
+    THEN("The steps up to the first gap in their numbers are taken") {
+      CHECK(scene->animation->steps.size() == 3);
+    }
+    THEN("Frame times not given keep their defaults") {
+      CHECK(scene->animation->typingMs == 50);
+      CHECK(scene->animation->lastMs == 2000);
+      CHECK(scene->animation->stepMs == wxm::ScreenshotAnimation().stepMs);
+    }
+  }
+  GIVEN("A scene without one") {
+    const auto scene = wxm::ReadScreenshotScene(*Config("[Screenshot]\nshow=cells\n"));
+    REQUIRE(scene);
+    THEN("It is a still") { CHECK(!scene->animation); }
+  }
+  GIVEN("A step that doesn't exist") {
+    wxString error;
+    const auto scene = wxm::ReadScreenshotScene(
+      *Config("[Screenshot]\nshow=cells\n[Animation]\nstep1=dance\n"), &error);
+    THEN("The scene is refused, and the error names the step") {
+      CHECK(!scene);
+      CHECK(error.Contains(wxS("step1")));
+    }
+  }
+  GIVEN("An animation of something keystrokes don't reach") {
+    wxString error;
+    const auto scene = wxm::ReadScreenshotScene(
+      *Config("[Screenshot]\nshow=pane:history\n[Animation]\nstep1=wait\n"), &error);
+    THEN("The scene is refused with a reason") {
+      CHECK(!scene);
+      CHECK(!error.IsEmpty());
+    }
+  }
+}
+
+SCENARIO("ContentRect finds what is drawn on the background") {
+  wxImage image(40, 30);
+  image.SetRGB(wxRect(0, 0, 40, 30), 255, 255, 255);
+  CHECK(wxm::ContentRect(image).IsEmpty());
+  image.SetRGB(wxRect(5, 6, 3, 2), 0, 0, 0);
+  CHECK(wxm::ContentRect(image) == wxRect(5, 6, 3, 2));
+}
+
 int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }

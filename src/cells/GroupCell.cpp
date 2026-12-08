@@ -35,6 +35,7 @@
 #include <memory>
 #include <utility>
 #include "GroupCell.h"
+#include "GnuplotPdf.h"
 #include "AnimationCell.h"
 #include "AttachmentCell.h"
 #include "CellImpl.h"
@@ -1307,6 +1308,23 @@ wxString GroupCell::ToRTF() const {
   return retval;
 }
 
+namespace {
+/*! The extension an image is written with for the LaTeX export
+
+  pdfTeX, LuaTeX and XeTeX (and dvipdfmx) read PNG and JPEG; an image in any
+  other format -- an SVG plot or image, a GIF, a WebP, ... -- is written as a
+  PNG instead, or \\includegraphics{} stops with "Unknown graphics extension"
+  or doesn't find the file at all.
+*/
+wxString TeXImageExtension(wxString extension) {
+  extension.MakeLower();
+  if ((extension == wxS("png")) || (extension == wxS("jpg")) ||
+      (extension == wxS("jpeg")))
+    return extension;
+  return wxS("png");
+}
+} // namespace
+
 wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
                           std::size_t *imgCounter) const {
   std::size_t myImgCounter = 0;
@@ -1340,7 +1358,8 @@ wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
 
       if(imgCopy)
         {
-          file = imgDir + wxS("/") + image + wxS(".") + imgCopy->GetExtension();
+          file = imgDir + wxS("/") + image + wxS(".") +
+            TeXImageExtension(imgCopy->GetExtension());
           if (imgCopy->ToImageFile(std::move(file)).x >= 0) {
             str << wxS("\\begin{figure}[htb]\n") << wxS("  \\centering\n")
             << wxS("    \\includeimage{") << filename << wxS("_img/") << image
@@ -1440,6 +1459,27 @@ wxString TexEscapePlainText(wxString text) {
 wxString TexProtectVerbatim(wxString line) {
   line.Replace(wxS("\\end{verbatim}"), wxS("\\end {verbatim}"));
   return line;
+}
+
+/*! Break a verbatim line that is longer than any page is wide
+
+  Maxima's own line width (linel) is 79 characters, so its ASCII art fits
+  into 80 columns and is left alone. Text printed without line breaks
+  (printf in a loop) can be arbitrarily long, though: it ran off the paper,
+  and XeTeX crashed on a line of 1000 characters ("This can't happen (ext3)"
+  or a segmentation fault, depending on the version).
+ */
+wxString TexWrapVerbatim(const wxString &line) {
+  constexpr std::size_t maxColumns = 80;
+  if (line.Length() <= maxColumns)
+    return line;
+  wxString result;
+  for (std::size_t start = 0; start < line.Length(); start += maxColumns) {
+    if (start > 0)
+      result += wxS("\n");
+    result += line.Mid(start, maxColumns);
+  }
+  return result;
 }
 } // namespace
 
@@ -1556,9 +1596,17 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
           line.RemoveLast();
         // A piece of a line that was split only to allow wrapping it
         // continues the line before.
-        if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n")))
+        line = TexProtectVerbatim(std::move(line));
+        if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n"))) {
+          // Take the line back out, so the whole of it gets wrapped.
           str.RemoveLast();
-        str += TexProtectVerbatim(std::move(line)) + wxS("\n");
+          const auto lineStart = str.rfind(wxS('\n'));
+          if (lineStart != wxString::npos) {
+            line = str.Mid(lineStart + 1) + line;
+            str.Truncate(lineStart + 1);
+          }
+        }
+        str += TexWrapVerbatim(line) + wxS("\n");
       } else {
         switch (tmp.GetTextStyle()) {
         case TS_LABEL:
@@ -1655,8 +1703,16 @@ wxString GroupCell::ToTeXImage(const Cell *tmp, const wxString &imgDir, const wx
       if (!wxMkdir(imgDir))
         return wxEmptyString;
 
-    wxString file =
-      imgDir + wxS("/") + image + wxS(".") + imgCopy->GetExtension();
+    wxString file = imgDir + wxS("/") + image + wxS(".") +
+      TeXImageExtension(imgCopy->GetExtension());
+    // A plot gnuplot can draw again is written as a vector PDF, too. Its
+    // \includegraphics names no extension: the engines and dvipdfmx all
+    // prefer the PDF, and take the bitmap where there is none.
+    const wxString gnuplotSource = tmp->GnuplotSource();
+    if (!gnuplotSource.IsEmpty())
+      wxm::RenderGnuplotPdf(imgCopy->GetConfiguration()->GnuplotCommand(),
+                            gnuplotSource,
+                            imgDir + wxS("/") + image + wxS(".pdf"));
     if (imgCopy->ToImageFile(std::move(file)).x >= 0)
       str += wxS("\\includegraphics[width=.95\\linewidth,height=."
                  "80\\textheight,keepaspectratio]{") +

@@ -170,8 +170,9 @@ public:
 /*! Returns the gnuplot source file name of this image
 
   If maxima has deleted the temporary file in the meantime or if it comes from
-  a .wxmx file and has never been created from maxima the file is created by this
-  function.
+  a worksheet (a .wxmx, .xml or the clipboard) the file is created by this
+  function, under a fresh name in Dirstructure::PrivateTempDir(). The name a
+  worksheet gives is never used as a path: it could name any file.
 
   If the file cannot be created (for example if no gnuplot source exists/
   is known) this function returns wxEmptyString.
@@ -187,6 +188,27 @@ public:
     is known) this function returns wxEmptyString.
   */
   wxString GnuplotData();
+
+  /*! The name the gnuplot source is saved under in a .wxmx
+
+    Its file name without the directory, or an empty string if there is no
+    gnuplot source. Unlike GnuplotSource() it creates no file.
+  */
+  wxString GnuplotSourceName();
+  //! The name the gnuplot data is saved under in a .wxmx, see GnuplotSourceName()
+  wxString GnuplotDataName();
+
+  /*! True if the gnuplot source came from a worksheet, not from our Maxima
+
+    A worksheet can come from anybody, and running its gnuplot source can run
+    any program: gnuplot has system() and friends.
+  */
+  bool GnuplotSourceFromWorksheet() const { return m_gnuplotFromWorksheet; }
+  //! True if the gnuplot source is from a worksheet and the user hasn't OK'd running it
+  bool GnuplotSourceNeedsApproval() const
+    { return m_gnuplotFromWorksheet && !m_gnuplotRunApproved; }
+  //! The user agreed to run this image's gnuplot source
+  void ApproveGnuplotSource() { m_gnuplotRunApproved = true; }
 
   //! Returns the gnuplot source of this image
   const wxMemoryBuffer GetGnuplotSource();
@@ -328,6 +350,28 @@ private:
   wxString m_gnuplotSource;
   //! The gnuplot data file for this image, if any.
   wxString m_gnuplotData;
+  //! The name m_gnuplotSource had in Maxima's temp dir or in the worksheet
+  wxString m_gnuplotSourceName;
+  //! The name m_gnuplotData had in Maxima's temp dir or in the worksheet
+  wxString m_gnuplotDataName;
+  //! Did the gnuplot source come from a worksheet (not from Maxima)?
+  bool m_gnuplotFromWorksheet = false;
+  /*! Did we write m_gnuplotSource and m_gnuplotData ourselves?
+
+    Then they are in our private temp dir, and ours to delete.
+  */
+  bool m_gnuplotFilesAreOurs = false;
+  //! Has the user agreed to run a worksheet's gnuplot source?
+  bool m_gnuplotRunApproved = false;
+  /*! Writes the gnuplot source and data to files of our own
+
+    \return false if they couldn't be written.
+  */
+  bool WriteGnuplotFiles();
+public:
+  //! A file name as a single-quoted gnuplot string
+  static wxString GnuplotQuoted(wxString path);
+private:
   //! The high-priority background task that loads this image, if any.
   mutable std::shared_ptr<BackgroundTask> m_loadImageTask;
   void LoadImage_Backgroundtask(const stop_token& stopToken,
