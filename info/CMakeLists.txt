@@ -243,6 +243,12 @@ else()
 	file(GLOB WXMAXIMA_HTML_HELP "${CMAKE_CURRENT_SOURCE_DIR}/*.html")
 	install(FILES ${WXMAXIMA_HTML_HELP} DESTINATION share/doc/wxmaxima)
 	file(COPY ${WXMAXIMA_HTML_HELP} DESTINATION .)
+	# The committed English manual gets its wxmaxima-en.html name too, as
+	# wxm_english_manual_alias() gives it to the one pandoc makes.
+	if(NOT WIN32)
+		file(CREATE_LINK wxmaxima.html "${CMAKE_CURRENT_BINARY_DIR}/wxmaxima-en.html" SYMBOLIC)
+		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/wxmaxima-en.html" DESTINATION share/doc/wxmaxima)
+	endif()
 endif()
 
 file(GLOB HTMLHELP_ADDITIONAL_FILES *.png *.svg)
