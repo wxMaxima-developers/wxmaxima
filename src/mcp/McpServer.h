@@ -145,10 +145,6 @@ private:
   void SendResponse(Connection &conn, int status, const char *statusText,
                     const std::string &contentType, const std::string &body);
   void CloseConnection(wxSocketBase *socket);
-  //! Is this Origin header value (if any) allowed to reach a localhost-only
-  //! server? Empty (no Origin header at all -- most non-browser clients)
-  //! is allowed; only a *present-but-not-localhost* Origin is rejected.
-  static bool OriginAllowed(const std::string &origin);
 
   McpTools m_tools;
   std::unique_ptr<wxSocketServer> m_server;

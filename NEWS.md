@@ -5,6 +5,11 @@
   made at install time. They are therefore also installed when
   `cmake --install --prefix` overrides the configured prefix, which used
   to leave them out.
+- Security: the MCP server (off by default) let web pages through whose
+  site name only started with "localhost" or "127.0.0.1", such as
+  `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
+  a page could read the open worksheet. It now compares the whole host
+  name of the `Origin` header, and checks the `Host` header, too.
 - Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
   and `wxmaxima-en.epub` in the documentation directory when pandoc is
   found but the PDF and EPUB manuals were not built (`make pdf`,
