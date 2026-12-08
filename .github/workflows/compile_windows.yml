@@ -226,7 +226,7 @@ jobs:
             # instead of breaking the configure.
             $extra = @()
             if ($env:WXM_MAXIMA) { $extra += "-DMAXIMA=$($env:WXM_MAXIMA)" }
-            cmake -DwxWidgets_ROOT_DIR="../../wxWidgets-${{env.WXVERSION}}" -DwxWidgets_LIB_DIR="../../wxWidgets-${{env.WXVERSION}}/lib/gcc_lib" -DwxWidgets_CONFIGURATION=mswu -DCMAKE_BUILD_TYPE=release -G "MinGW Makefiles" -DwxWidgets_USE_DEBUG=false -DwxWidgets_USE_UNICODE=true -DwxWidgets_USE_STATIC=true -DWXM_UNIT_TESTS=YES @extra -G Ninja ..
+            cmake -DwxWidgets_ROOT_DIR="../../wxWidgets-${{env.WXVERSION}}" -DwxWidgets_LIB_DIR="../../wxWidgets-${{env.WXVERSION}}/lib/gcc_lib" -DwxWidgets_CONFIGURATION=mswu -DCMAKE_BUILD_TYPE=RelWithDebInfo -G "MinGW Makefiles" -DwxWidgets_USE_DEBUG=false -DwxWidgets_USE_UNICODE=true -DwxWidgets_USE_STATIC=true -DWXM_UNIT_TESTS=YES @extra -G Ninja ..
             cd ..
             cd ..
       - name: Compile wxMaxima
@@ -368,7 +368,7 @@ jobs:
         # label (already a required step) and "needs_posix" label (the sh/xmllint/
         # unzip tests, which cannot run on Windows) are excluded; timeout-minutes
         # is a hard ceiling.
-        timeout-minutes: 20
+        timeout-minutes: 35
         # WXM_STDIO_DEBUG_LOG: diagnostic tracing for the still-unexplained
         # wxmaxima_version_string flake (see the wxmaxima-packaging skill's
         # long investigation -- this env var is the only thing that turns it
@@ -381,9 +381,48 @@ jobs:
         run: |
             cd wxMaxima
             cd build
-            ctest -LE "unittest|needs_posix" -E "multithreadtest" --repeat after-timeout:2 -j 2 --output-on-failure
+            # DIAGNOSTIC ONLY: snapshot the process tree (and gdb backtraces)
+            # whenever a wxmaxima.exe has been running for more than 90 s.
+            $watch = Start-Job -ScriptBlock {
+              param($log)
+              $gdb = Get-Command gdb -ErrorAction SilentlyContinue
+              $dumped = @{}
+              while ($true) {
+                Start-Sleep -Seconds 20
+                $now = Get-Date
+                $all = Get-CimInstance Win32_Process
+                $old = $all | Where-Object { $_.Name -eq 'wxmaxima.exe' -and ($now - $_.CreationDate).TotalSeconds -gt 90 }
+                if ($old) {
+                  $lines = @("[watchdog $($now.ToString('HH:mm:ss.fff'))] long-running wxmaxima.exe; snapshot:")
+                  $lines += $all | Where-Object { $_.Name -match 'wxmaxima|maxima|sbcl|gnuplot|cmd|ctest|cmake|conhost' } |
+                    ForEach-Object { "  pid=$($_.ProcessId) ppid=$($_.ParentProcessId) start=$($_.CreationDate.ToString('HH:mm:ss.fff')) $($_.Name) $($_.CommandLine)" }
+                  $kids = @()
+                  foreach ($p in $old) {
+                    $kids += $p
+                    $kids += $all | Where-Object { $_.ParentProcessId -eq $p.ProcessId }
+                  }
+                  foreach ($p in $kids) {
+                    if ($gdb -and -not $dumped.ContainsKey($p.ProcessId)) {
+                      $dumped[$p.ProcessId] = $true
+                      $lines += "  gdb backtrace of pid $($p.ProcessId) ($($p.Name)):"
+                      $cmds = "$env:TEMP\gdbcmds.txt"
+                      Set-Content -Path $cmds -Value @("set pagination off", "info threads", "thread apply all bt 60", "detach", "quit")
+                      $lines += (& $gdb.Source -p $p.ProcessId -batch -x $cmds 2>&1 | ForEach-Object { "    $_" })
+                    }
+                  }
+                  Add-Content -Path $log -Value $lines
+                }
+              }
+            } -ArgumentList "$env:GITHUB_WORKSPACE\wxm_watchdog.log"
+            # DIAGNOSTIC ONLY: repeat the two tests that hang intermittently.
+            ctest -R "^(tex_export_all-celltypes|tutorial_displaying3DCurves)$" -j 2 --repeat until-fail:10 --timeout 200 --output-on-failure
+            Stop-Job $watch
             cd ..
             cd ..
+      - name: Print watchdog log
+        if: always()
+        run: |
+            if (Test-Path wxm_watchdog.log) { Get-Content wxm_watchdog.log } else { Write-Output "no watchdog log" }
       - name: Print stdio debug log
         # Echoes the trace straight into this job's own console output, in
         # addition to the artifact upload below -- a downloading agent (e.g.
