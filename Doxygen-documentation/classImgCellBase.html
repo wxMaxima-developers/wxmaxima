@@ -127,6 +127,9 @@ virtual size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetOriginal
 <tr class="memitem:abc282c41a4d97a23b31a3244b1e0a8c0"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCellBase.html#abc282c41a4d97a23b31a3244b1e0a8c0">CanExportSVG</a> () const =0</td></tr>
 <tr class="memdesc:abc282c41a4d97a23b31a3244b1e0a8c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Can this image be exported in SVG format?  <br /></td></tr>
 <tr class="separator:abc282c41a4d97a23b31a3244b1e0a8c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8e7acbba5f1ae48ab1d4883f63b7f07f"><td class="memItemLeft" align="right" valign="top">virtual std::shared_ptr&lt; <a class="el" href="classImage.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCellBase.html#a8e7acbba5f1ae48ab1d4883f63b7f07f">GetDisplayedImage</a> () const =0</td></tr>
+<tr class="memdesc:a8e7acbba5f1ae48ab1d4883f63b7f07f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image this cell currently shows: for an animation, the frame on screen.  <br /></td></tr>
+<tr class="separator:a8e7acbba5f1ae48ab1d4883f63b7f07f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1c30a5141f2d2354aa81f5f911f5c2f1"><td class="memItemLeft" align="right" valign="top">virtual wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCellBase.html#a1c30a5141f2d2354aa81f5f911f5c2f1">ToImageFile</a> (wxString filename)=0</td></tr>
 <tr class="memdesc:a1c30a5141f2d2354aa81f5f911f5c2f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the image to a file.  <br /></td></tr>
 <tr class="separator:a1c30a5141f2d2354aa81f5f911f5c2f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2116,6 +2119,36 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 <p>only <a class="el" href="classExptCell.html" title="This cell represents a exp() or e^x-construct.">ExptCell</a> and <a class="el" href="classSubSupCell.html">SubSupCell</a> override this - and this function seems to be used by fractions that represent an diff() command. </p>
 
 <p>Reimplemented in <a class="el" href="classExptCell.html#a0c22d0e6e482ad329735962d9d76bea2">ExptCell</a>, and <a class="el" href="classSubSupCell.html#ab14d3d93fff786652d5a3740f1a6d602">SubSupCell</a>.</p>
+
+</div>
+</div>
+<a id="a8e7acbba5f1ae48ab1d4883f63b7f07f" name="a8e7acbba5f1ae48ab1d4883f63b7f07f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e7acbba5f1ae48ab1d4883f63b7f07f">&#9670;&#160;</a></span>GetDisplayedImage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::shared_ptr&lt; <a class="el" href="classImage.html">Image</a> &gt; ImgCellBase::GetDisplayedImage </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The image this cell currently shows: for an animation, the frame on screen. </p>
+<p>nullptr if there is none. Used by the plot viewer, which copies it. </p>
+
+<p>Implemented in <a class="el" href="classAnimationCell.html#a1f3a8e4e96eed5b0e10738134808413e">AnimationCell</a>, and <a class="el" href="classImgCell.html#aabf8d8abcf963292897184adbfc7cd5a">ImgCell</a>.</p>
 
 </div>
 </div>

@@ -128,6 +128,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const 
 <tr class="memitem:adb09de9b052d2a3f2e623855b50f77c0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#adb09de9b052d2a3f2e623855b50f77c0">SetConfiguration</a> (<a class="el" href="classConfiguration.html">Configuration</a> *config) override</td></tr>
 <tr class="memdesc:adb09de9b052d2a3f2e623855b50f77c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell this cell to use the configuration object config.  <br /></td></tr>
 <tr class="separator:adb09de9b052d2a3f2e623855b50f77c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1f3a8e4e96eed5b0e10738134808413e"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classImage.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#a1f3a8e4e96eed5b0e10738134808413e">GetDisplayedImage</a> () const override</td></tr>
+<tr class="memdesc:a1f3a8e4e96eed5b0e10738134808413e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image this cell currently shows: for an animation, the frame on screen.  <br /></td></tr>
+<tr class="separator:a1f3a8e4e96eed5b0e10738134808413e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adaa127265cdbb007e7c78a043f8a286a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#adaa127265cdbb007e7c78a043f8a286a">GetPPI</a> () const override</td></tr>
 <tr class="separator:adaa127265cdbb007e7c78a043f8a286a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16838298adb0ec0af57389a136270f9e"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#a16838298adb0ec0af57389a136270f9e">GetOriginalWidth</a> () const override</td></tr>
@@ -2127,6 +2130,36 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <p>only <a class="el" href="classExptCell.html" title="This cell represents a exp() or e^x-construct.">ExptCell</a> and <a class="el" href="classSubSupCell.html">SubSupCell</a> override this - and this function seems to be used by fractions that represent an diff() command. </p>
 
 <p>Reimplemented in <a class="el" href="classExptCell.html#a0c22d0e6e482ad329735962d9d76bea2">ExptCell</a>, and <a class="el" href="classSubSupCell.html#ab14d3d93fff786652d5a3740f1a6d602">SubSupCell</a>.</p>
+
+</div>
+</div>
+<a id="a1f3a8e4e96eed5b0e10738134808413e" name="a1f3a8e4e96eed5b0e10738134808413e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f3a8e4e96eed5b0e10738134808413e">&#9670;&#160;</a></span>GetDisplayedImage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="classImage.html">Image</a> &gt; AnimationCell::GetDisplayedImage </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The image this cell currently shows: for an animation, the frame on screen. </p>
+<p>nullptr if there is none. Used by the plot viewer, which copies it. </p>
+
+<p>Implements <a class="el" href="classImgCellBase.html#a8e7acbba5f1ae48ab1d4883f63b7f07f">ImgCellBase</a>.</p>
 
 </div>
 </div>

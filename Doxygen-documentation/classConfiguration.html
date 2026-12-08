@@ -792,6 +792,13 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>AiApiKeyOpenRoute
 <tr class="memitem:ab383b9e95ca382aeb001835ba28d8081"><td class="memItemLeft" align="right" valign="top"><a id="ab383b9e95ca382aeb001835ba28d8081" name="ab383b9e95ca382aeb001835ba28d8081"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>AiApiKeyOpenRouter</b> (const wxString &amp;<a class="el" href="ToolBarSections_8cpp.html#ae9babfa19ef17d110412cb778d8ee389">key</a>)</td></tr>
 <tr class="separator:ab383b9e95ca382aeb001835ba28d8081"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5598ec65d6cb434615cf4dee628a477c"><td class="memItemLeft" align="right" valign="top"><a id="a5598ec65d6cb434615cf4dee628a477c" name="a5598ec65d6cb434615cf4dee628a477c"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>AiApiKeyHetzner</b> () const</td></tr>
+<tr class="memdesc:a5598ec65d6cb434615cf4dee628a477c"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> Hetzner "Inference Token" &ndash; see AiProviderKind::Hetzner. <br /></td></tr>
+<tr class="separator:a5598ec65d6cb434615cf4dee628a477c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae72ecdad9a8a6783f9d657d053b9db2d"><td class="memItemLeft" align="right" valign="top"><a id="ae72ecdad9a8a6783f9d657d053b9db2d" name="ae72ecdad9a8a6783f9d657d053b9db2d"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>AiApiKeyHetzner</b> (const wxString &amp;<a class="el" href="ToolBarSections_8cpp.html#ae9babfa19ef17d110412cb778d8ee389">key</a>)</td></tr>
+<tr class="separator:ae72ecdad9a8a6783f9d657d053b9db2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2ab3a52c59a511ce06026ae05e4dd5af"><td class="memItemLeft" align="right" valign="top"><a id="a2ab3a52c59a511ce06026ae05e4dd5af" name="a2ab3a52c59a511ce06026ae05e4dd5af"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>AiModelAnthropic</b> () const</td></tr>
 <tr class="memdesc:a2ab3a52c59a511ce06026ae05e4dd5af"><td class="mdescLeft">&#160;</td><td class="mdescRight">The model id to request from each provider; defaults to AiProviderDefaultModel() but the user can override it in Options, since model catalogs change far more often than this code does. <br /></td></tr>
@@ -835,6 +842,12 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>AiModelOpenRouter
 <tr class="memitem:a3a51194401e3ef12bbf5dbfa828c85d0"><td class="memItemLeft" align="right" valign="top"><a id="a3a51194401e3ef12bbf5dbfa828c85d0" name="a3a51194401e3ef12bbf5dbfa828c85d0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>AiModelOpenRouter</b> (const wxString &amp;model)</td></tr>
 <tr class="separator:a3a51194401e3ef12bbf5dbfa828c85d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d7cb08eb2639c48bca8ff9b3bcbde91"><td class="memItemLeft" align="right" valign="top"><a id="a1d7cb08eb2639c48bca8ff9b3bcbde91" name="a1d7cb08eb2639c48bca8ff9b3bcbde91"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>AiModelHetzner</b> () const</td></tr>
+<tr class="separator:a1d7cb08eb2639c48bca8ff9b3bcbde91"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1644e730edc6dd392dc88b4b8699b459"><td class="memItemLeft" align="right" valign="top"><a id="a1644e730edc6dd392dc88b4b8699b459" name="a1644e730edc6dd392dc88b4b8699b459"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>AiModelHetzner</b> (const wxString &amp;model)</td></tr>
+<tr class="separator:a1644e730edc6dd392dc88b4b8699b459"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ade2c9d05332ac3d51539022893cafe31"><td class="memItemLeft" align="right" valign="top"><a id="ade2c9d05332ac3d51539022893cafe31" name="ade2c9d05332ac3d51539022893cafe31"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>AiCustomProvidersJson</b> () const</td></tr>
 <tr class="memdesc:ade2c9d05332ac3d51539022893cafe31"><td class="mdescLeft">&#160;</td><td class="mdescRight">User-added custom providers (beyond the four built-in ones), as a JSON array &ndash; see AiCustomProviderConfig/ParseAiCustomProviders() in <a class="el" href="AiProvider_8h.html" title="Talks to one of a handful of external AI chat APIs for the AI chat sidebar (AiChatSidebar).">ai/AiProvider.h</a>. Each entry's API key lives in the secret store, keyed by AiProvider::CustomProviderSecretService(id), not in this string. <br /></td></tr>
