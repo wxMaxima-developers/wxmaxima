@@ -284,6 +284,20 @@ static const wxChar *const kTextOutputXml = wxS(
   "</mth>\n"
   "</output>\n"
   "</cell>\n"
+  // The same with the box-drawing characters Maxima >= 5.49 draws its 2-D
+  // display with (display2d_unicode): a matrix, a sum and an integral.
+  "<cell type=\"code\">\n"
+  "<input><editor type=\"input\"><line>unicodeartexample;</line></editor></input>\n"
+  "<output>\n"
+  "<mth><lbl altCopy=\"(%o13)&#9;\">(%o13) </lbl>"
+  "<t breakline=\"true\" type=\"ASCII-Art\">UnicodeArt &#9484;   &#9488; ____</t>\n"
+  "<t breakline=\"true\" type=\"ASCII-Art\">UnicodeArt &#9474; 1 &#9474; &#9586;    &#8992;</t>\n"
+  "<t breakline=\"true\" type=\"ASCII-Art\">UnicodeArt &#9474; &#9472; &#9474;  &#10217;   &#9134;</t>\n"
+  "<t breakline=\"true\" type=\"ASCII-Art\">UnicodeArt &#9474; 2 &#9474; &#9585;    &#8993;</t>\n"
+  "<t breakline=\"true\" type=\"ASCII-Art\">UnicodeArt &#9492;   &#9496; &#8254;&#8254;&#8254;&#8254; &#9516;</t>\n"
+  "</mth>\n"
+  "</output>\n"
+  "</cell>\n"
   // A matrix wx_matrix(..., oversized=scroll) asked to scroll: the HTML export
   // puts it into a scrolling box of its own. Every other matrix in the
   // document follows the configuration, which elides by default, so this is
@@ -851,6 +865,16 @@ SCENARIO("TeX export succeeds, is deterministic and contains the document") {
     // which would have left an empty numbered equation in front of the block.
     REQUIRE(tex.Contains(wxS("\\textcolor{labelcolor}{\\texttt{(\\%o11)}}")));
     REQUIRE_FALSE(tex.Contains(wxS("\\tag{%o11}")));
+  }
+
+  THEN("box-drawing characters in 2-D output become ASCII, column for column") {
+    const wxString tex = ReadTextFile(dir1 + wxS("/doc.tex"));
+    // pdfLaTeX aborts on them, and the monospace font has none of them.
+    REQUIRE(tex.Contains(wxS("UnicodeArt +   + ____\n")));
+    REQUIRE(tex.Contains(wxS("UnicodeArt | 1 | \\    /\n")));
+    REQUIRE(tex.Contains(wxS("UnicodeArt | - |  >   |\n")));
+    REQUIRE(tex.Contains(wxS("UnicodeArt | 2 | /    /\n")));
+    REQUIRE(tex.Contains(wxS("UnicodeArt +   + ---- +\n")));
   }
 
   THEN("the worksheet itself is carried inside the PDF") {

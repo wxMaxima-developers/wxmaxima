@@ -1,5 +1,10 @@
 # Current development version
 
+- LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
+  bars, matrices, sums and integrals with box-drawing characters, no longer
+  stops pdfLaTeX ("Unicode character U+2500 not set up for use with
+  LaTeX") or leaves gaps with LuaLaTeX and XeLaTeX. These characters are
+  exported as the ASCII characters that look most like them.
 - Opening or evaluating a worksheet with several SVG plots could crash
   wxMaxima at random ("invalid ref data count", "realloc(): invalid old
   size"): the threads loading the images asked the display for its
