@@ -2,13 +2,14 @@ var searchData=
 [
   ['label_0',['label',['../structwxm_1_1WizardField.html#a9c3b8b657901ccd89638621d9e1fa89b',1,'wxm::WizardField']]],
   ['language_1',['language',['../structTroubleshootingDialog_1_1Inputs.html#a12d74113c31c2079ca00c40510dbd841',1,'TroubleshootingDialog::Inputs::language()'],['../structPdfExport_1_1Options.html#a028290c3925614fa9fa883b9a1fdc7d4',1,'PdfExport::Options::language()']]],
-  ['lastspliced_2',['lastSpliced',['../structCellList_1_1SplicedIn.html#a745fd3fdc7f583c5251fe079c4eb99c1',1,'CellList::SplicedIn']]],
-  ['layoutdpi_3',['layoutDpi',['../structwxm_1_1PageSettings.html#a7b3851b9d76eaf68c1d832b93dcf7ac6',1,'wxm::PageSettings']]],
-  ['layoutppi_4',['LayoutPpi',['../classPdfExport.html#a4ad4f9540fd7621a87745d68ae94645f',1,'PdfExport']]],
-  ['lines_5fread_5',['lines_read',['../structdetail_1_1position__t.html#a9ec1ac6600d1364f4d1c9f67de6a670b',1,'detail::position_t']]],
-  ['loc_6',['loc',['../classdetail_1_1serializer.html#a80ca90565eec446d377ab65a023297ab',1,'detail::serializer']]],
-  ['logicalend_7',['logicalEnd',['../structBidiRun.html#a34f116b6e5a21e826c1edb38d4a93959',1,'BidiRun']]],
-  ['logicalstart_8',['logicalStart',['../structBidiRun.html#a428f3a52bd7412f8a2560f246c57ab59',1,'BidiRun']]],
-  ['logtostderr_9',['logToStderr',['../structwxm_1_1cmdline_1_1Settings.html#ad117dfe5de846f46780d616439569ae3',1,'wxm::cmdline::Settings']]],
-  ['longname_10',['longName',['../structwxm_1_1cmdline_1_1Option.html#a889990264ace43b4a34002979e811a43',1,'wxm::cmdline::Option']]]
+  ['lastms_2',['lastMs',['../structwxm_1_1ScreenshotAnimation.html#a577b7542bf790dcb55284a6beda12a54',1,'wxm::ScreenshotAnimation']]],
+  ['lastspliced_3',['lastSpliced',['../structCellList_1_1SplicedIn.html#a745fd3fdc7f583c5251fe079c4eb99c1',1,'CellList::SplicedIn']]],
+  ['layoutdpi_4',['layoutDpi',['../structwxm_1_1PageSettings.html#a7b3851b9d76eaf68c1d832b93dcf7ac6',1,'wxm::PageSettings']]],
+  ['layoutppi_5',['LayoutPpi',['../classPdfExport.html#a4ad4f9540fd7621a87745d68ae94645f',1,'PdfExport']]],
+  ['lines_5fread_6',['lines_read',['../structdetail_1_1position__t.html#a9ec1ac6600d1364f4d1c9f67de6a670b',1,'detail::position_t']]],
+  ['loc_7',['loc',['../classdetail_1_1serializer.html#a80ca90565eec446d377ab65a023297ab',1,'detail::serializer']]],
+  ['logicalend_8',['logicalEnd',['../structBidiRun.html#a34f116b6e5a21e826c1edb38d4a93959',1,'BidiRun']]],
+  ['logicalstart_9',['logicalStart',['../structBidiRun.html#a428f3a52bd7412f8a2560f246c57ab59',1,'BidiRun']]],
+  ['logtostderr_10',['logToStderr',['../structwxm_1_1cmdline_1_1Settings.html#ad117dfe5de846f46780d616439569ae3',1,'wxm::cmdline::Settings']]],
+  ['longname_11',['longName',['../structwxm_1_1cmdline_1_1Option.html#a889990264ace43b4a34002979e811a43',1,'wxm::cmdline::Option']]]
 ];

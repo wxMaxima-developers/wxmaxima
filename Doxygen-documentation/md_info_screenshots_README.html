@@ -105,12 +105,33 @@ How a scene works</h1>
 <li><code>width=</code> and <code>height=</code> the window size. Any other configuration key can be set in the scene's <code>.ini</code> too.</li>
 </ul>
 </li>
+<li>An <code>[Animation]</code> group makes the screenshot an animated PNG; see below.</li>
 <li><code>wxmaxima-init.mac</code> is loaded before the scene starts, so that loading packages (and the compiler notes some Lisps print meanwhile) doesn't show.</li>
 <li>Files a scene loads (<code>Quadratic.mac</code>, <code>wxMaximaLogo.png</code>) are copied into the directory the scene runs in, which has a short name because a scene like <code>BatchImage</code> shows the path.</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md92"></a>
+Animated screenshots</h1>
+<p><a class="el" href="classA.html">A</a> scene with an <code>[Animation]</code> group shows the program in action, for example a command being typed and evaluated (<code>EvaluateCell</code>): </p><pre class="fragment">[Screenshot]
+show=cells
+[Animation]
+step1=type:integrate(x*sin(x), x);
+step2=pause:600
+step3=key:shift+return
+step4=wait
+</pre><p> Once the scene is ready, <a class="el" href="classwxMaxima.html">wxMaxima</a> carries out the steps one after another and takes a frame after each of them:</p>
+<ul>
+<li><code>type:&lt;text&gt;</code> types the text, one frame per character. Only ASCII; the keystrokes are real input (wxUIActionSimulator), so autocompletion and the automatic closing of brackets happen as they do for a user.</li>
+<li><code>key:&lt;key&gt;</code> presses a key, with modifiers: <code>shift+return</code>, <code>ctrl+space</code>, <code>escape</code>, <code>up</code>, <code>f1</code>, <code>a</code> ... (<code><a class="el" href="Screenshot_8h.html#ad3c93ee7321b0fe1c4eaf4615f3b7a86" title="Reads a key like &quot;shift+return&quot;, &quot;ctrl+space&quot;, &quot;escape&quot; or &quot;a&quot;.">wxm::ParseKey()</a></code> has the list). Menu shortcuts work, since the toolkit sees a real keystroke.</li>
+<li><code>wait</code> waits until <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> and the evaluation queue are idle.</li>
+<li><code>pause:&lt;ms&gt;</code> shows the last frame that much longer.</li>
+</ul>
+<p><code>typingMs</code>, <code>stepMs</code>, <code>firstMs</code> and <code>lastMs</code> in the same group say how long a typed character, the frame after a key or a wait, the first and the last frame are shown.</p>
+<p>The result is still <code>&lt;name&gt;.png</code>, but an <em>animated</em> PNG (APNG): browsers play it, while everything that doesn't know APNG &ndash; the PDF manual, wxHtml, ImageMagick's <code>identify</code> that sizes the images in the HTML manual &ndash; sees an ordinary PNG of the last frame. So the manual's build needs no change for an animation, and a translated manual falls back to the English one as for any other image. Writing the file is <code><a class="el" href="Apng_8cpp.html" title="Writes animated PNG files; see Apng.h.">src/Apng.cpp</a></code>; GIF wasn't used because the PDF can't show one and it has only 256 colours.</p>
+<p>Animations need <code>show=worksheet</code> or <code>show=cells</code>: their frames are read from the worksheet's window (<code><a class="el" href="Screenshot_8h.html#a991e407056ae4e92fe2402aa66788a7b" title="What a window&#39;s client area shows right now, read through a wxClientDC.">wxm::ClientAreaImage()</a></code>), because wxGTK's screen DC, which a still uses, returns the same picture on every read after the first. <a class="el" href="classA.html">A</a> scene with <code>show=cells</code> is cropped to what any frame shows. The cursor doesn't blink while an animation is recorded, and the mouse pointer is moved into a corner of the worksheet, since without a window manager the X server sends keystrokes to the window under it.</p>
+<p>Like the stills, an animation comes out byte for byte the same every time (checked with three runs), which the weekly workflow relies on.</p>
+<h1><a class="anchor" id="autotoc_md93"></a>
 Still made by hand</h1>
-<p><code>horizontal-cursor-only.png</code>, <code>horizontal-cursor-between-cells.png</code>, <code>ezUnits.png</code> and <code>Sidepane-TOC-convert-headings.png</code> show the program in the middle of an interaction, which a scene can't express yet. The logo, <code>maxima_screenshot.png</code> (plain <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> in a terminal) and the locale warning aren't <a class="el" href="classwxMaxima.html">wxMaxima</a> windows at all. </p>
+<p><code>horizontal-cursor-only.png</code>, <code>horizontal-cursor-between-cells.png</code>, <code>ezUnits.png</code> and <code>Sidepane-TOC-convert-headings.png</code> show the program in the middle of an interaction. The first three could now be animations; the last needs a context menu, which keystrokes into the worksheet can't open. The logo, <code>maxima_screenshot.png</code> (plain <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> in a terminal) and the locale warning aren't <a class="el" href="classwxMaxima.html">wxMaxima</a> windows at all. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

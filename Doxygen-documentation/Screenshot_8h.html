@@ -87,7 +87,9 @@ $(function() {
 <code>#include &lt;wx/gdicmn.h&gt;</code><br />
 <code>#include &lt;wx/image.h&gt;</code><br />
 <code>#include &lt;wx/string.h&gt;</code><br />
+<code>#include &lt;wx/window.h&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for Screenshot.h:</div>
 <div class="dyncontent">
@@ -97,7 +99,7 @@ Include dependency graph for Screenshot.h:</div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="Screenshot_8h__dep__incl.svg" width="100%" height="503"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="Screenshot_8h__dep__incl.svg" width="100%" height="558"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 </div>
@@ -108,21 +110,39 @@ Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1ScreenshotTarget.html">wxm::ScreenshotTarget</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What &ndash;screenshot-of asks to be shown and captured.  <a href="structwxm_1_1ScreenshotTarget.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1AnimationStep.html">wxm::AnimationStep</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One step of an animated screenshot (a scene's [Animation] group)  <a href="structwxm_1_1AnimationStep.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1ScreenshotAnimation.html">wxm::ScreenshotAnimation</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a scene's [Animation] group asks for; see <a class="el" href="Screenshot_8h.html#a0bed6421d770bcf08c26f8cc6d6efc8f" title="Reads a scene&#39;s [Screenshot] group.">ReadScreenshotScene()</a>.  <a href="structwxm_1_1ScreenshotAnimation.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1ScreenshotScene.html">wxm::ScreenshotScene</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Everything a scene's [Screenshot] group asks for.  <a href="structwxm_1_1ScreenshotScene.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:acf7f5dec7384b8c47833cc8d52c107fa"><td class="memItemLeft" align="right" valign="top">std::optional&lt; ScreenshotScene &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#acf7f5dec7384b8c47833cc8d52c107fa">wxm::ReadScreenshotScene</a> (const wxConfigBase &amp;config)</td></tr>
-<tr class="memdesc:acf7f5dec7384b8c47833cc8d52c107fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a scene's [Screenshot] group.  <br /></td></tr>
-<tr class="separator:acf7f5dec7384b8c47833cc8d52c107fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f55760b6ec4a683d11f41532d35a3c3"><td class="memItemLeft" align="right" valign="top">std::optional&lt; AnimationStep &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#a6f55760b6ec4a683d11f41532d35a3c3">wxm::ParseAnimationStep</a> (const wxString &amp;text)</td></tr>
+<tr class="memdesc:a6f55760b6ec4a683d11f41532d35a3c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads one step of an animation.  <br /></td></tr>
+<tr class="separator:a6f55760b6ec4a683d11f41532d35a3c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad3c93ee7321b0fe1c4eaf4615f3b7a86"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#ad3c93ee7321b0fe1c4eaf4615f3b7a86">wxm::ParseKey</a> (const wxString &amp;text, int &amp;keyCode, int &amp;modifiers)</td></tr>
+<tr class="memdesc:ad3c93ee7321b0fe1c4eaf4615f3b7a86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a key like "shift+return", "ctrl+space", "escape" or "a".  <br /></td></tr>
+<tr class="separator:ad3c93ee7321b0fe1c4eaf4615f3b7a86"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0bed6421d770bcf08c26f8cc6d6efc8f"><td class="memItemLeft" align="right" valign="top">std::optional&lt; ScreenshotScene &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#a0bed6421d770bcf08c26f8cc6d6efc8f">wxm::ReadScreenshotScene</a> (const wxConfigBase &amp;config, wxString *error=nullptr)</td></tr>
+<tr class="memdesc:a0bed6421d770bcf08c26f8cc6d6efc8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a scene's [Screenshot] group.  <br /></td></tr>
+<tr class="separator:a0bed6421d770bcf08c26f8cc6d6efc8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac3244a7a8cb0ac5cb8ae918b295c18fd"><td class="memItemLeft" align="right" valign="top">std::optional&lt; ScreenshotTarget &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#ac3244a7a8cb0ac5cb8ae918b295c18fd">wxm::ParseScreenshotTarget</a> (const wxString &amp;text)</td></tr>
 <tr class="memdesc:ac3244a7a8cb0ac5cb8ae918b295c18fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the value of Screenshot/show.  <br /></td></tr>
 <tr class="separator:ac3244a7a8cb0ac5cb8ae918b295c18fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2143c45acaca6cf83c08f67dc8dc1fdc"><td class="memItemLeft" align="right" valign="top">wxImage&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#a2143c45acaca6cf83c08f67dc8dc1fdc">wxm::ScreenRect</a> (const wxRect &amp;rect)</td></tr>
 <tr class="memdesc:a2143c45acaca6cf83c08f67dc8dc1fdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the screen shows inside rect (screen coordinates)  <br /></td></tr>
 <tr class="separator:a2143c45acaca6cf83c08f67dc8dc1fdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a991e407056ae4e92fe2402aa66788a7b"><td class="memItemLeft" align="right" valign="top">wxImage&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#a991e407056ae4e92fe2402aa66788a7b">wxm::ClientAreaImage</a> (wxWindow *window)</td></tr>
+<tr class="memdesc:a991e407056ae4e92fe2402aa66788a7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a window's client area shows right now, read through a wxClientDC.  <br /></td></tr>
+<tr class="separator:a991e407056ae4e92fe2402aa66788a7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85b6f2fa130d0c2cb1bb6ceb932ef316"><td class="memItemLeft" align="right" valign="top">wxRect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#a85b6f2fa130d0c2cb1bb6ceb932ef316">wxm::ContentRect</a> (const wxImage &amp;image)</td></tr>
+<tr class="memdesc:a85b6f2fa130d0c2cb1bb6ceb932ef316"><td class="mdescLeft">&#160;</td><td class="mdescRight">The smallest rectangle containing everything that isn't the image's background (the colour of its top-left pixel)  <br /></td></tr>
+<tr class="separator:a85b6f2fa130d0c2cb1bb6ceb932ef316"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a98149f7bfb3da035771d58ae153b586c"><td class="memItemLeft" align="right" valign="top">wxImage&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Screenshot_8h.html#a98149f7bfb3da035771d58ae153b586c">wxm::TrimToContent</a> (const wxImage &amp;image, int padding)</td></tr>
 <tr class="memdesc:a98149f7bfb3da035771d58ae153b586c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image cropped to everything that isn't its background, plus padding.  <br /></td></tr>
 <tr class="separator:a98149f7bfb3da035771d58ae153b586c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -132,6 +152,108 @@ Functions</h2></td></tr>
 <p>The manual's screenshots used to be made by hand, on whatever desktop the person making them had, and so they aged: in 2026 the main window still showed version 19.10. info/screenshots/ describes each one as a scene (a worksheet, a configuration and what to show), and <a class="el" href="classwxMaxima.html">wxMaxima</a>, started with &ndash;screenshot, opens the scene, evaluates it, waits until <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is idle and every image has been decoded, shows what was asked for, saves a PNG of it and exits. Doing that from inside the program means nothing has to guess how long evaluating or rendering takes.</p>
 <p>The picture is read back from the screen, so it is meant to run under Xvfb (or any X11 display): a Wayland compositor does not let a program read the screen. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="a991e407056ae4e92fe2402aa66788a7b" name="a991e407056ae4e92fe2402aa66788a7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a991e407056ae4e92fe2402aa66788a7b">&#9670;&#160;</a></span>ClientAreaImage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxImage wxm::ClientAreaImage </td>
+          <td>(</td>
+          <td class="paramtype">wxWindow *&#160;</td>
+          <td class="paramname"><em>window</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What a window's client area shows right now, read through a wxClientDC. </p>
+<p>Unlike ScreenRect() this can be called again and again. It cannot capture a whole frame, though: wxGTK's wxWindowDC of a frame covers its client area, misplaced by the height of the menu bar, which is why animations need show=worksheet or show=cells.</p>
+<dl class="section return"><dt>Returns</dt><dd>the picture, or an invalid image if nothing could be read </dd></dl>
+
+</div>
+</div>
+<a id="a85b6f2fa130d0c2cb1bb6ceb932ef316" name="a85b6f2fa130d0c2cb1bb6ceb932ef316"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85b6f2fa130d0c2cb1bb6ceb932ef316">&#9670;&#160;</a></span>ContentRect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxRect wxm::ContentRect </td>
+          <td>(</td>
+          <td class="paramtype">const wxImage &amp;&#160;</td>
+          <td class="paramname"><em>image</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The smallest rectangle containing everything that isn't the image's background (the colour of its top-left pixel) </p>
+<dl class="section return"><dt>Returns</dt><dd>an empty rectangle if the image is all background </dd></dl>
+
+</div>
+</div>
+<a id="a6f55760b6ec4a683d11f41532d35a3c3" name="a6f55760b6ec4a683d11f41532d35a3c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f55760b6ec4a683d11f41532d35a3c3">&#9670;&#160;</a></span>ParseAnimationStep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structwxm_1_1AnimationStep.html">wxm::AnimationStep</a> &gt; wxm::ParseAnimationStep </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads one step of an animation. </p>
+<p>eturn the step, or no value if the text is no step we know </p>
+
+</div>
+</div>
+<a id="ad3c93ee7321b0fe1c4eaf4615f3b7a86" name="ad3c93ee7321b0fe1c4eaf4615f3b7a86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3c93ee7321b0fe1c4eaf4615f3b7a86">&#9670;&#160;</a></span>ParseKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool wxm::ParseKey </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int &amp;&#160;</td>
+          <td class="paramname"><em>keyCode</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int &amp;&#160;</td>
+          <td class="paramname"><em>modifiers</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads a key like "shift+return", "ctrl+space", "escape" or "a". </p>
+<p>Modifiers: ctrl, shift, alt. Keys: return (enter), space, tab, escape (esc), backspace, delete, insert, up, down, left, right, home, end, pageup, pagedown, f1 to f12, or a single character.</p>
+<p>eturn false if the text names no key </p>
+
+</div>
+</div>
 <a id="ac3244a7a8cb0ac5cb8ae918b295c18fd" name="ac3244a7a8cb0ac5cb8ae918b295c18fd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac3244a7a8cb0ac5cb8ae918b295c18fd">&#9670;&#160;</a></span>ParseScreenshotTarget()</h2>
 
@@ -153,8 +275,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="acf7f5dec7384b8c47833cc8d52c107fa" name="acf7f5dec7384b8c47833cc8d52c107fa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf7f5dec7384b8c47833cc8d52c107fa">&#9670;&#160;</a></span>ReadScreenshotScene()</h2>
+<a id="a0bed6421d770bcf08c26f8cc6d6efc8f" name="a0bed6421d770bcf08c26f8cc6d6efc8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bed6421d770bcf08c26f8cc6d6efc8f">&#9670;&#160;</a></span>ReadScreenshotScene()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -163,8 +285,18 @@ Functions</h2></td></tr>
           <td class="memname">std::optional&lt; <a class="el" href="structwxm_1_1ScreenshotScene.html">wxm::ScreenshotScene</a> &gt; wxm::ReadScreenshotScene </td>
           <td>(</td>
           <td class="paramtype">const wxConfigBase &amp;&#160;</td>
-          <td class="paramname"><em>config</em></td><td>)</td>
+          <td class="paramname"><em>config</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">wxString *&#160;</td>
+          <td class="paramname"><em>error</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -176,7 +308,11 @@ Functions</h2></td></tr>
 <li>sidebarWidth: the minimum width of every sidebar shown.</li>
 <li>width, height: the size of the main window, or of the dialog shown.</li>
 </ul>
-<dl class="section return"><dt>Returns</dt><dd>the scene, or no value if show names nothing we can show </dd></dl>
+<p>An [Animation] group makes the screenshot an animated PNG (see <a class="el" href="Apng_8h.html" title="Writes animated PNG (APNG) files, for the manual&#39;s animated screenshots.">Apng.h</a>):</p><ul>
+<li>step1, step2, ...: the steps, see AnimationStep. Numbered from 1; the first number missing ends the list.</li>
+<li>typingMs, stepMs, firstMs, lastMs: how long frames are shown, see ScreenshotAnimation. Animations need show=worksheet or show=cells, see ClientAreaImage().</li>
+</ul>
+<dl class="section return"><dt>Returns</dt><dd>the scene, or no value if show names nothing we can show (error is left alone then), or if a step or the animation's target is wrong (error then says why). </dd></dl>
 
 </div>
 </div>
@@ -197,6 +333,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>What the screen shows inside rect (screen coordinates) </p>
+<p>Only good for one picture per process: with wxGTK 3.2 a wxScreenDC returns what its first read saw on every later one (the cairo surface of the root window keeps a snapshot), so the frames of an animation use ClientAreaImage() instead.</p>
 <dl class="section return"><dt>Returns</dt><dd>the picture, or an invalid image if nothing could be read </dd></dl>
 
 </div>

@@ -1222,6 +1222,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveValue</b> ()</td>
 <tr class="memitem:a8004400b7045b771357a7a24c0516184"><td class="memItemLeft" align="right" valign="top"><a id="a8004400b7045b771357a7a24c0516184" name="a8004400b7045b771357a7a24c0516184"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsSaved</b> () const</td></tr>
 <tr class="separator:a8004400b7045b771357a7a24c0516184"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5854fb91dec0eb81bd8417aa3f2566ad"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a5854fb91dec0eb81bd8417aa3f2566ad">SetSteadyCaret</a> (bool steady)</td></tr>
+<tr class="memdesc:a5854fb91dec0eb81bd8417aa3f2566ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop the cursor from blinking (animated screenshots, &ndash;screenshot)  <br /></td></tr>
+<tr class="separator:a5854fb91dec0eb81bd8417aa3f2566ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a56b00f8497841979628b719f2a839dce"><td class="memItemLeft" align="right" valign="top"><a id="a56b00f8497841979628b719f2a839dce" name="a56b00f8497841979628b719f2a839dce"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetSaved</b> (bool saved)</td></tr>
 <tr class="separator:a56b00f8497841979628b719f2a839dce"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -4369,6 +4372,35 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
 
 <p>Shows the worksheet as it would be printed, or as wide as the window again. </p>
 <p>See <a class="el" href="classConfiguration.html#ab21f13fe8d0eda353500ac96c1100684" title="Is the worksheet shown as it would be printed? (View &gt; Page view)">Configuration::PageView()</a>: the worksheet becomes as wide as a page, matrices and images are laid out as on paper and a dashed line marks where each page ends. </p>
+
+</div>
+</div>
+<a id="a5854fb91dec0eb81bd8417aa3f2566ad" name="a5854fb91dec0eb81bd8417aa3f2566ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5854fb91dec0eb81bd8417aa3f2566ad">&#9670;&#160;</a></span>SetSteadyCaret()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::SetSteadyCaret </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>steady</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Stop the cursor from blinking (animated screenshots, &ndash;screenshot) </p>
+<p><a class="el" href="classA.html">A</a> cursor that blinks would make each frame of an animation differ from the one before at random; a steady one is shown in every frame. </p>
 
 </div>
 </div>

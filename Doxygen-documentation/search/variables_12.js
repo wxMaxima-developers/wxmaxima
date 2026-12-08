@@ -22,9 +22,10 @@ var searchData=
   ['start_19',['start',['../structTextFormat_1_1Run.html#a0b2057dd393de33a1c6dd8edf834a00c',1,'TextFormat::Run']]],
   ['std_5flogic_5f1164_20',['std_logic_1164',['../classmux__using__with.html#ae984d6918908b859c4f9c9a950a0cfee',1,'mux_using_with']]],
   ['stemv_21',['stemV',['../struct__wxPdfCjkFontDesc.html#a53c5f2d0ac3c19272a32994d27114892',1,'_wxPdfCjkFontDesc::stemV()'],['../struct__wxPdfCoreFontDesc.html#a964900184263f18c85bcf16b07dd7362',1,'_wxPdfCoreFontDesc::stemV()']]],
-  ['stoptimeoutms_22',['stopTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#a29029fe1798c71453ee94beb350059f8',1,'TroubleshootingRunner::Settings']]],
-  ['string_5fbuffer_23',['string_buffer',['../classdetail_1_1serializer.html#a27a61728ed0fbc65de009286531a6e70',1,'detail::serializer']]],
-  ['supplement_24',['supplement',['../struct__wxPdfCjkFontDesc.html#a03cd9f420deb0f1e7fdd1fc31db93e2c',1,'_wxPdfCjkFontDesc']]],
-  ['svg_25',['svg',['../structClipboardContents.html#a550514eaf30ee68bea59290c7d3b1d2e',1,'ClipboardContents']]],
-  ['symbol_26',['symbol',['../structCharButton_1_1Definition.html#a6e995995a4d6d87e8af8751bc25f73ba',1,'CharButton::Definition']]]
+  ['stepms_22',['stepMs',['../structwxm_1_1ScreenshotAnimation.html#a131364cabe9f21e415dc2a5a9f94c14a',1,'wxm::ScreenshotAnimation']]],
+  ['stoptimeoutms_23',['stopTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#a29029fe1798c71453ee94beb350059f8',1,'TroubleshootingRunner::Settings']]],
+  ['string_5fbuffer_24',['string_buffer',['../classdetail_1_1serializer.html#a27a61728ed0fbc65de009286531a6e70',1,'detail::serializer']]],
+  ['supplement_25',['supplement',['../struct__wxPdfCjkFontDesc.html#a03cd9f420deb0f1e7fdd1fc31db93e2c',1,'_wxPdfCjkFontDesc']]],
+  ['svg_26',['svg',['../structClipboardContents.html#a550514eaf30ee68bea59290c7d3b1d2e',1,'ClipboardContents']]],
+  ['symbol_27',['symbol',['../structCharButton_1_1Definition.html#a6e995995a4d6d87e8af8751bc25f73ba',1,'CharButton::Definition']]]
 ];
