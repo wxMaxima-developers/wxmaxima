@@ -787,6 +787,16 @@ a local TCP socket.
   LuaTeX, interchar tokens on XeTeX), and `TextCell::ToTeX()` sets letters
   outside Latin/Greek in maths through `\text{}`, since unicode-math would
   look them up in the maths font, which has none.
+  **The export lays out a copy of the worksheet** for a LaTeX page
+  (`TeXLayout` in `WorksheetExport.cpp`: ~30 em, every digit of long
+  numbers) with `Configuration::TeXFollowsLayout()` set. Only then does a
+  cell's `ToTeX()` look at its line breaking: `Cell::TeXLinear()` picks the
+  linear form (Frac/Sqrt/Paren/List/Set/LongNumber), and `ListToTeX()`/
+  `ToTeXCodeCell()` mark soft breaks with `Cell::texSoftBreak`, which
+  `Cell::TeXLineBreaks()` keeps only at brace/`\left`/`\begin` depth 0, turning
+  the equation into a `multline*`. Copy as LaTeX and the screen worksheet
+  never set the flag, so GH #408 (no screen layout in the export) still
+  holds; don't check `IsBrokenIntoLines()` in a `ToTeX()` without it.
   A plot that still has its gnuplot script is also written as a vector PDF
   next to its PNG (`src/GnuplotPdf.{h,cpp}`: the script with every terminal
   and output replaced by pdfcairo, run synchronously with
