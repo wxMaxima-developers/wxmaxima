@@ -1,5 +1,9 @@
 # Current development version
 
+- LaTeX export: fractions nested more than 8 deep are written as
+  `1/(1+1/(...))`. XeLaTeX gave up on a long continued fraction ("DVI stack
+  exceeded limit"), and below the second level TeX doesn't make the
+  fractions any smaller anyway.
 - LaTeX export: SVG plots and images (and GIF or WebP images) are written as
   PNG files. They used to be written in their own format, which no TeX
   engine can include, so the document didn't compile.
