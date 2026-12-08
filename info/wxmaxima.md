@@ -696,6 +696,10 @@ wxdraw2d(
 ),wxplot_size=[1600,300],wxplot_scale='native$
 ```
 
+### Looking at a plot at full screen size
+
+Double-clicking a plot -- or any other image, or an animation -- opens it in a window of its own that shows nothing but the plot, as large as the window allows, without the worksheet, its sidebars or toolbars; right-clicking it offers the same as "Show Enlarged". Resizing the window resizes the plot, keeping its proportions. _F11_ or a double-click into that window switch it to full screen and back; _Escape_ leaves full screen, and pressed again closes the window. If _wxMaxima_ shows plots as scalable vector graphics (see "Create scalable plots" in the configuration dialog) the plot is drawn anew at every size, so it stays sharp even at full screen; a bitmap plot is enlarged, which gets blurry. The window shows a copy of the plot -- for an animation, of the frame that was shown when it was opened --, so it is unaffected when the plot is re-evaluated or deleted, and several such windows can be open at once.
+
 ### Better quality plots
 
 _Gnuplot_ doesn’t seem to provide a portable way of determining whether it supports the high-quality bitmap output that the Cairo library provides. On systems where _Gnuplot_ is compiled to use this library the pngCairo option from the configuration menu (that can be overridden by the variable `wxplot_pngcairo`) enables support for antialiasing and additional line styles. If `wxplot_pngCairo` is set without _Gnuplot_ supporting this the result will be error messages instead of graphics.

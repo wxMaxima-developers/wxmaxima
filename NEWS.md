@@ -1,5 +1,10 @@
 # Current development version
 
+- Double-clicking a plot, an image or an animation opens it in a window of
+  its own, without the worksheet or sidebars, as large as that window; F11
+  or a double-click switch it to full screen. SVG plots are rendered anew at
+  that size, so they stay sharp. Also in the image's context menu, as
+  "Show Enlarged".
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).

@@ -674,6 +674,7 @@ const wxWindowIDRef EventIDs::popid_digits_100(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::popid_digits_all(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::popid_digits_all_linebreak(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::popid_image(wxWindow::NewControlId());
+const wxWindowIDRef EventIDs::popid_image_viewer(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::popid_change_image(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::popid_svg(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::popid_emf(wxWindow::NewControlId());

@@ -76,6 +76,10 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
       popupMenu.Append(EventIDs::menu_copy_uuid, _("Copy position (UUID)"));
       popupMenu.Append(EventIDs::popid_image, _("Save Image..."), wxEmptyString,
                        wxITEM_NORMAL);
+      if (worksheet.GetSelectedImgCellBase())
+        popupMenu.Append(EventIDs::popid_image_viewer, _("Show Enlarged"),
+                         _("Shows the image in a window of its own, as large as "
+                           "the screen allows (double-click it)"));
       if (worksheet.IsSelected(MC_TYPE_SLIDE)) {
 #ifdef wxUSE_GIF
   // can only save to animated gif if gif is supported

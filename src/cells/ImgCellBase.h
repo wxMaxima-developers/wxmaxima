@@ -67,6 +67,12 @@ public:
   //! Can this image be exported in SVG format?
   virtual bool CanExportSVG() const = 0;
 
+  /*! The image this cell currently shows: for an animation, the frame on screen
+
+    nullptr if there is none. Used by the plot viewer, which copies it.
+  */
+  virtual std::shared_ptr<Image> GetDisplayedImage() const = 0;
+
   /*! The RTF picture (a {\\pict ...} group) that shows this image
 
     PNG and JPEG data is embedded as it is; any other format is converted to
