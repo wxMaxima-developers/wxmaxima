@@ -80,6 +80,19 @@ Dirstructure::Dirstructure():
   m_userConfDir += "/";
 }
 
+wxString Dirstructure::PrivateTempDir() {
+  wxString dir = UserConfDir();
+  if (dir.IsEmpty())
+    return {};
+  if (!dir.EndsWith(wxFileName::GetPathSeparator()))
+    dir += wxFileName::GetPathSeparator();
+  dir += wxS("tmp");
+  if (!wxFileName::DirExists(dir) &&
+      !wxFileName::Mkdir(dir, wxS_IRUSR | wxS_IWUSR | wxS_IXUSR, wxPATH_MKDIR_FULL))
+    return {};
+  return dir + wxFileName::GetPathSeparator();
+}
+
 void Dirstructure::UserConfDir(const wxString &userConfDir) {
   // The path typically arrives as maxima's maxima_userdir variable; a
   // gcl-compiled maxima reports it with a trailing newline, which used to

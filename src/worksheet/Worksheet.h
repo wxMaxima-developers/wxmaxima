@@ -834,6 +834,8 @@ private:
   CellPtr<Cell> m_outputRunAnchor;
   //! true = blink the cursor
   bool m_blinkDisplayCaret = true;
+  //! true = never hide the cursor for blinking; see SetSteadyCaret()
+  bool m_steadyCaret = false;
   //! Is the blinking vertically-drawn cursor currently visible?
   bool m_hCaretBlinkVisible = true;
   //! Time step for autoscrolll when the mouse is outside the window
@@ -1994,6 +1996,17 @@ public:
 
   bool IsSaved() const
     { return m_document.IsSaved(); }
+
+  /*! Stop the cursor from blinking (animated screenshots, --screenshot)
+
+    A cursor that blinks would make each frame of an animation differ from
+    the one before at random; a steady one is shown in every frame.
+  */
+  void SetSteadyCaret(bool steady)
+    {
+      m_steadyCaret = steady;
+      m_hCaretBlinkVisible = true;
+    }
 
   void SetSaved(bool saved)
     { m_document.SetSaved(saved); }

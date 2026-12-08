@@ -4687,7 +4687,7 @@ void Worksheet::OnTimer(wxTimerEvent &event) {
     int virtualsize_y;
     GetVirtualSize(&virtualsize_x, &virtualsize_y);
 
-    if (m_blinkDisplayCaret) {
+    if (m_blinkDisplayCaret && !m_steadyCaret) {
       wxRect rect;
 
       if (GetActiveCell()) {

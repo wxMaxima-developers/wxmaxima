@@ -1016,6 +1016,15 @@ public:
   */
   virtual wxString GnuplotSource() const {return wxEmptyString;}
 
+  /*! Does running GnuplotSource() need the user's OK first?
+
+    True if it came from a worksheet (which can come from anybody, and gnuplot
+    can run any program) and the user hasn't agreed to run it yet.
+  */
+  virtual bool GnuplotSourceNeedsApproval() const {return false;}
+  //! The user agreed to run GnuplotSource()
+  virtual void ApproveGnuplotSource() {}
+
   //! Processes a key event.
   virtual void ProcessEvent(wxKeyEvent &WXUNUSED(event))
     {}

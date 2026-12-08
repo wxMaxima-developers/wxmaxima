@@ -37,6 +37,8 @@
 #include "PackagePrefixes.h"
 #include "BuildConfig.h"
 #include "MaximaItemQueue.h"
+#include "GnuplotProgram.h"
+#include <wx/config.h>
 #include <chrono>
 #include <memory>
 #include <vector>
@@ -1312,6 +1314,31 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   }
 }
 
+bool MaximaProcessManager::MayRunGnuplot(const wxString &command) {
+  if (wxm::IsKnownGnuplotProgram(command) ||
+      wxm::GnuplotProgramApproved(wxConfig::Get(), command))
+    return true;
+  if (!m_wxMaxima.IsInteractive() || LoggingMessageDialog::IsNonInteractive()) {
+    wxLogMessage(_("Not running %s: it isn't gnuplot, and a batch run can't "
+                   "ask whether to run it."), command);
+    return false;
+  }
+  const int answer = LoggingMessageBox(
+    wxString::Format(
+      _("Maxima asks wxMaxima to run the following program as gnuplot:\n\n%s\n\n"
+        "Its name isn't one of gnuplot's. Whatever sets Maxima's variable "
+        "gnuplot_command (for example a package or a worksheet) decides which "
+        "program this is. Run it?"),
+      command),
+    _("Run an unknown program?"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING);
+  if (answer != wxYES) {
+    wxLogMessage(_("Not running %s as gnuplot: the user said no."), command);
+    return false;
+  }
+  wxm::ApproveGnuplotProgram(wxConfig::Get(), command);
+  return true;
+}
+
 void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
   m_wxMaxima.m_gnuplotcommand = gnuplot;
   if (!wxFileName(m_wxMaxima.m_gnuplotcommand).IsAbsolute()) {
@@ -1422,5 +1449,12 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
   if (m_wxMaxima.m_gnuplotcommand.Contains(" ") && (!m_wxMaxima.m_gnuplotcommand.StartsWith("\"")) &&
       (!m_wxMaxima.m_gnuplotcommand.StartsWith("\'")))
     m_wxMaxima.m_gnuplotcommand = "\"" + m_wxMaxima.m_gnuplotcommand + "\"";
+  // Rendering a plot for the LaTeX export needs no window.
+#ifdef __WINDOWS__
+  if (!m_wxMaxima.m_gnuplotcommand_commandline.IsEmpty())
+    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand_commandline);
+  else
+#endif
+    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand);
 }
 

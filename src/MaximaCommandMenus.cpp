@@ -1700,10 +1700,27 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_popup_gnuplot) {
-    if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())
+    Cell *plot = m_wxMaxima.GetWorksheet()->GetSelectionStart();
+    if (!plot)
       return;
 
-    wxString gnuplotSource = m_wxMaxima.GetWorksheet()->GetSelectionStart()->GnuplotSource();
+    // A plot from a worksheet file brings its gnuplot commands along, and
+    // gnuplot can run programs (system(), "!", `...`, piped output files).
+    // Plots our own Maxima made in this session run without asking.
+    if (plot->GnuplotSourceNeedsApproval()) {
+      if (wxMessageBox(
+            _("This plot was loaded from a worksheet. Popping it out runs the "
+              "gnuplot commands that came with the worksheet, and gnuplot "
+              "commands can run any program on this computer.\n\n"
+              "Only do this for worksheets from a source you trust. Pop it "
+              "out?"),
+            _("Run gnuplot commands?"),
+            wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, &m_wxMaxima) != wxYES)
+        return;
+      plot->ApproveGnuplotSource();
+    }
+
+    wxString gnuplotSource = plot->GnuplotSource();
     if (gnuplotSource.IsEmpty())
       return;
 
@@ -1730,6 +1747,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
         body << line << wxS("\n");
       }
     }
+
+    // Maxima names the gnuplot; a program that isn't one runs only if allowed.
+    if (!m_wxMaxima.m_processManager.MayRunGnuplot(m_wxMaxima.m_gnuplotcommand))
+      return;
 
     wxString gnuplot_popout_tempfilename = wxFileName::CreateTempFileName("wxmaxima_gnuplot_popout_");
     {

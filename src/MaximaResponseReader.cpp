@@ -24,6 +24,8 @@
 */
 
 #include "MaximaResponseReader.h"
+#include "GnuplotProgram.h"
+#include <wx/config.h>
 #include "graphical_io/PdfExport.h"
 #include "MaximaAuthLine.h"
 #include "wxMaxima.h"
@@ -1042,6 +1044,32 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
     return;
   }
 
+#ifdef __WINDOWS__
+  const wxString queried = m_wxMaxima.m_gnuplotcommand_commandline;
+#else
+  const wxString queried = m_wxMaxima.m_gnuplotcommand;
+#endif
+  // A program that isn't gnuplot runs only once the user allowed it. Asked
+  // later: this runs inside the handler for Maxima's data, where no modal
+  // dialog belongs.
+  if (!queried.IsEmpty() && !wxm::IsKnownGnuplotProgram(queried) &&
+      !wxm::GnuplotProgramApproved(wxConfig::Get(), queried)) {
+    m_wxMaxima.CallAfter([this, queried] {
+      // Maxima may have named another gnuplot in the meantime.
+#ifdef __WINDOWS__
+      const wxString current = m_wxMaxima.m_gnuplotcommand_commandline;
+#else
+      const wxString current = m_wxMaxima.m_gnuplotcommand;
+#endif
+      if ((current == queried) && m_wxMaxima.m_processManager.MayRunGnuplot(queried))
+        StartGnuplotTerminalQuery();
+    });
+    return;
+  }
+  StartGnuplotTerminalQuery();
+}
+
+void MaximaResponseReader::StartGnuplotTerminalQuery() {
   wxLogMessage(_("Querying gnuplot which graphics drivers it supports."));
   wxEnvVariableHashMap environment;
   // gnuplot uses the PAGER variable only on un*x - and on un*x there is cat.

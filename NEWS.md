@@ -3,6 +3,69 @@
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
+- Security: wxMaxima runs the gnuplot Maxima names (to ask it for its
+  terminals, for "Pop out interactively" and in Help > Troubleshooting)
+  without asking only if the program's name is one of gnuplot's own, such
+  as `gnuplot`, `wgnuplot` or `gnuplot-qt`. Whatever sets Maxima's
+  `gnuplot_command`, a package for example, could otherwise make wxMaxima
+  start any program. Another program has to be allowed once; batch runs
+  don't run it.
+- Security: the MCP server now needs a password (token), new every time
+  wxMaxima starts. Before, any program on the computer could read the open
+  worksheet through it while it was switched on. The configuration dialog
+  shows the text to paste into the AI tool, with a Copy button.
+- Security: a bare program name, such as the default `maxima` on Linux, is
+  no longer looked for in the current directory first. Started from a
+  folder that contained a file named `maxima`, wxMaxima ran that file
+  instead of Maxima. Looking next to the wxMaxima executable also works
+  now: it used to append the name to the executable's own file name.
+- Security: the gnuplot commands a worksheet brings along with its plots
+  are no longer trusted. "Pop out interactively" on a plot loaded from a
+  file now asks first, as gnuplot commands can run programs. The file names
+  a worksheet gives its gnuplot source and data are no longer used as
+  paths: a name that existed on disk was run instead of the worksheet's own
+  source and deleted when the cell went away, and the files were written
+  under predictable names into the shared temp directory, where another
+  user could have planted a script. They are now written under fresh names
+  into a directory only the user can enter, and only when needed (saving
+  no longer writes them out). A data file name containing a quote no
+  longer breaks the popped-out script.
+- LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
+  which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
+  so they stay sharp at any size. The PNG remains as the fallback.
+- LaTeX export: letters and signs Latin Modern lacks (Cyrillic, arrows like
+  ↖, ...) are taken from a fallback font (FreeSerif or DejaVu, if installed)
+  with LuaLaTeX and XeLaTeX, instead of silently missing. In maths, letters
+  other than Latin and Greek ones are set in the text font (as umlauts
+  already were), since the maths fonts have none of them.
+- The LaTeX export test also compiles the sample of all cell types and the
+  manual testbench.
+- LaTeX export: fractions nested more than 8 deep are written as
+  `1/(1+1/(...))`. XeLaTeX gave up on a long continued fraction ("DVI stack
+  exceeded limit"), and below the second level TeX doesn't make the
+  fractions any smaller anyway.
+- LaTeX export: SVG plots and images (and GIF or WebP images) are written as
+  PNG files. They used to be written in their own format, which no TeX
+  engine can include, so the document didn't compile.
+- `wxmaxima-en.html`/`.pdf`/`.epub` are now symlinks made by the build
+  next to the manual they point at and installed with it, rather than
+  made at install time. They are therefore also installed when
+  `cmake --install --prefix` overrides the configured prefix, which used
+  to leave them out.
+- The manual can show animations, made automatically like its screenshots:
+  a scene in `info/screenshots/scenes` can type, press keys and wait for
+  Maxima, and wxMaxima records that as an animated PNG, which browsers play
+  and the PDF shows as a still. The first one shows a command being typed
+  and evaluated (issue #278).
+- Security: the MCP server (off by default) let web pages through whose
+  site name only started with "localhost" or "127.0.0.1", such as
+  `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
+  a page could read the open worksheet. It now compares the whole host
+  name of the `Origin` header, and checks the `Host` header, too.
+- Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
+  and `wxmaxima-en.epub` in the documentation directory when pandoc is
+  found but the PDF and EPUB manuals were not built (`make pdf`,
+  `make epub`), which is what a plain build does.
 - LaTeX export: output lines longer than 80 characters (text printed by
   `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
   crashed on one of 1000 characters.

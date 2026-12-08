@@ -29,8 +29,8 @@
 #include <wx/mstream.h>
 #include <wx/zipstrm.h>
 
-#include <array>
 #include <memory>
+#include <vector>
 
 namespace wxm {
 
@@ -68,7 +68,9 @@ bool EmbeddedArchive::Read(const wxString &name, wxMemoryBuffer &contents) const
     const auto expected = entry->GetSize();
     if ((expected > 0) && (expected < (wxFileOffset{1} << 30)))
       contents.SetBufSize(static_cast<size_t>(expected));
-    std::array<char, 65536> buffer;
+    // On the heap: 64 KB on the stack is more than MSVC's analyser (PREfast)
+    // accepts for one function, and more than a thread's stack may have.
+    std::vector<char> buffer(65536);
     while (zip.CanRead()) {
       zip.Read(buffer.data(), buffer.size());
       const size_t got = zip.LastRead();
