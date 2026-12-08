@@ -82,17 +82,19 @@ $(function() {
 
 <p>Decides whether <a class="el" href="classwxMaxima.html">wxMaxima</a> can open a file it was handed, and how.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;wx/string.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;wx/arrstr.h&gt;</code><br />
+<code>#include &lt;wx/string.h&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for FileOpenKind.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="FileOpenKind_8h__incl.svg" width="154" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
+<div class="center"><iframe scrolling="no" frameborder="0" src="FileOpenKind_8h__incl.svg" width="308" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
 </div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="FileOpenKind_8h__dep__incl.svg" width="100%" height="393"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="FileOpenKind_8h__dep__incl.svg" width="100%" height="503"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 </div>
@@ -113,6 +115,13 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:a7fbcb00d0dd89b3d8fd2cb14290ad5e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">What <a class="el" href="classwxMaxima.html">wxMaxima</a> does with a file it is asked to open.  <a href="FileOpenKind_8h.html#a7fbcb00d0dd89b3d8fd2cb14290ad5e6">More...</a><br /></td></tr>
 <tr class="separator:a7fbcb00d0dd89b3d8fd2cb14290ad5e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a415c3442fc6de2abaec14d334b0ad0f7"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7">wxm::FileDropAction</a> { <a class="el" href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7a7599d2035fc76a260222fe0e4ee3c93b">InsertFileName</a>
+, <a class="el" href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7ad46f1d96757f2594dde46863bd7bd013">OpenWorksheet</a>
+, <a class="el" href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7ad90a0bafb43b793758730b5481aa8ed1">InsertImage</a>
+, <a class="el" href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7a7193518e6f5f0076ef05680742323f9c">Attach</a>
+ }</td></tr>
+<tr class="memdesc:a415c3442fc6de2abaec14d334b0ad0f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">What dropping a file onto the worksheet does with it.  <a href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7">More...</a><br /></td></tr>
+<tr class="separator:a415c3442fc6de2abaec14d334b0ad0f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -131,6 +140,12 @@ Functions</h2></td></tr>
 <tr class="memitem:abdcfd3e72912eeef52103ba754efc760"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8cpp.html#abdcfd3e72912eeef52103ba754efc760">wxm::WriteDataCommand</a> (const wxString &amp;data, const wxString &amp;file, const wxString &amp;separator)</td></tr>
 <tr class="memdesc:abdcfd3e72912eeef52103ba754efc760"><td class="mdescLeft">&#160;</td><td class="mdescRight">The write_data() command the "Export Matrix/List to CSV" wizards send.  <br /></td></tr>
 <tr class="separator:abdcfd3e72912eeef52103ba754efc760"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f7d35a325d8beb04d66558ee47d3710"><td class="memItemLeft" align="right" valign="top">FileDropAction&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8cpp.html#a2f7d35a325d8beb04d66558ee47d3710">wxm::ClassifyDroppedFile</a> (const wxString &amp;file, bool insertName, bool attach)</td></tr>
+<tr class="memdesc:a2f7d35a325d8beb04d66558ee47d3710"><td class="mdescLeft">&#160;</td><td class="mdescRight">What to do with a file dropped onto the worksheet.  <br /></td></tr>
+<tr class="separator:a2f7d35a325d8beb04d66558ee47d3710"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a34f5b19b9b6cf8dad5357cd349004a51"><td class="memItemLeft" align="right" valign="top">std::vector&lt; FileDropAction &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8cpp.html#a34f5b19b9b6cf8dad5357cd349004a51">wxm::PossibleDropActions</a> (const wxArrayString &amp;files)</td></tr>
+<tr class="memdesc:a34f5b19b9b6cf8dad5357cd349004a51"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the menu shown after a right-button drag offers for these files.  <br /></td></tr>
+<tr class="separator:a34f5b19b9b6cf8dad5357cd349004a51"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Decides whether <a class="el" href="classwxMaxima.html">wxMaxima</a> can open a file it was handed, and how. </p>
@@ -139,6 +154,41 @@ Functions</h2></td></tr>
 package" menu, which the user picks a file for explicitly, is unaffected.</p>
 <p>Deliberately GUI-free, so test_FileOpenKind can check it directly. </p>
 </div><h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="a415c3442fc6de2abaec14d334b0ad0f7" name="a415c3442fc6de2abaec14d334b0ad0f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a415c3442fc6de2abaec14d334b0ad0f7">&#9670;&#160;</a></span>FileDropAction</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7">wxm::FileDropAction</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>What dropping a file onto the worksheet does with it. </p>
+<p>See ClassifyDroppedFile(). </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a415c3442fc6de2abaec14d334b0ad0f7a7599d2035fc76a260222fe0e4ee3c93b" name="a415c3442fc6de2abaec14d334b0ad0f7a7599d2035fc76a260222fe0e4ee3c93b"></a>InsertFileName&#160;</td><td class="fielddoc"><p>The file's name is typed into the cell being edited. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a415c3442fc6de2abaec14d334b0ad0f7ad46f1d96757f2594dde46863bd7bd013" name="a415c3442fc6de2abaec14d334b0ad0f7ad46f1d96757f2594dde46863bd7bd013"></a>OpenWorksheet&#160;</td><td class="fielddoc"><p>Opened, in this window if it is empty, else in a new one. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a415c3442fc6de2abaec14d334b0ad0f7ad90a0bafb43b793758730b5481aa8ed1" name="a415c3442fc6de2abaec14d334b0ad0f7ad90a0bafb43b793758730b5481aa8ed1"></a>InsertImage&#160;</td><td class="fielddoc"><p>Becomes an image cell. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a415c3442fc6de2abaec14d334b0ad0f7a7193518e6f5f0076ef05680742323f9c" name="a415c3442fc6de2abaec14d334b0ad0f7a7193518e6f5f0076ef05680742323f9c"></a>Attach&#160;</td><td class="fielddoc"><p>Becomes an attachment cell (see <a class="el" href="classAttachmentCell.html" title="A file attached to the worksheet.">AttachmentCell</a>) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a7fbcb00d0dd89b3d8fd2cb14290ad5e6" name="a7fbcb00d0dd89b3d8fd2cb14290ad5e6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7fbcb00d0dd89b3d8fd2cb14290ad5e6">&#9670;&#160;</a></span>FileOpenKind</h2>
 
@@ -180,6 +230,51 @@ package" menu, which the user picks a file for explicitly, is unaffected.</p>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="a2f7d35a325d8beb04d66558ee47d3710" name="a2f7d35a325d8beb04d66558ee47d3710"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f7d35a325d8beb04d66558ee47d3710">&#9670;&#160;</a></span>ClassifyDroppedFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">FileDropAction wxm::ClassifyDroppedFile </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>insertName</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>attach</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What to do with a file dropped onto the worksheet. </p>
+<p>Worksheets are opened and images become image cells, as they always did; a <code>.txt</code> file, or any file dropped with Shift held, has its name inserted as text. Every other file is attached to the worksheet: before attachments existed it was refused.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">file</td><td>The file's name; only the name is looked at. </td></tr>
+    <tr><td class="paramname">insertName</td><td>True if the file's name is to be inserted whatever the file is (Shift held while dropping). </td></tr>
+    <tr><td class="paramname">attach</td><td>True if the file is to be attached whatever it is (Ctrl, on macOS Cmd, held while dropping): an image as the file rather than as a picture, or a worksheet that belongs to this one. <code>insertName</code> wins if both are set. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="af059ee8244da4ca1be3f2d90e40fdef5" name="af059ee8244da4ca1be3f2d90e40fdef5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af059ee8244da4ca1be3f2d90e40fdef5">&#9670;&#160;</a></span>ClassifyFileForOpening()</h2>
 
@@ -240,6 +335,27 @@ package" menu, which the user picks a file for explicitly, is unaffected.</p>
 
 <p><a class="el" href="classA.html">A</a> file name as a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> string literal, quotes included. </p>
 <p>For building commands like load("file"). <a class="el" href="classA.html">A</a> file name on Linux and macOS may contain a double quote, which used to end the string early: importing a CSV file named <code>data.csv"),system("...</code> ran a shell command. <a class="el" href="classA.html">A</a> backslash is a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> escape character too, so an unescaped Windows path lost all of its backslashes. </p>
+
+</div>
+</div>
+<a id="a34f5b19b9b6cf8dad5357cd349004a51" name="a34f5b19b9b6cf8dad5357cd349004a51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34f5b19b9b6cf8dad5357cd349004a51">&#9670;&#160;</a></span>PossibleDropActions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; FileDropAction &gt; wxm::PossibleDropActions </td>
+          <td>(</td>
+          <td class="paramtype">const wxArrayString &amp;&#160;</td>
+          <td class="paramname"><em>files</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What the menu shown after a right-button drag offers for these files. </p>
+<p>Attaching them and inserting their names always works; opening them only if every one of them is a worksheet, and inserting them as images only if every one is an image. In the order the menu lists them. </p>
 
 </div>
 </div>

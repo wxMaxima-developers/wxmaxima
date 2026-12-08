@@ -12,6 +12,7 @@ var searchData=
   ['array_5fend_9',['array_end',['../namespacedetail.html#a47b1bb0bbd3596589ed9187059c312efa49642fb732aa2e112188fba1f9d3ef7f',1,'detail']]],
   ['array_5fstart_10',['array_start',['../namespacedetail.html#a47b1bb0bbd3596589ed9187059c312efaa4388a3d92419edbb1c6efd4d52461f3',1,'detail']]],
   ['ascii_11',['ascii',['../classConfiguration.html#acc2f54f4547aea31768bc9db04a9f24ba8c833bbdbedb1be990ac80329c6d1683',1,'Configuration']]],
-  ['authentication_12',['authentication',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6fa691d2c07bea6ae78b7022c80e9d20',1,'wxm']]],
-  ['auto_5fsave_5ftimer_5fid_13',['AUTO_SAVE_TIMER_ID',['../classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a747aeb5e353da593544ddd8c328a7f06',1,'wxMaxima']]]
+  ['attach_12',['Attach',['../FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7a7193518e6f5f0076ef05680742323f9c',1,'wxm']]],
+  ['authentication_13',['authentication',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6fa691d2c07bea6ae78b7022c80e9d20',1,'wxm']]],
+  ['auto_5fsave_5ftimer_5fid_14',['AUTO_SAVE_TIMER_ID',['../classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a747aeb5e353da593544ddd8c328a7f06',1,'wxMaxima']]]
 ];

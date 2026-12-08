@@ -7,6 +7,7 @@ var searchData=
   ['ondarkbackground_4',['onDarkBackground',['../classConfiguration.html#a698f3aab8c09db7093154b1c8b18b60bafefc45f7d85f6aab9a48c73a49ed66dd',1,'Configuration']]],
   ['openable_5',['Openable',['../CommandLineOptions_8h.html#ab854c7c4b15cac1ceb98138063e3aedba742f329f2a5a15fe2fd823a1e65fa149',1,'wxm::cmdline']]],
   ['opensave_6',['OpenSave',['../ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aaa47db3d03272d7f060f82611950074726',1,'ToolBarSections']]],
-  ['options_7',['Options',['../ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aaadae8ace18bdcbcc6ae5aece263e14fe8',1,'ToolBarSections']]],
-  ['oversizedmatrix_8',['oversizedMatrix',['../structwxm_1_1WorksheetPreview.html#a506c05bcdfee84eaadde34c4e7c5f1e2a07d16e40129a22fc7b7ba031d8228a55',1,'wxm::WorksheetPreview']]]
+  ['openworksheet_7',['OpenWorksheet',['../FileOpenKind_8h.html#a415c3442fc6de2abaec14d334b0ad0f7ad46f1d96757f2594dde46863bd7bd013',1,'wxm']]],
+  ['options_8',['Options',['../ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aaadae8ace18bdcbcc6ae5aece263e14fe8',1,'ToolBarSections']]],
+  ['oversizedmatrix_9',['oversizedMatrix',['../structwxm_1_1WorksheetPreview.html#a506c05bcdfee84eaadde34c4e7c5f1e2a07d16e40129a22fc7b7ba031d8228a55',1,'wxm::WorksheetPreview']]]
 ];

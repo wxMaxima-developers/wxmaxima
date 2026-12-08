@@ -900,6 +900,12 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>CanDeleteSelection</b
 <tr class="memitem:a7864d16bae80c2b252d5350104766ac8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a7864d16bae80c2b252d5350104766ac8">InsertAttachment</a> (const wxString &amp;path)</td></tr>
 <tr class="memdesc:a7864d16bae80c2b252d5350104766ac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attaches a file to the worksheet, as a new cell after the cursor.  <br /></td></tr>
 <tr class="separator:a7864d16bae80c2b252d5350104766ac8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0fca5f665a5e11629faf51736f2624c1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a0fca5f665a5e11629faf51736f2624c1">GroupBeforePoint</a> (wxPoint point) const</td></tr>
+<tr class="memdesc:a0fca5f665a5e11629faf51736f2624c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cell after which something dropped at <code>point</code> is inserted.  <br /></td></tr>
+<tr class="separator:a0fca5f665a5e11629faf51736f2624c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4a0780f4a97ec6bdcbe30fd9a9fa1342"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a4a0780f4a97ec6bdcbe30fd9a9fa1342">MoveHCaretToDropPoint</a> (wxPoint point)</td></tr>
+<tr class="memdesc:a4a0780f4a97ec6bdcbe30fd9a9fa1342"><td class="mdescLeft">&#160;</td><td class="mdescRight">Puts the horizontal cursor where a file was dropped.  <br /></td></tr>
+<tr class="separator:a4a0780f4a97ec6bdcbe30fd9a9fa1342"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7a6848e8ed55dd37f906bef17f31b800"><td class="memItemLeft" align="right" valign="top"><a id="a7a6848e8ed55dd37f906bef17f31b800" name="a7a6848e8ed55dd37f906bef17f31b800"></a>
 <a class="el" href="classImgCell.html">ImgCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetSelectedImgCell</b> () const</td></tr>
 <tr class="memdesc:a7a6848e8ed55dd37f906bef17f31b800"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the selected cell - or nullptr, if the selection isn't an image. <br /></td></tr>
@@ -2816,6 +2822,27 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 </div>
 </div>
+<a id="a0fca5f665a5e11629faf51736f2624c1" name="a0fca5f665a5e11629faf51736f2624c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0fca5f665a5e11629faf51736f2624c1">&#9670;&#160;</a></span>GroupBeforePoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classGroupCell.html">GroupCell</a> * Worksheet::GroupBeforePoint </td>
+          <td>(</td>
+          <td class="paramtype">wxPoint&#160;</td>
+          <td class="paramname"><em>point</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The cell after which something dropped at <code>point</code> is inserted. </p>
+<p><code>point</code> is in document coordinates (see CalcUnscrolledPosition()). Between two cells it is the upper one; on a cell it is the cell itself if the point is on its lower half, else the cell above it; below the last cell, the last cell. nullptr means "at the top of the worksheet". Reads the cells' positions, so the layout has to be up to date. </p>
+
+</div>
+</div>
 <a id="a0075de0742a6171762877a14fca0dc7a" name="a0075de0742a6171762877a14fca0dc7a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0075de0742a6171762877a14fca0dc7a">&#9670;&#160;</a></span>HasPrimarySelection()</h2>
 
@@ -3048,6 +3075,27 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 <p>Are the entries of a matrix selected, rather than the matrix? (GH #959) </p>
 <p>True if the selection was made by dragging across, or stepping through, the entries of one matrix &ndash; a block of them or all of them &ndash; and not by selecting the matrix as a whole, parentheses and all. Copying such a selection puts the entries on the clipboard as an RTF table, see <a class="el" href="classWorksheet.html#a9d454d4af46ae0f90450e2796dfc9f0b" title="The RTF for a copy of the selection, without RTFStart() and RTFEnd()">SelectionRTFBody()</a>. </p>
+
+</div>
+</div>
+<a id="a4a0780f4a97ec6bdcbe30fd9a9fa1342" name="a4a0780f4a97ec6bdcbe30fd9a9fa1342"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a0780f4a97ec6bdcbe30fd9a9fa1342">&#9670;&#160;</a></span>MoveHCaretToDropPoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::MoveHCaretToDropPoint </td>
+          <td>(</td>
+          <td class="paramtype">wxPoint&#160;</td>
+          <td class="paramname"><em>point</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Puts the horizontal cursor where a file was dropped. </p>
+<p><code>point</code> is in window coordinates, as wxDropTarget reports it. Things inserted at the cursor afterwards &ndash; <a class="el" href="classWorksheet.html#a7864d16bae80c2b252d5350104766ac8" title="Attaches a file to the worksheet, as a new cell after the cursor.">InsertAttachment()</a>, <a class="el" href="classWorksheet.html#a31518b588d76a655a3bcef0b80834f80" title="Place the cursor into a new cell where the horizontal cursor is.">OpenHCaret()</a> &ndash; then land where the user dropped them, not wherever the cursor was. </p>
 
 </div>
 </div>
