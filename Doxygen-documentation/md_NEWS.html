@@ -73,6 +73,8 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li>LaTeX export: fractions nested more than 8 deep are written as <code>1/(1+1/(...))</code>. XeLaTeX gave up on a long continued fraction ("DVI stack
+  exceeded limit"), and below the second level TeX doesn't make the fractions any smaller anyway.</li>
 <li>LaTeX export: SVG plots and images (and GIF or WebP images) are written as PNG files. They used to be written in their own format, which no TeX engine can include, so the document didn't compile.</li>
 <li><code>wxmaxima-en.html</code>/<code>.pdf</code>/<code>.epub</code> are now symlinks made by the build next to the manual they point at and installed with it, rather than made at install time. They are therefore also installed when <code>cmake --install --prefix</code> overrides the configured prefix, which used to leave them out.</li>
 <li>The manual can show animations, made automatically like its screenshots: a scene in <code>info/screenshots/scenes</code> can type, press keys and wait for <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, and <a class="el" href="classwxMaxima.html">wxMaxima</a> records that as an animated PNG, which browsers play and the PDF shows as a still. The first one shows a command being typed and evaluated (issue #278).</li>

@@ -73,6 +73,7 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a>  </div>
   <div class="headertitle"><div class="title">FracCell Class Reference<span class="mlabels"><span class="mlabel">final</span></span></div></div>
@@ -711,6 +712,9 @@ wxPoint&#160;</td><td class="memItemRight" valign="bottom"><b>GetCurrentPoint</b
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:af86d21456abb90a0fa8e13126827d050"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFracCell.html#af86d21456abb90a0fa8e13126827d050">TeXFracNestingDepth</a> (const wxString &amp;tex)</td></tr>
+<tr class="memdesc:af86d21456abb90a0fa8e13126827d050"><td class="mdescLeft">&#160;</td><td class="mdescRight">How deeply \frac{}s are nested in a piece of LaTeX.  <br /></td></tr>
+<tr class="separator:af86d21456abb90a0fa8e13126827d050"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acd71632a3a3deec61e646bca3797a504"><td class="memItemLeft" align="right" valign="top"><a id="acd71632a3a3deec61e646bca3797a504" name="acd71632a3a3deec61e646bca3797a504"></a>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>OMML2RTF</b> (wxXmlNode *node)</td></tr>
 <tr class="memdesc:acd71632a3a3deec61e646bca3797a504"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts an OMML tag to the corresponding RTF snippet. <br /></td></tr>
@@ -749,6 +753,12 @@ static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetLiveInsta
 <tr class="memitem:a8bfda3eea863ca19ba9e99c0e8131ff5"><td class="memItemLeft" align="right" valign="top"><a id="a8bfda3eea863ca19ba9e99c0e8131ff5" name="a8bfda3eea863ca19ba9e99c0e8131ff5"></a>
 static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetLiveControlBlockInstanceCount</b> ()</td></tr>
 <tr class="separator:a8bfda3eea863ca19ba9e99c0e8131ff5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:af7df86317b82c3736c4277ecc3ee3f60"><td class="memItemLeft" align="right" valign="top">static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFracCell.html#af7df86317b82c3736c4277ecc3ee3f60">maxTeXFracNesting</a> = 8</td></tr>
+<tr class="memdesc:af7df86317b82c3736c4277ecc3ee3f60"><td class="mdescLeft">&#160;</td><td class="mdescRight">The deepest nesting of fractions <a class="el" href="classFracCell.html#a18c4dd26a63e5154e096195b24b58fd2" title="Convert this cell to its LaTeX representation.">ToTeX()</a> writes as \frac{}{}.  <br /></td></tr>
+<tr class="separator:af7df86317b82c3736c4277ecc3ee3f60"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -3843,6 +3853,35 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 </div>
 </div>
+<a id="af86d21456abb90a0fa8e13126827d050" name="af86d21456abb90a0fa8e13126827d050"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af86d21456abb90a0fa8e13126827d050">&#9670;&#160;</a></span>TeXFracNestingDepth()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int FracCell::TeXFracNestingDepth </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>tex</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How deeply \frac{}s are nested in a piece of LaTeX. </p>
+<p><a class="el" href="classA.html">A</a> \frac counts once for everything inside either of its two arguments; \frac{1}{1+\frac{1}{x}} is 2 deep, \frac{a}{b}+\frac{c}{d} 1 deep. </p>
+
+</div>
+</div>
 <a id="a7c92ad0dd368c30fe13061544187b773" name="a7c92ad0dd368c30fe13061544187b773"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7c92ad0dd368c30fe13061544187b773">&#9670;&#160;</a></span>TeXGroup()</h2>
 
@@ -4359,6 +4398,31 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <object type="image/svg+xml" data="CellGeometry.svg" style="pointer-events: none;"></object>
 </div>
  
+</div>
+</div>
+<a id="af7df86317b82c3736c4277ecc3ee3f60" name="af7df86317b82c3736c4277ecc3ee3f60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7df86317b82c3736c4277ecc3ee3f60">&#9670;&#160;</a></span>maxTeXFracNesting</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr int FracCell::maxTeXFracNesting = 8</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The deepest nesting of fractions <a class="el" href="classFracCell.html#a18c4dd26a63e5154e096195b24b58fd2" title="Convert this cell to its LaTeX representation.">ToTeX()</a> writes as \frac{}{}. </p>
+<p>Below that a fraction is written as (numerator)/(denominator). Each level of \frac nests TeX boxes, and xdvipdfmx &ndash; the backend of XeLaTeX &ndash; gives up at a DVI stack depth of 256, which a continued fraction like the 75 levels of 1/(1+1/(1+...)) in our test worksheets exceeds. Beyond a few levels the 2<a class="el" href="classD.html">D</a> form doesn't get more readable anyway: TeX sets everything below the second one in the same, smallest size. </p>
+
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
