@@ -189,6 +189,16 @@ int main(int argc, char *argv[]) {
 #else
 int WINAPI WinMain(_In_ HINSTANCE hI, _In_opt_ HINSTANCE hPrevI, _In_ LPSTR lpCmdLine,
                    _In_ int nCmdShow) {
+  // Take the current directory out of the DLL search path and of SearchPath()
+  // (used to find programs). The current directory is wherever the file the
+  // user double-clicked lies, e.g. a download folder or an unpacked zip; a
+  // DLL planted there under the name of one Windows loads on demand would
+  // otherwise run inside wxMaxima. The DLLs wxMaxima ships next to its .exe
+  // are still found: the application's own directory stays first. Maxima and
+  // gnuplot inherit the setting.
+  SetDllDirectoryW(L"");
+  SetSearchPathMode(BASE_SEARCH_PATH_ENABLE_SAFE_SEARCHMODE |
+                    BASE_SEARCH_PATH_PERMANENT);
   // // Only needed if we don't manage to ship the right manifest
   // #ifdef DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE
   // SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE);
@@ -448,7 +458,12 @@ namespace {
   optional-access check, which then reports every optional in it.
 */
 void RequestScreenshot(const wxString &file) {
-  const auto scene = wxm::ReadScreenshotScene(*wxConfig::Get());
+  wxString error;
+  const auto scene = wxm::ReadScreenshotScene(*wxConfig::Get(), &error);
+  if (!scene && !error.IsEmpty()) {
+    wxMessageOutput::Get()->Printf(wxS("%s\n"), error);
+    exit(1);
+  }
   if (!scene) {
     wxMessageOutput::Get()->Printf(
         _("Screenshot/show: \"%s\" is neither window, worksheet, "
@@ -1331,7 +1346,9 @@ void MyApp::GenerateDebugReport(wxDebugReport::Context ctx)
           const std::string msg =
             std::string("wxMaxima crash report saved to: ") +
             report->GetCompressedFileName().ToStdString() + "\n";
-          write(STDERR_FILENO, msg.c_str(), msg.size());
+          // Nothing useful to do if even this fails. The if() satisfies glibc's
+          // warn_unused_result, which _FORTIFY_SOURCE turns on.
+          if (write(STDERR_FILENO, msg.c_str(), msg.size()) < 0) {}
 #else
           fputs(("wxMaxima crash report saved to: " +
                  report->GetCompressedFileName().ToStdString() + "\n").c_str(),

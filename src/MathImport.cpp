@@ -25,6 +25,7 @@
 */
 
 #include "MathImport.h"
+#include "XmlTree.h"
 
 #include <wx/intl.h>
 #include <wx/log.h>
@@ -46,6 +47,55 @@ struct ImportError {
 };
 
 [[noreturn]] void Fail(const wxString &message) { throw ImportError{message}; }
+
+/*! \defgroup ImportLimits Limits for what is converted
+
+  The formulas converted here come from the clipboard, that is: from
+  anywhere, including web pages, and MathML on the clipboard is converted on
+  an ordinary paste. Both front ends and the interpretation are recursive, so
+  a formula nested a few thousand levels deep used to overflow the stack and
+  crash wxMaxima, losing the unsaved work with it. No formula a human writes
+  comes anywhere near these limits.
+  @{
+*/
+//! The most characters a formula may have
+constexpr std::size_t maxFormulaLength = 1000000;
+//! How deeply the parsers may recurse: braces, \frac, MathML elements, ...
+constexpr int maxNesting = 100;
+//! How deep the finished layout tree may be before it is interpreted
+constexpr int maxTreeDepth = 150;
+//! How many scripts may pile up on one base, as in x^a^b
+constexpr int maxScriptChain = 16;
+/*! @} */
+
+[[noreturn]] void FailTooDeep() {
+  Fail(_("The formula is nested too deeply to be converted."));
+}
+
+/*! Counts how deeply the parser currently is nested, for as long as it exists
+
+  Constructing one more than maxNesting deep fails the conversion; the
+  destructor gives the level back, also when that failure unwinds the stack.
+*/
+class NestingGuard {
+public:
+  NestingGuard() {
+    if (++Depth() > maxNesting) {
+      --Depth();
+      FailTooDeep();
+    }
+  }
+  ~NestingGuard() { --Depth(); }
+  NestingGuard(const NestingGuard &) = delete;
+  NestingGuard &operator=(const NestingGuard &) = delete;
+
+private:
+  //! Per thread, as a conversion never leaves the thread it started in
+  static int &Depth() {
+    thread_local int depth = 0;
+    return depth;
+  }
+};
 
 // ---------------------------------------------------------------------------
 // The layout tree both front ends produce
@@ -128,6 +178,13 @@ MathNode Fenced(const wxString &open, const wxString &close, MathNode &&contents
 void AttachScript(MathNode &node, bool sup, MathNode &&script) {
   if ((node.kind != MathNode::Kind::Scripts) ||
       (sup ? node.hasSup : node.hasSub)) {
+    // x^a^b wraps x^a into a new Scripts node, without the parser recursing:
+    // count the pile here, or a long one makes a tree too deep to destroy.
+    int chain = 0;
+    for (const MathNode *base = &node;
+         base->kind == MathNode::Kind::Scripts; base = &base->children[0])
+      if (++chain >= maxScriptChain)
+        FailTooDeep();
     MathNode scripts(MathNode::Kind::Scripts);
     scripts.children.push_back(std::move(node));
     scripts.children.push_back(Row());
@@ -384,6 +441,7 @@ private:
   }
 
   MathNode ParseRow(const wxString &stopChar = {}) {
+    NestingGuard nesting;
     MathNode row = Row();
     while (!AtRowEnd(stopChar)) {
       if (PeekChar(wxS("^")) || PeekChar(wxS("_"))) {
@@ -403,6 +461,7 @@ private:
 
   //! A command's or a script's argument: a group, or a single token
   MathNode ParseArgument() {
+    NestingGuard nesting;
     while (!AtEnd()) {
       if (PeekChar(wxS("{"))) {
         ++m_pos;
@@ -869,21 +928,28 @@ wxString TextOf(const wxXmlNode *node) {
 }
 
 //! The Maxima command an annotation of the formula spells out, if any
-std::optional<wxString> MaximaAnnotation(const wxXmlNode *node) {
-  if (LocalName(node) == wxS("annotation")) {
-    const wxString encoding = node->GetAttribute(wxS("encoding")).Lower();
-    if ((encoding == wxS("application/x-maxima")) || (encoding == wxS("maxima")))
-      return TextOf(node);
+std::optional<wxString> MaximaAnnotation(const wxXmlNode *root) {
+  // Depth first, the first annotation in document order wins. Iterative: this
+  // runs before anything has checked how deeply the document is nested.
+  std::vector<const wxXmlNode *> todo{root};
+  while (!todo.empty()) {
+    const wxXmlNode *node = todo.back();
+    todo.pop_back();
+    if (LocalName(node) == wxS("annotation")) {
+      const wxString encoding = node->GetAttribute(wxS("encoding")).Lower();
+      if ((encoding == wxS("application/x-maxima")) || (encoding == wxS("maxima")))
+        return TextOf(node);
+    }
+    const auto children = ChildElements(node);
+    todo.insert(todo.end(), children.rbegin(), children.rend());
   }
-  for (const wxXmlNode *c : ChildElements(node))
-    if (auto annotation = MaximaAnnotation(c))
-      return annotation;
   return std::nullopt;
 }
 
 class MathMLReader {
 public:
   static MathNode Read(const wxXmlNode *node) {
+    NestingGuard nesting;
     const wxString name = LocalName(node);
     const auto children = ChildElements(node);
 
@@ -1097,6 +1163,22 @@ bool IsCloser(const wxString &op) {
   return op == wxS(")") || op == wxS("]") || op == wxS("}") || op == wxS("⟩");
 }
 
+/*! Fails if the tree is deeper than the interpretation may recurse
+
+  Iterative, as recursing is what this check protects against.
+*/
+void CheckTreeDepth(const MathNode &root) {
+  std::vector<std::pair<const MathNode *, int>> todo{{&root, 1}};
+  while (!todo.empty()) {
+    const auto [node, depth] = todo.back();
+    todo.pop_back();
+    if (depth > maxTreeDepth)
+      FailTooDeep();
+    for (const MathNode &child : node->children)
+      todo.emplace_back(&child, depth + 1);
+  }
+}
+
 //! Row contents, with nested rows dissolved (braces and <mrow> are invisible)
 void Flatten(const MathNode &node, std::vector<MathNode> &out) {
   if (node.kind == MathNode::Kind::Row) {
@@ -1155,6 +1237,9 @@ std::vector<MathNode> GroupFences(std::vector<MathNode> items) {
     }
     if (item.kind == MathNode::Kind::Op &&
         (IsOpener(item.text) || item.text == wxS("|") || item.text == wxS("‖"))) {
+      // Parentheses are only matched here, without the parser recursing
+      if (stack.size() > maxNesting)
+        FailTooDeep();
       stack.push_back(Frame{item.text, {}});
       continue;
     }
@@ -1394,6 +1479,8 @@ private:
   }
 
   Ex ParseFactor() {
+    // Recurses for "- - x" and for "\\sin \\sin x" without an explicit group
+    NestingGuard nesting;
     if (PeekOp(wxS("-"))) {
       ++m_pos;
       return {wxS("-") + Wrap(ParseFactor(), P_MUL), P_ADD};
@@ -1942,6 +2029,7 @@ private:
 };
 
 Ex ExprOf(const MathNode &row) {
+  NestingGuard nesting;
   RowParser parser(Prepare(row));
   if (parser.AtEnd())
     Fail(_("Something in the formula is empty."));
@@ -1951,6 +2039,7 @@ Ex ExprOf(const MathNode &row) {
 }
 
 std::vector<Ex> ListOf(const MathNode &row) {
+  NestingGuard nesting;
   RowParser parser(Prepare(row));
   auto list = parser.ParseList();
   parser.ExpectEnd();
@@ -1959,6 +2048,7 @@ std::vector<Ex> ListOf(const MathNode &row) {
 
 //! The whole formula: one expression, a list, or the lines of an equation array
 wxString Interpret(const MathNode &root) {
+  CheckTreeDepth(root);
   std::vector<MathNode> items = Prepare(root);
   // A period or comma at the end belongs to the surrounding sentence
   while (!items.empty() && (items.back().IsOp(wxS(".")) || items.back().IsOp(wxS(",")) ||
@@ -2018,6 +2108,8 @@ wxString Interpret(const MathNode &root) {
 MathImportResult LaTeXToMaxima(const wxString &latex) {
   MathImportResult result;
   try {
+    if (latex.length() > maxFormulaLength)
+      Fail(_("The formula is too long to be converted."));
     LaTeXParser parser(LexLaTeX(StripMathDelimiters(latex)));
     result.maxima = Interpret(parser.ParseAll());
   } catch (const ImportError &e) {
@@ -2044,8 +2136,13 @@ bool LooksLikeMathML(const wxString &text) {
 MathImportResult MathMLToMaxima(const wxString &mathml) {
   MathImportResult result;
   try {
+    // Also keeps wxXmlDocument from building a tree so deep that destroying
+    // it (recursively) overflows the stack.
+    if (mathml.length() > maxFormulaLength)
+      Fail(_("The formula is too long to be converted."));
     wxStringInputStream stream(ReplaceNamedEntities(mathml));
     wxXmlDocument doc;
+    const FreeXmlTreeOnExit freeDoc(doc);
     {
       // A broken document is reported below, not in a popup
       wxLogNull noPopups;

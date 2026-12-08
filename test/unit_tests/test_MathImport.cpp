@@ -25,8 +25,15 @@
 */
 
 #include "MathImport.h"
+#include "XmlTree.h"
 
 #include <wx/init.h>
+#include <wx/thread.h>
+#include <wx/xml/xml.h>
+
+#include <functional>
+#include <utility>
+#include <vector>
 
 // Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp
 #define CATCH_CONFIG_RUNNER
@@ -299,6 +306,116 @@ SCENARIO("MathToMaxima tells MathML from LaTeX") {
   CHECK_FALSE(wxm::LooksLikeMathML(wxS("x < y")));
   CHECK(MathToMaxima(wxS("<math><mi>x</mi></math>")).maxima == wxS("x"));
   CHECK(MathToMaxima(wxS("\\frac{1}{2}")).maxima == wxS("1/2"));
+}
+
+namespace {
+/*! Runs a function on a thread with a 1 MB stack, Windows' default
+
+  Linux gives the main thread 8 MB, which hides a recursion that overflows
+  the stack on Windows.
+*/
+class SmallStackThread : public wxThread {
+public:
+  explicit SmallStackThread(std::function<void()> work)
+    : wxThread(wxTHREAD_JOINABLE), m_work(std::move(work)) {}
+
+protected:
+  ExitCode Entry() override {
+    m_work();
+    return nullptr;
+  }
+
+private:
+  std::function<void()> m_work;
+};
+
+//! 1 MB, or more where a sanitizer makes every stack frame several times larger
+unsigned int StackSize() {
+  unsigned int size = 1024 * 1024;
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_THREAD__)
+  size *= 4;
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer)
+  size *= 4;
+#endif
+#endif
+  return size;
+}
+
+void RunWithSmallStack(std::function<void()> work) {
+  SmallStackThread thread(std::move(work));
+  REQUIRE(thread.Create(StackSize()) == wxTHREAD_NO_ERROR);
+  REQUIRE(thread.Run() == wxTHREAD_NO_ERROR);
+  thread.Wait();
+}
+
+wxString Repeat(const wxString &s, int n) {
+  wxString result;
+  for (int i = 0; i < n; ++i)
+    result += s;
+  return result;
+}
+} // namespace
+
+SCENARIO("A formula nested absurdly deep is refused instead of crashing") {
+  // Pasted text comes from anywhere: each of these used to overflow the
+  // stack, which took wxMaxima and the unsaved worksheet down with it.
+  constexpr int deep = 20000;
+  const std::vector<std::pair<const char *, wxString>> formulas = {
+    {"braces", Repeat(wxS("{"), deep) + wxS("x") + Repeat(wxS("}"), deep)},
+    {"fractions", Repeat(wxS("\\frac{1}{"), deep) + wxS("x") + Repeat(wxS("}"), deep)},
+    {"parentheses", Repeat(wxS("("), deep) + wxS("x") + Repeat(wxS(")"), deep)},
+    {"braces and parentheses", Repeat(wxS("{("), deep) + wxS("x") + Repeat(wxS(")}"), deep)},
+    {"absolute values", Repeat(wxS("|"), deep) + wxS("x") + Repeat(wxS("|"), deep)},
+    {"superscripts", Repeat(wxS("x^"), deep) + wxS("x")},
+    {"unary minus", Repeat(wxS("-"), deep) + wxS("x")},
+    {"functions without parentheses", Repeat(wxS("\\sin "), deep) + wxS("x")},
+    {"roots without braces", Repeat(wxS("\\sqrt "), deep) + wxS("x")},
+    {"<mrow>", Math(Repeat(wxS("<mrow>"), deep) + wxS("<mi>x</mi>") +
+                    Repeat(wxS("</mrow>"), deep))},
+    {"<msup>", Math(Repeat(wxS("<msup>"), deep) + wxS("<mi>x</mi>") +
+                    Repeat(wxS("<mn>2</mn></msup>"), deep))},
+    {"something too long to look at", Repeat(wxS("x+"), 600000) + wxS("x")},
+  };
+  for (const auto &[what, formula] : formulas) {
+    GIVEN(what) {
+      wxm::MathImportResult result;
+      RunWithSmallStack([&result, &formula]() { result = MathToMaxima(formula); });
+      THEN("it is refused with a message") {
+        CHECK_FALSE(result.Ok());
+        CHECK(result.maxima.IsEmpty());
+        CHECK_FALSE(result.error.IsEmpty());
+      }
+    }
+  }
+  GIVEN("a formula nested as deeply as a human might") {
+    const wxString formula =
+      Repeat(wxS("\\frac{1}{1+"), 20) + wxS("x") + Repeat(wxS("}"), 20);
+    wxm::MathImportResult result;
+    RunWithSmallStack([&result, &formula]() { result = MathToMaxima(formula); });
+    THEN("it is still converted") { CHECK(result.Ok()); }
+  }
+}
+
+SCENARIO("An XML document of any depth can be freed (wxm::FreeXmlTree)") {
+  // wxXmlNode's own destructor recurses into the children; worksheet files
+  // and the clipboard can hand wxMaxima XML of any depth.
+  wxXmlDocument doc;
+  auto *root = new wxXmlNode(wxXML_ELEMENT_NODE, wxS("root"));
+  doc.SetRoot(root);
+  wxXmlNode *node = root;
+  for (int i = 0; i < 200000; ++i) {
+    auto *child = new wxXmlNode(node, wxXML_ELEMENT_NODE, wxS("n"));
+    // Siblings and text nodes have to be freed, too.
+    new wxXmlNode(node, wxXML_TEXT_NODE, wxEmptyString, wxS("text"));
+    node = child;
+  }
+  bool rootGone = false;
+  RunWithSmallStack([&doc, &rootGone]() {
+    wxm::FreeXmlTree(doc);
+    rootGone = (doc.GetRoot() == nullptr);
+  });
+  CHECK(rootGone);
 }
 
 int main(int argc, char *argv[]) {
