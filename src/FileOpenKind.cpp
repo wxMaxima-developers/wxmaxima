@@ -26,6 +26,7 @@
 #include "FileOpenKind.h"
 
 #include <wx/file.h>
+#include <wx/filename.h>
 #include <wx/intl.h>
 #include <wx/log.h>
 
@@ -147,6 +148,50 @@ wxString WriteDataCommand(const wxString &data, const wxString &file,
                           const wxString &separator) {
   return wxS("write_data(") + data + wxS(", ") + MaximaStringLiteral(file) +
     wxS(", ") + separator + wxS(");");
+}
+
+FileDropAction ClassifyDroppedFile(const wxString &file, bool insertName,
+                                   bool attach) {
+  if (insertName)
+    return FileDropAction::InsertFileName;
+  if (attach)
+    return FileDropAction::Attach;
+  const wxString name = file.Lower();
+  if (name.EndsWith(wxS(".txt")))
+    return FileDropAction::InsertFileName;
+  for (const auto &ext : {wxS(".wxm"), wxS(".wxm~"), wxS(".wxmx"),
+                          wxS(".wxmx~"), wxS(".mac")})
+    if (name.EndsWith(ext))
+      return FileDropAction::OpenWorksheet;
+  // The content.xml of a broken .wxmx. Matched as a whole file name, so
+  // that a file merely ending in these letters is attached instead.
+  // "contents.xml" is what this code always accepted.
+  const wxString fullName = wxFileName(name).GetFullName();
+  if ((fullName == wxS("content.xml")) || (fullName == wxS("contents.xml")))
+    return FileDropAction::OpenWorksheet;
+  for (const auto &ext : {wxS(".png"), wxS(".jpeg"), wxS(".jpg"), wxS(".gif"),
+                          wxS(".svg"), wxS(".svgz")})
+    if (name.EndsWith(ext))
+      return FileDropAction::InsertImage;
+  return FileDropAction::Attach;
+}
+
+std::vector<FileDropAction> PossibleDropActions(const wxArrayString &files) {
+  bool allWorksheets = !files.IsEmpty();
+  bool allImages = !files.IsEmpty();
+  for (const auto &file : files) {
+    const FileDropAction action = ClassifyDroppedFile(file, false, false);
+    allWorksheets = allWorksheets && (action == FileDropAction::OpenWorksheet);
+    allImages = allImages && (action == FileDropAction::InsertImage);
+  }
+  std::vector<FileDropAction> actions;
+  if (allWorksheets)
+    actions.push_back(FileDropAction::OpenWorksheet);
+  if (allImages)
+    actions.push_back(FileDropAction::InsertImage);
+  actions.push_back(FileDropAction::Attach);
+  actions.push_back(FileDropAction::InsertFileName);
+  return actions;
 }
 
 } // namespace wxm

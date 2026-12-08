@@ -1500,6 +1500,24 @@ public:
   */
   bool InsertAttachment(const wxString &path);
 
+  /*! The cell after which something dropped at \p point is inserted
+
+    \p point is in document coordinates (see CalcUnscrolledPosition()).
+    Between two cells it is the upper one; on a cell it is the cell itself
+    if the point is on its lower half, else the cell above it; below the
+    last cell, the last cell. nullptr means "at the top of the worksheet".
+    Reads the cells' positions, so the layout has to be up to date.
+  */
+  GroupCell *GroupBeforePoint(wxPoint point) const;
+
+  /*! Puts the horizontal cursor where a file was dropped
+
+    \p point is in window coordinates, as wxDropTarget reports it. Things
+    inserted at the cursor afterwards -- InsertAttachment(), OpenHCaret() --
+    then land where the user dropped them, not wherever the cursor was.
+  */
+  void MoveHCaretToDropPoint(wxPoint point);
+
   //! Returns the selected cell - or nullptr, if the selection isn't an image 
   ImgCell *GetSelectedImgCell() const
     {

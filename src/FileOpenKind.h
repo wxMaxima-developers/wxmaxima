@@ -42,7 +42,10 @@
 #ifndef WXM_FILEOPENKIND_H
 #define WXM_FILEOPENKIND_H
 
+#include <wx/arrstr.h>
 #include <wx/string.h>
+
+#include <vector>
 
 namespace wxm {
 
@@ -100,6 +103,43 @@ wxString MaximaStringLiteral(const wxString &str);
 */
 wxString WriteDataCommand(const wxString &data, const wxString &file,
                           const wxString &separator);
+
+/*! What dropping a file onto the worksheet does with it
+
+  See ClassifyDroppedFile().
+*/
+enum class FileDropAction {
+  InsertFileName, //!< The file's name is typed into the cell being edited
+  OpenWorksheet,  //!< Opened, in this window if it is empty, else in a new one
+  InsertImage,    //!< Becomes an image cell
+  Attach          //!< Becomes an attachment cell (see AttachmentCell)
+};
+
+/*! What to do with a file dropped onto the worksheet
+
+  Worksheets are opened and images become image cells, as they always did;
+  a `.txt` file, or any file dropped with Shift held, has its name inserted
+  as text. Every other file is attached to the worksheet: before attachments
+  existed it was refused.
+
+  \param file The file's name; only the name is looked at.
+  \param insertName True if the file's name is to be inserted whatever the
+         file is (Shift held while dropping).
+  \param attach True if the file is to be attached whatever it is (Ctrl,
+         on macOS Cmd, held while dropping): an image as the file rather
+         than as a picture, or a worksheet that belongs to this one.
+         \p insertName wins if both are set.
+*/
+FileDropAction ClassifyDroppedFile(const wxString &file, bool insertName,
+                                   bool attach);
+
+/*! What the menu shown after a right-button drag offers for these files
+
+  Attaching them and inserting their names always works; opening them only
+  if every one of them is a worksheet, and inserting them as images only if
+  every one is an image. In the order the menu lists them.
+*/
+std::vector<FileDropAction> PossibleDropActions(const wxArrayString &files);
 
 } // namespace wxm
 

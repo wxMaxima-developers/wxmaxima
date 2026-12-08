@@ -5473,6 +5473,27 @@ bool Worksheet::InsertAttachment(const wxString &path) {
   return true;
 }
 
+GroupCell *Worksheet::GroupBeforePoint(wxPoint point) const {
+  GroupCell *previous = nullptr;
+  for (GroupCell &cell : OnList(GetTree())) {
+    const wxRect rect = cell.GetRect();
+    if (point.y < rect.GetTop())
+      return previous;
+    if (point.y <= rect.GetBottom())
+      return (point.y >= rect.GetTop() + rect.GetHeight() / 2) ? &cell : previous;
+    previous = &cell;
+  }
+  return previous;
+}
+
+void Worksheet::MoveHCaretToDropPoint(wxPoint point) {
+  // The positions GroupBeforePoint() reads are only valid after this.
+  RecalculateIfNeeded();
+  wxPoint document;
+  CalcUnscrolledPosition(point.x, point.y, &document.x, &document.y);
+  SetHCaret(GroupBeforePoint(document));
+}
+
 bool Worksheet::ActivateInput(int direction) {
   auto const advance =
     (direction >= 0) ? +[](const GroupCell *cell) { return cell->GetNext(); }

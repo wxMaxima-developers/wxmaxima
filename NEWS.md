@@ -1,5 +1,10 @@
 # Current development version
 
+- New: a file dropped onto the worksheet is attached to it, at the place it
+  was dropped, unless it is a worksheet (opened, as before) or an image
+  (an image cell, as before; now also where it was dropped). Ctrl (Cmd on
+  macOS) attaches worksheets and images too, and a drag with the right
+  mouse button asks what to do. Such files used to be refused.
 - An image that can't be inserted or dropped onto the worksheet now says
   why: the file does not exist, isn't readable or is empty. All of these
   used to show "No usable image data was found."

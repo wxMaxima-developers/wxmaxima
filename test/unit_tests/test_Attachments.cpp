@@ -33,6 +33,7 @@
 #include <wx/app.h>
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
+#include <wx/ffile.h>
 #include <wx/filename.h>
 #include <wx/frame.h>
 #include <wx/log.h>
@@ -271,6 +272,66 @@ SCENARIO("Copying an attachment cell shares the file's bytes") {
   auto copy = cell->CopyList();
   REQUIRE(copy->GetAttachment());
   CHECK(copy->GetAttachment()->GetData().GetData() == data.GetData());
+}
+
+SCENARIO("A file dropped onto the worksheet is attached where it was dropped") {
+  g_ws->ClearDocument();
+  // Three cells, inserted in this order at the top: so first, second, third.
+  GroupCell *third = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("third")), nullptr);
+  GroupCell *second = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("second")), nullptr);
+  GroupCell *first = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("first")), nullptr);
+  g_ws->RecalculateIfNeeded();
+  REQUIRE(first->GetNext() == second);
+  REQUIRE(second->GetNext() == third);
+  REQUIRE(first->GetRect().GetHeight() > 2);
+  REQUIRE(second->GetRect().GetTop() > first->GetRect().GetBottom());
+
+  auto upperHalf = [](const GroupCell *cell) {
+    return wxPoint(cell->GetRect().GetLeft() + 5, cell->GetRect().GetTop() + 1);
+  };
+  auto lowerHalf = [](const GroupCell *cell) {
+    return wxPoint(cell->GetRect().GetLeft() + 5, cell->GetRect().GetBottom() - 1);
+  };
+
+  THEN("the upper half of a cell means: before it") {
+    CHECK(g_ws->GroupBeforePoint(upperHalf(first)) == nullptr);
+    CHECK(g_ws->GroupBeforePoint(upperHalf(second)) == first);
+  }
+  THEN("the lower half of a cell means: after it") {
+    CHECK(g_ws->GroupBeforePoint(lowerHalf(first)) == first);
+    CHECK(g_ws->GroupBeforePoint(lowerHalf(third)) == third);
+  }
+  THEN("the gap between two cells means: between them") {
+    CHECK(g_ws->GroupBeforePoint(
+            wxPoint(5, (first->GetRect().GetBottom() + second->GetRect().GetTop()) / 2))
+          == first);
+  }
+  THEN("below the last cell means: at the end") {
+    CHECK(g_ws->GroupBeforePoint(wxPoint(5, third->GetRect().GetBottom() + 1000)) == third);
+  }
+  THEN("an attachment dropped on the lower half of the second cell follows it") {
+    const wxString file = wxFileName::CreateTempFileName(wxS("wxm_drop"));
+    {
+      wxFFile out(file, wxS("wb"));
+      REQUIRE(out.IsOpened());
+      const wxMemoryBuffer data = BinaryData();
+      REQUIRE(out.Write(data.GetData(), data.GetDataLen()) == data.GetDataLen());
+    }
+    // Not scrolled, so window and document coordinates are the same.
+    g_ws->MoveHCaretToDropPoint(lowerHalf(second));
+    REQUIRE(g_ws->InsertAttachment(file));
+    wxRemoveFile(file);
+    GroupCell *attached = second->GetNext();
+    REQUIRE(attached);
+    CHECK(attached->GetGroupType() == GC_TYPE_ATTACHMENT);
+    CHECK(attached->GetNext() == third);
+    REQUIRE(attached->GetAttachment());
+    CHECK(SameData(attached->GetAttachment()->GetData(), BinaryData()));
+  }
+  g_ws->ClearDocument();
 }
 
 class TestApp : public wxApp {
