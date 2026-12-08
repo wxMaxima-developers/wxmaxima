@@ -83,7 +83,13 @@ $(function() {
 <p>Tests for MathImport: LaTeX and MathML maths to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> commands (GH #932, GH #760).  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="MathImport_8h_source.html">MathImport.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="XmlTree_8h_source.html">XmlTree.h</a>&quot;</code><br />
 <code>#include &lt;wx/init.h&gt;</code><br />
+<code>#include &lt;wx/thread.h&gt;</code><br />
+<code>#include &lt;wx/xml/xml.h&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;catch2/catch.hpp&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for test_MathImport.cpp:</div>
@@ -142,6 +148,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a045f870c7813109b862f3785d07b58e4"><td class="memItemLeft" align="right" valign="top"><a id="a045f870c7813109b862f3785d07b58e4" name="a045f870c7813109b862f3785d07b58e4"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;MathToMaxima tells MathML from LaTeX&quot;)</td></tr>
 <tr class="separator:a045f870c7813109b862f3785d07b58e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd1bff97e85855d4c297cb3ebb38fc4f"><td class="memItemLeft" align="right" valign="top"><a id="acd1bff97e85855d4c297cb3ebb38fc4f" name="acd1bff97e85855d4c297cb3ebb38fc4f"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A formula nested absurdly deep is refused instead of crashing&quot;)</td></tr>
+<tr class="separator:acd1bff97e85855d4c297cb3ebb38fc4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c62e894307f84b73713096de88bff43"><td class="memItemLeft" align="right" valign="top"><a id="a5c62e894307f84b73713096de88bff43" name="a5c62e894307f84b73713096de88bff43"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;An XML document of any depth can be freed (<a class="el" href="XmlTree_8h.html#a6551a0c7a5ae8af606aed7eb059ea0c1">wxm::FreeXmlTree</a>)&quot;)</td></tr>
+<tr class="separator:a5c62e894307f84b73713096de88bff43"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0ddf1224851353fc92bfbff6f499fa97"><td class="memItemLeft" align="right" valign="top"><a id="a0ddf1224851353fc92bfbff6f499fa97" name="a0ddf1224851353fc92bfbff6f499fa97"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, char *argv[])</td></tr>
 <tr class="separator:a0ddf1224851353fc92bfbff6f499fa97"><td class="memSeparator" colspan="2">&#160;</td></tr>

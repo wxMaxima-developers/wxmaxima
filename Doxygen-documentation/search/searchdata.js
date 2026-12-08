@@ -11,7 +11,7 @@ var indexSectionsWithContent =
   8: "abcdefghiklmnoprstuvwx",
   9: "emos",
   10: "abcdmrtw",
-  11: "mtu",
+  11: "lmtu",
   12: "abcdegilmoprstvwпр"
 };
 

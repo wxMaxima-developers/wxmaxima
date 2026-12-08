@@ -15,8 +15,9 @@ var searchData=
   ['fontvariantcache_12',['FontVariantCache',['../classFontVariantCache.html',1,'']]],
   ['formatsidebar_13',['FormatSidebar',['../classFormatSidebar.html',1,'']]],
   ['fraccell_14',['FracCell',['../classFracCell.html',1,'']]],
-  ['from_5fjson_5ffn_15',['from_json_fn',['../structdetail_1_1from__json__fn.html',1,'detail']]],
-  ['fulltestcell_16',['FullTestCell',['../classFullTestCell.html',1,'']]],
-  ['funcell_17',['FunCell',['../classFunCell.html',1,'']]],
-  ['fuzzapp_18',['FuzzApp',['../classFuzzApp.html',1,'']]]
+  ['freexmltreeonexit_15',['FreeXmlTreeOnExit',['../classwxm_1_1FreeXmlTreeOnExit.html',1,'wxm']]],
+  ['from_5fjson_5ffn_16',['from_json_fn',['../structdetail_1_1from__json__fn.html',1,'detail']]],
+  ['fulltestcell_17',['FullTestCell',['../classFullTestCell.html',1,'']]],
+  ['funcell_18',['FunCell',['../classFunCell.html',1,'']]],
+  ['fuzzapp_19',['FuzzApp',['../classFuzzApp.html',1,'']]]
 ];
