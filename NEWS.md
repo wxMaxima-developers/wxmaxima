@@ -1,5 +1,9 @@
 # Current development version
 
+- A `--batch` run whose file could not be opened no longer stays open
+  forever if Maxima writes a warning to stderr while it starts up; it exits
+  with the "file could not be opened" code. This made the
+  `corrupt_wxmx_smoke` test hang on Debian Sid (GH #2727).
 - LaTeX export: a fraction, root, list or long number too wide for a LaTeX
   page is exported in its linear form, `(a+b+...)/(c+...)`, and an equation
   too long for one line is broken into several (a `multline*`), where
