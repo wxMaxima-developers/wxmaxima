@@ -1619,6 +1619,15 @@ tried without rebuilding.
   already shows: Maxima's master no longer has the Lisp variable `linel`,
   which `wx-print-variable` still binds (harmless there: `$linel` is what
   counts, but SBCL prints a style warning while loading wxMathML.lisp).
+  **On SBCL, Maxima >= 5.48 asks its questions on the controlling terminal**
+  (`retrieve` uses `*query-io*`, which SBCL points at `/dev/tty`), so a test
+  feeding answers on stdin passed in CI but waited for the keyboard when
+  `ctest` ran from a shell -- and ctest's timeout can't end that, as it
+  kills `cmake -P`, not the Maxima it started. `check-wxMathML.cmake`
+  therefore points `*query-io*` at stdin/stdout first and kills Maxima
+  itself after `MAXIMA_TIMEOUT`; `check-wxMathML_question_answered_from_input`
+  guards it without needing a terminal. wxMaxima itself is unaffected:
+  Maxima's `-s` mode points `*terminal-io*` at the socket.
 - **`m_configCommands` (`wxMaxima.cpp`):** the string of startup/config commands
   sent to Maxima on connect (and again whenever settings change while it's
   running). **Every entry in it MUST be a `:lisp-quiet (...)` directive --
