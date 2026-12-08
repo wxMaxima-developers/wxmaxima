@@ -385,9 +385,12 @@ public:
 private:
   //! The high-priority background task that loads this image, if any.
   mutable std::shared_ptr<BackgroundTask> m_loadImageTask;
+  /*! Runs on a worker thread, so it must not touch the GUI: ppi and
+      workingDirectory are read from the configuration by LoadImage(). */
   void LoadImage_Backgroundtask(const stop_token& stopToken,
                                 const wxString& image, const AttachmentSource& attachments,
-                                bool remove);
+                                bool remove, int ppi,
+                                const wxString& workingDirectory);
   //! The low-priority background task that loads/compresses the gnuplot
   //! source and data behind this image, if any.
   std::shared_ptr<BackgroundTask> m_loadGnuplotSourceTask;

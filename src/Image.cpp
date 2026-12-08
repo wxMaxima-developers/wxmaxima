@@ -885,27 +885,32 @@ void Image::LoadImage(wxString image, const AttachmentSource &attachments,
   m_imageName = image;
   m_compressedImage.Clear();
   m_scaledBitmap.Create(1, 1);
+  // Read on the GUI thread, not in the task: Configuration::GetPPI() asks a
+  // DC, which on GTK creates a wxDisplay -- a GUI call whose (non-atomic)
+  // refcounts raced between several workers loading images at once
+  // ("DecRef: invalid ref data count", then heap corruption).
+  const int ppi = m_configuration->GetPPI().x;
+  const wxString workingDirectory = m_configuration->GetWorkingDirectory();
   // Loading the image is high priority: the worksheet layout needs its size and
   // normally wants to draw it right away. We want as many images as we have
   // worker threads to load before any lower-priority work (gnuplot sources) runs.
   if(m_configuration->UseThreads())
     m_loadImageTask = BackgroundQueue::Add(
       BackgroundTask::Priority::High,
-      [this, image = std::move(image),
-       attachments, remove](stop_token stopToken) mutable {
-        LoadImage_Backgroundtask(stopToken, image,
-                                 attachments, remove);
+      [this, image = std::move(image), attachments, remove, ppi,
+       workingDirectory](stop_token stopToken) mutable {
+        LoadImage_Backgroundtask(stopToken, image, attachments, remove,
+                                 ppi, workingDirectory);
       });
   else
-    LoadImage_Backgroundtask({},
-      image, attachments,
-      remove
-      );
+    LoadImage_Backgroundtask({}, image, attachments, remove,
+                             ppi, workingDirectory);
 }
 
 void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
                                      const wxString& image, const AttachmentSource& attachments,
-                                     bool remove) {
+                                     bool remove, int ppi,
+                                     const wxString& workingDirectory) {
   wxLogBuffer errorAggregator;
   // A fresh attempt starts with a clean slate: if this Image is being
   // reloaded after a previous attempt failed (e.g. a config change), a
@@ -924,8 +929,8 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
     wxFile file;
     // Support relative and absolute paths.
     wxString fileName = image;
-    if (wxFileExists(m_configuration->GetWorkingDirectory() + wxS("/") + image))
-      fileName = m_configuration->GetWorkingDirectory() + wxS("/") + image;
+    if (wxFileExists(workingDirectory + wxS("/") + image))
+      fileName = workingDirectory + wxS("/") + image;
     // wxFile::Open() reports its own failure through wxLogSysError(), which
     // never reaches the user (see AGENTS.md on wxLogXXX). The reason has to
     // end up in the placeholder image instead, so we look for it ourselves.
@@ -1029,7 +1034,7 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
       // Only the size is needed now; the SVG itself is parsed by SvgBundle(),
       // on the GUI thread, the first time the image is drawn.
       const wxSize size =
-        wxm::SvgIntrinsicSize(svgContents_string, m_configuration->GetPPI().x);
+        wxm::SvgIntrinsicSize(svgContents_string, ppi);
       if (size.IsFullySpecified()) {
         m_originalWidth = size.x;
         m_originalHeight = size.y;
