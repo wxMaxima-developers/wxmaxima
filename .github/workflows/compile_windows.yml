@@ -414,8 +414,9 @@ jobs:
                 }
               }
             } -ArgumentList "$env:GITHUB_WORKSPACE\wxm_watchdog.log"
-            # DIAGNOSTIC ONLY: repeat the two tests that hang intermittently.
-            ctest -R "^(tex_export_all-celltypes|tutorial_displaying3DCurves)$" -j 2 --repeat until-fail:10 --timeout 200 --output-on-failure
+            # DIAGNOSTIC ONLY: alone, the two tests passed 10 times each, so
+            # run the whole suite (the hang needs it) with the watchdog on.
+            ctest -LE "unittest|needs_posix" -E "multithreadtest" -j 2 --output-on-failure
             Stop-Job $watch
             cd ..
             cd ..
