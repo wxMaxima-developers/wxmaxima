@@ -6,6 +6,36 @@
   wxMaxima would break it on a page about 30 em wide. Before, such an
   equation ran past the margin, since TeX breaks neither a `\frac` nor a
   displayed equation.
+- With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
+  characters reached programs that ask for the old `STRING` clipboard
+  format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
+- Security: wxMaxima runs the gnuplot Maxima names (to ask it for its
+  terminals, for "Pop out interactively" and in Help > Troubleshooting)
+  without asking only if the program's name is one of gnuplot's own, such
+  as `gnuplot`, `wgnuplot` or `gnuplot-qt`. Whatever sets Maxima's
+  `gnuplot_command`, a package for example, could otherwise make wxMaxima
+  start any program. Another program has to be allowed once; batch runs
+  don't run it.
+- Security: the MCP server now needs a password (token), new every time
+  wxMaxima starts. Before, any program on the computer could read the open
+  worksheet through it while it was switched on. The configuration dialog
+  shows the text to paste into the AI tool, with a Copy button.
+- Security: a bare program name, such as the default `maxima` on Linux, is
+  no longer looked for in the current directory first. Started from a
+  folder that contained a file named `maxima`, wxMaxima ran that file
+  instead of Maxima. Looking next to the wxMaxima executable also works
+  now: it used to append the name to the executable's own file name.
+- Security: the gnuplot commands a worksheet brings along with its plots
+  are no longer trusted. "Pop out interactively" on a plot loaded from a
+  file now asks first, as gnuplot commands can run programs. The file names
+  a worksheet gives its gnuplot source and data are no longer used as
+  paths: a name that existed on disk was run instead of the worksheet's own
+  source and deleted when the cell went away, and the files were written
+  under predictable names into the shared temp directory, where another
+  user could have planted a script. They are now written under fresh names
+  into a directory only the user can enter, and only when needed (saving
+  no longer writes them out). A data file name containing a quote no
+  longer breaks the popped-out script.
 - LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
   which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
   so they stay sharp at any size. The PNG remains as the fallback.

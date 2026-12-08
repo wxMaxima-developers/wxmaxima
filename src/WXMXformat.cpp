@@ -35,6 +35,7 @@
 #include <vector>
 #include <ranges>
 #include "WXMXformat.h"
+#include "ClipboardText.h"
 #include "CellPointers.h"
 #include "cells/CellList.h"
 #include "cells/ImgCell.h"
@@ -272,7 +273,7 @@ int DocumentVersionMinor(const Configuration *configuration) {
             if (!doc.IsOk()) {
               if (wxTheClipboard->Open()) {
                 wxDataObjectComposite *data = new wxDataObjectComposite;
-                data->Add(new wxTextDataObject(xmlText));
+                data->Add(new wxm::ClipboardTextDataObject(xmlText));
                 wxTheClipboard->SetData(data);
                 LoggingMessageDialog dialog(nullptr, _("Produced invalid XML. The erroneous XML data has "
                                                     "therefore not been saved but has been put on the "

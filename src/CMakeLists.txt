@@ -171,6 +171,7 @@ set(SOURCE_FILES
     EventIDs.cpp
     CommandLine.cpp
     FileOpenKind.cpp
+    GnuplotProgram.cpp
     FontRenderabilityCache.cpp
     AttachmentSource.cpp
     Image.cpp
@@ -219,6 +220,7 @@ set(SOURCE_FILES
     worksheet/MatrixScrollbars.cpp
     worksheet/OutputNavigation.cpp
     worksheet/OutputTextSelection.cpp
+    ClipboardText.cpp
     worksheet/ClipboardContents.cpp
     worksheet/Worksheet.cpp
     worksheet/WorksheetContextMenu.cpp

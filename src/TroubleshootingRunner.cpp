@@ -24,6 +24,8 @@
 */
 
 #include "TroubleshootingRunner.h"
+#include "GnuplotProgram.h"
+#include <wx/config.h>
 #include "MaximaAuthLine.h"
 #include <wx/base64.h>
 #include <wx/file.h>
@@ -782,7 +784,13 @@ void TroubleshootingRunner::PollStop() {
 wxString TroubleshootingRunner::FindGnuplot() {
   if (!m_settings.gnuplotCommand.IsEmpty() && wxFileExists(m_settings.gnuplotCommand))
     return m_settings.gnuplotCommand;
+  // The probe Maxima reads the same init files as the worksheet's one; a
+  // program it names that isn't gnuplot is only run if the user allowed it
+  // (see MaximaProcessManager::MayRunGnuplot()), which this dialog can't ask.
   wxString gnuplot = FindInPath(m_gnuplotFromMaxima);
+  if (!gnuplot.IsEmpty() && !wxm::IsKnownGnuplotProgram(gnuplot) &&
+      !wxm::GnuplotProgramApproved(wxConfig::Get(), gnuplot))
+    gnuplot.Clear();
   if (gnuplot.IsEmpty())
     gnuplot = FindInPath(wxS("gnuplot"));
   return gnuplot;

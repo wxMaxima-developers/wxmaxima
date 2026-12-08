@@ -24,6 +24,7 @@
 */
 
 #include "TroubleshootingDialog.h"
+#include "ClipboardText.h"
 #include "Bidi.h"
 #include "BuildConfig.h"
 #include "Dirstructure.h"
@@ -492,7 +493,7 @@ void TroubleshootingDialog::OnCopyReport(wxCommandEvent &WXUNUSED(event)) {
   wxClipboardLocker lock;
   if (!lock)
     return;
-  wxTheClipboard->SetData(new wxTextDataObject(wxm::TroubleshootingReport(m_results)));
+  wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(wxm::TroubleshootingReport(m_results)));
 }
 
 void TroubleshootingDialog::OnFinished() {

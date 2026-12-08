@@ -37,6 +37,7 @@
 #include "cells/TextStyle.h"
 #include "Dirstructure.h"
 #include "StringUtils.h"
+#include <wx/filename.h>
 #include <wx/config.h>
 #include <wx/fileconf.h>
 #include <wx/scrolwin.h>
@@ -609,21 +610,36 @@ wxString Configuration::FindProgram(const wxString &location) {
   if (location.IsEmpty())
     return location;
 
-  if (wxFileExists(location))
+  // A path is taken as it is; a bare program name ("maxima", the default on
+  // Linux) is only looked for next to wxMaxima and in the PATH -- never in
+  // the current directory, which is wherever wxMaxima was started from, e.g.
+  // the folder of a worksheet that was double-clicked. A program planted
+  // there under the name "maxima" would otherwise run instead of Maxima.
+  const wxFileName locationName(location);
+  const bool isBareName = locationName.GetPath().IsEmpty();
+  if (!isBareName && wxFileExists(location))
     return location;
 
   wxString exePath;
   #if defined __WXOSX__
-  // Find the program within our application bundle.
-  exePath = wxStandardPaths::Get().GetExecutablePath() + wxS("/Contents/Resources/") + location;
-  if (wxFileExists(exePath))
-    return exePath;
+  // Find the program within our application bundle (it used to look in
+  // <executable>/Contents/Resources/, below the executable file itself).
+  if (isBareName) {
+    exePath = wxStandardPaths::Get().GetResourcesDir() + wxS("/") + location;
+    if (wxFileExists(exePath))
+      return exePath;
+  }
   #endif
 
-  exePath = wxStandardPaths::Get().GetExecutablePath() + location;
-  if (wxFileExists(exePath))
-    return exePath;
-
+  // Next to the wxMaxima executable. (This used to append the name to the
+  // executable's own path, giving e.g. /usr/bin/wxmaximamaxima, so it never
+  // found anything.)
+  if (isBareName) {
+    exePath = wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPathWithSep() +
+      location;
+    if (wxFileExists(exePath))
+      return exePath;
+  }
 
   if (!(location.EndsWith("/") || location.EndsWith("\\"))) {
     wxPathList pathlist;

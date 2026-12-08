@@ -60,6 +60,7 @@
 #include <wx/zstream.h>
 
 #include "Configuration.h"
+#include "Image.h"
 #include "MathParser.h"
 #include "MathImport.h"
 #include "WXMXformat.h"
@@ -1260,6 +1261,107 @@ SCENARIO("A worksheet can't make wxMaxima write a gif anywhere") {
       CHECK(contents == wxS("precious"));
     }
   }
+}
+
+namespace {
+//! gzip-compresses text, as a .wxmx stores gnuplot sources
+std::string Gzipped(const wxString &text) {
+  wxMemoryOutputStream mstream;
+  {
+    wxZlibOutputStream zstream(mstream, wxZ_BEST_COMPRESSION, wxZLIB_GZIP);
+    const wxScopedCharBuffer utf8 = text.utf8_str();
+    zstream.Write(utf8.data(), utf8.length());
+    zstream.Close();
+  }
+  const wxStreamBuffer *buffer = mstream.GetOutputStreamBuffer();
+  return std::string(static_cast<const char *>(buffer->GetBufferStart()),
+                     buffer->GetBufferSize());
+}
+} // namespace
+
+SCENARIO("A worksheet's gnuplot file names are never used as paths") {
+  // The gnuplot source a worksheet brings along is named in the worksheet,
+  // which can come from anybody. Before this, a name that existed on disk
+  // was run instead of the worksheet's own source, and deleted when the
+  // cell went away -- in the shared temp dir, where another user can plant
+  // a file under a name a worksheet uses.
+  const wxString victim = wxFileName::GetTempDir() + wxFileName::GetPathSeparator() +
+    wxString::Format(wxS("wxm_victim_%lu.gnuplot"), wxGetProcessId());
+  {
+    wxFFile f(victim, wxS("wb"));
+    REQUIRE(f.IsOpened());
+    REQUIRE(f.Write(wxS("precious")));
+  }
+
+  wxImage image(10, 10);
+  wxMemoryOutputStream png;
+  REQUIRE(image.SaveFile(png, wxBITMAP_TYPE_PNG));
+  AttachmentSource::Files files;
+  files[wxS("image1.png")] =
+    std::string(static_cast<const char *>(png.GetOutputStreamBuffer()->GetBufferStart()),
+                png.GetOutputStreamBuffer()->GetBufferSize());
+  files[victim + wxS(".gz")] =
+    Gzipped(wxS("plot '<DATAFILENAME>' with lines\n"));
+  files[wxS("data1.data.gz")] = Gzipped(wxS("1 2\n3 4\n"));
+
+  wxString gnuplotSource;
+  {
+    MathParser parser(g_cfg, AttachmentSource::FromMemory(std::move(files)));
+    auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+    parser.SetGroup(group.get());
+    auto cell = parser.ParseLine(
+      wxS("<mth><img gnuplotsource_gz=\"") + victim +
+      wxS(".gz\" gnuplotdata_gz=\"data1.data.gz\">image1.png</img></mth>"));
+    REQUIRE(cell != nullptr);
+
+    THEN("running it needs the user's OK") {
+      CHECK(cell->GnuplotSourceNeedsApproval());
+    }
+    THEN("saving keeps only the file names, and writes no files") {
+      const wxString xml = cell->ToXML();
+      CHECK(xml.Contains(wxS("gnuplotsource_gz=\"") +
+                         wxFileName(victim).GetFullName() + wxS(".gz\"")));
+      CHECK(xml.Contains(wxS("gnuplotdata_gz=\"data1.data.gz\"")));
+    }
+    gnuplotSource = cell->GnuplotSource();
+    THEN("the source is written to a file of its own, with the data file "
+         "quoted in it") {
+      REQUIRE_FALSE(gnuplotSource.IsEmpty());
+      CHECK(gnuplotSource != victim);
+      wxFFile f(gnuplotSource, wxS("rb"));
+      REQUIRE(f.IsOpened());
+      wxString contents;
+      REQUIRE(f.ReadAll(&contents));
+      CHECK(contents.StartsWith(wxS("plot '")));
+      CHECK_FALSE(contents.Contains(wxS("<DATAFILENAME>")));
+    }
+  }
+  THEN("the file the worksheet named is untouched, and ours is gone") {
+    wxFFile f(victim, wxS("rb"));
+    REQUIRE(f.IsOpened());
+    wxString contents;
+    REQUIRE(f.ReadAll(&contents));
+    CHECK(contents == wxS("precious"));
+    CHECK_FALSE(wxFileExists(gnuplotSource));
+  }
+  wxRemoveFile(victim);
+}
+
+SCENARIO("File names in gnuplot strings are quoted") {
+  CHECK(Image::GnuplotQuoted(wxS("/home/x/data")) == wxS("'/home/x/data'"));
+  CHECK(Image::GnuplotQuoted(wxS("/home/O'Brien/data")) ==
+        wxS("'/home/O''Brien/data'"));
+}
+
+SCENARIO("Plots from Maxima's own output pop out without asking") {
+  MathParser parser(g_cfg);
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+  parser.SetGroup(group.get());
+  auto cell = parser.ParseLine(
+    wxS("<mth><img del=\"no\" gnuplotsource=\"/nonexistent/a.gnuplot\" "
+        "gnuplotdata=\"/nonexistent/a.data\">/nonexistent/a.png</img></mth>"));
+  REQUIRE(cell != nullptr);
+  CHECK_FALSE(cell->GnuplotSourceNeedsApproval());
 }
 
 SCENARIO("Copied MathML carries the Maxima command along (GH #760)") {

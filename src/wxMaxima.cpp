@@ -1610,6 +1610,11 @@ void wxMaxima::ShowTroubleshootingDialog() {
   if (!m_gnuplotcommand_commandline.IsEmpty())
     inputs.runner.gnuplotCommand = m_gnuplotcommand_commandline;
 #endif
+  // Maxima names the gnuplot; a program that isn't one runs only if allowed.
+  // Without a gnuplot the dialog reports the plot checks as failed.
+  if (!inputs.runner.gnuplotCommand.IsEmpty() &&
+      !m_processManager.MayRunGnuplot(inputs.runner.gnuplotCommand))
+    inputs.runner.gnuplotCommand.Clear();
   inputs.wxMaximaManual = wxMaximaManualLocation();
   if (GetWorksheet())
     inputs.helpUrlForIntegrate = GetWorksheet()->GetHelpfileURL(wxS("integrate"));

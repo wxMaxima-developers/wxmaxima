@@ -256,6 +256,19 @@ void McpServer::HandleRequest(
     return;
   }
 
+  // Keeps other programs out: only a client the user gave the token to (see
+  // wxm::mcp::SessionToken()) may read the worksheet.
+  auto authIt = headers.find("authorization");
+  if (!wxm::mcp::AuthorizationAllowed(
+        (authIt == headers.end()) ? "" : authIt->second,
+        wxm::mcp::SessionToken())) {
+    SendResponse(conn, 401, "Unauthorized", "text/plain",
+                 "This MCP server needs the token shown in wxMaxima's "
+                 "configuration dialog, as \"Authorization: Bearer <token>\".",
+                 "WWW-Authenticate: Bearer realm=\"wxMaxima\"\r\n");
+    return;
+  }
+
   if (path != "/mcp") {
     SendResponse(conn, 404, "Not Found", "text/plain", "Not Found");
     return;
@@ -346,9 +359,11 @@ std::string McpServer::HandleJsonRpc(const std::string &requestBody) {
 void McpServer::SendResponse(Connection &conn, int status,
                              const char *statusText,
                              const std::string &contentType,
-                             const std::string &body) {
+                             const std::string &body,
+                             const std::string &extraHeaders) {
   std::string response = "HTTP/1.1 " + std::to_string(status) + " " +
     statusText + "\r\n";
+  response += extraHeaders;
   response += "Content-Type: " + contentType + "\r\n";
   response += "Content-Length: " + std::to_string(body.size()) + "\r\n";
   response += "Connection: close\r\n\r\n";
