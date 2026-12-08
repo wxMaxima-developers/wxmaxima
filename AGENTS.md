@@ -779,6 +779,14 @@ a local TCP socket.
   the font ("Missing character" in a LuaTeX/XeTeX log) fails a test like an
   error does: the reader sees nothing there. When an export bug is found,
   add a case to `test/automatic_test_files/texExportSample.wxm`.
+  `WXM_TEX_EXPORT_FILES` adds the all-celltypes sample and
+  `testbench_simple.wxmx`; the latter has Cyrillic homoglyphs, so it is only
+  compiled by the Unicode engines (`WXM_TEX_UNICODE_ONLY`, mirrored by
+  `unicode_only` in the workflow). There the preamble falls back to
+  FreeSerif/DejaVu for glyphs Latin Modern lacks (luaotfload's fallback on
+  LuaTeX, interchar tokens on XeTeX), and `TextCell::ToTeX()` sets letters
+  outside Latin/Greek in maths through `\text{}`, since unicode-math would
+  look them up in the maths font, which has none.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
   wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of

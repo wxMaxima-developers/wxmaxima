@@ -161,6 +161,25 @@ SCENARIO("A set's braces are drawn, not used as a TeX group") {
                 "<t listdelim=\"true\">}</t></mrow>")) == wxS("\\{1\\}"));
 }
 
+SCENARIO("Letters the maths fonts lack are set in the text font") {
+  THEN("Latin and Greek letters stay maths") {
+    CHECK(TeX(wxS("<mi>x</mi>")) == wxS("x"));
+    CHECK(!TeX(wxS("<mi>\u03B2</mi>")).Contains(wxS("\\text")));
+  }
+  THEN("an umlaut in a variable name is an italic text letter") {
+    CHECK(TeX(wxS("<mi>\u00E4</mi>")) == wxS("\\text{\\textit{\u00E4}}"));
+  }
+  THEN("a run of Cyrillic letters gets one \\text{}") {
+    const wxString tex = TeX(wxS("<mi>x\u0410\u0412</mi>"));
+    INFO("TeX: " << tex);
+    CHECK(tex.Contains(wxS("x\\text{\\textit{\u0410\u0412}}")));
+    CHECK(Count(tex, wxS("\\text{")) == 1);
+  }
+  THEN("arrows aren't letters: the maths fonts have them") {
+    CHECK(!TeX(wxS("<mi>\u2196</mi>")).Contains(wxS("\\text")));
+  }
+}
+
 SCENARIO("A code cell with two results exports two equations, and no empty one") {
   GroupCell group(g_cfg, GC_TYPE_CODE, wxS("x;y;"));
   MathParser parser(g_cfg);

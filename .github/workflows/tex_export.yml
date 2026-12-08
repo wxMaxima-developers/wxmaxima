@@ -157,7 +157,8 @@ jobs:
         if: ${{ matrix.container != 'texlive/texlive:latest' }}
         # texlive-latex-extra has animate and attachfile2, fonts-lmodern the
         # OpenType Latin Modern fonts (text and maths) fontspec and
-        # unicode-math use on LuaTeX and XeTeX.
+        # unicode-math use on LuaTeX and XeTeX; DejaVu and FreeFont are the
+        # fallback fonts the export uses there for letters Latin Modern lacks.
         run: |
           set -eu
           SUDO=""
@@ -166,7 +167,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y --no-install-recommends \
             cmake texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-xetex texlive-fonts-recommended fonts-lmodern \
-            lmodern
+            lmodern fonts-dejavu-core fonts-freefont-otf
 
       - name: Install CMake (TeX Live image)
         if: ${{ matrix.container == 'texlive/texlive:latest' }}
@@ -195,8 +196,16 @@ jobs:
           failed=0
           passed=0
           : > failures.md
+          # Worksheets only the Unicode engines can typeset (letters no
+          # pdfTeX font has); the same list as WXM_TEX_UNICODE_ONLY in
+          # test/CMakeLists.txt.
+          unicode_only=" testbench_simple "
           for tex in tex_export/*/*.tex; do
-            for engine in pdflatex lualatex xelatex latex; do
+            engines="pdflatex lualatex xelatex latex"
+            case "$unicode_only" in
+              *" $(basename "$tex" .tex) "*) engines="lualatex xelatex" ;;
+            esac
+            for engine in $engines; do
               name="$(basename "$tex" .tex) with $engine"
               echo "::group::$name"
               if cmake -DMODE=compile -DENGINE="$engine" -DTEX="$PWD/$tex" -P "$script" > out.txt 2>&1; then
