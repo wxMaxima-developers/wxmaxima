@@ -27,6 +27,8 @@
 # Optional:
 #   RAW_MAXIMA     if true, WXMATHML_LISP is not loaded: the test is about
 #                  Maxima itself (see test/MaximaContract.cmake)
+#   MAXIMA_TIMEOUT seconds after which Maxima is killed and the test fails
+#                  (default 300)
 
 set(required MAXIMA INPUT_FILE REGEX_FILE)
 if(RAW_MAXIMA)
@@ -41,13 +43,35 @@ foreach(var ${required})
   endif()
 endforeach()
 
+if(NOT MAXIMA_TIMEOUT)
+  set(MAXIMA_TIMEOUT 300)
+endif()
+
 file(READ "${REGEX_FILE}" expected_regex)
+
+# A question (asksign(), read()) must read its answer from the input file,
+# like every other line of the test. Since Maxima 5.48, retrieve asks on
+# *query-io*, and on SBCL that is the controlling terminal (/dev/tty) when
+# there is one, not the standard input. So a test asking a question passed
+# in CI, which has no terminal, but run from a shell it printed the question
+# on the terminal and waited for someone to type the answer -- and ctest's
+# own timeout couldn't end that: it kills this script, not the Maxima it
+# started, and then waits for Maxima to close the output pipe.
+# wxMaxima itself is not affected: its Maxima (-s) points *terminal-io*, and
+# with it *query-io*, at the socket. Pointing *query-io* at the standard
+# streams does the same for a test. :lisp-quiet prints no prompt, so the
+# output the regexes see is unchanged.
+file(READ "${INPUT_FILE}" test_input)
+set(stdin_file "${INPUT_FILE}.stdin")
+file(WRITE "${stdin_file}"
+  ":lisp-quiet (setq *query-io* (make-two-way-stream *standard-input* *standard-output*))\n${test_input}")
 
 # Naming the same variable for both streams merges them in the order Maxima
 # wrote them.
 execute_process(
   COMMAND "${MAXIMA}" --quiet ${init_lisp}
-  INPUT_FILE "${INPUT_FILE}"
+  INPUT_FILE "${stdin_file}"
+  TIMEOUT ${MAXIMA_TIMEOUT}
   OUTPUT_VARIABLE maxima_output
   ERROR_VARIABLE maxima_output
   RESULT_VARIABLE maxima_result

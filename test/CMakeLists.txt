@@ -235,6 +235,30 @@ endfunction()
 # What wxMaxima assumes about Maxima itself, one test per assumption.
 include(${CMAKE_CURRENT_SOURCE_DIR}/MaximaContract.cmake)
 
+# check-wxMathML.cmake answers Maxima's questions from the input file even
+# where Maxima would ask them on the terminal (SBCL's *query-io* is the
+# controlling terminal when there is one): run from a shell, a test asking a
+# question used to wait for the answer to be typed, and ctest's timeout
+# couldn't end it. CI has no terminal, so this test stands one in that
+# answers nothing; asked there, the question fails instead of waiting.
+set(question_test_dir "${CMAKE_CURRENT_BINARY_DIR}/wxmathml_tests")
+file(WRITE "${question_test_dir}/question_answered_from_input.mac"
+  ":lisp-quiet (setq *terminal-io* (make-two-way-stream (make-string-input-stream \"\") (make-broadcast-stream)))
+asksign(x);
+positive;
+")
+file(WRITE "${question_test_dir}/question_answered_from_input.regex" "\\(%o1\\) +pos")
+add_test(
+  NAME check-wxMathML_question_answered_from_input
+  COMMAND "${CMAKE_COMMAND}"
+          "-DMAXIMA=${MAXIMA}"
+          -DRAW_MAXIMA=ON
+          -DMAXIMA_TIMEOUT=100
+          "-DINPUT_FILE=${question_test_dir}/question_answered_from_input.mac"
+          "-DREGEX_FILE=${question_test_dir}/question_answered_from_input.regex"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/check-wxMathML.cmake")
+set_tests_properties(check-wxMathML_question_answered_from_input PROPERTIES TIMEOUT 120)
+
 # A (very simple) test, if wxMathML.lisp file works (creates the expected XML output).
 wxm_add_wxmathml_test(check-wxMathML.lisp_1
     "1+1;"

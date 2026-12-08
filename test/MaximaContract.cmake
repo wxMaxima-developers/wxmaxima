@@ -45,6 +45,7 @@ function(wxm_add_maxima_contract_test name mode input regex)
             "-DMAXIMA=${MAXIMA}"
             "-DWXMATHML_LISP=${CMAKE_SOURCE_DIR}/src/wxMathML.lisp"
             "-DRAW_MAXIMA=${raw}"
+            -DMAXIMA_TIMEOUT=100
             "-DINPUT_FILE=${dir}/${name}.mac"
             "-DREGEX_FILE=${dir}/${name}.regex"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/check-wxMathML.cmake")
