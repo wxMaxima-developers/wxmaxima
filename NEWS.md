@@ -508,7 +508,7 @@ security fix for the connection to Maxima, and many smaller fixes.
   matched no symbol's name. The list now shows the character the number
   stands for and its Unicode name next to the names, and each name next to
   its symbol. A leading `0` or `u+` marks a number that also begins a name.
-  
+
 ## Code cells and evaluation
 
 - When Maxima reports an error, the statement that failed gets a light red

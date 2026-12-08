@@ -17,6 +17,10 @@ exclude_rule 'MD013'
 # per release, which is exactly what this rule forbids.
 exclude_rule 'MD025'
 
+# The same header twice: NEWS.md has a "## Matrices" or "## Windows" under
+# several releases. Only headers under the same parent count as duplicates.
+rule 'MD024', :allow_different_nesting => true
+
 # Trailing punctuation in a header: our headers sometimes end in "?" or ":".
 exclude_rule 'MD026'
 

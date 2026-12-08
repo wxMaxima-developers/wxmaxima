@@ -50,10 +50,11 @@ else
                    -name '*.md' -print \
               | sed 's|^\./||')"
 fi
-# One deliberate exclusion on top of the generated translations: cmake-bin2h/ is
-# a vendored third-party copy (see its README for the upstream URL and commit),
-# so findings there would have to be fixed upstream, and rewriting it locally
-# only makes the next update harder.
+# Deliberate exclusions on top of the generated translations: cmake-bin2h/ and
+# thirdparty/ are vendored third-party copies (see their README/VENDORED.md for
+# the upstream URL and commit), so findings there would have to be fixed
+# upstream, and rewriting them locally only makes the next update harder --
+# thirdparty/update-wxpdfdoc.sh replaces thirdparty/wxpdfdoc wholesale.
 #
 # NB info/wxmaxima.md *is* linted, although it is the source po4a translates into
 # the nine manuals and its formatting is part of the translatable strings (the
@@ -70,6 +71,7 @@ fi
 FILES="$(printf '%s\n' "$ALL_MD" \
          | grep -Ev '(^|/)info/wxmaxima\.[A-Za-z_]+\.md$' \
          | grep -Ev '^cmake-bin2h/' \
+         | grep -Ev '^thirdparty/' \
          | grep -Ev '^\.claude/skills/[^/]+/SKILL\.md$' \
          | sort)"
 

@@ -61,8 +61,8 @@ time):
     empty `# Current development version` heading above it, so that the
     next change has somewhere to go. The release workflow
     (`compile_windows.yml`, "Extract release notes from NEWS.md") skips all
-    leading `# ` headings and blank lines and takes everything up to the next
-    `# ` heading, so it finds the release's notes either way.
+    leading top-level (`#`) headings and blank lines and takes everything up
+    to the next top-level heading, so it finds the release's notes either way.
 - Update `data/io.github.wxmaxima_developers.wxMaxima.appdata.xml` with the new
   `<release>` entry. Most HTML tags are forbidden by the flatpak/appImage
   builders. (CI now validates the file, but you still write the entry.)

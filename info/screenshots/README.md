@@ -80,7 +80,9 @@ set.
 A scene is `scenes/<name>.ini`, plus `scenes/<name>.wxm` or `.wxmx` if it
 shows a worksheet. The script runs
 
-    wxmaxima --ini=<common.ini + name.ini> --screenshot=<name>.png [<name>.wxm]
+```sh
+wxmaxima --ini=<common.ini + name.ini> --screenshot=<name>.png [<name>.wxm]
+```
 
 with a fresh `HOME` and `MAXIMA_USERDIR`, so that nobody's own settings end
 up in the picture. wxMaxima evaluates the worksheet, waits until Maxima is
@@ -108,13 +110,15 @@ idle, captures the image and exits without asking to save.
 A scene with an `[Animation]` group shows the program in action, for
 example a command being typed and evaluated (`EvaluateCell`):
 
-    [Screenshot]
-    show=cells
-    [Animation]
-    step1=type:integrate(x*sin(x), x);
-    step2=pause:600
-    step3=key:shift+return
-    step4=wait
+```ini
+[Screenshot]
+show=cells
+[Animation]
+step1=type:integrate(x*sin(x), x);
+step2=pause:600
+step3=key:shift+return
+step4=wait
+```
 
 Once the scene is ready, wxMaxima carries out the steps one after another
 and takes a frame after each of them:
