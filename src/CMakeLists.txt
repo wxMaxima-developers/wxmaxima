@@ -40,6 +40,7 @@ set(CELL_SOURCE_FILES
     TextCell.cpp
     ProductCell.cpp
     VisiblyInvalidCell.cpp
+    AttachmentCell.cpp
     FontAttribs.cpp
     TextStyle.cpp
     TextFormat.cpp
@@ -111,6 +112,7 @@ set(GRAPHICAL_IO_SOURCE_FILES
 list(TRANSFORM GRAPHICAL_IO_SOURCE_FILES PREPEND graphical_io/)
 
 set(MCP_SOURCE_FILES
+    McpRequestGuard.cpp
     McpServer.cpp
     McpTools.cpp
 )
@@ -195,6 +197,8 @@ set(SOURCE_FILES
     RecentDocuments.cpp
     RegexSearch.cpp
     Screenshot.cpp
+    Apng.cpp
+    ScreenshotRecorder.cpp
     StatusBar.cpp
     StringUtils.cpp
     SvgBitmap.cpp
@@ -574,6 +578,14 @@ if(WXM_FUZZ)
     target_compile_options(fuzz_cmdline PRIVATE ${WXM_FUZZ_INSTRUMENT})
     target_link_options(fuzz_cmdline PRIVATE ${WXM_FUZZ_ENGINE})
     target_link_libraries(fuzz_cmdline ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+
+    # So does pasting LaTeX/MathML as Maxima code (plus wxXML)
+    add_executable(fuzz_mathimport ${FUZZ_DIR}/fuzz_mathimport.cpp MathImport.cpp)
+    target_compile_features(fuzz_mathimport PUBLIC cxx_std_20)
+    target_include_directories(fuzz_mathimport PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(fuzz_mathimport PRIVATE ${WXM_FUZZ_INSTRUMENT})
+    target_link_options(fuzz_mathimport PRIVATE ${WXM_FUZZ_ENGINE})
+    target_link_libraries(fuzz_mathimport ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
 # ---------------------------------------------------------------------------

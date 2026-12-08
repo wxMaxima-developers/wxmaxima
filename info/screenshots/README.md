@@ -96,16 +96,66 @@ idle, captures the image and exits without asking to save.
     `sidebarWidth=` their width.
   - `width=` and `height=` the window size.
   Any other configuration key can be set in the scene's `.ini` too.
+- An `[Animation]` group makes the screenshot an animated PNG; see below.
 - `wxmaxima-init.mac` is loaded before the scene starts, so that loading
   packages (and the compiler notes some Lisps print meanwhile) doesn't show.
 - Files a scene loads (`Quadratic.mac`, `wxMaximaLogo.png`) are copied into
   the directory the scene runs in, which has a short name because a scene
   like `BatchImage` shows the path.
 
+## Animated screenshots
+
+A scene with an `[Animation]` group shows the program in action, for
+example a command being typed and evaluated (`EvaluateCell`):
+
+    [Screenshot]
+    show=cells
+    [Animation]
+    step1=type:integrate(x*sin(x), x);
+    step2=pause:600
+    step3=key:shift+return
+    step4=wait
+
+Once the scene is ready, wxMaxima carries out the steps one after another
+and takes a frame after each of them:
+
+- `type:<text>` types the text, one frame per character. Only ASCII; the
+  keystrokes are real input (wxUIActionSimulator), so autocompletion and
+  the automatic closing of brackets happen as they do for a user.
+- `key:<key>` presses a key, with modifiers: `shift+return`, `ctrl+space`,
+  `escape`, `up`, `f1`, `a` ... (`wxm::ParseKey()` has the list). Menu
+  shortcuts work, since the toolkit sees a real keystroke.
+- `wait` waits until Maxima and the evaluation queue are idle.
+- `pause:<ms>` shows the last frame that much longer.
+
+`typingMs`, `stepMs`, `firstMs` and `lastMs` in the same group say how long
+a typed character, the frame after a key or a wait, the first and the last
+frame are shown.
+
+The result is still `<name>.png`, but an *animated* PNG (APNG): browsers
+play it, while everything that doesn't know APNG -- the PDF manual, wxHtml,
+ImageMagick's `identify` that sizes the images in the HTML manual -- sees an
+ordinary PNG of the last frame. So the manual's build needs no change for
+an animation, and a translated manual falls back to the English one as for
+any other image. Writing the file is `src/Apng.cpp`; GIF wasn't used because
+the PDF can't show one and it has only 256 colours.
+
+Animations need `show=worksheet` or `show=cells`: their frames are read
+from the worksheet's window (`wxm::ClientAreaImage()`), because wxGTK's
+screen DC, which a still uses, returns the same picture on every read after
+the first. A scene with `show=cells` is cropped to what any frame shows. The
+cursor doesn't blink while an animation is recorded, and the mouse pointer
+is moved into a corner of the worksheet, since without a window manager
+the X server sends keystrokes to the window under it.
+
+Like the stills, an animation comes out byte for byte the same every time
+(checked with three runs), which the weekly workflow relies on.
+
 ## Still made by hand
 
 `horizontal-cursor-only.png`, `horizontal-cursor-between-cells.png`,
 `ezUnits.png` and `Sidepane-TOC-convert-headings.png` show the program in the
-middle of an interaction, which a scene can't express yet. The logo,
+middle of an interaction. The first three could now be animations; the
+last needs a context menu, which keystrokes into the worksheet can't open. The logo,
 `maxima_screenshot.png` (plain Maxima in a terminal) and the locale warning
 aren't wxMaxima windows at all.

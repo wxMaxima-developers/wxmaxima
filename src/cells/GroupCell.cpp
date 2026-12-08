@@ -36,6 +36,7 @@
 #include <utility>
 #include "GroupCell.h"
 #include "AnimationCell.h"
+#include "AttachmentCell.h"
 #include "CellImpl.h"
 #include "CellList.h"
 #include "CellPointers.h"
@@ -150,6 +151,10 @@ void GroupCell::SetGroupType(GroupType groupType) {
     break;
   case GC_TYPE_IMAGE:
     type = MC_TYPE_IMAGE;
+    break;
+  case GC_TYPE_ATTACHMENT:
+    // The caption is ordinary text
+    type = MC_TYPE_TEXT;
     break;
   default:
     break;
@@ -316,7 +321,7 @@ void GroupCell::RemoveOutput() {
 
   m_documentCellPointers->ClearAnswerCellIfInGroup(this);
 
-  if (GetGroupType() != GC_TYPE_IMAGE)
+  if (!OutputIsContent())
     m_output.reset();
 
   // No output left to suppress: drop any stale placeholder.
@@ -1302,6 +1307,23 @@ wxString GroupCell::ToRTF() const {
   return retval;
 }
 
+namespace {
+/*! The extension an image is written with for the LaTeX export
+
+  pdfTeX, LuaTeX and XeTeX (and dvipdfmx) read PNG and JPEG; an image in any
+  other format -- an SVG plot or image, a GIF, a WebP, ... -- is written as a
+  PNG instead, or \\includegraphics{} stops with "Unknown graphics extension"
+  or doesn't find the file at all.
+*/
+wxString TeXImageExtension(wxString extension) {
+  extension.MakeLower();
+  if ((extension == wxS("png")) || (extension == wxS("jpg")) ||
+      (extension == wxS("jpeg")))
+    return extension;
+  return wxS("png");
+}
+} // namespace
+
 wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
                           std::size_t *imgCounter) const {
   std::size_t myImgCounter = 0;
@@ -1311,6 +1333,14 @@ wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
   switch (m_groupType) {
   case GC_TYPE_PAGEBREAK:
     str = wxS("\\pagebreak\n");
+    break;
+
+  case GC_TYPE_ATTACHMENT:
+    // The file itself can't go into a LaTeX document; its name can.
+    if (const AttachmentCell *attachment = GetAttachment())
+      str = wxS("\n\\noindent") + attachment->ToTeX() + wxS("\n");
+    if (GetEditable() && !GetEditable()->GetValue().IsEmpty())
+      str += GetEditable()->ListToTeX().Trim(true) + wxS("\n");
     break;
 
   case GC_TYPE_IMAGE:
@@ -1327,7 +1357,8 @@ wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
 
       if(imgCopy)
         {
-          file = imgDir + wxS("/") + image + wxS(".") + imgCopy->GetExtension();
+          file = imgDir + wxS("/") + image + wxS(".") +
+            TeXImageExtension(imgCopy->GetExtension());
           if (imgCopy->ToImageFile(std::move(file)).x >= 0) {
             str << wxS("\\begin{figure}[htb]\n") << wxS("  \\centering\n")
             << wxS("    \\includeimage{") << filename << wxS("_img/") << image
@@ -1427,6 +1458,27 @@ wxString TexEscapePlainText(wxString text) {
 wxString TexProtectVerbatim(wxString line) {
   line.Replace(wxS("\\end{verbatim}"), wxS("\\end {verbatim}"));
   return line;
+}
+
+/*! Break a verbatim line that is longer than any page is wide
+
+  Maxima's own line width (linel) is 79 characters, so its ASCII art fits
+  into 80 columns and is left alone. Text printed without line breaks
+  (printf in a loop) can be arbitrarily long, though: it ran off the paper,
+  and XeTeX crashed on a line of 1000 characters ("This can't happen (ext3)"
+  or a segmentation fault, depending on the version).
+ */
+wxString TexWrapVerbatim(const wxString &line) {
+  constexpr std::size_t maxColumns = 80;
+  if (line.Length() <= maxColumns)
+    return line;
+  wxString result;
+  for (std::size_t start = 0; start < line.Length(); start += maxColumns) {
+    if (start > 0)
+      result += wxS("\n");
+    result += line.Mid(start, maxColumns);
+  }
+  return result;
 }
 } // namespace
 
@@ -1543,9 +1595,17 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
           line.RemoveLast();
         // A piece of a line that was split only to allow wrapping it
         // continues the line before.
-        if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n")))
+        line = TexProtectVerbatim(std::move(line));
+        if (tmp.IsTextContinuation() && str.EndsWith(wxS("\n"))) {
+          // Take the line back out, so the whole of it gets wrapped.
           str.RemoveLast();
-        str += TexProtectVerbatim(std::move(line)) + wxS("\n");
+          const auto lineStart = str.rfind(wxS('\n'));
+          if (lineStart != wxString::npos) {
+            line = str.Mid(lineStart + 1) + line;
+            str.Truncate(lineStart + 1);
+          }
+        }
+        str += TexWrapVerbatim(line) + wxS("\n");
       } else {
         switch (tmp.GetTextStyle()) {
         case TS_LABEL:
@@ -1642,8 +1702,8 @@ wxString GroupCell::ToTeXImage(const Cell *tmp, const wxString &imgDir, const wx
       if (!wxMkdir(imgDir))
         return wxEmptyString;
 
-    wxString file =
-      imgDir + wxS("/") + image + wxS(".") + imgCopy->GetExtension();
+    wxString file = imgDir + wxS("/") + image + wxS(".") +
+      TeXImageExtension(imgCopy->GetExtension());
     if (imgCopy->ToImageFile(std::move(file)).x >= 0)
       str += wxS("\\includegraphics[width=.95\\linewidth,height=."
                  "80\\textheight,keepaspectratio]{") +
@@ -1790,6 +1850,13 @@ wxString GroupCell::ToTypst(const wxString &imgDir, const wxString &filename,
   switch (m_groupType) {
   case GC_TYPE_PAGEBREAK:
     return wxS("#pagebreak()\n");
+
+  case GC_TYPE_ATTACHMENT:
+    if (const AttachmentCell *attachment = GetAttachment())
+      str = attachment->ToTypst() + wxS("\n");
+    if (GetEditable() && !GetEditable()->GetValue().IsEmpty())
+      str += wxS("\n") + GetEditable()->ToTypst().Trim(true) + wxS("\n");
+    return str;
 
   case GC_TYPE_IMAGE: {
     const Cell *const caption = m_inputLabel ? m_inputLabel->GetNext() : nullptr;
@@ -1994,6 +2061,21 @@ wxString GroupCell::ToXML() const {
   case GC_TYPE_TEXT:
     str += wxS(" type=\"text\"");
     break;
+  case GC_TYPE_ATTACHMENT:
+    // Disguised as a text cell, so that versions that don't know attachments
+    // (26.12 and older) still open the file and show the note
+    // AttachmentFallbackText() starts with. Those versions ignore the
+    // attachment attribute (26.07 and newer even keep it when saving, as an
+    // unknown attribute) and the zip entry it names (which they drop when
+    // saving, as they only write the files their cells ask for). A file that
+    // contains an attachment also carries the format version 1.6, which
+    // makes them warn that it may not load correctly; see
+    // Format::ExportToWXMX().
+    str += wxS(" type=\"text\"");
+    if (const AttachmentCell *attachment = GetAttachment())
+      str += wxS(" attachment=\"") +
+        XMLescape(attachment->RegisterForSaving()) + wxS("\"");
+    break;
   case GC_TYPE_TITLE:
     str += wxS(" type=\"title\" sectioning_level=\"1\"");
     break;
@@ -2058,6 +2140,12 @@ wxString GroupCell::ToXML() const {
   case GC_TYPE_TEXT:
     if (input)
       str += input->ListToXML();
+    break;
+  case GC_TYPE_ATTACHMENT:
+    // One <line>, as EditorCell::ToXML() writes it: the note for old
+    // versions, then the caption. The caption's formatting isn't kept.
+    str += wxS("<editor type=\"text\">\n<line>") +
+      XMLescape(AttachmentFallbackText()) + wxS("</line>\n</editor>\n");
     break;
   case GC_TYPE_TITLE:
   case GC_TYPE_SECTION:
@@ -2417,6 +2505,7 @@ bool GroupCell::IsLesserGCType(GroupType comparedTo) const {
   case GC_TYPE_TEXT:
   case GC_TYPE_PAGEBREAK:
   case GC_TYPE_IMAGE:
+  case GC_TYPE_ATTACHMENT:
     return (comparedTo == GC_TYPE_TITLE) || (comparedTo == GC_TYPE_SECTION) ||
       (comparedTo == GC_TYPE_SUBSECTION) ||
       (comparedTo == GC_TYPE_SUBSUBSECTION) ||
@@ -2608,6 +2697,9 @@ wxAccStatus GroupCell::GetDescription(int childId,
     case GC_TYPE_IMAGE:
       *description = _("An image cell");
       break;
+    case GC_TYPE_ATTACHMENT:
+      *description = _("A file attached to the worksheet");
+      break;
     default:
       *description = _("A worksheet cell");
       break;
@@ -2737,6 +2829,25 @@ wxString GroupCell::m_lookalikeChars(wxS("µ") wxS("\u03bc") wxS("\u2126") wxS("
                                      wxS("⌀") wxS(
                                                   "⊘"));
 
+AttachmentCell *GroupCell::GetAttachment() const {
+  if (m_groupType != GC_TYPE_ATTACHMENT)
+    return nullptr;
+  // The first output cell sits in the label slot, see AppendOutput().
+  return dynamic_cast<AttachmentCell *>(GetLabel());
+}
+
+wxString GroupCell::AttachmentFallbackText() const {
+  wxString text;
+  if (const AttachmentCell *attachment = GetAttachment())
+    text = attachment->FallbackNote();
+  if (GetEditable() && !GetEditable()->GetValue().IsEmpty()) {
+    if (!text.IsEmpty())
+      text += wxS('\n');
+    text += GetEditable()->GetValue();
+  }
+  return text;
+}
+
 std::ostream& operator<<(std::ostream& out, const GroupType grouptype){
   std::string result;
   switch(grouptype){
@@ -2751,6 +2862,7 @@ std::ostream& operator<<(std::ostream& out, const GroupType grouptype){
   case GC_TYPE_TEXT: result = "GC_TYPE_TEXT"; break;
   case GC_TYPE_IMAGE: result = "GC_TYPE_IMAGE"; break;
   case GC_TYPE_PAGEBREAK: result = "GC_TYPE_PAGEBREAK"; break;
+  case GC_TYPE_ATTACHMENT: result = "GC_TYPE_ATTACHMENT"; break;
   default: result = "!!!Bug: Unknown GroupCell type!!!";
   }
   return out << result;

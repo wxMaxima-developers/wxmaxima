@@ -19,6 +19,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "DiffFrame.h"
+#include "XmlTree.h"
 #include "DiffAlgorithm.h"
 #include "DiffScrollSync.h"
 #include "WXMformat.h"
@@ -970,6 +971,7 @@ static std::unique_ptr<GroupCell> LoadTree(const wxString &file, Configuration *
       }
     } else if (file.Lower().EndsWith(wxS(".wxmx"))) {
         wxXmlDocument xmldoc;
+        const wxm::FreeXmlTreeOnExit free_xmldoc(xmldoc);
         wxFileInputStream wxmxFile(file);
         if (!wxmxFile.IsOk()) return nullptr;
         wxZipInputStream wxmxContents(wxmxFile);
