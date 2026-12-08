@@ -176,4 +176,22 @@ FileDropAction ClassifyDroppedFile(const wxString &file, bool insertName,
   return FileDropAction::Attach;
 }
 
+std::vector<FileDropAction> PossibleDropActions(const wxArrayString &files) {
+  bool allWorksheets = !files.IsEmpty();
+  bool allImages = !files.IsEmpty();
+  for (const auto &file : files) {
+    const FileDropAction action = ClassifyDroppedFile(file, false, false);
+    allWorksheets = allWorksheets && (action == FileDropAction::OpenWorksheet);
+    allImages = allImages && (action == FileDropAction::InsertImage);
+  }
+  std::vector<FileDropAction> actions;
+  if (allWorksheets)
+    actions.push_back(FileDropAction::OpenWorksheet);
+  if (allImages)
+    actions.push_back(FileDropAction::InsertImage);
+  actions.push_back(FileDropAction::Attach);
+  actions.push_back(FileDropAction::InsertFileName);
+  return actions;
+}
+
 } // namespace wxm

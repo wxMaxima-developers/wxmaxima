@@ -47,6 +47,8 @@
 #include "MaximaOutputAppender.h"
 #include "MaximaInterruptChannel.h"
 #include "Dirstructure.h"
+#include "FileOpenKind.h"
+#include <functional>
 #include <wx/socket.h>
 #include <wx/config.h>
 #include <wx/process.h>
@@ -1049,8 +1051,38 @@ public:
 
   bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString &files) override;
 
+  //! Forgets which button the previous drag used
+  wxDragResult OnEnter(wxCoord x, wxCoord y, wxDragResult def) override;
+
+  //! Notes whether the right mouse button drags the files
+  wxDragResult OnDragOver(wxCoord x, wxCoord y, wxDragResult def) override;
+
 private:
+  /*! Does \p action with \p files, inserting at \p point (window coordinates)
+
+    \return false if a file couldn't be handled.
+  */
+  static bool HandleDroppedFiles(wxMaxima *wxmax, const wxArrayString &files,
+                                 wxPoint point,
+                                 const std::function<wxm::FileDropAction(const wxString &)> &action);
+
+  /*! Asks what to do with files dropped by a right-button drag, then does it
+
+    Runs after the drop has finished: a menu shown while the drag source
+    still waits for the drop to be answered would hold up both programs.
+  */
+  static void AskWhatToDoWithDroppedFiles(wxMaxima *wxmax,
+                                          const wxArrayString &files,
+                                          wxPoint point);
+
   wxMaxima *m_wxmax = nullptr;
+
+  /*! Was the right mouse button held while the files were dragged here?
+
+    wxDropTarget doesn't say which button drags, so OnDragOver() asks the
+    mouse. When the files are dropped the button is already released.
+  */
+  bool m_rightButtonDrag = false;
 };
 
 #endif

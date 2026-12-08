@@ -1319,42 +1319,120 @@ wxMaxima::~wxMaxima() {
 
 #if wxUSE_DRAG_AND_DROP
 
+wxDragResult MyDropTarget::OnEnter(wxCoord x, wxCoord y, wxDragResult def) {
+  m_rightButtonDrag = false;
+  return wxFileDropTarget::OnEnter(x, y, def);
+}
+
+wxDragResult MyDropTarget::OnDragOver(wxCoord x, wxCoord y, wxDragResult def) {
+  // Asked on every move: the drag may have entered the window before the
+  // state of the buttons reached us. Where the system doesn't tell the
+  // mouse's state during another program's drag (Wayland, for example)
+  // this stays false, and the drop does what a left-button drop does.
+  if (wxGetMouseState().RightIsDown())
+    m_rightButtonDrag = true;
+  return wxFileDropTarget::OnDragOver(x, y, def);
+}
+
 bool MyDropTarget::OnDropFiles(wxCoord x, wxCoord y,
                                const wxArrayString &files) {
-  Worksheet *worksheet = m_wxmax->GetWorksheet();
-  if(!worksheet)
+  if(!m_wxmax->GetWorksheet())
     return false;
+
+  if (m_rightButtonDrag) {
+    m_rightButtonDrag = false;
+    wxMaxima *wxmax = m_wxmax;
+    m_wxmax->CallAfter([wxmax, files, x, y]() {
+      AskWhatToDoWithDroppedFiles(wxmax, files, wxPoint(x, y));
+    });
+    return true;
+  }
 
   // Read once: the user may let go of the key while a long list of files is
   // handled. WXK_CONTROL is the Cmd key on macOS.
   const bool insertName = wxGetKeyState(WXK_SHIFT);
   const bool attach = wxGetKeyState(WXK_CONTROL);
+  return HandleDroppedFiles(m_wxmax, files, wxPoint(x, y),
+                            [insertName, attach](const wxString &file) {
+                              return wxm::ClassifyDroppedFile(file, insertName, attach);
+                            });
+}
+
+void MyDropTarget::AskWhatToDoWithDroppedFiles(wxMaxima *wxmax,
+                                               const wxArrayString &files,
+                                               wxPoint point) {
+  Worksheet *worksheet = wxmax->GetWorksheet();
+  if (!worksheet)
+    return;
+  const std::vector<wxm::FileDropAction> actions = wxm::PossibleDropActions(files);
+  // The ids are only needed while the menu is shown; each wxWindowIDRef
+  // keeps its id reserved until then.
+  std::vector<wxWindowIDRef> ids;
+  wxMenu menu;
+  for (const auto action : actions) {
+    ids.emplace_back(wxWindow::NewControlId());
+    wxString label;
+    switch (action) {
+    case wxm::FileDropAction::OpenWorksheet:
+      label = _("Open");
+      break;
+    case wxm::FileDropAction::InsertImage:
+      label = _("Insert as Image");
+      break;
+    case wxm::FileDropAction::Attach:
+      label = _("Attach to the Worksheet");
+      break;
+    case wxm::FileDropAction::InsertFileName:
+      label = _("Insert File Name");
+      break;
+    }
+    menu.Append(ids.back(), label);
+  }
+  menu.AppendSeparator();
+  menu.Append(wxID_CANCEL, _("Cancel"));
+
+  const int chosen = worksheet->GetPopupMenuSelectionFromUser(menu, point);
+  for (std::size_t i = 0; i < actions.size(); i++)
+    if (ids[i].GetValue() == chosen) {
+      const wxm::FileDropAction action = actions[i];
+      HandleDroppedFiles(wxmax, files, point,
+                         [action](const wxString &) { return action; });
+      return;
+    }
+}
+
+bool MyDropTarget::HandleDroppedFiles(
+  wxMaxima *wxmax, const wxArrayString &files, wxPoint point,
+  const std::function<wxm::FileDropAction(const wxString &)> &action) {
+  Worksheet *worksheet = wxmax->GetWorksheet();
+  if (!worksheet)
+    return false;
   // Images and attachments go where they were dropped. Only the first file
   // moves the cursor: each insertion leaves it behind the new cell, so the
   // others follow in the order they were dropped in.
   bool cursorMoved = false;
   auto moveCursor = [&]() {
     if (!cursorMoved)
-      worksheet->MoveHCaretToDropPoint(wxPoint(x, y));
+      worksheet->MoveHCaretToDropPoint(point);
     cursorMoved = true;
   };
 
   bool success = true;
   for(const auto &file:files)
     {
-      switch (wxm::ClassifyDroppedFile(file, insertName, attach)) {
+      switch (action(file)) {
       case wxm::FileDropAction::InsertFileName:
         worksheet->InsertText(file);
         break;
       case wxm::FileDropAction::OpenWorksheet:
         if (worksheet->IsEmpty())
-          m_wxmax->m_fileIO.OpenFile(file);
+          wxmax->m_fileIO.OpenFile(file);
         else
           MyApp::NewWindow(file);
         break;
       case wxm::FileDropAction::InsertImage:
         moveCursor();
-        m_wxmax->LoadImage(file);
+        wxmax->LoadImage(file);
         break;
       case wxm::FileDropAction::Attach:
         moveCursor();

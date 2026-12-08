@@ -42,7 +42,10 @@
 #ifndef WXM_FILEOPENKIND_H
 #define WXM_FILEOPENKIND_H
 
+#include <wx/arrstr.h>
 #include <wx/string.h>
+
+#include <vector>
 
 namespace wxm {
 
@@ -129,6 +132,14 @@ enum class FileDropAction {
 */
 FileDropAction ClassifyDroppedFile(const wxString &file, bool insertName,
                                    bool attach);
+
+/*! What the menu shown after a right-button drag offers for these files
+
+  Attaching them and inserting their names always works; opening them only
+  if every one of them is a worksheet, and inserting them as images only if
+  every one is an image. In the order the menu lists them.
+*/
+std::vector<FileDropAction> PossibleDropActions(const wxArrayString &files);
 
 } // namespace wxm
 

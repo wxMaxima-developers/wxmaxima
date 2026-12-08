@@ -3,8 +3,8 @@
 - New: a file dropped onto the worksheet is attached to it, at the place it
   was dropped, unless it is a worksheet (opened, as before) or an image
   (an image cell, as before; now also where it was dropped). Ctrl (Cmd on
-  macOS) attaches worksheets and images too. Such files used to be
-  refused.
+  macOS) attaches worksheets and images too, and a drag with the right
+  mouse button asks what to do. Such files used to be refused.
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).

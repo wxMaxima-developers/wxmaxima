@@ -252,6 +252,37 @@ SCENARIO("Files dropped onto the worksheet") {
   }
 }
 
+SCENARIO("The menu after a right-button drag") {
+  using wxm::FileDropAction;
+  using wxm::PossibleDropActions;
+  auto files = [](std::initializer_list<const wxChar *> names) {
+    wxArrayString result;
+    for (const auto *name : names)
+      result.Add(name);
+    return result;
+  };
+  THEN("worksheets can be opened, attached or named") {
+    CHECK(PossibleDropActions(files({wxS("a.wxmx"), wxS("b.wxm")})) ==
+          std::vector<FileDropAction>{FileDropAction::OpenWorksheet,
+                                      FileDropAction::Attach,
+                                      FileDropAction::InsertFileName});
+  }
+  THEN("images can be inserted as images, attached or named") {
+    CHECK(PossibleDropActions(files({wxS("a.png")})) ==
+          std::vector<FileDropAction>{FileDropAction::InsertImage,
+                                      FileDropAction::Attach,
+                                      FileDropAction::InsertFileName});
+  }
+  THEN("a mix only offers what works for every file") {
+    CHECK(PossibleDropActions(files({wxS("a.png"), wxS("b.wxmx")})) ==
+          std::vector<FileDropAction>{FileDropAction::Attach,
+                                      FileDropAction::InsertFileName});
+    CHECK(PossibleDropActions(files({wxS("a.pdf")})) ==
+          std::vector<FileDropAction>{FileDropAction::Attach,
+                                      FileDropAction::InsertFileName});
+  }
+}
+
 int main(int argc, char *argv[]) {
   wxInitializer init;
   return Catch::Session().run(argc, argv);

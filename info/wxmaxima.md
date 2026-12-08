@@ -306,6 +306,8 @@ The formatting is saved in `.wxmx` files. Older versions of _wxMaxima_ open such
 
 Dropping a file onto the worksheet attaches it, too, at the place it was dropped. Worksheets (`.wxm`, `.wxmx`, `.mac`) dropped there are opened instead, and images (`.png`, `.jpg`, `.gif`, `.svg`, ...) become image cells. Holding <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on macOS) while dropping attaches every file, those included; holding <kbd>Shift</kbd> inserts the file's name as text, which is also what dropping a `.txt` file does.
 
+Dragging files with the right mouse button instead shows a menu when they are dropped, which asks whether to attach them, insert their names, or -- if they all are worksheets or all images -- open them or insert them as images. Whether this works depends on the program the files are dragged from and on the system: Windows' Explorer drags with the right button, but on macOS and under Wayland the keys above are the way to choose.
+
 Older versions of _wxMaxima_ (26.12 and before) open such a worksheet and show a text cell instead of the attachment, which names the file and says that it cannot be opened there. If such a version saves the worksheet, the file is lost and only that text remains; to warn about this, they say the worksheet "was saved using a newer version of wxMaxima" when opening it. `.wxm` and `.mac` files cannot contain the file at all: they get the same text, as a comment. The HTML export contains the file as a link that downloads it; the other exports only name it.
 
 ### Hotkeys
