@@ -1140,6 +1140,10 @@ void wxMaximaFrame::SetupCellMenu() {
   m_CellMenu->Append(wxWindow::NewControlId(), _("Insert textbased cell"), insert_sub);
   m_CellMenu->Append(EventIDs::menu_insert_image, _("Insert Image..."), _("Insert image"),
                      wxITEM_NORMAL);
+  m_CellMenu->Append(EventIDs::menu_insert_attachment, _("Attach File..."),
+                     _("Attach a file of any kind to the worksheet. It is saved "
+                       "inside the .wxmx file."),
+                     wxITEM_NORMAL);
   m_CellMenu->Append(EventIDs::menu_add_pagebreak, _("Insert Page Break"),
                      _("Insert a page break"));
   m_CellMenu->AppendSeparator();
