@@ -20,6 +20,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "McpServer.h"
+#include "McpRequestGuard.h"
 #include "Configuration.h"
 #include <wx/log.h>
 #include <algorithm>
@@ -235,23 +236,23 @@ bool McpServer::TryParseHeaders(
   return true;
 }
 
-bool McpServer::OriginAllowed(const std::string &origin) {
-  if (origin.empty())
-    return true; // no Origin header at all -- most non-browser MCP clients
-  std::string lower = ToLower(origin);
-  return (lower.rfind("http://localhost", 0) == 0) ||
-    (lower.rfind("http://127.0.0.1", 0) == 0);
-}
-
 void McpServer::HandleRequest(
   Connection &conn, const std::string &method, const std::string &path,
   const std::unordered_map<std::string, std::string> &headers,
   const std::string &body) {
+  // Keeps web pages out: a page from another site (Origin), and one whose
+  // site name was pointed at 127.0.0.1 to look local (Host, DNS rebinding).
   auto originIt = headers.find("origin");
   std::string origin = (originIt == headers.end()) ? "" : originIt->second;
-  if (!OriginAllowed(origin)) {
+  if (!wxm::mcp::OriginAllowed(origin)) {
     SendResponse(conn, 403, "Forbidden", "text/plain",
                 "Origin not allowed");
+    return;
+  }
+  auto hostIt = headers.find("host");
+  if (!wxm::mcp::HostAllowed((hostIt == headers.end()) ? "" : hostIt->second)) {
+    SendResponse(conn, 403, "Forbidden", "text/plain",
+                "Host not allowed");
     return;
   }
 

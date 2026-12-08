@@ -10,6 +10,7 @@ readers. The command-line fuzzer needs nothing but wxBase.
 |--------|--------|-----------|
 | `fuzz_wxm`        | `.wxm` files via `Format::TreeFromWXM` | the old, paste-exposed input/text parser |
 | `fuzz_mathparser` | the MathML-like `content.xml` of `.wxmx` via `MathParser::ParseTag` | Maxima's rich 2D output: fractions, matrices, integrals, sub/superscripts, … |
+| `fuzz_mathimport` | "Paste LaTeX/MathML as Maxima code" via `wxm::MathToMaxima` (`src/MathImport.cpp`) | the LaTeX and MathML front ends and the shared `RowParser`, with text from the clipboard |
 | `fuzz_cmdline`    | the command line via `wxm::cmdline::Parse`/`Interpret` (`src/CommandLine.cpp`) | wxCmdLineParser with our option table, the `wxmxdiff` alias, file names on their way to a window and to Maxima |
 
 ## The command-line fuzzer
@@ -36,6 +37,24 @@ survive `MaximaStringLiteral()` unchanged. What it found is pinned down by
   (it asks the empty option name for its last character; still so in
   wxWidgets' master as of 2026-11). `wxm::cmdline::Parse()` works around it.
 
+## The paste-as-Maxima fuzzer
+
+`fuzz_mathimport` is built from `MathImport.cpp` alone and needs only wxBase
+and wxXML, so it too builds in seconds and runs without a display:
+
+```bash
+ninja -C build-fuzz fuzz_mathimport
+./build-fuzz/src/fuzz_mathimport -max_total_time=300 test/fuzz/corpus_mathimport
+```
+
+The first input byte picks the entry point (0: `MathToMaxima()`, as a paste
+does; 1: LaTeX; 2: MathML; 3: MathML wrapped in `<math>`), the rest is the
+text. MathML is converted on an ordinary paste into a code cell, so this is
+the parser that sees the least trustworthy input. Besides crashes it checks
+that a failed conversion returns no code and says why. Formulas nested a few
+thousand levels deep used to overflow the stack (which libFuzzer's 8 MB main
+thread and short inputs hide); `test_MathImport` checks those on a 1 MB stack.
+
 ## Building (requires Clang)
 
 libFuzzer is a Clang feature, so configure a separate build directory with a
@@ -44,7 +63,7 @@ Clang compiler and `-DWXM_FUZZ=ON`:
 ```bash
 cmake -S . -B build-fuzz -G Ninja \
       -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DWXM_FUZZ=ON
-ninja -C build-fuzz fuzz_wxm fuzz_mathparser fuzz_cmdline
+ninja -C build-fuzz fuzz_wxm fuzz_mathparser fuzz_cmdline fuzz_mathimport
 ```
 
 For `fuzz_wxm` and `fuzz_mathparser` the whole application (minus `main.cpp`, which holds libFuzzer's own `main()`)

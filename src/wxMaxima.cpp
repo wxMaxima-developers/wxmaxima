@@ -939,6 +939,8 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_maxsizechooser);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_resolutionchooser);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_reloadimage);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_attachment_open);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_attachment_save);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_change_image);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_Fold);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_Unfold);
@@ -996,6 +998,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &wxMaxima::OnRecentPackage, this, EventIDs::menu_recent_package_0, EventIDs::menu_recent_package_0 + EventIDs::NumberOfRecentFiles - 1);
   Bind(wxEVT_MENU, &wxMaxima::OnUnsavedDocument, this, EventIDs::menu_unsaved_document_0, EventIDs::menu_unsaved_document_0 + EventIDs::NumberOfRecentFiles - 1);
   Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_insert_image);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_insert_attachment);
   for(const auto &[paneId, name]: GetSidebarNames())
     Bind(wxEVT_MENU, &wxMaxima::ShowPane, this, paneId);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_pane_toolbar);
@@ -1678,9 +1681,15 @@ void wxMaxima::LaunchHelpBrowser(const wxString& uri) {
       } else if (m_configuration.AutodetectHelpBrowser()) {
         // see https://docs.wxwidgets.org/3.0/classwx_mime_types_manager.html
         auto *manager = wxTheMimeTypesManager;
-        wxFileType *filetype = manager->GetFileTypeFromExtension("html");
+        // nullptr where no program is registered for .html (minimal
+        // desktops, some containers); it used to be dereferenced right away,
+        // so the first help request crashed wxMaxima there.
+        const std::unique_ptr<wxFileType> filetype(
+          manager->GetFileTypeFromExtension("html"));
 
-        wxString command = filetype->GetOpenCommand(uri);
+        wxString command;
+        if (filetype)
+          command = filetype->GetOpenCommand(uri);
         if(!command.IsEmpty())
           {
             wxLogMessage(_("Launching the system's default help browser as %s."),
@@ -1691,12 +1700,12 @@ void wxMaxima::LaunchHelpBrowser(const wxString& uri) {
           }
         else
           {
-#ifdef USE_WEBVIEW
+            // wxLaunchDefaultBrowser() is wx core, not part of the webview:
+            // a build without the help sidebar needs this fallback the most.
             if(wxLaunchDefaultBrowser(uri))
               wxLogMessage(_("Didn't get a help browser launch program command line, but can request the system's default help browser."));
             else
               wxLogMessage(_("Launching the system's default help browser failed."));
-#endif
           }
       } else {
         std::vector<char *>argv;

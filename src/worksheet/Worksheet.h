@@ -661,6 +661,12 @@ public:
     MatrixViewer::PartiallyShownMatrixAt() for which matrices qualify.
   */
   bool OpenMatrixViewerAt(wxPoint position);
+  /*! Opens the attached file at this point, if there is one
+
+    \param position A point in window (scrolled) coordinates
+    \return true if there was an attachment there
+  */
+  bool OpenAttachmentAt(wxPoint position);
 
   //! Key pressed inside a cell
   void OnCharInActive(wxKeyEvent &event);
@@ -1472,6 +1478,19 @@ private:
   //! What ScrollSelectedMatrix() has yet to scroll, in pixels times the wheel delta
   wxPoint m_matrixWheelRemainder;
 public:
+
+  /*! The attached file the selection is about, or nullptr
+
+    The selection is about an attachment if it is the attachment itself, or
+    the one attachment cell whose bracket was clicked.
+  */
+  AttachmentCell *GetSelectedAttachment() const;
+
+  /*! Attaches a file to the worksheet, as a new cell after the cursor
+
+    \return false, after telling the user why, if the file couldn't be read.
+  */
+  bool InsertAttachment(const wxString &path);
 
   //! Returns the selected cell - or nullptr, if the selection isn't an image 
   ImgCell *GetSelectedImgCell() const

@@ -61,6 +61,8 @@
 #include "Configuration.h"
 #include "MathParser.h"
 #include "MathImport.h"
+#include "WXMXformat.h"
+#include "AttachmentSource.h"
 #include "worksheet/Worksheet.h"
 #include "cells/GroupCell.h"
 #include "cells/AnimationCell.h"
@@ -1154,6 +1156,59 @@ SCENARIO("A slideshow Maxima asks to save as a gif is saved (GH #2361)") {
   THEN("the request isn't saved with the worksheet, so reopening it won't "
        "write the file again") {
     CHECK_FALSE(static_cast<const Cell *>(anim)->ToXML().Contains(wxS("gifFile")));
+  }
+}
+
+SCENARIO("A worksheet can't make wxMaxima write a gif anywhere") {
+  // The gifFile attribute is a request from Maxima. In a worksheet file, or
+  // in the XML on the clipboard, it would let whoever wrote the file
+  // overwrite any file the user can write to.
+  const wxString dir = MakeExportDir(wxS("gifFileFromWorksheet"));
+  wxString frames;
+  for (int i = 0; i < 2; i++) {
+    wxImage frame(20, 20);
+    const wxString name = dir + wxString::Format(wxS("/frame%d.png"), i);
+    REQUIRE(frame.SaveFile(name, wxBITMAP_TYPE_PNG));
+    frames += name + wxS(";");
+  }
+  const wxString victim = dir + wxS("/victim.txt");
+  {
+    wxFFile f(victim, wxS("wb"));
+    REQUIRE(f.IsOpened());
+    REQUIRE(f.Write(wxS("precious")));
+  }
+  const wxString slide = wxS("<slide running=\"false\" gifFile=\"") + victim +
+    wxS("\">") + frames + wxS("</slide>");
+
+  WHEN("the slideshow is read from a worksheet's XML") {
+    MathParser parser(g_cfg, AttachmentSource::FromMemory({}));
+    auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+    parser.SetGroup(group.get());
+    auto cell = parser.ParseLine(wxS("<mth>") + slide + wxS("</mth>"));
+    REQUIRE(cell != nullptr);
+    THEN("the file named in gifFile is left alone") {
+      wxFFile f(victim, wxS("rb"));
+      REQUIRE(f.IsOpened());
+      wxString contents;
+      REQUIRE(f.ReadAll(&contents));
+      CHECK(contents == wxS("precious"));
+    }
+  }
+  WHEN("the slideshow is pasted as wxMaxima's XML clipboard flavour") {
+    auto tree = Format::TreeFromXMLDocument(
+      wxS("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+          "<wxMaximaDocument version=\"1.6\"><cell type=\"code\">"
+          "<input><editor type=\"input\"><line>x</line></editor></input>"
+          "<output><mth>") + slide + wxS("</mth></output></cell></wxMaximaDocument>"),
+      g_cfg);
+    REQUIRE(tree != nullptr);
+    THEN("the file named in gifFile is left alone") {
+      wxFFile f(victim, wxS("rb"));
+      REQUIRE(f.IsOpened());
+      wxString contents;
+      REQUIRE(f.ReadAll(&contents));
+      CHECK(contents == wxS("precious"));
+    }
   }
 }
 
