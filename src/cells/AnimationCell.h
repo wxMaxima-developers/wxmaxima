@@ -69,6 +69,8 @@ public:
   AnimationCell(const AnimationCell&) = delete;
 
   void SetConfiguration(Configuration *config) override;
+  std::shared_ptr<Image> GetDisplayedImage() const override
+    { return IsOk() ? m_images.at(m_displayed) : nullptr; }
   int GetPPI() const override {if(IsOk()) return m_images.at(m_displayed)->GetPPI(); else return 0;}
   size_t GetOriginalWidth() const override {
     if(IsOk())return m_images.at(m_displayed)->GetOriginalWidth(); else return 0;}

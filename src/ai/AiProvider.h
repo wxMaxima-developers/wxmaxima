@@ -67,9 +67,12 @@ struct AiChatMessage {
 //! DeepSeek and OpenRouter are both plain OpenAI-compatible APIs with a
 //! pasted key; OpenRouter is itself a router in front of many other
 //! providers' models, picked by a "<publisher>/<model>" name.
+//! Hetzner is Hetzner's EU-hosted Inference API
+//! (https://docs.hetzner.com/ai/inference-api/), OpenAI-compatible too, with
+//! an "Inference Token" created per project in the Hetzner Console as key.
 enum class AiProviderKind {
   None = 0, Anthropic = 1, OpenAI = 2, Google = 3, Qwen = 4, Custom = 5, GitHubModels = 6,
-  DeepSeek = 7, OpenRouter = 8
+  DeepSeek = 7, OpenRouter = 8, Hetzner = 9
 };
 
 //! Which request/response wire format a provider uses. The four built-in

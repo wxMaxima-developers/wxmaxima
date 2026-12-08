@@ -189,6 +189,26 @@ wxBitmap Image::GetUnscaledBitmap() {
   }
 }
 
+wxBitmap Image::BitmapAt(wxSize size) {
+  if (m_loadImageTask)
+    m_loadImageTask->Wait();
+  if (m_isInvalid || (size.x < 1) || (size.y < 1))
+    return wxBitmap();
+  if (IsSvg())
+    return SvgBitmapAt(size);
+  if (m_compressedImage.GetDataLen() == 0)
+    return wxBitmap();
+  wxMemoryInputStream istream(m_compressedImage.GetData(),
+                              m_compressedImage.GetDataLen());
+  wxImage img(istream, wxBITMAP_TYPE_ANY);
+  if (!img.IsOk())
+    return wxBitmap();
+  if (img.GetSize() != size)
+    img.Rescale(size.x, size.y, wxIMAGE_QUALITY_HIGH);
+  // No depth argument: an explicit one drops the alpha channel (GH #2227).
+  return wxBitmap(img);
+}
+
 const wxMemoryBuffer Image::GetCompressedImage() const {
   if(m_loadImageTask)
     m_loadImageTask->Wait();

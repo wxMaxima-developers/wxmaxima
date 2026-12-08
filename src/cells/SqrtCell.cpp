@@ -144,6 +144,10 @@ wxString SqrtCell::ToMatlab() const {
 }
 
 wxString SqrtCell::ToTeX() const {
+  // Too wide for a LaTeX page: in the linear form, which LaTeX can break,
+  // as wxMaxima shows it then.
+  if (TeXLinear())
+    return wxS("\\operatorname{sqrt}(") + m_innerCell->ListToTeX() + wxS(")");
   return wxS("\\sqrt{") + m_innerCell->ListToTeX() + wxS("}");
 }
 

@@ -143,6 +143,12 @@ void LongNumberCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
   }
 }
 
+wxString LongNumberCell::ToTeX() const {
+  if (TeXLinear() && m_innerCell)
+    return m_innerCell->ListToTeX();
+  return TextCell::ToTeX();
+}
+
 bool LongNumberCell::BreakUp() const {
   if (IsBrokenIntoLines())
     return false;

@@ -193,7 +193,7 @@ SCENARIO("GitHub Models -- GitHub's own official, OpenAI-compatible model API") 
   }
 }
 
-SCENARIO("DeepSeek and OpenRouter -- OpenAI-compatible, each at its own URL") {
+SCENARIO("DeepSeek, OpenRouter and Hetzner -- OpenAI-compatible, each at its own URL") {
   struct Expected {
     AiProviderKind kind;
     const wxChar *url;
@@ -204,7 +204,10 @@ SCENARIO("DeepSeek and OpenRouter -- OpenAI-compatible, each at its own URL") {
     {AiProviderKind::DeepSeek, wxS("https://api.deepseek.com/chat/completions"),
      wxS("https://api.deepseek.com/models"), wxS("deepseek-chat")},
     {AiProviderKind::OpenRouter, wxS("https://openrouter.ai/api/v1/chat/completions"),
-     wxS("https://openrouter.ai/api/v1/models"), wxS("openrouter/auto")}};
+     wxS("https://openrouter.ai/api/v1/models"), wxS("openrouter/auto")},
+    // URLs from https://docs.hetzner.com/ai/inference-api/api-usage/text-generation/
+    {AiProviderKind::Hetzner, wxS("https://inference.hetzner.com/v1/chat/completions"),
+     wxS("https://inference.hetzner.com/v1/models"), wxS("zai-org/GLM-5.3-Flash")}};
 
   // Plain CHECKs rather than THEN sections: Catch2 identifies a section by
   // its source location, so sections inside a loop would run for only the
@@ -588,7 +591,7 @@ SCENARIO("AiProviderRequestUrlProblem() rejects what actually gets typed") {
     for (auto kind : {AiProviderKind::Anthropic, AiProviderKind::OpenAI,
                       AiProviderKind::Google, AiProviderKind::Qwen,
                       AiProviderKind::GitHubModels, AiProviderKind::DeepSeek,
-                      AiProviderKind::OpenRouter})
+                      AiProviderKind::OpenRouter, AiProviderKind::Hetzner})
       CHECK(AiProviderRequestUrlProblem(AiProviderBaseUrl(kind)).IsEmpty());
   }
 }

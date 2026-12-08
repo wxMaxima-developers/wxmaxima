@@ -3,6 +3,29 @@
 - An image that can't be inserted or dropped onto the worksheet now says
   why: the file does not exist, isn't readable or is empty. All of these
   used to show "No usable image data was found."
+- Double-clicking a plot, an image or an animation opens it in a window of
+  its own, without the worksheet or sidebars, as large as that window; F11
+  or a double-click switch it to full screen. SVG plots are rendered anew at
+  that size, so they stay sharp. Also in the image's context menu, as
+  "Show Enlarged".
+- The AI chat sidebar can use Hetzner's Inference API (EU-hosted, with
+  models such as GLM 5.3 and Aleph Alpha's Kolibri). Create an "Inference
+  Token" in a project of the Hetzner Console and paste it into the AI tab
+  of the configuration dialog.
+- Windows: the first start after installing or updating wxMaxima no longer
+  shows a message box saying it re-pointed the .wxmx file association. The
+  message goes to the log window now, like every other one; with `--batch`
+  that box used to make wxMaxima wait forever for a click.
+- A `--batch` run whose file could not be opened no longer stays open
+  forever if Maxima writes a warning to stderr while it starts up; it exits
+  with the "file could not be opened" code. This made the
+  `corrupt_wxmx_smoke` test hang on Debian Sid (GH #2727).
+- LaTeX export: a fraction, root, list or long number too wide for a LaTeX
+  page is exported in its linear form, `(a+b+...)/(c+...)`, and an equation
+  too long for one line is broken into several (a `multline*`), where
+  wxMaxima would break it on a page about 30 em wide. Before, such an
+  equation ran past the margin, since TeX breaks neither a `\frac` nor a
+  displayed equation.
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).

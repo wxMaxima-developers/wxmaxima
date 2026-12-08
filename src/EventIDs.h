@@ -728,6 +728,8 @@ public:
   static const wxWindowIDRef popid_digits_all;
   static const wxWindowIDRef popid_digits_all_linebreak;
   static const wxWindowIDRef popid_image;
+  //! Show the selected plot or image in a viewer of its own (PlotViewer)
+  static const wxWindowIDRef popid_image_viewer;
   static const wxWindowIDRef popid_change_image;
   static const wxWindowIDRef popid_svg;
   static const wxWindowIDRef popid_emf;
