@@ -1041,19 +1041,19 @@ Preguntas frecuentes</h1>
 <h2><a class="anchor" id="autotoc_md298"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; a veces se bloquea unos segundos, una vez, durante el primer minuto</h2>
 <p><em>WxMaxima</em> delega algunas tareas grandes, como analizar el manual de más de 1000 páginas de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, en tareas en segundo plano, lo que normalmente pasa totalmente desapercibido. Sin embargo, en el momento en que se necesita el resultado de una de esas tareas, puede que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> tenga que esperar unos segundos antes de seguir trabajando.</p>
-<h2><a class="anchor" id="autotoc_md300"></a>
+<h2><a class="anchor" id="autotoc_md299"></a>
 Sobre todo al probar nuevos ajustes de idioma, aparece un cuadro de mensaje «locale ’xx_YY’ can not be set»</h2>
 <p><img src="./locale-warning.png" alt="Aviso local" class="inline"/></p>
 <p>(El mismo problema puede suceder con otras aplicaciones también). Los traslados parecen ok tras que pulse sobre ‘Aceptar’. Wxmaxima no solo utiliza su propias transacciones sino también las transacciones del marco de trabajo de wxWidgets.</p>
 <p>Estos locales quizá no sean presente dentro del sistema. En sistemas Ubuntu/Debian pueden ser generados utilizando: <code>dpkg-reconfigure locales</code></p>
-<h2><a class="anchor" id="autotoc_md301"></a>
+<h2><a class="anchor" id="autotoc_md300"></a>
 ¿Cómo puedo usar símbolos para los números reales, los naturales (ℝ, ℕ), etc.?</h2>
 <p>Puede encontrar estos símbolos en la barra lateral Unicode (busca ’doble-stuck capital’). Pero la tipografía seleccionada además debe mantener estos símbolos. Si no representan apropiadamente, seleccione otra tipografía.</p>
-<h2><a class="anchor" id="autotoc_md302"></a>
+<h2><a class="anchor" id="autotoc_md301"></a>
 ¿Cómo puede un guion de Maxima saber si se ejecuta en wxMaxima o en Maxima de línea de órdenes?</h2>
 <p>Si se utiliza <a class="el" href="classwxMaxima.html">wxMaxima</a>, la variable <code>maxima_frontend</code> de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> está fijada a <code>wxmaxima</code>. La variable <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend_version</code> contiene la versión de <a class="el" href="classwxMaxima.html">wxMaxima</a> en este caso.</p>
 <p>Si no ningún frontend es utilizado (está utilizando <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en línea de instrucción), estas variables son falsas.</p>
-<h3><a class="anchor" id="autotoc_md303"></a>
+<h3><a class="anchor" id="autotoc_md302"></a>
 Is wxMaxima new enough for this worksheet?</h3>
 <div id="wx_version_min"></div><p><code>wx_version_min("26.09.0")</code> returns <code>true</code> if the running <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> is at least version 26.09.0, and <code>false</code> if it is older, or if the command runs in command line <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. The parts of the version number are compared as numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left out counts as 0: <code>wx_version_min("26.9")</code> is the same as <code>wx_version_min("26.09.0")</code>. <a class="el" href="classA.html">A</a> development version counts as the version it will be released as.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 26.08.0 and older don't know <code>wx_version_min()</code> yet. There, as with any function <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> doesn't know, the call isn't an error: it just returns itself, unevaluated, as <code>wx_version_min("26.09.0")</code>, which is neither <code>true</code> nor <code>false</code>. So a plain <code>if wx_version_min("26.09.0") then ...</code> stays unevaluated on these versions, too. <a class="el" href="classA.html">A</a> worksheet that has to work with them as well can compare the result with <code>true</code>, which gives <code>false</code> there:</p>
@@ -1061,11 +1061,11 @@ Is wxMaxima new enough for this worksheet?</h3>
 <div class="line">    wx_matrix(M, oversized=scroll)</div>
 <div class="line">else</div>
 <div class="line">    M;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md304"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md303"></a>
 ¡Socorro! ¡No puedo guardar mi documento!</h2>
 <p>Si guardar como archivo wxmx no funciona, intente guardar el documento como archivo wxm (y viceversa). También puede probar a quitar toda la salida (menú Celda-&gt;Quitar todas los resultados) y guardar el archivo; quizá alguna salida inesperada cause problemas al guardar.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md305"></a>
+<h1><a class="anchor" id="autotoc_md304"></a>
 Argumentos de línea de órdenes</h1>
 <p>Usualmente puede iniciar programas con un interfaz gráfico de usuario tan solo pulsando en un icono de escritorio o apunte de menú del escritorio. <a class="el" href="classwxMaxima.html">wxMaxima</a> -si inició desde la línea de instrucción- aún proporciona algunos interruptores en línea de instrucción, sin embargo.</p>
 <ul>
@@ -1106,7 +1106,7 @@ Argumentos de línea de órdenes</h1>
 <li><code>97</code>: <code>--export</code> could not write a file, or doesn't know the format its name asks for.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="autotoc_md306"></a>
+<h1><a class="anchor" id="autotoc_md305"></a>
 Sobre el programa y cómo contribuir a wxMaxima</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> es principalmente desarrollado utilizando el lenguaje de programación C++ utilizando el <a href="https://www.wxwidgets.org">marco de trabajo wxWidgets</a>, como sistema de compilación utilizamos <a href="https://www.cmake.org">CMake</a>, una parte pequeña escrita en Lisp. Puede contribuir al proyecto <a class="el" href="classwxMaxima.html">wxMaxima</a> en <a href="https://github.com/wxMaxima-developers/wxmaxima">https://github.com/wxMaxima-developers/wxmaxima</a>, si tiene conocimiento de estos lenguajes de programación y desea ayudar y contribuir al proyecto de software libre de <a class="el" href="classwxMaxima.html">wxMaxima</a>.</p>
 <p>¡Pero no solamente los programadores son necesarios! Puede contribuir además a <a class="el" href="classwxMaxima.html">wxMaxima</a>, si ayuda para mejorar la documentación, encontrar e informar defectos (y quizá repararlas), sugerir características nuevas, ayudar a traducir <a class="el" href="classwxMaxima.html">wxMaxima</a> o el manual a su idioma (lea el README.md en el <a href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">subdirectorio de idioma</a> como <a class="el" href="classwxMaxima.html">wxMaxima</a> y el manual puede ser traducido).</p>

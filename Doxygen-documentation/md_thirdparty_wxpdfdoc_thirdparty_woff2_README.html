@@ -75,11 +75,11 @@ $(function() {
 <div class="textblock"><p>This is a README for the font compression reference code. There are several compression related modules in this repository.</p>
 <p>brotli/ contains reference code for the Brotli byte-level compression algorithm. Note that it is licensed under the MIT license.</p>
 <p>src/ contains the C++ code for compressing and decompressing fonts.</p>
-<h1><a class="anchor" id="autotoc_md1402"></a>
+<h1><a class="anchor" id="autotoc_md1401"></a>
 Build &amp; Run</h1>
 <p>This document documents how to run the compression reference code. At this writing, the code, while it is intended to produce a bytestream that can be reconstructed into a working font, the reference decompression code is not done, and the exact format of that bytestream is subject to change.</p>
 <p>The build process depends on the g++ compiler.</p>
-<h2><a class="anchor" id="autotoc_md1403"></a>
+<h2><a class="anchor" id="autotoc_md1402"></a>
 Build</h2>
 <p>On a standard Unix-style environment:</p>
 <div class="fragment"><div class="line">git clone --recursive https://github.com/google/woff2.git</div>
@@ -99,12 +99,12 @@ Build</h2>
 <div class="line">cmake -DBUILD_SHARED_LIBS=OFF ..</div>
 <div class="line">make</div>
 <div class="line">make install</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1404"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1403"></a>
 Run</h2>
 <p>Ensure the binaries from the build process are in your $PATH, then:</p>
 <div class="fragment"><div class="line">woff2_compress myfont.ttf</div>
 <div class="line">woff2_decompress myfont.woff2</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md1405"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md1404"></a>
 References</h1>
 <p><a href="http://www.w3.org/TR/WOFF2/">http://www.w3.org/TR/WOFF2/</a> <a href="http://www.w3.org/Submission/MTX/">http://www.w3.org/Submission/MTX/</a></p>
 <p>Also please refer to documents (currently Google Docs):</p>

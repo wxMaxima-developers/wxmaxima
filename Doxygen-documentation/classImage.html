@@ -238,9 +238,6 @@ wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetBitmap</b> (do
 wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetUnscaledBitmap</b> ()</td></tr>
 <tr class="memdesc:ae449235a45e803d3968abf1758aac5d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the image in its unscaled form. <br /></td></tr>
 <tr class="separator:ae449235a45e803d3968abf1758aac5d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aec89599aad0ec10696e2a25e426b44b7"><td class="memItemLeft" align="right" valign="top">wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#aec89599aad0ec10696e2a25e426b44b7">BitmapAt</a> (wxSize size)</td></tr>
-<tr class="memdesc:aec89599aad0ec10696e2a25e426b44b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image rendered at exactly this size, in pixels.  <br /></td></tr>
-<tr class="separator:aec89599aad0ec10696e2a25e426b44b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a08f7fedb1da68d6fae615474e7d57197"><td class="memItemLeft" align="right" valign="top"><a id="a08f7fedb1da68d6fae615474e7d57197" name="a08f7fedb1da68d6fae615474e7d57197"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>Recalculate</b> (double scale=1.0)</td></tr>
 <tr class="memdesc:a08f7fedb1da68d6fae615474e7d57197"><td class="mdescLeft">&#160;</td><td class="mdescRight">Can be called to specify a specific scale. <br /></td></tr>
@@ -433,27 +430,6 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="aec89599aad0ec10696e2a25e426b44b7" name="aec89599aad0ec10696e2a25e426b44b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec89599aad0ec10696e2a25e426b44b7">&#9670;&#160;</a></span>BitmapAt()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">wxBitmap Image::BitmapAt </td>
-          <td>(</td>
-          <td class="paramtype">wxSize&#160;</td>
-          <td class="paramname"><em>size</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>The image rendered at exactly this size, in pixels. </p>
-<p>An SVG image is rendered at that size, so it stays sharp however large it is; any other image is decoded and rescaled with high quality. Keeps an alpha channel. Doesn't touch the cached bitmap <a class="el" href="classImage.html#ae0069b9dc77158a097750c2328364ecd" title="Returns the bitmap being displayed with custom scale.">GetBitmap()</a> returns, nor use the configuration, so an image used only for this (the plot viewer's) doesn't depend on the worksheet's layout at all. An invalid bitmap if the image can't be rendered or size is empty. </p>
-
-</div>
-</div>
 <a id="ae792e58c167f0210ba8dd3289f46eff4" name="ae792e58c167f0210ba8dd3289f46eff4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae792e58c167f0210ba8dd3289f46eff4">&#9670;&#160;</a></span>ClearCache()</h2>
 
