@@ -1,5 +1,9 @@
 # Current development version
 
+- Opening or evaluating a worksheet with several SVG plots could crash
+  wxMaxima at random ("invalid ref data count", "realloc(): invalid old
+  size"): the threads loading the images asked the display for its
+  resolution, which only the GUI thread may do. Seen with GTK 4.
 - New: a file dropped onto the worksheet is attached to it, at the place it
   was dropped, unless it is a worksheet (opened, as before) or an image
   (an image cell, as before; now also where it was dropped). Ctrl (Cmd on
