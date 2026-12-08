@@ -234,6 +234,25 @@ function(wxm_feature_summary)
       "equivalent) and configure again.")
   endif()
 
+  # --- Translations -----------------------------------------------------------
+  set(translations_name "Translations")
+  if(WXM_EMBED_TRANSLATIONS)
+    wxm_feature_line("${translations_name}" "compiled into the binary")
+  elseif(GETTEXT_MSGFMT_EXECUTABLE)
+    wxm_feature_line("${translations_name}" "installed as .mo files"
+      "WXM_EMBED_TRANSLATIONS=ON compiles them into the binary instead.")
+  else()
+    wxm_feature_line("${translations_name}" "no"
+      "gettext (msgfmt, msgmerge) was not found. Install gettext and configure again.")
+  endif()
+
+  if(WXM_EMBED_HELP)
+    wxm_feature_line("HTML manual" "compiled into the binary")
+  else()
+    wxm_feature_line("HTML manual" "installed as files"
+      "WXM_EMBED_HELP=ON compiles it into the binary instead.")
+  endif()
+
   message(STATUS "In wxMaxima, Help > Troubleshooting shows what is usable at run time.")
   message(STATUS "")
 endfunction()

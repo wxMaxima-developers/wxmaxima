@@ -1725,6 +1725,15 @@ public:
   void Display2d_Unicode(bool unicode){m_display2d_Unicode = unicode;}
   bool Display2d_Unicode() const {return m_display2d_Unicode;}
 
+  /*! The gnuplot binary the LaTeX export runs to make vector PDFs of plots
+
+    Set where wxMaxima looks for gnuplot (MaximaProcessManager::
+    GnuplotCommandName()); the console one on Windows. Empty until then, and
+    in printing or export configurations that weren't copied from the
+    worksheet's, which then simply write no PDFs.
+  */
+  const wxString &GnuplotCommand() const {return m_gnuplotCommand;}
+  void GnuplotCommand(const wxString &command) {m_gnuplotCommand = command;}
   #ifdef __WXMSW__
   bool UseWGnuplot() const {return m_useWgnuplot;}
   void UseWGnuplot(bool usewgnuplot) {m_useWgnuplot = usewgnuplot;}
@@ -2005,6 +2014,7 @@ private:
   #ifdef __WXMSW__
   bool m_useWgnuplot = false;
   #endif
+  wxString m_gnuplotCommand;
   bool m_greekSidebar_Show_mu;
   wxString m_symbolPaneAdditionalChars;
   //! See SymbolShortcuts()

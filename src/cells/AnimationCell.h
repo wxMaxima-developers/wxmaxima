@@ -194,6 +194,16 @@ public:
       else
         return m_images.at(m_displayed)->GnuplotSource();
     }
+  bool GnuplotSourceNeedsApproval() const override
+    {
+      return m_images.at(m_displayed) &&
+        m_images.at(m_displayed)->GnuplotSourceNeedsApproval();
+    }
+  void ApproveGnuplotSource() override
+    {
+      if (m_images.at(m_displayed))
+        m_images.at(m_displayed)->ApproveGnuplotSource();
+    }
 
 private:
   ViewCellPointers *const m_viewCellPointers = GetViewCellPointers(); // must come before m_timer (!)

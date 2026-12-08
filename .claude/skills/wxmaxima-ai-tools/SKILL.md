@@ -158,7 +158,12 @@ and not a natural next step.
     specifically the MCP spec's own called-out DNS-rebinding mitigation: a
     malicious web page resolving an attacker-controlled hostname to
     127.0.0.1 so a victim's browser fetch reaches this server looking
-    same-origin. Off by default (`Configuration::McpServerEnabled()`,
+    same-origin. **Compare the whole host, never a prefix** (`src/mcp/McpRequestGuard.{h,cpp}`,
+    `test_McpRequestGuard`): until 2026-12 the check was
+    `starts_with("http://localhost")`, which `http://localhost.attacker.example`
+    passes -- exactly the rebinding case. The `Host` header is checked the
+    same way, since a rebound page's requests still carry its own site name
+    there. Off by default (`Configuration::McpServerEnabled()`,
     opt-in on the configuration dialog's AI tab).
   - **wxSocketBase::Destroy(), not `delete`/a default-deleter
     `unique_ptr`, for every client connection** -- connections are always

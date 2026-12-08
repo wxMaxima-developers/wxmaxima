@@ -114,6 +114,16 @@ add_executable(test_DiffAlgorithm test_DiffAlgorithm.cpp ${WXM_TEST_SETUP} ${WXM
 target_link_libraries(test_DiffAlgorithm PRIVATE ${wxWidgets_LIBRARIES})
 add_test(DiffAlgorithm test_DiffAlgorithm)
 
+# The MCP server's Origin/Host checks are plain C++ (see mcp/McpRequestGuard.h),
+# and tested whether or not the AI tools are built.
+add_executable(test_McpRequestGuard test_McpRequestGuard.cpp
+    ${CMAKE_SOURCE_DIR}/src/mcp/McpRequestGuard.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_McpRequestGuard PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_McpRequestGuard PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME McpRequestGuard
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpRequestGuard>")
+
 # The diff viewer's scroll-sync geometry is GUI-free (see dialogs/DiffScrollSync),
 # so it is tested directly, without the heavy wxmTestApp object library.
 add_executable(test_DiffScrollSync test_DiffScrollSync.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
@@ -299,6 +309,16 @@ target_link_libraries(test_SyntaxErrorLocation PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME SyntaxErrorLocation
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SyntaxErrorLocation>")
 
+# Turning a plot's gnuplot script into one that writes a PDF, for the LaTeX
+# export's vector plots; GUI-free and needs no gnuplot
+add_executable(test_GnuplotPdf
+    test_GnuplotPdf.cpp ${CMAKE_SOURCE_DIR}/src/GnuplotPdf.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_GnuplotPdf PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_GnuplotPdf PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME GnuplotPdf
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_GnuplotPdf>")
+
 # The Typst export's escaping and grouping rules (GH #2687), GUI-free
 add_executable(test_TypstMarkup
     test_TypstMarkup.cpp ${CMAKE_SOURCE_DIR}/src/TypstMarkup.cpp
@@ -358,6 +378,16 @@ target_link_libraries(test_ScreenshotTarget PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME ScreenshotTarget
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ScreenshotTarget>")
 
+# The animated-PNG writer the animated screenshots use: chunk layout, CRCs,
+# sequence numbers, and that a plain PNG reader sees the still. GUI-free.
+add_executable(test_Apng
+    test_Apng.cpp ${CMAKE_SOURCE_DIR}/src/Apng.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_Apng PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_Apng PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME Apng
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Apng>")
+
 # --language has to be found before the command line is parsed, since the
 # parser's own messages need the language; that look at the arguments is a
 # pure string function. GUI-free.
@@ -379,6 +409,54 @@ target_include_directories(test_FileOpenKind PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(test_FileOpenKind PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME FileOpenKind
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_FileOpenKind>")
+
+# cmake/WxmEmbed.cmake: a fixture compiled in both ways a compiler can get
+# (its own, and the generated array that MSVC needs), compared byte for byte.
+add_executable(test_EmbeddedResource test_EmbeddedResource.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EmbeddedResource PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_compile_definitions(test_EmbeddedResource PRIVATE
+    "WXM_EMBED_FIXTURE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/embed_fixtures\"")
+target_link_libraries(test_EmbeddedResource PRIVATE ${wxWidgets_LIBRARIES})
+foreach(fixture sample empty)
+    wxm_embed_file(test_EmbeddedResource test_${fixture}_default
+        "${CMAKE_CURRENT_SOURCE_DIR}/embed_fixtures/${fixture}.bin")
+    wxm_embed_file(test_EmbeddedResource test_${fixture}_array
+        "${CMAKE_CURRENT_SOURCE_DIR}/embed_fixtures/${fixture}.bin" METHOD array)
+endforeach()
+add_test(NAME EmbeddedResource
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EmbeddedResource>")
+
+# The translations compiled into the binary (src/EmbeddedTranslations.h).
+# With WXM_EMBED_TRANSLATIONS the real archive is linked in, too.
+add_executable(test_EmbeddedTranslations test_EmbeddedTranslations.cpp
+    ${CMAKE_SOURCE_DIR}/src/EmbeddedArchive.cpp
+    ${CMAKE_SOURCE_DIR}/src/EmbeddedTranslations.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EmbeddedTranslations PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_EmbeddedTranslations PRIVATE ${wxWidgets_LIBRARIES})
+if(WXM_EMBED_TRANSLATIONS)
+    target_compile_definitions(test_EmbeddedTranslations PRIVATE WXM_TEST_REAL_TRANSLATIONS)
+    wxm_embed_file(test_EmbeddedTranslations test_translations
+        "${CMAKE_BINARY_DIR}/embedded/translations.zip" AFTER wxm_translations_zip)
+endif()
+add_test(NAME EmbeddedTranslations
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EmbeddedTranslations>")
+
+# The HTML manual compiled into the binary (src/EmbeddedHelp.h). With
+# WXM_EMBED_HELP the real archive is linked in and checked, too.
+add_executable(test_EmbeddedHelp test_EmbeddedHelp.cpp
+    ${CMAKE_SOURCE_DIR}/src/EmbeddedArchive.cpp
+    ${CMAKE_SOURCE_DIR}/src/EmbeddedHelp.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EmbeddedHelp PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_EmbeddedHelp PRIVATE ${wxWidgets_LIBRARIES})
+if(WXM_EMBED_HELP)
+    target_compile_definitions(test_EmbeddedHelp PRIVATE WXM_TEST_REAL_MANUAL)
+    wxm_embed_file(test_EmbeddedHelp test_manual
+        "${CMAKE_BINARY_DIR}/embedded/manual.zip" AFTER wxm_manual_zip)
+endif()
+add_test(NAME EmbeddedHelp
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EmbeddedHelp>")
 
 # How the command line becomes settings needs nothing but wxBase. Some of its
 # scenarios are what fuzz_cmdline (test/fuzz/) found.
@@ -865,6 +943,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME WorksheetClipboard
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetClipboard>")
+
+    # Files attached to a worksheet, and what older versions see of them
+    add_executable(test_Attachments
+        test_Attachments.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_Attachments PUBLIC cxx_std_20)
+    target_link_libraries(test_Attachments PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME Attachments
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Attachments>")
 
     # GH #794: a middle-click pastes the primary selection, not the Ctrl+C
     # clipboard. Uses the real clipboard, so it needs a display.

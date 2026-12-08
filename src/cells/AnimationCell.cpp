@@ -385,14 +385,10 @@ wxString AnimationCell::ToXML() const {
       // Anonymize the name of our temp directory for saving
       wxString gnuplotSource;
       wxString gnuplotData;
-      if (i->GnuplotData() != wxEmptyString) {
-        wxFileName gnuplotDataFile(i->GnuplotData());
-        gnuplotData = gnuplotDataFile.GetFullName();
-      }
-      if (i->GnuplotSource() != wxEmptyString) {
-        wxFileName gnuplotSourceFile(i->GnuplotSource());
-        gnuplotSource = gnuplotSourceFile.GetFullName();
-      }
+      // Asking for the names, not the files, keeps saving from writing the
+      // files out.
+      gnuplotData = i->GnuplotDataName();
+      gnuplotSource = i->GnuplotSourceName();
 
       // Save the gnuplot source, if necessary.
       if (gnuplotSource != wxEmptyString) {

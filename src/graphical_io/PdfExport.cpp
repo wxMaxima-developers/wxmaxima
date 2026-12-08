@@ -383,6 +383,19 @@ void PdfExport::Impl::DrawGroup(GroupCell &group) {
     if (output)
       DrawOutput(group, output);
     break;
+  case GC_TYPE_ATTACHMENT:
+    // The attached file's name, then its caption. The file itself isn't
+    // embedded into the PDF.
+    BeginTag(wxPdfTag(wxS("P")));
+    if (output)
+      DrawRange(output, nullptr);
+    EndTag();
+    if (input && !input->GetValue().IsEmpty()) {
+      BeginTag(wxPdfTag(wxS("P")));
+      DrawCell(*input);
+      EndTag();
+    }
+    break;
   case GC_TYPE_IMAGE:
     BeginTag(wxPdfTag(wxS("Figure")).SetAltText(
                input ? FoldWhitespace(input->ToString()) : wxString()));

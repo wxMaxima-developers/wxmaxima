@@ -30,6 +30,7 @@
 */
 
 #include "EditorCell.h"
+#include "XmlTree.h"
 #include "MathImport.h"
 #include "DigitGrouping.h"
 
@@ -1645,6 +1646,7 @@ wxString EditorCell::SelectionToXML() const {
 
 bool EditorCell::InsertXML(const wxString &xml) {
   wxXmlDocument doc;
+  const wxm::FreeXmlTreeOnExit free_doc(doc);
   {
     wxLogNull suppressor;
     wxStringInputStream stream(xml);
