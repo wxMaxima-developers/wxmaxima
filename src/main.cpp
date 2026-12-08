@@ -26,6 +26,7 @@
 */
 
 #include "main.h"
+#include "EarlyLog.h"
 #include "BuildConfig.h"
 #include "Maxima.h"
 #include "ExportFormat.h"
@@ -449,6 +450,12 @@ void RequestScreenshot(const wxString &file) {
 } // namespace
 
 bool MyApp::OnInit() {
+  // Collect whatever is logged before the log window exists, instead of
+  // letting wxWidgets create its default wxLogGui for it: that one shows its
+  // messages in a modal message box the moment the log window is created,
+  // which hangs a --batch run nobody watches. See EarlyLog.h.
+  auto *earlyLog = new wxm::EarlyLog;
+  delete wxLog::SetActiveTarget(earlyLog);
 #ifdef __WXMSW__
   // Suppress the OS hard-error / "this application could not be started" message
   // boxes for us AND for the child processes we spawn (Maxima, gnuplot). Child
@@ -782,6 +789,11 @@ bool MyApp::OnInit() {
 #endif
     m_logChain = std::make_unique<wxLogChain>(new wxLogStderr);
   }
+  // The log window (and with --logtostderr, stderr) is the log target now:
+  // hand it what was logged before it existed. earlyLog itself stays
+  // installed underneath them, and becomes the active target again (and is
+  // deleted by wxWidgets on exit) once the log window is gone.
+  earlyLog->Replay();
 
   if (cmdLine.debug)
     Configuration::SetDebugmode();

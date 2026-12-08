@@ -1,5 +1,9 @@
 # Current development version
 
+- Windows: the first start after installing or updating wxMaxima no longer
+  shows a message box saying it re-pointed the .wxmx file association. The
+  message goes to the log window now, like every other one; with `--batch`
+  that box used to make wxMaxima wait forever for a click.
 - LaTeX export: a document with plots compiles with plain `latex`, too.
   The DVI file it writes is now meant for dvipdfmx, which can include the
   PNG plots; dvips, the default, only takes EPS images.

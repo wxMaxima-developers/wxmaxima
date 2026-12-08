@@ -254,6 +254,17 @@ target_link_libraries(test_WheelSteps PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME WheelSteps
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WheelSteps>")
 
+# What wxMaxima logs before its log window exists is held by wxm::EarlyLog
+# instead of wxWidgets' default wxLogGui, which showed it in a modal message
+# box when the log window was created and hung the first --batch run of every
+# Windows CI job.
+add_executable(test_EarlyLog
+    test_EarlyLog.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EarlyLog PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_EarlyLog PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME EarlyLog
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EarlyLog>")
+
 # The "Save As" dialog has to propose a file name whose extension agrees with
 # the file type it shows: wxGTK appends the first type's extension to a name
 # that has none, and a .wxm document got saved as .wxmx (GH #2440).
