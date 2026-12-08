@@ -667,6 +667,14 @@ public:
     \return true if there was an attachment there
   */
   bool OpenAttachmentAt(wxPoint position);
+  /*! Opens a PlotViewer if there is a plot or other image at this point
+
+    \param position A point in window (scrolled) coordinates
+    \return true if a viewer was opened
+  */
+  bool OpenPlotViewerAt(wxPoint position);
+  //! Opens a PlotViewer showing this image (for an animation: its current frame)
+  void OpenPlotViewer(const ImgCellBase &image);
 
   //! Key pressed inside a cell
   void OnCharInActive(wxKeyEvent &event);

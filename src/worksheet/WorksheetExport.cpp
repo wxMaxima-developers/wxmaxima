@@ -30,6 +30,7 @@
 
 #include "WorksheetExport.h"
 #include "Configuration.h"
+#include "CellPointers.h"
 #include "Dirstructure.h"
 #include "MarkDown.h"
 #include "UrlDetection.h"
@@ -47,6 +48,7 @@
 #include "graphical_io/SVGout.h"
 #include <wx/base64.h>
 #include <wx/config.h>
+#include <wx/dcmemory.h>
 #include <wx/file.h>
 #include <wx/filefn.h>
 #include <wx/filename.h>
@@ -870,6 +872,80 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
 }
 } // namespace
 
+namespace {
+/*! The width the LaTeX export lays equations out for, in em
+
+  LaTeX's standard classes make the text 345pt wide at 10pt (32.7em at 11pt,
+  32.5em at 12pt), and an equation's tag takes a few em of that. The font
+  wxMaxima measures with is usually wider than Latin Modern, so a layout this
+  wide still fits. It is a guess, though: a document class, its options or a
+  preamble can make the page anything.
+*/
+constexpr long texLineWidth_em = 30;
+
+/*! A copy of the worksheet, laid out for the width of a LaTeX page
+
+  LaTeX can't break a \\frac or a \\sqrt, nor a line inside a displayed
+  equation. So the export lays a copy of the worksheet out as wxMaxima would
+  for a window that narrow: a fraction or root that doesn't fit is shown in
+  its linear form, and the lines are broken where wxMaxima would. With
+  Configuration::TeXFollowsLayout() set, the cells' ToTeX() follow that
+  (see Cell::TeXLinear() and GroupCell::ToTeXCodeCell()).
+*/
+class TeXLayout {
+public:
+  TeXLayout(GroupCell *tree, const Configuration &source)
+    : m_bitmap(10, 10), m_dc(m_bitmap), m_configuration(source) {
+    // A copy of the user's settings, which must not be written back.
+    m_configuration.MakeTemporary();
+    // Cells of our own, so nothing done with them (their selection, say)
+    // touches the worksheet's.
+    m_configuration.SetDocumentCellPointers(&m_documentPointers);
+    m_configuration.SetViewCellPointers(&m_viewPointers);
+    m_configuration.GnuplotCommand(source.GnuplotCommand());
+    m_configuration.SetRecalcContext(m_dc);
+    m_configuration.SetWorkSheet(nullptr);
+    m_configuration.SetZoomFactor_temporarily(1.0);
+    m_configuration.TeXFollowsLayout(true);
+    // LaTeX gets every digit of a long number, whatever the window shows, so
+    // the layout has to measure and break all of them.
+    m_configuration.ShowAllDigits(true);
+    m_configuration.LineBreaksInLongNums(true);
+    // The maths' line breaker takes the canvas width minus the indentation,
+    // the label column and a margin (Cell::BreakLines_List()).
+    m_configuration.SetCanvasSize(
+      wxSize(m_configuration.Scale_Px(
+               m_configuration.GetMathFontSize().Get() * texLineWidth_em) +
+             m_configuration.GetIndent() +
+             m_configuration.Scale_Px(m_configuration.GetLabelWidth()) +
+             m_configuration.Scale_Px(5),
+             1000000));
+    if (!tree)
+      return;
+    m_tree = tree->CopyList();
+    m_tree->SetConfigurationList(&m_configuration);
+    m_tree->ResetSize();
+    // Twice, as printing does: the first pass can change what the second one
+    // sees (the width of labels, for example).
+    for (int pass = 0; pass < 2; pass++) {
+      m_configuration.RecalculateForce();
+      for (GroupCell &group : OnList(m_tree.get()))
+        group.Recalculate();
+    }
+  }
+  GroupCell *GetTree() const { return m_tree.get(); }
+
+private:
+  wxBitmap m_bitmap;
+  wxMemoryDC m_dc;
+  Configuration m_configuration;
+  // The cells' pointers, which have to outlive the cells
+  DocumentCellPointers m_documentPointers;
+  ViewCellPointers m_viewPointers{nullptr};
+  std::unique_ptr<GroupCell> m_tree;
+};
+} // namespace
+
 bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
                                   const wxString &file,
                                   ViewCellPointers *cellPointers,
@@ -894,7 +970,8 @@ bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
   //
   // Write contents
   //
-  for (auto &tmp : OnList(tree)) {
+  const TeXLayout layout(tree, *configuration);
+  for (auto &tmp : OnList(layout.GetTree())) {
     wxString s = tmp.ToTeX(imgDir, filename, &imgCounter);
     output << s << wxS("\n");
   }

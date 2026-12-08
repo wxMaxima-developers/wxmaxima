@@ -1541,6 +1541,18 @@ and not a natural next step.
     rewritten as plain `CHECK`s (250 -> 257 assertions). A section name
     built from the loop variable avoids it; a constant name never does.
 
+  - **Follow-up (2026-12-08): Hetzner (`= 9`)**, Hetzner's Inference API
+    (launched 2026-12), the same recipe as DeepSeek/OpenRouter: OpenAI
+    `chat/completions` at `https://inference.hetzner.com/v1`, Bearer
+    "Inference Token" (`x-api-key` is refused), `GET /v1/models` lists the
+    models. Default `zai-org/GLM-5.3-Flash` (Hetzner's own examples, its
+    cheapest chat model; no rolling alias exists, so it will go stale --
+    Fetch models is the way out). Model ids are case-sensitive; the list
+    also carries lower-case second names (`z-ai/glm-5.3-flash`) and the
+    embedding model `BAAI/bge-m3`, which is not filtered out (no provider's
+    list is). Tokens exist per project only, so the key link goes to the
+    project list. Not verified live (no token here).
+
 - **Options never reads a stored API key (2026-09-23).** Opening Options
   used to `LoadApiKey()` every provider's key to fill the (masked) key field,
   and OK wrote every key back. On a desktop whose keyring is locked

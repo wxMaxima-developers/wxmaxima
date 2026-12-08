@@ -50,6 +50,7 @@
 #include "dialogs/MaxSizeChooser.h"
 #include "dialogs/ResolutionChooser.h"
 #include "dialogs/MatrixViewer.h"
+#include "dialogs/PlotViewer.h"
 #include "cells/MatrCell.h"
 #include <wx/numformatter.h>
 #include "graphical_io/PageBreaks.h"
@@ -5344,6 +5345,9 @@ void Worksheet::OnDoubleClick(wxMouseEvent &event) {
   // Double-clicking an attached file opens it.
   if (!GetActiveCell() && OpenAttachmentAt(event.GetPosition()))
     return;
+  // Double-clicking a plot or image shows it as large as the screen allows.
+  if (!GetActiveCell() && OpenPlotViewerAt(event.GetPosition()))
+    return;
 
   if (GetActiveCell())
     GetActiveCell()->SelectWordUnderCaret();
@@ -5380,6 +5384,30 @@ bool Worksheet::OpenMatrixViewerAt(wxPoint position) {
     return true;
   }
   return false;
+}
+
+bool Worksheet::OpenPlotViewerAt(wxPoint position) {
+  wxPoint point;
+  CalcUnscrolledPosition(position.x, position.y, &point.x, &point.y);
+  for (GroupCell &group : OnList(GetTree())) {
+    if (point.y < group.GetRect().GetTop())
+      break;
+    if (point.y > group.GetRect().GetBottom())
+      continue;
+    const ImgCellBase *image = PlotViewer::ImageAt(&group, point);
+    if (!image)
+      return false;
+    OpenPlotViewer(*image);
+    return true;
+  }
+  return false;
+}
+
+void Worksheet::OpenPlotViewer(const ImgCellBase &image) {
+  // A top-level window of its own, as the matrix viewer is: it can be kept
+  // open next to the worksheet, and closes with the main window.
+  auto *viewer = new PlotViewer(wxGetTopLevelParent(this), image, m_configuration);
+  viewer->Show();
 }
 
 bool Worksheet::OpenAttachmentAt(wxPoint position) {

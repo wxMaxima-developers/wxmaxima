@@ -72,6 +72,7 @@ public:
   //! Set the image's resolution
   void SetPPI(int ppi) override {m_image->SetPPI(ppi);}
   int GetPPI() const override {return m_image->GetPPI();}
+  std::shared_ptr<Image> GetDisplayedImage() const override { return m_image; }
   size_t GetOriginalWidth() const override {return m_image->GetOriginalWidth();}
   size_t GetOriginalHeight() const override {return m_image->GetOriginalHeight();}
   void TallyImageLoadFailures(int &dataUnavailable, int &decodeFailed) const override {

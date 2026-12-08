@@ -297,6 +297,17 @@ public:
   //! Returns the image in its unscaled form
   wxBitmap GetUnscaledBitmap();
 
+  /*! The image rendered at exactly this size, in pixels
+
+    An SVG image is rendered at that size, so it stays sharp however large it
+    is; any other image is decoded and rescaled with high quality. Keeps an
+    alpha channel. Doesn't touch the cached bitmap GetBitmap() returns, nor
+    use the configuration, so an image used only for this (the plot viewer's)
+    doesn't depend on the worksheet's layout at all. An invalid bitmap if the
+    image can't be rendered or size is empty.
+  */
+  wxBitmap BitmapAt(wxSize size);
+
   //! Can be called to specify a specific scale
   void Recalculate(double scale = 1.0);
 

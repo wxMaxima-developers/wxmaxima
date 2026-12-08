@@ -264,6 +264,17 @@ target_link_libraries(test_WheelSteps PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME WheelSteps
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WheelSteps>")
 
+# What wxMaxima logs before its log window exists is held by wxm::EarlyLog
+# instead of wxWidgets' default wxLogGui, which showed it in a modal message
+# box when the log window was created and hung the first --batch run of every
+# Windows CI job.
+add_executable(test_EarlyLog
+    test_EarlyLog.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_EarlyLog PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_EarlyLog PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME EarlyLog
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EarlyLog>")
+
 # The "Save As" dialog has to propose a file name whose extension agrees with
 # the file type it shows: wxGTK appends the first type's extension to a name
 # that has none, and a .wxm document got saved as .wxmx (GH #2440).
@@ -1184,6 +1195,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME MatrixViewer
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MatrixViewer>")
+
+    # The viewer a double-click on a plot or image opens.
+    add_executable(test_PlotViewer
+        test_PlotViewer.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PlotViewer PUBLIC cxx_std_20)
+    target_link_libraries(test_PlotViewer PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PlotViewer
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PlotViewer>")
 
     # Output changing outside the window shows no wrong frame and, below the
     # window, causes no repaint.

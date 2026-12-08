@@ -619,7 +619,7 @@ void ConfigDialogue::SetCheckboxValues() {
     AiProviderKind fixedKinds[] = {AiProviderKind::Anthropic, AiProviderKind::OpenAI,
                                    AiProviderKind::Google, AiProviderKind::Qwen,
                                    AiProviderKind::GitHubModels, AiProviderKind::DeepSeek,
-                                   AiProviderKind::OpenRouter};
+                                   AiProviderKind::OpenRouter, AiProviderKind::Hetzner};
     // No key is read here, or anywhere in this dialog: see
     // AiProviderUiRecord::apiKey.
     for (AiProviderKind kind : fixedKinds) {
@@ -647,6 +647,9 @@ void ConfigDialogue::SetCheckboxValues() {
         break;
       case AiProviderKind::OpenRouter:
         rec.model = configuration->AiModelOpenRouter();
+        break;
+      case AiProviderKind::Hetzner:
+        rec.model = configuration->AiModelHetzner();
         break;
       default:
         break;
@@ -3214,6 +3217,9 @@ void ConfigDialogue::WriteSettings() {
         break;
       case AiProviderKind::OpenRouter:
         configuration->AiModelOpenRouter(rec.model);
+        break;
+      case AiProviderKind::Hetzner:
+        configuration->AiModelHetzner(rec.model);
         break;
       default:
         break;

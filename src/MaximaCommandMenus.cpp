@@ -2606,6 +2606,10 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_float){
     m_wxMaxima.MenuCommand(wxS("float(") + selection + wxS("), numer;"));
   }
+  else if(event.GetId() == EventIDs::popid_image_viewer){
+    if (const ImgCellBase *image = m_wxMaxima.GetWorksheet()->GetSelectedImgCellBase())
+      m_wxMaxima.GetWorksheet()->OpenPlotViewer(*image);
+  }
   else if(event.GetId() == EventIDs::popid_image){
       if ((m_wxMaxima.GetWorksheet()->GetSelectionStart() == m_wxMaxima.GetWorksheet()->GetSelectionEnd()) &&
           (m_wxMaxima.GetWorksheet()->GetSelectionStart() != nullptr))
