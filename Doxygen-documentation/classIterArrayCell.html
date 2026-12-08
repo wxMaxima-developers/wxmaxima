@@ -73,6 +73,7 @@ $(function() {
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pub-attribs">Data Fields</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a>  </div>
   <div class="headertitle"><div class="title">IterArrayCell&lt; N &gt; Class Template Reference</div></div>
@@ -490,6 +491,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToRTF
 <tr class="memitem:aba177c2ea619f57265f1fecc7a8cd681"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#aba177c2ea619f57265f1fecc7a8cd681">ToTeX</a> () const</td></tr>
 <tr class="memdesc:aba177c2ea619f57265f1fecc7a8cd681"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to its LaTeX representation.  <br /></td></tr>
 <tr class="separator:aba177c2ea619f57265f1fecc7a8cd681"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae49c7ac1f070e992058117f2b1e34ff1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#ae49c7ac1f070e992058117f2b1e34ff1">TeXLinear</a> () const</td></tr>
+<tr class="memdesc:ae49c7ac1f070e992058117f2b1e34ff1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this cell is exported in the linear form the export's layout chose.  <br /></td></tr>
+<tr class="separator:ae49c7ac1f070e992058117f2b1e34ff1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a198fc5cac321c9b5d12f5e069812513a"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a198fc5cac321c9b5d12f5e069812513a">ToTypst</a> () const</td></tr>
 <tr class="memdesc:a198fc5cac321c9b5d12f5e069812513a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to Typst maths (GH #2687)  <br /></td></tr>
 <tr class="separator:a198fc5cac321c9b5d12f5e069812513a"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -710,6 +714,9 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>OMML2RTF</
 <tr class="memitem:a8f041dd6aa0665df08a23e570b0f858c"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a8f041dd6aa0665df08a23e570b0f858c">TeXNeedsGrowingDelimiters</a> (const wxString &amp;tex)</td></tr>
 <tr class="memdesc:a8f041dd6aa0665df08a23e570b0f858c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether delimiters around this LaTeX need to grow with their contents.  <br /></td></tr>
 <tr class="separator:a8f041dd6aa0665df08a23e570b0f858c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae583b5e7b2ef32efd2bff12258a6c4f1"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#ae583b5e7b2ef32efd2bff12258a6c4f1">TeXLineBreaks</a> (const wxString &amp;tex, bool *broken=nullptr)</td></tr>
+<tr class="memdesc:ae583b5e7b2ef32efd2bff12258a6c4f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the texSoftBreak marks of an equation by line breaks.  <br /></td></tr>
+<tr class="separator:ae583b5e7b2ef32efd2bff12258a6c4f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6ea50434cf209c0179201dfaae87cb5c"><td class="memItemLeft" align="right" valign="top"><a id="a6ea50434cf209c0179201dfaae87cb5c" name="a6ea50434cf209c0179201dfaae87cb5c"></a>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>RTFescape</b> (wxString, bool MarkDown=false)</td></tr>
 <tr class="memdesc:a6ea50434cf209c0179201dfaae87cb5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escape a string for RTF. <br /></td></tr>
@@ -740,6 +747,12 @@ Data Fields</h2></td></tr>
 <tr class="memitem:af8c3226bf8b056c37cf8cefb27354a42"><td class="memItemLeft" align="right" valign="top"><a id="af8c3226bf8b056c37cf8cefb27354a42" name="af8c3226bf8b056c37cf8cefb27354a42"></a>
 std::array&lt; std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;, N &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>inner</b></td></tr>
 <tr class="separator:af8c3226bf8b056c37cf8cefb27354a42"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a26dd1408ccf26fa099468b1cbe6cd3ca"><td class="memItemLeft" align="right" valign="top">static constexpr wxChar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a26dd1408ccf26fa099468b1cbe6cd3ca">texSoftBreak</a> = 0xE000</td></tr>
+<tr class="memdesc:a26dd1408ccf26fa099468b1cbe6cd3ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Marks a line break the export's layout made, in the middle of TeX code.  <br /></td></tr>
+<tr class="separator:a26dd1408ccf26fa099468b1cbe6cd3ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -3897,6 +3910,80 @@ template&lt;int N&gt; </div>
 
 </div>
 </div>
+<a id="ae49c7ac1f070e992058117f2b1e34ff1" name="ae49c7ac1f070e992058117f2b1e34ff1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae49c7ac1f070e992058117f2b1e34ff1">&#9670;&#160;</a></span>TeXLinear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Cell::TeXLinear </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether this cell is exported in the linear form the export's layout chose. </p>
+<p>True only for the LaTeX export's own layout (<a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a>:: TeXFollowsLayout()), and only if that layout showed this cell in its linear form because the 2<a class="el" href="classD.html">D</a> one was wider than a LaTeX page. </p>
+
+</div>
+</div>
+<a id="ae583b5e7b2ef32efd2bff12258a6c4f1" name="ae583b5e7b2ef32efd2bff12258a6c4f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae583b5e7b2ef32efd2bff12258a6c4f1">&#9670;&#160;</a></span>TeXLineBreaks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::TeXLineBreaks </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>tex</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool *&#160;</td>
+          <td class="paramname"><em>broken</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Replace the texSoftBreak marks of an equation by line breaks. </p>
+<p><a class="el" href="classA.html">A</a> line break (\ in a multline) is only allowed at the top level of the equation: inside braces, \left...\right or an environment (a pmatrix, say) it either is a TeX error or means something else. So a mark there is dropped, and the rest become "\\" and a newline.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tex</td><td>The equation's contents. </td></tr>
+    <tr><td class="paramname">broken</td><td>Set to whether any line break was kept. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a8f041dd6aa0665df08a23e570b0f858c" name="a8f041dd6aa0665df08a23e570b0f858c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f041dd6aa0665df08a23e570b0f858c">&#9670;&#160;</a></span>TeXNeedsGrowingDelimiters()</h2>
 
@@ -4099,7 +4186,7 @@ template&lt;int N&gt; </div>
 
 <p>Convert this cell to its LaTeX representation. </p>
 
-<p>Reimplemented in <a class="el" href="classAbsCell.html#ab7605be56d0cb8ca5c1c182516b6e754">AbsCell</a>, <a class="el" href="classAtCell.html#ab3c8a3c2a7a7a52083092208a9222170">AtCell</a>, <a class="el" href="classAttachmentCell.html#aa908c939b5a7d05493eddf751ba73984">AttachmentCell</a>, <a class="el" href="classDiffCell.html#ae988ca013dff9e92b3e0bde89bee7a7d">DiffCell</a>, <a class="el" href="classEditorCell.html#a6d632aeeaaa9a69dd7f82fdb693ed1a9">EditorCell</a>, <a class="el" href="classExptCell.html#a1f927cde010b4e0836d97586f646865d">ExptCell</a>, <a class="el" href="classFracCell.html#a18c4dd26a63e5154e096195b24b58fd2">FracCell</a>, <a class="el" href="classFunCell.html#a7579b53a0843d5ac87209fe2681ed2ac">FunCell</a>, <a class="el" href="classGroupCell.html#a37fb80968a90257f8dfc49877b065fd3">GroupCell</a>, <a class="el" href="classImgCell.html#a66bb4d8ccff17290686d8c28724675fc">ImgCell</a>, <a class="el" href="classIntCell.html#a8d8b553f133bc75b8446de4f54cbb3a5">IntCell</a>, <a class="el" href="classIntervalCell.html#a066f492491b2566a8bd212ff8778808d">IntervalCell</a>, <a class="el" href="classLimitCell.html#a338efbd3aa01ed66098894af4cba7a77">LimitCell</a>, <a class="el" href="classListCell.html#ac2a0e09b1e9cdf7b2d2155b804fbba23">ListCell</a>, <a class="el" href="classMatrCell.html#a91bb94f5351ad934c1c41ec21a7e22c7">MatrCell</a>, <a class="el" href="classParenCell.html#a2a954553489508481830e520bd003471">ParenCell</a>, <a class="el" href="classSetCell.html#a0b21909e3674ea9700e2d00d11a18331">SetCell</a>, <a class="el" href="classSqrtCell.html#a9d17d8d728e09afad04559f80ec52b43">SqrtCell</a>, <a class="el" href="classSubCell.html#a457fa29d2ca332a78aede2922a2e97f5">SubCell</a>, <a class="el" href="classSubSupCell.html#a36aeba51afaace17e4b4cd871a4a565e">SubSupCell</a>, <a class="el" href="classSumCell.html#a71f9db330afdfce9a6b564fb597407da">SumCell</a>, <a class="el" href="classTextCell.html#a22ee78b7d0af748e1557c2893b50cdbb">TextCell</a>, and <a class="el" href="classImgCellBase.html#ad46f444ad93f01554b7b7f4faba65e0a">ImgCellBase</a>.</p>
+<p>Reimplemented in <a class="el" href="classAbsCell.html#ab7605be56d0cb8ca5c1c182516b6e754">AbsCell</a>, <a class="el" href="classAtCell.html#ab3c8a3c2a7a7a52083092208a9222170">AtCell</a>, <a class="el" href="classAttachmentCell.html#aa908c939b5a7d05493eddf751ba73984">AttachmentCell</a>, <a class="el" href="classDiffCell.html#ae988ca013dff9e92b3e0bde89bee7a7d">DiffCell</a>, <a class="el" href="classEditorCell.html#a6d632aeeaaa9a69dd7f82fdb693ed1a9">EditorCell</a>, <a class="el" href="classExptCell.html#a1f927cde010b4e0836d97586f646865d">ExptCell</a>, <a class="el" href="classFracCell.html#a18c4dd26a63e5154e096195b24b58fd2">FracCell</a>, <a class="el" href="classFunCell.html#a7579b53a0843d5ac87209fe2681ed2ac">FunCell</a>, <a class="el" href="classGroupCell.html#a37fb80968a90257f8dfc49877b065fd3">GroupCell</a>, <a class="el" href="classImgCell.html#a66bb4d8ccff17290686d8c28724675fc">ImgCell</a>, <a class="el" href="classIntCell.html#a8d8b553f133bc75b8446de4f54cbb3a5">IntCell</a>, <a class="el" href="classIntervalCell.html#a066f492491b2566a8bd212ff8778808d">IntervalCell</a>, <a class="el" href="classLimitCell.html#a338efbd3aa01ed66098894af4cba7a77">LimitCell</a>, <a class="el" href="classListCell.html#ac2a0e09b1e9cdf7b2d2155b804fbba23">ListCell</a>, <a class="el" href="classLongNumberCell.html#a5533cb60c9724b9bf7545072b16ee70f">LongNumberCell</a>, <a class="el" href="classMatrCell.html#a91bb94f5351ad934c1c41ec21a7e22c7">MatrCell</a>, <a class="el" href="classParenCell.html#a2a954553489508481830e520bd003471">ParenCell</a>, <a class="el" href="classSetCell.html#a0b21909e3674ea9700e2d00d11a18331">SetCell</a>, <a class="el" href="classSqrtCell.html#a9d17d8d728e09afad04559f80ec52b43">SqrtCell</a>, <a class="el" href="classSubCell.html#a457fa29d2ca332a78aede2922a2e97f5">SubCell</a>, <a class="el" href="classSubSupCell.html#a36aeba51afaace17e4b4cd871a4a565e">SubSupCell</a>, <a class="el" href="classSumCell.html#a71f9db330afdfce9a6b564fb597407da">SumCell</a>, <a class="el" href="classTextCell.html#a22ee78b7d0af748e1557c2893b50cdbb">TextCell</a>, and <a class="el" href="classImgCellBase.html#ad46f444ad93f01554b7b7f4faba65e0a">ImgCellBase</a>.</p>
 
 </div>
 </div>
@@ -4386,6 +4473,31 @@ template&lt;int N&gt; </div>
 <object type="image/svg+xml" data="CellGeometry.svg" style="pointer-events: none;"></object>
 </div>
  
+</div>
+</div>
+<a id="a26dd1408ccf26fa099468b1cbe6cd3ca" name="a26dd1408ccf26fa099468b1cbe6cd3ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a26dd1408ccf26fa099468b1cbe6cd3ca">&#9670;&#160;</a></span>texSoftBreak</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr wxChar Cell::texSoftBreak = 0xE000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Marks a line break the export's layout made, in the middle of TeX code. </p>
+<p>Only written while <a class="el" href="classConfiguration.html#a48b49319c6918c5d1b1cbe7b117ca580" title="Whether the LaTeX export follows this configuration&#39;s line breaking.">Configuration::TeXFollowsLayout()</a> is set, by <a class="el" href="classCell.html#a53e936f39dbadd77e21fc51f91d0d14c" title="Convert this list to its LaTeX representation.">ListToTeX()</a> and GroupCell::ToTeXCodeCell(). <a class="el" href="classCell.html#ae583b5e7b2ef32efd2bff12258a6c4f1" title="Replace the texSoftBreak marks of an equation by line breaks.">TeXLineBreaks()</a> turns it into a real line break or drops it, once the whole equation is known. </p>
+
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>

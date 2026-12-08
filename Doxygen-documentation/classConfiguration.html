@@ -1401,6 +1401,12 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>Display2d_Unicode</b>
 <tr class="memitem:ab3b6d82149ce07df766d0ca5694bce8d"><td class="memItemLeft" align="right" valign="top"><a id="ab3b6d82149ce07df766d0ca5694bce8d" name="ab3b6d82149ce07df766d0ca5694bce8d"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>GnuplotCommand</b> (const wxString &amp;command)</td></tr>
 <tr class="separator:ab3b6d82149ce07df766d0ca5694bce8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a48b49319c6918c5d1b1cbe7b117ca580"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a48b49319c6918c5d1b1cbe7b117ca580">TeXFollowsLayout</a> () const</td></tr>
+<tr class="memdesc:a48b49319c6918c5d1b1cbe7b117ca580"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the LaTeX export follows this configuration's line breaking.  <br /></td></tr>
+<tr class="separator:a48b49319c6918c5d1b1cbe7b117ca580"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aff51477779fde02c7e4b8d79868b8c89"><td class="memItemLeft" align="right" valign="top"><a id="aff51477779fde02c7e4b8d79868b8c89" name="aff51477779fde02c7e4b8d79868b8c89"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>TeXFollowsLayout</b> (bool follow)</td></tr>
+<tr class="separator:aff51477779fde02c7e4b8d79868b8c89"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a438941a2141859465dc530b76f644b37"><td class="memItemLeft" align="right" valign="top"><a id="a438941a2141859465dc530b76f644b37" name="a438941a2141859465dc530b76f644b37"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>TexPreamble</b> () const</td></tr>
 <tr class="separator:a438941a2141859465dc530b76f644b37"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3523,6 +3529,34 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Hands out the list of files to save, leaving it empty. </p>
 <p>Lets something that needs the list for itself (the XML on the clipboard, which is rendered whenever a program asks for it) put back whatever a .wxmx being saved at the same time had collected so far. </p>
+
+</div>
+</div>
+<a id="a48b49319c6918c5d1b1cbe7b117ca580" name="a48b49319c6918c5d1b1cbe7b117ca580"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48b49319c6918c5d1b1cbe7b117ca580">&#9670;&#160;</a></span>TeXFollowsLayout()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Configuration::TeXFollowsLayout </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether the LaTeX export follows this configuration's line breaking. </p>
+<p>Only set on the private configuration <a class="el" href="WorksheetExport_8h.html#aca9ac4c16eb950a439cf6f86018638a9" title="Export the tree to a LaTeX document; images go to a &lt;name&gt;_img directory.">WorksheetExport::ExportToTeX()</a> lays a copy of the worksheet out with, for the width of a LaTeX page. Then a fraction, root or parenthesis that layout had to show in its linear form is exported in that form, and a line break the layout made becomes one in the equation, where LaTeX allows one. Everywhere else (Copy as LaTeX, the screen) the export ignores the window's line breaking (GH #408). Not copied by the copy constructor. </p>
 
 </div>
 </div>

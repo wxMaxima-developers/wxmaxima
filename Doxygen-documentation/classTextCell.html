@@ -73,6 +73,7 @@ $(function() {
 <a href="#nested-classes">Data Structures</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-types">Protected Types</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -557,6 +558,9 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToOMM
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToRTF</b> (bool startofline=false) const</td></tr>
 <tr class="memdesc:a6c309b887b9af0859267eb491f099fa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this list to an RTF representation. <br /></td></tr>
 <tr class="separator:a6c309b887b9af0859267eb491f099fa5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae49c7ac1f070e992058117f2b1e34ff1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#ae49c7ac1f070e992058117f2b1e34ff1">TeXLinear</a> () const</td></tr>
+<tr class="memdesc:ae49c7ac1f070e992058117f2b1e34ff1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this cell is exported in the linear form the export's layout chose.  <br /></td></tr>
+<tr class="separator:ae49c7ac1f070e992058117f2b1e34ff1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a46a532b8571add09c58a65540ad60af8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a46a532b8571add09c58a65540ad60af8">Unbreak</a> () const</td></tr>
 <tr class="memdesc:a46a532b8571add09c58a65540ad60af8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Undo breaking this cell into multiple lines.  <br /></td></tr>
 <tr class="separator:a46a532b8571add09c58a65540ad60af8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -774,6 +778,9 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>OMML2RTF</
 <tr class="memitem:a8f041dd6aa0665df08a23e570b0f858c"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a8f041dd6aa0665df08a23e570b0f858c">TeXNeedsGrowingDelimiters</a> (const wxString &amp;tex)</td></tr>
 <tr class="memdesc:a8f041dd6aa0665df08a23e570b0f858c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether delimiters around this LaTeX need to grow with their contents.  <br /></td></tr>
 <tr class="separator:a8f041dd6aa0665df08a23e570b0f858c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae583b5e7b2ef32efd2bff12258a6c4f1"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#ae583b5e7b2ef32efd2bff12258a6c4f1">TeXLineBreaks</a> (const wxString &amp;tex, bool *broken=nullptr)</td></tr>
+<tr class="memdesc:ae583b5e7b2ef32efd2bff12258a6c4f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the texSoftBreak marks of an equation by line breaks.  <br /></td></tr>
+<tr class="separator:ae583b5e7b2ef32efd2bff12258a6c4f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6ea50434cf209c0179201dfaae87cb5c"><td class="memItemLeft" align="right" valign="top"><a id="a6ea50434cf209c0179201dfaae87cb5c" name="a6ea50434cf209c0179201dfaae87cb5c"></a>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>RTFescape</b> (wxString, bool MarkDown=false)</td></tr>
 <tr class="memdesc:a6ea50434cf209c0179201dfaae87cb5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escape a string for RTF. <br /></td></tr>
@@ -798,6 +805,12 @@ static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetLiveInsta
 <tr class="memitem:a8bfda3eea863ca19ba9e99c0e8131ff5"><td class="memItemLeft" align="right" valign="top"><a id="a8bfda3eea863ca19ba9e99c0e8131ff5" name="a8bfda3eea863ca19ba9e99c0e8131ff5"></a>
 static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetLiveControlBlockInstanceCount</b> ()</td></tr>
 <tr class="separator:a8bfda3eea863ca19ba9e99c0e8131ff5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a26dd1408ccf26fa099468b1cbe6cd3ca"><td class="memItemLeft" align="right" valign="top">static constexpr wxChar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a26dd1408ccf26fa099468b1cbe6cd3ca">texSoftBreak</a> = 0xE000</td></tr>
+<tr class="memdesc:a26dd1408ccf26fa099468b1cbe6cd3ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Marks a line break the export's layout made, in the middle of TeX code.  <br /></td></tr>
+<tr class="separator:a26dd1408ccf26fa099468b1cbe6cd3ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-types" name="pro-types"></a>
 Protected Types</h2></td></tr>
@@ -4373,6 +4386,80 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 </div>
 </div>
+<a id="ae49c7ac1f070e992058117f2b1e34ff1" name="ae49c7ac1f070e992058117f2b1e34ff1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae49c7ac1f070e992058117f2b1e34ff1">&#9670;&#160;</a></span>TeXLinear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Cell::TeXLinear </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether this cell is exported in the linear form the export's layout chose. </p>
+<p>True only for the LaTeX export's own layout (<a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a>:: TeXFollowsLayout()), and only if that layout showed this cell in its linear form because the 2<a class="el" href="classD.html">D</a> one was wider than a LaTeX page. </p>
+
+</div>
+</div>
+<a id="ae583b5e7b2ef32efd2bff12258a6c4f1" name="ae583b5e7b2ef32efd2bff12258a6c4f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae583b5e7b2ef32efd2bff12258a6c4f1">&#9670;&#160;</a></span>TeXLineBreaks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::TeXLineBreaks </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>tex</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool *&#160;</td>
+          <td class="paramname"><em>broken</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Replace the texSoftBreak marks of an equation by line breaks. </p>
+<p><a class="el" href="classA.html">A</a> line break (\ in a multline) is only allowed at the top level of the equation: inside braces, \left...\right or an environment (a pmatrix, say) it either is a TeX error or means something else. So a mark there is dropped, and the rest become "\\" and a newline.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tex</td><td>The equation's contents. </td></tr>
+    <tr><td class="paramname">broken</td><td>Set to whether any line break was kept. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a8f041dd6aa0665df08a23e570b0f858c" name="a8f041dd6aa0665df08a23e570b0f858c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f041dd6aa0665df08a23e570b0f858c">&#9670;&#160;</a></span>TeXNeedsGrowingDelimiters()</h2>
 
@@ -4992,6 +5079,31 @@ template&lt;typename RunFunc &gt; </div>
 <object type="image/svg+xml" data="CellGeometry.svg" style="pointer-events: none;"></object>
 </div>
  
+</div>
+</div>
+<a id="a26dd1408ccf26fa099468b1cbe6cd3ca" name="a26dd1408ccf26fa099468b1cbe6cd3ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a26dd1408ccf26fa099468b1cbe6cd3ca">&#9670;&#160;</a></span>texSoftBreak</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr wxChar Cell::texSoftBreak = 0xE000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Marks a line break the export's layout made, in the middle of TeX code. </p>
+<p>Only written while <a class="el" href="classConfiguration.html#a48b49319c6918c5d1b1cbe7b117ca580" title="Whether the LaTeX export follows this configuration&#39;s line breaking.">Configuration::TeXFollowsLayout()</a> is set, by <a class="el" href="classCell.html#a53e936f39dbadd77e21fc51f91d0d14c" title="Convert this list to its LaTeX representation.">ListToTeX()</a> and GroupCell::ToTeXCodeCell(). <a class="el" href="classCell.html#ae583b5e7b2ef32efd2bff12258a6c4f1" title="Replace the texSoftBreak marks of an equation by line breaks.">TeXLineBreaks()</a> turns it into a real line break or drops it, once the whole equation is known. </p>
+
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
