@@ -1542,7 +1542,7 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaDefa
 <tr class="memdesc:a408780614dd19920537cfdc7310115f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The auto-detected maxima location. <br /></td></tr>
 <tr class="separator:a408780614dd19920537cfdc7310115f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a970cab8c8c88114f5bb0a5062f4e7f"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a2a970cab8c8c88114f5bb0a5062f4e7f">FindProgram</a> (const wxString &amp;location)</td></tr>
-<tr class="memdesc:a2a970cab8c8c88114f5bb0a5062f4e7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Could a maxima binary be found in the path we expect it to be in?  <br /></td></tr>
+<tr class="memdesc:a2a970cab8c8c88114f5bb0a5062f4e7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds a program (<a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, a help browser) the user named.  <br /></td></tr>
 <tr class="separator:a2a970cab8c8c88114f5bb0a5062f4e7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a12fefa90a95f9790c3c0670b8a0e7c16"><td class="memItemLeft" align="right" valign="top"><a id="a12fefa90a95f9790c3c0670b8a0e7c16" name="a12fefa90a95f9790c3c0670b8a0e7c16"></a>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>MathJaXURL_Auto</b> ()</td></tr>
@@ -2048,13 +2048,14 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 </table>
 </div><div class="memdoc">
 
-<p>Could a maxima binary be found in the path we expect it to be in? </p>
+<p>Finds a program (<a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, a help browser) the user named. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">location</td><td>The location to search for maxima in. If location == wxEmptyString the default location from the configuration is taken. </td></tr>
+    <tr><td class="paramname">location</td><td><a class="el" href="classA.html">A</a> path to the program, which is returned if the file exists, or a bare program name, which is looked for next to the <a class="el" href="classwxMaxima.html">wxMaxima</a> executable (on macOS: in the bundle's resources) and in the PATH &ndash; but never in the current directory, where anyone who can put a file next to a worksheet could plant one. </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>The program's path, or an empty string if it wasn't found. </dd></dl>
 
 </div>
 </div>
