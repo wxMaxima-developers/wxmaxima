@@ -73,6 +73,8 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li>LaTeX export: 2-<a class="el" href="classD.html">D</a> output from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 5.49 and newer, which draws fraction bars, matrices, sums and integrals with box-drawing characters, no longer stops pdfLaTeX ("Unicode character U+2500 not set up for use with
+  LaTeX") or leaves gaps with LuaLaTeX and XeLaTeX. These characters are exported as the ASCII characters that look most like them.</li>
 <li>Opening or evaluating a worksheet with several SVG plots could crash <a class="el" href="classwxMaxima.html">wxMaxima</a> at random ("invalid ref data count", "realloc(): invalid old
   size"): the threads loading the images asked the display for its resolution, which only the GUI thread may do. Seen with GTK 4.</li>
 <li>New: a file dropped onto the worksheet is attached to it, at the place it was dropped, unless it is a worksheet (opened, as before) or an image (an image cell, as before; now also where it was dropped). Ctrl (Cmd on macOS) attaches worksheets and images too, and a drag with the right mouse button asks what to do. Such files used to be refused.</li>
