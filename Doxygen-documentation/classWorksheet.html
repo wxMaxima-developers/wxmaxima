@@ -332,6 +332,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnDoubleClick</b> (wx
 <tr class="memitem:af86fb25866f4cab33400cb1ad436b308"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#af86fb25866f4cab33400cb1ad436b308">OpenAttachmentAt</a> (wxPoint position)</td></tr>
 <tr class="memdesc:af86fb25866f4cab33400cb1ad436b308"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens the attached file at this point, if there is one.  <br /></td></tr>
 <tr class="separator:af86fb25866f4cab33400cb1ad436b308"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adae4b7127c82fd92bca56c3597e8c019"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#adae4b7127c82fd92bca56c3597e8c019">OpenPlotViewerAt</a> (wxPoint position)</td></tr>
+<tr class="memdesc:adae4b7127c82fd92bca56c3597e8c019"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a <a class="el" href="classPlotViewer.html" title="A window that shows a plot or image as large as the screen allows.">PlotViewer</a> if there is a plot or other image at this point.  <br /></td></tr>
+<tr class="separator:adae4b7127c82fd92bca56c3597e8c019"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acffe81a60752e326cb1eedbbb526cc8f"><td class="memItemLeft" align="right" valign="top"><a id="acffe81a60752e326cb1eedbbb526cc8f" name="acffe81a60752e326cb1eedbbb526cc8f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>OpenPlotViewer</b> (const <a class="el" href="classImgCellBase.html">ImgCellBase</a> &amp;image)</td></tr>
+<tr class="memdesc:acffe81a60752e326cb1eedbbb526cc8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a <a class="el" href="classPlotViewer.html" title="A window that shows a plot or image as large as the screen allows.">PlotViewer</a> showing this image (for an animation: its current frame) <br /></td></tr>
+<tr class="separator:acffe81a60752e326cb1eedbbb526cc8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75438158a4e03dc3e6dde313f9fd1b8b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a75438158a4e03dc3e6dde313f9fd1b8b">OnCharInActive</a> (wxKeyEvent &amp;event)</td></tr>
 <tr class="memdesc:a75438158a4e03dc3e6dde313f9fd1b8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Key pressed inside a cell.  <br /></td></tr>
 <tr class="separator:a75438158a4e03dc3e6dde313f9fd1b8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3429,6 +3436,33 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="adae4b7127c82fd92bca56c3597e8c019" name="adae4b7127c82fd92bca56c3597e8c019"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adae4b7127c82fd92bca56c3597e8c019">&#9670;&#160;</a></span>OpenPlotViewerAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Worksheet::OpenPlotViewerAt </td>
+          <td>(</td>
+          <td class="paramtype">wxPoint&#160;</td>
+          <td class="paramname"><em>position</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens a <a class="el" href="classPlotViewer.html" title="A window that shows a plot or image as large as the screen allows.">PlotViewer</a> if there is a plot or other image at this point. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td><a class="el" href="classA.html">A</a> point in window (scrolled) coordinates </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if a viewer was opened </dd></dl>
 
 </div>
 </div>

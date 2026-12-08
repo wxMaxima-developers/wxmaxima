@@ -143,6 +143,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>LoadImage</b> (const 
 <tr class="separator:a25665db1434fcd8079ed426c8cdda73e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8bdf748c5c666e56cdea9618782a5f58"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a8bdf748c5c666e56cdea9618782a5f58">GetPPI</a> () const override</td></tr>
 <tr class="separator:a8bdf748c5c666e56cdea9618782a5f58"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aabf8d8abcf963292897184adbfc7cd5a"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classImage.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#aabf8d8abcf963292897184adbfc7cd5a">GetDisplayedImage</a> () const override</td></tr>
+<tr class="memdesc:aabf8d8abcf963292897184adbfc7cd5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image this cell currently shows: for an animation, the frame on screen.  <br /></td></tr>
+<tr class="separator:aabf8d8abcf963292897184adbfc7cd5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0b30e1f79216dd84c26f793e5bf82cfa"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a0b30e1f79216dd84c26f793e5bf82cfa">GetOriginalWidth</a> () const override</td></tr>
 <tr class="separator:a0b30e1f79216dd84c26f793e5bf82cfa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4b25d5e3f1b065b1cc2c47c19d4115a7"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a4b25d5e3f1b065b1cc2c47c19d4115a7">GetOriginalHeight</a> () const override</td></tr>
@@ -2141,6 +2144,36 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 <p>only <a class="el" href="classExptCell.html" title="This cell represents a exp() or e^x-construct.">ExptCell</a> and <a class="el" href="classSubSupCell.html">SubSupCell</a> override this - and this function seems to be used by fractions that represent an diff() command. </p>
 
 <p>Reimplemented in <a class="el" href="classExptCell.html#a0c22d0e6e482ad329735962d9d76bea2">ExptCell</a>, and <a class="el" href="classSubSupCell.html#ab14d3d93fff786652d5a3740f1a6d602">SubSupCell</a>.</p>
+
+</div>
+</div>
+<a id="aabf8d8abcf963292897184adbfc7cd5a" name="aabf8d8abcf963292897184adbfc7cd5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabf8d8abcf963292897184adbfc7cd5a">&#9670;&#160;</a></span>GetDisplayedImage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="classImage.html">Image</a> &gt; ImgCell::GetDisplayedImage </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The image this cell currently shows: for an animation, the frame on screen. </p>
+<p>nullptr if there is none. Used by the plot viewer, which copies it. </p>
+
+<p>Implements <a class="el" href="classImgCellBase.html#a8e7acbba5f1ae48ab1d4883f63b7f07f">ImgCellBase</a>.</p>
 
 </div>
 </div>
@@ -4277,7 +4310,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 </div><div class="memdoc">
 
 <p>Allows to change the text a <a class="el" href="classTextCell.html" title="A Text cell.">TextCell</a> contains. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000005">Todo:</a></b></dt><dd>Do we ever use this function? </dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000004">Todo:</a></b></dt><dd>Do we ever use this function? </dd></dl>
 
 </div>
 </div>
