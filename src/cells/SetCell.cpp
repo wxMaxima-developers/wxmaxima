@@ -118,7 +118,9 @@ wxString SetCell::ToMatlab() const {
 
 wxString SetCell::ToTeX() const {
   const wxString inner = m_innerCell->ListToTeX();
-  if (TeXNeedsGrowingDelimiters(inner))
+  // In the linear form the export's layout chose (TeXLinear()) the line may
+  // break between the elements, which \\left...\\right doesn't allow.
+  if ((!TeXLinear()) && TeXNeedsGrowingDelimiters(inner))
     return wxS("\\left\\{ ") + inner + wxS("\\right\\} ");
   // Escaped: bare braces would only group the contents, not draw any
   return wxS("\\{") + inner + wxS("\\}");

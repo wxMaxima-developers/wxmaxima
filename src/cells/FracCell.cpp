@@ -299,12 +299,16 @@ wxString FracCell::ToTeX() const {
   } else {
     const wxString num = Num()->ListToTeX();
     const wxString denom = Denom()->ListToTeX();
-    if (std::max(TeXFracNestingDepth(num), TeXFracNestingDepth(denom)) <
-        maxTeXFracNesting)
+    // TeXLinear(): too wide for a LaTeX page, so in the linear form, in
+    // which LaTeX may break the line.
+    if ((!TeXLinear()) &&
+        (std::max(TeXFracNestingDepth(num), TeXFracNestingDepth(denom)) <
+         maxTeXFracNesting))
       s = wxS("\\frac{") + num + wxS("}{") + denom + wxS("}");
     else {
-      // Too deep for a \\frac: see maxTeXFracNesting. Plain parentheses,
-      // since \\left( ... \\right) nest boxes, too.
+      // Too deep for a \\frac (see maxTeXFracNesting) or too wide. Plain
+      // parentheses, since \\left( ... \\right) nest boxes, too, and allow
+      // no line break inside.
       auto operand = [](const wxString &tex) {
         for (const wxUniChar c : tex)
           if (!wxIsalnum(c))

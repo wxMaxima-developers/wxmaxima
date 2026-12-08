@@ -1524,13 +1524,20 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
     // mode it needs.
     bool mathMode = false;
     bool asciiArt = false;
-    auto openMath = [&str, &mathMode]() {
+    // Where the contents of the open equation start in str
+    size_t mathStart = 0;
+    // Whether the open equation has more than its label yet
+    bool mathContents = false;
+    const wxString displayMath = wxS("\\[\\displaystyle ");
+    auto openMath = [&str, &mathMode, &mathStart, &displayMath]() {
       if (mathMode)
         return;
-      str += wxS("\\[\\displaystyle ");
+      str += displayMath;
+      mathStart = str.Length();
       mathMode = true;
     };
-    auto closeMath = [&str, &mathMode]() {
+    auto closeMath = [&str, &mathMode, &mathStart, &mathContents,
+                      &displayMath]() {
       if (!mathMode)
         return;
       // Math mode is only ever opened right before something is written into
@@ -1538,8 +1545,21 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
       // line, which ends a paragraph, and a paragraph can't end in maths.
       while (str.EndsWith(wxS("\n")))
         str.RemoveLast();
-      str += wxS("\n\\]");
+      // The line breaks the export's layout made (only marked if
+      // Configuration::TeXFollowsLayout()): a display can't break, a
+      // multline can.
+      bool broken = false;
+      const wxString contents =
+        Cell::TeXLineBreaks(str.Mid(mathStart), &broken);
+      str.Truncate(mathStart);
+      if (broken) {
+        str.Truncate(mathStart - displayMath.Length());
+        str += wxS("\\begin{multline*}\n") + contents +
+          wxS("\n\\end{multline*}");
+      } else
+        str += contents + wxS("\n\\]");
       mathMode = false;
+      mathContents = false;
     };
     auto openVerbatim = [&str, &asciiArt]() {
       if (asciiArt)
@@ -1660,8 +1680,13 @@ wxString GroupCell::ToTeXCodeCell(const wxString &imgDir, const wxString &filena
           const wxString tex = tmp.ToTeX();
           if (tex.IsEmpty())
             break;
+          // A line break the export's layout made (see closeMath)
+          if (mathMode && mathContents && tmp.BreakLineHere() &&
+              m_configuration->TeXFollowsLayout())
+            str += Cell::texSoftBreak;
           openMath();
           str += tex;
+          mathContents = true;
           break;
         }
         }
