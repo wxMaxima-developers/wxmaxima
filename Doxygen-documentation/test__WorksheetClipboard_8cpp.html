@@ -110,8 +110,10 @@ $(function() {
 <code>#include &quot;cells/LabelCell.h&quot;</code><br />
 <code>#include &quot;cells/TextCell.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="AttachmentSource_8h_source.html">AttachmentSource.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ClipboardText_8h_source.html">ClipboardText.h</a>&quot;</code><br />
 <code>#include &quot;WXMXformat.h&quot;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;clocale&gt;</code><br />
 <code>#include &lt;cstdlib&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -140,6 +142,9 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a39b43af47bfd72829cf9056b460224bb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__WorksheetClipboard_8cpp.html#a39b43af47bfd72829cf9056b460224bb">SCENARIO</a> (&quot;Every text flavour on the clipboard carries the text (GH #2748)&quot;)</td></tr>
+<tr class="memdesc:a39b43af47bfd72829cf9056b460224bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every text flavour carries the text, even where the locale can't encode it.  <br /></td></tr>
+<tr class="separator:a39b43af47bfd72829cf9056b460224bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a63f5b9b4602b3363a6f5cfd8981a4719"><td class="memItemLeft" align="right" valign="top"><a id="a63f5b9b4602b3363a6f5cfd8981a4719" name="a63f5b9b4602b3363a6f5cfd8981a4719"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The whole-cell (cut/copy-cells) clipboard object is well-formed&quot;)</td></tr>
 <tr class="separator:a63f5b9b4602b3363a6f5cfd8981a4719"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -206,8 +211,29 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, ch
 <p>GH #2265/#2266/#2267: "Copy as HTML" &ndash; WorksheetExport:: SelectionToSelfContainedHTML() renders a <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a> range into one self-contained HTML document (inline &lt;style&gt;, no external file references), for <a class="el" href="classWorksheet.html#a447b7bced78df7d08a21fd070c7e765a" title="Copy a self-contained HTML version (inline CSS, base64-embedded images – see WorksheetExport::Selecti...">Worksheet::CopyHTML()</a>'s dedicated context-menu command. It can't itself be exercised via the real system clipboard here (same headless-unfriendly reason as the rest of this file), but it is a pure function of the cell tree, so it is tested directly: the returned document must carry its own stylesheet inline and never point at a file outside itself, and it must clean up whatever private scratch directory it used to render into.</p>
 <p>GH #2474: copied cells are also offered as one self-contained XML document (Format::CellsToXMLDocument()) &ndash; the XML of a .wxmx, with the images that a .wxmx keeps beside it in the zip carried inside, base64 encoded. It keeps what the .wxm loses: text formatting, output, images. Pinned here: it is offered, it round-trips through Format::TreeFromXMLDocument(), and making it doesn't disturb a .wxmx being saved at the same time. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="a39b43af47bfd72829cf9056b460224bb" name="a39b43af47bfd72829cf9056b460224bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39b43af47bfd72829cf9056b460224bb">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">SCENARIO </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Every text flavour on the clipboard carries the text (GH #2748)&quot;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Every text flavour carries the text, even where the locale can't encode it. </p>
+<p>GTK offers wxTextDataObject's text as STRING, too, encoded in the <a class="el" href="classC.html">C</a> library's locale, which fails for non-ASCII text in the "C" locale. Before wxWidgets 3.3.4 a composite hid that by handing every format its child's preferred-format bytes; since 3.3.4 the STRING flavour came out empty and the scenarios above failed (GH #2748). The object is asked directly here, as 3.3.4's composite does, so wxWidgets 3.2 catches a regression, too. </p>
+
+</div>
+</div>
 <a id="a1207598dbe048e7dc0f5d1099e0ce272" name="a1207598dbe048e7dc0f5d1099e0ce272"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1207598dbe048e7dc0f5d1099e0ce272">&#9670;&#160;</a></span>SCENARIO()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1207598dbe048e7dc0f5d1099e0ce272">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
