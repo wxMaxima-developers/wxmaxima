@@ -88,6 +88,10 @@ if(PANDOC)
 			DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/wxmaxima.${FORMAT}"
 			COMMENT "Linking wxmaxima-en.${FORMAT} to wxmaxima.${FORMAT}")
 		add_custom_target(build_wxmaxima-en.${FORMAT} DEPENDS wxmaxima-en.${FORMAT})
+		# Xcode's build system refuses a custom command (here the one making
+		# wxmaxima.${FORMAT}) attached to two targets unless one of them
+		# depends on the other.
+		add_dependencies(build_wxmaxima-en.${FORMAT} build_${FILEBASENAME}.${FORMAT})
 		add_dependencies(${FORMAT} build_wxmaxima-en.${FORMAT})
 		install(FILES "${CMAKE_CURRENT_BINARY_DIR}/wxmaxima-en.${FORMAT}" DESTINATION share/doc/wxmaxima OPTIONAL)
 	endfunction()
