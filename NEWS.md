@@ -1,5 +1,9 @@
 # Current development version
 
+- The AI chat sidebar can use Hetzner's Inference API (EU-hosted, with
+  models such as GLM 5.3 and Aleph Alpha's Kolibri). Create an "Inference
+  Token" in a project of the Hetzner Console and paste it into the AI tab
+  of the configuration dialog.
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).

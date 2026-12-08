@@ -349,6 +349,7 @@ wxString AiProviderKindName(AiProviderKind kind) {
   case AiProviderKind::GitHubModels: return wxS("GitHub Models");
   case AiProviderKind::DeepSeek: return wxS("DeepSeek");
   case AiProviderKind::OpenRouter: return wxS("OpenRouter");
+  case AiProviderKind::Hetzner: return wxS("Hetzner");
   // A Custom provider's own display name is carried on the AiProvider
   // instance itself (AiProvider::SetDisplayName()/Name()), not derivable
   // from the kind alone -- this generic fallback is only ever seen if
@@ -443,6 +444,10 @@ wxString AiProviderDefaultModel(AiProviderKind kind) {
   // OpenRouter's own router, which picks a model per request. The one
   // default here that cannot go stale, since it names no model at all.
   case AiProviderKind::OpenRouter: return wxS("openrouter/auto");
+  // The model Hetzner's own examples use, and its cheapest chat model. Hetzner
+  // has no rolling alias; its model list also offers a lower-case second
+  // name ("z-ai/glm-5.3-flash"), but recommends the Hugging Face one.
+  case AiProviderKind::Hetzner: return wxS("zai-org/GLM-5.3-Flash");
   default: return wxEmptyString;
   }
 }
@@ -462,6 +467,9 @@ wxString AiProviderApiKeyUrl(AiProviderKind kind) {
     return wxS("https://github.com/settings/personal-access-tokens/new");
   case AiProviderKind::DeepSeek: return wxS("https://platform.deepseek.com/api_keys");
   case AiProviderKind::OpenRouter: return wxS("https://openrouter.ai/settings/keys");
+  // Inference Tokens belong to a project: open one, then "Inference" in its
+  // menu. There is no URL that reaches that page without picking a project.
+  case AiProviderKind::Hetzner: return wxS("https://console.hetzner.com/projects");
   default: return wxEmptyString;
   }
 }
@@ -477,6 +485,8 @@ wxString AiProviderModelListUrl(AiProviderKind kind) {
   case AiProviderKind::DeepSeek:
     return wxS("https://api-docs.deepseek.com/quick_start/pricing");
   case AiProviderKind::OpenRouter: return wxS("https://openrouter.ai/models");
+  case AiProviderKind::Hetzner:
+    return wxS("https://docs.hetzner.com/ai/inference-api/models/models-and-licences/");
   default: return wxEmptyString;
   }
 }
@@ -494,6 +504,8 @@ wxString AiProviderBaseUrl(AiProviderKind kind) {
   case AiProviderKind::DeepSeek: return wxS("https://api.deepseek.com/chat/completions");
   case AiProviderKind::OpenRouter:
     return wxS("https://openrouter.ai/api/v1/chat/completions");
+  case AiProviderKind::Hetzner:
+    return wxS("https://inference.hetzner.com/v1/chat/completions");
   default: return wxEmptyString;
   }
 }
@@ -525,7 +537,8 @@ std::shared_ptr<AiProvider> MakeAiProvider(AiProviderKind kind, const wxString &
       wxS("https://models.github.ai/inference/chat/completions"), apiKey, model);
   case AiProviderKind::DeepSeek:
   case AiProviderKind::OpenRouter:
-    // Both speak OpenAI's chat/completions shape with a Bearer key, so like
+  case AiProviderKind::Hetzner:
+    // All three speak OpenAI's chat/completions shape with a Bearer key, so like
     // GitHub Models they need nothing but their own URL. Taken from
     // AiProviderBaseUrl() rather than written out a second time: a second
     // copy of a constant is how Configuration's model defaults once drifted
