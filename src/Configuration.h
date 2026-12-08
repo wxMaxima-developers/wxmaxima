@@ -1409,11 +1409,14 @@ public:
   //! Sets the location of the web browser the user has detected.
   void HelpBrowserUserLocation(wxString helpBrowser) { m_helpBrowserUserLocation = std::move(helpBrowser);}
 
-  /*! Could a maxima binary be found in the path we expect it to be in?
+  /*! Finds a program (Maxima, a help browser) the user named.
 
-    \param location The location to search for maxima in.
-    If location == wxEmptyString the default location from the configuration
-    is taken.
+    \param location A path to the program, which is returned if the file
+    exists, or a bare program name, which is looked for next to the wxMaxima
+    executable (on macOS: in the bundle's resources) and in the PATH -- but
+    never in the current directory, where anyone who can put a file next to a
+    worksheet could plant one.
+    \return The program's path, or an empty string if it wasn't found.
   */
   static wxString FindProgram(const wxString &location);
 

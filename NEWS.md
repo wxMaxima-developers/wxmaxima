@@ -1,5 +1,10 @@
 # Current development version
 
+- Security: a bare program name, such as the default `maxima` on Linux, is
+  no longer looked for in the current directory first. Started from a
+  folder that contained a file named `maxima`, wxMaxima ran that file
+  instead of Maxima. Looking next to the wxMaxima executable also works
+  now: it used to append the name to the executable's own file name.
 - Security: the gnuplot commands a worksheet brings along with its plots
   are no longer trusted. "Pop out interactively" on a plot loaded from a
   file now asks first, as gnuplot commands can run programs. The file names
