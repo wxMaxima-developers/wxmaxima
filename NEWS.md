@@ -1,5 +1,8 @@
 # Current development version
 
+- An image that can't be inserted or dropped onto the worksheet now says
+  why: the file does not exist, isn't readable or is empty. All of these
+  used to show "No usable image data was found."
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
