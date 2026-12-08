@@ -1,5 +1,10 @@
 # Current development version
 
+- The manual can show animations, made automatically like its screenshots:
+  a scene in `info/screenshots/scenes` can type, press keys and wait for
+  Maxima, and wxMaxima records that as an animated PNG, which browsers play
+  and the PDF shows as a still. The first one shows a command being typed
+  and evaluated (issue #278).
 - Security: the MCP server (off by default) let web pages through whose
   site name only started with "localhost" or "127.0.0.1", such as
   `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
