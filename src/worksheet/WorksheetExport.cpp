@@ -775,6 +775,61 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
 \fi
 )TEX");
 
+  // Latin Modern has no Cyrillic, no arrows like U+2196, ... (testbench_simple
+  // has them all). On the Unicode engines a character the fonts lack is taken
+  // from a fallback font, if one is installed: LuaTeX's luaotfload looks every
+  // missing glyph up in a list of fonts; XeTeX has no such thing, so its
+  // interchar tokens switch to one font for whole blocks of characters (the
+  // same trick ucharclasses uses). TextCell::ToTeX() sets such letters in
+  // maths through \text{}, as the maths fonts would lack them, too. pdfLaTeX
+  // has no way to do this with the fonts it has.
+  output << wxS(R"TEX(\ifPDFTeX\else
+  % Letters and signs Latin Modern doesn't have (Cyrillic, arrows, ...) are
+  % taken from the first of these fonts that is installed and has them.
+  \def\wxmaximafallbackfonts{}
+  \def\wxmaximafallbackfirst{}
+  \def\wxmaximaaddfallback#1{%
+    \IfFontExistsTF{#1}{%
+      \ifx\wxmaximafallbackfirst\empty\def\wxmaximafallbackfirst{#1}\fi
+      \edef\wxmaximafallbackfonts{\wxmaximafallbackfonts "#1:mode=node;",}}{}}
+  \wxmaximaaddfallback{FreeSerif}
+  \wxmaximaaddfallback{DejaVu Serif}
+  \wxmaximaaddfallback{DejaVu Sans}
+  % XeTeX finds a font by its name only if fontconfig knows it, which may
+  % not be the case for the ones in TeX Live itself.
+  \ifXeTeX
+    \wxmaximaaddfallback{FreeSerif.otf}
+    \wxmaximaaddfallback{DejaVuSerif.ttf}
+  \fi
+  \ifx\wxmaximafallbackfirst\empty\else
+    \ifLuaTeX
+      % luaotfload looks each missing glyph up in the whole list.
+      \directlua{luaotfload.add_fallback("wxmaximafallback",
+        {\wxmaximafallbackfonts})}
+      \setmainfont{Latin Modern Roman}[RawFeature={fallback=wxmaximafallback}]
+    \else
+      % XeTeX has no fallback: these characters switch to the first font.
+      \newfontfamily\wxmaximafallbackfont{\wxmaximafallbackfirst}
+      \newXeTeXintercharclass\wxmaximafallbackclass
+      \def\wxmaximafallbackrange#1#2{%
+        \count255=#1\relax
+        \loop\ifnum\count255<#2\relax
+          \XeTeXcharclass\count255=\wxmaximafallbackclass
+          \advance\count255 by 1
+        \repeat}
+      \wxmaximafallbackrange{"0400}{"2000}
+      \wxmaximafallbackrange{"2190}{"2300}
+      \wxmaximafallbackrange{"25A0}{"27C0}
+      \XeTeXinterchartokenstate=1
+      \XeTeXinterchartoks 0 \wxmaximafallbackclass = {\begingroup\wxmaximafallbackfont}
+      \XeTeXinterchartoks 4095 \wxmaximafallbackclass = {\begingroup\wxmaximafallbackfont}
+      \XeTeXinterchartoks \wxmaximafallbackclass 0 = {\endgroup}
+      \XeTeXinterchartoks \wxmaximafallbackclass 4095 = {\endgroup}
+    \fi
+  \fi
+\fi
+)TEX");
+
   // \includeimage shrinks a picture the user has included if it is higher or
   // wider than the page, and \abs is an operator for abs commands that are long
   // enough to be broken into lines.

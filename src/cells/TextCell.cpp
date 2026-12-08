@@ -846,6 +846,56 @@ wxString TextCell::ToMatlab() const {
   return text;
 }
 
+namespace {
+/*! Wraps the letters a maths font doesn't have into \\text{}
+
+  Maths fonts have the Latin letters without accents and the Greek ones.
+  Other letters -- an umlaut, a Cyrillic or Hebrew letter, a CJK character --
+  is missing there: pdfLaTeX's inputenc turns an umlaut into \\"a, which
+  isn't allowed in math mode, and LuaLaTeX/XeLaTeX with unicode-math look
+  the letter up in the maths font and print nothing. \\text{} (amsmath)
+  switches to the text font at the size of the surrounding maths, which has
+  the letter, or (LuaLaTeX, XeLaTeX) the fallback font the export's preamble
+  sets up for it. Each run of such letters gets one \\text{}.
+
+  \\param italic Whether the letters belong to a variable name, which maths
+  sets in italics.
+*/
+wxString TeXTextFontLetters(const wxString &text, bool italic) {
+  const auto needsTextFont = [](wxUniChar ch) {
+    // By code point, not wxIsalpha(): that depends on the C locale, which
+    // in a batch run may know no letter outside ASCII.
+    const auto code = ch.GetValue();
+    // Latin-1 and Latin Extended letters (but not the signs among them)
+    if ((code == 0xB5) || ((code >= 0xC0) && (code <= 0x24F) &&
+                           (code != 0xD7) && (code != 0xF7)))
+      return true;
+    // Cyrillic, Armenian, Hebrew, Arabic, ... up to Greek Extended (the
+    // basic Greek letters, 0x370-0x3FF, are in the maths fonts). Signs of
+    // these scripts aren't in the maths fonts either.
+    if ((code >= 0x0400) && (code <= 0x1FFF))
+      return true;
+    // CJK, Hangul
+    return ((code >= 0x3040) && (code <= 0x9FFF)) ||
+      ((code >= 0xAC00) && (code <= 0xD7AF));
+  };
+  wxString result;
+  bool inRun = false;
+  for (const auto &ch : text) {
+    const bool textFont = needsTextFont(ch);
+    if (textFont && !inRun)
+      result += italic ? wxS("\\text{\\textit{") : wxS("\\text{");
+    if (!textFont && inRun)
+      result += italic ? wxS("}}") : wxS("}");
+    inRun = textFont;
+    result += ch;
+  }
+  if (inRun)
+    result += italic ? wxS("}}") : wxS("}");
+  return result;
+}
+} // namespace
+
 wxString TextCell::ToTeX() const {
   wxString text = ToString();
   // ToString() ends the text with a newline where the window wraps the line
@@ -909,15 +959,12 @@ wxString TextCell::ToTeX() const {
     text.Replace(wxS("{"), wxS("\\{"));
     text.Replace(wxS("}"), wxS("\\}"));
 
-    // Babel replaces Umlaute by constructs like \"a - and \" isn't allowed in
-    // math mode. Fortunately amsTeX provides the \text command that allows to
-    // switch to plain text mode again - but with the math font size.
-    text.Replace(wxS("ä"), wxS("\\text{ä}"));
-    text.Replace(wxS("ö"), wxS("\\text{ö}"));
-    text.Replace(wxS("ü"), wxS("\\text{ü}"));
-    text.Replace(wxS("Ä"), wxS("\\text{Ä}"));
-    text.Replace(wxS("Ö"), wxS("\\text{Ö}"));
-    text.Replace(wxS("Ü"), wxS("\\text{Ü}"));
+    // Letters the maths fonts don't have go through \text{}, in the text
+    // font: see TeXTextFontLetters().
+    const bool italic = (GetTextStyle() == TS_VARIABLE) ||
+      (GetTextStyle() == TS_GREEK_CONSTANT) ||
+      (GetTextStyle() == TS_SPECIAL_CONSTANT);
+    text = TeXTextFontLetters(text, italic);
   }
 
   text.Replace(wxS("<"), mathModeStart + wxS("<") + mathModeEnd);
@@ -1278,12 +1325,6 @@ wxString TextCell::ToTeX() const {
         text = wxS("\\mathrm{") + text + wxS("}");
       if (text == wxS("\\% pi"))
         text = wxS("\\pi ");
-      text.Replace(wxS("\\text{ä}"), wxS("\\text{\\textit{ä}}"));
-      text.Replace(wxS("\\text{ö}"), wxS("\\text{\\textit{ö}}"));
-      text.Replace(wxS("\\text{ü}"), wxS("\\text{\\textit{ü}}"));
-      text.Replace(wxS("\\text{Ä}"), wxS("\\text{\\textit{Ä}}"));
-      text.Replace(wxS("\\text{Ö}"), wxS("\\text{\\textit{Ö}}"));
-      text.Replace(wxS("\\text{Ü}"), wxS("\\text{\\textit{Ü}}"));
     } else if ((GetTextStyle() == TS_ERROR) || (GetTextStyle() == TS_WARNING)) {
       // Emitted as text by ToTeXCodeCell, so no need to escape out of and back
       // into math mode (the old "\] ... \[" dance) here.

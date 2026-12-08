@@ -14,7 +14,8 @@
 # Two modes, selected by MODE:
 #
 #   MODE=export   WXMAXIMA=<binary> WORKSHEET=<file> OUTDIR=<dir>
-#       Copies the worksheet into OUTDIR (a --batch run saves the file it ran),
+#       [IMAGEDIR=<dir>] Copies the worksheet (and the images beside it or in
+#       IMAGEDIR) into OUTDIR (a --batch run saves the file it ran),
 #       evaluates it and exports it to OUTDIR/<name>.tex with --export.
 #
 #   MODE=compile  ENGINE=<pdflatex|lualatex|xelatex|latex> TEX=<file>
@@ -36,9 +37,14 @@ if(MODE STREQUAL "export")
   file(REMOVE_RECURSE "${OUTDIR}")
   file(MAKE_DIRECTORY "${OUTDIR}")
   file(COPY "${WORKSHEET}" DESTINATION "${OUTDIR}")
-  # The images some worksheets load lie next to them.
+  # The images some worksheets load lie next to them, or in IMAGEDIR (the
+  # testbench in test/ loads those in test/automatic_test_files).
   get_filename_component(sheetDir "${WORKSHEET}" DIRECTORY)
   file(GLOB images "${sheetDir}/*.png" "${sheetDir}/*.gif")
+  if(IMAGEDIR)
+    file(GLOB moreImages "${IMAGEDIR}/*.png" "${IMAGEDIR}/*.gif")
+    list(APPEND images ${moreImages})
+  endif()
   if(images)
     file(COPY ${images} DESTINATION "${OUTDIR}")
   endif()
