@@ -597,6 +597,15 @@ Communication with Maxima</h2>
   already shows: Maxima's master no longer has the Lisp variable &lt;tt&gt;linel&lt;/tt&gt;,
   which &lt;tt&gt;wx-print-variable&lt;/tt&gt; still binds (harmless there: &lt;tt&gt;\$linel&lt;/tt&gt; is what
   counts, but SBCL prints a style warning while loading wxMathML.lisp).
+  &lt;strong&gt;On SBCL, Maxima &gt;= 5.48 asks its questions on the controlling terminal&lt;/strong&gt;
+  (&lt;tt&gt;retrieve&lt;/tt&gt; uses &lt;tt&gt;*query-io*&lt;/tt&gt;, which SBCL points at &lt;tt&gt;/dev/tty&lt;/tt&gt;), so a test
+  feeding answers on stdin passed in CI but waited for the keyboard when
+  &lt;tt&gt;ctest&lt;/tt&gt; ran from a shell &amp;ndash; and ctest's timeout can't end that, as it
+  kills &lt;tt&gt;cmake -P&lt;/tt&gt;, not the Maxima it started. &lt;tt&gt;check-wxMathML.cmake&lt;/tt&gt;
+  therefore points &lt;tt&gt;*query-io*&lt;/tt&gt; at stdin/stdout first and kills Maxima
+  itself after &lt;tt&gt;MAXIMA_TIMEOUT&lt;/tt&gt;; &lt;tt&gt;check-wxMathML_question_answered_from_input&lt;/tt&gt;
+  guards it without needing a terminal. wxMaxima itself is unaffected:
+  Maxima's &lt;tt&gt;-s&lt;/tt&gt; mode points &lt;tt&gt;*terminal-io*&lt;/tt&gt; at the socket.
 - **&lt;tt&gt;m_configCommands&lt;/tt&gt; (&lt;tt&gt;wxMaxima.cpp&lt;/tt&gt;):** the string of startup/config commands
   sent to Maxima on connect (and again whenever settings change while it's
   running). &lt;strong&gt;Every entry in it MUST be a &lt;tt&gt;:lisp-quiet (...)&lt;/tt&gt; directive &amp;ndash;
