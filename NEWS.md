@@ -1,5 +1,11 @@
 # Current development version
 
+- LaTeX export: a fraction, root, list or long number too wide for a LaTeX
+  page is exported in its linear form, `(a+b+...)/(c+...)`, and an equation
+  too long for one line is broken into several (a `multline*`), where
+  wxMaxima would break it on a page about 30 em wide. Before, such an
+  equation ran past the margin, since TeX breaks neither a `\frac` nor a
+  displayed equation.
 - LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
   which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
   so they stay sharp at any size. The PNG remains as the fallback.

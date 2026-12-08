@@ -54,6 +54,9 @@ public:
   void SetCurrentPoint(wxPoint point) const override;
   void Draw(wxDC *dc, wxDC *antialiassingDC) override;
   bool BreakUp() const override;
+  /*! The number; in groups LaTeX may break between if the export's layout
+      broke it into lines (Cell::TeXLinear()) */
+  wxString ToTeX() const override;
   //! ORDER MATTERS: also used, via the default GetBrokenCellCount()/
   //! GetBrokenCell(), as this cell's broken/linear draw sequence. There is
   //! only ever this one slot -- BreakUp() builds the whole grouped-digit
