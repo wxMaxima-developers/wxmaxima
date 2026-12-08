@@ -147,8 +147,13 @@ SCENARIO("A split line of text is broken into lines in a narrow window") {
   THEN("the TeX export doesn't break the line either") {
     wxString tex = split->ToTeX();
     INFO(tex);
-    if (type == MC_TYPE_ASCIIMATHS)
-      REQUIRE(tex.Contains(message + wxS("\nSecond line.")));
+    if (type == MC_TYPE_ASCIIMATHS) {
+      // The only break is the one after 80 characters, whatever the window
+      // width: wider than any page, and XeTeX crashes on very long lines.
+      REQUIRE(message.Length() > 80);
+      REQUIRE(tex.Contains(message.Left(80) + wxS("\n") + message.Mid(80) +
+                           wxS("\nSecond line.")));
+    }
     else {
       // Each piece is a \texttt{} of its own, whose "%" comment swallows the
       // line break that starts its text: together they are one line.

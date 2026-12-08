@@ -37,6 +37,7 @@
 #include "WXMformat.h"
 #include "WXMXformat.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
@@ -774,6 +775,61 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
 \fi
 )TEX");
 
+  // Latin Modern has no Cyrillic, no arrows like U+2196, ... (testbench_simple
+  // has them all). On the Unicode engines a character the fonts lack is taken
+  // from a fallback font, if one is installed: LuaTeX's luaotfload looks every
+  // missing glyph up in a list of fonts; XeTeX has no such thing, so its
+  // interchar tokens switch to one font for whole blocks of characters (the
+  // same trick ucharclasses uses). TextCell::ToTeX() sets such letters in
+  // maths through \text{}, as the maths fonts would lack them, too. pdfLaTeX
+  // has no way to do this with the fonts it has.
+  output << wxS(R"TEX(\ifPDFTeX\else
+  % Letters and signs Latin Modern doesn't have (Cyrillic, arrows, ...) are
+  % taken from the first of these fonts that is installed and has them.
+  \def\wxmaximafallbackfonts{}
+  \def\wxmaximafallbackfirst{}
+  \def\wxmaximaaddfallback#1{%
+    \IfFontExistsTF{#1}{%
+      \ifx\wxmaximafallbackfirst\empty\def\wxmaximafallbackfirst{#1}\fi
+      \edef\wxmaximafallbackfonts{\wxmaximafallbackfonts "#1:mode=node;",}}{}}
+  \wxmaximaaddfallback{FreeSerif}
+  \wxmaximaaddfallback{DejaVu Serif}
+  \wxmaximaaddfallback{DejaVu Sans}
+  % XeTeX finds a font by its name only if fontconfig knows it, which may
+  % not be the case for the ones in TeX Live itself.
+  \ifXeTeX
+    \wxmaximaaddfallback{FreeSerif.otf}
+    \wxmaximaaddfallback{DejaVuSerif.ttf}
+  \fi
+  \ifx\wxmaximafallbackfirst\empty\else
+    \ifLuaTeX
+      % luaotfload looks each missing glyph up in the whole list.
+      \directlua{luaotfload.add_fallback("wxmaximafallback",
+        {\wxmaximafallbackfonts})}
+      \setmainfont{Latin Modern Roman}[RawFeature={fallback=wxmaximafallback}]
+    \else
+      % XeTeX has no fallback: these characters switch to the first font.
+      \newfontfamily\wxmaximafallbackfont{\wxmaximafallbackfirst}
+      \newXeTeXintercharclass\wxmaximafallbackclass
+      \def\wxmaximafallbackrange#1#2{%
+        \count255=#1\relax
+        \loop\ifnum\count255<#2\relax
+          \XeTeXcharclass\count255=\wxmaximafallbackclass
+          \advance\count255 by 1
+        \repeat}
+      \wxmaximafallbackrange{"0400}{"2000}
+      \wxmaximafallbackrange{"2190}{"2300}
+      \wxmaximafallbackrange{"25A0}{"27C0}
+      \XeTeXinterchartokenstate=1
+      \XeTeXinterchartoks 0 \wxmaximafallbackclass = {\begingroup\wxmaximafallbackfont}
+      \XeTeXinterchartoks 4095 \wxmaximafallbackclass = {\begingroup\wxmaximafallbackfont}
+      \XeTeXinterchartoks \wxmaximafallbackclass 0 = {\endgroup}
+      \XeTeXinterchartoks \wxmaximafallbackclass 4095 = {\endgroup}
+    \fi
+  \fi
+\fi
+)TEX");
+
   // \includeimage shrinks a picture the user has included if it is higher or
   // wider than the page, and \abs is an operator for abs commands that are long
   // enough to be broken into lines.
@@ -1411,6 +1467,26 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                      const wxString &imgDir, const wxString &filename,
                      const wxString &filename_encoded, int &count) {
   switch (tmp.GetGroupType()) {
+  case GC_TYPE_ATTACHMENT:
+    output << wxS("\n\n<!-- Attachment cell -->\n\n\n");
+    output << wxS("<div class=\"comment\">\n<p>\n");
+    if (const AttachmentCell *attachment = tmp.GetAttachment()) {
+      // The file travels inside the HTML, as a data: URI, so the link
+      // works in a self-contained export as well as next to its image
+      // directory. The download attribute names the file it is saved as.
+      const wxMemoryBuffer &data = attachment->GetData();
+      output << wxS("<a download=\"")
+             << EditorCell::EscapeHTMLChars(attachment->GetFileName())
+             << wxS("\" href=\"data:application/octet-stream;base64,")
+             << wxBase64Encode(data.GetData(), data.GetDataLen()) << wxS("\">")
+             << EditorCell::EscapeHTMLChars(attachment->GetValue())
+             << wxS("</a>\n");
+    }
+    if (tmp.GetEditable() && !tmp.GetEditable()->GetValue().IsEmpty())
+      output << wxS("<br>\n")
+             << EscapeHTMLWithLinks(tmp.GetEditable()->ToString()) << wxS("\n");
+    output << wxS("</p>\n</div>\n");
+    break;
   case GC_TYPE_TEXT:
     output << wxS("\n\n<!-- Text cell -->\n\n\n");
     output << wxS("<div class=\"comment\">\n");

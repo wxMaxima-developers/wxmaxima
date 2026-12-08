@@ -40,6 +40,7 @@ set(CELL_SOURCE_FILES
     TextCell.cpp
     ProductCell.cpp
     VisiblyInvalidCell.cpp
+    AttachmentCell.cpp
     FontAttribs.cpp
     TextStyle.cpp
     TextFormat.cpp
@@ -161,6 +162,9 @@ set(SOURCE_FILES
     Styles.cpp
     DiffAlgorithm.cpp
     Dirstructure.cpp
+    EmbeddedArchive.cpp
+    EmbeddedHelp.cpp
+    EmbeddedTranslations.cpp
     BackgroundQueue.cpp
     Bidi.cpp
     EvaluationQueue.cpp
@@ -193,6 +197,8 @@ set(SOURCE_FILES
     RecentDocuments.cpp
     RegexSearch.cpp
     Screenshot.cpp
+    Apng.cpp
+    ScreenshotRecorder.cpp
     StatusBar.cpp
     StringUtils.cpp
     SvgBitmap.cpp
@@ -205,6 +211,7 @@ set(SOURCE_FILES
     MathImport.cpp
     TextBreaks.cpp
     TypstMarkup.cpp
+    GnuplotPdf.cpp
     ToolBar.cpp
     ToolBarSections.cpp
     TrayIcon.cpp
@@ -364,13 +371,14 @@ elseif(APPLE)
         # Dirstructure::LocaleDir()/wxFileTranslationsLoader (main.cpp) look
         # specifically under Contents/Resources/locale/<lang>/LC_MESSAGES/, so
         # the directory is renamed share/locale -> Resources/locale on the way
-        # in, with the per-language nesting itself untouched.
+        # in, with the per-language nesting itself untouched. Not needed if
+        # the translations are compiled into the binary (WXM_EMBED_TRANSLATIONS).
         CODE "include(BundleUtilities)
         # the separate step doesn't know about
         # the values our variables had in the
         # cmakefile so we need to set them again.
         set(BU_CHMOD_BUNDLE_ITEMS TRUE)
-        if(EXISTS \"${CMAKE_BINARY_DIR}/share/locale\")
+        if(NOT ${WXM_EMBED_TRANSLATIONS} AND EXISTS \"${CMAKE_BINARY_DIR}/share/locale\")
           file(COPY \"${CMAKE_BINARY_DIR}/share/locale/\"
                DESTINATION \"${CMAKE_BINARY_DIR}/src/wxmaxima.app/Contents/Resources/locale\")
         endif()
@@ -380,6 +388,18 @@ else()
     add_executable(wxmaxima ${SOURCE_FILES})
 endif()
 target_compile_features(wxmaxima PUBLIC cxx_std_20)
+
+# The translation catalogues, packed by locales/wxMaxima/CMakeLists.txt.
+# Only wxmaxima itself gets them; main.cpp hands them to wxTranslations.
+if(WXM_EMBED_TRANSLATIONS)
+    wxm_embed_file(wxmaxima translations "${CMAKE_BINARY_DIR}/embedded/translations.zip"
+        AFTER wxm_translations_zip)
+endif()
+# The HTML manual, packed by info/CMakeLists.txt (EmbeddedHelp.h)
+if(WXM_EMBED_HELP)
+    wxm_embed_file(wxmaxima manual "${CMAKE_BINARY_DIR}/embedded/manual.zip"
+        AFTER wxm_manual_zip)
+endif()
 
 if(WXM_INTERPROCEDURAL_OPTIMIZATION)
     # Enable interprocedural optimization (IPO/LTO), if supported.
@@ -559,6 +579,14 @@ if(WXM_FUZZ)
     target_compile_options(fuzz_cmdline PRIVATE ${WXM_FUZZ_INSTRUMENT})
     target_link_options(fuzz_cmdline PRIVATE ${WXM_FUZZ_ENGINE})
     target_link_libraries(fuzz_cmdline ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+
+    # So does pasting LaTeX/MathML as Maxima code (plus wxXML)
+    add_executable(fuzz_mathimport ${FUZZ_DIR}/fuzz_mathimport.cpp MathImport.cpp)
+    target_compile_features(fuzz_mathimport PUBLIC cxx_std_20)
+    target_include_directories(fuzz_mathimport PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(fuzz_mathimport PRIVATE ${WXM_FUZZ_INSTRUMENT})
+    target_link_options(fuzz_mathimport PRIVATE ${WXM_FUZZ_ENGINE})
+    target_link_libraries(fuzz_mathimport ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
 # ---------------------------------------------------------------------------

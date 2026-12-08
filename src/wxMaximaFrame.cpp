@@ -37,6 +37,7 @@
 #include "ToolbarPane.h"
 #include "ArtProvider.h"
 #include "Dirstructure.h"
+#include "EmbeddedHelp.h"
 #include "MenuHelpString.h"
 #include <string>
 #include <memory>
@@ -1138,6 +1139,10 @@ void wxMaximaFrame::SetupCellMenu() {
                      _("Insert a new heading6 cell"));
   m_CellMenu->Append(wxWindow::NewControlId(), _("Insert textbased cell"), insert_sub);
   m_CellMenu->Append(EventIDs::menu_insert_image, _("Insert Image..."), _("Insert image"),
+                     wxITEM_NORMAL);
+  m_CellMenu->Append(EventIDs::menu_insert_attachment, _("Attach File..."),
+                     _("Attach a file of any kind to the worksheet. It is saved "
+                       "inside the .wxmx file."),
                      wxITEM_NORMAL);
   m_CellMenu->Append(EventIDs::menu_add_pagebreak, _("Insert Page Break"),
                      _("Insert a page break"));
@@ -2266,13 +2271,16 @@ wxString wxMaximaFrame::wxMaximaManualLocation() {
   }
   wxString lang_short = lang_long.Left(lang_long.Find('_'));
 
-  helpfile =
-    Dirstructure::Get()->HelpDir() + wxS("/wxmaxima.") + lang_long + ".html";
+  // A manual compiled into wxMaxima (WXM_EMBED_HELP) wins over an installed
+  // one; Directory() is empty if there is none.
+  wxString helpDir = wxm::EmbeddedHelp::Directory(Dirstructure::UserConfDir());
+  if (helpDir.IsEmpty())
+    helpDir = Dirstructure::Get()->HelpDir();
+  helpfile = helpDir + wxS("/wxmaxima.") + lang_long + ".html";
   if (!wxFileExists(helpfile))
-    helpfile = Dirstructure::Get()->HelpDir() + wxS("/wxmaxima.") + lang_short +
-      ".html";
+    helpfile = helpDir + wxS("/wxmaxima.") + lang_short + ".html";
   if (!wxFileExists(helpfile))
-    helpfile = Dirstructure::Get()->HelpDir() + wxS("/wxmaxima.html");
+    helpfile = helpDir + wxS("/wxmaxima.html");
 
   /* If wxMaxima is called via ./wxmaxima-local directly from the build
    * directory and *not* installed */

@@ -128,6 +128,7 @@
 #include <wx/utils.h>
 #include <wx/wupdlock.h>
 #include <wx/windowptr.h>
+#include <wx/uiaction.h>
 #include <wx/wfstream.h>
 #include <wx/zstream.h>
 #include <wx/persist/toplevel.h>
@@ -938,6 +939,8 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_maxsizechooser);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_resolutionchooser);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_reloadimage);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_attachment_open);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_attachment_save);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_change_image);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_Fold);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PopupMenu, &m_menuCommands, EventIDs::popid_Unfold);
@@ -995,6 +998,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &wxMaxima::OnRecentPackage, this, EventIDs::menu_recent_package_0, EventIDs::menu_recent_package_0 + EventIDs::NumberOfRecentFiles - 1);
   Bind(wxEVT_MENU, &wxMaxima::OnUnsavedDocument, this, EventIDs::menu_unsaved_document_0, EventIDs::menu_unsaved_document_0 + EventIDs::NumberOfRecentFiles - 1);
   Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_insert_image);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_insert_attachment);
   for(const auto &[paneId, name]: GetSidebarNames())
     Bind(wxEVT_MENU, &wxMaxima::ShowPane, this, paneId);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_pane_toolbar);
@@ -1677,9 +1681,15 @@ void wxMaxima::LaunchHelpBrowser(const wxString& uri) {
       } else if (m_configuration.AutodetectHelpBrowser()) {
         // see https://docs.wxwidgets.org/3.0/classwx_mime_types_manager.html
         auto *manager = wxTheMimeTypesManager;
-        wxFileType *filetype = manager->GetFileTypeFromExtension("html");
+        // nullptr where no program is registered for .html (minimal
+        // desktops, some containers); it used to be dereferenced right away,
+        // so the first help request crashed wxMaxima there.
+        const std::unique_ptr<wxFileType> filetype(
+          manager->GetFileTypeFromExtension("html"));
 
-        wxString command = filetype->GetOpenCommand(uri);
+        wxString command;
+        if (filetype)
+          command = filetype->GetOpenCommand(uri);
         if(!command.IsEmpty())
           {
             wxLogMessage(_("Launching the system's default help browser as %s."),
@@ -1690,12 +1700,12 @@ void wxMaxima::LaunchHelpBrowser(const wxString& uri) {
           }
         else
           {
-#ifdef USE_WEBVIEW
+            // wxLaunchDefaultBrowser() is wx core, not part of the webview:
+            // a build without the help sidebar needs this fallback the most.
             if(wxLaunchDefaultBrowser(uri))
               wxLogMessage(_("Didn't get a help browser launch program command line, but can request the system's default help browser."));
             else
               wxLogMessage(_("Launching the system's default help browser failed."));
-#endif
           }
       } else {
         std::vector<char *>argv;
@@ -2181,13 +2191,17 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     CallAfter([this]{Close(true);});
   }
   if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_client &&
-      !m_maximaBusy && !m_evalOnStartup && m_fileToOpen.IsEmpty() &&
-      GetWorksheet()->GetEvaluationQueue().Empty())
+      !m_evalOnStartup && m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
     StartScreenshot();
 
   // If we reach this point wxMaxima truly is idle
   // => Tell wxWidgets it can process its own idle commands, as well.
   event.Skip();
+}
+
+bool wxMaxima::ScreenshotSceneIdle() {
+  return !m_maximaBusy && GetWorksheet() &&
+         GetWorksheet()->GetEvaluationQueue().Empty();
 }
 
 bool wxMaxima::RunCommandLineExports() {
@@ -2286,7 +2300,9 @@ void wxMaxima::StartScreenshot() {
     break;
   case wxm::ScreenshotTarget::Kind::Cells:
     // Cropped to the cells after capturing; the cursor would be cropped in.
-    GetWorksheet()->DeactivateHCaret();
+    // An animation needs it, though: typing goes where the cursor is.
+    if (!m_screenshotScene.animation)
+      GetWorksheet()->DeactivateHCaret();
     window = GetWorksheet();
     break;
   case wxm::ScreenshotTarget::Kind::Pane: {
@@ -2329,28 +2345,43 @@ void wxMaxima::StartScreenshot() {
   // rather than guess which event is the last one.
   m_screenshotTimer = std::make_unique<wxTimer>();
   m_screenshotTimer->Bind(wxEVT_TIMER, [this, window, dialog](wxTimerEvent &) {
-    TakeScreenshot(window, dialog);
+    if (m_screenshotScene.animation)
+      RecordAnimation(window);
+    else
+      TakeScreenshot(window, dialog);
   });
   m_screenshotTimer->StartOnce(1500);
 }
 
+wxImage wxMaxima::CaptureScreenshot(wxWindow *window) {
+  // Resizing the window and laying it out may have scrolled the worksheet
+  // to the cursor again; a scene starts at its top. An animation scrolls
+  // where its steps take it.
+  if (!m_screenshotScene.animation)
+    GetWorksheet()->Scroll(0, 0);
+  GetWorksheet()->Update();
+  window->Update();
+  const auto kind = m_screenshotScene.target.kind;
+  // The worksheet without its scroll bars; everything else with its frame.
+  const bool worksheet = (kind == wxm::ScreenshotTarget::Kind::Worksheet) ||
+                         (kind == wxm::ScreenshotTarget::Kind::Cells);
+  // The frames of an animation can't come from the screen, which a screen
+  // DC reads only once per process (see Screenshot.h). Animations are
+  // limited to the worksheet for that reason.
+  if (m_screenshotScene.animation)
+    return wxm::ClientAreaImage(window);
+  const wxRect rect =
+    worksheet ? wxRect(window->ClientToScreen(wxPoint(0, 0)),
+                       window->GetClientSize())
+              : window->GetScreenRect();
+  return wxm::ScreenRect(rect);
+}
+
 void wxMaxima::TakeScreenshot(wxWindow *window, wxDialog *dialog) {
   if (window) {
-    // Resizing the window and laying it out may have scrolled the worksheet
-    // to the cursor again; a scene starts at its top.
-    GetWorksheet()->Scroll(0, 0);
-    GetWorksheet()->Update();
-    window->Update();
-    const auto kind = m_screenshotScene.target.kind;
-    // The worksheet without its scroll bars; everything else with its frame.
-    const bool worksheet = (kind == wxm::ScreenshotTarget::Kind::Worksheet) ||
-                           (kind == wxm::ScreenshotTarget::Kind::Cells);
-    const wxRect rect =
-      worksheet ? wxRect(window->ClientToScreen(wxPoint(0, 0)),
-                         window->GetClientSize())
-                : window->GetScreenRect();
-    wxImage image = wxm::ScreenRect(rect);
-    if (image.IsOk() && (kind == wxm::ScreenshotTarget::Kind::Cells))
+    wxImage image = CaptureScreenshot(window);
+    if (image.IsOk() &&
+        (m_screenshotScene.target.kind == wxm::ScreenshotTarget::Kind::Cells))
       image = wxm::TrimToContent(image, 8);
     if (image.IsOk() && image.SaveFile(m_screenshotFile, wxBITMAP_TYPE_PNG))
       wxLogMessage(_("Saved the screenshot %s"), m_screenshotFile);
@@ -2363,6 +2394,69 @@ void wxMaxima::TakeScreenshot(wxWindow *window, wxDialog *dialog) {
     dialog->Destroy();
   // A screenshot changes nothing the user would want saved: close without
   // asking whether to save the evaluated scene.
+  GetWorksheet()->SetSaved(true);
+  m_fileSaved = true;
+  CallAfter([this]{Close(true);});
+}
+
+void wxMaxima::RecordAnimation(wxWindow *window) {
+  // Only called for a scene that has an [Animation] group.
+  if (!m_screenshotScene.animation)
+    return;
+  // The keystrokes go to whatever has the keyboard focus; a scene types
+  // into the worksheet. A blinking cursor would make every frame differ
+  // from the one before at random.
+  Raise();
+  // Without a window manager (Xvfb) the X server sends keystrokes to the
+  // window under the mouse pointer; a corner of the worksheet hovers over
+  // nothing that would react to it.
+  const wxSize client = GetWorksheet()->GetClientSize();
+  wxUIActionSimulator().MouseMove(GetWorksheet()->ClientToScreen(
+    wxPoint(client.GetWidth() - 5, client.GetHeight() - 5)));
+  GetWorksheet()->SetFocus();
+  GetWorksheet()->SetSteadyCaret(true);
+  m_screenshotRecorder = std::make_unique<wxm::ScreenshotRecorder>(
+    m_screenshotScene.animation.value(),
+    [this, window] { return CaptureScreenshot(window); },
+    [this] { return ScreenshotSceneIdle(); },
+    [this](std::vector<wxm::ApngFrame> frames) {
+      // Not from inside the recorder's own timer event: it is destroyed here.
+      CallAfter([this, frames = std::move(frames)]() mutable {
+        SaveAnimation(std::move(frames));
+      });
+    });
+  m_screenshotRecorder->Start();
+}
+
+void wxMaxima::SaveAnimation(std::vector<wxm::ApngFrame> frames) {
+  m_screenshotRecorder.reset();
+  bool saved = false;
+  if (!frames.empty()) {
+    if (m_screenshotScene.target.kind == wxm::ScreenshotTarget::Kind::Cells) {
+      // Every frame cropped alike, to what any of them shows.
+      wxRect content;
+      for (const auto &frame : frames) {
+        const wxRect rect = wxm::ContentRect(frame.image);
+        if (!rect.IsEmpty())
+          content = content.IsEmpty() ? rect : content.Union(rect);
+      }
+      if (!content.IsEmpty()) {
+        content.Inflate(8);
+        content.Intersect(wxRect(frames.front().image.GetSize()));
+        for (auto &frame : frames)
+          frame.image = frame.image.GetSubImage(content);
+      }
+    }
+    wxFileOutputStream file(m_screenshotFile);
+    saved = file.IsOk() &&
+            wxm::WriteApng(frames, frames.back().image, file) && file.Close();
+  }
+  if (saved)
+    wxLogMessage(_("Saved the screenshot %s"), m_screenshotFile);
+  else {
+    wxLogMessage(_("Could not save the screenshot %s"), m_screenshotFile);
+    m_exitCode = EXIT_SCREENSHOT_FAILED;
+  }
   GetWorksheet()->SetSaved(true);
   m_fileSaved = true;
   CallAfter([this]{Close(true);});
