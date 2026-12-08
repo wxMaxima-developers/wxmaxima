@@ -42,6 +42,7 @@
 #include "Configuration.h"
 #include "MathParser.h"
 #include "cells/Cell.h"
+#include "cells/FracCell.h"
 #include "cells/GroupCell.h"
 
 #define CATCH_CONFIG_RUNNER
@@ -242,6 +243,37 @@ SCENARIO("A box keeps its contents in math mode (GH #2709)") {
   CHECK(named.StartsWith(wxS("\\stackrel{")));
   CHECK(named.EndsWith(wxS("}{\\boxed{a^2}}")));
   CHECK_FALSE(named.Contains(wxS("\\fbox")));
+}
+
+SCENARIO("How deeply fractions nest is counted per argument") {
+  REQUIRE(FracCell::TeXFracNestingDepth(wxS("x+1")) == 0);
+  REQUIRE(FracCell::TeXFracNestingDepth(wxS("\\frac{a}{b}+\\frac{c}{d}")) == 1);
+  REQUIRE(FracCell::TeXFracNestingDepth(wxS("\\frac{1}{1+\\frac{1}{x}}")) == 2);
+  REQUIRE(FracCell::TeXFracNestingDepth(wxS("\\frac{\\frac{a}{b}}{c}")) == 2);
+  // Braces that belong to something else don't count, escaped ones neither
+  REQUIRE(FracCell::TeXFracNestingDepth(wxS("\\sqrt{\\{x\\}}^{2}")) == 0);
+  REQUIRE(FracCell::TeXFracNestingDepth(
+            wxS("\\frac{x^{2}}{\\sqrt{\\frac{1}{y}}}")) == 2);
+}
+
+SCENARIO("A continued fraction too deep for XeLaTeX is written with slashes") {
+  // 1/(1+1/(1+...)), 30 levels deep, as Maxima sends it
+  wxString xml = wxS("<v>x</v>");
+  for (int i = 0; i < 30; ++i)
+    xml = wxS("<f><r><n>1</n></r><r><n>1</n><mo>+</mo>") + xml +
+      wxS("</r></f>");
+  const wxString tex = TeX(xml);
+  INFO(tex.ToStdString());
+  THEN("no more than maxTeXFracNesting fractions are nested") {
+    REQUIRE(FracCell::TeXFracNestingDepth(tex) == FracCell::maxTeXFracNesting);
+  }
+  THEN("the outer levels are written as 1/(...)") {
+    REQUIRE(tex.StartsWith(wxS("1/(1+1/(")));
+  }
+  THEN("a shallow fraction stays a \\frac") {
+    REQUIRE(TeX(wxS("<f><r><n>1</n></r><r><v>x</v></r></f>")) ==
+            wxS("\\frac{1}{x}"));
+  }
 }
 
 class TestApp : public wxApp {
