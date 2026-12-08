@@ -199,6 +199,76 @@ SCENARIO("Where the window wraps a broken cell's contents doesn't reach the expo
   REQUIRE(group->ToTypst() == unbrokenTypst);
 }
 
+SCENARIO("The LaTeX export's own layout exports broken cells in linear form") {
+  // WorksheetExport::ExportToTeX() lays a copy of the worksheet out for the
+  // width of a LaTeX page, with Configuration::TeXFollowsLayout() set. A
+  // fraction, root or list too wide for that is exported as wxMaxima shows
+  // it then, and its line breaks become those of a multline.
+  struct Sample {
+    wxString xml;
+    wxString linear;
+  };
+  const Sample sample = GENERATE(
+    Sample{wxS("<f><r><v>a</v><mo>+</mo><v>b</v><mo>+</mo><v>c</v></r><r><v>d</v></r></f>"),
+           wxS("(a+\\\\\nb+\\\\\nc)/d")},
+    Sample{wxS("<q><v>a</v><mo>+</mo><v>b</v><mo>+</mo><v>c</v></q>"),
+           wxS("\\operatorname{sqrt}(a+\\\\\nb+\\\\\nc)")},
+    Sample{wxS("<r list=\"true\"><t listdelim=\"true\">[</t><v>a</v>"
+               "<t listdelim=\"true\">,</t><v>b</v><t listdelim=\"true\">,</t>"
+               "<v>c</v><t listdelim=\"true\">]</t></r>"),
+           // (This sample's separators don't reach the TeX at all.)
+           wxS("\\\\\nc]")});
+  INFO("xml: " << sample.xml);
+  g_cfg->TeXFollowsLayout(true);
+  auto group = MakeOutput(sample.xml);
+  // As a page too narrow for any of it would: the fraction, and then the
+  // parentheses around its numerator.
+  bool brokeUp = true;
+  while (brokeUp) {
+    brokeUp = false;
+    for (const Cell &cell : OnDrawList(group->GetOutput()))
+      brokeUp |= cell.BreakUp();
+  }
+  // A break in front of every operand, as a narrow page would put them.
+  for (const Cell &cell : OnDrawList(group->GetOutput()))
+    if ((cell.GetTextStyle() == TS_VARIABLE) && (cell.ToString() != wxS("a")) &&
+        (cell.ToString() != wxS("d")))
+      cell.SoftLineBreak();
+  const wxString tex = group->ToTeX();
+  g_cfg->TeXFollowsLayout(false);
+  INFO("tex: " << tex);
+  REQUIRE(tex.Contains(wxS("\\begin{multline*}")));
+  REQUIRE(tex.Contains(sample.linear));
+  REQUIRE(!tex.Contains(wxS("\\[")));
+  REQUIRE(!tex.Contains(wxS("\\left")));
+}
+
+SCENARIO("A line break is only kept where LaTeX allows one") {
+  const wxChar mark = Cell::texSoftBreak;
+  bool broken = true;
+  WHEN("the break is at the top level") {
+    REQUIRE(Cell::TeXLineBreaks(wxString(wxS("a+")) + mark + wxS("b"), &broken) ==
+            wxS("a+\\\\\nb"));
+    REQUIRE(broken);
+  }
+  WHEN("the break is inside braces, \\left...\\right or an environment") {
+    for (const wxString &tex :
+           {wxString(wxS("\\frac{a+")) + mark + wxS("b}{c}"),
+            wxString(wxS("\\left(a+")) + mark + wxS("b\\right)"),
+            wxString(wxS("\\begin{pmatrix}a+")) + mark + wxS("b\\end{pmatrix}")}) {
+      wxString expected = tex;
+      expected.Replace(wxString(mark), wxEmptyString);
+      REQUIRE(Cell::TeXLineBreaks(tex, &broken) == expected);
+      REQUIRE(!broken);
+    }
+  }
+  WHEN("escaped braces surround it") {
+    REQUIRE(Cell::TeXLineBreaks(wxString(wxS("\\{a,")) + mark + wxS("b\\}"), &broken) ==
+            wxS("\\{a,\\\\\nb\\}"));
+    REQUIRE(broken);
+  }
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

@@ -287,7 +287,9 @@ wxString ParenCell::ToTeX() const {
   const wxString inner = m_innerCell->ListToTeX();
   if (!m_print)
     return inner;
-  if (TeXNeedsGrowingDelimiters(inner))
+  // In the linear form the export's layout chose (TeXLinear()) the line may
+  // break inside the parentheses, which \\left...\\right doesn't allow.
+  if ((!TeXLinear()) && TeXNeedsGrowingDelimiters(inner))
     return wxS("\\left( ") + inner + wxS("\\right) ");
   return wxS("(") + inner + wxS(")");
 }

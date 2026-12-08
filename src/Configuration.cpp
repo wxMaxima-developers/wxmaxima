@@ -137,6 +137,7 @@ Configuration::Configuration(const Configuration &o) :
   m_aiModelGitHubModels(o.m_aiModelGitHubModels),
   m_aiModelDeepSeek(o.m_aiModelDeepSeek),
   m_aiModelOpenRouter(o.m_aiModelOpenRouter),
+  m_aiModelHetzner(o.m_aiModelHetzner),
   m_aiCustomProvidersJson(o.m_aiCustomProvidersJson),
   m_aiActiveCustomProviderId(o.m_aiActiveCustomProviderId),
   m_displayedDigits(o.m_displayedDigits),
@@ -355,6 +356,7 @@ void Configuration::ResetAllToDefaults() {
   m_aiModelGitHubModels = AiProviderDefaultModel(AiProviderKind::GitHubModels);
   m_aiModelDeepSeek = AiProviderDefaultModel(AiProviderKind::DeepSeek);
   m_aiModelOpenRouter = AiProviderDefaultModel(AiProviderKind::OpenRouter);
+  m_aiModelHetzner = AiProviderDefaultModel(AiProviderKind::Hetzner);
 #endif
   m_fixReorderedIndices = true;
   m_rightToLeftDocument = false;
@@ -1029,6 +1031,14 @@ void Configuration::AiApiKeyOpenRouter(const wxString &key) {
   AiProvider::SaveApiKey(
     AiProvider::BuiltinProviderSecretService(AiProviderKind::OpenRouter), key);
 }
+wxString Configuration::AiApiKeyHetzner() const {
+  return AiProvider::LoadApiKey(
+    AiProvider::BuiltinProviderSecretService(AiProviderKind::Hetzner));
+}
+void Configuration::AiApiKeyHetzner(const wxString &key) {
+  AiProvider::SaveApiKey(
+    AiProvider::BuiltinProviderSecretService(AiProviderKind::Hetzner), key);
+}
 #endif
 
 //TODO: Don't underline the section number of titles
@@ -1658,6 +1668,7 @@ Configuration::ScalarConfigSettings() {
     {wxS("aiModelGitHubModels"), &Configuration::m_aiModelGitHubModels},
     {wxS("aiModelDeepSeek"), &Configuration::m_aiModelDeepSeek},
     {wxS("aiModelOpenRouter"), &Configuration::m_aiModelOpenRouter},
+    {wxS("aiModelHetzner"), &Configuration::m_aiModelHetzner},
     {wxS("aiCustomProviders"), &Configuration::m_aiCustomProvidersJson},
     {wxS("aiActiveCustomProvider"), &Configuration::m_aiActiveCustomProviderId},
     {wxS("numpadEnterEvaluates"), &Configuration::m_numpadEnterEvaluates},

@@ -1905,8 +1905,22 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         // A batch run whose input file won't open has nothing to do and should
         // report failure. (m_openInitialFileError is cleared again a few idle
         // cycles later, so the exit code has to be latched here.)
-        if (m_openInitialFileError && m_exitAfterEval)
+        //
+        // Close right away rather than waiting for the "evaluation done"
+        // point further down: that one only fires while m_exitAfterEval is
+        // still set, and anything Maxima writes to stderr while it starts up
+        // (a help-system warning, an SBCL style warning, ...) counts as an
+        // error, and an error drops a batch run without --exit-on-error into
+        // interactive use (MaximaEvaluator::AbortOnError()). With no
+        // document to inspect that only left an idle window nobody would
+        // ever close (GH #2727: the corrupt_wxmx_smoke test hung on Debian
+        // Sid, whose Maxima prints such a warning).
+        if (m_openInitialFileError && m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
+          GetWorksheet()->SetSaved(true);
+          m_fileSaved = true;
+          CallAfter([this]{Close(true);});
+        }
         // Nor has an --export run: there is no document to export.
         if (m_openInitialFileError && !m_exportFiles.empty() && !m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;

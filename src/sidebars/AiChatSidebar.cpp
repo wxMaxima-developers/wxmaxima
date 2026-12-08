@@ -173,6 +173,10 @@ void AiChatSidebar::ReloadProviderFromConfig() {
       apiKey = m_configuration->AiApiKeyOpenRouter();
       model = m_configuration->AiModelOpenRouter();
       break;
+    case AiProviderKind::Hetzner:
+      apiKey = m_configuration->AiApiKeyHetzner();
+      model = m_configuration->AiModelHetzner();
+      break;
     default:
       break;
     }

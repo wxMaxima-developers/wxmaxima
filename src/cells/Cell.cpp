@@ -1112,13 +1112,66 @@ wxString Cell::ListToTeX() const {
   // anyway (GH #408) -- LaTeX breaks its lines itself. Only a label starts a
   // new equation (unless nothing was written yet, which would leave an empty
   // one in front).
+  //
+  // The LaTeX export's own layout, made for the width of a page, is the
+  // exception (Configuration::TeXFollowsLayout()): its line breaks are marked,
+  // and TeXLineBreaks() keeps those LaTeX allows.
+  const bool markBreaks = m_configuration->TeXFollowsLayout();
   wxString retval;
   for (const Cell &tmp : OnList(this)) {
     if ((!retval.IsEmpty()) && (tmp.GetTextStyle() == TS_LABEL))
       retval += wxS("\\]\\[");
+    else if (markBreaks && (!retval.IsEmpty()) && tmp.BreakLineHere())
+      retval += texSoftBreak;
     retval += tmp.ToTeX();
   }
   return retval;
+}
+
+bool Cell::TeXLinear() const {
+  return m_configuration->TeXFollowsLayout() && IsBrokenIntoLines();
+}
+
+wxString Cell::TeXLineBreaks(const wxString &tex, bool *broken) {
+  wxString result;
+  bool anyBreak = false;
+  // Braces, \left...\right and \begin...\end all nest, so one depth will
+  // do for all of them.
+  int depth = 0;
+  for (size_t i = 0; i < tex.Length(); ++i) {
+    const wxUniChar c = tex[i];
+    if (c == texSoftBreak) {
+      if (depth == 0) {
+        result += wxS("\\\\\n");
+        anyBreak = true;
+      }
+      continue;
+    }
+    if (c == wxS('\\')) {
+      // A control word, or a backslash followed by one other character
+      size_t end = i + 1;
+      while ((end < tex.Length()) && wxIsalpha(tex[end]))
+        ++end;
+      if (end == i + 1)
+        end = std::min(i + 2, tex.Length());
+      const wxString command = tex.Mid(i + 1, end - i - 1);
+      if ((command == wxS("left")) || (command == wxS("begin")))
+        ++depth;
+      else if ((command == wxS("right")) || (command == wxS("end")))
+        --depth;
+      result += tex.Mid(i, end - i);
+      i = end - 1;
+      continue;
+    }
+    if (c == wxS('{'))
+      ++depth;
+    else if (c == wxS('}'))
+      --depth;
+    result += c;
+  }
+  if (broken)
+    *broken = anyBreak;
+  return result;
 }
 
 wxString Cell::ToTypst() const { return {}; }
