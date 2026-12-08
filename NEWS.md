@@ -1,5 +1,8 @@
 # Current development version
 
+- With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
+  characters reached programs that ask for the old `STRING` clipboard
+  format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
 - Security: wxMaxima runs the gnuplot Maxima names (to ask it for its
   terminals, for "Pop out interactively" and in Help > Troubleshooting)
   without asking only if the program's name is one of gnuplot's own, such
