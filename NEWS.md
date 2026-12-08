@@ -1,5 +1,10 @@
 # Current development version
 
+- `wxmaxima-en.html`/`.pdf`/`.epub` are now symlinks made by the build
+  next to the manual they point at and installed with it, rather than
+  made at install time. They are therefore also installed when
+  `cmake --install --prefix` overrides the configured prefix, which used
+  to leave them out.
 - The manual can show animations, made automatically like its screenshots:
   a scene in `info/screenshots/scenes` can type, press keys and wait for
   Maxima, and wxMaxima records that as an animated PNG, which browsers play
