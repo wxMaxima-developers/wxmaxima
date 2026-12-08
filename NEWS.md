@@ -5,6 +5,10 @@
   stops pdfLaTeX ("Unicode character U+2500 not set up for use with
   LaTeX") or leaves gaps with LuaLaTeX and XeLaTeX. These characters are
   exported as the ASCII characters that look most like them.
+- Opening or evaluating a worksheet with several SVG plots could crash
+  wxMaxima at random ("invalid ref data count", "realloc(): invalid old
+  size"): the threads loading the images asked the display for its
+  resolution, which only the GUI thread may do. Seen with GTK 4.
 - New: a file dropped onto the worksheet is attached to it, at the place it
   was dropped, unless it is a worksheet (opened, as before) or an image
   (an image cell, as before; now also where it was dropped). Ctrl (Cmd on

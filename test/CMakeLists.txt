@@ -241,9 +241,14 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/MaximaContract.cmake)
 # question used to wait for the answer to be typed, and ctest's timeout
 # couldn't end it. CI has no terminal, so this test stands one in that
 # answers nothing; asked there, the question fails instead of waiting.
+# Only where the standard input isn't the terminal itself: GCL's
+# *standard-input* is a synonym stream to *terminal-io*, so there the stand-in
+# took away the rest of the input file too, and Maxima ended at "(%i1)"
+# without ever being asked (red on Ubuntu, GCL, from 2026-12-08). On GCL the
+# test still checks that the question is answered from the input.
 set(question_test_dir "${CMAKE_CURRENT_BINARY_DIR}/wxmathml_tests")
 file(WRITE "${question_test_dir}/question_answered_from_input.mac"
-  ":lisp-quiet (setq *terminal-io* (make-two-way-stream (make-string-input-stream \"\") (make-broadcast-stream)))
+  ":lisp-quiet (unless (and (typep *standard-input* 'synonym-stream) (eq (synonym-stream-symbol *standard-input*) '*terminal-io*)) (setq *terminal-io* (make-two-way-stream (make-string-input-stream \"\") (make-broadcast-stream))))
 asksign(x);
 positive;
 ")
@@ -1113,10 +1118,14 @@ set_tests_properties(wxmaxima_exit_code_unsupported_file PROPERTIES TIMEOUT 60)
 # with 1 instead of crashing on the wxTheApp that was never made. Seen in CI
 # when Xvfb wasn't ready yet (a segfault in CommonMain()). GTK only: wxQt
 # aborts inside Qt in that case, and MSW and macOS always have a display.
+# WAYLAND_DISPLAY is set to a socket that doesn't exist rather than unset:
+# without it GDK tries "wayland-0", which on a Wayland desktop is there, so
+# wxMaxima started normally and the test failed for every developer on one.
 if(UNIX AND NOT APPLE AND "${wxWidgets_DEFINITIONS}" MATCHES "__WXGTK__")
   add_test(
       NAME wxmaxima_exit_code_no_display
-      COMMAND ${CMAKE_COMMAND} -E env --unset=DISPLAY --unset=WAYLAND_DISPLAY
+      COMMAND ${CMAKE_COMMAND} -E env --unset=DISPLAY
+              WAYLAND_DISPLAY=wxmaxima-test-no-such-display
               ${CMAKE_COMMAND}
               -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
               "-DARGS=--batch;fracCells.wxm"
