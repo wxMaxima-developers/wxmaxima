@@ -74,7 +74,11 @@ class Variablespane;
   do, most non-browser MCP clients don't) against localhost/127.0.0.1 to
   block the DNS-rebinding attack the MCP spec calls out: a malicious web page
   resolving an attacker-controlled hostname to 127.0.0.1 so a victim's
-  browser fetch reaches this server as if it were same-origin. None of this
+  browser fetch reaches this server as if it were same-origin. Every request
+  must also carry wxm::mcp::SessionToken() as a bearer token, which only the
+  user can hand out (the configuration dialog shows it): binding to loopback
+  keeps other computers out, but not other programs or users on this one.
+  None of this
   can ever let a request *write* to the worksheet -- see McpTools.h for the
   exact, deliberately narrow read (plus watch/unwatch) surface this offers.
 */
@@ -142,8 +146,13 @@ private:
   //! Runs one JSON-RPC 2.0 request/notification through McpTools; returns
   //! the response body to write (empty for a notification -- no id).
   std::string HandleJsonRpc(const std::string &requestBody);
+  /*! Writes an HTTP response and closes the connection.
+
+    \param extraHeaders Further header lines, each ending in "\r\n".
+  */
   void SendResponse(Connection &conn, int status, const char *statusText,
-                    const std::string &contentType, const std::string &body);
+                    const std::string &contentType, const std::string &body,
+                    const std::string &extraHeaders = {});
   void CloseConnection(wxSocketBase *socket);
 
   McpTools m_tools;

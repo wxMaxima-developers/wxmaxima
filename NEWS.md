@@ -1,5 +1,9 @@
 # Current development version
 
+- Security: the MCP server now needs a password (token), new every time
+  wxMaxima starts. Before, any program on the computer could read the open
+  worksheet through it while it was switched on. The configuration dialog
+  shows the text to paste into the AI tool, with a Copy button.
 - Security: a bare program name, such as the default `maxima` on Linux, is
   no longer looked for in the current directory first. Started from a
   folder that contained a file named `maxima`, wxMaxima ran that file

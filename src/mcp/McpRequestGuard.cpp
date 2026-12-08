@@ -19,7 +19,7 @@
 //
 //  SPDX-License-Identifier: GPL-2.0+
 /*! \file
-  The checks that keep web pages away from the MCP server.
+  The checks that keep web pages and other programs away from the MCP server.
 */
 
 #include "McpRequestGuard.h"
@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <random>
 #include <string_view>
 
 namespace wxm::mcp {
@@ -80,6 +81,61 @@ bool HostAllowed(const std::string &host) {
   if (host.empty())
     return true;
   return IsLoopbackAuthority(host);
+}
+
+const std::string &SessionToken() {
+  // std::random_device reads the OS's generator (getrandom()/urandom,
+  // BCryptGenRandom with MinGW since GCC 9.2 and with MSVC); its output is
+  // not run through a predictable engine. A function-local static is
+  // initialised exactly once, even with several threads.
+  static const std::string token = [] {
+    std::random_device device;
+    std::uniform_int_distribution<int> nibble(0, 15);
+    std::string result;
+    for (int i = 0; i < 64; ++i)
+      result += "0123456789abcdef"[nibble(device)];
+    return result;
+  }();
+  return token;
+}
+
+bool AuthorizationAllowed(const std::string &authorization,
+                          const std::string &token) {
+  if (token.empty())
+    return false;
+  constexpr std::string_view scheme = "bearer ";
+  std::string_view value(authorization);
+  while (!value.empty() && ((value.front() == ' ') || (value.front() == '\t')))
+    value.remove_prefix(1);
+  if ((value.size() < scheme.size()) ||
+      (Lower(value.substr(0, scheme.size())) != scheme))
+    return false;
+  value.remove_prefix(scheme.size());
+  while (!value.empty() && ((value.front() == ' ') || (value.front() == '\t')))
+    value.remove_prefix(1);
+  while (!value.empty() && ((value.back() == ' ') || (value.back() == '\t')))
+    value.remove_suffix(1);
+  if (value.size() != token.size())
+    return false;
+  // Constant time: look at every character whatever the first mismatch.
+  unsigned char difference = 0;
+  for (std::size_t i = 0; i < token.size(); ++i)
+    difference |= static_cast<unsigned char>(value[i] ^ token[i]);
+  return difference == 0;
+}
+
+std::string ClientConfiguration(int port, const std::string &token) {
+  return "{\n"
+    "  \"mcpServers\": {\n"
+    "    \"wxmaxima\": {\n"
+    "      \"type\": \"http\",\n"
+    "      \"url\": \"http://127.0.0.1:" + std::to_string(port) + "/mcp\",\n"
+    "      \"headers\": {\n"
+    "        \"Authorization\": \"Bearer " + token + "\"\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}\n";
 }
 
 } // namespace wxm::mcp
