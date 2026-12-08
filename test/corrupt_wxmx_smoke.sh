@@ -11,6 +11,8 @@
 # on its own is the expected, passing outcome.
 #
 # Args: <wxmaxima-binary> <corrupt-file> [more corrupt files...]
+# If WXM_SMOKE_MAXIMA is set, it is passed as --maxima, so a test can put a
+# wrapper in front of the real Maxima (see maxima_with_stderr_noise.sh).
 # A display is expected (the suite runs under `xvfb-run ctest`).
 set -u
 BIN="$1"; shift
@@ -32,7 +34,11 @@ for f in "$@"; do
 
     # No --exit-on-error: that flag masks the historical hang (it force-closes
     # on the first error). Plain --batch is the path that used to wedge.
-    "$BIN" --batch --logtostderr "$SCRATCH/$name" >"$ERRLOG" 2>&1 &
+    if [ -n "${WXM_SMOKE_MAXIMA:-}" ]; then
+        "$BIN" --batch --logtostderr --maxima="$WXM_SMOKE_MAXIMA" "$SCRATCH/$name" >"$ERRLOG" 2>&1 &
+    else
+        "$BIN" --batch --logtostderr "$SCRATCH/$name" >"$ERRLOG" 2>&1 &
+    fi
     PID=$!
 
     # Poll for exit up to the timeout.

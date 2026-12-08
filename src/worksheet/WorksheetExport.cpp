@@ -30,6 +30,7 @@
 
 #include "WorksheetExport.h"
 #include "Configuration.h"
+#include "CellPointers.h"
 #include "Dirstructure.h"
 #include "MarkDown.h"
 #include "UrlDetection.h"
@@ -37,6 +38,7 @@
 #include "WXMformat.h"
 #include "WXMXformat.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
@@ -46,6 +48,7 @@
 #include "graphical_io/SVGout.h"
 #include <wx/base64.h>
 #include <wx/config.h>
+#include <wx/dcmemory.h>
 #include <wx/file.h>
 #include <wx/filefn.h>
 #include <wx/filename.h>
@@ -774,6 +777,61 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
 \fi
 )TEX");
 
+  // Latin Modern has no Cyrillic, no arrows like U+2196, ... (testbench_simple
+  // has them all). On the Unicode engines a character the fonts lack is taken
+  // from a fallback font, if one is installed: LuaTeX's luaotfload looks every
+  // missing glyph up in a list of fonts; XeTeX has no such thing, so its
+  // interchar tokens switch to one font for whole blocks of characters (the
+  // same trick ucharclasses uses). TextCell::ToTeX() sets such letters in
+  // maths through \text{}, as the maths fonts would lack them, too. pdfLaTeX
+  // has no way to do this with the fonts it has.
+  output << wxS(R"TEX(\ifPDFTeX\else
+  % Letters and signs Latin Modern doesn't have (Cyrillic, arrows, ...) are
+  % taken from the first of these fonts that is installed and has them.
+  \def\wxmaximafallbackfonts{}
+  \def\wxmaximafallbackfirst{}
+  \def\wxmaximaaddfallback#1{%
+    \IfFontExistsTF{#1}{%
+      \ifx\wxmaximafallbackfirst\empty\def\wxmaximafallbackfirst{#1}\fi
+      \edef\wxmaximafallbackfonts{\wxmaximafallbackfonts "#1:mode=node;",}}{}}
+  \wxmaximaaddfallback{FreeSerif}
+  \wxmaximaaddfallback{DejaVu Serif}
+  \wxmaximaaddfallback{DejaVu Sans}
+  % XeTeX finds a font by its name only if fontconfig knows it, which may
+  % not be the case for the ones in TeX Live itself.
+  \ifXeTeX
+    \wxmaximaaddfallback{FreeSerif.otf}
+    \wxmaximaaddfallback{DejaVuSerif.ttf}
+  \fi
+  \ifx\wxmaximafallbackfirst\empty\else
+    \ifLuaTeX
+      % luaotfload looks each missing glyph up in the whole list.
+      \directlua{luaotfload.add_fallback("wxmaximafallback",
+        {\wxmaximafallbackfonts})}
+      \setmainfont{Latin Modern Roman}[RawFeature={fallback=wxmaximafallback}]
+    \else
+      % XeTeX has no fallback: these characters switch to the first font.
+      \newfontfamily\wxmaximafallbackfont{\wxmaximafallbackfirst}
+      \newXeTeXintercharclass\wxmaximafallbackclass
+      \def\wxmaximafallbackrange#1#2{%
+        \count255=#1\relax
+        \loop\ifnum\count255<#2\relax
+          \XeTeXcharclass\count255=\wxmaximafallbackclass
+          \advance\count255 by 1
+        \repeat}
+      \wxmaximafallbackrange{"0400}{"2000}
+      \wxmaximafallbackrange{"2190}{"2300}
+      \wxmaximafallbackrange{"25A0}{"27C0}
+      \XeTeXinterchartokenstate=1
+      \XeTeXinterchartoks 0 \wxmaximafallbackclass = {\begingroup\wxmaximafallbackfont}
+      \XeTeXinterchartoks 4095 \wxmaximafallbackclass = {\begingroup\wxmaximafallbackfont}
+      \XeTeXinterchartoks \wxmaximafallbackclass 0 = {\endgroup}
+      \XeTeXinterchartoks \wxmaximafallbackclass 4095 = {\endgroup}
+    \fi
+  \fi
+\fi
+)TEX");
+
   // \includeimage shrinks a picture the user has included if it is higher or
   // wider than the page, and \abs is an operator for abs commands that are long
   // enough to be broken into lines.
@@ -814,6 +872,80 @@ void WriteTeXPreamble(wxTextOutputStream &output, Configuration *configuration) 
 }
 } // namespace
 
+namespace {
+/*! The width the LaTeX export lays equations out for, in em
+
+  LaTeX's standard classes make the text 345pt wide at 10pt (32.7em at 11pt,
+  32.5em at 12pt), and an equation's tag takes a few em of that. The font
+  wxMaxima measures with is usually wider than Latin Modern, so a layout this
+  wide still fits. It is a guess, though: a document class, its options or a
+  preamble can make the page anything.
+*/
+constexpr long texLineWidth_em = 30;
+
+/*! A copy of the worksheet, laid out for the width of a LaTeX page
+
+  LaTeX can't break a \\frac or a \\sqrt, nor a line inside a displayed
+  equation. So the export lays a copy of the worksheet out as wxMaxima would
+  for a window that narrow: a fraction or root that doesn't fit is shown in
+  its linear form, and the lines are broken where wxMaxima would. With
+  Configuration::TeXFollowsLayout() set, the cells' ToTeX() follow that
+  (see Cell::TeXLinear() and GroupCell::ToTeXCodeCell()).
+*/
+class TeXLayout {
+public:
+  TeXLayout(GroupCell *tree, const Configuration &source)
+    : m_bitmap(10, 10), m_dc(m_bitmap), m_configuration(source) {
+    // A copy of the user's settings, which must not be written back.
+    m_configuration.MakeTemporary();
+    // Cells of our own, so nothing done with them (their selection, say)
+    // touches the worksheet's.
+    m_configuration.SetDocumentCellPointers(&m_documentPointers);
+    m_configuration.SetViewCellPointers(&m_viewPointers);
+    m_configuration.GnuplotCommand(source.GnuplotCommand());
+    m_configuration.SetRecalcContext(m_dc);
+    m_configuration.SetWorkSheet(nullptr);
+    m_configuration.SetZoomFactor_temporarily(1.0);
+    m_configuration.TeXFollowsLayout(true);
+    // LaTeX gets every digit of a long number, whatever the window shows, so
+    // the layout has to measure and break all of them.
+    m_configuration.ShowAllDigits(true);
+    m_configuration.LineBreaksInLongNums(true);
+    // The maths' line breaker takes the canvas width minus the indentation,
+    // the label column and a margin (Cell::BreakLines_List()).
+    m_configuration.SetCanvasSize(
+      wxSize(m_configuration.Scale_Px(
+               m_configuration.GetMathFontSize().Get() * texLineWidth_em) +
+             m_configuration.GetIndent() +
+             m_configuration.Scale_Px(m_configuration.GetLabelWidth()) +
+             m_configuration.Scale_Px(5),
+             1000000));
+    if (!tree)
+      return;
+    m_tree = tree->CopyList();
+    m_tree->SetConfigurationList(&m_configuration);
+    m_tree->ResetSize();
+    // Twice, as printing does: the first pass can change what the second one
+    // sees (the width of labels, for example).
+    for (int pass = 0; pass < 2; pass++) {
+      m_configuration.RecalculateForce();
+      for (GroupCell &group : OnList(m_tree.get()))
+        group.Recalculate();
+    }
+  }
+  GroupCell *GetTree() const { return m_tree.get(); }
+
+private:
+  wxBitmap m_bitmap;
+  wxMemoryDC m_dc;
+  Configuration m_configuration;
+  // The cells' pointers, which have to outlive the cells
+  DocumentCellPointers m_documentPointers;
+  ViewCellPointers m_viewPointers{nullptr};
+  std::unique_ptr<GroupCell> m_tree;
+};
+} // namespace
+
 bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
                                   const wxString &file,
                                   ViewCellPointers *cellPointers,
@@ -838,7 +970,8 @@ bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
   //
   // Write contents
   //
-  for (auto &tmp : OnList(tree)) {
+  const TeXLayout layout(tree, *configuration);
+  for (auto &tmp : OnList(layout.GetTree())) {
     wxString s = tmp.ToTeX(imgDir, filename, &imgCounter);
     output << s << wxS("\n");
   }
@@ -1411,6 +1544,26 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                      const wxString &imgDir, const wxString &filename,
                      const wxString &filename_encoded, int &count) {
   switch (tmp.GetGroupType()) {
+  case GC_TYPE_ATTACHMENT:
+    output << wxS("\n\n<!-- Attachment cell -->\n\n\n");
+    output << wxS("<div class=\"comment\">\n<p>\n");
+    if (const AttachmentCell *attachment = tmp.GetAttachment()) {
+      // The file travels inside the HTML, as a data: URI, so the link
+      // works in a self-contained export as well as next to its image
+      // directory. The download attribute names the file it is saved as.
+      const wxMemoryBuffer &data = attachment->GetData();
+      output << wxS("<a download=\"")
+             << EditorCell::EscapeHTMLChars(attachment->GetFileName())
+             << wxS("\" href=\"data:application/octet-stream;base64,")
+             << wxBase64Encode(data.GetData(), data.GetDataLen()) << wxS("\">")
+             << EditorCell::EscapeHTMLChars(attachment->GetValue())
+             << wxS("</a>\n");
+    }
+    if (tmp.GetEditable() && !tmp.GetEditable()->GetValue().IsEmpty())
+      output << wxS("<br>\n")
+             << EscapeHTMLWithLinks(tmp.GetEditable()->ToString()) << wxS("\n");
+    output << wxS("</p>\n</div>\n");
+    break;
   case GC_TYPE_TEXT:
     output << wxS("\n\n<!-- Text cell -->\n\n\n");
     output << wxS("<div class=\"comment\">\n");

@@ -25,6 +25,7 @@
 */
 
 #include "MaximaCommandMenus.h"
+#include "ClipboardText.h"
 #include "dialogs/PageSettingsPanel.h"
 #include "graphical_io/PdfExport.h"
 #include <algorithm>
@@ -50,6 +51,7 @@
 #include "wizards/Gen1Wiz.h"
 #include "wizards/GenWiz.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/EditorCell.h"
 #include "cells/ImgCell.h"
 #include "cells/ImgCellBase.h"
@@ -1513,6 +1515,15 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_PAGEBREAK),
                                   m_wxMaxima.GetWorksheet()->GetHCaret());
     return;}
+  else if(event.GetId() == EventIDs::menu_insert_attachment) {
+    const wxString file = wxFileSelector(_("Attach File"), m_wxMaxima.m_lastPath,
+                                         wxEmptyString, wxEmptyString,
+                                         wxFileSelectorDefaultWildcardStr,
+                                         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (!file.IsEmpty())
+      m_wxMaxima.GetWorksheet()->InsertAttachment(file);
+    return;
+  }
   else if((event.GetId() == EventIDs::menu_insert_image) ||
           (event.GetId() == EventIDs::menu_format_image)){
       wxString file = wxFileSelector(
@@ -1663,7 +1674,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
         m_wxMaxima.GetWorksheet()->SetSaved(false);
       }
       if (wxTheClipboard->Open()) {
-        wxTheClipboard->SetData(new wxTextDataObject(uuid));
+        wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(uuid));
         wxTheClipboard->Close();
       }
     }
@@ -1689,10 +1700,27 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_popup_gnuplot) {
-    if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())
+    Cell *plot = m_wxMaxima.GetWorksheet()->GetSelectionStart();
+    if (!plot)
       return;
 
-    wxString gnuplotSource = m_wxMaxima.GetWorksheet()->GetSelectionStart()->GnuplotSource();
+    // A plot from a worksheet file brings its gnuplot commands along, and
+    // gnuplot can run programs (system(), "!", `...`, piped output files).
+    // Plots our own Maxima made in this session run without asking.
+    if (plot->GnuplotSourceNeedsApproval()) {
+      if (wxMessageBox(
+            _("This plot was loaded from a worksheet. Popping it out runs the "
+              "gnuplot commands that came with the worksheet, and gnuplot "
+              "commands can run any program on this computer.\n\n"
+              "Only do this for worksheets from a source you trust. Pop it "
+              "out?"),
+            _("Run gnuplot commands?"),
+            wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, &m_wxMaxima) != wxYES)
+        return;
+      plot->ApproveGnuplotSource();
+    }
+
+    wxString gnuplotSource = plot->GnuplotSource();
     if (gnuplotSource.IsEmpty())
       return;
 
@@ -1719,6 +1747,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
         body << line << wxS("\n");
       }
     }
+
+    // Maxima names the gnuplot; a program that isn't one runs only if allowed.
+    if (!m_wxMaxima.m_processManager.MayRunGnuplot(m_wxMaxima.m_gnuplotcommand))
+      return;
 
     wxString gnuplot_popout_tempfilename = wxFileName::CreateTempFileName("wxmaxima_gnuplot_popout_");
     {
@@ -2251,6 +2283,16 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
+  else if(event.GetId() == EventIDs::popid_attachment_open){
+    if (const AttachmentCell *attachment =
+        m_wxMaxima.GetWorksheet()->GetSelectedAttachment())
+      attachment->Open(m_wxMaxima.GetWorksheet()->GetCurrentFile());
+  }
+  else if(event.GetId() == EventIDs::popid_attachment_save){
+    if (const AttachmentCell *attachment =
+        m_wxMaxima.GetWorksheet()->GetSelectedAttachment())
+      attachment->SaveAs(&m_wxMaxima, m_wxMaxima.GetWorksheet()->GetCurrentFile());
+  }
   else if(event.GetId() == EventIDs::popid_reloadimage){
     if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())
       return;
@@ -2467,7 +2509,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_copy_link){
     const wxString &link = m_wxMaxima.GetWorksheet()->GetContextMenuLink();
     if (!link.empty() && wxTheClipboard->Open()) {
-      wxTheClipboard->SetData(new wxTextDataObject(link));
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(link));
       wxTheClipboard->Close();
     }
   }

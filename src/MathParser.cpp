@@ -49,6 +49,7 @@
 #include "cells/ExptCell.h"
 #include "cells/FunCell.h"
 #include "cells/ImgCell.h"
+#include "cells/AttachmentCell.h"
 #include "cells/IntCell.h"
 #include "cells/IntervalCell.h"
 #include "cells/LabelCell.h"
@@ -165,6 +166,7 @@ MathParser::MathParser(Configuration *cfg, AttachmentSource attachments)
   if (m_knownAttributes.empty()) {
     static const wxString known[] = {
       wxS("breakline"),
+      wxS("attachment"),
       wxS("altCopy"),
       wxS("tooltip"),
       wxS("type"),
@@ -438,8 +440,14 @@ std::unique_ptr<Cell> MathParser::ParseAnimationTag(wxXmlNode *node, int WXUNUSE
   // animated_gif terminal turns each scene into a frame of its own. This
   // attribute only ever comes fresh from Maxima: it is never saved, so
   // reopening a worksheet doesn't write the file again.
+  //
+  // It is honoured only in Maxima's own output, which is what a parser
+  // without attachments reads. A worksheet file or the XML on the clipboard
+  // comes from anybody, and in there the attribute would let its author
+  // overwrite any file the user can write to with a gif.
   wxString gifFile;
-  if (node->GetAttribute(wxS("gifFile"), &gifFile) && !gifFile.IsEmpty()) {
+  if (ParsesMaximaOutput() &&
+      node->GetAttribute(wxS("gifFile"), &gifFile) && !gifFile.IsEmpty()) {
     const wxSize size = animation->ToGif(gifFile);
     if ((size == wxDefaultSize) || (size == wxSize(1, 1))) {
       // Deferred, as for invalid XML below: no modal dialog from inside the
@@ -613,7 +621,15 @@ std::unique_ptr<Cell> MathParser::ParseCellTag(wxXmlNode *node, int depth) {
   while (children) {
     if (children->GetName() == wxS("editor")) {
       std::unique_ptr<Cell> ed(ParseEditorTag(children, depth));
-      if (ed) {
+      if (ed && (group->GetGroupType() == GC_TYPE_ATTACHMENT)) {
+        // The text starts with the note for versions that don't know
+        // attachments; only what follows it is the caption.
+        wxString caption = ed->GetValue();
+        if (caption.StartsWith(AttachmentCell::FallbackNotePrefix()))
+          caption = caption.Contains(wxS("\n")) ? caption.AfterFirst(wxS('\n'))
+                                                : wxString();
+        group->SetEditableContent(caption);
+      } else if (ed) {
         group->SetEditableContent(ed->GetValue());
         // A text cell's formatting (GH #492) travels with its text.
         const auto *editor = dynamic_cast<const EditorCell *>(ed.get());
@@ -675,7 +691,25 @@ MathParser::GroupCellFromSubsectionTag(wxXmlNode *node) {
 }
 
 std::unique_ptr<GroupCell>
-MathParser::GroupCellFromTextTag(wxXmlNode *WXUNUSED(node)) {
+MathParser::GroupCellFromTextTag(wxXmlNode *node) {
+  // An attachment is stored as a text cell that names the file it carries;
+  // see GroupCell::ToXML(). If that file is missing, it degrades to the text
+  // cell older versions see: a version that doesn't know attachments may
+  // have kept the attribute while dropping the file, and the text then
+  // still explains what was lost.
+  wxString path;
+  if (node->GetAttribute(wxS("attachment"), &path) && !path.IsEmpty() &&
+      !m_attachments.IsEmpty()) {
+    const wxMemoryBuffer data = m_attachments.Read(path);
+    if (data.GetDataLen() > 0) {
+      auto group = std::make_unique<GroupCell>(m_configuration, GC_TYPE_ATTACHMENT);
+      group->AppendOutput(std::make_unique<AttachmentCell>(
+                            group.get(), m_configuration, path, data));
+      return group;
+    }
+    wxLogMessage(_("The worksheet names an attached file \"%s\" it doesn't contain."),
+                 path);
+  }
   return std::make_unique<GroupCell>(m_configuration, GC_TYPE_TEXT);
 }
 

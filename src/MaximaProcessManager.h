@@ -130,6 +130,17 @@ public:
   //! the graphics terminals it supports.
   void GnuplotCommandName(const wxString &gnuplot);
 
+  /*! May wxMaxima run this program as gnuplot?
+
+    Yes for gnuplot's own program names (wxm::IsKnownGnuplotProgram()) and
+    for programs the user allowed before. For any other program, an
+    interactive session asks once and remembers a yes; a batch run says no.
+    Maxima reports which gnuplot to use, and whatever sets gnuplot_command
+    (an init file, a package, a worksheet) must not get wxMaxima to start an
+    arbitrary program behind the user's back.
+  */
+  bool MayRunGnuplot(const wxString &command);
+
   //! wxEVT_END_PROCESS handler for the gnuplot terminal-query subprocess:
   //! reads which terminals gnuplot supports and picks the plot driver.
   void OnGnuplotQueryTerminals(wxProcessEvent &event);

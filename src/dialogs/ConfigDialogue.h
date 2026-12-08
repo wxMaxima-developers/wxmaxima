@@ -427,6 +427,11 @@ protected:
   wxCheckBox *m_findDialogDockable;
   wxCheckBox *m_mcpServerEnabled;
   wxSpinCtrl *m_mcpServerPort;
+  //! What to paste into an MCP client: URL and this run's token, for the
+  //! port currently entered (see wxm::mcp::ClientConfiguration()).
+  wxTextCtrl *m_mcpClientConfig = nullptr;
+  //! Shows the client configuration for the port the spin control holds.
+  void UpdateMcpClientConfig();
 #ifdef WXM_USE_AI_TOOLS
   //! One entry per configurable provider -- the four built-ins (in fixed
   //! order) plus any custom ones -- kept in memory only for the dialog's

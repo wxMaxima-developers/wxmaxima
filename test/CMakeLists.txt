@@ -432,6 +432,20 @@ add_test(
 )
 set_property(TEST check-handled-ids-bound APPEND PROPERTY LABELS unittest)
 
+# "make install" must not leave a symlink pointing at a file it did not
+# install, such as share/doc/wxmaxima/wxmaxima-en.pdf when "make pdf" was
+# never run.
+if(NOT WIN32)
+    add_test(
+        NAME check-installed-symlinks
+        COMMAND "${CMAKE_COMMAND}"
+                "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+                "-DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/installed-symlinks-check"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/check-installed-symlinks.cmake"
+    )
+    set_property(TEST check-installed-symlinks APPEND PROPERTY LABELS unittest)
+endif()
+
 # The source tarball GitHub generates for a release must not contain dot files
 # (GH #2272). Only meaningful in a git checkout, and needs git to look.
 find_package(Git QUIET)
@@ -519,6 +533,22 @@ add_test(
             ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_truncated.wxmx
             ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_hugevars.wxmx)
 set_tests_properties(corrupt_wxmx_smoke PROPERTIES TIMEOUT 200)
+
+# The same, with a Maxima that writes a line to stderr while it starts up, as
+# Debian Sid's does (GH #2727). wxMaxima counts that as an error, which used to
+# turn the batch run of an unopenable file into an interactive session that
+# never exited. Our CI's Maxima prints nothing there, so without the wrapper
+# the plain test above cannot see that hang.
+if(MAXIMA AND NOT WIN32)
+    add_test(
+        NAME corrupt_wxmx_smoke_stderr_noise
+        COMMAND ${CMAKE_COMMAND} -E env
+                WXM_SMOKE_MAXIMA=${CMAKE_CURRENT_SOURCE_DIR}/maxima_with_stderr_noise.sh
+                REAL_MAXIMA=${MAXIMA}
+                sh ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_wxmx_smoke.sh $<TARGET_FILE:wxmaxima>
+                ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_garbage.wxmx)
+    set_tests_properties(corrupt_wxmx_smoke_stderr_noise PROPERTIES TIMEOUT 100)
+endif()
 
 add_test(
     NAME multiple_batch_files2
@@ -972,21 +1002,44 @@ set(WXM_TEX_EXPORT_WORKSHEETS
   texExportSample absCells atCells boxCells conjugateCells diffCells exptCells
   fracCells functionCells intCells intervals limitCells listCells matrixCells
   setCells sqrtCells subCells subsupCells sumCells textcells unicode)
+# The worksheets above are .wxm files in automatic_test_files; these name the
+# file in full: a sample of every cell type, and the testbench meant for
+# trying things out by hand.
+set(WXM_TEX_EXPORT_FILES
+  automatic_test_files/all-celltypes.wxmx
+  automatic_test_files/testbench_all_celltypes.wxm
+  testbench_simple.wxmx)
 set(WXM_TEX_ENGINES pdflatex lualatex xelatex latex)
+# Worksheets with letters no font pdfTeX can use has (testbench_simple's
+# Cyrillic homoglyphs): only the Unicode engines, whose preamble falls back
+# to a font that has them, can typeset these. Keep this list in step with the
+# "unicode_only" one in .github/workflows/tex_export.yml.
+set(WXM_TEX_UNICODE_ONLY testbench_simple)
+set(wxm_tex_export_files)
 foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
+  list(APPEND wxm_tex_export_files automatic_test_files/${wxm_sheet}.wxm)
+endforeach()
+list(APPEND wxm_tex_export_files ${WXM_TEX_EXPORT_FILES})
+foreach(wxm_file IN LISTS wxm_tex_export_files)
+  get_filename_component(wxm_sheet "${wxm_file}" NAME_WE)
   set(wxm_texdir "${CMAKE_CURRENT_BINARY_DIR}/tex_export/${wxm_sheet}")
   add_test(
       NAME tex_export_${wxm_sheet}
       COMMAND ${CMAKE_COMMAND}
               -DMODE=export
               -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
-              -DWORKSHEET=${CMAKE_CURRENT_SOURCE_DIR}/automatic_test_files/${wxm_sheet}.wxm
+              -DWORKSHEET=${CMAKE_CURRENT_SOURCE_DIR}/${wxm_file}
+              -DIMAGEDIR=${CMAKE_CURRENT_SOURCE_DIR}/automatic_test_files
               -DOUTDIR=${wxm_texdir}
               -P ${CMAKE_CURRENT_SOURCE_DIR}/check-tex-export.cmake)
   set_tests_properties(tex_export_${wxm_sheet} PROPERTIES
       FIXTURES_SETUP tex_${wxm_sheet}
       LABELS tex_export)
-  foreach(wxm_engine IN LISTS WXM_TEX_ENGINES)
+  set(wxm_engines ${WXM_TEX_ENGINES})
+  if(wxm_sheet IN_LIST WXM_TEX_UNICODE_ONLY)
+    set(wxm_engines lualatex xelatex)
+  endif()
+  foreach(wxm_engine IN LISTS wxm_engines)
     add_test(
         NAME tex_compile_${wxm_sheet}_${wxm_engine}
         COMMAND ${CMAKE_COMMAND}
@@ -1842,7 +1895,8 @@ set(WXM_POSIX_TESTS
   check-shell-completion
   check-update-wxpdfdoc
   check-lintian
-  check-rpmlint)
+  check-rpmlint
+  corrupt_wxmx_smoke_stderr_noise)
 
 # A test missing from that list shows up only on the Windows CI, as a red
 # BAD_COMMAND nobody sees until the job runs -- five slipped through that way

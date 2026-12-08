@@ -36,8 +36,10 @@
 #include <Image.h>
 #include <vector>
 #include <utility>
+#include <functional>
 #include <wx/log.h>
 #include "StringUtils.h"
+#include "Dirstructure.h"
 #include "SvgBitmap.h"
 #include "SvgSize.h"
 #include <wx/mstream.h>
@@ -138,30 +140,20 @@ Image::~Image() {
     m_loadGnuplotSourceTask->RequestStop();
     m_loadGnuplotSourceTask->Wait();
   }
-  if (!m_gnuplotSource.IsEmpty() && IsSafePath(m_gnuplotSource)) {
-    if (wxFileExists(m_gnuplotSource))
-    {
-      if(!wxRemoveFile(m_gnuplotSource))
-        wxLogMessage(_("Failed to delete gnuplot file %s"),
-                     m_gnuplotSource.utf8_str());
-    }
-    wxString popoutname = m_gnuplotSource + wxS(".popout");
-    if (wxFileExists(popoutname))
-    {
-      if(!wxRemoveFile(popoutname))
-        wxLogMessage(_("Failed to delete gnuplot file %s"),
-                     popoutname.utf8_str());
-    }
-  }
-
-  if (!m_gnuplotData.IsEmpty() && IsSafePath(m_gnuplotData)) {
-    if (wxFileExists(m_gnuplotData))
-    {
-      if(!wxRemoveFile(m_gnuplotData))
-        wxLogMessage(_("Failed to delete gnuplot data file %s"),
-                     m_gnuplotData.utf8_str());
-    }
-  }
+  // Only files we wrote ourselves, or Maxima's own temp files, are ours to
+  // delete: a worksheet's gnuplot file names come from whoever wrote it.
+  const auto removeIfOurs = [this](const wxString &file) {
+    if (file.IsEmpty() || !wxFileExists(file))
+      return;
+    if (!m_gnuplotFilesAreOurs && (m_gnuplotFromWorksheet || !IsSafePath(file)))
+      return;
+    if (!wxRemoveFile(file))
+      wxLogMessage(_("Failed to delete gnuplot file %s"), file.utf8_str());
+  };
+  removeIfOurs(m_gnuplotSource);
+  if (!m_gnuplotSource.IsEmpty())
+    removeIfOurs(m_gnuplotSource + wxS(".popout"));
+  removeIfOurs(m_gnuplotData);
 }
 
 wxMemoryBuffer Image::ReadCompressedImage(const stop_token& stopToken, wxInputStream *data) {
@@ -225,6 +217,11 @@ void Image::GnuplotSource(const wxString& gnuplotFilename, const wxString& dataF
   }
   m_gnuplotSource = gnuplotFilename;
   m_gnuplotData = dataFilename;
+  m_gnuplotSourceName = wxFileName(gnuplotFilename).GetFullName();
+  m_gnuplotDataName = wxFileName(dataFilename).GetFullName();
+  // Maxima's output names files on disk; a worksheet names its attachments
+  m_gnuplotFromWorksheet = !attachments.IsEmpty();
+  m_gnuplotFilesAreOurs = false;
   // Loading/compressing the gnuplot source and data is low priority: it is the
   // image bitmap (loaded at high priority) that the worksheet layout needs.
   if(m_configuration->UseThreads())
@@ -287,6 +284,10 @@ void Image::CompressedGnuplotSource(wxString gnuplotFilename, wxString dataFilen
   }
   m_gnuplotSource = std::move(gnuplotFilename);
   m_gnuplotData = std::move(dataFilename);
+  // Only ever read from a worksheet: from its attachments, if there are any,
+  // and else from nowhere.
+  m_gnuplotFromWorksheet = true;
+  m_gnuplotFilesAreOurs = false;
   if(m_configuration->UseThreads())
     m_loadGnuplotSourceTask = BackgroundQueue::Add(
       BackgroundTask::Priority::Low,
@@ -305,6 +306,8 @@ void Image::CompressedGnuplotSource(wxString gnuplotFilename, wxString dataFilen
     m_gnuplotSource = m_gnuplotSource.Left(m_gnuplotSource.Length()-3);
   if(m_gnuplotData.EndsWith(".gz"))
     m_gnuplotData = m_gnuplotData.Left(m_gnuplotData.Length()-3);
+  m_gnuplotSourceName = wxFileName(m_gnuplotSource).GetFullName();
+  m_gnuplotDataName = wxFileName(m_gnuplotData).GetFullName();
 }
 
 
@@ -483,77 +486,115 @@ const wxMemoryBuffer Image::GetGnuplotData() {
 wxString Image::GnuplotData() {
   if(m_loadGnuplotSourceTask)
     m_loadGnuplotSourceTask->Wait();
-  if ((!m_gnuplotData.IsEmpty()) && (!wxFileExists(m_gnuplotData))) {
-    // Move the gnuplot data and data file into our temp directory
-    wxFileName gnuplotSourceFile(m_gnuplotSource);
-    m_gnuplotSource = wxStandardPaths::Get().GetTempDir() + "/" +
-      gnuplotSourceFile.GetFullName();
-    wxFileName gnuplotDataFile(m_gnuplotData);
-    m_gnuplotData = wxStandardPaths::Get().GetTempDir() + "/" +
-      gnuplotDataFile.GetFullName();
-
-    wxFileOutputStream output(m_gnuplotData);
-    wxTextOutputStream textOut(output);
-    if (output.IsOk()) {
-      if (m_gnuplotData_Compressed.GetDataLen() <= 1) {
-        wxLogMessage(_("No gnuplot data!"));
-        return wxEmptyString;
-      }
-      wxMemoryInputStream mstream(m_gnuplotData_Compressed.GetData(),
-                                  m_gnuplotData_Compressed.GetDataLen());
-      wxZlibInputStream zstream(mstream);
-      wxTextInputStream textIn(zstream);
-      wxString line;
-
-      while (!zstream.Eof()) {
-        line = textIn.ReadLine();
-        textOut << line + wxS("\n");
-      }
-      textOut.Flush();
-    }
-  }
+  if (m_gnuplotData.IsEmpty())
+    return {};
+  if ((m_gnuplotFromWorksheet || !wxFileExists(m_gnuplotData)) &&
+      !m_gnuplotFilesAreOurs && !WriteGnuplotFiles())
+    return {};
   return m_gnuplotData;
 }
 
 wxString Image::GnuplotSource() {
   if(m_loadGnuplotSourceTask)
     m_loadGnuplotSourceTask->Wait();
-  if ((!m_gnuplotSource.IsEmpty()) && (!wxFileExists(m_gnuplotSource))) {
-    // Move the gnuplot source and data file into our temp directory
-    wxFileName gnuplotSourceFile(m_gnuplotSource);
-    m_gnuplotSource = wxStandardPaths::Get().GetTempDir() + "/" +
-      gnuplotSourceFile.GetFullName();
-    wxFileName gnuplotDataFile(m_gnuplotData);
-    m_gnuplotData = wxStandardPaths::Get().GetTempDir() + "/" +
-      gnuplotDataFile.GetFullName();
-
-    wxFileOutputStream output(m_gnuplotSource);
-    wxTextOutputStream textOut(output);
-    if (output.IsOk()) {
-      if (m_gnuplotSource_Compressed.GetDataLen() <= 1) {
-        wxLogMessage(_("No gnuplot source!"));
-        return wxEmptyString;
-      }
-      wxMemoryInputStream mstream(m_gnuplotSource_Compressed.GetData(),
-                                  m_gnuplotSource_Compressed.GetDataLen());
-      wxZlibInputStream zstream(mstream);
-      if (zstream.IsOk()) {
-        wxTextInputStream textIn(zstream);
-        wxString line;
-
-        while (!zstream.Eof()) {
-          line = textIn.ReadLine();
-          line.Replace(wxS("'<DATAFILENAME>'"),
-                       wxS("'") + m_gnuplotData + wxS("'"));
-          textOut << line + wxS("\n");
-        }
-        textOut.Flush();
-      }
-    }
-  }
-  // Restore the data file, as well.
-  GnuplotData();
+  if (m_gnuplotSource.IsEmpty())
+    return {};
+  if ((m_gnuplotFromWorksheet || !wxFileExists(m_gnuplotSource)) &&
+      !m_gnuplotFilesAreOurs && !WriteGnuplotFiles())
+    return {};
   return m_gnuplotSource;
+}
+
+wxString Image::GnuplotSourceName() {
+  if(m_loadGnuplotSourceTask)
+    m_loadGnuplotSourceTask->Wait();
+  if (m_gnuplotSource.IsEmpty() || (m_gnuplotSource_Compressed.GetDataLen() <= 1))
+    return {};
+  return m_gnuplotSourceName;
+}
+
+wxString Image::GnuplotDataName() {
+  if(m_loadGnuplotSourceTask)
+    m_loadGnuplotSourceTask->Wait();
+  if (m_gnuplotData.IsEmpty() || (m_gnuplotData_Compressed.GetDataLen() <= 1))
+    return {};
+  return m_gnuplotDataName;
+}
+
+wxString Image::GnuplotQuoted(wxString path) {
+  // In a single-quoted gnuplot string the only special character is the
+  // quote itself, which is doubled. A name with a quote in it (O'Brien's
+  // home directory) would otherwise end the string early.
+  path.Replace(wxS("'"), wxS("''"));
+  return wxS("'") + path + wxS("'");
+}
+
+namespace {
+/*! Decompresses a gnuplot file we cached into a file, line by line
+
+  \param transform is applied to each line before it is written.
+*/
+bool WriteDecompressed(const wxMemoryBuffer &compressed, const wxString &file,
+                       const std::function<void(wxString &)> &transform) {
+  wxFileOutputStream output(file);
+  if (!output.IsOk())
+    return false;
+  wxTextOutputStream textOut(output);
+  wxMemoryInputStream mstream(compressed.GetData(), compressed.GetDataLen());
+  wxZlibInputStream zstream(mstream);
+  if (!zstream.IsOk())
+    return false;
+  wxTextInputStream textIn(zstream);
+  while (zstream.IsOk() && !zstream.Eof()) {
+    wxString line = textIn.ReadLine();
+    transform(line);
+    textOut << line + wxS("\n");
+  }
+  textOut.Flush();
+  return output.Close();
+}
+} // namespace
+
+bool Image::WriteGnuplotFiles() {
+  if (m_gnuplotSource_Compressed.GetDataLen() <= 1) {
+    wxLogMessage(_("No gnuplot source!"));
+    return false;
+  }
+  // Fresh names, made by CreateTempFileName() (that is: created exclusively),
+  // in a directory only this user can enter. Neither the names a worksheet
+  // gives nor predictable names in the shared temp dir: there another user
+  // could have planted a file of their own, which gnuplot would then run.
+  const wxString dir = Dirstructure::PrivateTempDir();
+  const wxString source = wxFileName::CreateTempFileName(dir + wxS("gnuplot_"));
+  if (source.IsEmpty())
+    return false;
+  wxString data;
+  if (m_gnuplotData_Compressed.GetDataLen() > 1) {
+    data = wxFileName::CreateTempFileName(dir + wxS("gnuplotdata_"));
+    if (data.IsEmpty() ||
+        !WriteDecompressed(m_gnuplotData_Compressed, data, [](wxString &) {})) {
+      if (!data.IsEmpty())
+        wxRemoveFile(data);
+      wxRemoveFile(source);
+      return false;
+    }
+  } else if (!m_gnuplotData.IsEmpty())
+    wxLogMessage(_("No gnuplot data!"));
+
+  const wxString quotedData = GnuplotQuoted(data);
+  if (!WriteDecompressed(m_gnuplotSource_Compressed, source,
+                         [&quotedData](wxString &line) {
+                           line.Replace(wxS("'<DATAFILENAME>'"), quotedData);
+                         })) {
+    wxRemoveFile(source);
+    if (!data.IsEmpty())
+      wxRemoveFile(data);
+    return false;
+  }
+  m_gnuplotSource = source;
+  m_gnuplotData = data;
+  m_gnuplotFilesAreOurs = true;
+  return true;
 }
 
 wxSize Image::ToImageFile(const wxString& filename) {
@@ -1089,8 +1130,9 @@ bool Image::IsSafePath(const wxString &path) {
   wxString absolutePath = fn.GetFullPath();
 
   wxString tempDir = wxStandardPaths::Get().GetTempDir();
-  wxFileName tempFn(tempDir);
+  wxFileName tempFn = wxFileName::DirName(tempDir);
   tempFn.MakeAbsolute();
+  // With the trailing separator, so that /tmp doesn't match /tmpfoo
   wxString absoluteTempDir = tempFn.GetFullPath();
 
   if (absolutePath.StartsWith(absoluteTempDir))

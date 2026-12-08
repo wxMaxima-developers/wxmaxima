@@ -1409,11 +1409,14 @@ public:
   //! Sets the location of the web browser the user has detected.
   void HelpBrowserUserLocation(wxString helpBrowser) { m_helpBrowserUserLocation = std::move(helpBrowser);}
 
-  /*! Could a maxima binary be found in the path we expect it to be in?
+  /*! Finds a program (Maxima, a help browser) the user named.
 
-    \param location The location to search for maxima in.
-    If location == wxEmptyString the default location from the configuration
-    is taken.
+    \param location A path to the program, which is returned if the file
+    exists, or a bare program name, which is looked for next to the wxMaxima
+    executable (on macOS: in the bundle's resources) and in the PATH -- but
+    never in the current directory, where anyone who can put a file next to a
+    worksheet could plant one.
+    \return The program's path, or an empty string if it wasn't found.
   */
   static wxString FindProgram(const wxString &location);
 
@@ -1722,6 +1725,28 @@ public:
   void Display2d_Unicode(bool unicode){m_display2d_Unicode = unicode;}
   bool Display2d_Unicode() const {return m_display2d_Unicode;}
 
+  /*! The gnuplot binary the LaTeX export runs to make vector PDFs of plots
+
+    Set where wxMaxima looks for gnuplot (MaximaProcessManager::
+    GnuplotCommandName()); the console one on Windows. Empty until then, and
+    in printing or export configurations that weren't copied from the
+    worksheet's, which then simply write no PDFs.
+  */
+  const wxString &GnuplotCommand() const {return m_gnuplotCommand;}
+  void GnuplotCommand(const wxString &command) {m_gnuplotCommand = command;}
+
+  /*! Whether the LaTeX export follows this configuration's line breaking
+
+    Only set on the private configuration WorksheetExport::ExportToTeX() lays
+    a copy of the worksheet out with, for the width of a LaTeX page. Then a
+    fraction, root or parenthesis that layout had to show in its linear form
+    is exported in that form, and a line break the layout made becomes one
+    in the equation, where LaTeX allows one. Everywhere else (Copy as LaTeX,
+    the screen) the export ignores the window's line breaking (GH #408).
+    Not copied by the copy constructor.
+  */
+  bool TeXFollowsLayout() const {return m_texFollowsLayout;}
+  void TeXFollowsLayout(bool follow) {m_texFollowsLayout = follow;}
   #ifdef __WXMSW__
   bool UseWGnuplot() const {return m_useWgnuplot;}
   void UseWGnuplot(bool usewgnuplot) {m_useWgnuplot = usewgnuplot;}
@@ -2002,6 +2027,8 @@ private:
   #ifdef __WXMSW__
   bool m_useWgnuplot = false;
   #endif
+  wxString m_gnuplotCommand;
+  bool m_texFollowsLayout = false;
   bool m_greekSidebar_Show_mu;
   wxString m_symbolPaneAdditionalChars;
   //! See SymbolShortcuts()

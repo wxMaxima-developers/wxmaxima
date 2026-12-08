@@ -661,6 +661,12 @@ public:
     MatrixViewer::PartiallyShownMatrixAt() for which matrices qualify.
   */
   bool OpenMatrixViewerAt(wxPoint position);
+  /*! Opens the attached file at this point, if there is one
+
+    \param position A point in window (scrolled) coordinates
+    \return true if there was an attachment there
+  */
+  bool OpenAttachmentAt(wxPoint position);
 
   //! Key pressed inside a cell
   void OnCharInActive(wxKeyEvent &event);
@@ -828,6 +834,8 @@ private:
   CellPtr<Cell> m_outputRunAnchor;
   //! true = blink the cursor
   bool m_blinkDisplayCaret = true;
+  //! true = never hide the cursor for blinking; see SetSteadyCaret()
+  bool m_steadyCaret = false;
   //! Is the blinking vertically-drawn cursor currently visible?
   bool m_hCaretBlinkVisible = true;
   //! Time step for autoscrolll when the mouse is outside the window
@@ -1471,6 +1479,19 @@ private:
   wxPoint m_matrixWheelRemainder;
 public:
 
+  /*! The attached file the selection is about, or nullptr
+
+    The selection is about an attachment if it is the attachment itself, or
+    the one attachment cell whose bracket was clicked.
+  */
+  AttachmentCell *GetSelectedAttachment() const;
+
+  /*! Attaches a file to the worksheet, as a new cell after the cursor
+
+    \return false, after telling the user why, if the file couldn't be read.
+  */
+  bool InsertAttachment(const wxString &path);
+
   //! Returns the selected cell - or nullptr, if the selection isn't an image 
   ImgCell *GetSelectedImgCell() const
     {
@@ -1975,6 +1996,17 @@ public:
 
   bool IsSaved() const
     { return m_document.IsSaved(); }
+
+  /*! Stop the cursor from blinking (animated screenshots, --screenshot)
+
+    A cursor that blinks would make each frame of an animation differ from
+    the one before at random; a steady one is shown in every frame.
+  */
+  void SetSteadyCaret(bool steady)
+    {
+      m_steadyCaret = steady;
+      m_hCaretBlinkVisible = true;
+    }
 
   void SetSaved(bool saved)
     { m_document.SetSaved(saved); }

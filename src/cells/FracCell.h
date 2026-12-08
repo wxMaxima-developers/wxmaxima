@@ -100,6 +100,24 @@ public:
   wxString ToOMML() const override;
   wxString ToString() const override;
   wxString ToTeX() const override;
+
+  /*! How deeply \\frac{}s are nested in a piece of LaTeX
+
+    A \\frac counts once for everything inside either of its two arguments;
+    \\frac{1}{1+\\frac{1}{x}} is 2 deep, \\frac{a}{b}+\\frac{c}{d} 1 deep.
+  */
+  static int TeXFracNestingDepth(const wxString &tex);
+
+  /*! The deepest nesting of fractions ToTeX() writes as \\frac{}{}
+
+    Below that a fraction is written as (numerator)/(denominator). Each level
+    of \\frac nests TeX boxes, and xdvipdfmx -- the backend of XeLaTeX --
+    gives up at a DVI stack depth of 256, which a continued fraction like
+    the 75 levels of 1/(1+1/(1+...)) in our test worksheets exceeds. Beyond
+    a few levels the 2D form doesn't get more readable anyway: TeX sets
+    everything below the second one in the same, smallest size.
+  */
+  static constexpr int maxTeXFracNesting = 8;
   wxString ToTypst() const override;
   wxString ToXML() const override;
 

@@ -1,0 +1,70 @@
+name: fuzz_mathimport
+
+# Fuzzes "Paste LaTeX/MathML as Maxima code" (src/MathImport.cpp) with
+# libFuzzer for a few minutes; see test/fuzz/README.md. Like fuzz_cmdline it
+# is built from a single source file and needs no display, so it is cheap
+# enough to run whenever the import code changes.
+on:
+  schedule:
+    - cron: "45 3 * * 0"   # Sundays, after fuzz_cmdline.yml
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/MathImport.*'
+      - 'src/XmlTree.h'
+      - 'test/fuzz/fuzz_mathimport.cpp'
+      - 'test/fuzz/corpus_mathimport/**'
+      - '.github/workflows/fuzz_mathimport.yml'
+  pull_request:
+    paths:
+      - 'src/MathImport.*'
+      - 'src/XmlTree.h'
+      - 'test/fuzz/fuzz_mathimport.cpp'
+      - 'test/fuzz/corpus_mathimport/**'
+      - '.github/workflows/fuzz_mathimport.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz_mathimport:
+    # Pinned: libFuzzer's runtime comes with the clang version's own
+    # libclang-rt package.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout_git
+        uses: actions/checkout@v7
+      - name: install_packages
+        # Caches the downloaded .debs; see the action for why.
+        uses: ./.github/actions/apt-install
+        with:
+          packages: clang-18 libclang-rt-18-dev cmake gettext libwxgtk3.2-dev libfontconfig-dev ninja-build
+      - name: configure
+        run: |
+             cmake -S . -B build-fuzz -G Ninja \
+               -DCMAKE_BUILD_TYPE=Debug \
+               -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_C_COMPILER=clang-18 \
+               -DWXM_FUZZ=ON
+      - name: build
+        run: ninja -C build-fuzz fuzz_mathimport
+      - name: fuzz
+        run: |
+             export ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:handle_abort=1
+             # libFuzzer grows the corpus in place; keep the checkout clean.
+             mkdir -p /tmp/corpus_mathimport "$PWD/fuzz-artifacts"
+             cp test/fuzz/corpus_mathimport/* /tmp/corpus_mathimport/
+             build-fuzz/src/fuzz_mathimport -max_total_time=180 -timeout=10 \
+               -artifact_prefix="$PWD/fuzz-artifacts/" -print_final_stats=1 \
+               /tmp/corpus_mathimport
+      - name: upload_crashes
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-mathimport-crashes
+          path: fuzz-artifacts/
+          if-no-files-found: ignore

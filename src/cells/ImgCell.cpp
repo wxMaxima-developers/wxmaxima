@@ -277,17 +277,16 @@ wxString ImgCell::ToXML() const {
   }
 
   if (m_image) {
-    // Anonymize the name of our temp directory for saving
-    if (m_image->GnuplotData() != wxEmptyString) {
-      wxFileName gnuplotDataFile(m_image->GnuplotData());
-      wxString gnuplotData = gnuplotDataFile.GetFullName() + wxS(".gz");
+    // Only the file names are saved, not our temp directory. Asking for the
+    // names, not the files, also keeps saving from writing the files out.
+    if (!m_image->GnuplotDataName().IsEmpty()) {
+      wxString gnuplotData = m_image->GnuplotDataName() + wxS(".gz");
       m_configuration->PushFileToSave(gnuplotData,
                                       m_image->GetCompressedGnuplotData());
       flags += wxS(" gnuplotdata_gz=\"") + XMLescape(std::move(gnuplotData)) + wxS("\"");
     }
-    if (m_image->GnuplotSource() != wxEmptyString) {
-      wxFileName gnuplotSourceFile(m_image->GnuplotSource());
-      wxString gnuplotSource = gnuplotSourceFile.GetFullName() + wxS(".gz");
+    if (!m_image->GnuplotSourceName().IsEmpty()) {
+      wxString gnuplotSource = m_image->GnuplotSourceName() + wxS(".gz");
       m_configuration->PushFileToSave(gnuplotSource,
                                       m_image->GetCompressedGnuplotSource());
       flags += wxS(" gnuplotsource_gz=\"") + XMLescape(std::move(gnuplotSource)) + wxS("\"");

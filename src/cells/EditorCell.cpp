@@ -30,6 +30,8 @@
 */
 
 #include "EditorCell.h"
+#include "ClipboardText.h"
+#include "XmlTree.h"
 #include "MathImport.h"
 #include "DigitGrouping.h"
 
@@ -1645,6 +1647,7 @@ wxString EditorCell::SelectionToXML() const {
 
 bool EditorCell::InsertXML(const wxString &xml) {
   wxXmlDocument doc;
+  const wxm::FreeXmlTreeOnExit free_doc(doc);
   {
     wxLogNull suppressor;
     wxStringInputStream stream(xml);
@@ -3872,9 +3875,9 @@ bool EditorCell::CopyToClipboard() const {
   }
   const auto dataObject = [&s, &xml, &rtf, &html]() -> wxDataObject * {
     if (xml.empty())
-      return new wxTextDataObject(s);
+      return new wxm::ClipboardTextDataObject(s);
     auto *data = new wxDataObjectComposite;
-    data->Add(new wxTextDataObject(s), true);
+    data->Add(new wxm::ClipboardTextDataObject(s), true);
     const auto addCustom = [data](const wxDataFormat &format,
                                   const std::string &bytes) {
       auto *object = new wxCustomDataObject(format);

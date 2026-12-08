@@ -24,6 +24,7 @@
 */
 
 #include "TroubleshootingDialog.h"
+#include "ClipboardText.h"
 #include "Bidi.h"
 #include "BuildConfig.h"
 #include "Dirstructure.h"
@@ -123,8 +124,14 @@ TroubleshootingResult CheckTranslations(long language) {
     return Result(check, TroubleshootingStatus::info,
                   wxString::Format(_("The language is %s, which needs no translation."),
                                    wanted.IsEmpty() ? wxString(wxS("English")) : wanted));
+#ifdef WXM_EMBED_TRANSLATIONS
+  wxString details =
+    wxString::Format(_("No translation for %s is built into this wxMaxima, nor was one found in %s."),
+                     wanted, Dirstructure::LocaleDir());
+#else
   wxString details = wxString::Format(_("No translation for %s was found in %s."),
                                       wanted, Dirstructure::LocaleDir());
+#endif
   const wxArrayString available = translations->GetAvailableTranslations(wxS("wxMaxima"));
   if (!available.IsEmpty())
     details += wxS("\n") + _("Translations found:") + wxS(" ") +
@@ -486,7 +493,7 @@ void TroubleshootingDialog::OnCopyReport(wxCommandEvent &WXUNUSED(event)) {
   wxClipboardLocker lock;
   if (!lock)
     return;
-  wxTheClipboard->SetData(new wxTextDataObject(wxm::TroubleshootingReport(m_results)));
+  wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(wxm::TroubleshootingReport(m_results)));
 }
 
 void TroubleshootingDialog::OnFinished() {

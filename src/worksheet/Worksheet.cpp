@@ -31,11 +31,13 @@
 */
 
 #include "Worksheet.h"
+#include "ClipboardText.h"
 #include "TypstMarkup.h"
 #include "graphical_io/PdfExport.h"
 #include "BTextCtrl.h"
 #include "WorksheetSizeMath.h"
 #include "cells/AnimationCell.h"
+#include "cells/AttachmentCell.h"
 #include "graphical_io/BitmapOut.h"
 #include "cells/CellList.h"
 #include "CompositeDataObject.h"
@@ -86,6 +88,7 @@
 #include <wx/dcgraph.h>
 #include <wx/event.h>
 #include <wx/fileconf.h>
+#include <wx/ffile.h>
 #include <wx/filefn.h>
 #include <wx/filename.h>
 #include <wx/filesys.h>
@@ -1415,6 +1418,7 @@ bool Worksheet::IsLesserGCType(int type, int comparedTo) {
   case GC_TYPE_CODE:
   case GC_TYPE_TEXT:
   case GC_TYPE_IMAGE:
+  case GC_TYPE_ATTACHMENT:
     if ((comparedTo == GC_TYPE_TITLE) || (comparedTo == GC_TYPE_SECTION) ||
         (comparedTo == GC_TYPE_SUBSECTION) ||
         (comparedTo == GC_TYPE_SUBSUBSECTION) ||
@@ -2637,7 +2641,7 @@ bool Worksheet::Copy(bool astext) const {
                  _("Bug: The clipboard is already opened"));
     if (!wxTheClipboard->Open())
       return false;
-    wxTheClipboard->SetData(new wxTextDataObject(GetString()));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(GetString()));
     wxTheClipboard->Close();
     return true;
   }
@@ -2785,7 +2789,7 @@ std::unique_ptr<wxDataObject> Worksheet::CreateSelectionDataObject() const {
   data->Add(new LazyDataObject(m_rtfFormat, rtf));
   data->Add(new LazyDataObject(m_rtfFormat2, rtf));
   data->Add(new LazyDataObject(m_rtfFormat3, rtf), true);
-  data->Add(new wxTextDataObject(contents->text));
+  data->Add(new wxm::ClipboardTextDataObject(contents->text));
   data->Add(new LazyBitmapDataObject(bitmap));
 #ifdef __WXQT__
   // On wxQt the bitmap above reaches nobody -- see LazyPngDataObject.
@@ -2907,7 +2911,7 @@ bool Worksheet::CopyCSV() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(csv));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(csv));
     wxTheClipboard->Close();
     return true;
   }
@@ -2945,7 +2949,7 @@ bool Worksheet::CopyMathML() const {
     data->Add(new MathMLDataObject(s), true);
     data->Add(new MathMLDataObject2(s), true);
     // A fallback for communicating with non-mathML-aware programs
-    data->Add(new wxTextDataObject(s));
+    data->Add(new wxm::ClipboardTextDataObject(s));
     // wxMathML is a HTML5 flavour, as well.
     // See
     // https://github.com/fred-wang/Mathzilla/blob/master/mathml-copy/lib/copy-mathml.js#L21
@@ -2985,7 +2989,7 @@ bool Worksheet::CopyMatlab() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(result));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(result));
     wxTheClipboard->Close();
     return true;
   }
@@ -3035,7 +3039,7 @@ bool Worksheet::CopyTypst() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(s));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(s));
     wxTheClipboard->Close();
     return true;
   }
@@ -3079,7 +3083,7 @@ bool Worksheet::CopyTeX() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(s));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(s));
     wxTheClipboard->Close();
     return true;
   }
@@ -3112,7 +3116,7 @@ bool Worksheet::CopyText() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
-    wxTheClipboard->SetData(new wxTextDataObject(result));
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(result));
     wxTheClipboard->Close();
     return true;
   }
@@ -3212,7 +3216,7 @@ std::unique_ptr<wxDataObject> Worksheet::CreateCellsDataObject() const {
   data->Add(new LazyDataObject(m_rtfFormat, rtf));
   data->Add(new LazyDataObject(m_rtfFormat2, rtf));
   data->Add(new LazyDataObject(m_rtfFormat3, rtf), true);
-  data->Add(new wxTextDataObject(contents->text));
+  data->Add(new wxm::ClipboardTextDataObject(contents->text));
   data->Add(new wxmDataObject(contents->wxm));
   data->Add(new LazyDataObject(
               m_xmlFormat,
@@ -3267,7 +3271,7 @@ Worksheet::CreateIndependentDataObject(const ClipboardContents &contents) {
       data->Add(new RtfDataObject3(rtf), true);
     }
   }
-  data->Add(new wxTextDataObject(contents.text));
+  data->Add(new wxm::ClipboardTextDataObject(contents.text));
   // An invalid bitmap means it could not be drawn.
   if (contents.bitmap.IsOffered() && contents.bitmap.Get().IsOk())
     data->Add(new wxBitmapDataObject(contents.bitmap.Get()));
@@ -3366,9 +3370,10 @@ void Worksheet::SetCellStyle(GroupCell *group, GroupType style) {
     return;
 
   // An image/animation cell's content is a drag-and-dropped image, held as the
-  // group's output. Rebuilding it as another cell type copies only the editable
-  // text, so it would silently discard the image - refuse to convert it.
-  if (group->GetGroupType() == GC_TYPE_IMAGE)
+  // group's output, and an attachment cell's is the attached file. Rebuilding
+  // it as another cell type copies only the editable text, so it would
+  // silently discard the image or the file - refuse to convert it.
+  if (group->OutputIsContent())
     return;
 
   wxString cellContents;
@@ -4682,7 +4687,7 @@ void Worksheet::OnTimer(wxTimerEvent &event) {
     int virtualsize_y;
     GetVirtualSize(&virtualsize_x, &virtualsize_y);
 
-    if (m_blinkDisplayCaret) {
+    if (m_blinkDisplayCaret && !m_steadyCaret) {
       wxRect rect;
 
       if (GetActiveCell()) {
@@ -4867,7 +4872,7 @@ bool Worksheet::CopyHTML() const {
   // makes string endings disappear -- see the identical workaround for
   // wxHTMLDataObject in CopyMathML().
   data->Add(new wxHTMLDataObject(html + wxS('\0')), true);
-  data->Add(new wxTextDataObject(html));
+  data->Add(new wxm::ClipboardTextDataObject(html));
 
   wxTheClipboard->SetData(data);
   wxTheClipboard->Close();
@@ -5336,6 +5341,9 @@ void Worksheet::OnDoubleClick(wxMouseEvent &event) {
   // showing all of it (GH #2344).
   if (!GetActiveCell() && OpenMatrixViewerAt(event.GetPosition()))
     return;
+  // Double-clicking an attached file opens it.
+  if (!GetActiveCell() && OpenAttachmentAt(event.GetPosition()))
+    return;
 
   if (GetActiveCell())
     GetActiveCell()->SelectWordUnderCaret();
@@ -5372,6 +5380,69 @@ bool Worksheet::OpenMatrixViewerAt(wxPoint position) {
     return true;
   }
   return false;
+}
+
+bool Worksheet::OpenAttachmentAt(wxPoint position) {
+  wxPoint point;
+  CalcUnscrolledPosition(position.x, position.y, &point.x, &point.y);
+  for (const GroupCell &group : OnList(GetTree())) {
+    if (point.y < group.GetRect().GetTop())
+      break;
+    const AttachmentCell *attachment = group.GetAttachment();
+    if (attachment && attachment->ContainsPoint(point)) {
+      attachment->Open(GetCurrentFile());
+      return true;
+    }
+  }
+  return false;
+}
+
+AttachmentCell *Worksheet::GetSelectedAttachment() const {
+  Cell *start = GetDocumentCellPointers().GetSelectionStart();
+  if (!start || (start != GetDocumentCellPointers().GetSelectionEnd()))
+    return nullptr;
+  if (auto *attachment = dynamic_cast<AttachmentCell *>(start))
+    return attachment;
+  if (auto *group = dynamic_cast<GroupCell *>(start))
+    return group->GetAttachment();
+  return nullptr;
+}
+
+bool Worksheet::InsertAttachment(const wxString &path) {
+  wxMemoryBuffer data;
+  {
+    wxFFile file(path, wxS("rb"));
+    const wxFileOffset length = file.IsOpened() ? file.Length() : -1;
+    bool ok = length >= 0;
+    if (ok && (length > 0)) {
+      const size_t size = static_cast<size_t>(length);
+      ok = file.Read(data.GetWriteBuf(size), size) == size;
+      data.UngetWriteBuf(ok ? size : 0);
+    }
+    // An empty attachment would look like a missing one when the file is
+    // read again (see MathParser::GroupCellFromTextTag()).
+    if (!ok || (data.GetDataLen() == 0)) {
+      LoggingMessageBox(
+        wxString::Format(_("Could not attach \"%s\": the file couldn't be read, "
+                           "or is empty."), path),
+        _("Error"), wxOK | wxICON_ERROR);
+      return false;
+    }
+  }
+  auto group = std::make_unique<GroupCell>(m_configuration, GC_TYPE_ATTACHMENT);
+  group->AppendOutput(std::make_unique<AttachmentCell>(
+                        group.get(), m_configuration,
+                        wxFileName(path).GetFullName(), data));
+  GroupCell *where = GetHCaret();
+  if (!where && GetActiveCell())
+    where = GetActiveCell()->GetGroup();
+  // InsertGroupCells() records the undo action and schedules the
+  // recalculation.
+  GroupCell *inserted = group.get();
+  InsertGroupCells(std::move(group), where);
+  SetHCaret(inserted);
+  SetSaved(false);
+  return true;
 }
 
 bool Worksheet::ActivateInput(int direction) {
@@ -6293,7 +6364,9 @@ void Worksheet::DivideCell() {
     return;
 
   GroupType gctype = parent->GetGroupType();
-  if (gctype == GC_TYPE_IMAGE)
+  // The second half would be an image or attachment cell without an image
+  // or a file.
+  if (parent->OutputIsContent())
     return;
 
   if (GetActiveCell()->CaretAtStart() || GetActiveCell()->CaretAtEnd())
@@ -6314,6 +6387,16 @@ void Worksheet::DivideCell() {
 void Worksheet::MergeCells() {
   if (!GetDocumentCellPointers().GetSelectionStart())
     return;
+
+  // Merging keeps only the first cell's output: refuse if that would delete
+  // an image or an attached file of one of the others.
+  for (auto &tmp :
+         OnList(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>())) {
+    if ((&tmp != GetDocumentCellPointers().GetSelectionStart()) && tmp.OutputIsContent())
+      return;
+    if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
+      break;
+  }
 
   wxString newcell;
 
@@ -6370,7 +6453,7 @@ void Worksheet::CheckUnixCopy() {
       wxString data = GetString();
       wxLogMessage(_("Middle-click clipboard data: %s"),
                    static_cast<const char*>(data.mb_str()));
-      wxTheClipboard->SetData(new wxTextDataObject(data));
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(data));
       wxTheClipboard->Close();
     }
     wxTheClipboard->UsePrimarySelection(false);

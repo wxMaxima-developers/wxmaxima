@@ -19,6 +19,8 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "DiffFrame.h"
+#include "ClipboardText.h"
+#include "XmlTree.h"
 #include "DiffAlgorithm.h"
 #include "DiffScrollSync.h"
 #include "WXMformat.h"
@@ -773,7 +775,7 @@ void DiffFrame::OnCopyCommand(wxCommandEvent &event) {
   else if (id == EventIDs::popid_copy_link) {
     const wxString &link = ws->GetContextMenuLink();
     if (!link.empty() && wxTheClipboard->Open()) {
-      wxTheClipboard->SetData(new wxTextDataObject(link));
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(link));
       wxTheClipboard->Close();
     }
   }
@@ -970,6 +972,7 @@ static std::unique_ptr<GroupCell> LoadTree(const wxString &file, Configuration *
       }
     } else if (file.Lower().EndsWith(wxS(".wxmx"))) {
         wxXmlDocument xmldoc;
+        const wxm::FreeXmlTreeOnExit free_xmldoc(xmldoc);
         wxFileInputStream wxmxFile(file);
         if (!wxmxFile.IsOk()) return nullptr;
         wxZipInputStream wxmxContents(wxmxFile);

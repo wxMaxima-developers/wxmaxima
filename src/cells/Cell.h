@@ -896,6 +896,34 @@ public:
   */
   static bool TeXNeedsGrowingDelimiters(const wxString &tex);
 
+  /*! Marks a line break the export's layout made, in the middle of TeX code
+
+    Only written while Configuration::TeXFollowsLayout() is set, by
+    ListToTeX() and GroupCell::ToTeXCodeCell(). TeXLineBreaks() turns it into
+    a real line break or drops it, once the whole equation is known.
+  */
+  static constexpr wxChar texSoftBreak = 0xE000;
+
+  /*! Replace the texSoftBreak marks of an equation by line breaks
+
+    A line break (\\ in a multline) is only allowed at the top level of the
+    equation: inside braces, \left...\right or an environment (a pmatrix,
+    say) it either is a TeX error or means something else. So a mark there is
+    dropped, and the rest become "\\" and a newline.
+
+    \param tex The equation's contents.
+    \param broken Set to whether any line break was kept.
+  */
+  static wxString TeXLineBreaks(const wxString &tex, bool *broken = nullptr);
+
+  /*! Whether this cell is exported in the linear form the export's layout chose
+
+    True only for the LaTeX export's own layout (Configuration::
+    TeXFollowsLayout()), and only if that layout showed this cell in its
+    linear form because the 2D one was wider than a LaTeX page.
+  */
+  bool TeXLinear() const;
+
   /*! Convert this cell to Typst maths (GH #2687)
 
     Typst needs no counterpart of TeXGroup() or TeXNeedsGrowingDelimiters():
@@ -1015,6 +1043,15 @@ public:
     wxEmptyString means: No such data.
   */
   virtual wxString GnuplotSource() const {return wxEmptyString;}
+
+  /*! Does running GnuplotSource() need the user's OK first?
+
+    True if it came from a worksheet (which can come from anybody, and gnuplot
+    can run any program) and the user hasn't agreed to run it yet.
+  */
+  virtual bool GnuplotSourceNeedsApproval() const {return false;}
+  //! The user agreed to run GnuplotSource()
+  virtual void ApproveGnuplotSource() {}
 
   //! Processes a key event.
   virtual void ProcessEvent(wxKeyEvent &WXUNUSED(event))

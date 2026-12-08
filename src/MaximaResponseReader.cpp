@@ -24,6 +24,8 @@
 */
 
 #include "MaximaResponseReader.h"
+#include "GnuplotProgram.h"
+#include <wx/config.h>
 #include "graphical_io/PdfExport.h"
 #include "MaximaAuthLine.h"
 #include "wxMaxima.h"
@@ -1042,6 +1044,32 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
     return;
   }
 
+#ifdef __WINDOWS__
+  const wxString queried = m_wxMaxima.m_gnuplotcommand_commandline;
+#else
+  const wxString queried = m_wxMaxima.m_gnuplotcommand;
+#endif
+  // A program that isn't gnuplot runs only once the user allowed it. Asked
+  // later: this runs inside the handler for Maxima's data, where no modal
+  // dialog belongs.
+  if (!queried.IsEmpty() && !wxm::IsKnownGnuplotProgram(queried) &&
+      !wxm::GnuplotProgramApproved(wxConfig::Get(), queried)) {
+    m_wxMaxima.CallAfter([this, queried] {
+      // Maxima may have named another gnuplot in the meantime.
+#ifdef __WINDOWS__
+      const wxString current = m_wxMaxima.m_gnuplotcommand_commandline;
+#else
+      const wxString current = m_wxMaxima.m_gnuplotcommand;
+#endif
+      if ((current == queried) && m_wxMaxima.m_processManager.MayRunGnuplot(queried))
+        StartGnuplotTerminalQuery();
+    });
+    return;
+  }
+  StartGnuplotTerminalQuery();
+}
+
+void MaximaResponseReader::StartGnuplotTerminalQuery() {
   wxLogMessage(_("Querying gnuplot which graphics drivers it supports."));
   wxEnvVariableHashMap environment;
   // gnuplot uses the PAGER variable only on un*x - and on un*x there is cat.
@@ -1069,11 +1097,21 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
   // (m_wxMaxima.m_gnuplotcommand_commandline, populated by GnuplotCommandName) rather than
   // the possibly-GUI "wgnuplot" so the query process exits on its own instead of
   // staying around until someone closes its terminal window.
-  wxString gnuplot_query =
-      m_wxMaxima.m_gnuplotcommand_commandline + " -e \"print GPVAL_TERMINALS\"";
+  const wxString gnuplotBinary = m_wxMaxima.m_gnuplotcommand_commandline;
 #else
-  wxString gnuplot_query = m_wxMaxima.m_gnuplotcommand + " -e \"print GPVAL_TERMINALS\"";
+  const wxString gnuplotBinary = m_wxMaxima.m_gnuplotcommand;
 #endif
+  // The path is quoted: gnuplot is typically installed below
+  // "C:\Program Files", and wxExecute() splits an unquoted command line at the
+  // first blank -- which made the query fail and, since Windows tries
+  // "C:\Program.exe" for such a line, could have run that file instead.
+  // GnuplotCommandName() already quotes m_gnuplotcommand if it contains a
+  // blank, so a quoted path is taken as it is.
+  const wxString quotedBinary =
+    (gnuplotBinary.StartsWith(wxS("\"")) || gnuplotBinary.StartsWith(wxS("'"))) ?
+    gnuplotBinary : wxS("\"") + gnuplotBinary + wxS("\"");
+  const wxString gnuplot_query =
+    quotedBinary + wxS(" -e \"print GPVAL_TERMINALS\"");
   if (wxExecute(gnuplot_query,
                 wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
                 m_wxMaxima.m_gnuplotTerminalQueryProcess, env.get()) < 0)

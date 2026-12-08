@@ -30,7 +30,9 @@
 #include "FracCell.h"
 #include "TypstMarkup.h"
 #include "CellImpl.h"
+#include <algorithm>
 #include <utility>
+#include <vector>
 #include <memory>
 
 #define FRAC_DEC 1
@@ -295,10 +297,65 @@ wxString FracCell::ToTeX() const {
     s = wxS("\\begin{pmatrix}") + Num()->ListToTeX() + wxS("\\\\\n") +
       Denom()->ListToTeX() + wxS("\\end{pmatrix}");
   } else {
-    s = wxS("\\frac{") + Num()->ListToTeX() + wxS("}{") +
-      Denom()->ListToTeX() + wxS("}");
+    const wxString num = Num()->ListToTeX();
+    const wxString denom = Denom()->ListToTeX();
+    // TeXLinear(): too wide for a LaTeX page, so in the linear form, in
+    // which LaTeX may break the line.
+    if ((!TeXLinear()) &&
+        (std::max(TeXFracNestingDepth(num), TeXFracNestingDepth(denom)) <
+         maxTeXFracNesting))
+      s = wxS("\\frac{") + num + wxS("}{") + denom + wxS("}");
+    else {
+      // Too deep for a \\frac (see maxTeXFracNesting) or too wide. Plain
+      // parentheses, since \\left( ... \\right) nest boxes, too, and allow
+      // no line break inside.
+      auto operand = [](const wxString &tex) {
+        for (const wxUniChar c : tex)
+          if (!wxIsalnum(c))
+            return wxS("(") + tex + wxS(")");
+        return tex;
+      };
+      s = operand(num) + wxS("/") + operand(denom);
+    }
   }
   return s;
+}
+
+int FracCell::TeXFracNestingDepth(const wxString &tex) {
+  // For each open brace: whether it opened an argument of a \\frac, and how
+  // many \\frac arguments were still to come at the level it was opened at.
+  struct Group {
+    bool fracArgument;
+    int pendingAfter;
+  };
+  std::vector<Group> groups;
+  int pending = 0; // \\frac arguments still to come at the current level
+  int depth = 0;
+  int maxDepth = 0;
+  for (size_t i = 0; i < tex.Length(); ++i) {
+    const wxUniChar c = tex[i];
+    if (c == wxS('\\')) {
+      if (tex.Mid(i, 5) == wxS("\\frac")) {
+        pending = 2;
+        i += 4;
+      } else
+        ++i; // an escaped character, e.g. \\{
+      continue;
+    }
+    if (c == wxS('{')) {
+      const bool fracArgument = pending > 0;
+      groups.push_back({fracArgument, fracArgument ? pending - 1 : pending});
+      pending = 0;
+      if (fracArgument)
+        maxDepth = std::max(maxDepth, ++depth);
+    } else if ((c == wxS('}')) && !groups.empty()) {
+      if (groups.back().fracArgument)
+        --depth;
+      pending = groups.back().pendingAfter;
+      groups.pop_back();
+    }
+  }
+  return maxDepth;
 }
 
 wxString FracCell::ToTypst() const {
