@@ -1196,6 +1196,16 @@ if(TARGET wxmTestApp)
     add_test(NAME MatrixViewer
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MatrixViewer>")
 
+    # The viewer a double-click on a plot or image opens.
+    add_executable(test_PlotViewer
+        test_PlotViewer.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PlotViewer PUBLIC cxx_std_20)
+    target_link_libraries(test_PlotViewer PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PlotViewer
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PlotViewer>")
+
     # Output changing outside the window shows no wrong frame and, below the
     # window, causes no repaint.
     add_executable(test_OffscreenRedraw

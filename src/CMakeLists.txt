@@ -143,6 +143,7 @@ set(DIALOG_SOURCE_FILES
     DiffFrame.cpp
     DiffScrollSync.cpp
     MatrixViewer.cpp
+    PlotViewer.cpp
     TroubleshootingDialog.cpp
     SymbolShortcutDialog.cpp
     SymbolShortcutsPanel.cpp

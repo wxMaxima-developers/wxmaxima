@@ -1,5 +1,10 @@
 # Current development version
 
+- Double-clicking a plot, an image or an animation opens it in a window of
+  its own, without the worksheet or sidebars, as large as that window; F11
+  or a double-click switch it to full screen. SVG plots are rendered anew at
+  that size, so they stay sharp. Also in the image's context menu, as
+  "Show Enlarged".
 - The AI chat sidebar can use Hetzner's Inference API (EU-hosted, with
   models such as GLM 5.3 and Aleph Alpha's Kolibri). Create an "Inference
   Token" in a project of the Hetzner Console and paste it into the AI tab
