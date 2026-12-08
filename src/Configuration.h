@@ -1111,6 +1111,9 @@ public:
   void AiApiKeyDeepSeek(const wxString &key);
   wxString AiApiKeyOpenRouter() const;
   void AiApiKeyOpenRouter(const wxString &key);
+  //! A Hetzner "Inference Token" -- see AiProviderKind::Hetzner.
+  wxString AiApiKeyHetzner() const;
+  void AiApiKeyHetzner(const wxString &key);
 
   //! The model id to request from each provider; defaults to
   //! AiProviderDefaultModel() but the user can override it in Options,
@@ -1129,6 +1132,8 @@ public:
   void AiModelDeepSeek(const wxString &model) { m_aiModelDeepSeek = model; }
   wxString AiModelOpenRouter() const { return m_aiModelOpenRouter; }
   void AiModelOpenRouter(const wxString &model) { m_aiModelOpenRouter = model; }
+  wxString AiModelHetzner() const { return m_aiModelHetzner; }
+  void AiModelHetzner(const wxString &model) { m_aiModelHetzner = model; }
 
   //! User-added custom providers (beyond the four built-in ones), as a
   //! JSON array -- see AiCustomProviderConfig/ParseAiCustomProviders() in
@@ -1957,6 +1962,7 @@ private:
   wxString m_aiModelGitHubModels;
   wxString m_aiModelDeepSeek;
   wxString m_aiModelOpenRouter;
+  wxString m_aiModelHetzner;
   //! User-added custom providers. See AiCustomProvidersJson().
   wxString m_aiCustomProvidersJson;
   //! See AiActiveCustomProviderId().

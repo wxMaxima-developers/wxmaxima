@@ -1,5 +1,9 @@
 # Current development version
 
+- The AI chat sidebar can use Hetzner's Inference API (EU-hosted, with
+  models such as GLM 5.3 and Aleph Alpha's Kolibri). Create an "Inference
+  Token" in a project of the Hetzner Console and paste it into the AI tab
+  of the configuration dialog.
 - Windows: the first start after installing or updating wxMaxima no longer
   shows a message box saying it re-pointed the .wxmx file association. The
   message goes to the log window now, like every other one; with `--batch`
