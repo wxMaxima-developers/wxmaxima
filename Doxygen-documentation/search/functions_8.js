@@ -37,7 +37,7 @@ var searchData=
   ['hasrarecelldata_34',['HasRareCellData',['../classCell.html#a29b921c2bfe452dbe586b286af1ab46e',1,'Cell']]],
   ['hasreaderinit_35',['HasReaderInit',['../classwxPdfBarcodeZint.html#a55cd9823b0e3c2f9ae8ac67f968000bd',1,'wxPdfBarcodeZint']]],
   ['hasseparatorgs_36',['HasSeparatorGS',['../classwxPdfBarcodeZint.html#a8d56f24a2182a0310ad60b5dc57a4218',1,'wxPdfBarcodeZint']]],
-  ['hassize2_37',['HasSize2',['../classwxPdfFontExtended.html#a095f124e72662b10daa096d239ccfba6',1,'wxPdfFontExtended::HasSize2()'],['../classwxPdfFontData.html#ad75d91c602a6c62c7a782cbf74cdd944',1,'wxPdfFontData::HasSize2()']]],
+  ['hassize2_37',['HasSize2',['../classwxPdfFontData.html#ad75d91c602a6c62c7a782cbf74cdd944',1,'wxPdfFontData::HasSize2()'],['../classwxPdfFontExtended.html#a095f124e72662b10daa096d239ccfba6',1,'wxPdfFontExtended::HasSize2()']]],
   ['hasstalesize_38',['HasStaleSize',['../classCell.html#a70b593c2c5f2a998f00810e09e4a614c',1,'Cell']]],
   ['hastextformat_39',['HasTextFormat',['../classWorksheet.html#a27912e162284af2167810875b030d98e',1,'Worksheet']]],
   ['hasvalidposition_40',['HasValidPosition',['../classCell.html#a4656062552dad1dda4b9d5620760d35f',1,'Cell']]],
@@ -50,7 +50,7 @@ var searchData=
   ['helpbrowser_47',['HelpBrowser',['../classHelpBrowser.html#aa30aa60b164108f643cac263f3006a77',1,'HelpBrowser']]],
   ['helpbrowserdiagnosis_48',['HelpBrowserDiagnosis',['../HelpBrowserDiagnosis_8h.html#a57577418f8da8ccca99dceee278db895',1,'wxm']]],
   ['helpbrowseruserlocation_49',['HelpBrowserUserLocation',['../classConfiguration.html#a0c5f8dc5f190f8c061097f230e6070be',1,'Configuration::HelpBrowserUserLocation() const'],['../classConfiguration.html#a8704e8f0514e29f02578230d39e30e27',1,'Configuration::HelpBrowserUserLocation(wxString helpBrowser)']]],
-  ['helpdir_50',['HelpDir',['../classDirstructure.html#ad67a848e54d1e40f97453a8e4279f59c',1,'Dirstructure::HelpDir() const'],['../classDirstructure.html#a566f3960bf573e37465b6a09b34eaddf',1,'Dirstructure::HelpDir(const wxString &amp;helpDir)']]],
+  ['helpdir_50',['HelpDir',['../classDirstructure.html#a566f3960bf573e37465b6a09b34eaddf',1,'Dirstructure::HelpDir(const wxString &amp;helpDir)'],['../classDirstructure.html#ad67a848e54d1e40f97453a8e4279f59c',1,'Dirstructure::HelpDir() const']]],
   ['helpmenu_51',['HelpMenu',['../classMaximaCommandMenus.html#a3eade0ddf1a3f6ec04f6ecabd55dc1c3',1,'MaximaCommandMenus']]],
   ['hexcodepoint_52',['HexCodePoint',['../UnicodeNames_8cpp.html#a1ba08ee72ec306b5756003c9b9bb4d60',1,'wxm']]],
   ['hide_53',['Hide',['../classCell.html#a87f7f4583027ae2e5e5baf664d488dc2',1,'Cell::Hide()'],['../classGroupCell.html#a02dab13af6158beb628cd2bb0be34a20',1,'GroupCell::Hide()']]],
@@ -60,6 +60,7 @@ var searchData=
   ['historydclick_57',['HistoryDClick',['../classwxMaxima.html#a779cec517fcd3071172c32d05e7b17af',1,'wxMaxima']]],
   ['holdssvgrendering_58',['HoldsSvgRendering',['../classImage.html#aa037d990c0708222b49afcd2548bc8d7',1,'Image']]],
   ['horizontalscrollbarrect_59',['HorizontalScrollbarRect',['../classMatrCell.html#aef348a203ec2890b5fbd1798e0b2944d',1,'MatrCell']]],
-  ['htmlexportselfcontained_60',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
-  ['htmlhasanchor_61',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]]
+  ['hostallowed_60',['HostAllowed',['../McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76',1,'wxm::mcp']]],
+  ['htmlexportselfcontained_61',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
+  ['htmlhasanchor_62',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]]
 ];

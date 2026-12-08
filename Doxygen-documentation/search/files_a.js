@@ -47,8 +47,10 @@ var searchData=
   ['maximatokenizer_2eh_44',['MaximaTokenizer.h',['../MaximaTokenizer_8h.html',1,'']]],
   ['maximavariableupdates_2ecpp_45',['MaximaVariableUpdates.cpp',['../MaximaVariableUpdates_8cpp.html',1,'']]],
   ['maximavariableupdates_2eh_46',['MaximaVariableUpdates.h',['../MaximaVariableUpdates_8h.html',1,'']]],
-  ['memgrp_2ecpp_47',['memgrp.cpp',['../memgrp_8cpp.html',1,'']]],
-  ['menuhelpstring_2ecpp_48',['MenuHelpString.cpp',['../MenuHelpString_8cpp.html',1,'']]],
-  ['menuhelpstring_2eh_49',['MenuHelpString.h',['../MenuHelpString_8h.html',1,'']]],
-  ['mux_2evhdl_50',['mux.vhdl',['../mux_8vhdl.html',1,'']]]
+  ['mcprequestguard_2ecpp_47',['McpRequestGuard.cpp',['../McpRequestGuard_8cpp.html',1,'']]],
+  ['mcprequestguard_2eh_48',['McpRequestGuard.h',['../McpRequestGuard_8h.html',1,'']]],
+  ['memgrp_2ecpp_49',['memgrp.cpp',['../memgrp_8cpp.html',1,'']]],
+  ['menuhelpstring_2ecpp_50',['MenuHelpString.cpp',['../MenuHelpString_8cpp.html',1,'']]],
+  ['menuhelpstring_2eh_51',['MenuHelpString.h',['../MenuHelpString_8h.html',1,'']]],
+  ['mux_2evhdl_52',['mux.vhdl',['../mux_8vhdl.html',1,'']]]
 ];
