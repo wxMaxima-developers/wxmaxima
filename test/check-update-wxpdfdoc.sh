@@ -42,7 +42,7 @@ echo "*.o" > "$fake/src/.gitignore"
     cd "$fake"
     git init -q
     git add -A
-    git -c user.name=test -c user.email=test@invalid commit -q -m "fake wxpdfdoc"
+    git -c user.name=test -c user.email=test@invalid -c commit.gpgsign=false commit -q -m "fake wxpdfdoc"
 )
 # An untracked file is a build product: it must not be copied either.
 echo "object code" > "$fake/src/pdfdc.o"
