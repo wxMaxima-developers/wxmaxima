@@ -1,5 +1,9 @@
 # Current development version
 
+- A `--batch` run whose file could not be opened no longer stays open
+  forever if Maxima writes a warning to stderr while it starts up; it exits
+  with the "file could not be opened" code. This made the
+  `corrupt_wxmx_smoke` test hang on Debian Sid (GH #2727).
 - With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
   characters reached programs that ask for the old `STRING` clipboard
   format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
