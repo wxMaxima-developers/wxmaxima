@@ -95,8 +95,9 @@ Screenshots in other languages</h1>
 <p>To add a language: add it to <code>WXM_SCREENSHOT_LANGUAGES</code> and to the <code>generate_locales</code> step of <code>.github/workflows/screenshots.yml</code>, then make its set.</p>
 <h1><a class="anchor" id="autotoc_md91"></a>
 How a scene works</h1>
-<p><a class="el" href="classA.html">A</a> scene is <code>scenes/&lt;name&gt;.ini</code>, plus <code>scenes/&lt;name&gt;.wxm</code> or <code>.wxmx</code> if it shows a worksheet. The script runs </p><pre class="fragment">wxmaxima --ini=&lt;common.ini + name.ini&gt; --screenshot=&lt;name&gt;.png [&lt;name&gt;.wxm]
-</pre><p> with a fresh <code>HOME</code> and <code>MAXIMA_USERDIR</code>, so that nobody's own settings end up in the picture. <a class="el" href="classwxMaxima.html">wxMaxima</a> evaluates the worksheet, waits until <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is idle, captures the image and exits without asking to save.</p>
+<p><a class="el" href="classA.html">A</a> scene is <code>scenes/&lt;name&gt;.ini</code>, plus <code>scenes/&lt;name&gt;.wxm</code> or <code>.wxmx</code> if it shows a worksheet. The script runs</p>
+<div class="fragment"><div class="line">wxmaxima --ini=&lt;common.ini + name.ini&gt; --screenshot=&lt;name&gt;.png [&lt;name&gt;.wxm]</div>
+</div><!-- fragment --><p>with a fresh <code>HOME</code> and <code>MAXIMA_USERDIR</code>, so that nobody's own settings end up in the picture. <a class="el" href="classwxMaxima.html">wxMaxima</a> evaluates the worksheet, waits until <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is idle, captures the image and exits without asking to save.</p>
 <ul>
 <li><code>common.ini</code> holds the settings every scene shares. Its keys are top-level keys, so they come before the scene's own groups.</li>
 <li>The scene's <code>[Screenshot]</code> group says what to capture:<ul>
@@ -111,14 +112,15 @@ How a scene works</h1>
 </ul>
 <h1><a class="anchor" id="autotoc_md92"></a>
 Animated screenshots</h1>
-<p><a class="el" href="classA.html">A</a> scene with an <code>[Animation]</code> group shows the program in action, for example a command being typed and evaluated (<code>EvaluateCell</code>): </p><pre class="fragment">[Screenshot]
-show=cells
-[Animation]
-step1=type:integrate(x*sin(x), x);
-step2=pause:600
-step3=key:shift+return
-step4=wait
-</pre><p> Once the scene is ready, <a class="el" href="classwxMaxima.html">wxMaxima</a> carries out the steps one after another and takes a frame after each of them:</p>
+<p><a class="el" href="classA.html">A</a> scene with an <code>[Animation]</code> group shows the program in action, for example a command being typed and evaluated (<code>EvaluateCell</code>):</p>
+<div class="fragment"><div class="line">[Screenshot]</div>
+<div class="line">show=cells</div>
+<div class="line">[Animation]</div>
+<div class="line">step1=type:integrate(x*sin(x), x);</div>
+<div class="line">step2=pause:600</div>
+<div class="line">step3=key:shift+return</div>
+<div class="line">step4=wait</div>
+</div><!-- fragment --><p>Once the scene is ready, <a class="el" href="classwxMaxima.html">wxMaxima</a> carries out the steps one after another and takes a frame after each of them:</p>
 <ul>
 <li><code>type:&lt;text&gt;</code> types the text, one frame per character. Only ASCII; the keystrokes are real input (wxUIActionSimulator), so autocompletion and the automatic closing of brackets happen as they do for a user.</li>
 <li><code>key:&lt;key&gt;</code> presses a key, with modifiers: <code>shift+return</code>, <code>ctrl+space</code>, <code>escape</code>, <code>up</code>, <code>f1</code>, <code>a</code> ... (<code><a class="el" href="Screenshot_8h.html#ad3c93ee7321b0fe1c4eaf4615f3b7a86" title="Reads a key like &quot;shift+return&quot;, &quot;ctrl+space&quot;, &quot;escape&quot; or &quot;a&quot;.">wxm::ParseKey()</a></code> has the list). Menu shortcuts work, since the toolkit sees a real keystroke.</li>
