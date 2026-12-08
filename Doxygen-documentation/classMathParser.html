@@ -114,6 +114,9 @@ std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td>
 <tr class="memitem:ada9933a31dc21e8f29ee149ca5d655a2"><td class="memItemLeft" align="right" valign="top"><a id="ada9933a31dc21e8f29ee149ca5d655a2" name="ada9933a31dc21e8f29ee149ca5d655a2"></a>
 std::unique_ptr&lt; <a class="el" href="classGroupCell.html">GroupCell</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>CreateTreeFromXMLNode</b> (wxXmlNode *xmlcells)</td></tr>
 <tr class="separator:ada9933a31dc21e8f29ee149ca5d655a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a33dc6d45501d128e16260008188e6b66"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMathParser.html#a33dc6d45501d128e16260008188e6b66">ParsesMaximaOutput</a> () const</td></tr>
+<tr class="memdesc:a33dc6d45501d128e16260008188e6b66"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if this parser reads what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends, not a worksheet.  <br /></td></tr>
+<tr class="separator:a33dc6d45501d128e16260008188e6b66"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad0fbc23e1d108a73e2718893fb7bf7e2"><td class="memItemLeft" align="right" valign="top"><a id="ad0fbc23e1d108a73e2718893fb7bf7e2" name="ad0fbc23e1d108a73e2718893fb7bf7e2"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetGroup</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>)</td></tr>
 <tr class="memdesc:ad0fbc23e1d108a73e2718893fb7bf7e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the group the newly parsed cells are provided with. <br /></td></tr>
@@ -194,6 +197,34 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetGroup</b> (<a clas
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a33dc6d45501d128e16260008188e6b66" name="a33dc6d45501d128e16260008188e6b66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33dc6d45501d128e16260008188e6b66">&#9670;&#160;</a></span>ParsesMaximaOutput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool MathParser::ParsesMaximaOutput </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True if this parser reads what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends, not a worksheet. </p>
+<p><a class="el" href="classA.html">A</a> worksheet (a .wxmx, a .xml or the XML on the clipboard) always comes with its attachments, even if there are none, while <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s output names files on disk. Only <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s output may ask for anything that touches the file system beyond reading: a worksheet can come from anybody. </p>
+
+</div>
+</div>
 <a id="a472798e1fff3d144609718dafc965378" name="a472798e1fff3d144609718dafc965378"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a472798e1fff3d144609718dafc965378">&#9670;&#160;</a></span>SetUserLabel()</h2>
 

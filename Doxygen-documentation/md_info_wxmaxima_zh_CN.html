@@ -75,26 +75,26 @@ $(function() {
 <div class="textblock"><p>WxMaxima 是计算机代数系统（CAS） <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的图形用户界面（GUI）。借助 WxMaxima 可以使用 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的全部功能。此外，它还为最常用的功能提供了方便的向导。本手册介绍了一些使 <a class="el" href="classwxMaxima.html">wxMaxima</a> 成为 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 最受欢迎的图形界面之一的功能。</p>
 <p><img src="./wxMaximaLogo.png" alt="wxMaxima 的 logo" class="inline"/></p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md977"></a>
+<h1><a class="anchor" id="autotoc_md1051"></a>
 wxMaxima 简介</h1>
-<h2><a class="anchor" id="autotoc_md978"></a>
+<h2><a class="anchor" id="autotoc_md1052"></a>
 &lt;em&gt;Maxima&lt;/em&gt; 与 wxMaxima</h2>
 <p>在开源领域，大型系统通常会被拆分为若干较小的项目，以便小型开发团队更容易管理。例如，一个光盘刻录程序会由一个真正负责刻录光盘的命令行工具和一个图形用户界面组成，后者让用户无需了解所有命令行开关、甚至完全不用命令行就能使用它。这种方式的一个优点是，投入到命令行程序中的开发工作可以被许多程序共享：同一个命令行刻录程序既可以用作文件管理器的“发送到光盘”插件，也可以用作音乐播放器的“刻录到光盘”功能，还可以用作 DVD 备份工具的刻录组件。另一个优点是，把一个大任务拆分为较小的部分，使开发者能够为同一个程序提供多种用户界面。</p>
 <p>一个像 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 这样的计算机代数系统（CAS，computer algebra system）也适合前述框架。Maxima 可以用作任意精度计算器程序的底层软件，也可以在更大计算系统中作为公式转换程序来帮助计算（例如 <a href="https://www.sagemath.org/">Sage</a>）。Maxima 也可以直接作为独立的计算系统使用，它可以通过命令行来访问。然而，在通常情况下，像 <a class="el" href="classwxMaxima.html">wxMaxima</a> 这样的用户界面是使用 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 的一种更有效的方法，特别是对于新手而言更是如此。</p>
-<h3><a class="anchor" id="autotoc_md981"></a>
+<h3><a class="anchor" id="autotoc_md1053"></a>
 &lt;em&gt;Maxima&lt;/em&gt;</h3>
 <p><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 是一个功能齐全的计算机代数系统（CAS）。CAS 是一个程序，它可以通过对公式变形并找到问题的解来求解数学问题，而不是仅仅输出结果的数值。换言之，Maxima 可以作为一个计算器，给出变量的数值表示，也可以提供解析解。此外，它还提供了一系列数值分析方法，用于求解没有解析解的方程或方程组。</p>
 <p><img src="./maxima_screenshot.png" alt="Maxima 截图，命令行" class="inline"/></p>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的详尽文档可以 <a href="https://maxima.sourceforge.io/documentation.html">在互联网上获取</a>。其中一部分文档也可以通过 <a class="el" href="classwxMaxima.html">wxMaxima</a> 的帮助菜单访问。按下帮助键（在大多数系统上是 <code>F1</code> 键）时， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的上下文相关帮助会自动跳转到 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 手册中介绍光标所在命令的页面。</p>
-<h3><a class="anchor" id="autotoc_md983"></a>
+<h3><a class="anchor" id="autotoc_md1054"></a>
 WxMaxima</h3>
 <p><em>WxMaxima</em> is a graphical user interface that provides the full functionality and flexibility of <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. WxMaxima offers users a graphical display and many features that make working with <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> easier. For example <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file, as a LaTeX file or as a Typst file. Documentation for <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, including workbooks to illustrate aspects of its use, is online at the <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help site</a>, as well as via the help menu.</p>
 <p><img src="./wxMaximaWindow.png" alt="wxMaxima 界面" class="inline"/></p>
 <p>在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中输入的计算式是由 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 命令行工具在后台执行的。</p>
-<h2><a class="anchor" id="autotoc_md985"></a>
+<h2><a class="anchor" id="autotoc_md1055"></a>
 工作簿基础</h2>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的大部分功能一看就懂，但有些细节需要注意。 <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">这个网站</a> 提供了许多介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 各方面功能的工作簿。学习其中的一些（尤其是“10 分钟 _(wx)Maxima_ 教程”）有助于熟悉 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的内容以及如何使用 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 与 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 交互。本手册着重介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 中那些不太直观、在线资料中也可能未涉及的方面。</p>
-<h3><a class="anchor" id="autotoc_md987"></a>
+<h3><a class="anchor" id="autotoc_md1056"></a>
 工作簿的工作方式</h3>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 为数不多的非标准之处之一，是它把交给 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的数据组织成单元格，只有在用户要求时才对其求值（也就是发送给 <em>Maxima_）。对单元格求值时，该单元格中的所有命令（且仅限该单元格）会作为一批被求值。（这种说法并不完全准确：可以选中若干相邻的单元格一起求值，也可以让 _Maxima</em> 一次性对工作簿中的所有单元格求值。） <em>WxMaxima</em> 提交命令执行的方式初看可能有些陌生。但它大大简化了大型文档的处理（用户并不希望每次修改都自动触发整个文档的重新求值）。此外，这种方式也非常便于调试。</p>
 <p>如果输入文本到 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中，则会自动创建一个新的工作簿单元格。可以在工具栏中选择此单元格的类型。如果创建了一个（数学）代码单元格，则可以将该单元格发送到 Maxima，这将使得计算结果显示在代码下方。下面显示了一对这样的命令：</p>
@@ -103,7 +103,7 @@ WxMaxima</h3>
 <p>除了（数学）输入单元格外，wxMaxima 中还可以使用文本单元格、图片单元格、标题单元格、节单元格和小节单元格等。每个单元格都有独立的撤消缓冲区，因此通过更改多个单元格的内容，然后逐步撤销不需要的更改来进行调试，是非常容易的。此外，工作簿本身有一个全局撤消缓冲区，可以撤消单元格编辑、添加和删除操作。</p>
 <p>下图显示了不同的单元格类型（标题单元格、节单元格、小节单元格、文本单元格、输入/输出单元格和图片单元格）：</p>
 <p><img src="./cell-example.png" alt="wxMaxima 的不同类型单元格" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md990"></a>
+<h3><a class="anchor" id="autotoc_md1057"></a>
 单元格</h3>
 <p>工作簿由单元格组成。WxMaxima 支持以下几种单元格类型：</p>
 <ul>
@@ -117,7 +117,7 @@ WxMaxima</h3>
 <p>当输入文本时，wxMaxima 的默认行为是自动创建一个数学单元格。可以使用“单元格”菜单、菜单中显示的热键或工具栏中的下拉列表创建其他类型的单元格。一旦创建了非数学单元格，输入到文档的任何内容都将被解释为文本。</p>
 <p>数学单元格中可以包含（C 风格的） <a href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">注释文本</a>，写法如下： <code>/* This comment will be ignored by <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> */</code></p>
 <p>“<code>/*</code>”表示注释的开始，“<code>*/</code>”表示注释的结束。</p>
-<h3><a class="anchor" id="autotoc_md992"></a>
+<h3><a class="anchor" id="autotoc_md1058"></a>
 水平光标与垂直光标</h3>
 <p>如果用户试图选中一个完整的句子，文字处理软件会尝试把选区自动扩展到以单词边界开始和结束。同样，如果选中了不止一个单元格， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会把选区扩展到完整的单元格。</p>
 <p>不同寻常的是， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 通过定义两种光标来提供拖放的灵活性。 <em>WxMaxima</em> 会在需要时自动在两者之间切换：</p>
@@ -131,15 +131,15 @@ WxMaxima</h3>
 <p>The cell the cursor is in can be turned into another type with the keyboard: <code>CTRL</code>+<code>SHIFT</code>+<code>1</code> makes it a text cell, <code>2</code> to <code>7</code> make it a title, section, subsection, subsubsection, heading 5 or heading 6, the same numbers that insert these cells with <code>CTRL</code> alone, and <code>CTRL</code>+<code>SHIFT</code>+<code>ESC</code> makes it a code cell.</p>
 <p>在不同单元格之间移动时，也会看到（闪烁的）水平光标，可以在该位置向工作簿插入单元格（直接开始输入公式即可插入数学单元格，或者通过菜单插入其他类型的单元格）。</p>
 <p><img src="./horizontal-cursor-between-cells.png" alt="单元格之间（闪烁的）水平光标" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md993"></a>
+<h3><a class="anchor" id="autotoc_md1059"></a>
 将单元格发送给 Maxima</h3>
 <p>按下 <code>CTRL</code>+<code>ENTER</code>、 <code>SHIFT</code>+<code>ENTER</code> 或小键盘上的 <code>ENTER</code> 键，即可执行代码单元格中的命令。 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 默认在按下 <code>CTRL</code>+<code>ENTER</code> 或 <code>SHIFT</code>+<code>ENTER</code> 时发送命令，但也可以把 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 配置为按下 <code>ENTER</code> 即执行命令。</p>
-<h3><a class="anchor" id="autotoc_md995"></a>
+<h3><a class="anchor" id="autotoc_md1060"></a>
 命令自动补全</h3>
 <p><em>WxMaxima</em> 具有自动补全功能，可通过菜单（单元格/自动补全）或按组合键 <code>CTRL</code>+<code>SPACE</code> 触发。自动补全会考虑上下文。例如，在 ezUnits 的单位说明中触发时，它会列出适用的单位。</p>
 <p><img src="./ezUnits.png" alt="ezUnits" class="inline"/></p>
 <p>除了补全文件名、单位名或当前的命令名、变量名之外，自动补全还能为大多数命令显示一个模板，指明该命令所需参数的类型（和含义）。要使用此功能，请按 <code>SHIFT</code>+<code>CTRL</code>+<code>SPACE</code> 或选择相应的菜单项（单元格/显示模板）。</p>
-<h4><a class="anchor" id="autotoc_md996"></a>
+<h4><a class="anchor" id="autotoc_md1061"></a>
 希腊字母</h4>
 <p>计算机一般以 8 位值（8-bit）存储字符，所以最多可以储存 256 个不同字符。大部分语言中的所有字母、数字和控制符号（传输结束、字符串结束、为菜单绘制矩形的线条和边缘等）都符合该限制。</p>
 <p>然而，对大多数国家而言，所选的 256 个字符的代码页并不包含数学中常用的希腊字母等字符。为了克服这类限制，人们发明了 <a href="https://home.unicode.org/">Unicode</a>：这种编码让英文文本照常工作，同时又能使用远多于 256 个的字符。</p>
@@ -185,7 +185,7 @@ WxMaxima</h3>
 <td class="markdownTableBodyCenter">T   </td><td class="markdownTableBodyCenter">Theta   </td><td class="markdownTableBodyCenter">P   </td><td class="markdownTableBodyCenter">Pi   </td><td class="markdownTableBodyCenter">O   </td><td class="markdownTableBodyCenter">Omega   </td></tr>
 </table>
 <p>也可以使用“希腊字母”侧边栏输入希腊字母。</p>
-<p><a class="anchor" id="autotoc_md998"></a> </p><h5>注意：外观相似的字符</h5>
+<p><a class="anchor" id="autotoc_md1062"></a> </p><h5>注意：外观相似的字符</h5>
 <p>有些拉丁字母看起来和希腊字母一样，例如拉丁字母“A”和希腊字母“Alpha”。虽然它们看起来完全相同，却是两个不同的 Unicode 字符，由不同的 Unicode 码位（数字）表示。</p>
 <p>如果给变量 <a class="el" href="classA.html">A</a> 赋了值，之后又用希腊字母 Alpha 来操作这个变量，就可能出现问题，在打印输出中尤其如此。 希腊字母 mu（也用作“微”的词头）同样有两个不同的 Unicode 码位。</p>
 <p>因此，“希腊字母”侧边栏提供了一个选项，可以不提供外观相似的字符（可通过右键菜单更改）。</p>
@@ -298,27 +298,27 @@ WxMaxima</h3>
 <p>Symbols one needs often can be added to the "Symbols" sidebar in the "Options" tab of the configuration dialog (Edit -&gt; Configure), where they can also be given a keyboard shortcut. <a class="el" href="classA.html">A</a> letter with accents counts as one symbol there and gets one button. The Greek letters and the symbols the sidebars show anyway can be given a keyboard shortcut there, too, or by right-clicking their button in the sidebar. <a class="el" href="classA.html">A</a> shortcut has to contain <code>Ctrl</code> or <code>Alt</code> or be a function key, and types its symbol while the worksheet has the keyboard focus. The configuration dialog warns if a menu entry already uses the same keys.</p>
 <p>请注意，这些符号中的大多数（逻辑符号是明显的例外）在 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 中并没有特殊含义，因此会被当作普通字符处理。如果 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 是用不支持 Unicode 字符的 Lisp 编译的，这些符号可能会导致错误消息。</p>
 <p>有可能出现所选字体不包含希腊字母或数学符号等字符的情况，此时这些字符无法显示。 要解决这个问题，请选择其他字体（通过：编辑 -&gt; 设置 -&gt; 样式）。</p>
-<h3><a class="anchor" id="autotoc_md1001"></a>
+<h3><a class="anchor" id="autotoc_md1063"></a>
 Unicode 替换</h3>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> will replace several Unicode characters with their respective <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> expressions, e.g. <code>²</code> with <code>^2</code>, <code>³</code> with <code>^3</code>, <code>≠</code> with <code>#</code> or <code>≤</code> with <code>&lt;=</code>.</p>
 <p>Unicode characters that stand for a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> name are instead defined as <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> aliases of that name when <a class="el" href="classwxMaxima.html">wxMaxima</a> starts <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>: <code>π</code> for <code>pi</code>, <code>ⅈ</code> for <code>i</code>, <code>ⅇ</code> for <code>e</code>, <code>∞</code> for <code>inf</code>, the (mathematical) Sigma sign (which is not the same Unicode character as the corresponding Greek letter) for <code>sum</code>, <code>∏</code> for <code>product</code>, <code>∫</code> for <code>integrate</code>, the square root sign for <code>sqrt</code> and <code>⋀</code>, <code>⋁</code>, <code>⊻</code>, <code>⊼</code>, <code>⊽</code>, <code>⇒</code>, <code>⇔</code> and <code>¬</code> for <code>and</code>, <code>or</code>, <code>xor</code>, <code>nand</code>, <code>nor</code>, <code>implies</code>, <code>equiv</code> and <code>not</code>. This means they work in files loaded by <code>batch()</code> or <code>load()</code>, too, and <code>aliases</code> lists the names they stand for. As <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> reads these characters as letters they need to be separated from neighbouring names by spaces in such a file: <code>a⋀b</code> is a variable name, <code>a ⋀ b</code> means <code>a and b</code>. In an input cell <a class="el" href="classwxMaxima.html">wxMaxima</a> adds these spaces automatically. It also puts parenthesis around a number or a variable that directly follows the square root sign, so <code>√2</code> means <code>sqrt(2)</code>.</p>
 <p>Unicode 中有几个“常用”分数被编码为单个码位： <code>¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝, ⅞</code></p>
 <p>在把输入发送给 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 之前，wxMaxima 会把它们替换为 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 中的表示形式，例如 <code>(1/4)</code>。此外还有 <code>⅟</code>，会被替换为 <code>1/</code>；以及 <code>↉</code>（用于棒球），会被替换为 <code>(0/3)</code>。</p>
 <p>建议在输入单元格中使用 **Maxima 代码**（而不是这些 Unicode 码位）。理由：(a) 用于数学输入的字体可能不包含这些字符；(b) 如果把文档保存为 <code>wxm</code> 文件，通常可以被（命令行）Maxima 读取，而这些替换在命令行 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 中当然不起作用。不过，从其他文档复制粘贴公式时，可能会出现这些字符。</p>
-<h3><a class="anchor" id="autotoc_md1003"></a>
+<h3><a class="anchor" id="autotoc_md1064"></a>
 侧边栏</h3>
 <p>通过侧边栏可以访问最重要的 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 命令的快捷方式、目录、调试消息窗口或最近执行命令的历史记录等。可以通过“视图”菜单启用它们。它们都可以移动到 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 窗口内外的其他位置。另一个有用的侧边栏可以用鼠标输入希腊字母。</p>
 <p><img src="./SidePanes.png" alt="各种类型的侧边栏" class="inline"/></p>
 <p>在“目录”侧边栏中，只需用鼠标右键单击某个标题，再选择更高一级或更低一级的标题类型，即可提升或降低该标题的级别。</p>
 <p><img src="./Sidepane-TOC-convert-headings.png" alt="在目录侧边栏中提升或降低标题级别" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1004"></a>
+<h3><a class="anchor" id="autotoc_md1065"></a>
 MathML 输出</h3>
 <p>一些文字处理软件和类似的程序能够识别 <a href="https://www.w3.org/Math/">MathML</a> 输入并自动把它插入为可编辑的二维公式，或者（如 LibreOffice）带有提供“从剪贴板导入 MathML”功能的公式编辑器。还有一些程序支持 RTF 数学公式。因此， <em>WxMaxima</em> 在右键菜单中提供了多个相应的菜单项。</p>
-<h3><a class="anchor" id="autotoc_md1005"></a>
+<h3><a class="anchor" id="autotoc_md1066"></a>
 Pasting LaTeX or MathML formulas</h3>
 <p><b>Edit → Paste LaTeX/MathML as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> Code</b> (also in the right-click menu) converts a formula from the clipboard into a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> command, for example one copied from a paper, a web page or an equation editor. LaTeX may come with or without <code>$…$</code>, <code>\(…\)</code> or <code>\[…\]</code> around it, so <code>\int_0^1 \frac{\sin x}{x}\,dx</code> becomes <code>integrate(sin(x)/x,x,0,1)</code>. The command goes where the cursor is, or into a new code cell. MathML pasted into a code cell with the ordinary <b>Paste</b> is converted the same way, since nobody wants the XML in a code cell. If MathML copied with <b>Copy as MathML</b> is pasted back, the result is the original command: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> adds it to the MathML as an annotation.</p>
 <p>LaTeX and MathML describe what a formula looks like, not what it means, so the conversion has to interpret it. Fractions, roots, powers, subscripts (<code>x_1</code> becomes the name <code>x_1</code>, <code>a_{n+1}</code> the array element <code>a[n+1]</code>), functions with or without parentheses (<code>\sin 2x</code>), <code>\frac{d}{dx}</code>, &lsquo;f&rsquo;(x)<code>, integrals ending in</code>dx<code>, sums and products with limits,</code>\lim_{x\to 0}<code>, </code>|x|<code>and matrices are understood. An</code>e<code>is Euler’s number, but an</code>i<code>is only the imaginary unit when set upright (</code>\mathrm{i}<code>), as it more often is an index. <a class="el" href="classA.html">A</a> product of a name and parentheses, like</code>x(y+1)<code>, is taken as a product unless the name is</code>f<code>,</code>g<code>,</code>h<code>or longer than one letter. Anything without a single meaning, like</code>\pm<code>,</code>\dots` or text, isn’t guessed at: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> says what it couldn’t convert instead. Check the command before evaluating it.</p>
-<h3><a class="anchor" id="autotoc_md1009"></a>
+<h3><a class="anchor" id="autotoc_md1067"></a>
 Markdown 支持</h3>
 <p><em>WxMaxima</em> 支持一组不会与数学记号冲突的标准 <a href="https://en.wikipedia.org/wiki/Markdown">Markdown</a> 约定，其中之一是项目符号列表。</p>
 <div class="fragment"><div class="line">普通文本</div>
@@ -337,17 +337,17 @@ Markdown 支持</h3>
 </div><!-- fragment --><p><em>WxMaxima</em> 的 TeX 和 HTML 输出还会识别 <code>=&gt;</code>，并把它替换为相应的 Unicode 符号：</p>
 <div class="fragment"><div class="line">cogito =&gt; sum.</div>
 </div><!-- fragment --><p>HTML 和 TeX 导出还能识别的其他符号有：用于比较的 <code>&lt;=</code> 和 <code>&gt;=</code>、双向双箭头（<code>&lt;=&gt;</code>）、单箭头（<code>&lt;-&gt;</code>、 <code>-&gt;</code> 和 <code>&lt;-</code>），以及表示相应符号的 <code>+/-</code>。TeX 输出还能识别 <code>&lt;&lt;</code> 和 <code>&gt;&gt;</code>。</p>
-<h3><a class="anchor" id="autotoc_md1010"></a>
+<h3><a class="anchor" id="autotoc_md1068"></a>
 Links in text cells</h3>
 <p><a class="el" href="classA.html">A</a> web address in a text cell that starts with <code><a href="http://">http://</a></code>, <code><a href="https://">https://</a></code> or <code>mailto:</code> is shown as a link. Since clicking into a text cell places the cursor there, a link is followed by <code>CTRL</code>+clicking it (<code>CMD</code>+clicking on macOS), or by right-clicking it and choosing "Open Link"; hovering over it shows where it leads. The HTML export turns it into a link, the TeX export into a <code>\url{}</code>. Links are always recognized from the text itself, so nothing about them is stored in the file.</p>
 <p>Links in a code cell's comments (<code>/* ... */</code>) work the same way. Elsewhere in code, for example inside a string, an address is <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> syntax and is not a link.</p>
 <p>The same goes for web addresses in <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'s output, for example in a string printed by <code>print("See https://wxmaxima-developers.github.io/wxmaxima/")</code>: <code>CTRL</code>+clicking the address or choosing "Open Link" from its context menu opens it, while a plain click still selects the output.</p>
-<h3><a class="anchor" id="autotoc_md1011"></a>
+<h3><a class="anchor" id="autotoc_md1069"></a>
 Bold, italic, underlined and struck-through text</h3>
 <p>Text in a text cell, a title or a section heading can be made bold, italic, underlined or struck through. Select the text and press the respective button in the toolbar; pressing the button again removes that formatting from the selection. With nothing selected the button switches the formatting on or off for what is typed next. The buttons are hidden by right-clicking the toolbar and unchecking "Text formatting buttons". Code cells cannot be formatted: their colors already show the syntax of the code.</p>
 <p>Superscript and subscript buttons work the same way: they make the text smaller and raise it above or lower it below the line, as in <a class="el" href="classE.html">E</a> = mc² or H₂O. <a class="el" href="classA.html">A</a> character cannot be both, so switching one of them on switches the other off. <a class="el" href="classA.html">A</a> line that contains a superscript, a subscript or a character that is taller than the font's usual ones, for example an emoji, gets as much additional room as it needs.</p>
 <p>The formatting is saved in <code>.wxmx</code> files. Older versions of <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> open such a file without the formatting but keep all of the text. <code>.wxm</code> files, the exports and the clipboard contain the text without its formatting.</p>
-<h3><a class="anchor" id="autotoc_md1012"></a>
+<h3><a class="anchor" id="autotoc_md1070"></a>
 快捷键</h3>
 <p>大多数快捷键可以在相应菜单的文本中找到。由于它们实际上是从菜单文本中获取的，所以可以通过 <a class="el" href="classwxMaxima.html">wxMaxima</a> 的翻译文本进行定制，以满足本地用户的需求，因此我们不在这里记录它们。但是，一些快捷键或其别名并没有记录在菜单中：</p>
 <ul>
@@ -355,7 +355,7 @@ Bold, italic, underlined and struck-through text</h3>
 <li><code>CTRL</code>+<code>TAB</code> 或 <code>CTRL</code>+<code>SHIFT</code>+<code>TAB</code> 触发自动补全。</li>
 <li><code>SHIFT</code>+<code>SPACE</code> 插入一个不可断行的空格。</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md1014"></a>
+<h3><a class="anchor" id="autotoc_md1071"></a>
 Exploring output with the keyboard</h3>
 <p><a class="el" href="classA.html">A</a> cell's output can be selected, and explored part by part, without a mouse:</p>
 <ul>
@@ -367,28 +367,28 @@ Exploring output with the keyboard</h3>
 <li><code>SHIFT</code>+<code>LEFT</code> and <code>SHIFT</code>+<code>RIGHT</code> grow or shrink the selection over the neighbouring parts; in a matrix, <code>SHIFT</code> and any arrow key grow the selected entry into a block of entries.</li>
 <li>The context-menu key or <code>SHIFT</code>+<code>F10</code> opens the right-click menu for the selection, so it can be copied in any format.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md1017"></a>
+<h3><a class="anchor" id="autotoc_md1072"></a>
 TeX 导出中的原始 TeX</h3>
 <p>如果文本单元格以 <code>TeX:</code> 开头，则导出 TeX 时，文件将包含 <code>TeX:</code> 标记后面的文本。使用此功能可以在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 工作簿中输入 TeX 代码。</p>
-<h3><a class="anchor" id="autotoc_md1019"></a>
+<h3><a class="anchor" id="autotoc_md1073"></a>
 Typst export</h3>
 <p><a href="https://typst.app">Typst</a> is a typesetting system whose formula syntax is similar to LaTeX's, but shorter. <b>File → Export</b> can write a worksheet as a Typst (<code>.typ</code>) file, and <b>Edit → Copy as Typst</b> (also in the right-click menu) copies the selection: part of an output becomes a formula between <code>$ … $</code>, whole cells become what the export makes of them. The exported document defines two small functions, <code>wxinput</code> and <code>wxoutput</code>, that put the prompts and labels beside the input and the output; changing them changes the look of every cell. Plots and images are written into a folder named after the document, with <code>_img</code> appended; an animation shows its first frame.</p>
 <p>Typst reads a name of several letters as one variable, so names like <code>abc</code> are exported as strings (<code>"abc"</code>), which Typst sets upright, and functions it doesn't know as <code>op("asinh")</code>.</p>
-<h2><a class="anchor" id="autotoc_md1022"></a>
+<h2><a class="anchor" id="autotoc_md1074"></a>
 文件格式</h2>
 <p>在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中输入的内容可以存为以下三种文件格式之一，以供以后使用：</p>
-<h3><a class="anchor" id="autotoc_md1023"></a>
+<h3><a class="anchor" id="autotoc_md1075"></a>
 .mac</h3>
 <p><code>.mac</code> 文件是包含 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 命令的普通文本文件。可以用 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的 <code>batch()</code> 或 <code>load()</code> 命令，或者 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的“文件/批处理文件”菜单项读取它们。</p>
 <p>下面是一个例子。 <code>Quadratic.mac</code> 定义了一个函数，随后用 <code>wxdraw2d()</code> 生成一张图。 之后打印文件 <code>Quadratic.mac</code> 的内容，并对新定义的函数 <code>f()</code> 求值。</p>
 <p><img src="./BatchImage.png" alt="用 `batch()` 加载文件" class="inline"/></p>
 <p>注意：虽然文件 <code>Quadratic.mac</code> 使用的是 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的常规扩展名（&lt;tt&gt;.mac），但它只能被 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 读取，因为命令 <code>wxdraw2d()</code> 是 <a class="el" href="classwxMaxima.html">wxMaxima</a> 对 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的扩展。（命令行）Maxima 会忽略未知命令 <code>wxdraw2d()</code>，并把它原样作为输出打印出来。</p>
 <p>可以用 <code>.mac</code> 文件编写自己的宏库。但由于它们不包含足够的结构信息，无法作为 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会话读回。</p>
-<h3><a class="anchor" id="autotoc_md1027"></a>
+<h3><a class="anchor" id="autotoc_md1076"></a>
 .wxm</h3>
 <p><code>.wxm</code> 文件包含除 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 输出之外的整个工作簿。在 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 5.38 以上版本中，可以像 .mac 文件一样用 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的 <code>load()</code> 函数读取它们。嗯，大多数情况下可以。问题（例如 <code>asksign(x)</code>）会带来麻烦，因为答案会写入 <code>.wxm</code> 文件（以便加载后可以给出建议），但 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 无法对其求值。 可以用 <code>assume()</code> 声明 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 想要知道的属性，从而避免 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 提问。</p>
 <p>使用这种纯文本格式时，有时无法避免使用了新功能的工作簿与旧版本的 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 不兼容。</p>
-<h4><a class="anchor" id="autotoc_md1030"></a>
+<h4><a class="anchor" id="autotoc_md1077"></a>
 wxm 文件的文件格式</h4>
 <p>这只是一个纯文本文件（可以用文本编辑器打开），以特殊的 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 注释的形式包含各单元格的内容。</p>
 <p>它以如下注释开头：</p>
@@ -414,10 +414,10 @@ wxm 文件的文件格式</h4>
 <div class="fragment"><div class="line">/* [wxMaxima: fold    start ] */</div>
 <div class="line">...</div>
 <div class="line">/* [wxMaxima: fold    end   ] */</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1035"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1078"></a>
 .wxmx</h3>
 <p>这种基于 XML 的文件格式保存了完整的工作簿内容，包括缩放因子和观察列表等内容。它是首选的文件格式。</p>
-<h4><a class="anchor" id="autotoc_md1037"></a>
+<h4><a class="anchor" id="autotoc_md1079"></a>
 wxmx 文件的文件格式</h4>
 <p><code>wxmx</code> 文件看起来像二进制格式，但可以用操作系统自带的工具处理。它是一个 zip 文件，可以用 <code>unzip</code> 解压（也许需要先重命名，以便操作系统的解压程序能识别它）。 我们没有使用压缩功能，只是利用了把多个文件合并成一个文件的能力：图像本身已经压缩过，其余部分是简单的文本（很可能比包含的大图像小得多）。</p>
 <p>它包含以下文件：</p>
@@ -428,7 +428,7 @@ wxmx 文件的文件格式</h4>
 <li><code>content.xml</code>：一个 XML 文档，以 XML 格式包含文档的各个单元格。</li>
 </ul>
 <p>因此，如果出了问题，可以解压 <a class="el" href="classwxMaxima.html">wxMaxima</a> 文档（也许需要先重命名为 <code>zip</code> 文件），用文本编辑器修改 <code>content.xml</code> 文件，或者替换损坏的图像，再把文件重新压缩，并把 <code>zip</code> 重命名为 <code>wxmx</code> 文件，这样就得到了一个修改过的 <code>wxmx</code> 文件。</p>
-<h2><a class="anchor" id="autotoc_md1039"></a>
+<h2><a class="anchor" id="autotoc_md1080"></a>
 配置选项</h2>
 <p>对于一些常见的可设置变量，wxMaxima提供了两种设置方法：</p>
 <ul>
@@ -436,10 +436,10 @@ wxmx 文件的文件格式</h4>
 <li>此外，大多数配置变量的值也可以只针对当前会话进行修改，方法是在工作簿中覆盖它们的值，如下所示。</li>
 </ul>
 <p><img src="./wxMaxima_configuration_001.png" alt="wxMaxima 设置对话框" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1041"></a>
+<h3><a class="anchor" id="autotoc_md1081"></a>
 默认动画帧率</h3>
 <p>用于新生成动图的帧率保存在变量 <code>wxanimate_framerate</code> 中，可以使用设置对话框更改此变量在新工作簿中的初始值。</p>
-<h3><a class="anchor" id="autotoc_md1042"></a>
+<h3><a class="anchor" id="autotoc_md1082"></a>
 新 &lt;em&gt;maxima&lt;/em&gt; 会话的默认图形尺寸</h3>
 <p>下次启动后，如果 <em>maxima</em> 没有修改 <code>wxplot_size</code> 的值，内嵌到工作簿中的图形将以此尺寸创建。</p>
 <p>如果只想设置单个图形的尺寸，可以使用以下写法，它只针对一条命令设置变量的值：</p>
@@ -449,7 +449,7 @@ wxmx 文件的文件格式</h4>
 <div class="line">       x,-5,5</div>
 <div class="line">   )</div>
 <div class="line">), wxplot_size=[480,480]$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1044"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1083"></a>
 在文本控件中匹配括号</h3>
 <p>该选项使以下两个功能生效：</p>
 <ul>
@@ -457,7 +457,7 @@ wxmx 文件的文件格式</h4>
 <li>In a code cell a comment opened by <code>/*</code> is closed by an inserted <code>*/</code>. Typing <code>*/</code> in front of it moves the cursor past it instead.</li>
 <li>如果在输入前述字符中的任何一个时选择了文本，则所选文本将被放在配对的两个字符之间。</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md1045"></a>
+<h3><a class="anchor" id="autotoc_md1084"></a>
 不自动保存工作簿</h3>
 <p>如果设置了此选项，只有在用户要求时才会覆盖工作簿所在的文件。不过，如果发生崩溃、断电等情况，临时目录中仍会保留一份最新的备份。</p>
 <p>如果未设置此选项， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的行为更像一个现代手机应用：</p>
@@ -465,22 +465,22 @@ wxmx 文件的文件格式</h4>
 <li>文件在退出时被自动保存；</li>
 <li>并且文件每 3 分钟自动保存一次。</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md1047"></a>
+<h3><a class="anchor" id="autotoc_md1085"></a>
 Arranging the toolbar</h3>
 <p>The toolbar is made of sections, like the "Open" and "Save" buttons, the evaluation buttons or the drop-down list that sets the type of a cell. The "Toolbar" tab of the configuration dialog lists them in the order the toolbar shows them in: drag a section to another place, or select it and press "Up" or "Down", to move it, and uncheck it to hide it. The flexible space pushes every section after it to the right edge of the window. "Default order" restores the original arrangement. Sections can also be shown or hidden by right-clicking the toolbar.</p>
-<h3><a class="anchor" id="autotoc_md1048"></a>
+<h3><a class="anchor" id="autotoc_md1086"></a>
 Page settings and the page view</h3>
 <p>The "Page settings" tab of the configuration dialog sets the paper the worksheet is printed and exported to PDF on: its size and orientation, the margins (in millimetres) and the print scale, which makes everything on paper bigger or smaller. Its "Default" tab is what every document is printed with; its "This document" tab, which <b>Edit → Page Settings...</b> opens on its own, can give the current document settings of its own instead. These are saved in the document's <code>.wxmx</code> file, so the document is printed on the same paper wherever it is opened (a <code>.wxm</code> file doesn't keep them).</p>
 <p><b>View → Page View</b> shows the worksheet the way it will be printed: it becomes as wide as the printable part of the page, so lines break where they will on paper, a matrix too large for the page is shrunk or split as it will be when printed, images get the size they will have on paper, and a dashed line marks where each page ends. The page view can be switched on and off at any time; it stays on for the next window opened.</p>
-<h3><a class="anchor" id="autotoc_md1049"></a>
+<h3><a class="anchor" id="autotoc_md1087"></a>
 配置保存在哪里？</h3>
 <p>在 Unix/Linux 上，配置信息保存在您主目录下的文件 <code>.<a class="el" href="classwxMaxima.html">wxMaxima</a></code> 中（如果使用的是 wxWidgets &lt; 3.1.1），或者保存在 <code>.config/wxMaxima.conf</code> 中（（XDG 标准）如果使用的是 wxWidgets &gt;= 3.1.1）。可以通过命令 <code>wxbuild_info();</code> 或菜单项“帮助-&gt;关于”查看 wxWidgets 的版本。 <a href="https://www.wxwidgets.org/">wxWidgets</a> 是 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 所基于的跨平台图形界面库（名称中的 <code>wx</code> 即来源于此）。 （由于文件名以点开头， <code>.<a class="el" href="classwxMaxima.html">wxMaxima</a></code> 或 <code>.config</code> 是隐藏的。）</p>
 <p>当使用 Windows 系统时，配置信息将存储在注册表中。在注册表中的以下位置可以找到 <a class="el" href="classwxMaxima.html">wxMaxima</a> 的相关条目：<code>HKEY_CURRENT_USER\Software\<a class="el" href="classwxMaxima.html">wxMaxima</a></code>。</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1050"></a>
+<h1><a class="anchor" id="autotoc_md1088"></a>
 &lt;em&gt;Maxima&lt;/em&gt; 的扩展</h1>
 <p><em>WxMaxima</em> 主要是 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的图形用户界面。因此，它的主要任务是把命令传递给 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 并报告这些命令的执行结果。但在某些情况下， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 也为 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 增加了功能。前面已经提到， <em>WxMaxima</em> 能够把工作簿的内容导出为 HTML 和 LaTeX 文件来生成报告。本节介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 在会话中更好地插入图形的一些方式。</p>
-<h2><a class="anchor" id="autotoc_md1051"></a>
+<h2><a class="anchor" id="autotoc_md1089"></a>
 带下标的变量</h2>
 <div id="wxsubscripts"></div><p><code>wxsubscripts</code> 指定 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 是否（以及如何）自动把变量名的一部分显示为下标：</p>
 <p>如果它的值为 <code>false</code>，则此功能关闭，wxMaxima 不会把变量名中下划线之后的部分自动显示为下标。</p>
@@ -495,7 +495,7 @@ Page settings and the page view</h3>
 subscripted" using the command <code>wxdeclare_subscripted(variable_name);</code> or <code>wxdeclare_subscripted([variable_name1,variable_name2,...]);</code> Declaring a variable as subscripted can be reverted using the following command: <code>wxdeclare_subscripted(variable_name,false);</code>, which also keeps a variable the rules above do cover from being subscripted.</p>
 <div id="wxdeclare_subscript"></div><p><code>wxdeclare_subscript(text_snippet);</code> or <code>wxdeclare_subscript([text_snippet1,text_snippet2,...]);</code> instead declares a text snippet: every variable whose name ends in an underscore followed by that snippet is subscripted, however long the two parts are.</p>
 <p>也可以使用菜单“视图-&gt;自动下标”设置这些值。</p>
-<h2><a class="anchor" id="autotoc_md1053"></a>
+<h2><a class="anchor" id="autotoc_md1090"></a>
 在状态栏中向用户反馈</h2>
 <div id="wxstatusbar"></div><p>运行时间较长的命令可以在状态栏中向用户反馈。放在那里的新反馈会替换旧的反馈（因此可以把它用作进度指示），并且当前发送给 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的命令一结束，反馈就会被删除。即使在可能与普通 _Maxima_（而不是 _wxMaxima_）一起使用的库中，也可以放心使用 <code>wxstatusbar()</code>：如果没有 _wxMaxima_， <code>wxstatusbar()</code> 命令只会保持未求值状态。</p>
 <div class="fragment"><div class="line">for i:1 thru 10 do (</div>
@@ -506,7 +506,7 @@ subscripted" using the command <code>wxdeclare_subscripted(variable_name);</code
 <div class="line">    /* 执行（这里：推迟 3 秒） */</div>
 <div class="line">    ?sleep(3)</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1054"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1091"></a>
 在 Maxima 中导出工作簿</h2>
 <div id="wxworksheettohtml"></div><p>命令 <code>wxworksheettohtml()</code> 可以在运行中的 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 会话里把当前工作簿导出为 HTML 文件，便于用脚本或批处理方式导出。和 <code>wxstatusbar()</code> 一样，它可以放心地用在可能也会在普通（控制台） <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 中运行的代码里：如果没有 _wxMaxima_，该命令只会保持未求值状态。</p>
 <div class="fragment"><div class="line">wxworksheettohtml(&quot;report.html&quot;)$</div>
@@ -550,10 +550,10 @@ subscripted" using the command <code>wxdeclare_subscripted(variable_name);</code
 </table>
 <p>The PDF looks like a printout, on the paper, with the margins and the print scale, of the document's page settings (see "Page settings and the page
 view"). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also <em>tagged</em>: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the <code>language</code> option is for.</p>
-<h2><a class="anchor" id="autotoc_md1058"></a>
+<h2><a class="anchor" id="autotoc_md1092"></a>
 绘图</h2>
 <p>因为绘图功能与图形密切相关，所以图形用户界面理应为原始程序的绘图功能提供一些扩充内容。</p>
-<h3><a class="anchor" id="autotoc_md1059"></a>
+<h3><a class="anchor" id="autotoc_md1093"></a>
 在工作簿中嵌入图形</h3>
 <div id="wxplot2d"></div> <div id="wxplot3d"></div> <div id="wximplicit_plot"></div> <div id="wxcontour_plot"></div><p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 通常会让外部程序 <em>Gnuplot</em> 为它创建的每张图打开一个单独的窗口。由于很多时候把图形嵌入工作簿更方便， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 提供了自己的一套绘图函数，它们与相应的 <em>maxima</em> 函数只有名称不同：都带有前缀“wx”。</p>
 <p>以下绘图函数都有对应的 wx 版本：</p>
@@ -585,7 +585,7 @@ view"). Unlike a printout to a PDF printer, it keeps the text as text, in the wo
 </table>
 <p>如果 <code>wxm</code> 文件由（控制台）Maxima 读取，这些函数会被忽略（并像 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 中其他未知函数一样作为输出打印出来）。</p>
 <p>如果使用这些函数时遇到问题，请检查对应的 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 函数是否也存在同样的问题（例如 <code>wxplot2d()</code> 报错时，用 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 命令 <code>plot2d()</code>（会在单独的窗口中打开图形）绘制同一张图试试）。如果问题依然存在，那很可能是 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 的问题，应当在 <a href="https://sourceforge.net/p/maxima/bugs/">Maxima 错误跟踪器</a> 中报告。也可能是 Gnuplot 的问题。</p>
-<h3><a class="anchor" id="autotoc_md1064"></a>
+<h3><a class="anchor" id="autotoc_md1094"></a>
 放大或缩小内嵌图形</h3>
 <div id="wxplot_size"></div><p>如上所述，配置对话框提供了一种修改所创建图形默认尺寸的方法，它设置的是 <code>wxplot_size</code> 的初始值。 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的绘图例程遵循这个以像素为单位指定图形尺寸的变量。随时可以查询它，或用它设置后续图形的尺寸：</p>
 <div class="fragment"><div class="line">wxplot_size:[1200,800]$</div>
@@ -618,13 +618,13 @@ view"). Unlike a printout to a PDF printer, it keeps the text as text, in the wo
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">),wxplot_size=[1600,300],wxplot_scale=&#39;native$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1068"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1095"></a>
 更高质量的图形</h3>
 <p><em>Gnuplot</em> 似乎没有提供一种可移植的方法来判断它是否支持 Cairo 库提供的高质量位图输出。在 <em>Gnuplot</em> 编译时使用了该库的系统上，配置菜单中的 pngCairo 选项（可以用变量 <code>wxplot_pngcairo</code> 覆盖）会启用抗锯齿和额外的线型。如果在 <em>Gnuplot</em> 不支持的情况下设置了 <code>wxplot_pngCairo</code>，得到的将是错误消息而不是图形。</p>
-<h3><a class="anchor" id="autotoc_md1069"></a>
+<h3><a class="anchor" id="autotoc_md1096"></a>
 在交互式 &lt;em&gt;Gnuplot&lt;/em&gt; 窗口中打开内嵌图形</h3>
 <p>如果图形是用 <code>wxdraw</code> 类命令生成的（此功能不支持 <code>wxplot2d</code> 和 <code>wxplot3d</code>），并且底层 <em>Gnuplot</em> 项目的文件不是特别大， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会提供一个右键菜单，可以在交互式 <em>Gnuplot</em> 窗口中打开该图形。</p>
-<h3><a class="anchor" id="autotoc_md1070"></a>
+<h3><a class="anchor" id="autotoc_md1097"></a>
 在 &lt;tt&gt;plot&lt;/tt&gt; 窗口中打开 Gnuplot 的命令控制台</h3>
 <p>在 MS Windows 上有两个 Gnuplot 程序： <code>gnuplot.exe</code> 和 <code>wgnuplot.exe</code>。 可以在配置菜单中设置使用哪一个。 <code>wgnuplot.exe</code> 可以打开一个控制台窗口，在其中输入 <em>gnuplot</em> 命令，而 <code>gnuplot.exe</code> 没有这个功能。遗憾的是，使用 <code>wgnuplot.exe</code> 时，每次准备绘图都会使 <em>Gnuplot</em> 短暂地“抢走”键盘焦点。</p>
 <h3><a class="anchor" id="embedding-animations-into-the-spreadsheet"></a>
@@ -709,7 +709,7 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1074"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1098"></a>
 同时在多个窗口中打开图形</h3>
 <p>这是 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的一个特性（在支持它的环境中），并不是由 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 提供的，但有时会很方便。下面的例子来自 Mario Rodriguez 发到 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 邮件列表的一篇帖子：</p>
 <div class="fragment"><div class="line">load(draw);</div>
@@ -731,53 +731,53 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <div class="line">    key=&quot;cos (x)&quot;,grid=[2,2],</div>
 <div class="line">    explicit(cos(x),x,0,2*%pi))</div>
 <div class="line">);</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1076"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1099"></a>
 “使用 draw() 函数绘图”侧边栏</h3>
 <p>“使用 draw() 函数绘图”侧边栏中隐藏着一个简单的代码生成器，用它可以生成场景，从而利用 <em>maxima</em> 自带的 <em>draw</em> 程序包的一部分灵活性。</p>
-<h4><a class="anchor" id="autotoc_md1078"></a>
+<h4><a class="anchor" id="autotoc_md1100"></a>
 二维绘图</h4>
 <p>生成绘制二维场景的 <code>draw()</code> 命令的框架。之后需要用生成场景内容的命令来填充这个场景，例如使用“二维绘图”按钮下面几行中的按钮。</p>
 <p>“二维绘图”按钮的一个实用功能是，它可以把场景设置为动画，其中某个变量（默认是 <em>t</em> ）在每一帧中取不同的值：与静止的三维图形中的相同数据相比，运动的二维图形往往更容易解读。</p>
-<h4><a class="anchor" id="autotoc_md1079"></a>
+<h4><a class="anchor" id="autotoc_md1101"></a>
 三维绘图</h4>
 <p>生成绘制三维场景的 <code>draw()</code> 命令的框架。如果既没有设置二维场景也没有设置三维场景，其他所有按钮都会设置一个二维场景，其中包含该按钮生成的命令。</p>
-<h4><a class="anchor" id="autotoc_md1080"></a>
+<h4><a class="anchor" id="autotoc_md1102"></a>
 表达式</h4>
 <p>在光标当前所在的 <code>draw()</code> 命令中添加绘图函数表达式，如 <code>sin(x)</code>, <code>x*sin(x)</code> 或者 <code>x^2+2*x-4</code> 等 。每个图中可以绘制任意数量的图形。如果没有 <code>draw()</code> 命令，将调用绘制二维图形的模板。</p>
-<h4><a class="anchor" id="autotoc_md1082"></a>
+<h4><a class="anchor" id="autotoc_md1103"></a>
 隐式绘图</h4>
 <p>尝试寻找满足 <code>y=sin(x)</code>，<code>y*sin(x)=3</code> 或 <code>x^2+y^2=4</code> 之类的表达式的所有解，并在光标当前所在的 <code>draw()</code> 命令中绘制对应曲线。如果没有 <code>draw()</code> 命令，将调用绘制二维图形的模板。</p>
-<h4><a class="anchor" id="autotoc_md1084"></a>
+<h4><a class="anchor" id="autotoc_md1104"></a>
 参数式绘图</h4>
 <p>将变量（如 t）从下限变化到上限，并在当前绘图命令中使用两个表达式（如 <code>t*sin(t)</code> 和 <code>t*cos(t)</code>），以生成曲线上点的横、纵坐标 (x,y)（在三维图形中，第三个表达式生成竖坐标 z）。</p>
-<h4><a class="anchor" id="autotoc_md1085"></a>
+<h4><a class="anchor" id="autotoc_md1105"></a>
 点</h4>
 <p>绘制多个点，并且可以选择顺次连接它们。点的坐标取自列表的列表、二维数组或为每个轴指定的一个列表或数组。</p>
-<h4><a class="anchor" id="autotoc_md1087"></a>
+<h4><a class="anchor" id="autotoc_md1106"></a>
 图表标题</h4>
 <p>在图形上方绘制标题。</p>
-<h4><a class="anchor" id="autotoc_md1088"></a>
+<h4><a class="anchor" id="autotoc_md1107"></a>
 坐标轴</h4>
 <p>设置坐标轴。</p>
-<h4><a class="anchor" id="autotoc_md1089"></a>
+<h4><a class="anchor" id="autotoc_md1108"></a>
 等高线</h4>
 <p>（仅用于三维图形）为当前 <code>draw()</code> 命令中随后的绘图命令和/或图形的底面添加类似于山地地图上的等高线。此外，这个向导也可以完全不绘制曲面，只显示等高线图。</p>
-<h4><a class="anchor" id="autotoc_md1091"></a>
+<h4><a class="anchor" id="autotoc_md1109"></a>
 图形名称</h4>
 <p>在图形的图例中添加一项，显示下一个图形的名称。空名称会使后续的图形不再生成图例项。</p>
-<h4><a class="anchor" id="autotoc_md1092"></a>
+<h4><a class="anchor" id="autotoc_md1110"></a>
 线条颜色</h4>
 <p>为当前 <code>draw()</code> 命令所绘图形设置线条颜色。</p>
-<h4><a class="anchor" id="autotoc_md1093"></a>
+<h4><a class="anchor" id="autotoc_md1111"></a>
 填充颜色</h4>
 <p>为当前 <code>draw()</code> 命令所绘图形设置填充颜色。</p>
-<h4><a class="anchor" id="autotoc_md1095"></a>
+<h4><a class="anchor" id="autotoc_md1112"></a>
 网格</h4>
 <p>弹出设置网格线的向导。</p>
-<h4><a class="anchor" id="autotoc_md1096"></a>
+<h4><a class="anchor" id="autotoc_md1113"></a>
 精度</h4>
 <p>允许选择适当数目的点，以兼顾速度与精度（任何绘图程序都会权衡两者）。</p>
-<h3><a class="anchor" id="autotoc_md1098"></a>
+<h3><a class="anchor" id="autotoc_md1114"></a>
 修改图形的字体和字号</h3>
 <p>尤其是在使用高分辨率显示器时，默认字号可能非常小。对于基于 <code>draw</code> 的命令，可以用 <code>font=...</code>、 <code>font_size=...</code> 之类的选项设置字体和字号，例如：</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
@@ -789,11 +789,11 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <div class="line">         [gnuplot_preamble, &quot;set tics font \&quot;Arial, 30\&quot;; set xlabel font \&quot;,20\&quot;; set ylabel font \&quot;,20\&quot;;&quot;]);</div>
 </div><!-- fragment --><p>这会把数字的字体设为字号 30 的 Arial，并把 xlabel 和 ylabel 的字号设为 20（使用默认字体）。</p>
 <p>更多信息请阅读 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 和 Gnuplot 的文档。注意：Gnuplot 在较大的字号下似乎有问题，参见 <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1966">wxMaxima issue 1966</a>。</p>
-<h2><a class="anchor" id="autotoc_md1100"></a>
+<h2><a class="anchor" id="autotoc_md1115"></a>
 嵌入图片</h2>
 <p>如果使用 <code>.wxmx</code> 文件格式，把文件嵌入 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 项目就像拖放一样简单。但有时（例如图片的内容可能在会话中稍后改变时）更好的做法是让文件在求值时加载图片：</p>
 <div class="fragment"><div class="line">show_image(&quot;man.png&quot;);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1102"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1116"></a>
 启动文件</h2>
 <p>在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 的设置对话框中可以编辑两个文件的命令，这些命令在启动时被执行：</p>
 <ul>
@@ -802,7 +802,7 @@ Animationen in das Arbeitsblatt einbetten</h3>
 </ul>
 <p>例如，如果 Gnuplot 安装在 <code>/opt</code> 中（在 MacOS 上可能如此），可以在这些文件中加入 <code>gnuplot_command:"/opt/local/bin/gnuplot"$</code> （或 <code>/opt/gnuplot/bin/gnuplot</code> 或其他任何路径）。</p>
 <p>这些文件位于 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 用户目录中（在 Windows 上通常是 <code>USERPROFILE%/maxima</code>，在其他系统上是 <code>$HOME/.maxima</code>）。可以用以下命令查出它的位置： <code>maxima_userdir;</code></p>
-<h2><a class="anchor" id="autotoc_md1105"></a>
+<h2><a class="anchor" id="autotoc_md1117"></a>
 特殊变量 wx...</h2>
 <div id="wxfilename"></div> <div id="wxdirname"></div> <div id="wxplot_pngcairo"></div> <div id="wxchangedir"></div> <div id="wxanimate_autoplay"></div> <div id="wxmaximaversion"></div> <div id="wxwidgetsversion"></div> <div id="wxdirs"></div><ul>
 <li><code>wxsubscripts</code> ：告诉 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 是否应将包含下划线的变量名（例如 <code>R_150</code>）转换为带下标的变量名。有关自动转换哪些变量名的详细信息，请参见 <code>wxdeclare_subscript</code>。</li>
@@ -824,7 +824,7 @@ Animationen in das Arbeitsblatt einbetten</h3>
 </ul>
 </li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1110"></a>
+<h2><a class="anchor" id="autotoc_md1118"></a>
 美观地输出二维内容</h2>
 <div id="table_form"></div><p>函数 <code>table_form()</code> 以比 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 默认输出例程更易读的形式显示二维列表。输入是一个包含一个或多个列表的列表。与 "print" 命令一样，即使以美元符号结尾，此命令也会显示输出。以分号结束命令时，会得到同样的表格，外加一个 "done"。</p>
 <div class="fragment"><div class="line">table_form(</div>
@@ -852,23 +852,23 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <div class="line">          lines=true, rownames=true, colnames=true, parenstyle=square);</div>
 </div><!-- fragment --><p><code>wx_matrix()</code> doesn't display anything itself: it returns the matrix with the formatting attached, which is used whenever that value is displayed. So it can be stored in a variable and displayed later, formatted, and a matrix ended with <code>$</code> isn't displayed at all. <a class="el" href="classA.html">A</a> new matrix calculated from it, for example by adding to it or transposing it, is displayed the normal way again.</p>
 <p><a class="el" href="classA.html">A</a> matrix cannot be broken into lines the way a long sum can. So by default <a class="el" href="classwxMaxima.html">wxMaxima</a> leaves out the middle rows and columns of a matrix that is too large for the window and marks the gap with <code>⋯</code>, <code>⋮</code> and <code>⋱</code>, the way a large matrix is written by hand. The first and last rows and columns always stay visible, and hovering the mouse over the matrix tells which rows and columns are not shown. The option <em>Matrices too large for the window</em> in the <em><a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a></em> tab of the configuration dialog can instead draw such a matrix in full, which makes the whole worksheet scroll sideways, or show it in a box the size of the window, with scrollbars of its own; there the mouse wheel scrolls the worksheet, unless that matrix or something inside it is selected, and such a matrix is printed with its middle rows and columns left out. Whether it is elided or shown in a scrolling box, every other row and column of such a matrix is faintly shaded, so that a row or a column is easy to follow across it; a matrix that fits the window stays plain, unless <code>wx_matrix()</code>'s <code>banding</code> option says otherwise. All of this affects only what is shown on screen and printed: copying, saving and exporting the matrix always include every entry. <code>wx_matrix()</code>'s <code>oversized</code> option overrides that option for a single matrix; a matrix it asks to scroll is still elided on paper, and exporting a matrix as an image still always shows all of it. On paper &ndash; printing and the PDF export &ndash; a matrix that is drawn in full but is too wide for the page is shrunk to fit it, though not below 60% of its size; one that would have to shrink further is split into blocks of columns printed one below the other, each headed with the numbers of its columns. <a class="el" href="classA.html">A</a> matrix taller than a page continues on the next page between two of its rows. Double-clicking a matrix that is elided or shown in a scrolling box opens a window of its own that shows all of it; the window can be resized and scrolled, and <em>Escape</em> closes it. <em>Ctrl+F</em> in that window searches the matrix: each match selects the entry it is in and scrolls it into view, and searching again steps on to the next matching entry.</p>
-<h2><a class="anchor" id="autotoc_md1116"></a>
+<h2><a class="anchor" id="autotoc_md1119"></a>
 报告错误</h2>
 <div id="wxbuild_info"></div> <div id="wxbug_report"></div><p><em>WxMaxima</em> 提供了几个函数，用来收集有关当前系统的错误报告信息：</p>
 <ul>
 <li><code>wxbuild_info()</code> 收集当前运行的 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 版本的信息</li>
 <li><code>wxbug_report()</code> 说明如何以及在何处提交错误报告。</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1117"></a>
+<h2><a class="anchor" id="autotoc_md1120"></a>
 把输出标记为红色</h2>
 <p>如果 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的 <code>box()</code> 命令的第二个参数是文本 <code>highlight</code>， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会用红色前景色显示它的参数。</p>
-<h2><a class="anchor" id="autotoc_md1119"></a>
+<h2><a class="anchor" id="autotoc_md1121"></a>
 输出渲染。</h2>
 <p>用 <code>set_display()</code> 可以设置 <a class="el" href="classwxMaxima.html">wxMaxima</a> 如何渲染输出。</p>
 <p><code>set_display('xml)</code> 是默认值。此时 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 用一种（机器可读的）XML 方言与 <a class="el" href="classwxMaxima.html">wxMaxima</a> 通信（可以在“原始 XML 内容监视器”侧边栏中看到），并输出排版美观的公式，例如漂亮的矩阵、根号、分数等。</p>
 <p><code>set_display('ascii)</code> 使 <a class="el" href="classwxMaxima.html">wxMaxima</a> 像命令行 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 那样以 ASCII 艺术的形式输出公式。</p>
 <p><code>set_display('none)</code> 产生“单行”的 ASCII 结果——与命令行 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 中的命令 <code>display2d:false;</code> 效果相同。</p>
-<h1><a class="anchor" id="autotoc_md1121"></a>
+<h1><a class="anchor" id="autotoc_md1122"></a>
 帮助菜单</h1>
 <p>WxMaxima 的帮助菜单提供对 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 和 <a class="el" href="classwxMaxima.html">wxMaxima</a> 手册、提示、一些示例工作簿以及命令行 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 自带演示（ <code>demo()</code> 命令）的访问。</p>
 <p>请注意，演示中会写道：</p>
@@ -876,16 +876,16 @@ Animationen in das Arbeitsblatt einbetten</h3>
 </div><!-- fragment --><p>这对命令行 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 是适用的，但在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中，默认需要用以下按键继续演示： <code>CTRL</code>+<code>ENTER</code></p>
 <p>（这可以在 设置-&gt;工作簿-&gt;“将命令发送至 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 的快捷键” 中配置。）</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1122"></a>
+<h1><a class="anchor" id="autotoc_md1123"></a>
 故障排除</h1>
-<h2><a class="anchor" id="autotoc_md1123"></a>
+<h2><a class="anchor" id="autotoc_md1124"></a>
 The troubleshooting dialog</h2>
 <p><em>Help &gt; Troubleshooting</em> checks the things that most often keep <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> from working: whether it finds <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, whether <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> starts, connects to <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, sends its first prompt and proves that it is the <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> started, whether it accepts <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'s Lisp code and can load packages and <code>draw</code>, whether its temp directory is usable for plots, whether <em>gnuplot</em> can draw <code>png</code> and <code>pngcairo</code> plots, whether <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> can stop <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> again, and whether the manuals, the help sidebar, a web browser, the translations, text in SVG images and the AI sidebar are available. For that it starts a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> of its own, so the worksheet's <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> and anything it is calculating are left alone. The checks are grouped into pages (<em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, packages and plots, help and manuals, user interface), each marked with the symbol of its most important result: a green check mark if everything works, a red cross if something doesn't. Selecting a line tells what was found and, for a problem, what can be done about it; <em>Copy report</em> puts all of it on the clipboard, ready to be pasted into a bug report.</p>
-<h2><a class="anchor" id="autotoc_md1124"></a>
+<h2><a class="anchor" id="autotoc_md1125"></a>
 无法连接到 &lt;em&gt;Maxima&lt;/em&gt;</h2>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> （进行实际数学运算的程序）和 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> （提供易用的用户界面）是两个独立的程序，它们通过本地网络连接进行通信。因此，最可能的原因是这个连接由于某种原因无法工作。例如，防火墙的设置可能不仅阻止来自互联网的未授权连接（或许还会拦截一些通往互联网的连接），还阻止了同一台计算机内部的进程间通信。注意，由于 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 是由 Lisp 处理器运行的，被阻止通信的进程不一定叫做 "maxima"。打开网络连接的程序的常见名称有 sbcl、gcl、ccl、lisp.exe 或类似名称。</p>
 <p>在 Unix 计算机上，另一个可能的原因是为同一台计算机上两个程序之间提供网络连接的回环网络没有正确配置。</p>
-<h2><a class="anchor" id="autotoc_md1125"></a>
+<h2><a class="anchor" id="autotoc_md1126"></a>
 如何从损坏的 .wxmx 文件中挽救数据</h2>
 <p>在内部，大多数现代的基于 XML 的格式都是普通的 zip 文件。 <em>WxMaxima</em> 不开启压缩，因此 <code>.wxmx</code> 文件的内容可以用任何文本编辑器查看。</p>
 <p>如果把损坏的 <code>.wxmx</code> 文件重命名为 <code>.zip</code> 之后，文件末尾的 zip 签名仍然完好，大多数操作系统都提供了提取其中所存储信息的任意部分的方法。当需要从文字处理文档中恢复原始图片文件时，也可以这样做。即使 zip 签名已经损坏，也不必绝望：如果 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 在保存时发现出了问题，会留下一个 <code>.wxmx~</code> 文件，其内容可能会有帮助。</p>
