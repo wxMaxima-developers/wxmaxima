@@ -368,6 +368,16 @@ target_link_libraries(test_ScreenshotTarget PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME ScreenshotTarget
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ScreenshotTarget>")
 
+# The animated-PNG writer the animated screenshots use: chunk layout, CRCs,
+# sequence numbers, and that a plain PNG reader sees the still. GUI-free.
+add_executable(test_Apng
+    test_Apng.cpp ${CMAKE_SOURCE_DIR}/src/Apng.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_Apng PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_Apng PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME Apng
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Apng>")
+
 # --language has to be found before the command line is parsed, since the
 # parser's own messages need the language; that look at the arguments is a
 # pure string function. GUI-free.
