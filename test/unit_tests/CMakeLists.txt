@@ -309,6 +309,16 @@ target_link_libraries(test_SyntaxErrorLocation PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME SyntaxErrorLocation
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SyntaxErrorLocation>")
 
+# Turning a plot's gnuplot script into one that writes a PDF, for the LaTeX
+# export's vector plots; GUI-free and needs no gnuplot
+add_executable(test_GnuplotPdf
+    test_GnuplotPdf.cpp ${CMAKE_SOURCE_DIR}/src/GnuplotPdf.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_GnuplotPdf PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_GnuplotPdf PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME GnuplotPdf
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_GnuplotPdf>")
+
 # The Typst export's escaping and grouping rules (GH #2687), GUI-free
 add_executable(test_TypstMarkup
     test_TypstMarkup.cpp ${CMAKE_SOURCE_DIR}/src/TypstMarkup.cpp
@@ -367,6 +377,16 @@ target_include_directories(test_ScreenshotTarget PRIVATE ${CMAKE_SOURCE_DIR}/src
 target_link_libraries(test_ScreenshotTarget PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME ScreenshotTarget
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ScreenshotTarget>")
+
+# The animated-PNG writer the animated screenshots use: chunk layout, CRCs,
+# sequence numbers, and that a plain PNG reader sees the still. GUI-free.
+add_executable(test_Apng
+    test_Apng.cpp ${CMAKE_SOURCE_DIR}/src/Apng.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_Apng PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_Apng PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME Apng
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Apng>")
 
 # --language has to be found before the command line is parsed, since the
 # parser's own messages need the language; that look at the arguments is a
