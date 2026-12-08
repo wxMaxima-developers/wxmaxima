@@ -1,5 +1,16 @@
 # Current development version
 
+- Security: the gnuplot commands a worksheet brings along with its plots
+  are no longer trusted. "Pop out interactively" on a plot loaded from a
+  file now asks first, as gnuplot commands can run programs. The file names
+  a worksheet gives its gnuplot source and data are no longer used as
+  paths: a name that existed on disk was run instead of the worksheet's own
+  source and deleted when the cell went away, and the files were written
+  under predictable names into the shared temp directory, where another
+  user could have planted a script. They are now written under fresh names
+  into a directory only the user can enter, and only when needed (saving
+  no longer writes them out). A data file name containing a quote no
+  longer breaks the popped-out script.
 - LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
   which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
   so they stay sharp at any size. The PNG remains as the fallback.
