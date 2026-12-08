@@ -1272,6 +1272,22 @@ a local TCP socket.
     know?" startup tip, `Show tips at startup` -- present with or without
     this change).
 
+  - **Third follow-up (2026-12): nothing logged before the log window exists
+    may reach wxLogGui, and since then nothing can.** `RepairFileAssociations()`
+    logs "Re-pointed the .wxmx file association" -- only when the registry
+    entry is stale, i.e. on the first start after an install, and on every
+    fresh CI runner. That went to the on-demand wxLogGui, which `wxLogWindow`'s
+    constructor flushes (its `wxLogInterposer` is a `wxLogChain`, and
+    `SetActiveTarget()` flushes the old target): a modal message box. So the
+    first `--batch` wxMaxima of every minGW CI job hung until ctest's 380 s
+    timeout (`wxworksheettopdf_batch` from 2026-11-30, `tex_export_*` once
+    those ran first), and the retry passed. Found with a gdb backtrace taken
+    from CI (`wxLogGui::Flush` -> `wxMessageBox`, under
+    `wxLogWindow::wxLogWindow`). `OnInit()` now installs `wxm::EarlyLog`
+    (`src/EarlyLog.h`) before anything else: it collects early messages,
+    flushes to nowhere, and is replayed into the log window. The
+    `logImmediately=false` deferral above predates it and is now merely
+    harmless. `test_EarlyLog` replays the sequence.
   - **Second follow-up (2026-10): with wxWidgets 3.3.4 the startup-only
     restriction above is gone** -- `SetAppearance()` no longer checks
     `wxTopLevelWindows` and can switch at runtime. But it re-themes only by

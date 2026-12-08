@@ -1,5 +1,9 @@
 # Current development version
 
+- Windows: the first start after installing or updating wxMaxima no longer
+  shows a message box saying it re-pointed the .wxmx file association. The
+  message goes to the log window now, like every other one; with `--batch`
+  that box used to make wxMaxima wait forever for a click.
 - A `--batch` run whose file could not be opened no longer stays open
   forever if Maxima writes a warning to stderr while it starts up; it exits
   with the "file could not be opened" code. This made the
