@@ -4,6 +4,63 @@
   `1/(1+1/(...))`. XeLaTeX gave up on a long continued fraction ("DVI stack
   exceeded limit"), and below the second level TeX doesn't make the
   fractions any smaller anyway.
+- LaTeX export: SVG plots and images (and GIF or WebP images) are written as
+  PNG files. They used to be written in their own format, which no TeX
+  engine can include, so the document didn't compile.
+- `wxmaxima-en.html`/`.pdf`/`.epub` are now symlinks made by the build
+  next to the manual they point at and installed with it, rather than
+  made at install time. They are therefore also installed when
+  `cmake --install --prefix` overrides the configured prefix, which used
+  to leave them out.
+- The manual can show animations, made automatically like its screenshots:
+  a scene in `info/screenshots/scenes` can type, press keys and wait for
+  Maxima, and wxMaxima records that as an animated PNG, which browsers play
+  and the PDF shows as a still. The first one shows a command being typed
+  and evaluated (issue #278).
+- Security: the MCP server (off by default) let web pages through whose
+  site name only started with "localhost" or "127.0.0.1", such as
+  `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
+  a page could read the open worksheet. It now compares the whole host
+  name of the `Origin` header, and checks the `Host` header, too.
+- Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
+  and `wxmaxima-en.epub` in the documentation directory when pandoc is
+  found but the PDF and EPUB manuals were not built (`make pdf`,
+  `make epub`), which is what a plain build does.
+- LaTeX export: output lines longer than 80 characters (text printed by
+  `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
+  crashed on one of 1000 characters.
+- Asking gnuplot which terminals it offers failed if gnuplot's path
+  contained a blank, as in `C:\Program Files`; on Windows such an
+  unquoted command line could even have run `C:\Program.exe`. The path is
+  now quoted.
+- Security: pasting a formula nested a few thousand levels deep (MathML is
+  converted on an ordinary paste into a code cell, so a copied web page was
+  enough) crashed wxMaxima, losing unsaved work. Such formulas are now
+  refused with a message. A worksheet file or wxMaxima's XML on the
+  clipboard nested deeply enough crashed it the same way, inside
+  wxWidgets' XML code; its XML is now freed without recursing. "Paste
+  LaTeX/MathML as Maxima code" got a fuzzer of its own (`fuzz_mathimport`).
+- Hardening: on Linux and the BSDs wxMaxima is now built with exploit
+  mitigations (stack protector, stack-clash protection, control-flow
+  protection on x86, `_FORTIFY_SOURCE=3` in optimised builds, a
+  position-independent executable and full RELRO), unless
+  `-DWXM_HARDENING=OFF` is given. On Windows the current directory is no
+  longer searched for DLLs or programs, so a DLL planted next to a
+  worksheet can't be loaded into wxMaxima.
+- Help in the browser no longer crashes wxMaxima on a system where no
+  program is registered for `.html` files; it then asks for the system's
+  default browser, also in builds without the help sidebar.
+- Security: a worksheet file, or wxMaxima's XML on the clipboard, could make
+  wxMaxima overwrite any file the user can write to with a gif: the
+  `gifFile` attribute of an animation, which Maxima sends for
+  `with_slider_draw_bare(..., file_name=...)`, was honoured wherever the
+  animation came from. Now only Maxima's own output can ask for it.
+- New: Cell > Attach File... attaches a file of any kind (a PDF, a
+  spreadsheet, measured data, ...) to the worksheet. It is saved inside the
+  .wxmx, can be opened with a double-click or saved elsewhere from its
+  right-click menu, and can have a caption. Older versions show a note in
+  its place instead, and warn that the worksheet comes from a newer version,
+  as they would lose the file when saving it.
 - On Windows and macOS the translations are now compiled into wxMaxima
   itself instead of being searched for as `.mo` files, so they can neither
   go missing nor be replaced by whoever can write to a directory wxMaxima
