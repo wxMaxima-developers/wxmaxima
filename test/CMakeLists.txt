@@ -1118,10 +1118,14 @@ set_tests_properties(wxmaxima_exit_code_unsupported_file PROPERTIES TIMEOUT 60)
 # with 1 instead of crashing on the wxTheApp that was never made. Seen in CI
 # when Xvfb wasn't ready yet (a segfault in CommonMain()). GTK only: wxQt
 # aborts inside Qt in that case, and MSW and macOS always have a display.
+# WAYLAND_DISPLAY is set to a socket that doesn't exist rather than unset:
+# without it GDK tries "wayland-0", which on a Wayland desktop is there, so
+# wxMaxima started normally and the test failed for every developer on one.
 if(UNIX AND NOT APPLE AND "${wxWidgets_DEFINITIONS}" MATCHES "__WXGTK__")
   add_test(
       NAME wxmaxima_exit_code_no_display
-      COMMAND ${CMAKE_COMMAND} -E env --unset=DISPLAY --unset=WAYLAND_DISPLAY
+      COMMAND ${CMAKE_COMMAND} -E env --unset=DISPLAY
+              WAYLAND_DISPLAY=wxmaxima-test-no-such-display
               ${CMAKE_COMMAND}
               -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
               "-DARGS=--batch;fracCells.wxm"
