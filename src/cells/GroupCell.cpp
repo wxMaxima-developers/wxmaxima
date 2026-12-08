@@ -35,6 +35,7 @@
 #include <memory>
 #include <utility>
 #include "GroupCell.h"
+#include "GnuplotPdf.h"
 #include "AnimationCell.h"
 #include "AttachmentCell.h"
 #include "CellImpl.h"
@@ -1704,6 +1705,14 @@ wxString GroupCell::ToTeXImage(const Cell *tmp, const wxString &imgDir, const wx
 
     wxString file = imgDir + wxS("/") + image + wxS(".") +
       TeXImageExtension(imgCopy->GetExtension());
+    // A plot gnuplot can draw again is written as a vector PDF, too. Its
+    // \includegraphics names no extension: the engines and dvipdfmx all
+    // prefer the PDF, and take the bitmap where there is none.
+    const wxString gnuplotSource = tmp->GnuplotSource();
+    if (!gnuplotSource.IsEmpty())
+      wxm::RenderGnuplotPdf(imgCopy->GetConfiguration()->GnuplotCommand(),
+                            gnuplotSource,
+                            imgDir + wxS("/") + image + wxS(".pdf"));
     if (imgCopy->ToImageFile(std::move(file)).x >= 0)
       str += wxS("\\includegraphics[width=.95\\linewidth,height=."
                  "80\\textheight,keepaspectratio]{") +

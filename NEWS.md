@@ -1,5 +1,8 @@
 # Current development version
 
+- LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
+  which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
+  so they stay sharp at any size. The PNG remains as the fallback.
 - LaTeX export: letters and signs Latin Modern lacks (Cyrillic, arrows like
   ↖, ...) are taken from a fallback font (FreeSerif or DejaVu, if installed)
   with LuaLaTeX and XeLaTeX, instead of silently missing. In maths, letters

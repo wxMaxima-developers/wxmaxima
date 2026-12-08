@@ -787,6 +787,11 @@ a local TCP socket.
   LuaTeX, interchar tokens on XeTeX), and `TextCell::ToTeX()` sets letters
   outside Latin/Greek in maths through `\text{}`, since unicode-math would
   look them up in the maths font, which has none.
+  A plot that still has its gnuplot script is also written as a vector PDF
+  next to its PNG (`src/GnuplotPdf.{h,cpp}`: the script with every terminal
+  and output replaced by pdfcairo, run synchronously with
+  `Configuration::GnuplotCommand()`), and `\includegraphics` names no
+  extension, so every engine takes the PDF and falls back to the PNG.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
   wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of

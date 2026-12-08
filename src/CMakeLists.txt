@@ -211,6 +211,7 @@ set(SOURCE_FILES
     MathImport.cpp
     TextBreaks.cpp
     TypstMarkup.cpp
+    GnuplotPdf.cpp
     ToolBar.cpp
     ToolBarSections.cpp
     TrayIcon.cpp
