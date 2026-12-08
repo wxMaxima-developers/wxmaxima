@@ -755,31 +755,31 @@ Parameterkurva</h4>
 <h4><a class="anchor" id="autotoc_md682"></a>
 Punkter</h4>
 <p>Ritar många punkter som också kan förbindas. Punktkoordinaterna hämtas från en lista med listor, en tvådimensionell array eller en separat lista eller array för varje axel.</p>
-<h4><a class="anchor" id="autotoc_md684"></a>
+<h4><a class="anchor" id="autotoc_md683"></a>
 Diagramtitel</h4>
 <p>Ritar en titel högst upp i diagrammet.</p>
 <h4><a class="anchor" id="autotoc_md685"></a>
 Axel</h4>
 <p>Ställer in axlarna.</p>
-<h4><a class="anchor" id="autotoc_md687"></a>
+<h4><a class="anchor" id="autotoc_md686"></a>
 Nivåkurva</h4>
 <p>Endast för 3D-diagram: lägger till nivåkurvor, liknande höjdkurvor på en karta, för de efterföljande diagramkommandona i det aktuella <code>draw()</code>-kommandot och/eller på diagrammets basplan. Guiden kan också dölja själva ytan och enbart visa nivåkurvorna.</p>
-<h4><a class="anchor" id="autotoc_md688"></a>
+<h4><a class="anchor" id="autotoc_md687"></a>
 Diagramnamn</h4>
 <p>Lägger till en post med nästa diagrams namn i teckenförklaringen. Ett tomt namn stänger av nya poster i teckenförklaringen för efterföljande diagram.</p>
-<h4><a class="anchor" id="autotoc_md689"></a>
+<h4><a class="anchor" id="autotoc_md688"></a>
 Linjefärg</h4>
 <p>Anger linjefärgen för efterföljande diagram i det aktuella draw-kommandot.</p>
-<h4><a class="anchor" id="autotoc_md690"></a>
+<h4><a class="anchor" id="autotoc_md689"></a>
 Fyllningsfärg</h4>
 <p>Anger fyllningsfärgen för efterföljande diagram i det aktuella draw-kommandot.</p>
-<h4><a class="anchor" id="autotoc_md691"></a>
+<h4><a class="anchor" id="autotoc_md690"></a>
 Rutnät</h4>
 <p>Öppnar en guide där du kan ange rutnätslinjer.</p>
-<h4><a class="anchor" id="autotoc_md692"></a>
+<h4><a class="anchor" id="autotoc_md691"></a>
 Noggrannhet</h4>
 <p>Låter dig välja en lämplig avvägning mellan hastighet och noggrannhet, som i alla diagramprogram.</p>
-<h3><a class="anchor" id="autotoc_md693"></a>
+<h3><a class="anchor" id="autotoc_md692"></a>
 Ändra typsnitt och textstorlek i diagram</h3>
 <p>Särskilt på en skärm med hög upplösning kan standardtextstorleken vara mycket liten. För kommandon baserade på <code>draw</code> kan du ange typsnitt och textstorlek med alternativ som <code>font=...</code> och <code>font_size=...</code>, till exempel:</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
@@ -791,11 +791,11 @@ Noggrannhet</h4>
 <div class="line">         [gnuplot_preamble, &quot;set tics font \&quot;Arial, 30\&quot;; set xlabel font \&quot;,20\&quot;; set ylabel font \&quot;,20\&quot;;&quot;]);</div>
 </div><!-- fragment --><p>Detta anger Arial med storlek 30 för talen och storlek 20 för xlabel och ylabel, med standardtypsnittet.</p>
 <p>Mer information finns i dokumentationen för <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> och Gnuplot. Observera att Gnuplot verkar ha problem med större textstorlekar; se <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1966">wxMaxima-ärende 1966</a>.</p>
-<h2><a class="anchor" id="autotoc_md694"></a>
+<h2><a class="anchor" id="autotoc_md693"></a>
 Bädda in grafik</h2>
 <p>Om filformatet <code>.wxmx</code> används kan du bädda in filer i ett <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>-projekt genom att dra och släppa dem. Ibland är det dock bättre att låta bilden läsas in vid beräkning, till exempel om bildens innehåll kan ändras senare under sessionen:</p>
 <div class="fragment"><div class="line">show_image(&quot;man.png&quot;);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md695"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md694"></a>
 Startfiler</h2>
 <p>I <em>wxMaximas</em> inställningsdialogruta kan du redigera två filer med kommandon som körs vid start:</p>
 <ul>
@@ -804,7 +804,7 @@ Startfiler</h2>
 </ul>
 <p>Om Gnuplot exempelvis är installerat i <code>/opt</code>, vilket kan förekomma på macOS, kan du lägga till <code>gnuplot_command:"/opt/local/bin/gnuplot"$</code> i dessa filer. Använd <code>/opt/gnuplot/bin/gnuplot</code> eller någon annan sökväg om det är där programmet finns.</p>
 <p>Filerna finns i Maximas användarkatalog, normalt <code>USERPROFILE%/maxima</code> på Windows och <code>$HOME/.maxima</code> på andra system. Du kan ta reda på platsen med kommandot <code>maxima_userdir;</code>.</p>
-<h2><a class="anchor" id="autotoc_md697"></a>
+<h2><a class="anchor" id="autotoc_md695"></a>
 Specialvariabler wx...</h2>
 <div id="wxfilename"></div> <div id="wxdirname"></div> <div id="wxplot_pngcairo"></div> <div id="wxchangedir"></div> <div id="wxanimate_autoplay"></div> <div id="wxmaximaversion"></div> <div id="wxwidgetsversion"></div> <div id="wxdirs"></div><ul>
 <li><code>wxsubscripts</code> anger om <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> ska omvandla variabelnamn med understreck, till exempel <code>R_150</code>, till variabler med nedsänkta index. Se <code>wxdeclare_subscript</code> för information om vilka namn som omvandlas automatiskt.</li>
@@ -826,7 +826,7 @@ Specialvariabler wx...</h2>
 </ul>
 </li>
 </ul>
-<h2><a class="anchor" id="autotoc_md699"></a>
+<h2><a class="anchor" id="autotoc_md698"></a>
 Snygg formatering av tvådimensionella utdata</h2>
 <div id="table_form"></div><p>Funktionen <code>table_form()</code> visar en tvådimensionell lista i ett mer lättläst format än <em>Maximas</em> vanliga utdatarutin. Indata är en lista med en eller flera listor. Liksom kommandot "print" visar detta kommando utdata även om det avslutas med ett dollartecken. Om kommandot avslutas med semikolon visas samma tabell följd av "done".</p>
 <div class="fragment"><div class="line">table_form(</div>
@@ -854,23 +854,23 @@ Snygg formatering av tvådimensionella utdata</h2>
 <div class="line">          lines=true, rownames=true, colnames=true, parenstyle=square);</div>
 </div><!-- fragment --><p><code>wx_matrix()</code> visar inget i sig: funktionen returnerar matrisen med bifogad formatering, som används när värdet visas. Den kan alltså lagras i en variabel och visas med sin formatering senare, och en matris som avslutas med <code>$</code> visas inte alls. En ny matris som beräknas utifrån den, till exempel genom addition eller transponering, visas på vanligt sätt igen.</p>
 <p><a class="el" href="classA.html">A</a> matrix cannot be broken into lines the way a long sum can. So by default <a class="el" href="classwxMaxima.html">wxMaxima</a> leaves out the middle rows and columns of a matrix that is too large for the window and marks the gap with <code>⋯</code>, <code>⋮</code> and <code>⋱</code>, the way a large matrix is written by hand. The first and last rows and columns always stay visible, and hovering the mouse over the matrix tells which rows and columns are not shown. The option <em>Matrices too large for the window</em> in the <em><a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a></em> tab of the configuration dialog can instead draw such a matrix in full, which makes the whole worksheet scroll sideways, or show it in a box the size of the window, with scrollbars of its own; there the mouse wheel scrolls the worksheet, unless that matrix or something inside it is selected, and such a matrix is printed with its middle rows and columns left out. Whether it is elided or shown in a scrolling box, every other row and column of such a matrix is faintly shaded, so that a row or a column is easy to follow across it; a matrix that fits the window stays plain, unless <code>wx_matrix()</code>'s <code>banding</code> option says otherwise. All of this affects only what is shown on screen and printed: copying, saving and exporting the matrix always include every entry. <code>wx_matrix()</code>'s <code>oversized</code> option overrides that option for a single matrix; a matrix it asks to scroll is still elided on paper, and exporting a matrix as an image still always shows all of it. On paper &ndash; printing and the PDF export &ndash; a matrix that is drawn in full but is too wide for the page is shrunk to fit it, though not below 60% of its size; one that would have to shrink further is split into blocks of columns printed one below the other, each headed with the numbers of its columns. <a class="el" href="classA.html">A</a> matrix taller than a page continues on the next page between two of its rows. Double-clicking a matrix that is elided or shown in a scrolling box opens a window of its own that shows all of it; the window can be resized and scrolled, and <em>Escape</em> closes it. <em>Ctrl+F</em> in that window searches the matrix: each match selects the entry it is in and scrolls it into view, and searching again steps on to the next matching entry.</p>
-<h2><a class="anchor" id="autotoc_md702"></a>
+<h2><a class="anchor" id="autotoc_md701"></a>
 Rapportera fel</h2>
 <div id="wxbuild_info"></div> <div id="wxbug_report"></div><p><em>WxMaxima</em> har några funktioner som samlar in information om det aktuella systemet för felrapporter:</p>
 <ul>
 <li><code>wxbuild_info()</code> samlar in information om den version av <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> som körs.</li>
 <li><code>wxbug_report()</code> beskriver hur och var du kan rapportera fel.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md703"></a>
+<h2><a class="anchor" id="autotoc_md702"></a>
 Markera utdata med röd färg</h2>
 <p>Om du anger texten <code>highlight</code> som andra argument till <em>Maximas</em> kommando <code>box()</code> skriver <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> det första argumentet med röd förgrundsfärg.</p>
-<h2><a class="anchor" id="autotoc_md704"></a>
+<h2><a class="anchor" id="autotoc_md703"></a>
 Visning av utdata.</h2>
 <p>Med <code>set_display()</code> kan du ange hur <a class="el" href="classwxMaxima.html">wxMaxima</a> ska återge utdata.</p>
 <p><code>set_display('xml)</code> är standardvärdet. Då kommunicerar <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> med <a class="el" href="classwxMaxima.html">wxMaxima</a> via en maskinläsbar XML-dialekt, som kan ses i sidopanelen "Obehandlad XML", och visar de resulterande formlerna snyggt formaterade med bland annat matriser, rottecken och bråk.</p>
 <p><code>set_display('ascii)</code> får <a class="el" href="classwxMaxima.html">wxMaxima</a> att visa formler som ASCII-grafik, precis som <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> på kommandoraden.</p>
 <p><code>set_display('none)</code> ger ASCII-resultat på en rad, precis som <code>display2d:false;</code> i <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> på kommandoraden.</p>
-<h1><a class="anchor" id="autotoc_md705"></a>
+<h1><a class="anchor" id="autotoc_md704"></a>
 Hjälpmenyn</h1>
 <p>WxMaximas hjälpmeny ger tillgång till handböckerna för <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> och <a class="el" href="classwxMaxima.html">wxMaxima</a>, tips, några exempelarbetsblad och demonstrationerna som ingår i <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> på kommandoraden, via kommandot <code>demo()</code>.</p>
 <p>Observera att demonstrationerna skriver:</p>
@@ -893,7 +893,7 @@ Rädda data från en skadad .wxmx-fil</h2>
 <p>Om zip-signaturen i slutet av filen är oskadad kan de flesta operativsystem packa upp informationen efter att du bytt filändelse från <code>.wxmx</code> till <code>.zip</code>. På liknande sätt kan man återställa ursprungliga bildfiler ur ett ordbehandlingsdokument. Om zip-signaturen är skadad finns ändå hopp: om <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> upptäckte ett fel vid sparandet kan det finnas en <code>.wxmx~</code>-fil vars innehåll kan hjälpa.</p>
 <p>Även om en sådan fil saknas finns möjligheter. <code>.wxmx</code> är ett behållarformat och XML-delen lagras okomprimerad. Du kan byta filändelsen från <code>.wxmx</code> till <code>.txt</code> och använda en textredigerare för att rädda XML-delen. Den börjar med <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> och slutar med <code>&lt;/wxMaximaDocument&gt;</code>. Före och efter denna text visas en del oläsbart binärt innehåll i textredigeraren.</p>
 <p>Om du sparar en textfil som enbart innehåller denna del, exempelvis genom att kopiera den till en ny fil, med filändelsen <code>.xml</code>, kan <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> återställa texten från dokumentet.</p>
-<h2><a class="anchor" id="autotoc_md710"></a>
+<h2><a class="anchor" id="autotoc_md711"></a>
 Jag vill visa felsökningsinformation innan kommandot är klart</h2>
 <p>Normalt väntar <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> tills hela den tvådimensionella formeln har överförts innan den formateras. Det sparar tid genom att undvika upprepade försök att formatera en ofullständig ekvation. Kommandot <code>disp</code> kan dock visa felsökningsutdata direkt utan att vänta på att det aktuella <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>-kommandot blir klart:</p>
 <div class="fragment"><div class="line">for i:1 thru 10 do (</div>
@@ -904,7 +904,7 @@ Jag vill visa felsökningsinformation innan kommandot är klart</h2>
 <div class="line">   ?sleep(3)</div>
 <div class="line">)$</div>
 </div><!-- fragment --><p>Se även kommandot <code>wxstatusbar()</code> ovan.</p>
-<h2><a class="anchor" id="autotoc_md711"></a>
+<h2><a class="anchor" id="autotoc_md712"></a>
 Diagramritning visar bara ett stängt tomt kuvert med ett felmeddelande</h2>
 <p>Det betyder att <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> inte kunde läsa filen som <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> skulle ha bett <em>Gnuplot</em> att skapa.</p>
 <p>Möjliga orsaker är:</p>
@@ -941,32 +941,32 @@ Min SBCL-baserade &lt;em&gt;Maxima&lt;/em&gt; får slut på minne</h2>
 <h2><a class="anchor" id="autotoc_md718"></a>
 Inmatningen är ibland långsam eller missar tangenttryckningar på Ubuntu</h2>
 <p>Installation av paketet <code>ibus-gtk</code> bör lösa problemet. Mer information finns på (<a href="https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558">https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558</a>).</p>
-<h2><a class="anchor" id="autotoc_md720"></a>
+<h2><a class="anchor" id="autotoc_md719"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; stannar när &lt;em&gt;Maxima&lt;/em&gt; behandlar grekiska bokstäver eller bokstäver med omljud</h2>
 <p>Om din <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> bygger på SBCL behöver följande rad läggas till i <code>.sbclrc</code>:</p>
 <div class="fragment"><div class="line">(setf sb-impl::*default-external-format* :utf-8)</div>
 </div><!-- fragment --><p>Katalogen där filen ska placeras beror på systemet och installationen. En SBCL-baserad <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> som redan har beräknat en cell i den aktuella sessionen kan ange platsen med följande kommando:</p>
 <div class="fragment"><div class="line">:lisp (sb-impl::userinit-pathname)</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md721"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md720"></a>
 Om Wayland i nyare Linux- och BSD-distributioner</h2>
 <p>Det verkar finnas problem mellan visningsservern Wayland och wxWidgets. WxMaxima kan påverkas, till exempel genom att sidopaneler inte går att flytta.</p>
 <p>Du kan antingen stänga av Wayland och använda X11 för hela systemet, eller enbart ange att <a class="el" href="classwxMaxima.html">wxMaxima</a> ska använda X Window System genom att ställa in <code>GDK_BACKEND=x11</code>.</p>
 <p>Starta till exempel <a class="el" href="classwxMaxima.html">wxMaxima</a> med:</p>
 <p><code>GDK_BACKEND=x11 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md722"></a>
+<h2><a class="anchor" id="autotoc_md721"></a>
 Menyraden försvinner på KDE Plasma</h2>
 <p>På vissa KDE Plasma-installationer försvinner den globala menyraden när du klickar på den. Felet finns i proxyn för den globala menyn, och lösningen är att låta <a class="el" href="classwxMaxima.html">wxMaxima</a> använda en egen menyrad. Det gör du genom att ange <code>UBUNTU_MENUPROXY=0</code>.</p>
 <p>Från och med version 26.05.0 försöker <a class="el" href="classwxMaxima.html">wxMaxima</a> ange denna variabel automatiskt om ett berört system upptäcks: KDE, Unity eller Ubuntu med äldre wxWidgets-versioner.</p>
 <p>Om den automatiska lösningen inte fungerar kan du starta <a class="el" href="classwxMaxima.html">wxMaxima</a> manuellt med:</p>
 <p><code>UBUNTU_MENUPROXY=0 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md723"></a>
+<h2><a class="anchor" id="autotoc_md722"></a>
 Varför erbjuds inte den inbyggda handboksvisaren på min Windows-dator?</h2>
 <p>Antingen byggdes wxWidgets utan stöd för Microsoft WebView2 eller så är Microsoft WebView2 inte installerat.</p>
 <p><em>Hjälp/Om</em> visar vilka av den inbyggda webbläsarens förutsättningar som finns i denna wxMaxima-version och vilka som saknas. Loggfönstret (<em>Visa/Visa eller dölj loggfönster</em>) visar samma lista.</p>
-<h2><a class="anchor" id="autotoc_md724"></a>
+<h2><a class="anchor" id="autotoc_md723"></a>
 Varför fungerar inte den externa handboksvisaren på min Linux-dator?</h2>
 <p>Webbläsaren kan vara installerad som Snap, Flatpak eller AppImage. Sådana versioner kan ofta inte komma åt filer som är installerade lokalt i systemet. En annan orsak kan vara att <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> eller <a class="el" href="classwxMaxima.html">wxMaxima</a> är installerat som Snap, Flatpak eller i ett annat format som inte ger värdsystemet åtkomst till innehållet. En tredje möjlighet är att Maximas HTML-handbok inte är installerad och att nätversionen inte går att nå.</p>
-<h2><a class="anchor" id="autotoc_md725"></a>
+<h2><a class="anchor" id="autotoc_md724"></a>
 Kan &lt;em&gt;wxMaxima&lt;/em&gt; skapa både bildfiler och inbäddade diagram samtidigt?</h2>
 <p>Arbetsbladet bäddar in <code>.png</code>-filer. I <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> kan du ange var de ska skapas:</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
@@ -995,20 +995,20 @@ Kan &lt;em&gt;wxMaxima&lt;/em&gt; skapa både bildfiler och inbäddade diagram s
 <div class="line">pngdraw2d(&quot;Test&quot;,</div>
 <div class="line">        explicit(sin(x),x,1,10)</div>
 <div class="line">);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md726"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md725"></a>
 Kan jag ange bildförhållandet för ett inbäddat diagram?</h2>
 <p>Använd variabeln <code>wxplot_size</code>:</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
 <div class="line">    explicit(sin(x),x,1,10)</div>
 <div class="line">),wxplot_size=[1000,1000];</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md727"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md726"></a>
 Efter uppgradering till macOS 13.1 ger plot- eller draw-kommandon felmeddelanden som</h2>
 <div class="fragment"><div class="line">1 HIToolbox 0x00007ff80cd91726 _ZN15MenuBarInstance22EnsureAutoShowObserverEv + 102</div>
 <div class="line">2 HIToolbox 0x00007ff80cd912b8 _ZN15MenuBarInstance14EnableAutoShowEv + 52</div>
 <div class="line">3 HIToolbox 0x00007ff80cd35908 SetMenuBarObscured + 408</div>
 <div class="line">...</div>
 </div><!-- fragment --><p>Det kan vara ett problem i operativsystemet. Att stänga av automatisk döljning av menyraden under Systeminställningar =&gt; Skrivbord och Dock =&gt; Menyrad kan lösa det. Mer information finns i <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1746">wxMaxima-ärende #1746</a>.</p>
-<h2><a class="anchor" id="autotoc_md728"></a>
+<h2><a class="anchor" id="autotoc_md727"></a>
 På macOS öppnar &lt;tt&gt;plot2d&lt;/tt&gt; eller &lt;tt&gt;draw&lt;/tt&gt; inget fönster utan skriver ”Broken pipe”</h2>
 <p>Ett meddelande som</p>
 <div class="fragment"><div class="line">WARNING:</div>
@@ -1016,7 +1016,7 @@ På macOS öppnar &lt;tt&gt;plot2d&lt;/tt&gt; eller &lt;tt&gt;draw&lt;/tt&gt; in
 <div class="line">     Broken pipe</div>
 </div><!-- fragment --><p>betyder att <em>Gnuplot</em> avslutades innan <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> hann skicka diagrammet. På macOS beror det vanligtvis på att macOS blockerar en <em>Gnuplot</em>-version som hämtats från internet. Eftersom <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> startar <em>Gnuplot</em> i bakgrunden kan macOS inte fråga om programmet får köras. Starta <em>Gnuplot</em> en gång från Terminal eller tillåt det under Systeminställningar =&gt; Integritet och säkerhet för att ange att macOS får köra det. <code>xattr -r -d com.apple.quarantine</code> följt av sökvägen till <em>Gnuplot</em> (till exempel <code>Gnuplot.app</code>) gör samma sak. Se <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1461">wxMaxima-ärende #1461</a>.</p>
 <p><em>XQuartz</em> behövs inte för diagram i separata fönster: varken <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> eller <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> väljer någon <em>Gnuplot</em>-terminal för dem, så <em>Gnuplot</em> använder sin egen standardterminal. Den är <code>qt</code> för <em>Gnuplot</em> från Homebrew och <code>aqua</code> (AquaTerm) för <em>Gnuplot</em> från MacPorts. Båda kan rita utan <em>XQuartz</em>. Endast en <em>Gnuplot</em>-version som enbart erbjuder terminalen <code>x11</code>, eller där <code>GNUTERM</code> är satt till <code>x11</code>, behöver <em>XQuartz</em>. Inbäddade diagram (<code>wxplot2d</code>, <code>wxdraw</code> med flera) öppnar aldrig något fönster och behöver inget av detta.</p>
-<h2><a class="anchor" id="autotoc_md729"></a>
+<h2><a class="anchor" id="autotoc_md728"></a>
 Loggning</h2>
 <p>Loggmeddelanden kan hjälpa vid felsökning. WxMaxima kan logga många händelser. De flesta loggposter är användbara för utvecklare, särskilt vid problem eller fel. I en utgåveversion visas loggfönstret inte som standard, men i en utvecklingsversion visas det normalt som ett andra fönster. Du kan visa eller dölja fönstret via menyn "Visa-&gt;Visa/dölj loggfönster".</p>
 <p>Meddelanden går inte förlorade när loggfönstret är dolt. Om du visar det senare ser du tidigare loggmeddelanden, förutsatt att du inte har rensat dem.</p>
@@ -1030,26 +1030,26 @@ Går det att få plats med mer text på en LaTeX-sida?</h2>
 <p>Ja. Använd <a href="https://ctan.org/pkg/geometry">LaTeX-paketet "geometry"</a> för att ange marginalernas storlek.</p>
 <p>För att ange marginaler på 1 cm kan du lägga till följande rad i LaTeX-inledningen, till exempel via fältet "Exportera"-&gt;"Ytterligare rader för TeX-inledningen" i inställningsdialogrutan:</p>
 <div class="fragment"><div class="line">\usepackage[left=1cm,right=1cm,top=1cm,bottom=1cm]{geometry}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md733"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md732"></a>
 Finns det ett mörkt läge?</h2>
 <p>Om wxWidgets är tillräckligt nytt använder <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> automatiskt mörkt läge när operativsystemet gör det. Själva arbetsbladet har som standard en ljus bakgrund, men det går att ändra. Du kan också snabbt växla arbetsbladet mellan ljust och mörkt med menyvalet <code>Visa/Invertera arbetsbladets ljushet</code>.</p>
 <p>De flesta bilder är gjorda för vit bakgrund, och svarta linjer med genomskinlig bakgrund skulle vara osynliga på ett mörkt arbetsblad. Därför fylls bilders genomskinliga delar som standard med en bakgrundsfärg om arbetsbladets bakgrund är mörk. Färgen anges med stilen <em>Bakgrund för genomskinliga bilder</em> på fliken <em>Stil</em> i inställningsdialogen. Inställningen <em>Bakom genomskinliga delar av bilder</em> på fliken <em>Arbetsblad</em> kan stänga av bakgrunden eller låta den visas även på ljusa arbetsblad.</p>
-<h2><a class="anchor" id="autotoc_md735"></a>
+<h2><a class="anchor" id="autotoc_md733"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; stannar ibland i flera sekunder under den första minuten</h2>
 <p><em>WxMaxima</em> utför vissa stora uppgifter, exempelvis tolkning av <em>Maximas</em> handbok på över tusen sidor, i bakgrunden. Det märks normalt inte alls. När resultatet av en sådan uppgift behövs kan <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> dock behöva vänta några sekunder innan arbetet kan fortsätta.</p>
-<h2><a class="anchor" id="autotoc_md736"></a>
+<h2><a class="anchor" id="autotoc_md734"></a>
 Meddelandet ”locale ’xx_YY’ can not be set” visas, särskilt när nya lokalinställningar provas</h2>
 <p><img src="./locale-warning.png" alt="Varning om lokalinställning" class="inline"/></p>
 <p>Samma problem kan också förekomma i andra program. Översättningarna verkar fungera efter att du klickat på OK. WxMaxima använder både egna översättningar och översättningar från wxWidgets-ramverket.</p>
 <p>De aktuella lokalerna kanske saknas i systemet. På Ubuntu- och Debian-system kan de genereras med <code>dpkg-reconfigure locales</code>.</p>
-<h2><a class="anchor" id="autotoc_md737"></a>
+<h2><a class="anchor" id="autotoc_md735"></a>
 Hur använder jag symboler för reella tal, naturliga tal (ℝ, ℕ) och liknande?</h2>
 <p>Du hittar symbolerna i Unicode-sidopanelen genom att söka efter ”double-struck capital”. Det valda typsnittet måste också stödja symbolerna. Välj ett annat typsnitt om de inte visas korrekt.</p>
-<h2><a class="anchor" id="autotoc_md738"></a>
+<h2><a class="anchor" id="autotoc_md736"></a>
 Hur kan ett Maxima-skript avgöra om det körs i wxMaxima eller i Maxima på kommandoraden?</h2>
 <p>När <a class="el" href="classwxMaxima.html">wxMaxima</a> används är Maxima-variabeln <code>maxima_frontend</code> satt till <code>wxmaxima</code>. Variabeln <code>maxima_frontend_version</code> innehåller då wxMaxima-versionen.</p>
 <p>Om inget gränssnitt används, alltså om du kör <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> på kommandoraden, har dessa variabler värdet <code>false</code>.</p>
-<h3><a class="anchor" id="autotoc_md739"></a>
+<h3><a class="anchor" id="autotoc_md737"></a>
 Är wxMaxima tillräckligt nytt för detta arbetsblad?</h3>
 <div id="wx_version_min"></div><p><code>wx_version_min("26.09.0")</code> returnerar <code>true</code> om den wxMaxima-version som körs är minst 26.09.0 och <code>false</code> om den är äldre eller om kommandot körs i <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> på kommandoraden. Versionsnumrets delar jämförs som tal, så 26.10.0 räknas som nyare än 26.9.0, och en utelämnad del räknas som 0: <code>wx_version_min("26.9")</code> är samma sak som <code>wx_version_min("26.09.0")</code>. En utvecklingsversion räknas som den version den kommer att ges ut som.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 26.08.0 och äldre känner ännu inte till <code>wx_version_min()</code>. Där ger anropet, liksom alla funktioner som <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> inte känner till, inget fel: det returnerar bara sig självt utan beräkning som <code>wx_version_min("26.09.0")</code>, vilket varken är <code>true</code> eller <code>false</code>. Ett enkelt <code>if wx_version_min("26.09.0") then ...</code> lämnas därför också oberäknat i dessa versioner. Ett arbetsblad som även måste fungera med dem kan jämföra resultatet med <code>true</code>, vilket ger <code>false</code> där:</p>
@@ -1057,11 +1057,11 @@ Hur kan ett Maxima-skript avgöra om det körs i wxMaxima eller i Maxima på kom
 <div class="line">    wx_matrix(M, oversized=scroll)</div>
 <div class="line">else</div>
 <div class="line">    M;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md741"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md739"></a>
 Hjälp! Jag kan inte spara dokumentet!</h2>
 <p>Om det inte går att spara som wxmx-fil kan du prova att spara som wxm-fil, eller tvärtom. Du kan också försöka ta bort alla utdata via Cell-&gt;Ta bort alla utdata och spara filen igen. Oväntade utdata kan orsaka problem vid sparandet.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md742"></a>
+<h1><a class="anchor" id="autotoc_md740"></a>
 Kommandoradsargument</h1>
 <p>Program med grafiska gränssnitt startas vanligen genom att du klickar på en skrivbordsikon eller ett menyval. WxMaxima erbjuder ändå några kommandoradsalternativ när programmet startas från kommandoraden.</p>
 <ul>
@@ -1102,7 +1102,7 @@ Kommandoradsargument</h1>
 <li><code>97</code>: <code>--export</code> could not write a file, or doesn't know the format its name asks for.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="autotoc_md743"></a>
+<h1><a class="anchor" id="autotoc_md741"></a>
 Om programmet och hur du bidrar till wxMaxima</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> utvecklas huvudsakligen i C++ med <a href="https://www.wxwidgets.org">wxWidgets-ramverket</a>. Vi använder <a href="https://www.cmake.org">CMake</a> som byggsystem, och en liten del av programmet är skriven i Lisp. Om du kan dessa programmeringsspråk och vill hjälpa till med projektet med öppen källkod kan du delta i wxMaxima-projektet på <a href="https://github.com/wxMaxima-developers/wxmaxima">https://github.com/wxMaxima-developers/wxmaxima</a>.</p>
 <p>Det behövs inte bara programmerare! Du kan också bidra genom att förbättra dokumentationen, hitta och rapportera fel, föreslå rättningar och nya funktioner eller översätta <a class="el" href="classwxMaxima.html">wxMaxima</a> och handboken till ditt språk. Läs README.md i <a href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">underkatalogen locales</a> om hur översättningen går till.</p>
