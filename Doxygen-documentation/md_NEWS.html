@@ -73,6 +73,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li>LaTeX export: output lines longer than 80 characters (text printed by <code>printf</code> in a loop, say) are wrapped. They ran off the page, and XeLaTeX crashed on one of 1000 characters.</li>
 <li>Asking gnuplot which terminals it offers failed if gnuplot's path contained a blank, as in <code><a class="el" href="classC.html">C</a>:\Program Files</code>; on Windows such an unquoted command line could even have run <code><a class="el" href="classC.html">C</a>:\Program.exe</code>. The path is now quoted.</li>
 <li>Security: pasting a formula nested a few thousand levels deep (MathML is converted on an ordinary paste into a code cell, so a copied web page was enough) crashed <a class="el" href="classwxMaxima.html">wxMaxima</a>, losing unsaved work. Such formulas are now refused with a message. <a class="el" href="classA.html">A</a> worksheet file or <a class="el" href="classwxMaxima.html">wxMaxima</a>'s XML on the clipboard nested deeply enough crashed it the same way, inside wxWidgets' XML code; its XML is now freed without recursing. "Paste
   LaTeX/MathML as Maxima code" got a fuzzer of its own (<code>fuzz_mathimport</code>).</li>
