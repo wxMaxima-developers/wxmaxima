@@ -102,7 +102,12 @@ PageSettings &PageSettings::Sanitize() {
   marginLeft = Clamp(marginLeft, 0, 100);
   marginRight = Clamp(marginRight, 0, 100);
   scale = Clamp(scale, 0.1, 4);
-  layoutDpi = std::clamp(layoutDpi, 72L, 4800L);
+  // Named bounds, not literals: std::clamp() returns a reference to one of
+  // its arguments, and MSVC's analyser (C26815) reports a reference to the
+  // temporary a literal argument becomes as dangling.
+  constexpr long minLayoutDpi = 72;
+  constexpr long maxLayoutDpi = 4800;
+  layoutDpi = std::clamp(layoutDpi, minLayoutDpi, maxLayoutDpi);
   return *this;
 }
 

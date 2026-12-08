@@ -534,6 +534,22 @@ add_test(
             ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_hugevars.wxmx)
 set_tests_properties(corrupt_wxmx_smoke PROPERTIES TIMEOUT 200)
 
+# The same, with a Maxima that writes a line to stderr while it starts up, as
+# Debian Sid's does (GH #2727). wxMaxima counts that as an error, which used to
+# turn the batch run of an unopenable file into an interactive session that
+# never exited. Our CI's Maxima prints nothing there, so without the wrapper
+# the plain test above cannot see that hang.
+if(MAXIMA AND NOT WIN32)
+    add_test(
+        NAME corrupt_wxmx_smoke_stderr_noise
+        COMMAND ${CMAKE_COMMAND} -E env
+                WXM_SMOKE_MAXIMA=${CMAKE_CURRENT_SOURCE_DIR}/maxima_with_stderr_noise.sh
+                REAL_MAXIMA=${MAXIMA}
+                sh ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_wxmx_smoke.sh $<TARGET_FILE:wxmaxima>
+                ${CMAKE_CURRENT_SOURCE_DIR}/corrupt_garbage.wxmx)
+    set_tests_properties(corrupt_wxmx_smoke_stderr_noise PROPERTIES TIMEOUT 100)
+endif()
+
 add_test(
     NAME multiple_batch_files2
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
@@ -1879,7 +1895,8 @@ set(WXM_POSIX_TESTS
   check-shell-completion
   check-update-wxpdfdoc
   check-lintian
-  check-rpmlint)
+  check-rpmlint
+  corrupt_wxmx_smoke_stderr_noise)
 
 # A test missing from that list shows up only on the Windows CI, as a red
 # BAD_COMMAND nobody sees until the job runs -- five slipped through that way

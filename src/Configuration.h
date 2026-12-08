@@ -1739,6 +1739,19 @@ public:
   */
   const wxString &GnuplotCommand() const {return m_gnuplotCommand;}
   void GnuplotCommand(const wxString &command) {m_gnuplotCommand = command;}
+
+  /*! Whether the LaTeX export follows this configuration's line breaking
+
+    Only set on the private configuration WorksheetExport::ExportToTeX() lays
+    a copy of the worksheet out with, for the width of a LaTeX page. Then a
+    fraction, root or parenthesis that layout had to show in its linear form
+    is exported in that form, and a line break the layout made becomes one
+    in the equation, where LaTeX allows one. Everywhere else (Copy as LaTeX,
+    the screen) the export ignores the window's line breaking (GH #408).
+    Not copied by the copy constructor.
+  */
+  bool TeXFollowsLayout() const {return m_texFollowsLayout;}
+  void TeXFollowsLayout(bool follow) {m_texFollowsLayout = follow;}
   #ifdef __WXMSW__
   bool UseWGnuplot() const {return m_useWgnuplot;}
   void UseWGnuplot(bool usewgnuplot) {m_useWgnuplot = usewgnuplot;}
@@ -2021,6 +2034,7 @@ private:
   bool m_useWgnuplot = false;
   #endif
   wxString m_gnuplotCommand;
+  bool m_texFollowsLayout = false;
   bool m_greekSidebar_Show_mu;
   wxString m_symbolPaneAdditionalChars;
   //! See SymbolShortcuts()
