@@ -12,7 +12,6 @@ project(wxMaxima
         DESCRIPTION "wxMaxima is a document based interface for the computer algebra system Maxima."
         HOMEPAGE_URL "https://wxmaxima-developers.github.io/wxmaxima/"
         VERSION 26.12.0
-        LANGUAGES CXX
        )
 
 # Set default directory permissions to 0755 instead of inheriting a loose umask like 0775
