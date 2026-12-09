@@ -868,8 +868,9 @@ SCENARIO("TeX export succeeds, is deterministic and contains the document") {
   }
 
   THEN("box-drawing characters in 2-D output become ASCII, column for column") {
-    const wxString tex = ReadTextFile(dir1 + wxS("/doc.tex"));
+    wxString tex = ReadTextFile(dir1 + wxS("/doc.tex"));
     // pdfLaTeX aborts on them, and the monospace font has none of them.
+    tex.Replace(wxS("\r\n"), wxS("\n"));
     REQUIRE(tex.Contains(wxS("UnicodeArt +   + ____\n")));
     REQUIRE(tex.Contains(wxS("UnicodeArt | 1 | \\    /\n")));
     REQUIRE(tex.Contains(wxS("UnicodeArt | - |  >   |\n")));
