@@ -33,7 +33,7 @@
 #
 # which WXM_DECLARE_EMBEDDED(<name>) in src/EmbeddedData.h declares.
 
-set(WXM_EMBED_METHOD "auto" CACHE STRING
+set(WXM_EMBED_METHOD "array" CACHE STRING
     "How to compile data files into the binary: auto (#embed or .incbin, whichever the compiler has) or array (a generated C array)")
 set_property(CACHE WXM_EMBED_METHOD PROPERTY STRINGS auto array)
 
