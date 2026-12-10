@@ -2942,7 +2942,7 @@ void wxMaxima::UpdateToolBar() {
                                                    activeFormats);
   }
 
-  GetWorksheet()->m_mainToolBar->EnableTool(ToolBar::tb_interrupt, false);
+  //  GetWorksheet()->m_mainToolBar->EnableTool(ToolBar::tb_interrupt, false);
 }
 
 wxString wxMaxima::GetDefaultEntry() {
