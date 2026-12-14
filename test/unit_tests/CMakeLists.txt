@@ -509,6 +509,28 @@ target_link_libraries(test_SvgSize PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME SvgSize
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SvgSize>")
 
+# Which characters a font shows decides which buttons the Greek and symbols
+# sidebars offer; the probe for it was a large part of the start-up time.
+add_executable(test_FontRenderabilityCache
+    test_FontRenderabilityCache.cpp ${CMAKE_SOURCE_DIR}/src/FontRenderabilityCache.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_FontRenderabilityCache PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_FontRenderabilityCache PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME FontRenderabilityCache
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_FontRenderabilityCache>")
+
+# The time stamps wxMaxima logs while it starts (View > Toggle log window)
+add_executable(test_StartupTimes
+    test_StartupTimes.cpp ${CMAKE_SOURCE_DIR}/src/StartupTimes.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_StartupTimes PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_StartupTimes PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME StartupTimes
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_StartupTimes>")
+# The test checks that the marks are copied to this file, too
+set_tests_properties(StartupTimes PROPERTIES ENVIRONMENT
+  "WXM_STARTUP_TIMES_FILE=${CMAKE_CURRENT_BINARY_DIR}/startup_times_test.txt")
+
 # Plots are only made as SVG if wxWidgets' SVG renderer draws text, which
 # only LunaSVG does; checked against what wx/setup.h says the renderer is,
 # and so is the run-time probe telling NanoSVG and LunaSVG apart.

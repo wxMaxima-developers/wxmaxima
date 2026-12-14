@@ -1,5 +1,12 @@
 # Current development version
 
+- Faster start: the Greek and symbols sidebars check which characters the
+  fonts can show, which took about half of wxMaxima's start-up time on
+  Linux. The check is now about ten times faster, and its result is saved
+  again (settings written while the last window closed were never saved).
+- The log window (View > Toggle Log Window, or --logtostderr) lists how long
+  each step of the start-up took, from the creation of the process until
+  Maxima's first prompt.
 - An image that can't be decoded says why again (e.g. "PNG: image is
   corrupted"): the reason was collected in a log buffer that was never
   installed, so it was always empty. The image-loading threads no longer

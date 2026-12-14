@@ -25,6 +25,7 @@
 */
 
 #include "MaximaProcessManager.h"
+#include "StartupTimes.h"
 #include "wxMaxima.h"
 #include "Maxima.h"
 #include "EventIDs.h"
@@ -189,6 +190,7 @@ void MaximaProcessManager::OnMaximaConnect() {
   m_wxMaxima.m_client = std::make_unique<Maxima>(m_wxMaxima.m_server->Accept(false), &m_wxMaxima.m_configuration);
   if (m_wxMaxima.m_client->IsConnected()) {
     m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
+    wxm::startup::Mark(wxS("Maxima connected"));
     m_wxMaxima.m_client->Bind(EVT_MAXIMA, &MaximaProcessManager::MaximaEvent, this);
     m_wxMaxima.m_evaluator.SetupVariables();
   } else {

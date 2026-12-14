@@ -2121,6 +2121,21 @@ tried without rebuilding.
   - **A range of ids comes from `EventIDs::ReserveIdRange(count)`, never from `NewControlId(count)` stored in one `wxWindowIDRef`.** That holds only the range's first id; the others were freed by the first menu that used them, and the next one asserted "id should first be reserved" (GH #2660: every new window's "Open recent" menu after another window had closed). A range built per object at run time (`HelpBrowser`, `GenWizPanel`) keeps a `std::vector<wxWindowIDRef>` with one entry per id instead. Only wxWidgets builds with `wxUSE_AUTOID_MANAGEMENT` count references -- macOS does, Debian's and Ubuntu's wxGTK don't -- so a mistake here shows up on macOS only; `test_EventIdRanges` checks the `EventIDs` ranges, but only where that setting is on.
 - **Git Environment:** Note that running `git diff` might launch the visual diff tool `meld` instead of outputting to the terminal. Always use `git diff --no-ext-diff` if you need terminal output.
 - **String Literals & Translations:** Use the `wxS()` macro for all string literals and `_()` for user-facing translatable strings. A translatable literal containing characters outside ASCII goes through `TR_()` (`StringUtils.h`), which decodes it with `wxS()` at compile time; never `_(wxS("..."))`, which xgettext does not extract at all -- thirteen strings sat untranslatable that way until 2026-11, and the ctest `check-translatable-literals` now fails on it.
+- **Start-up time is logged (`src/StartupTimes.{h,cpp}`)**: `wxm::startup::Mark()`
+  lines ("Startup: 650 ms (+ 250 ms) symbols sidebar") in the log window, from
+  process creation (OS-reported on MSW/Linux, so DLL loading counts) to
+  Maxima's first prompt. Ask a user with a slow start for these lines before
+  guessing; a new expensive start-up step should get a mark of its own.
+  `WXM_STARTUP_TIMES_FILE=<file>` also appends them to a file, which is how
+  the minGW job's "Measure how long wxMaxima takes to start" step prints
+  three starts (cold, then warm) into its log and job summary: the Windows
+  numbers to look at when nobody at hand has a Windows machine.
+  Measured on Linux in 2026-12: ~0.4 s of a 0.75 s start was
+  `FontRenderabilityCache`'s glyph probes for the Greek/symbols sidebars,
+  re-run at every start because **`main()`/`WinMain()` never call
+  `wxEntryCleanup()`, so wxWidgets never flushes the config**: everything
+  `~Configuration()` writes after `~wxMaximaFrame()`'s own `Flush()` was lost
+  until `CommonMain()` flushed it explicitly.
 - **The first argument of `wxLogXXX()`, `wxString::Format()` and `Printf()` is a printf-style format, even when it is the only argument.** `wxLogMessage(msg)` with a `msg` containing `%` (a file name, Maxima output) reads arguments that were never passed. Write `wxLogMessage(wxS("%s"), msg)`. The compilers' `-Wformat-security` can't see this (wx declares these as variadic templates without a format attribute), so the ctest `check-format-strings` checks textually that every such format starts with a literal (`"..."`, `wxS()`, `_()`, `TR_()`, `wxPLURAL()`); a format that really must be built at run time gets a `wx-format-ok: <reason>` comment on the call's first line. `check-translation-formats` runs `msgfmt --check-format` over the catalogues, since a translation with an extra `%s` is the same bug in one language only.
 - **Logging:** Use `wxLogMessage()` for debugging; messages are visible in **View -> Toggle Log Window** or by using the option `--logtostderr`.
 - **Asynchronous Sidebars & Safety:** Sidebars (TOC, Variables Pane) update asynchronously. Always validate `GroupCell` pointers (using `m_tree->Contains()`) before use.

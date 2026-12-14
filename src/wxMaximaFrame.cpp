@@ -32,6 +32,7 @@
 #include "Version.h"
 #include "StringUtils.h"
 #include "wxMaximaFrame.h"
+#include "StartupTimes.h"
 #include "HelpBrowserDiagnosis.h"
 #include "AuiPerspectiveRepair.h"
 #include "ToolbarPane.h"
@@ -82,7 +83,9 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_history(new History(this, -1, &m_configuration)),
   m_recentDocuments(wxS("document")),
   m_recentPackages(wxS("packages")) {
+  wxm::startup::Mark(wxS("frame, worksheet and history constructed"));
   SetupMenu();
+  wxm::startup::Mark(wxS("menus built"));
 
   m_manager.SetManagedWindow(this);
   m_manager.SetFlags(wxAUI_MGR_ALLOW_FLOATING | wxAUI_MGR_ALLOW_ACTIVE_PANE |
@@ -210,6 +213,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   // else.
   m_StatusMaximaBusy = StatusBar::MaximaStatus::calculating;
   StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
+  wxm::startup::Mark(wxS("table of contents, XML inspector, status bar, tray icon"));
 
 #if defined(__WXMSW__)
   // Explorer shows the exe file's .ico resource (icon0 -> maximaicon.ico) that
@@ -267,6 +271,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                      // .ToolbarPane().
                      .Row(0));
     }
+  wxm::startup::Mark(wxS("toolbar created"));
   m_sidebarNames[EventIDs::menu_pane_history] = wxS("history");
   m_sidebarCaption[EventIDs::menu_pane_history] = _("History");
   m_manager.AddPane(m_history, wxAuiPaneInfo()
@@ -300,6 +305,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                     .Name(m_sidebarNames[EventIDs::menu_pane_performance])
                     .Right());
 
+  wxm::startup::Mark(wxS("history, contents, XML, statistics and performance sidebars"));
   if(GetWorksheet())
     {
       m_sidebarNames[EventIDs::menu_pane_greek] = wxS("greek");
@@ -317,6 +323,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
     }
 
 
+  wxm::startup::Mark(wxS("greek and unicode sidebars"));
   if(GetWorksheet())
     {
       m_sidebarNames[EventIDs::menu_pane_variables] = wxS("variables");
@@ -384,6 +391,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       }
 #endif
 
+      wxm::startup::Mark(wxS("variables sidebar, MCP server, AI sidebars"));
       m_sidebarNames[EventIDs::menu_pane_symbols] = wxS("symbols");
       m_sidebarCaption[EventIDs::menu_pane_symbols] = _("Mathematical Symbols");
       m_symbolsSidebar = new SymbolsSidebar(this, &GetConfiguration(), GetWorksheet());
@@ -393,6 +401,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                         .Left());
     }
 
+  wxm::startup::Mark(wxS("symbols sidebar"));
   m_sidebarNames[EventIDs::menu_pane_math] = wxS("math");
   m_sidebarCaption[EventIDs::menu_pane_math] = _("General Math");
   m_manager.AddPane(new MathSidebar(this, wxID_ANY), wxAuiPaneInfo()
@@ -423,6 +432,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       });
     }
 
+  wxm::startup::Mark(wxS("math and wizard sidebars"));
   m_sidebarNames[EventIDs::menu_pane_format] = wxS("format");
   m_sidebarCaption[EventIDs::menu_pane_format] = _("Insert");
   m_manager.AddPane(new FormatSidebar(this), wxAuiPaneInfo()
@@ -455,6 +465,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                         .Right());
     }
 
+  wxm::startup::Mark(wxS("insert, draw and find sidebars"));
 #ifdef USE_WEBVIEW
   if(GetWorksheet())
     {
@@ -480,6 +491,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
              (paneId == EventIDs::menu_pane_greek) ||
              (paneId == EventIDs::menu_pane_structure));
 
+  wxm::startup::Mark(wxS("help sidebar"));
   // Read the perspektive (the sidebar state and positions).
   wxConfigBase *config = wxConfig::Get();
   wxString perspective;
@@ -499,6 +511,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
     m_manager.LoadPerspective(perspective, false);
   }
 
+  wxm::startup::Mark(wxS("stored sidebar layout read"));
   if(GetWorksheet())
     {
       GetWorksheet()->m_mainToolBar->Realize();
@@ -631,7 +644,9 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
     .Row(0)
     .Position(0);
 
+  wxm::startup::Mark(wxS("toolbar realised, sidebar properties set"));
   AuiManagerUpdate();
+  wxm::startup::Mark(wxS("sidebar layout applied"));
 
   Bind(wxEVT_MENU_HIGHLIGHT, &wxMaximaFrame::OnMenuStatusText, this);
   Bind(wxEVT_MENU, &wxMaximaFrame::DockAllSidebars, this, EventIDs::menu_pane_dockAll);
