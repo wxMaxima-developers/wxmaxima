@@ -2121,6 +2121,17 @@ tried without rebuilding.
   - **A range of ids comes from `EventIDs::ReserveIdRange(count)`, never from `NewControlId(count)` stored in one `wxWindowIDRef`.** That holds only the range's first id; the others were freed by the first menu that used them, and the next one asserted "id should first be reserved" (GH #2660: every new window's "Open recent" menu after another window had closed). A range built per object at run time (`HelpBrowser`, `GenWizPanel`) keeps a `std::vector<wxWindowIDRef>` with one entry per id instead. Only wxWidgets builds with `wxUSE_AUTOID_MANAGEMENT` count references -- macOS does, Debian's and Ubuntu's wxGTK don't -- so a mistake here shows up on macOS only; `test_EventIdRanges` checks the `EventIDs` ranges, but only where that setting is on.
 - **Git Environment:** Note that running `git diff` might launch the visual diff tool `meld` instead of outputting to the terminal. Always use `git diff --no-ext-diff` if you need terminal output.
 - **String Literals & Translations:** Use the `wxS()` macro for all string literals and `_()` for user-facing translatable strings. A translatable literal containing characters outside ASCII goes through `TR_()` (`StringUtils.h`), which decodes it with `wxS()` at compile time; never `_(wxS("..."))`, which xgettext does not extract at all -- thirteen strings sat untranslatable that way until 2026-11, and the ctest `check-translatable-literals` now fails on it.
+- **Start-up time is logged (`src/StartupTimes.{h,cpp}`)**: `wxm::startup::Mark()`
+  lines ("Startup: 650 ms (+ 250 ms) symbols sidebar") in the log window, from
+  process creation (OS-reported on MSW/Linux, so DLL loading counts) to
+  Maxima's first prompt. Ask a user with a slow start for these lines before
+  guessing; a new expensive start-up step should get a mark of its own.
+  Measured on Linux in 2026-12: ~0.4 s of a 0.75 s start was
+  `FontRenderabilityCache`'s glyph probes for the Greek/symbols sidebars,
+  re-run at every start because **`main()`/`WinMain()` never call
+  `wxEntryCleanup()`, so wxWidgets never flushes the config**: everything
+  `~Configuration()` writes after `~wxMaximaFrame()`'s own `Flush()` was lost
+  until `CommonMain()` flushed it explicitly.
 - **Logging:** Use `wxLogMessage()` for debugging; messages are visible in **View -> Toggle Log Window** or by using the option `--logtostderr`.
 - **Asynchronous Sidebars & Safety:** Sidebars (TOC, Variables Pane) update asynchronously. Always validate `GroupCell` pointers (using `m_tree->Contains()`) before use.
 - **Long-Lived Cell References:** Anything that keeps a reference to a `Cell` or `GroupCell` beyond the current call -- undo/redo actions, the evaluation queue, the selection, the sidebars, a cached "last clicked" cell -- MUST hold it as a `CellPtr<...>`, never as a raw pointer. `CellPtr` derives from `Observed` and nulls itself when the cell is destroyed, so a stale reference reads as `nullptr` instead of dangling; null-check it when consuming it, because the cell may have died since it was stored. A raw `Cell *` is fine only for the duration of a single function or event.

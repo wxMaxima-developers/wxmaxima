@@ -33,6 +33,7 @@
 */
 
 #include "MaximaTokenizer.h"
+#include "StartupTimes.h"
 #include "PersistentTLW.h"
 #include "FileOpenKind.h"
 #include "ExportFormat.h"
@@ -274,7 +275,11 @@ void wxMaxima::ConfigChanged() {
   wxLogMessage(_("Sending configuration data to maxima."));
   // A renderer that can't draw text would show SVG plots without labels.
   // Asked first so that the log always says why plots are or aren't SVG.
-  if (SvgBitmap::RendersText() && m_configuration.UseSVG())
+  const bool svgRendersText = SvgBitmap::RendersText();
+  // The first call renders text, which makes LunaSVG read the name of every
+  // font installed on the system.
+  wxm::startup::Mark(wxS("checked whether SVG plots can show text"));
+  if (svgRendersText && m_configuration.UseSVG())
     m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg t)\n");
   else
     m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg nil)\n");
@@ -479,8 +484,10 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
       }
   }
 
+  wxm::startup::Mark(wxS("wxMaxima's own window set up"));
   if (!m_processManager.StartMaxima())
     StatusText(_("Starting Maxima process failed"));
+  wxm::startup::Mark(wxS("Maxima process started"));
 
   CallAfter([this] {
     if (GetWorksheet())
@@ -1965,6 +1972,10 @@ void wxMaxima::ShowMaximaHelp(wxString keyword) {
 ///--------------------------------------------------------------------------------
 
 void wxMaxima::OnIdle(wxIdleEvent &event) {
+  if (!m_startupIdleSeen) {
+    m_startupIdleSeen = true;
+    wxm::startup::Mark(wxS("event loop idle for the first time: the window reacts to input"));
+  }
   // Update the info what maxima is currently doing
   UpdateStatusMaximaBusy();
 
