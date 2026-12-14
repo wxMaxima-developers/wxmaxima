@@ -93,17 +93,17 @@ public:
   wxString ToXML() const override;
 
 private:
-  void MakeBreakupCells();
+  void MakeBreakUpCells() const override;
 
   // The pointers below point to inner cells and must be kept contiguous.
   // ** This is the draw list order. All pointers must be the same:
   // ** either Cell * or std::unique_ptr<Cell>. NO OTHER TYPES are allowed.
   //! The cell containing the eventual "abs" and the opening parenthesis
-  std::unique_ptr<Cell> m_open;
+  mutable std::unique_ptr<Cell> m_open;
   //! The contents of the abs() command
   std::unique_ptr<Cell> m_innerCell;
   //! The cell containing the closing parenthesis
-  std::unique_ptr<Cell> m_close;
+  mutable std::unique_ptr<Cell> m_close;
   // The pointers above point to inner cells and must be kept contiguous.
 };
 

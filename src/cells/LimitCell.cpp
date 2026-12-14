@@ -36,7 +36,6 @@ LimitCell::LimitCell(GroupCell *group, Configuration *config,
   : Cell(group, config), m_name(std::move(name)), m_base(std::move(base)),
     m_under(std::move(under)) {
   SetStyle(TS_VARIABLE);
-  MakeBreakUpCells();
 }
 
 LimitCell::LimitCell(GroupCell *group, const LimitCell &cell)
@@ -52,7 +51,9 @@ void LimitCell::SetCurrentPoint(wxPoint point) const {
   Cell::SetCurrentPoint(point);
 }
 
-void LimitCell::MakeBreakUpCells() {
+void LimitCell::MakeBreakUpCells() const {
+  if (m_open)
+    return;
   m_open = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS("limit("));
   m_comma = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS(","));
   m_close = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS(")"));
@@ -66,9 +67,9 @@ void LimitCell::Recalculate(AFontSize fontsize) const {
   changed |= m_base->RecalculateList(fontsize);
   changed |= m_name->RecalculateList(fontsize);
 
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_comma->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_comma, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (!IsBrokenIntoLines())
     changed |= m_under->RecalculateList(

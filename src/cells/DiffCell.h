@@ -77,16 +77,16 @@ public:
   bool BreakUp() const override;
 
 private:
-  void MakeBreakupCells();
+  void MakeBreakUpCells() const override;
 
   // The pointers below point to inner cells and must be kept contiguous.
   // ** This is the draw list order. All pointers must be the same:
   // ** either Cell * or std::unique_ptr<Cell>. NO OTHER TYPES are allowed.
-  std::unique_ptr<Cell> m_open;
+  mutable std::unique_ptr<Cell> m_open;
   std::unique_ptr<Cell> m_baseCell;
-  std::unique_ptr<Cell> m_comma;
+  mutable std::unique_ptr<Cell> m_comma;
   std::unique_ptr<Cell> m_diffCell;
-  std::unique_ptr<Cell> m_close;
+  mutable std::unique_ptr<Cell> m_close;
   // The pointers above point to inner cells and must be kept contiguous.
 };
 

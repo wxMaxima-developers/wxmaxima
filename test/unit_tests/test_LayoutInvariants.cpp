@@ -584,7 +584,8 @@ SCENARIO("A ProductCell positions its symbol/limits/base and breaks up with the 
   // Two independent bugs, both from calling a virtual function where it
   // can't reach ProductCell's override:
   //
-  // 1. SumCell::MakeBreakUpCells() (run from SumCell's own constructor)
+  // 1. SumCell::MakeBreakUpCells() (then run from SumCell's own constructor;
+  //    since 2026-12 only when the cell is first broken into lines)
   //    built m_open's text from GetMaximaCommandName() -- a virtual call
   //    made during a base class constructor, which can never dispatch to
   //    ProductCell::GetMaximaCommandName() since the derived part of the

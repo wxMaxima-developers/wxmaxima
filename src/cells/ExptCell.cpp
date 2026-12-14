@@ -41,7 +41,6 @@ ExptCell::ExptCell(GroupCell *group, Configuration *config,
   : Cell(group, config), m_baseCell(std::move(base)),
     m_exptCell(std::move(expt)) {
   SetStyle(TS_VARIABLE);
-  MakeBreakupCells();
 }
 
 ExptCell::ExptCell(GroupCell *group, const ExptCell &cell)
@@ -50,28 +49,22 @@ ExptCell::ExptCell(GroupCell *group, const ExptCell &cell)
              CopyList(group, cell.m_exptCell.get())) {
   CopyCommonData(cell);
   m_altCopyText = cell.m_altCopyText;
-  MakeBreakupCells();
   IsMatrix(cell.m_isMatrix);
 }
 
 DEFINE_CELL(ExptCell)
 
-void ExptCell::MakeBreakupCells() {
+void ExptCell::MakeBreakUpCells() const {
   if (m_open)
     return;
-  m_exp = std::make_unique<TextCell>(m_group, m_configuration, wxS("^"));
+  m_exp = std::make_unique<TextCell>(m_group, m_configuration,
+                                     m_isMatrix ? wxS("^^") : wxS("^"));
   m_exp->SetStyle(TS_FUNCTION);
   m_open = std::make_unique<TextCell>(m_group, m_configuration, wxS("("));
   m_open->SetStyle(TS_FUNCTION);
   static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_close = std::make_unique<TextCell>(m_group, m_configuration, wxS(")"));
   m_close->SetStyle(TS_FUNCTION);
-  m_matrixOpen =
-    std::make_unique<TextCell>(m_group, m_configuration, wxS("\u27E8"));
-  m_matrixOpen->SetStyle(TS_FUNCTION);
-  m_matrixClose =
-    std::make_unique<TextCell>(m_group, m_configuration, wxS("\u27E9"));
-  m_matrixClose->SetStyle(TS_FUNCTION);
 
   if (!m_exptCell->IsCompound()) {
     m_open->Hide();
@@ -81,9 +74,20 @@ void ExptCell::MakeBreakupCells() {
 
 void ExptCell::IsMatrix(bool isMatrix) {
   m_isMatrix = isMatrix;
-  m_exp->SetValue(isMatrix ? wxS("^^") : wxS("^"));
-  if (isMatrix)
-    SetToolTip(MatrixPowerToolTip());
+  if (m_exp)
+    static_cast<TextCell &>(*m_exp).SetValue(isMatrix ? wxS("^^") : wxS("^"));
+  if (!isMatrix)
+    return;
+  SetToolTip(MatrixPowerToolTip());
+  // Only a matrix power shows them, so only a matrix power gets them.
+  if (!m_matrixOpen) {
+    m_matrixOpen =
+      std::make_unique<TextCell>(m_group, m_configuration, wxS("\u27E8"));
+    m_matrixOpen->SetStyle(TS_FUNCTION);
+    m_matrixClose =
+      std::make_unique<TextCell>(m_group, m_configuration, wxS("\u27E9"));
+    m_matrixClose->SetStyle(TS_FUNCTION);
+  }
 }
 
 wxString ExptCell::MatrixPowerToolTip() {
@@ -142,9 +146,9 @@ void ExptCell::Recalculate(AFontSize fontsize) const {
   bool changed = false;
   changed |= m_baseCell->RecalculateList(fontsize);
 
-  changed |= m_exp->RecalculateList(fontsize);
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_exp, fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (IsBrokenIntoLines())
     changed |= m_exptCell->RecalculateList(fontsize);
@@ -152,8 +156,8 @@ void ExptCell::Recalculate(AFontSize fontsize) const {
     changed |= m_exptCell->RecalculateList({MC_MIN_SIZE, fontsize - EXPT_DEC});
   // The angle brackets of a matrix power belong to the exponent, so they
   // share its font size.
-  changed |= m_matrixOpen->RecalculateList({MC_MIN_SIZE, fontsize - EXPT_DEC});
-  changed |= m_matrixClose->RecalculateList({MC_MIN_SIZE, fontsize - EXPT_DEC});
+  changed |= RecalculateListIfAny(m_matrixOpen, {MC_MIN_SIZE, fontsize - EXPT_DEC});
+  changed |= RecalculateListIfAny(m_matrixClose, {MC_MIN_SIZE, fontsize - EXPT_DEC});
 
   if (changed || NeedsRecalculation(fontsize)) {
     Cell::Recalculate(fontsize);
