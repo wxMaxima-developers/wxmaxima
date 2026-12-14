@@ -1,302 +1,116 @@
 # Current development version
 
-- Large outputs appear noticeably faster: laying out the output of
-  expand((x+y+z)^15) took a quarter of the time it did, because text
-  sizes are now measured once per font and worksheet instead of once per
-  cell.
-- Faster start: the Greek and symbols sidebars check which characters the
-  fonts can show, which took about half of wxMaxima's start-up time on
-  Linux. The check is now about ten times faster, and its result is saved
-  again (settings written while the last window closed were never saved).
-- The log window (View > Toggle Log Window, or --logtostderr) lists how long
-  each step of the start-up took, from the creation of the process until
-  Maxima's first prompt.
-- An image that can't be decoded says why again (e.g. "PNG: image is
-  corrupted"): the reason was collected in a log buffer that was never
-  installed, so it was always empty. The image-loading threads no longer
-  switch logging off process-wide with wxLogNull, which the thread
-  sanitizer had flagged as a race between two of them.
-- A log message containing a "%" could make wxMaxima read arguments that were
-  never passed, and crash: the message that an animation couldn't be saved
-  used the file name as the format of wxLogMessage(). Two new tests make sure
-  no text produced at run time is used as a format and that no translation
-  changes the placeholders of the text it translates.
-- LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
-  bars, matrices, sums and integrals with box-drawing characters, no longer
-  stops pdfLaTeX ("Unicode character U+2500 not set up for use with
-  LaTeX") or leaves gaps with LuaLaTeX and XeLaTeX. These characters are
-  exported as the ASCII characters that look most like them.
-- Opening or evaluating a worksheet with several SVG plots could crash
-  wxMaxima at random ("invalid ref data count", "realloc(): invalid old
-  size"): the threads loading the images asked the display for its
-  resolution, which only the GUI thread may do. Seen with GTK 4.
-- New: a file dropped onto the worksheet is attached to it, at the place it
-  was dropped, unless it is a worksheet (opened, as before) or an image
-  (an image cell, as before; now also where it was dropped). Ctrl (Cmd on
-  macOS) attaches worksheets and images too, and a drag with the right
-  mouse button asks what to do. Such files used to be refused.
-- An image that can't be inserted or dropped onto the worksheet now says
-  why: the file does not exist, isn't readable or is empty. All of these
-  used to show "No usable image data was found."
-- Double-clicking a plot, an image or an animation opens it in a window of
-  its own, without the worksheet or sidebars, as large as that window; F11
-  or a double-click switch it to full screen. SVG plots are rendered anew at
-  that size, so they stay sharp. Also in the image's context menu, as
-  "Show Enlarged".
-- The AI chat sidebar can use Hetzner's Inference API (EU-hosted, with
-  models such as GLM 5.3 and Aleph Alpha's Kolibri). Create an "Inference
-  Token" in a project of the Hetzner Console and paste it into the AI tab
-  of the configuration dialog.
-- Windows: the first start after installing or updating wxMaxima no longer
-  shows a message box saying it re-pointed the .wxmx file association. The
-  message goes to the log window now, like every other one; with `--batch`
-  that box used to make wxMaxima wait forever for a click.
-- A `--batch` run whose file could not be opened no longer stays open
-  forever if Maxima writes a warning to stderr while it starts up; it exits
-  with the "file could not be opened" code. This made the
-  `corrupt_wxmx_smoke` test hang on Debian Sid (GH #2727).
-- LaTeX export: a fraction, root, list or long number too wide for a LaTeX
-  page is exported in its linear form, `(a+b+...)/(c+...)`, and an equation
-  too long for one line is broken into several (a `multline*`), where
-  wxMaxima would break it on a page about 30 em wide. Before, such an
-  equation ran past the margin, since TeX breaks neither a `\frac` nor a
-  displayed equation.
-- With wxWidgets 3.3.4 on Linux, copied text containing non-ASCII
-  characters reached programs that ask for the old `STRING` clipboard
-  format as an empty paste if wxMaxima ran in the "C" locale (GH #2748).
-- Security: wxMaxima runs the gnuplot Maxima names (to ask it for its
-  terminals, for "Pop out interactively" and in Help > Troubleshooting)
-  without asking only if the program's name is one of gnuplot's own, such
-  as `gnuplot`, `wgnuplot` or `gnuplot-qt`. Whatever sets Maxima's
-  `gnuplot_command`, a package for example, could otherwise make wxMaxima
-  start any program. Another program has to be allowed once; batch runs
-  don't run it.
-- Security: the MCP server now needs a password (token), new every time
-  wxMaxima starts. Before, any program on the computer could read the open
-  worksheet through it while it was switched on. The configuration dialog
-  shows the text to paste into the AI tool, with a Copy button.
-- Security: a bare program name, such as the default `maxima` on Linux, is
-  no longer looked for in the current directory first. Started from a
-  folder that contained a file named `maxima`, wxMaxima ran that file
-  instead of Maxima. Looking next to the wxMaxima executable also works
-  now: it used to append the name to the executable's own file name.
-- Security: the gnuplot commands a worksheet brings along with its plots
-  are no longer trusted. "Pop out interactively" on a plot loaded from a
-  file now asks first, as gnuplot commands can run programs. The file names
-  a worksheet gives its gnuplot source and data are no longer used as
-  paths: a name that existed on disk was run instead of the worksheet's own
-  source and deleted when the cell went away, and the files were written
-  under predictable names into the shared temp directory, where another
-  user could have planted a script. They are now written under fresh names
-  into a directory only the user can enter, and only when needed (saving
-  no longer writes them out). A data file name containing a quote no
-  longer breaks the popped-out script.
-- LaTeX export: plots gnuplot can redraw are also written as vector PDFs,
-  which pdfLaTeX, LuaLaTeX, XeLaTeX and latex+dvipdfmx prefer to the PNG,
-  so they stay sharp at any size. The PNG remains as the fallback.
-- LaTeX export: letters and signs Latin Modern lacks (Cyrillic, arrows like
-  ↖, ...) are taken from a fallback font (FreeSerif or DejaVu, if installed)
-  with LuaLaTeX and XeLaTeX, instead of silently missing. In maths, letters
-  other than Latin and Greek ones are set in the text font (as umlauts
-  already were), since the maths fonts have none of them.
-- The LaTeX export test also compiles the sample of all cell types and the
-  manual testbench.
-- LaTeX export: fractions nested more than 8 deep are written as
-  `1/(1+1/(...))`. XeLaTeX gave up on a long continued fraction ("DVI stack
-  exceeded limit"), and below the second level TeX doesn't make the
-  fractions any smaller anyway.
-- LaTeX export: SVG plots and images (and GIF or WebP images) are written as
-  PNG files. They used to be written in their own format, which no TeX
-  engine can include, so the document didn't compile.
-- `wxmaxima-en.html`/`.pdf`/`.epub` are now symlinks made by the build
-  next to the manual they point at and installed with it, rather than
-  made at install time. They are therefore also installed when
-  `cmake --install --prefix` overrides the configured prefix, which used
-  to leave them out.
-- The manual can show animations, made automatically like its screenshots:
-  a scene in `info/screenshots/scenes` can type, press keys and wait for
-  Maxima, and wxMaxima records that as an animated PNG, which browsers play
-  and the PDF shows as a still. The first one shows a command being typed
-  and evaluated (issue #278).
-- Security: the MCP server (off by default) let web pages through whose
-  site name only started with "localhost" or "127.0.0.1", such as
-  `localhost.attacker.example`. Pointed at 127.0.0.1 (DNS rebinding) such
-  a page could read the open worksheet. It now compares the whole host
-  name of the `Origin` header, and checks the `Host` header, too.
-- Installing no longer leaves the dangling symlinks `wxmaxima-en.pdf`
-  and `wxmaxima-en.epub` in the documentation directory when pandoc is
-  found but the PDF and EPUB manuals were not built (`make pdf`,
-  `make epub`), which is what a plain build does.
-- LaTeX export: output lines longer than 80 characters (text printed by
-  `printf` in a loop, say) are wrapped. They ran off the page, and XeLaTeX
-  crashed on one of 1000 characters.
-- Asking gnuplot which terminals it offers failed if gnuplot's path
-  contained a blank, as in `C:\Program Files`; on Windows such an
-  unquoted command line could even have run `C:\Program.exe`. The path is
-  now quoted.
-- Security: pasting a formula nested a few thousand levels deep (MathML is
-  converted on an ordinary paste into a code cell, so a copied web page was
-  enough) crashed wxMaxima, losing unsaved work. Such formulas are now
-  refused with a message. A worksheet file or wxMaxima's XML on the
-  clipboard nested deeply enough crashed it the same way, inside
-  wxWidgets' XML code; its XML is now freed without recursing. "Paste
-  LaTeX/MathML as Maxima code" got a fuzzer of its own (`fuzz_mathimport`).
-- Hardening: on Linux and the BSDs wxMaxima is now built with exploit
-  mitigations (stack protector, stack-clash protection, control-flow
-  protection on x86, `_FORTIFY_SOURCE=3` in optimised builds, a
-  position-independent executable and full RELRO), unless
-  `-DWXM_HARDENING=OFF` is given. On Windows the current directory is no
-  longer searched for DLLs or programs, so a DLL planted next to a
-  worksheet can't be loaded into wxMaxima.
-- Help in the browser no longer crashes wxMaxima on a system where no
-  program is registered for `.html` files; it then asks for the system's
-  default browser, also in builds without the help sidebar.
-- Security: a worksheet file, or wxMaxima's XML on the clipboard, could make
-  wxMaxima overwrite any file the user can write to with a gif: the
-  `gifFile` attribute of an animation, which Maxima sends for
-  `with_slider_draw_bare(..., file_name=...)`, was honoured wherever the
-  animation came from. Now only Maxima's own output can ask for it.
-- New: Cell > Attach File... attaches a file of any kind (a PDF, a
-  spreadsheet, measured data, ...) to the worksheet. It is saved inside the
-  .wxmx, can be opened with a double-click or saved elsewhere from its
-  right-click menu, and can have a caption. Older versions show a note in
-  its place instead, and warn that the worksheet comes from a newer version,
-  as they would lose the file when saving it.
-- On Windows and macOS the translations are now compiled into wxMaxima
-  itself instead of being searched for as `.mo` files, so they can neither
-  go missing nor be replaced by whoever can write to a directory wxMaxima
-  searches. Other builds can do the same with
-  `-DWXM_EMBED_TRANSLATIONS=ON`; distributions keep installing `.mo` files
-  by default. Large files are compiled in with `#embed` where the compiler
-  has it, and with the assembler's `.incbin` or a generated array
-  elsewhere (`cmake/WxmEmbed.cmake`).
-- The HTML manual, with its pictures and translations, is compiled into
-  wxMaxima on Windows and macOS, too (`-DWXM_EMBED_HELP=ON` elsewhere).
-  wxMaxima unpacks it into a directory only the user can read
-  (`manual` in wxMaxima's configuration directory) and shows it from there,
-  in the help sidebar or in the web browser, instead of searching for the
-  installed copy.
-- LaTeX export: a document with plots compiles with plain `latex`, too.
-  The DVI file it writes is now meant for dvipdfmx, which can include the
-  PNG plots; dvips, the default, only takes EPS images.
-- LaTeX export of text cells and headings: `{`, `}`, `#`, `^` and `~` are
-  printed as themselves. Braces weren't escaped, which broke the document,
-  `#` became a "not equal" sign and `^` an accent on the next letter. A
-  non-breaking space no longer turns into `\sim`, the lines of a text cell
-  no longer run together, and Markdown arrows like `=>` work again.
-  Symbols from the symbols sidebar compile with every engine: `\mathbbm`
-  and `\Hbar` (which need a package the export doesn't load or don't exist)
-  are gone, ¬ is `\neg` instead of `\setminus` (also in Maxima's output),
-  and ⊽, ⇔, ⊄, ▶ and ↝ are translated.
-- LaTeX and Typst export: a fraction, root, list or set that was too wide
-  for the window no longer breaks the exported document. Where the window
-  wrapped its contents, the export started a new equation (`\]\[`) or a
-  new line inside `\frac{}` or `\sqrt{}`, which TeX refuses; now the
-  export is the same whatever the window width.
-- New command-line option `--export=<file>`: exports the opened worksheet
-  to HTML, LaTeX, Typst, PDF or a Maxima batch file (the extension picks
-  the format) and exits. Can be given several times; with `--batch` or
-  `--eval` the worksheet is evaluated first.
-- The LaTeX export is now compiled with pdflatex, lualatex, xelatex and
-  latex from several TeX Live versions, weekly and on pull requests that
-  change it (ctest label `tex_export`, workflow `tex_export`), so that a
-  change in TeX that breaks it is noticed before users do.
-- LaTeX export: `box()` no longer breaks the LaTeX document. Its contents
-  were put into a `\fbox{}`, which typesets text, so `box(a^2)` failed with
-  "Missing $ inserted"; it now is `\boxed{}`, as in Maxima's own `tex()`.
-  A named box shows its name above the box instead of only in a LaTeX
-  comment (GH #2709).
-- The help sidebar can be resized again when it is docked at the top or
-  bottom of the window. Its minimum height was 400 pixels (twice that on a
-  HiDPI GTK desktop), so there it took half the window and its border
-  could only be dragged away from the edge (GH #2711).
-- LaTeX export: strings are typeset as text, also inside an equation such
-  as `build_info()`'s output, where they lost their spaces and became
-  italic variables. A string with a `#` or `\` in it no longer breaks the
-  LaTeX document (GH #2708).
-- Page settings and a page view (discussion #2688). The configuration
-  dialog's "Printout settings" tab is now "Page settings", with a "Default"
-  tab and a "This document" tab: paper size, orientation, margins and print
-  scale, either the default ones or, saved in the document's .wxmx, the
-  document's own (also under Edit > Page Settings...). Printing and the PDF
-  export use them; `wxworksheettopdf()`'s `paper` and `landscape` options
-  still override them. View > Page View shows the worksheet as wide as the
-  printed page, lays matrices and images out as on paper, and marks each
-  page break with a dashed line, placed where printing will break the page.
-- In the page view, the area right of the page is shaded light gray (dark
-  gray in dark mode), so it is visible where the page ends.
-- The page view, the print preview, printing and the PDF export all
-  measure text as a 600 dpi printer does, whatever the screen's or the
-  printer's real resolution. A screen rounds every character's width to
-  whole pixels, which made a line up to ~2% shorter or longer than on
-  paper, and even 1200 dpi differs from 600 dpi by ~0.3%: enough to move a
-  line or page break between the page view, the preview and the printout.
-  The resolution can be changed in the page settings ("Measure text for"),
-  e.g. to a 1200 dpi printer's own, which makes its text fit exactly.
-  Each word is drawn where that measurement puts it, so words in the page
-  view no longer run into each other.
-- Printing took the margins as printer pixels, not millimetres: on a
-  600 dpi printer a 10 mm margin was less than half a millimetre wide.
-- On paper (printing and the PDF export) images now have the size they
-  have on screen, compared to the text. The printer's resolution was
-  counted twice, so every plot came out wider than the page and was shrunk
-  to its width, whatever its size in the worksheet.
-- Worksheets can be exported to Typst (`.typ`) via File → Export, and
-  "Copy as Typst" copies a selection as Typst markup (GH #2687).
-- Fixed wxMaxima occasionally aborting at startup with "int overflow in
-  wxConfig::Read" (seen on CI, and possible for any user with a build that
-  has wxWidgets' assertions on). Two ints were handed to the configuration
-  reader uninitialised: the AI chat provider setting in builds without the AI
-  tools, which also wrote that garbage into the configuration file, and the
-  "maximized"/"iconized" fields of wxWidgets' own window-geometry restore.
+# 26.12.1
 
-- wxMaxima is now tested daily against Maxima's development version, so
-  that a change in Maxima that wxMaxima depends on is noticed within a day
-  rather than by the first user to build it. `test/MaximaContract.cmake`
-  lists, one test each, what wxMaxima assumes about Maxima beyond its
-  documented interface: the internal functions and variables wxMathML.lisp
-  uses, how prompts, questions and error messages look, and how help and
-  plots are handed over.
-- No more "id should first be reserved" assertion (GH #2660) on macOS when
-  a new window was opened after another had been closed, or when a
-  right-click menu of the table of contents was opened a second time. The
-  ids of the recent-documents menus and of a few popup menus were released
-  when the menu using them was destroyed, and asserted when used again.
-- wxPdfDocument, which the PDF export is made with, is now part of
-  wxMaxima's source code (in `thirdparty/wxpdfdoc`) instead of a git
-  submodule, so the export is built from GitHub's automatic "Source code"
-  archives, too. `thirdparty/update-wxpdfdoc.sh` refreshes the copy, and
-  `-DWXM_USE_WXPDFDOC=OFF` still builds without it.
-- The vendored wxPdfDocument now comes from upstream (utelle/wxpdfdoc,
-  branch `wxmaxima-features`, where our font fallback, tagged PDF and font
-  size fixes were merged) instead of our fork.
-- The log line and Help > Troubleshooting now say which SVG renderer the
-  loaded wxWidgets really uses, found by rendering a test image, instead of
-  trusting the wx/setup.h wxMaxima was compiled against. If the two disagree
-  (e.g. a second wxWidgets installed elsewhere) they say so, and the advice
-  on getting scalable plots names configure's options as well as CMake's.
-- Help > About names the libraries wxMaxima is made with, wxWidgets and
-  wxPdfDocument, with their web sites, and the third-party notices now
-  include wxPdfDocument's licence and those of the code it contains.
-- Ctrl+Z undoes the worksheet's last change even while the cursor sits in
-  a cell that wasn't edited since it got there. Before, the cell claimed the
-  undo for itself and nothing happened -- most visibly right after changing
-  a cell's type (Ctrl+Shift+1...7, Ctrl+Shift+Esc), which could not be undone.
-- Printing and the PDF export now fit a matrix shown in full (the
-  "show in full" setting, or `wx_matrix(..., oversized=full)`) that doesn't
-  fit the page. One that is too wide is shrunk to the width of the page, but
-  not below 60% of its size; one that would need more than that is split
-  into blocks of columns printed one below the other, each headed
-  "Columns m to n", as spreadsheets print. One taller than a page continues
-  on the next page between two rows, its brackets closed at the bottom of
-  each page and opened again on the next. Elided matrices print as before,
-  and the worksheet itself is unchanged.
-- Printing breaks pages like the PDF export: a heading is no longer left
-  alone at the bottom of a page, and what follows a page break cell is
-  printed (it used to be left out unless the page was full anyway).
-- The source tarball no longer contains a Python byte-code cache
-  (`locales/wxMaxima/__pycache__`), which had been committed by mistake
-  (#2715).
+This release is mostly about safety and about the LaTeX export, and again
+was developed with substantial help from the AI assistant **Claude**. A
+worksheet from someone else can no longer make wxMaxima run programs or
+overwrite files, the MCP server needs a password, and the builds are
+hardened. The LaTeX export now compiles with every common TeX engine and is
+tested against them. Files of any kind can be attached to a worksheet,
+plots can be viewed enlarged, and wxMaxima starts and lays out large
+outputs faster.
+
+## Security
+
+- A worksheet can no longer make wxMaxima run programs or write files: the
+  gnuplot commands it brings along with its plots aren't trusted ("Pop out
+  interactively" on a plot loaded from a file asks first), its gnuplot
+  file names are no longer used as paths (the files are written under fresh
+  names into a directory only the user can enter), and an animation's
+  `gifFile` attribute, which could overwrite any file with a gif, is only
+  honoured in Maxima's own output.
+- wxMaxima runs the gnuplot Maxima names (to ask for its terminals, for
+  "Pop out interactively", in Help > Troubleshooting) without asking only if
+  it is called like gnuplot (`gnuplot`, `wgnuplot`, `gnuplot-qt`, ...).
+  Another program has to be allowed once.
+- A bare program name, such as the default `maxima` on Linux, is no longer
+  looked for in the current directory first. Looking next to the wxMaxima
+  executable works now. On Windows the current directory is no longer
+  searched for DLLs or programs either.
+- The MCP server (off by default) needs a password that is new every time
+  wxMaxima starts; the configuration dialog shows the text to paste into
+  the AI tool. It also rejected web pages from hosts like
+  `localhost.attacker.example` only by the start of their name.
+- Pasting or opening a formula nested a few thousand levels deep crashed
+  wxMaxima; such formulas are now refused with a message.
+- On Windows and macOS the translations and the HTML manual are compiled
+  into wxMaxima (`-DWXM_EMBED_TRANSLATIONS=ON`, `-DWXM_EMBED_HELP=ON`
+  elsewhere), so they can't go missing or be replaced by whoever can write
+  where wxMaxima searches. The manual is unpacked into a directory only the
+  user can read.
+- On Linux and the BSDs wxMaxima is built with exploit mitigations (stack
+  protector, `_FORTIFY_SOURCE=3`, full RELRO, ...), unless
+  `-DWXM_HARDENING=OFF` is given.
+
+## LaTeX export
+
+- A fraction, root, list or long number too wide for a page is exported in
+  its linear form, and a long equation is broken into several lines (a
+  `multline*`), where wxMaxima would break it on a page about 30 em wide.
+  The export no longer depends on the window's width: a wrapped fraction or
+  root used to produce LaTeX (and Typst) that didn't compile. Long text
+  output is wrapped, too.
+- Plots gnuplot can redraw are also written as vector PDFs, so they stay
+  sharp; SVG, GIF and WebP images are written as PNG, which TeX engines can
+  include. A document with plots compiles with `latex` + dvipdfmx, too.
+- Fixed documents that didn't compile: `box()` (#2709), `{`, `}`, `#`,
+  `^` and `~` in text cells and headings, symbols from the symbols sidebar,
+  fractions nested more than 8 deep, and the box-drawing characters Maxima
+  5.49 uses for 2-D output. With LuaLaTeX and XeLaTeX, letters and signs
+  Latin Modern lacks (Cyrillic, arrows, ...) come from a fallback font
+  instead of going missing.
+- The export is compiled with pdflatex, lualatex, xelatex and latex from
+  several TeX Live versions, weekly and on pull requests that change it.
+- New command-line option `--export=<file>`: exports the opened worksheet
+  to HTML, LaTeX, Typst, PDF or a Maxima batch file and exits; with
+  `--batch` or `--eval` it is evaluated first.
+
+## New
+
+- Cell > Attach File... attaches a file of any kind (a PDF, a spreadsheet,
+  measured data, ...) to the worksheet. It is saved inside the .wxmx, opens
+  with a double-click and can have a caption. A file dropped onto the
+  worksheet is attached where it was dropped, unless it is a worksheet or an
+  image; Ctrl (Cmd on macOS) attaches those too. Older versions show a note
+  instead and warn that the worksheet comes from a newer version.
+- Double-clicking a plot, an image or an animation opens it in a window of
+  its own, as large as that window (F11: full screen); SVG plots are
+  rendered anew at that size. Also in the context menu as "Show Enlarged".
+- The AI chat sidebar can use Hetzner's EU-hosted Inference API.
+- The manual can show animations, recorded by wxMaxima like its
+  screenshots; the first one shows a command being typed and evaluated
+  (#278).
+
+## Speed
+
+- Large outputs appear faster: text is measured once per font instead of
+  once per cell (expand((x+y+z)^15) is laid out in a quarter of the time).
+- Faster start: the Greek and symbols sidebars' check of which characters
+  the fonts can show is about ten times faster, and its result is saved
+  again. The log window lists how long each step of the start-up took.
+
+## Fixes
+
+- Opening or evaluating a worksheet with several SVG plots could crash
+  wxMaxima at random (seen with GTK 4).
+- A log message containing a "%", such as a file name, could crash
+  wxMaxima.
+- Help in the browser no longer crashes on a system without a program
+  registered for `.html` files.
+- Windows: the first start after an install or update no longer shows a
+  message box about the .wxmx file association; with `--batch` it waited
+  forever for a click.
+- A `--batch` run whose file couldn't be opened no longer hangs if Maxima
+  writes a warning to stderr while starting (#2727).
+- Asking gnuplot for its terminals failed if its path contained a blank,
+  as in `C:\Program Files`.
+- An image that can't be loaded or inserted says why again.
+- With wxWidgets 3.3.4 on Linux, copied non-ASCII text reached programs
+  asking for the old `STRING` format empty in the "C" locale (#2748).
+- Installing creates the `wxmaxima-en.html`/`.pdf`/`.epub` links only next
+  to a manual that was built, also with `cmake --install --prefix`. The
+  source tarball no longer contains a Python byte-code cache (#2715).
 
 # 26.12.0
 

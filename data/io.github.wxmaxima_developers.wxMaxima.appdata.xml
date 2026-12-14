@@ -57,6 +57,19 @@
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
   <releases>
+    <release version="26.12.1" date="2026-12-14T00:00:00Z">
+      <description>
+        <p>
+          This release is mostly about safety and the LaTeX export, again
+          developed with help from the AI assistant Claude: a worksheet from
+          someone else can no longer make wxMaxima run programs or overwrite
+          files, the MCP server needs a password, and the LaTeX export
+          compiles with every common TeX engine. Files of any kind can be
+          attached to a worksheet, plots can be viewed enlarged, and
+          wxMaxima starts and lays out large outputs faster.
+        </p>
+      </description>
+    </release>
     <release version="26.12.0" date="2026-12-05T00:00:00Z">
       <description>
         <p>
