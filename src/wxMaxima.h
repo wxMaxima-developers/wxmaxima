@@ -787,6 +787,8 @@ protected:
   wxWindowIDRef m_maxima_process_id;
   wxString m_lastPrompt;
   wxString m_firstPromptBuffer;
+  //! Whether OnIdle() has run once, for the start-up time stamps (StartupTimes.h)
+  bool m_startupIdleSeen = false;
   wxString m_lastPath;
   std::unique_ptr<wxPrintData> m_printData;
   /*! Did we tell maxima to close?

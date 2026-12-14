@@ -80,7 +80,8 @@ std::vector<PngChunk> EncodePng(const wxImage &source) {
 
   std::vector<PngChunk> chunks;
   if ((bytes.size() < pngSignature.size()) ||
-      !std::equal(pngSignature.begin(), pngSignature.end(), bytes.begin()))
+      !std::equal(pngSignature.begin(), pngSignature.end(), bytes.begin(),
+                  bytes.begin() + static_cast<std::ptrdiff_t>(pngSignature.size())))
     return {};
   std::size_t pos = pngSignature.size();
   while (pos + 12 <= bytes.size()) {
@@ -122,7 +123,8 @@ std::uint32_t wxm::PngCrc(const unsigned char *data, std::size_t length,
   }();
   crc = ~crc;
   for (std::size_t i = 0; i < length; ++i)
-    crc = table[(crc ^ data[i]) & 0xff] ^ (crc >> 8);
+    // The index type's range is the table's size, which PREfast can see
+    crc = table[static_cast<std::uint8_t>(crc ^ data[i])] ^ (crc >> 8);
   return ~crc;
 }
 

@@ -27,6 +27,7 @@
 
 #include "main.h"
 #include "EarlyLog.h"
+#include "StartupTimes.h"
 #include "BuildConfig.h"
 #include "Maxima.h"
 #include "ExportFormat.h"
@@ -135,9 +136,15 @@ int CommonMain() {
   // wxWidgets' exit-on-last-frame and rely on our own window bookkeeping.
   if (wxTheApp->CallOnInit())
     wxTheApp->OnRun();
-  // wxConfigBase *config = wxConfig::Get();
-  // config->Flush();
-  // delete config;
+  // Neither main() nor WinMain() calls wxEntryCleanup(), so wxWidgets never
+  // deletes -- and thereby never flushes -- the configuration object. The
+  // last window's ~wxMaximaFrame() flushes it, but only *before* its members
+  // are destroyed, and ~Configuration() writes the settings after that: when
+  // the last window closed, what it wrote was lost. Among it the cache of
+  // which characters each font can show (FontRenderabilityCache), so the
+  // Greek and symbols sidebars probed hundreds of glyphs at every start.
+  if (wxConfigBase *config = wxConfigBase::Get(false))
+    config->Flush();
   if(Configuration::GetDebugmode())
     {
      if (CellPtrBase::GetLiveInstanceCount() != 0)
@@ -484,6 +491,7 @@ bool MyApp::OnInit() {
   // which hangs a --batch run nobody watches. See EarlyLog.h.
   auto *earlyLog = new wxm::EarlyLog;
   delete wxLog::SetActiveTarget(earlyLog);
+  wxm::startup::Mark(wxS("OnInit() entered (process creation, DLL loading, static initialisation)"));
 #ifdef __WXMSW__
   // Suppress the OS hard-error / "this application could not be started" message
   // boxes for us AND for the child processes we spawn (Maxima, gnuplot). Child
@@ -716,6 +724,7 @@ bool MyApp::OnInit() {
     }
   }
 
+  wxm::startup::Mark(wxS("locale and translations set up"));
   bool exitAfterEval = false;
   bool evalOnStartup = false;
 
@@ -840,6 +849,7 @@ bool MyApp::OnInit() {
   // installed underneath them, and becomes the active target again (and is
   // deleted by wxWidgets on exit) once the log window is gone.
   earlyLog->Replay();
+  wxm::startup::Mark(wxS("command line parsed, appearance set, log window created"));
 
   if (cmdLine.debug)
     Configuration::SetDebugmode();
@@ -955,6 +965,7 @@ bool MyApp::OnInit() {
   }
 
   m_configuration = std::make_unique<Configuration>();
+  wxm::startup::Mark(wxS("image handlers and application-wide configuration ready"));
 
   if (cmdLine.eval)
     evalOnStartup = true;
@@ -1058,9 +1069,11 @@ void MyApp::NewWindow(const wxString &file, bool evalOnStartup,
     initialContents += block;
   }
   wxMaxima *frame = new wxMaxima(nullptr, wxID_ANY, title, file, initialContents);
+  wxm::startup::Mark(wxS("main window constructed"));
   frame->EvalOnStartup(evalOnStartup);
   frame->ExitAfterEval(exitAfterEval);
   frame->Show(true);
+  wxm::startup::Mark(wxS("main window shown"));
   frame->ShowTip(false);
 }
 

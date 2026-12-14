@@ -24,6 +24,7 @@
 */
 
 #include "MaximaResponseReader.h"
+#include "StartupTimes.h"
 #include "GnuplotProgram.h"
 #include <wx/config.h>
 #include "graphical_io/PdfExport.h"
@@ -284,6 +285,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
 
   m_wxMaxima.m_client->ClearFirstPrompt();
   m_wxMaxima.m_first = false;
+  wxm::startup::Finish(wxS("Maxima's first prompt arrived: start-up complete"));
   m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
   m_wxMaxima.m_closing = false; // when restarting maxima this is temporarily true
 

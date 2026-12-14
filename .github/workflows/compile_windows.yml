@@ -348,6 +348,49 @@ jobs:
             }
             cd ..
             cd ..
+      - name: Measure how long wxMaxima takes to start
+        # Starts the freshly built wxmaxima.exe three times on a one-cell
+        # worksheet and prints the time stamps of its start-up steps
+        # (src/StartupTimes.h), so a slow Windows start can be looked into
+        # without a Windows machine. The first start is the cold one: nothing
+        # has run on this runner before, as on a user's first start after
+        # installing. Runs before the integration tests for exactly that
+        # reason. WXM_STARTUP_TIMES_FILE is used rather than --logtostderr
+        # because a GUI-subsystem program's stdout doesn't reliably reach the
+        # console here (see the wxmaxima-packaging skill). Purely
+        # informational: it never fails the job.
+        if: env.WXM_MAXIMA != ''
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+            $wxm = Join-Path $env:RUNNER_TEMP 'startup.wxm'
+            Set-Content -Path $wxm -Encoding ascii -Value @(
+              '/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/',
+              '/* [wxMaxima: input   start ] */',
+              '1+1;',
+              '/* [wxMaxima: input   end   ] */')
+            $exe = (Resolve-Path 'wxMaxima\build\src\wxmaxima.exe').Path
+            "### wxMaxima start-up times (minGW build)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            foreach ($run in 1..3) {
+              $times = Join-Path $env:RUNNER_TEMP "startup_times_$run.txt"
+              $env:WXM_STARTUP_TIMES_FILE = $times
+              $p = Start-Process -FilePath $exe -ArgumentList @('--batch', $wxm) -PassThru
+              if (-not $p.WaitForExit(120000)) {
+                echo "::warning::start no. $run did not finish within 120 s"
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              }
+              echo "----- start no. $run -----"
+              "#### Start no. $run" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+              if (Test-Path $times) {
+                Get-Content $times
+                '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+                Get-Content $times | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+                '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+              } else {
+                echo "(no time stamps written)"
+              }
+            }
+            Remove-Item Env:WXM_STARTUP_TIMES_FILE
       - name: Run integration tests
         # Skip cleanly (rather than hang) when the Install-Maxima step could not
         # locate maxima.bat: several of these tests launch wxmaxima --batch, which

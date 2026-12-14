@@ -203,6 +203,7 @@ set(SOURCE_FILES
     Apng.cpp
     ScreenshotRecorder.cpp
     StatusBar.cpp
+    StartupTimes.cpp
     StringUtils.cpp
     SvgBitmap.cpp
     SvgSize.cpp

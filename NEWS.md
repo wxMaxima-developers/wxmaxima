@@ -4,6 +4,23 @@
   expand((x+y+z)^15) took a quarter of the time it did, because text
   sizes are now measured once per font and worksheet instead of once per
   cell.
+- Faster start: the Greek and symbols sidebars check which characters the
+  fonts can show, which took about half of wxMaxima's start-up time on
+  Linux. The check is now about ten times faster, and its result is saved
+  again (settings written while the last window closed were never saved).
+- The log window (View > Toggle Log Window, or --logtostderr) lists how long
+  each step of the start-up took, from the creation of the process until
+  Maxima's first prompt.
+- An image that can't be decoded says why again (e.g. "PNG: image is
+  corrupted"): the reason was collected in a log buffer that was never
+  installed, so it was always empty. The image-loading threads no longer
+  switch logging off process-wide with wxLogNull, which the thread
+  sanitizer had flagged as a race between two of them.
+- A log message containing a "%" could make wxMaxima read arguments that were
+  never passed, and crash: the message that an animation couldn't be saved
+  used the file name as the format of wxLogMessage(). Two new tests make sure
+  no text produced at run time is used as a format and that no translation
+  changes the placeholders of the text it translates.
 - LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
   bars, matrices, sums and integrals with box-drawing characters, no longer
   stops pdfLaTeX ("Unicode character U+2500 not set up for use with

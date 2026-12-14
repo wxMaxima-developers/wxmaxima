@@ -504,10 +504,10 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
     page.scale = 0.8;
     page.layoutDpi = 1200;
     const auto doc = root(page.ToXMLAttributes());
-    const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
+    const std::optional<wxm::PageSettings> loaded = wxm::PageSettings::FromXML(doc->GetRoot());
     THEN("They are read back unchanged") {
-      REQUIRE(read);
-      CHECK(*read == page);
+      REQUIRE(loaded);
+      CHECK(*loaded == page);
     }
   }
   GIVEN("A document saved without page settings of its own") {
@@ -521,24 +521,24 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
                               " page_margin_top=\"-5\" page_margin_left=\"1e9\""
                               " page_margin_right=\"nan\" page_scale=\"0\""
                               " page_layout_dpi=\"3\""));
-    const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
+    const std::optional<wxm::PageSettings> loaded = wxm::PageSettings::FromXML(doc->GetRoot());
     THEN("They are made sensible") {
-      REQUIRE(read);
-      CHECK(read->paper == wxPAPER_A4);
-      CHECK(read->orientation == wxPORTRAIT);
-      CHECK(read->marginTop == 0);
-      CHECK(read->marginLeft == 100);
-      CHECK(read->marginRight == 0);
-      CHECK(read->scale == Approx(0.1));
-      CHECK(read->layoutDpi == 72);
+      REQUIRE(loaded);
+      CHECK(loaded->paper == wxPAPER_A4);
+      CHECK(loaded->orientation == wxPORTRAIT);
+      CHECK(loaded->marginTop == 0);
+      CHECK(loaded->marginLeft == 100);
+      CHECK(loaded->marginRight == 0);
+      CHECK(loaded->scale == Approx(0.1));
+      CHECK(loaded->layoutDpi == 72);
     }
   }
   GIVEN("A document saved before the layout resolution was a page setting") {
     const auto doc = root(wxS(" page_paper=\"9\""));
     THEN("Its text is measured for 600 dpi") {
-      const std::optional<wxm::PageSettings> read = wxm::PageSettings::FromXML(doc->GetRoot());
-      REQUIRE(read);
-      CHECK(read->layoutDpi == 600);
+      const std::optional<wxm::PageSettings> loaded = wxm::PageSettings::FromXML(doc->GetRoot());
+      REQUIRE(loaded);
+      CHECK(loaded->layoutDpi == 600);
     }
   }
 }

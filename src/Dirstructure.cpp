@@ -164,7 +164,11 @@ wxString Dirstructure::MaximaDefaultLocation() {
   exe.MakeAbsolute();
   wxFileName maxima;
 #if defined __WXMSW__ || defined __WXOSX__
-  wxString notFound = _("Maxima not found as %s");
+  // The path is an argument, never part of the format: a "%" in it would
+  // make wxLogMessage() read arguments that were never passed.
+  const auto logNotFound = [](const wxString &path) {
+    wxLogMessage(_("Maxima not found as %s"), path);
+  };
   // Declared only on the platforms whose branches below use it; on other
   // platforms (e.g. Linux) that code is #if'd out, so an unconditional
   // declaration would be an unused variable and -Werror would reject it.
@@ -179,49 +183,49 @@ wxString Dirstructure::MaximaDefaultLocation() {
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "maxima.bat";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "bin/maxima.bat";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "../maxima.bat";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "maxima";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "bin/maxima";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "../maxima";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "../bin/maxima";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
 #elif defined __WXOSX__
 
   // -------------------------- Mac OS only ------------------------
@@ -232,31 +236,31 @@ wxString Dirstructure::MaximaDefaultLocation() {
     maximaLocation = prefix + wxS("/bin/maxima");
     if (wxFileExists(maximaLocation))
       return maximaLocation;
-    wxLogMessage(notFound, maximaLocation.mb_str());
+    logNotFound(maximaLocation);
   }
 
   maximaLocation = "/Applications/Maxima.app";
   if (wxFileExists(maximaLocation))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maximaLocation = "/Applications/maxima.app";
   if (wxFileExists(maximaLocation))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maximaLocation = "/usr/bin/maxima";
   if (wxFileExists(maximaLocation))
     return maximaLocation;
 
   wxString exeDir = exe.GetPathWithSep();
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
   maxima = exeDir + "maxima";
   maxima.MakeAbsolute();
   if (wxFileExists(maximaLocation = maxima.GetFullPath()))
     return maximaLocation;
 
-  wxLogMessage(notFound, maximaLocation.mb_str());
+  logNotFound(maximaLocation);
 #endif
   return wxS("maxima");
 }

@@ -28,6 +28,7 @@
 #include <wx/dcmemory.h>
 #include <wx/image.h>
 #include <wx/log.h>
+#include <algorithm>
 
 bool FontRenderabilityCache::FontRendersChar(wxUniChar ch, const wxFont &font) {
   wxString fontName = font.GetNativeFontInfoDesc();
@@ -37,10 +38,14 @@ bool FontRenderabilityCache::FontRendersChar(wxUniChar ch, const wxFont &font) {
   if (m_nonRenderableChars[fontName].Contains(ch))
     return false;
 
-  bool retval = FontDisplaysChar(ch, font) &&
-    CharVisiblyDifferent(ch, wxS('\1'), font) &&
-    CharVisiblyDifferent(ch, L'\uF299', font) &&
-    CharVisiblyDifferent(ch, L'\uF000', font);
+  const GlyphProbe::Rendering character = m_probe.Render(wxString(ch), font);
+  bool retval =
+    (character != m_probe.Reference(wxEmptyString, font)) &&
+    (character != m_probe.Reference(wxString(wxS('\1')), font)) &&
+    (character != m_probe.Reference(wxString(L'\uF299'), font)) &&
+    (character != m_probe.Reference(wxString(L'\uF000'), font));
+  if (!retval)
+    wxLogMessage(wxS("Char '%s' seems not to be displayed."), wxString(ch));
 
   if (retval)
     m_renderableChars[fontName] += ch;
@@ -86,86 +91,37 @@ void FontRenderabilityCache::WriteTo(wxConfigBase *config) const {
     config->Write(wxS("renderability/bad/") + fontName, chars);
 }
 
-bool FontRenderabilityCache::FontDisplaysChar(wxUniChar ch, const wxFont &font) {
-  int width = 200;
-  int height = 200;
-
-  // Prepare two identical device contexts that create identical bitmaps
-  wxBitmap characterBitmap =
-    wxBitmap(wxSize(width, height), wxBITMAP_SCREEN_DEPTH);
-  wxBitmap referenceBitmap =
-    wxBitmap(wxSize(width, height), wxBITMAP_SCREEN_DEPTH);
-  wxMemoryDC characterDC;
-  wxMemoryDC referenceDC;
-  characterDC.SetFont(font);
-  referenceDC.SetFont(font);
-  characterDC.SelectObject(characterBitmap);
-  referenceDC.SelectObject(referenceBitmap);
-  characterDC.SetBrush(*wxWHITE_BRUSH);
-  referenceDC.SetBrush(*wxWHITE_BRUSH);
-  characterDC.DrawRectangle(0, 0, 200, 200);
-  referenceDC.DrawRectangle(0, 0, 200, 200);
-  characterDC.SetPen(*wxBLACK_PEN);
-  referenceDC.SetPen(*wxBLACK_PEN);
-
-  // Now draw the character our button shows into one of these bitmaps and see
-  // if that changed any aspect of the bitmap
-  characterDC.DrawText(ch, 100, 100);
-  wxImage characterImage = characterBitmap.ConvertToImage();
-  wxImage referenceImage = referenceBitmap.ConvertToImage();
-  for (int x = 0; x < width; x++)
-    for (int y = 0; y < height; y++) {
-      if (characterImage.GetRed(x, y) != referenceImage.GetRed(x, y))
-        return true;
-      if (characterImage.GetGreen(x, y) != referenceImage.GetGreen(x, y))
-        return true;
-      if (characterImage.GetBlue(x, y) != referenceImage.GetBlue(x, y))
-        return true;
-    }
-  wxLogMessage(wxS("Char '%s' seems not to be displayed."), wxString(ch).mb_str());
-
-  // characterImage.SaveFile(wxString(m_char)+".png");
-
-  return false;
+GlyphProbe::Rendering GlyphProbe::Render(const wxString &text,
+                                         const wxFont &font) {
+  // Big enough for one glyph of this font, with room around it: what matters
+  // is only whether any pixel differs. A 200x200 bitmap, as used until
+  // 2026-12, made each probe rasterize and convert 40000 pixels.
+  wxMemoryDC dc;
+  dc.SetFont(font);
+  const int charHeight = std::max(dc.GetCharHeight(), 8);
+  const int side = 3 * charHeight;
+  wxBitmap bitmap(wxSize(side, side), wxBITMAP_SCREEN_DEPTH);
+  dc.SelectObject(bitmap);
+  dc.SetBackground(*wxWHITE_BRUSH);
+  dc.Clear();
+  dc.SetTextForeground(*wxBLACK);
+  if (!text.IsEmpty())
+    dc.DrawText(text, charHeight, charHeight);
+  dc.SelectObject(wxNullBitmap);
+  const wxImage image = bitmap.ConvertToImage();
+  Rendering rendering;
+  if (image.IsOk())
+    rendering.assign(image.GetData(),
+                     image.GetData() + 3 * static_cast<std::size_t>(image.GetWidth()) *
+                     static_cast<std::size_t>(image.GetHeight()));
+  return rendering;
 }
 
-bool FontRenderabilityCache::CharVisiblyDifferent(wxChar ch, wxChar otherChar,
-                                                  const wxFont &font) {
-  int width = 200;
-  int height = 200;
-
-  // Prepare two identical device contexts that create identical bitmaps
-  wxBitmap characterBitmap =
-    wxBitmap(wxSize(width, height), wxBITMAP_SCREEN_DEPTH);
-  wxBitmap referenceBitmap =
-    wxBitmap(wxSize(width, height), wxBITMAP_SCREEN_DEPTH);
-  wxMemoryDC characterDC;
-  wxMemoryDC referenceDC;
-  characterDC.SetFont(font);
-  referenceDC.SetFont(font);
-  characterDC.SelectObject(characterBitmap);
-  referenceDC.SelectObject(referenceBitmap);
-  characterDC.SetBrush(*wxWHITE_BRUSH);
-  referenceDC.SetBrush(*wxWHITE_BRUSH);
-  characterDC.DrawRectangle(0, 0, 200, 200);
-  referenceDC.DrawRectangle(0, 0, 200, 200);
-  characterDC.SetPen(*wxBLACK_PEN);
-  referenceDC.SetPen(*wxBLACK_PEN);
-  characterDC.DrawText(wxString(ch), 100, 100);
-  referenceDC.DrawText(wxString(otherChar), 100, 100);
-  wxImage characterImage = characterBitmap.ConvertToImage();
-  wxImage referenceImage = referenceBitmap.ConvertToImage();
-  for (int x = 0; x < width; x++)
-    for (int y = 0; y < height; y++) {
-      if (characterImage.GetRed(x, y) != referenceImage.GetRed(x, y))
-        return true;
-      if (characterImage.GetGreen(x, y) != referenceImage.GetGreen(x, y))
-        return true;
-      if (characterImage.GetBlue(x, y) != referenceImage.GetBlue(x, y))
-        return true;
-    }
-  wxLogMessage(wxS("Char '%s' looks identical to '%s'."),
-               wxString(ch).mb_str(),
-               wxString(otherChar).mb_str());
-  return false;
+const GlyphProbe::Rendering &GlyphProbe::Reference(const wxString &text,
+                                                   const wxFont &font) {
+  const wxString key = font.GetNativeFontInfoDesc() + wxS('\n') + text;
+  const auto known = m_references.find(key);
+  if (known != m_references.end())
+    return known->second;
+  return m_references.emplace(key, Render(text, font)).first->second;
 }

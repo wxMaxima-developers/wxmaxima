@@ -27,7 +27,8 @@
 #include <wx/image.h>
 #include <wx/init.h>
 #include <wx/mstream.h>
-#include <cstring>
+#include <algorithm>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -49,9 +50,12 @@ std::uint32_t U32(const unsigned char *p) {
 
 //! The file's chunks; empty if it doesn't start like a PNG
 std::vector<Chunk> Chunks(const std::vector<unsigned char> &file) {
-  static const unsigned char signature[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
+  static const std::array<unsigned char, 8> signature = {0x89, 'P', 'N', 'G',
+                                                        '\r', '\n', 0x1a, '\n'};
   std::vector<Chunk> chunks;
-  if ((file.size() < 8) || (std::memcmp(file.data(), signature, 8) != 0))
+  if ((file.size() < signature.size()) ||
+      !std::equal(signature.begin(), signature.end(), file.begin(),
+                  file.begin() + static_cast<std::ptrdiff_t>(signature.size())))
     return chunks;
   std::size_t pos = 8;
   while (pos + 12 <= file.size()) {

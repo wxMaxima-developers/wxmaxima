@@ -65,6 +65,7 @@
 #include <wx/pdffontmanager.h>
 #endif
 
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
@@ -178,13 +179,13 @@ std::string Inflate(const std::string &data) {
   wxMemoryInputStream compressed(data.data(), data.size());
   wxZlibInputStream zlib(compressed, wxZLIB_ZLIB);
   std::string result;
-  char buffer[4096];
+  std::array<char, 4096> buffer;
   while (true) {
-    zlib.Read(buffer, sizeof(buffer));
+    zlib.Read(buffer.data(), buffer.size());
     const size_t n = zlib.LastRead();
     if (n == 0)
       break;
-    result.append(buffer, n);
+    result.append(buffer.data(), n);
   }
   return result;
 }

@@ -42,7 +42,7 @@
 #include "cells/Cell.h"
 #include "cells/TextCell.h"
 
-#include <cstdio>
+#include <iostream>
 
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
@@ -55,8 +55,9 @@ Configuration *g_cfg = nullptr;
 
 SCENARIO("Cells stay small (GH #804)") {
   // Printed so that a CI log shows how the sizes develop over time.
-  std::printf("sizeof(Cell)=%zu sizeof(TextCell)=%zu sizeof(wxString)=%zu\n",
-              sizeof(Cell), sizeof(TextCell), sizeof(wxString));
+  std::cout << "sizeof(Cell)=" << sizeof(Cell) << " sizeof(TextCell)="
+            << sizeof(TextCell) << " sizeof(wxString)=" << sizeof(wxString)
+            << '\n';
   THEN("Cell doesn't hold rarely used strings or maps inline") {
     // 136 bytes on 64-bit Linux with wxWidgets 3.2 when this was written,
     // down from 224. The bound leaves room for platform differences (e.g.
