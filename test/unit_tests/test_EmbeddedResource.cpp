@@ -54,8 +54,11 @@ std::vector<unsigned char> ReadFile(const std::string &name) {
 
 void CheckEmbedded(wxm::EmbeddedData embedded, const std::vector<unsigned char> &expected) {
   REQUIRE(embedded.data != nullptr);
-  CHECK(embedded.size == expected.size());
-  CHECK(std::equal(expected.begin(), expected.end(), embedded.data));
+  // REQUIRE, not CHECK: comparing the contents of differently sized
+  // buffers would read past the end of the shorter one.
+  REQUIRE(embedded.size == expected.size());
+  CHECK(std::equal(expected.begin(), expected.end(), embedded.data,
+                   embedded.data + embedded.size));
   // The NUL after the data, which lets text be used as a C string
   CHECK(embedded.data[embedded.size] == 0);
 }

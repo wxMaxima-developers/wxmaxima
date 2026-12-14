@@ -27,8 +27,6 @@
 
 #include <wx/log.h>
 
-#include <cstring>
-
 EmbeddedTranslationsLoader::EmbeddedTranslationsLoader(wxm::EmbeddedData catalogues,
                                                        const wxString &domain)
   : m_archive(catalogues), m_domain(domain) {}
@@ -49,10 +47,11 @@ wxMsgCatalog *EmbeddedTranslationsLoader::LoadCatalog(const wxString &domain,
     const wxString name = CatalogueName(lang);
     wxMemoryBuffer data;
     if (!name.IsEmpty() && m_archive.Read(name + wxS(".mo"), data)) {
-      // CreateFromData() copies the messages out, so the buffer may go once
-      // it returns.
-      wxCharBuffer buffer(data.GetDataLen());
-      std::memcpy(buffer.data(), data.GetData(), data.GetDataLen());
+      // CreateFromData() copies the messages out, so it can read them from
+      // data directly; no copy of our own is needed (and no memcpy() for
+      // static analysers to wonder about).
+      const wxScopedCharBuffer buffer = wxScopedCharBuffer::CreateNonOwned(
+        static_cast<const char *>(data.GetData()), data.GetDataLen());
       // A raw pointer on purpose: wxTranslations takes ownership, and with
       // wxWidgets 3.2 a wxMsgCatalog can't even be deleted outside wxBase
       // (its inline destructor needs a symbol wxBase doesn't export).

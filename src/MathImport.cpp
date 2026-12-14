@@ -167,8 +167,8 @@ MathNode Two(MathNode::Kind kind, MathNode &&a, MathNode &&b) {
   return n;
 }
 
-MathNode Fenced(const wxString &open, const wxString &close, MathNode &&contents) {
-  MathNode n(MathNode::Kind::Fenced, open);
+MathNode Fenced(const wxString &opening, const wxString &close, MathNode &&contents) {
+  MathNode n(MathNode::Kind::Fenced, opening);
   n.close = close;
   n.children.push_back(std::move(contents));
   return n;
@@ -729,12 +729,12 @@ private:
         return std::nullopt;
 
     if (name == wxS("left")) {
-      const wxString open = ParseDelimiter();
+      const wxString opening = ParseDelimiter();
       MathNode contents = ParseRow();
       if (!PeekCommand(wxS("right")))
         Fail(_("A \\left has no matching \\right."));
       ++m_pos;
-      return Fenced(open, ParseDelimiter(), std::move(contents));
+      return Fenced(opening, ParseDelimiter(), std::move(contents));
     }
     if (name == wxS("right"))
       Fail(_("A \\right has no matching \\left."));
@@ -864,8 +864,8 @@ wxString StripMathDelimiters(wxString latex) {
   const std::pair<const wxChar *, const wxChar *> delimiters[] = {
     {wxS("$$"), wxS("$$")}, {wxS("\\["), wxS("\\]")},
     {wxS("\\("), wxS("\\)")}, {wxS("$"), wxS("$")}};
-  for (const auto &[open, close] : delimiters) {
-    const wxString o(open), c(close);
+  for (const auto &[opening, close] : delimiters) {
+    const wxString o(opening), c(close);
     if ((latex.Length() >= o.Length() + c.Length()) && latex.StartsWith(o) &&
         latex.EndsWith(c)) {
       latex = latex.Mid(o.Length(), latex.Length() - o.Length() - c.Length());
@@ -1009,8 +1009,8 @@ public:
       return base;
     }
     if (name == wxS("mfenced")) {
-      wxString open = wxS("("), close = wxS(")");
-      node->GetAttribute(wxS("open"), &open);
+      wxString opening = wxS("("), close = wxS(")");
+      node->GetAttribute(wxS("open"), &opening);
       node->GetAttribute(wxS("close"), &close);
       MathNode contents = Row();
       for (const wxXmlNode *c : children) {
@@ -1018,7 +1018,7 @@ public:
           contents.children.push_back(Op(wxS(",")));
         contents.children.push_back(Read(c));
       }
-      return Fenced(open.Trim(true).Trim(false), close.Trim(true).Trim(false),
+      return Fenced(opening.Trim(true).Trim(false), close.Trim(true).Trim(false),
                     std::move(contents));
     }
     if (name == wxS("mtable")) {
@@ -1202,7 +1202,7 @@ void Flatten(const MathNode &node, std::vector<MathNode> &out) {
 */
 std::vector<MathNode> GroupFences(std::vector<MathNode> items) {
   struct Frame {
-    wxString open;
+    wxString opening;
     std::vector<MathNode> items;
   };
   std::vector<Frame> stack(1);
@@ -1212,13 +1212,13 @@ std::vector<MathNode> GroupFences(std::vector<MathNode> items) {
       Fail(wxString::Format(_("A \"%s\" has no matching opening bracket."), close));
     Frame frame = std::move(stack.back());
     stack.pop_back();
-    return Fenced(frame.open, close, Row(std::move(frame.items)));
+    return Fenced(frame.opening, close, Row(std::move(frame.items)));
   };
   auto closes = [&stack](const wxString &op) {
     if (IsCloser(op))
       return true;
     return (op == wxS("|") || op == wxS("‖")) && (stack.size() > 1) &&
-      (stack.back().open == op) && !stack.back().items.empty();
+      (stack.back().opening == op) && !stack.back().items.empty();
   };
 
   for (MathNode &item : items) {
@@ -1246,7 +1246,7 @@ std::vector<MathNode> GroupFences(std::vector<MathNode> items) {
     stack.back().items.push_back(std::move(item));
   }
   if (stack.size() > 1)
-    Fail(wxString::Format(_("A \"%s\" is never closed."), stack.back().open));
+    Fail(wxString::Format(_("A \"%s\" is never closed."), stack.back().opening));
   return std::move(stack.front().items);
 }
 
@@ -1983,14 +1983,14 @@ private:
   }
 
   Ex FencedExpr(const MathNode &fenced) {
-    const wxString &open = fenced.text;
+    const wxString &opening = fenced.text;
     const wxString &close = fenced.close;
     std::vector<MathNode> contents = Prepare(fenced.children[0]);
     const bool table = (contents.size() == 1) &&
       (contents[0].kind == MathNode::Kind::Table);
 
-    if ((open == wxS("(") && close == wxS(")")) ||
-        (open.IsEmpty() && close.IsEmpty())) {
+    if ((opening == wxS("(") && close == wxS(")")) ||
+        (opening.IsEmpty() && close.IsEmpty())) {
       if (table)
         return Matrix(contents[0]);
       auto list = ListOf(fenced.children[0]);
@@ -1999,7 +1999,7 @@ private:
       // The parentheses come back wherever they are needed
       return list[0];
     }
-    if (open == wxS("[") && close == wxS("]")) {
+    if (opening == wxS("[") && close == wxS("]")) {
       if (table)
         return Matrix(contents[0]);
       auto list = ListOf(fenced.children[0]);
@@ -2011,20 +2011,20 @@ private:
         s += ((i > 0) ? wxS(",") : wxS("")) + list[i].s;
       return {s + wxS("]"), P_ATOM};
     }
-    if (open == wxS("{") && close == wxS("}")) {
+    if (opening == wxS("{") && close == wxS("}")) {
       auto list = ListOf(fenced.children[0]);
       wxString s = wxS("{");
       for (std::size_t i = 0; i < list.size(); ++i)
         s += ((i > 0) ? wxS(",") : wxS("")) + list[i].s;
       return {s + wxS("}"), P_ATOM};
     }
-    if (open == wxS("|") && close == wxS("|")) {
+    if (opening == wxS("|") && close == wxS("|")) {
       if (table)
         return Call(wxS("determinant"), {Matrix(contents[0])});
       return Call(wxS("abs"), {ExprOf(fenced.children[0])});
     }
     Fail(wxString::Format(_("The brackets \"%s ... %s\" have no single Maxima meaning."),
-                          open, close));
+                          opening, close));
   }
 };
 
