@@ -95,10 +95,6 @@ MathParser::MathParser(Configuration *cfg, const wxString &zipfile)
 
 MathParser::MathParser(Configuration *cfg, AttachmentSource attachments)
   : m_attachments(std::move(attachments)) {
-  // We cannot do this at the startup of the program as we first need to wait
-  // for the language selection to take place
-  if (m_unknownXMLTagToolTip.IsEmpty())
-    m_unknownXMLTagToolTip = _("Encountered an unknown XML tag: <%s>");
   m_configuration = cfg;
   m_ParserStyle = MC_TYPE_DEFAULT;
   m_FracStyle = FracCell::FC_NORMAL;
@@ -454,7 +450,7 @@ std::unique_ptr<Cell> MathParser::ParseAnimationTag(wxXmlNode *node, int WXUNUSE
       // parse.
       wxString msg =
         wxString::Format(_("Could not save the animation as \"%s\"."), gifFile);
-      wxLogMessage(msg);
+      wxLogMessage(wxS("%s"), msg);
       if (wxTheApp)
         wxTheApp->CallAfter([msg = std::move(msg)]{
           LoggingMessageBox(msg, _("Warning"), wxOK | wxICON_WARNING);
@@ -1433,7 +1429,7 @@ std::unique_ptr<Cell> MathParser::ParseTag(wxXmlNode *node, bool all, int depth)
           (node->GetAttribute(wxS("listdelim")) != wxS("true"))) {
         auto tmp = std::make_unique<VisiblyInvalidCell>(
                                                         m_group, m_configuration,
-                                                        wxString::Format(m_unknownXMLTagToolTip, tagName));
+                                                        wxString::Format(_("Encountered an unknown XML tag: <%s>"), tagName));
         tree.Append(std::move(tmp));
         gotInvalid = true;
       }
@@ -1572,4 +1568,3 @@ wxRegEx MathParser::m_graphRegex(wxS("[[:cntrl:]]"));
 MathParser::MathCellFunctionHash MathParser::m_innerTags;
 MathParser::GroupCellFunctionHash MathParser::m_groupTags;
 std::unordered_set<wxString, wxStringHash> MathParser::m_knownAttributes;
-wxString MathParser::m_unknownXMLTagToolTip;
