@@ -16,7 +16,7 @@ name: compile_windows_arm
 #
 # Toolchain: GitHub's native "windows-11-arm" runner (GA + free for public
 # repos since 2025-08) + MSYS2's CLANGARM64 environment. wxWidgets is taken
-# from MSYS2's PREBUILT clang-aarch64 3.3 package rather than built from source,
+# from MSYS2's PREBUILT clang-aarch64 wxWidgets package, not built from source,
 # so the very first run tests our code, not a from-scratch wx build. (A static
 # from-source wx build, matching the x86 installer, is a later, optional phase.)
 
@@ -58,8 +58,10 @@ jobs:
         with:
           msystem: CLANGARM64
           update: true
-          # Prebuilt clang-aarch64 toolchain + build tools + wxWidgets 3.3.
-          # The wxwidgets3.3-msw package pulls in its own runtime deps, and
+          # Prebuilt clang-aarch64 toolchain + build tools + wxWidgets 3.4.
+          # MSYS2 dropped its wxwidgets3.3 packages once wxWidgets 3.4.0 was
+          # out (2026-12-12): pacman then says "target not found".
+          # The wxwidgets3.4-msw package pulls in its own runtime deps, and
           # ships wx-config in the CLANGARM64 prefix so CMake's FindwxWidgets
           # resolves it without hints.
           install: >-
@@ -71,7 +73,7 @@ jobs:
             mingw-w64-clang-aarch64-cmake
             mingw-w64-clang-aarch64-ninja
             mingw-w64-clang-aarch64-pkgconf
-            mingw-w64-clang-aarch64-wxwidgets3.3-msw
+            mingw-w64-clang-aarch64-wxwidgets3.4-msw
       - name: ccache
         # Compiler cache, restored from main's last run; see the action.
         uses: ./.github/actions/ccache
@@ -89,7 +91,7 @@ jobs:
             cd build
             export CXXFLAGS="-Wall -Wextra"
             # -DwxWidgets_USE_STATIC=ON is REQUIRED: MSYS2's clang-aarch64 wx
-            # package ships static archives (libwx_*-3.3.a), but CMake's
+            # package ships static archives (libwx_*-3.4.a), but CMake's
             # FindwxWidgets otherwise asks wx-config for a *shared* link, which
             # defines WXUSINGDLL and marks every wx symbol __declspec(dllimport).
             # Linking those dllimport references against the static archives
