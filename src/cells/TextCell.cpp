@@ -217,10 +217,13 @@ void TextCell::UpdateToolTip() {
   }
 
   else if (GetTextStyle() == TS_NUMBER) {
-    if ((m_roundingErrorRegEx1.Matches(m_text)) ||
+    // Only a float can show a rounding error, and all four patterns need its
+    // decimal point: integers, the most common numbers, skip the regexes.
+    if (m_text.Contains(wxS('.')) &&
+        ((m_roundingErrorRegEx1.Matches(m_text)) ||
         (m_roundingErrorRegEx2.Matches(m_text)) ||
         (m_roundingErrorRegEx3.Matches(m_text)) ||
-        (m_roundingErrorRegEx4.Matches(m_text)))
+        (m_roundingErrorRegEx4.Matches(m_text))))
       SetToolTip(_(
                    "As calculating 0.1^12 demonstrates maxima by default doesn't tend "
                    "to "
@@ -233,7 +236,11 @@ void TextCell::UpdateToolTip() {
                    "But be aware in this case that even small errors can add up."));
   }
 
-  else {
+  // Every message explained below is a sentence, so it contains a space. The
+  // single words, numbers and operators nearly every cell holds skip the two
+  // dozen comparisons: this runs for each cell Maxima sends. A new pattern
+  // without a space would need this test changed.
+  else if (m_text.Contains(wxS(' '))) {
     if (m_text.Contains(S_("LINE SEARCH FAILED. SEE")) ||
         m_text.Contains(S_("DOCUMENTATION OF ROUTINE MCSRCH")) ||
         m_text.Contains(S_("ERROR RETURN OF LINE SEARCH:")) ||
@@ -415,7 +422,7 @@ void TextCell::UpdateDisplayedText() const {
       m_displayedText = wxS("\u03A8");
   }
 
-  if ((GetTextStyle() == TS_MATH) && m_text.StartsWith("\"")) {
+  if ((GetTextStyle() == TS_MATH) && m_text.StartsWith(wxS("\""))) {
     m_hasLinks = !LinkSpans().empty();
     return;
   }
