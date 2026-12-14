@@ -62,6 +62,7 @@
 #if !wxCHECK_VERSION(3, 2, 0)
 #error "wxMaxima needs wxWidgets 3.2 or newer"
 #endif
+#include <utility>
 #include <vector>
 #ifdef __WXMSW__
 #include <windows.h>
@@ -462,7 +463,7 @@ void RequestScreenshot(const wxString &file) {
   wxString error;
   const auto scene = wxm::ReadScreenshotScene(*wxConfig::Get(), &error);
   if (!scene && !error.IsEmpty()) {
-    wxMessageOutput::Get()->Printf(wxS("%s\n"), error);
+    wxMessageOutput::Get()->Printf(wxS("%s\n"), std::move(error));
     exit(1);
   }
   if (!scene) {

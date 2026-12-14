@@ -613,7 +613,7 @@ bool Image::WriteGnuplotFiles() {
     return false;
   }
   m_gnuplotSource = source;
-  m_gnuplotData = data;
+  m_gnuplotData = std::move(data);
   m_gnuplotFilesAreOurs = true;
   return true;
 }
