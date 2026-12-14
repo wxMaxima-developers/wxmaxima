@@ -339,6 +339,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>PageView</b> (bool pa
 <tr class="memitem:a7d3e72263b31db77766657c8527c7402"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402">TextExtent</a> (wxDC *dc, const wxString &amp;text, wxCoord *descent=nullptr) const</td></tr>
 <tr class="memdesc:a7d3e72263b31db77766657c8527c7402"><td class="mdescLeft">&#160;</td><td class="mdescRight">The extent of a text in the dc's current font, as it will be on paper.  <br /></td></tr>
 <tr class="separator:a7d3e72263b31db77766657c8527c7402"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae07aca19c143225de565dceb82c6ebb2"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#ae07aca19c143225de565dceb82c6ebb2">TextExtent</a> (wxDC *dc, const wxFont &amp;font, const wxString &amp;text, wxCoord *descent=nullptr) const</td></tr>
+<tr class="memdesc:ae07aca19c143225de565dceb82c6ebb2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a> of a text in a font the DC may not have selected yet.  <br /></td></tr>
+<tr class="separator:ae07aca19c143225de565dceb82c6ebb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a073c2304192b59033113e092104c260f"><td class="memItemLeft" align="right" valign="top"><a id="a073c2304192b59033113e092104c260f" name="a073c2304192b59033113e092104c260f"></a>
 const <a class="el" href="classwxm_1_1TextExtentCache.html">wxm::TextExtentCache</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>TextExtentCacheInUse</b> () const</td></tr>
 <tr class="memdesc:a073c2304192b59033113e092104c260f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The sizes <a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a> measured, shared by all cells (see <a class="el" href="classwxm_1_1TextExtentCache.html" title="Remembers the size of each (font, text, measuring context) measured.">wxm::TextExtentCache</a>) <br /></td></tr>
@@ -3577,8 +3580,51 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 </div>
 </div>
+<a id="ae07aca19c143225de565dceb82c6ebb2" name="ae07aca19c143225de565dceb82c6ebb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae07aca19c143225de565dceb82c6ebb2">&#9670;&#160;</a></span>TextExtent() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxSize Configuration::TextExtent </td>
+          <td>(</td>
+          <td class="paramtype">wxDC *&#160;</td>
+          <td class="paramname"><em>dc</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxFont &amp;&#160;</td>
+          <td class="paramname"><em>font</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxCoord *&#160;</td>
+          <td class="paramname"><em>descent</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">TextExtent()</a> of a text in a font the DC may not have selected yet. </p>
+<p>Selects the font into the DC only if the size isn't cached, so afterwards the DC's font is undefined. Faster than selecting it first: on a wxGCDC that creates a Cairo font every time. </p>
+
+</div>
+</div>
 <a id="a7d3e72263b31db77766657c8527c7402" name="a7d3e72263b31db77766657c8527c7402"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7d3e72263b31db77766657c8527c7402">&#9670;&#160;</a></span>TextExtent()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d3e72263b31db77766657c8527c7402">&#9670;&#160;</a></span>TextExtent() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

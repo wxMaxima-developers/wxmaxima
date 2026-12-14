@@ -95,6 +95,7 @@ $(function() {
 <code>#include &quot;<a class="el" href="Cell_8h_source.html">cells/Cell.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="CellIterators_8h_source.html">cells/CellIterators.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="GroupCell_8h_source.html">cells/GroupCell.h</a>&quot;</code><br />
+<code>#include &quot;cells/TextCell.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="Worksheet_8h_source.html">worksheet/Worksheet.h</a>&quot;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;catch2/catch.hpp&gt;</code><br />
@@ -130,15 +131,24 @@ Functions</h2></td></tr>
 <tr class="memitem:a5825e007b785d87ed77fb7df3276f675"><td class="memItemLeft" align="right" valign="top"><a id="a5825e007b785d87ed77fb7df3276f675" name="a5825e007b785d87ed77fb7df3276f675"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The cache stays bounded, ignores invalid fonts and isn't copied&quot;)</td></tr>
 <tr class="separator:a5825e007b785d87ed77fb7df3276f675"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a92e92d7f33064defd03e97d7af1d321e"><td class="memItemLeft" align="right" valign="top"><a id="a92e92d7f33064defd03e97d7af1d321e" name="a92e92d7f33064defd03e97d7af1d321e"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;RecalculateForce() empties the cache&quot;)</td></tr>
-<tr class="separator:a92e92d7f33064defd03e97d7af1d321e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a170d9a95422f99d5aecca2274e91e177"><td class="memItemLeft" align="right" valign="top"><a id="a170d9a95422f99d5aecca2274e91e177" name="a170d9a95422f99d5aecca2274e91e177"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A window resize keeps the measured sizes&quot;)</td></tr>
+<tr class="separator:a170d9a95422f99d5aecca2274e91e177"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b8789ef639ea5fc515852172051bdc9"><td class="memItemLeft" align="right" valign="top"><a id="a5b8789ef639ea5fc515852172051bdc9" name="a5b8789ef639ea5fc515852172051bdc9"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A layout comes out the same with a cold and a warm cache&quot;)</td></tr>
 <tr class="separator:a5b8789ef639ea5fc515852172051bdc9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a71b941535a5994e497dd5e54985837a1"><td class="memItemLeft" align="right" valign="top"><a id="a71b941535a5994e497dd5e54985837a1" name="a71b941535a5994e497dd5e54985837a1"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A size measured on screen isn't reused on paper, or vice versa&quot;)</td></tr>
 <tr class="separator:a71b941535a5994e497dd5e54985837a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa6548b5f7c1dd695b6edf36b7d3e3ea9"><td class="memItemLeft" align="right" valign="top"><a id="aa6548b5f7c1dd695b6edf36b7d3e3ea9" name="aa6548b5f7c1dd695b6edf36b7d3e3ea9"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Measuring in a font the DC hasn't selected gives the DC's own size&quot;)</td></tr>
+<tr class="separator:aa6548b5f7c1dd695b6edf36b7d3e3ea9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5165a2cf2d06dafb73b4b4d15334c362"><td class="memItemLeft" align="right" valign="top"><a id="a5165a2cf2d06dafb73b4b4d15334c362" name="a5165a2cf2d06dafb73b4b4d15334c362"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A new drawing context is asked for its resolution again&quot;)</td></tr>
+<tr class="separator:a5165a2cf2d06dafb73b4b4d15334c362"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae2a47f6d109632c325db67d218542df6"><td class="memItemLeft" align="right" valign="top"><a id="ae2a47f6d109632c325db67d218542df6" name="ae2a47f6d109632c325db67d218542df6"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Symbols are shown as before the lookup became a table&quot;)</td></tr>
+<tr class="separator:ae2a47f6d109632c325db67d218542df6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a06df7029011fe181f338255fa9645905"><td class="memItemLeft" align="right" valign="top"><a id="a06df7029011fe181f338255fa9645905" name="a06df7029011fe181f338255fa9645905"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>wxDECLARE_APP</b> (<a class="el" href="classTestApp.html">TestApp</a>)</td></tr>
 <tr class="separator:a06df7029011fe181f338255fa9645905"><td class="memSeparator" colspan="2">&#160;</td></tr>
