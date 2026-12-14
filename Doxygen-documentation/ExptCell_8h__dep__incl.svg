@@ -46,7 +46,7 @@ if (edges && edges.length) {
         </defs>
 
 <script type="text/javascript">
-var viewWidth = 532;
+var viewWidth = 658;
 var viewHeight = 93;
 var sectionId = 'dynsection-1';
 </script>
@@ -58,8 +58,8 @@ var sectionId = 'dynsection-1';
 <g id="node1" class="node">
 <title>Node1</title>
 <g id="a_node1"><a xlink:title="This file declares the class ExptCell which represents a exp() or e^x&#45;construct.">
-<polygon fill="#999999" stroke="#666666" points="312.5,-85 203.5,-85 203.5,-66 312.5,-66 312.5,-85"/>
-<text text-anchor="middle" x="258" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">src/cells/ExptCell.h</text>
+<polygon fill="#999999" stroke="#666666" points="385.5,-85 276.5,-85 276.5,-66 385.5,-66 385.5,-85"/>
+<text text-anchor="middle" x="331" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">src/cells/ExptCell.h</text>
 </a>
 </g>
 </g>
@@ -75,8 +75,8 @@ var sectionId = 'dynsection-1';
 <!-- Node1&#45;&gt;Node2 -->
 <g id="edge1" class="edge">
 <title>Node1&#45;&gt;Node2</title>
-<path fill="none" stroke="#63b8ff" d="M218.52,-63.18C179.07,-51.87 119.3,-34.72 83.7,-24.52"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="217.76,-66.6 228.34,-65.99 219.69,-59.87 217.76,-66.6"/>
+<path fill="none" stroke="#63b8ff" d="M279.11,-63.92C235.75,-55.02 172.3,-41.89 117,-30 108.89,-28.26 100.21,-26.35 91.96,-24.52"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="278.64,-67.39 289.14,-65.97 280.04,-60.53 278.64,-67.39"/>
 </g>
 <!-- Node3 -->
 <g id="node3" class="node">
@@ -90,8 +90,8 @@ var sectionId = 'dynsection-1';
 <!-- Node1&#45;&gt;Node3 -->
 <g id="edge2" class="edge">
 <title>Node1&#45;&gt;Node3</title>
-<path fill="none" stroke="#63b8ff" d="M239.58,-59.54C225.99,-48.49 207.96,-33.84 196.67,-24.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="237.41,-62.28 247.38,-65.87 241.82,-56.85 237.41,-62.28"/>
+<path fill="none" stroke="#63b8ff" d="M300.59,-62.23C272.57,-50.92 231.71,-34.44 207.11,-24.52"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="299.33,-65.5 309.92,-65.99 301.95,-59.01 299.33,-65.5"/>
 </g>
 <!-- Node4 -->
 <g id="node4" class="node">
@@ -105,24 +105,40 @@ var sectionId = 'dynsection-1';
 <!-- Node1&#45;&gt;Node4 -->
 <g id="edge3" class="edge">
 <title>Node1&#45;&gt;Node4</title>
-<path fill="none" stroke="#63b8ff" d="M276.67,-59.54C290.46,-48.49 308.74,-33.84 320.18,-24.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="274.39,-56.88 268.77,-65.87 278.76,-62.35 274.39,-56.88"/>
+<path fill="none" stroke="#63b8ff" d="M331,-55.66C331,-45.24 331,-32.8 331,-24.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="327.5,-55.87 331,-65.87 334.5,-55.87 327.5,-55.87"/>
 </g>
 <!-- Node5 -->
 <g id="node5" class="node">
 <title>Node5</title>
-<g id="a_node5"><a xlink:href="test__MatrixPower_8cpp.html" target="_top" xlink:title="A matrix power A^^n is marked as one: A^⟨n⟩ (GH #1005).">
+<g id="a_node5"><a xlink:href="test__BreakUpCells_8cpp.html" target="_top" xlink:title="The cells only the linear form of a cell shows (&quot;sqrt(&quot;, &quot;,&quot;, &quot;)&quot;, ...) are made by Cell::MakeBreakUp...">
 <polygon fill="white" stroke="#666666" points="524,-30 416,-30 416,0 524,0 524,-30"/>
 <text text-anchor="start" x="424" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="470" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">_MatrixPower.cpp</text>
+<text text-anchor="middle" x="470" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">_BreakUpCells.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node5 -->
 <g id="edge4" class="edge">
 <title>Node1&#45;&gt;Node5</title>
-<path fill="none" stroke="#63b8ff" d="M298.51,-63.32C332.79,-53.86 382.08,-40.26 419.03,-30.06"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="297.54,-59.96 288.83,-65.99 299.4,-66.71 297.54,-59.96"/>
+<path fill="none" stroke="#63b8ff" d="M360.51,-62.08C382.79,-52.7 413.4,-39.82 436.58,-30.06"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="359.07,-58.89 351.21,-65.99 361.79,-65.34 359.07,-58.89"/>
+</g>
+<!-- Node6 -->
+<g id="node6" class="node">
+<title>Node6</title>
+<g id="a_node6"><a xlink:href="test__MatrixPower_8cpp.html" target="_top" xlink:title="A matrix power A^^n is marked as one: A^⟨n⟩ (GH #1005).">
+<polygon fill="white" stroke="#666666" points="650,-30 542,-30 542,0 650,0 650,-30"/>
+<text text-anchor="start" x="550" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="596" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">_MatrixPower.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node6 -->
+<g id="edge5" class="edge">
+<title>Node1&#45;&gt;Node6</title>
+<path fill="none" stroke="#63b8ff" d="M379.7,-63.8C420.62,-54.8 480.64,-41.59 533,-30 535.84,-29.37 538.76,-28.72 541.71,-28.07"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="378.74,-60.42 369.73,-65.99 380.25,-67.26 378.74,-60.42"/>
 </g>
 </g>
 </svg>

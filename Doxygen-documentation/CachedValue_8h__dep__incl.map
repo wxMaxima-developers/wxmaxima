@@ -1,52 +1,52 @@
 <map id="src/cells/CachedValue.h" name="src/cells/CachedValue.h">
-<area shape="rect" id="node1" title="Declares &quot;mostly read&#45;only&quot; wrappers around values that are expensive to compute and are thus cached." alt="" coords="2341,5,2515,31"/>
-<area shape="rect" id="node2" href="$Cell_8h.html" title="The definition of the base class of all cells the worksheet consists of." alt="" coords="2370,79,2486,104"/>
-<area shape="rect" id="node3" href="$CellPointers_8h_source.html" title=" " alt="" coords="683,225,818,251"/>
-<area shape="rect" id="node4" href="$Worksheet_8h.html" title="This file defines the class Worksheet." alt="" coords="503,299,702,324"/>
-<area shape="rect" id="node5" href="$MaximaFileIO_8cpp.html" title="Implements the worksheet file loaders/savers extracted from the wxMaxima god class." alt="" coords="520,379,683,405"/>
-<area shape="rect" id="node6" href="$test__CellBuilding_8cpp.html" title="What building cells from Maxima&#39;s XML has to keep doing after it was made faster: MathParser::ParseCo..." alt="" coords="2192,372,2336,412"/>
-<area shape="rect" id="node7" href="$test__LayoutInvariants_8cpp.html" title="Layout idempotency invariants." alt="" coords="707,372,872,412"/>
-<area shape="rect" id="node8" href="$test__BrokenCellsToTeX_8cpp.html" title="Pins that LaTeX export ignores how the worksheet happened to break a wide expression into lines (GH #..." alt="" coords="1043,372,1213,412"/>
-<area shape="rect" id="node9" href="$Configuration_8cpp.html" title="This file defines the class Configuration which serves as a fast configuration storage." alt="" coords="2985,152,3143,177"/>
-<area shape="rect" id="node10" href="$Image_8cpp.html" title="This file declares the class Image." alt="" coords="3167,152,3281,177"/>
-<area shape="rect" id="node11" href="$MathParser_8h.html" title="The header file for the xml cell parser." alt="" coords="2302,299,2431,324"/>
-<area shape="rect" id="node12" href="$test__CellSize_8cpp.html" title="Keeps the per&#45;cell memory footprint from creeping back up (GH #804)." alt="" coords="2664,372,2808,412"/>
-<area shape="rect" id="node13" href="$test__GreekToTeX_8cpp.html" title="Pins the LaTeX export of Greek constants: every one of them must become a command LaTeX actually know..." alt="" coords="2428,372,2572,412"/>
-<area shape="rect" id="node14" href="$test__IntegralToTeX_8cpp.html" title="Pins the LaTeX export of an integral&#39;s &quot;d&quot; (GH #972): the &quot;d&quot; of &quot;dx&quot;/ &quot;d\theta&quot;/...." alt="" coords="3297,372,3441,412"/>
-<area shape="rect" id="node15" href="$MaximaOutputAppender_8h.html" title="Appends Maxima&#39;s (and wxMaxima&#39;s own) output to the worksheet." alt="" coords="3305,152,3519,177"/>
-<area shape="rect" id="node16" href="$AbsCell_8h.html" title="This file declares the class AbsCell." alt="" coords="3543,152,3683,177"/>
-<area shape="rect" id="node17" href="$AnimationCell_8h.html" title="This file declares the class AnimationCell." alt="" coords="254,225,437,251"/>
-<area shape="rect" id="node18" href="$AtCell_8h_source.html" title=" " alt="" coords="3708,152,3839,177"/>
-<area shape="rect" id="node19" href="$BoxCell_8h.html" title="This file defines the class for the cell type that represents a box(x) block." alt="" coords="2304,225,2445,251"/>
-<area shape="rect" id="node20" href="$Cell_8cpp.html" title="Core layout and rendering logic for worksheet cells." alt="" coords="2096,299,2227,324"/>
-<area shape="rect" id="node21" href="$ConjugateCell_8h.html" title="This file defines the class for the cell type that represents a conjugate(x) block." alt="" coords="2774,225,2957,251"/>
-<area shape="rect" id="node22" href="$DiffCell_8h_source.html" title=" " alt="" coords="3863,152,4001,177"/>
-<area shape="rect" id="node23" href="$EditorCell_8h.html" title="This file contains the definition of the class EditorCell." alt="" coords="1045,152,1200,177"/>
-<area shape="rect" id="node24" href="$GroupCell_8h.html" title="This file defines the class GroupCell that bundles input and output in the worksheet." alt="" coords="1096,225,1251,251"/>
-<area shape="rect" id="node25" href="$ClipboardContents_8cpp.html" title="Clipboard formats that are only rendered once a program asks for them (GH #2030)." alt="" coords="1645,299,1909,324"/>
-<area shape="rect" id="node26" href="$OutputNavigation_8cpp.html" title="Walking a cell&#39;s output as a tree, see OutputNavigation.h." alt="" coords="1363,299,1621,324"/>
-<area shape="rect" id="node27" href="$WorksheetSearch_8cpp.html" title="Implementation of the worksheet&#39;s search engine, extracted from Worksheet::FindNext / FindNext_Regex." alt="" coords="878,299,1135,324"/>
-<area shape="rect" id="node28" href="$ExptCell_8h.html" title="This file declares the class ExptCell which represents a exp() or e^x&#45;construct." alt="" coords="2981,225,3126,251"/>
-<area shape="rect" id="node29" href="$FracCell_8h.html" title="This file declares the class FracCell." alt="" coords="2137,225,2279,251"/>
-<area shape="rect" id="node30" href="$FunCell_8h.html" title="This file declares the class FunCell() that represents a maxima function." alt="" coords="4025,152,4164,177"/>
-<area shape="rect" id="node31" href="$ImgCell_8h_source.html" title=" " alt="" coords="37,225,179,251"/>
-<area shape="rect" id="node32" href="$ImgCellBase_8h_source.html" title=" " alt="" coords="145,152,319,177"/>
-<area shape="rect" id="node33" href="$IntCell_8h.html" title="This file declares the class IntCell." alt="" coords="4188,152,4321,177"/>
-<area shape="rect" id="node34" href="$IntervalCell_8h.html" title="This file declares the class IntervalCell." alt="" coords="3150,225,3317,251"/>
-<area shape="rect" id="node35" href="$LimitCell_8h.html" title="This file declares the class LimitCell." alt="" coords="1861,225,2011,251"/>
-<area shape="rect" id="node36" href="$ListCell_8h.html" title="This file declares the class ListCell." alt="" coords="1648,225,1787,251"/>
-<area shape="rect" id="node37" href="$SetCell_8h.html" title="This file declares the class SetCell." alt="" coords="1934,299,2071,324"/>
-<area shape="rect" id="node38" href="$MatrCell_8h_source.html" title=" " alt="" coords="461,225,608,251"/>
-<area shape="rect" id="node39" href="$NamedBoxCell_8h.html" title="This file defines the class for the cell type that represents a box(x) block with two arguments." alt="" coords="3341,225,3529,251"/>
-<area shape="rect" id="node40" href="$ParenCell_8h.html" title="This file declares the class ParenCell." alt="" coords="1848,152,2000,177"/>
-<area shape="rect" id="node41" href="$SumCell_8h.html" title="This file declares the class SumCell." alt="" coords="1478,225,1623,251"/>
-<area shape="rect" id="node42" href="$SqrtCell_8h.html" title="This file defines the class for the cell type that represents a square root." alt="" coords="3553,225,3695,251"/>
-<area shape="rect" id="node43" href="$SubCell_8h_source.html" title=" " alt="" coords="4346,152,4486,177"/>
-<area shape="rect" id="node44" href="$SubSupCell_8h_source.html" title=" " alt="" coords="4510,152,4674,177"/>
-<area shape="rect" id="node45" href="$TextCell_8h_source.html" title=" " alt="" coords="2411,152,2554,177"/>
-<area shape="rect" id="node46" href="$BitmapOut_8cpp.html" title="This file defines the class BitMap that renders math as bitmap." alt="" coords="4698,152,4923,177"/>
-<area shape="rect" id="node47" href="$EMFout_8cpp.html" title="This file defines the class Emfout that renders math as scalable emf graphics." alt="" coords="4948,152,5151,177"/>
-<area shape="rect" id="node48" href="$PDFout_8cpp.html" title="Defines Pdfout, which renders cells as a one&#45;page PDF for the clipboard." alt="" coords="5175,152,5377,177"/>
-<area shape="rect" id="node49" href="$History_8cpp.html" title="This file defines the class History." alt="" coords="5401,152,5577,177"/>
-<area shape="rect" id="node50" href="$wxMaximaIcon_8h.html" title="This file declares the function that returns the wxMaxima icon." alt="" coords="5602,152,5758,177"/>
+<area shape="rect" id="node1" title="Declares &quot;mostly read&#45;only&quot; wrappers around values that are expensive to compute and are thus cached." alt="" coords="2515,5,2689,31"/>
+<area shape="rect" id="node2" href="$Cell_8h.html" title="The definition of the base class of all cells the worksheet consists of." alt="" coords="2544,79,2660,104"/>
+<area shape="rect" id="node3" href="$CellPointers_8h_source.html" title=" " alt="" coords="95,225,229,251"/>
+<area shape="rect" id="node4" href="$Worksheet_8h.html" title="This file defines the class Worksheet." alt="" coords="565,299,764,324"/>
+<area shape="rect" id="node5" href="$MaximaFileIO_8cpp.html" title="Implements the worksheet file loaders/savers extracted from the wxMaxima god class." alt="" coords="583,379,746,405"/>
+<area shape="rect" id="node6" href="$test__BreakUpCells_8cpp.html" title="The cells only the linear form of a cell shows (&quot;sqrt(&quot;, &quot;,&quot;, &quot;)&quot;, ...) are made by Cell::MakeBreakUp..." alt="" coords="1113,372,1257,412"/>
+<area shape="rect" id="node7" href="$test__CellBuilding_8cpp.html" title="What building cells from Maxima&#39;s XML has to keep doing after it was made faster: MathParser::ParseCo..." alt="" coords="1990,372,2134,412"/>
+<area shape="rect" id="node8" href="$test__BrokenCellsToTeX_8cpp.html" title="Pins that LaTeX export ignores how the worksheet happened to break a wide expression into lines (GH #..." alt="" coords="845,372,1015,412"/>
+<area shape="rect" id="node9" href="$Configuration_8cpp.html" title="This file defines the class Configuration which serves as a fast configuration storage." alt="" coords="3100,152,3259,177"/>
+<area shape="rect" id="node10" href="$Image_8cpp.html" title="This file declares the class Image." alt="" coords="3283,152,3396,177"/>
+<area shape="rect" id="node11" href="$MathParser_8h.html" title="The header file for the xml cell parser." alt="" coords="2100,299,2229,324"/>
+<area shape="rect" id="node12" href="$test__CellSize_8cpp.html" title="Keeps the per&#45;cell memory footprint from creeping back up (GH #804)." alt="" coords="2577,372,2721,412"/>
+<area shape="rect" id="node13" href="$test__GreekToTeX_8cpp.html" title="Pins the LaTeX export of Greek constants: every one of them must become a command LaTeX actually know..." alt="" coords="3173,372,3317,412"/>
+<area shape="rect" id="node14" href="$test__IntegralToTeX_8cpp.html" title="Pins the LaTeX export of an integral&#39;s &quot;d&quot; (GH #972): the &quot;d&quot; of &quot;dx&quot;/ &quot;d\theta&quot;/...." alt="" coords="3555,372,3699,412"/>
+<area shape="rect" id="node15" href="$MaximaOutputAppender_8h.html" title="Appends Maxima&#39;s (and wxMaxima&#39;s own) output to the worksheet." alt="" coords="3420,152,3635,177"/>
+<area shape="rect" id="node16" href="$AbsCell_8h.html" title="This file declares the class AbsCell." alt="" coords="3659,152,3799,177"/>
+<area shape="rect" id="node17" href="$AnimationCell_8h.html" title="This file declares the class AnimationCell." alt="" coords="572,225,755,251"/>
+<area shape="rect" id="node18" href="$AtCell_8h_source.html" title=" " alt="" coords="3823,152,3954,177"/>
+<area shape="rect" id="node19" href="$BoxCell_8h.html" title="This file defines the class for the cell type that represents a box(x) block." alt="" coords="2318,225,2459,251"/>
+<area shape="rect" id="node20" href="$Cell_8cpp.html" title="Core layout and rendering logic for worksheet cells." alt="" coords="1894,299,2025,324"/>
+<area shape="rect" id="node21" href="$ConjugateCell_8h.html" title="This file defines the class for the cell type that represents a conjugate(x) block." alt="" coords="2737,225,2920,251"/>
+<area shape="rect" id="node22" href="$DiffCell_8h_source.html" title=" " alt="" coords="3978,152,4117,177"/>
+<area shape="rect" id="node23" href="$EditorCell_8h.html" title="This file contains the definition of the class EditorCell." alt="" coords="1102,152,1257,177"/>
+<area shape="rect" id="node24" href="$GroupCell_8h.html" title="This file defines the class GroupCell that bundles input and output in the worksheet." alt="" coords="1153,225,1307,251"/>
+<area shape="rect" id="node25" href="$ClipboardContents_8cpp.html" title="Clipboard formats that are only rendered once a program asks for them (GH #2030)." alt="" coords="1555,299,1819,324"/>
+<area shape="rect" id="node26" href="$OutputNavigation_8cpp.html" title="Walking a cell&#39;s output as a tree, see OutputNavigation.h." alt="" coords="1273,299,1531,324"/>
+<area shape="rect" id="node27" href="$WorksheetSearch_8cpp.html" title="Implementation of the worksheet&#39;s search engine, extracted from Worksheet::FindNext / FindNext_Regex." alt="" coords="788,299,1045,324"/>
+<area shape="rect" id="node28" href="$ExptCell_8h.html" title="This file declares the class ExptCell which represents a exp() or e^x&#45;construct." alt="" coords="1828,225,1973,251"/>
+<area shape="rect" id="node29" href="$FracCell_8h.html" title="This file declares the class FracCell." alt="" coords="2151,225,2293,251"/>
+<area shape="rect" id="node30" href="$FunCell_8h.html" title="This file declares the class FunCell() that represents a maxima function." alt="" coords="4141,152,4279,177"/>
+<area shape="rect" id="node31" href="$ImgCell_8h_source.html" title=" " alt="" coords="355,225,497,251"/>
+<area shape="rect" id="node32" href="$ImgCellBase_8h_source.html" title=" " alt="" coords="481,152,654,177"/>
+<area shape="rect" id="node33" href="$IntCell_8h.html" title="This file declares the class IntCell." alt="" coords="4303,152,4437,177"/>
+<area shape="rect" id="node34" href="$IntervalCell_8h.html" title="This file declares the class IntervalCell." alt="" coords="2944,225,3111,251"/>
+<area shape="rect" id="node35" href="$LimitCell_8h.html" title="This file declares the class LimitCell." alt="" coords="1603,225,1753,251"/>
+<area shape="rect" id="node36" href="$ListCell_8h.html" title="This file declares the class ListCell." alt="" coords="3514,225,3653,251"/>
+<area shape="rect" id="node37" href="$SetCell_8h.html" title="This file declares the class SetCell." alt="" coords="3515,299,3652,324"/>
+<area shape="rect" id="node38" href="$MatrCell_8h_source.html" title=" " alt="" coords="931,225,1078,251"/>
+<area shape="rect" id="node39" href="$NamedBoxCell_8h.html" title="This file defines the class for the cell type that represents a box(x) block with two arguments." alt="" coords="3135,225,3323,251"/>
+<area shape="rect" id="node40" href="$ParenCell_8h.html" title="This file declares the class ParenCell." alt="" coords="1550,152,1702,177"/>
+<area shape="rect" id="node41" href="$SumCell_8h.html" title="This file declares the class SumCell." alt="" coords="1433,225,1579,251"/>
+<area shape="rect" id="node42" href="$SqrtCell_8h.html" title="This file defines the class for the cell type that represents a square root." alt="" coords="3347,225,3489,251"/>
+<area shape="rect" id="node43" href="$SubCell_8h_source.html" title=" " alt="" coords="4461,152,4601,177"/>
+<area shape="rect" id="node44" href="$SubSupCell_8h_source.html" title=" " alt="" coords="4625,152,4789,177"/>
+<area shape="rect" id="node45" href="$TextCell_8h_source.html" title=" " alt="" coords="2476,152,2619,177"/>
+<area shape="rect" id="node46" href="$BitmapOut_8cpp.html" title="This file defines the class BitMap that renders math as bitmap." alt="" coords="4813,152,5039,177"/>
+<area shape="rect" id="node47" href="$EMFout_8cpp.html" title="This file defines the class Emfout that renders math as scalable emf graphics." alt="" coords="5063,152,5266,177"/>
+<area shape="rect" id="node48" href="$PDFout_8cpp.html" title="Defines Pdfout, which renders cells as a one&#45;page PDF for the clipboard." alt="" coords="5291,152,5492,177"/>
+<area shape="rect" id="node49" href="$History_8cpp.html" title="This file defines the class History." alt="" coords="5517,152,5693,177"/>
+<area shape="rect" id="node50" href="$wxMaximaIcon_8h.html" title="This file declares the function that returns the wxMaxima icon." alt="" coords="5717,152,5873,177"/>
 </map>

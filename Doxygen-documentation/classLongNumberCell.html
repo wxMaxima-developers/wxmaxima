@@ -75,6 +75,7 @@ $(function() {
 <a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-types">Protected Types</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="#pro-static-attribs">Static Protected Attributes</a>  </div>
   <div class="headertitle"><div class="title">LongNumberCell Class Reference<span class="mlabels"><span class="mlabel">final</span></span></div></div>
@@ -881,6 +882,9 @@ wxCoord&#160;</td><td class="memItemRight" valign="bottom"><b>RightPadding</b> (
 <tr class="memitem:a2e96373d1087101e9c1bb115e0320805"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a2e96373d1087101e9c1bb115e0320805">BreakUpAndMark</a> () const</td></tr>
 <tr class="memdesc:a2e96373d1087101e9c1bb115e0320805"><td class="mdescLeft">&#160;</td><td class="mdescRight">Break up the internal cells of this cell, and mark it as broken up.  <br /></td></tr>
 <tr class="separator:a2e96373d1087101e9c1bb115e0320805"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9dc393bdbe226af7b5dac2026ad7b552"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a9dc393bdbe226af7b5dac2026ad7b552">MakeBreakUpCells</a> () const</td></tr>
+<tr class="memdesc:a9dc393bdbe226af7b5dac2026ad7b552"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the cells only the linear form shows ("abs(", ",", ")", ...).  <br /></td></tr>
+<tr class="separator:a9dc393bdbe226af7b5dac2026ad7b552"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad505b47f50298511e9de2da7d220c990"><td class="memItemLeft" align="right" valign="top"><a id="ad505b47f50298511e9de2da7d220c990" name="ad505b47f50298511e9de2da7d220c990"></a>
 wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>BitmapFromSVG</b> (wxString svgData, wxSize size)</td></tr>
 <tr class="memdesc:ad505b47f50298511e9de2da7d220c990"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders a bitmap from svgData at the requested size. <br /></td></tr>
@@ -899,6 +903,14 @@ std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td>
 <tr class="memitem:a5f8ba5f1d1dcbdba6eadb60b10d24577"><td class="memItemLeft" align="right" valign="top"><a id="a5f8ba5f1d1dcbdba6eadb60b10d24577" name="a5f8ba5f1d1dcbdba6eadb60b10d24577"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>InvalidateListCache</b> () const</td></tr>
 <tr class="separator:a5f8ba5f1d1dcbdba6eadb60b10d24577"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
+Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:ab7ce24d72b7d0d59232c3137e7c8e800"><td class="memTemplParams" colspan="2"><a id="ab7ce24d72b7d0d59232c3137e7c8e800" name="ab7ce24d72b7d0d59232c3137e7c8e800"></a>
+template&lt;typename T &gt; </td></tr>
+<tr class="memitem:ab7ce24d72b7d0d59232c3137e7c8e800"><td class="memTemplItemLeft" align="right" valign="top">static bool&#160;</td><td class="memTemplItemRight" valign="bottom"><b>RecalculateListIfAny</b> (const std::unique_ptr&lt; T &gt; &amp;list, <a class="el" href="classAFontSize.html">AFontSize</a> fontsize)</td></tr>
+<tr class="memdesc:ab7ce24d72b7d0d59232c3137e7c8e800"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classCell.html#af5f5d6a9b7f719c1b901498b9b545318" title="Recalculate both width and height of this list of cells.">RecalculateList()</a> for a cell list that may not have been made yet. <br /></td></tr>
+<tr class="separator:ab7ce24d72b7d0d59232c3137e7c8e800"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -3545,6 +3557,34 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 <p>Convert this list to Typst maths (GH #2687) </p>
 <p>Labels and forced line breaks start a new line of the equation. </p>
+
+</div>
+</div>
+<a id="a9dc393bdbe226af7b5dac2026ad7b552" name="a9dc393bdbe226af7b5dac2026ad7b552"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9dc393bdbe226af7b5dac2026ad7b552">&#9670;&#160;</a></span>MakeBreakUpCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void Cell::MakeBreakUpCells </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates the cells only the linear form shows ("abs(", ",", ")", ...). </p>
+<p><a class="el" href="classCell.html#a2e96373d1087101e9c1bb115e0320805" title="Break up the internal cells of this cell, and mark it as broken up.">BreakUpAndMark()</a> calls it before the cell is first broken into lines; until then these cells don't exist, and <a class="el" href="classLongNumberCell.html#afffdc1fa3432a222f46ebba907ac009f" title="Retrieve an inner cell with given index which must be less than GetInnerCellCount.">GetInnerCell()</a> returns nullptr for them (<a class="el" href="classCell.html#ad8f07de64449ae6a96eecbadebe576a9" title="Returns an iterable that goes over the inner cells of this cell.">OnInner()</a> skips that). Most cells are never broken into lines, and making these for every exponent, root, sum, ... cost a tenth of the time it took to build a large output. An override must do nothing if the cells already exist, and give them the style they had when they were made in the constructor. </p>
 
 </div>
 </div>
