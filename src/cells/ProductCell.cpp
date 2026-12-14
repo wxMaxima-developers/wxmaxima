@@ -37,7 +37,9 @@ ProductCell::ProductCell(GroupCell *group, Configuration *config,
                  std::unique_ptr<Cell> &&base)
   : SumCell(group, config, std::move(under), std::move(over), std::move(base))
 {
-  RefreshBreakUpCommandName();
+  // No need to fix up the "product(" of the linear form here: it is only
+  // made when the cell is first broken into lines, by when virtual calls
+  // reach ProductCell::GetMaximaCommandName().
 }
 
 ProductCell::ProductCell(GroupCell *group, const ProductCell &cell)

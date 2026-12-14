@@ -4,6 +4,11 @@
   expand((x+y+z)^15) took a quarter of the time it did, because text
   sizes are now measured once per font and worksheet instead of once per
   cell.
+- Large outputs are built and laid out faster again: the cells only the
+  one-line form of a power, root, sum, integral, ... shows ("^", "sqrt(",
+  ",", ")") are now made when that form is first needed. For
+  expand((x+y+z)^15) that takes about a quarter off building the output and
+  laying it out.
 - Large outputs appear much faster: laying out the output of
   expand((x+y+z)^15) now takes about a twentieth of the time it did. Text
   sizes are measured once per font and worksheet instead of once per cell,

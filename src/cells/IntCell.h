@@ -160,26 +160,26 @@ public:
   
 private:
   wxCoord IntSignLimitYoffset() const { return Scale_Px(8); }
-  void MakeBreakUpCells();
+  void MakeBreakUpCells() const override;
   const static wxString m_svgIntegralSign;
   // The pointers below point to inner cells and must be kept contiguous.
   // ** This is the draw list order. All pointers must be the same:
   // ** either Cell * or std::unique_ptr<Cell>. NO OTHER TYPES are allowed.
   //! A text cell reading "integrate("
-  std::unique_ptr<Cell> m_open;
+  mutable std::unique_ptr<Cell> m_open;
   //! The part of the formula that is to be integrated.
   std::unique_ptr<Cell> m_base;
-  std::unique_ptr<Cell> m_comma1;
+  mutable std::unique_ptr<Cell> m_comma1;
   //! The integration variable
   std::unique_ptr<Cell> m_var;
-  std::unique_ptr<Cell> m_comma2;
+  mutable std::unique_ptr<Cell> m_comma2;
   //! The lower limit of the integral
   std::unique_ptr<Cell> m_lowerLimit;
-  std::unique_ptr<Cell> m_comma3;
+  mutable std::unique_ptr<Cell> m_comma3;
   //! The upper limit of the integral
   std::unique_ptr<Cell> m_upperLimit;
   //! A text cell reading ")"
-  std::unique_ptr<Cell> m_close;
+  mutable std::unique_ptr<Cell> m_close;
   // The pointers above point to inner cells and must be kept contiguous.
 
   //! The height of the integral sign

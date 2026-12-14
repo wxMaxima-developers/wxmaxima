@@ -151,17 +151,6 @@ public:
   void Unbreak() const final;
 
 protected:
-  /*! Re-applies GetMaximaCommandName() to the already-created m_open cell.
-
-    MakeBreakUpCells() (called from SumCell's own constructor) can only
-    ever see SumCell::GetMaximaCommandName(): a virtual call made during a
-    base class's constructor never reaches a derived class's override,
-    since the derived part of the object doesn't exist yet. Every
-    subclass that overrides GetMaximaCommandName() (currently only
-    ProductCell) MUST call this once from its own constructor body, after
-    SumCell's constructor has finished running.
-  */
-  void RefreshBreakUpCommandName() const;
   //! What maxima command name corresponds to this cell?
   virtual const wxString GetMaximaCommandName() const;
   //! What matlab command name corresponds to this cell?
@@ -185,7 +174,7 @@ protected:
 
 private:
   std::unique_ptr<Cell> MakeStart(Cell *under) const;
-  void MakeBreakUpCells();
+  void MakeBreakUpCells() const override;
   const static wxString m_svgSumSign;
 
   ParenCell *Paren() const;
@@ -197,14 +186,14 @@ private:
   // The pointers below point to inner cells and must be kept contiguous.
   // ** This is the partial draw list order. All pointers must be the same:
   // ** either Cell * or std::unique_ptr<Cell>. NO OTHER TYPES are allowed.
-  std::unique_ptr<Cell> m_open;
+  mutable std::unique_ptr<Cell> m_open;
   std::unique_ptr<Cell> m_paren;
-  std::unique_ptr<Cell> m_comma1;
+  mutable std::unique_ptr<Cell> m_comma1;
   std::unique_ptr<Cell> m_var;
-  std::unique_ptr<Cell> m_comma2;
+  mutable std::unique_ptr<Cell> m_comma2;
   std::unique_ptr<Cell> m_start;
-  std::unique_ptr<Cell> m_comma3;
-  std::unique_ptr<Cell> m_close;
+  mutable std::unique_ptr<Cell> m_comma3;
+  mutable std::unique_ptr<Cell> m_close;
   std::unique_ptr<Cell> m_over;
   std::unique_ptr<Cell> m_under;
   // The pointers above point to inner cells and must be kept contiguous.

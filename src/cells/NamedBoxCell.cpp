@@ -41,7 +41,6 @@ NamedBoxCell::NamedBoxCell(GroupCell *group, Configuration *config,
     m_boxname(std::make_unique<TextCell>(m_group, m_configuration, name, TS_STRING))
 {
   SetStyle(TS_VARIABLE);
-  MakeBreakupCells();
 }
 
 NamedBoxCell::NamedBoxCell(GroupCell *group, const NamedBoxCell &cell)
@@ -49,12 +48,11 @@ NamedBoxCell::NamedBoxCell(GroupCell *group, const NamedBoxCell &cell)
                  CopyList(group, cell.m_innerCell.get()),
                  cell.m_boxname->GetValue()) {
   CopyCommonData(cell);
-  MakeBreakupCells();
 }
 
 DEFINE_CELL(NamedBoxCell)
 
-void NamedBoxCell::MakeBreakupCells() {
+void NamedBoxCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open =
@@ -69,9 +67,9 @@ void NamedBoxCell::Recalculate(AFontSize fontsize) const {
   bool changed = false;
   changed |= m_innerCell->RecalculateList(fontsize);
   changed |= m_boxname->RecalculateList(fontsize);
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_comma->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_comma, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (changed || NeedsRecalculation(fontsize)) {
     Cell::Recalculate(fontsize);

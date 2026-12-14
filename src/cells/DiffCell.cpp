@@ -51,7 +51,6 @@ DiffCell::DiffCell(GroupCell *group, Configuration *config,
          (m_baseCell->ToString() == wxS("\u00B7")))
       m_baseCell->Hide(true);
     }
-  MakeBreakupCells();
 }
 
 DiffCell::DiffCell(GroupCell *group, const DiffCell &cell)
@@ -59,12 +58,11 @@ DiffCell::DiffCell(GroupCell *group, const DiffCell &cell)
              CopyList(group, cell.m_baseCell.get()),
              CopyList(group, cell.m_diffCell.get())) {
   CopyCommonData(cell);
-  MakeBreakupCells();
 }
 
 DEFINE_CELL(DiffCell)
 
-void DiffCell::MakeBreakupCells() {
+void DiffCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open = std::make_unique<TextCell>(m_group, m_configuration, "diff(");
@@ -76,9 +74,9 @@ void DiffCell::Recalculate(AFontSize fontsize) const {
   bool changed = false;
   changed |= m_baseCell->RecalculateList(fontsize);
   changed |= m_diffCell->RecalculateList(fontsize);
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_comma->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_comma, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (changed || NeedsRecalculation(fontsize)) {
     Cell::Recalculate(fontsize);

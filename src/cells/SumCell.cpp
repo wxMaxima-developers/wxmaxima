@@ -49,7 +49,6 @@ SumCell::SumCell(GroupCell *group, Configuration *config,
   if (!m_over)
     m_over = std::make_unique<TextCell>(group, config);
   wxASSERT(Base());
-  MakeBreakUpCells();
 }
 
 SumCell::SumCell(GroupCell *group, const SumCell &cell)
@@ -63,7 +62,7 @@ SumCell::SumCell(GroupCell *group, const SumCell &cell)
 
 DEFINE_CELL(SumCell)
 
-void SumCell::MakeBreakUpCells() {
+void SumCell::MakeBreakUpCells() const {
   if (m_open)
     return;
 
@@ -73,10 +72,6 @@ void SumCell::MakeBreakUpCells() {
   m_open = std::make_unique<TextCell>(m_group, m_configuration, GetMaximaCommandName());
   static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_close = std::make_unique<TextCell>(m_group, m_configuration, wxS(")"));
-}
-
-void SumCell::RefreshBreakUpCommandName() const {
-  m_open->SetValue(GetMaximaCommandName());
 }
 
 ParenCell *SumCell::Paren() const {
@@ -162,11 +157,11 @@ void SumCell::Recalculate(AFontSize fontsize) const {
   changed |= m_paren->RecalculateList(fontsize);
   changed |= m_start->RecalculateList(fontsize);
   changed |= m_var->RecalculateList(fontsize);
-  changed |= m_comma1->RecalculateList(fontsize);
-  changed |= m_comma2->RecalculateList(fontsize);
-  changed |= m_comma3->RecalculateList(fontsize);
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_comma1, fontsize);
+  changed |= RecalculateListIfAny(m_comma2, fontsize);
+  changed |= RecalculateListIfAny(m_comma3, fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (IsBrokenIntoLines()) {
     changed |= m_over->RecalculateList(fontsize);

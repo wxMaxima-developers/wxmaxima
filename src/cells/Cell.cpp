@@ -1661,6 +1661,7 @@ void Cell::BreakUpAndMark() const {
   wxASSERT(!m_isBrokenIntoLines);
   if (!m_isBrokenIntoLines)
     {
+      MakeBreakUpCells();
       Cell::BreakUp();
       ResetSize_Recursively();
       m_isBrokenIntoLines = true;

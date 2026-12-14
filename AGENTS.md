@@ -2156,6 +2156,19 @@ tried without rebuilding.
 - **`Cell` Bitfields Use C++20 Default Member Initializers, Not `InitBitFields_ClassName()`:** Every per-class flag bit-field (`Cell`, `EditorCell`, `GroupCell`, `TextCell`, `MatrCell`, and the rest of `src/cells/`) declares its default inline, e.g. `bool m_foo : 1 = false;`. The older pattern -- an `InitBitFields_ClassName()` method called from the constructor body, with each field tagged `/* InitBitFields_ClassName */` -- predated C++20 support for bit-field default member initializers and has been fully removed (2026-08); don't reintroduce it for new flags. Classes with zero bit-fields of their own no longer carry an empty stub either. Before folding an existing full-size `bool m_foo;` into a class's bitfield, check (1) nothing takes its address (`&m_foo` doesn't work on a bit-field member) and (2) it's only touched from the GUI thread (no cross-thread `bool` atomicity/tearing expectations) -- worksheet cells are not thread-shared, but double-check call sites rather than assuming. **Declaration order matters more than usual here**: C++ initializes members in declaration order, not constructor-init-list order, so a bit-field read by a *later*-declared member's own initializer (e.g. `IntervalCell::m_leftBracketOpensLeft`/`m_rightBracketOpensRight`, read by the `m_openBracket`/`m_closeBracket` initializers) must stay declared *before* those members -- relocating it next to an unrelated bitfield group to save a byte is undefined behavior (reading the bit-field before it's initialized), not just a style choice, caught before it shipped by tracing the actual initialization order rather than trusting the mem-initializer-list order. When a field can't move, bit-fielding it in place still works: two adjacent `: 1` declarations pack into a shared byte regardless of position.
 - **Tab Characters in `EditorCell`:** A `'\t'` is a real, single character in `m_text` (see `EditorCell::NormalizeLineEndings()`, which replaced the old `TabExpand()` that irreversibly rewrote every tab to 1-4 spaces on input/paste/load). It is expanded to the next 4-column tab stop -- one column being the width of a space glyph in the current font -- only where text becomes pixels, via `EditorCell::NextTabStop(startX)`/`MeasureTextWidth(startX, text)`. Tab width is **position-dependent**, the one thing `GetTextExtent()`/`GetTextSize()` cannot compute on their own (unlike every other character), so it can never be cached the way `StyledText::SetWidth()` caches other tokens' widths. `MaximaTokenizer` guarantees a tab is always its own isolated, single-character token (never merged into a space run, mirroring how a newline is already its own token) -- this is *load-bearing*: every `m_styledText`-based site (`Draw()`, `Recalculate()`, `GetLineWidth()`, `SelectPointText()`'s code-cell branch, `StyleTextCode()`) only needs a `text == wxS("\t")` equality check as a result, never substring splitting. Prose/text cells don't go through `MaximaTokenizer` at all, so `EditorCell::StyleTextTexts()` uses its own splitter, `PushTextLine()`, to get the same isolation guarantee for a tab embedded in an otherwise plain line of text. Sites that measure a raw `m_text` substring instead of a single token (`MarkSelection()`, `MixedDirectionOffset()`, `StyleTextTexts()`'s wrap check) go through `MeasureTextWidth()` instead, which splits on `'\t'` internally since a substring can still have one embedded anywhere. Left/Right arrow and Delete need **no special-casing** for tabs -- they already move/delete exactly one `m_text` character, which is now correct automatically. The plain `WXK_BACK` case's old "gobble up to 4 trailing spaces" shim was a workaround for the old space-expanded-tab world and is gone; a real tab deletes in one plain single-character backspace like anything else.
 
+- **Break-up cells are made late (`Cell::MakeBreakUpCells()`).** The cells
+  only a linear form shows -- the "^", "(" and ")" of `ExptCell`, "sqrt(",
+  "abs(", the commas of `SumCell`/`IntCell`/`LimitCell`, ... -- don't exist
+  until `Cell::BreakUpAndMark()` calls the cell's `MakeBreakUpCells()`
+  override; until then `GetInnerCell()` returns nullptr for them, which
+  `OnInner()` skips. Making them for every exponent cost about a tenth of
+  building a large output and as much again laying it out. So: recalculate
+  them with `RecalculateListIfAny()`, never touch one outside the broken
+  state without a null check, and give a new cell with a linear form the
+  same treatment. `ExptCell`'s angle brackets of a matrix power are made by
+  `IsMatrix(true)`, as only a matrix power shows them. `test_BreakUpCells`
+  pins, for every such cell, that the broken line reads as before.
+
 - **`TextCell::ToTeX()`'s `TS_SPECIAL_CONSTANT` branch is a hardcoded
   allowlist with a silent fall-through, not a general style handler
   (GH #972):** `<s>` in wxMathML.lisp is used for `%pi`/`%i`/`%e`/`inf`/
@@ -2322,13 +2335,11 @@ tried without rebuilding.
      so `m_open` was unconditionally built from `SumCell::
      GetMaximaCommandName()` ("sum("/"lsum(") even for a genuine
      `ProductCell`, regardless of how the cell was later broken into
-     lines. Fixed with a new protected `SumCell::RefreshBreakUpCommandName()`
-     that re-applies `GetMaximaCommandName()` to the already-built `m_open`
-     via `TextCell::SetValue()`; `ProductCell`'s constructor calls it once,
-     from its own constructor body (where virtual dispatch has already
-     started resolving to `ProductCell`'s overrides), immediately after
-     delegating to `SumCell`'s constructor. Any future `SumCell` subclass
-     that overrides `GetMaximaCommandName()` must do the same.
+     lines. First fixed with a `SumCell::RefreshBreakUpCommandName()` that
+     `ProductCell`'s constructor called; since 2026-12 the break-up cells
+     are made by `Cell::MakeBreakUpCells()` only when a cell is first broken
+     into lines (see "Break-up cells are made late" below), by when virtual
+     calls reach the derived class, so that workaround is gone.
   2. `ProductCell::SetCurrentPoint()`/`Draw()` (`ProductCell.cpp`) only
      ever called `Cell::SetCurrentPoint()`/`Cell::Draw()` -- skipping
      `SumCell::SetCurrentPoint()`/`SumCell::Draw()` entirely, which are the
