@@ -395,6 +395,25 @@ protected:
    */
   void BreakUpAndMark() const;
 
+  /*! Creates the cells only the linear form shows ("abs(", ",", ")", ...).
+
+    BreakUpAndMark() calls it before the cell is first broken into lines;
+    until then these cells don't exist, and GetInnerCell() returns nullptr
+    for them (OnInner() skips that). Most cells are never broken into lines,
+    and making these for every exponent, root, sum, ... cost a tenth of the
+    time it took to build a large output. An override must do nothing if
+    the cells already exist, and give them the style they had when they
+    were made in the constructor.
+  */
+  virtual void MakeBreakUpCells() const {}
+
+  //! RecalculateList() for a cell list that may not have been made yet
+  template <typename T>
+  static bool RecalculateListIfAny(const std::unique_ptr<T> &list,
+                                   AFontSize fontsize) {
+    return list && list->RecalculateList(fontsize);
+  }
+
 protected:
   //! Renders a bitmap from svgData at the requested size.
   wxBitmap BitmapFromSVG(wxString svgData, wxSize size);
@@ -687,9 +706,24 @@ public:
     surrounding layout was computed with. Used by RecalculateList() and by
     the few places (GroupCell) that recalculate individual cells directly.
 
+    \param invalidateListCache false = the caller invalidates the list
+           caches itself once the whole list is done (see
+           InvalidateListCachesThrough()). Invalidating after each cell
+           walks back to the start of its line every time, which made
+           laying out a long line of n cells take n^2 steps.
     \return true if the cell's size changed.
   */
-  bool RecalculateTracked(AFontSize fontsize) const;
+  bool RecalculateTracked(AFontSize fontsize,
+                          bool invalidateListCache = true) const;
+
+  /*! Invalidates the list caches a size change of the cells from this one
+    to \p last (inclusive, on this list) makes stale.
+
+    Those are the caches of these cells themselves and, as InvalidateListCache()
+    does, those of the cells before this one on the same line. One pass,
+    however many of these cells changed.
+  */
+  void InvalidateListCachesThrough(const Cell *last) const;
 
   /*! Does this cell's font size match what its owner last dictated?
 

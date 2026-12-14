@@ -52,7 +52,6 @@ IntCell::IntCell(GroupCell *group, Configuration *config,
   : Cell(group, config), m_base(std::move(base)), m_var(std::move(var)),
     m_lowerLimit(std::move(lowerLimit)), m_upperLimit(std::move(upperLimit)) {
   SetStyle(TS_VARIABLE);
-  MakeBreakUpCells();
 }
 
 IntCell::IntCell(GroupCell *group, Configuration *config,
@@ -72,7 +71,7 @@ IntCell::IntCell(GroupCell *group, const IntCell &cell)
 
 DEFINE_CELL(IntCell)
 
-void IntCell::MakeBreakUpCells() {
+void IntCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open = std::make_unique<TextCell>(m_group, m_configuration, "integrate(");
@@ -86,11 +85,11 @@ void IntCell::Recalculate(AFontSize fontsize) const {
   bool changed = false;
   changed |= m_base->RecalculateList(fontsize);
   changed |= m_var->RecalculateList(fontsize);
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_comma1->RecalculateList(fontsize);
-  changed |= m_comma2->RecalculateList(fontsize);
-  changed |= m_comma3->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_comma1, fontsize);
+  changed |= RecalculateListIfAny(m_comma2, fontsize);
+  changed |= RecalculateListIfAny(m_comma3, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (IsBrokenIntoLines()) {
     // Cell is being displayed in its linear form. That means: All of its components

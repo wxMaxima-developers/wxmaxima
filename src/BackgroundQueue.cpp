@@ -24,6 +24,32 @@
 */
 
 #include "BackgroundQueue.h"
+#include <wx/translation.h>
+
+namespace {
+/*! Makes wxWidgets set up its per-thread data on the thread that starts the workers.
+
+  Every worker that logs, or that installs a log target of its own (as image
+  loading does, see ImageLoadLog in Image.cpp), asks wxWidgets for that
+  thread's wxThreadSpecificInfo. In newer wxWidgets (3.2.8 does it, 3.2.4
+  doesn't) the first such request in the process also constructs a
+  function-local static wxCriticalSection that guards the list of them, and
+  every later request locks it. Left to the
+  workers, whichever of them came first constructed that lock while another
+  one was already about to lock it. C++ makes that safe, but the check that
+  makes it safe is inlined into wxWidgets, which isn't instrumented, so the
+  thread sanitizer reports a race on it. On CI's Ubuntu (wx 3.2.8) that
+  happened whenever two workers loaded their first image at the same time:
+  test_WorksheetExport failed three runs out of three on 2026-12-14.
+
+  Asking once here, before the first worker exists, constructs the lock on
+  this thread; starting a thread orders that before anything the thread does.
+  wxTranslations::GetUntranslatedString() is the one public function that
+  reaches that data from any thread (wxLog's own accessors are private, or
+  refuse the main thread); the empty string it keeps costs nothing.
+*/
+void SetUpWxThreadInfo() { (void)wxTranslations::GetUntranslatedString(wxString()); }
+} // namespace
 
 void BackgroundTask::Run()
 {
@@ -86,6 +112,7 @@ int BackgroundQueue::Workers()
 
 BackgroundQueue::BackgroundQueue()
 {
+  SetUpWxThreadInfo();
   const int workers = Workers();
   m_workers.reserve(workers);
   for (int i = 0; i < workers; ++i)

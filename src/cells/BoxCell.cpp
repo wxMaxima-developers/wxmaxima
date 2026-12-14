@@ -37,19 +37,17 @@ BoxCell::BoxCell(GroupCell *group, Configuration *config,
                  std::unique_ptr<Cell> &&inner)
   : Cell(group, config), m_innerCell(std::move(inner)) {
   SetStyle(TS_VARIABLE);
-  MakeBreakupCells();
 }
 
 BoxCell::BoxCell(GroupCell *group, const BoxCell &cell)
   : BoxCell(group, cell.m_configuration,
             CopyList(group, cell.m_innerCell.get())) {
   CopyCommonData(cell);
-  MakeBreakupCells();
 }
 
 DEFINE_CELL(BoxCell)
 
-void BoxCell::MakeBreakupCells() {
+void BoxCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open =
@@ -62,8 +60,8 @@ void BoxCell::MakeBreakupCells() {
 void BoxCell::Recalculate(AFontSize fontsize) const {
   bool changed = false;
   changed |= m_innerCell->RecalculateList(fontsize);
-  changed |= m_open->RecalculateList(fontsize);
-  changed |= m_close->RecalculateList(fontsize);
+  changed |= RecalculateListIfAny(m_open, fontsize);
+  changed |= RecalculateListIfAny(m_close, fontsize);
 
   if (changed || NeedsRecalculation(fontsize)) {
     Cell::Recalculate(fontsize);

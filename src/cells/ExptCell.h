@@ -126,7 +126,7 @@ public:
   const wxString &GetAltCopyText() const override { return m_altCopyText; }
 
 private:
-  void MakeBreakupCells();
+  void MakeBreakUpCells() const override;
   //! The width the exponent takes in the 2D form, angle brackets included.
   wxCoord ExponentWidth() const;
   //! The exponent as MathML, angle brackets included.
@@ -139,10 +139,10 @@ private:
   // ** This is the draw list order. All pointers must be the same:
   // ** either Cell * or std::unique_ptr<Cell>. NO OTHER TYPES are allowed.
   std::unique_ptr<Cell> m_baseCell;
-  std::unique_ptr<Cell> m_exp;
-  std::unique_ptr<Cell> m_open;
+  mutable std::unique_ptr<Cell> m_exp;
+  mutable std::unique_ptr<Cell> m_open;
   std::unique_ptr<Cell> m_exptCell;
-  std::unique_ptr<Cell> m_close;
+  mutable std::unique_ptr<Cell> m_close;
   std::unique_ptr<Cell> m_matrixOpen;
   std::unique_ptr<Cell> m_matrixClose;
   // The pointers above point to inner cells and must be kept contiguous.

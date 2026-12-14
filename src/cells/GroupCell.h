@@ -432,6 +432,8 @@ public:
     during RecalculateAppended.
   */
   void RecalculateOutput() const;
+  //! Recalculates the cells of an output list, invalidating its list caches once
+  void RecalculateOutputCells(const Cell *list) const;
 
   /*! The cell list to lay out and draw as this group's output.
 

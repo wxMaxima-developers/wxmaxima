@@ -144,6 +144,48 @@ static void RequireSameGeometry(const std::vector<CellGeometry> &converged,
   }
 }
 
+// RecalculateList() invalidates the list caches (GetLineWidth(),
+// GetCenterList(), GetMaxDrop()) once for the whole list rather than after
+// each cell; this checks that none is left stale, including those of cells in
+// the middle of the line and those whose own size didn't change.
+SCENARIO("A line recalculated at another font size has no stale list caches") {
+  GIVEN("a long line of cells, laid out at 10 points, its caches filled") {
+    MathParser parser(g_cfg);
+    wxString xml = wxS("<mth>");
+    for (int i = 0; i < 40; ++i)
+      xml += wxString::Format(wxS("<mi>a%d</mi><mo>+</mo>"), i);
+    xml += wxS("<mn>1</mn></mth>");
+    auto list = parser.ParseLine(xml);
+    REQUIRE(list != nullptr);
+    list->RecalculateList(AFontSize(10));
+    std::vector<const Cell *> cells;
+    for (const Cell *cell = list.get(); cell; cell = cell->GetNext())
+      cells.push_back(cell);
+    REQUIRE(cells.size() > 40);
+    for (const Cell *cell : cells)
+      (void)cell->GetLineWidth();
+    WHEN("it is recalculated at 20 points") {
+      list->RecalculateList(AFontSize(20));
+      THEN("every cell's line width is the sum of the widths from it on") {
+        wxCoord rest = 0;
+        for (auto cell = cells.rbegin(); cell != cells.rend(); ++cell) {
+          rest += (*cell)->GetWidth();
+          CHECK((*cell)->GetLineWidth() == rest);
+        }
+      }
+      THEN("the line's height is that of its tallest cell") {
+        wxCoord center = 0, drop = 0;
+        for (const Cell *cell : cells) {
+          center = std::max(center, cell->GetCenter());
+          drop = std::max(drop, cell->GetHeight() - cell->GetCenter());
+        }
+        CHECK(list->GetCenterList() == center);
+        CHECK(list->GetMaxDrop() == drop);
+      }
+    }
+  }
+}
+
 SCENARIO("Zoom change detected only via the config counter relayouts every nested cell") {
   // This is the path production code takes whenever a zoom / print scale
   // change is applied WITHOUT manually resetting the whole tree (e.g.
@@ -584,7 +626,8 @@ SCENARIO("A ProductCell positions its symbol/limits/base and breaks up with the 
   // Two independent bugs, both from calling a virtual function where it
   // can't reach ProductCell's override:
   //
-  // 1. SumCell::MakeBreakUpCells() (run from SumCell's own constructor)
+  // 1. SumCell::MakeBreakUpCells() (then run from SumCell's own constructor;
+  //    since 2026-12 only when the cell is first broken into lines)
   //    built m_open's text from GetMaximaCommandName() -- a virtual call
   //    made during a base class constructor, which can never dispatch to
   //    ProductCell::GetMaximaCommandName() since the derived part of the

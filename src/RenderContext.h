@@ -192,6 +192,7 @@ public:
       m_layoutDeadline = std::chrono::steady_clock::now() +
                          std::chrono::seconds(seconds);
       m_layoutCancelled.store(false, std::memory_order_relaxed);
+      m_deadlineChecks.store(0, std::memory_order_relaxed);
       m_layoutDeadlineActive = true;
     }
   //! Stops the layout deadline and clears the cancelled flag.
@@ -205,7 +206,12 @@ public:
     {
       if (m_layoutCancelled.load(std::memory_order_relaxed))
         return true;
+      // Asked once per cell: reading the clock every time was 3% of a large
+      // output's layout. Every 16th call is soon enough for a deadline of
+      // seconds; the first call after arming it still reads the clock.
       if (m_layoutDeadlineActive &&
+          ((m_deadlineChecks.fetch_add(1, std::memory_order_relaxed) % 16) ==
+           0) &&
           std::chrono::steady_clock::now() >= m_layoutDeadline) {
         m_layoutCancelled.store(true, std::memory_order_relaxed);
         return true;
@@ -245,6 +251,8 @@ private:
   std::chrono::steady_clock::time_point m_layoutDeadline;
   //! Is m_layoutDeadline currently armed?
   bool m_layoutDeadlineActive = false;
+  //! How often IsLayoutCancelled() was asked since the deadline was armed
+  mutable std::atomic<unsigned int> m_deadlineChecks{0};
   //! Set once the deadline has fired; mutable so IsLayoutCancelled() can latch it
   mutable std::atomic<bool> m_layoutCancelled{false};
 };

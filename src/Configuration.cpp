@@ -1215,11 +1215,15 @@ wxMemoryDC &PaperMeasuringDC() {
 } // namespace
 
 wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descent) const {
+  return TextExtent(dc, dc->GetFont(), text, descent);
+}
+
+wxSize Configuration::TextExtent(wxDC *dc, const wxFont &font,
+                                 const wxString &text, wxCoord *descent) const {
   // Every new cell measures its text, and freshly parsed output is nothing
   // but new cells measuring the same few strings ("+", "x", "2") in the same
   // few fonts: a cache shared by all cells halves the layout time of a large
   // output. See wxm::TextExtentCache for what makes a hit correct.
-  const wxFont &font = dc->GetFont();
   const bool paper = PaperLayout();
   std::optional<wxm::PageSettings> page;
   if (paper)
@@ -1227,12 +1231,16 @@ wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descen
   const auto context = paper
     ? wxm::TextExtentCache::Context::ForPaper(GetZoomFactor(), page->scale,
                                              page->layoutDpi)
-    : wxm::TextExtentCache::Context::ForScreen(*dc);
+    : ScreenContext(*dc);
   if (const auto cached = m_textExtentCache.Find(font, text, context)) {
     if (descent)
       *descent = cached->descent;
     return {cached->width, cached->height};
   }
+  // Only now does the DC need the font: selecting one into a wxGCDC creates
+  // a Cairo font each time, which cost as much as the measurement it saves.
+  if (!dc->GetFont().IsSameAs(font))
+    dc->SetFont(font);
   wxCoord desc = 0;
   const wxSize extent = paper ? MeasurePaperText(dc, text, *page, &desc)
                               : MeasureScreenText(dc, text, &desc);
@@ -1240,6 +1248,22 @@ wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descen
   if (descent)
     *descent = desc;
   return extent;
+}
+
+wxm::TextExtentCache::Context Configuration::ScreenContext(const wxDC &dc) const {
+  // A DC's resolution is asked of the display, which is slow (a wxDisplay
+  // each time on GTK): it is asked again only for another DC, a new drawing
+  // context or a changed configuration.
+  if ((&dc != m_screenContextDC) || (dc.GetClassInfo() != m_screenContextClass) ||
+      (m_screenContextCfgCnt != CellCfgCnt())) {
+    m_screenContextDC = &dc;
+    m_screenContextClass = dc.GetClassInfo();
+    m_screenContextCfgCnt = CellCfgCnt();
+    m_screenPPI = dc.GetPPI();
+    m_screenContentScale = dc.GetContentScaleFactor();
+  }
+  return wxm::TextExtentCache::Context::ForScreen(dc, m_screenPPI,
+                                                 m_screenContentScale);
 }
 
 wxSize Configuration::MeasureScreenText(wxDC *dc, const wxString &text,
