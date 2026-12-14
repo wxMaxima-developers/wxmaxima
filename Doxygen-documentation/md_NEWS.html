@@ -73,6 +73,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li><a class="el" href="classA.html">A</a> log message containing a "%" could make <a class="el" href="classwxMaxima.html">wxMaxima</a> read arguments that were never passed, and crash: the message that an animation couldn't be saved used the file name as the format of wxLogMessage(). Two new tests make sure no text produced at run time is used as a format and that no translation changes the placeholders of the text it translates.</li>
 <li>LaTeX export: 2-<a class="el" href="classD.html">D</a> output from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 5.49 and newer, which draws fraction bars, matrices, sums and integrals with box-drawing characters, no longer stops pdfLaTeX ("Unicode character U+2500 not set up for use with
   LaTeX") or leaves gaps with LuaLaTeX and XeLaTeX. These characters are exported as the ASCII characters that look most like them.</li>
 <li>Opening or evaluating a worksheet with several SVG plots could crash <a class="el" href="classwxMaxima.html">wxMaxima</a> at random ("invalid ref data count", "realloc(): invalid old
@@ -151,7 +152,7 @@ PDF, printing and page layout</h2>
 <li><a class="el" href="classPrinting.html" title="Sets the configuration&#39;s &quot;printing&quot; flag until this class is left.">Printing</a> took the margins as printer pixels, not millimetres: on a 600 dpi printer a 10 mm margin was less than half a millimetre wide. Images on paper now have the size they have on screen, compared to the text, instead of being stretched to the page width. <a class="el" href="classA.html">A</a> matrix shown in full that is too wide for the page is shrunk (to at most 60%) or split into blocks of columns; one taller than a page continues on the next page between two rows. Pages break like the PDF export's: a heading is no longer left alone at the bottom of a page, and what follows a page break cell is printed.</li>
 <li><a class="el" href="classPrinting.html" title="Sets the configuration&#39;s &quot;printing&quot; flag until this class is left.">Printing</a> computed its scale with an integer division, which rounded the printer's resolution down to a multiple of 96 dpi.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1186"></a>
+<h2><a class="anchor" id="autotoc_md1183"></a>
 Export, copy and paste</h2>
 <ul>
 <li>New: worksheets can be exported to Typst (<code>.typ</code>) via File &gt; Export, and "Copy as Typst" copies a selection as Typst markup (#2687).</li>
