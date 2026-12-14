@@ -2126,6 +2126,10 @@ tried without rebuilding.
   process creation (OS-reported on MSW/Linux, so DLL loading counts) to
   Maxima's first prompt. Ask a user with a slow start for these lines before
   guessing; a new expensive start-up step should get a mark of its own.
+  `WXM_STARTUP_TIMES_FILE=<file>` also appends them to a file, which is how
+  the minGW job's "Measure how long wxMaxima takes to start" step prints
+  three starts (cold, then warm) into its log and job summary: the Windows
+  numbers to look at when nobody at hand has a Windows machine.
   Measured on Linux in 2026-12: ~0.4 s of a 0.75 s start was
   `FontRenderabilityCache`'s glyph probes for the Greek/symbols sidebars,
   re-run at every start because **`main()`/`WinMain()` never call

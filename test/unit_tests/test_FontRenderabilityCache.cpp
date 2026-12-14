@@ -20,8 +20,6 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 /*! \file
-
-/*! \file
   Tests FontRenderabilityCache and its GlyphProbe, which decide which buttons
   the Greek and symbols sidebars show.
 

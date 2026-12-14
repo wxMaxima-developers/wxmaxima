@@ -527,6 +527,9 @@ target_include_directories(test_StartupTimes PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(test_StartupTimes PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME StartupTimes
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_StartupTimes>")
+# The test checks that the marks are copied to this file, too
+set_tests_properties(StartupTimes PROPERTIES ENVIRONMENT
+  "WXM_STARTUP_TIMES_FILE=${CMAKE_CURRENT_BINARY_DIR}/startup_times_test.txt")
 
 # Plots are only made as SVG if wxWidgets' SVG renderer draws text, which
 # only LunaSVG does; checked against what wx/setup.h says the renderer is,

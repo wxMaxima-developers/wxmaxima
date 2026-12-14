@@ -20,8 +20,6 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 /*! \file
-
-/*! \file
   Where the time goes while wxMaxima starts up.
 
   wxMaxima's start-up does many unrelated things one after another -- loading
@@ -37,6 +35,11 @@
   wxWidgets' and the C++ runtime's DLLs -- which a virus scanner may inspect
   one by one -- shows up as the first mark's step. Elsewhere the clock starts
   with this file's static initialisation.
+
+  If the environment variable WXM_STARTUP_TIMES_FILE names a file, every mark
+  is also appended to it. That is how CI measures the start-up on MS Windows,
+  where the log window is hidden and a GUI program's stdout may never reach the
+  console that started it.
 
   Marks stop being logged once Finished() has been called, which happens when
   Maxima's first prompt has arrived: a window opened later (File > New) would

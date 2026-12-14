@@ -20,12 +20,13 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 /*! \file
-
-/*! \file
   Tests wxm::startup, the time stamps wxMaxima logs while it starts.
 */
 
 #include <wx/app.h>
+#include <wx/filefn.h>
+#include <wx/textfile.h>
+#include <wx/utils.h>
 #include <wx/log.h>
 #include <wx/sysopt.h>
 #include "StartupTimes.h"
@@ -56,6 +57,11 @@ SCENARIO("A mark line names the step and both times") {
 }
 
 SCENARIO("Marks are logged until start-up is finished, then never again") {
+  // ctest sets WXM_STARTUP_TIMES_FILE, which makes the marks go to a file, too.
+  wxString copyFile;
+  wxGetEnv(wxS("WXM_STARTUP_TIMES_FILE"), &copyFile);
+  if (!copyFile.IsEmpty() && wxFileExists(copyFile))
+    REQUIRE(wxRemoveFile(copyFile));
   auto *log = new CollectingLog;
   wxLog *old = wxLog::SetActiveTarget(log);
   wxLog::SetTimestamp(wxEmptyString);
@@ -79,6 +85,13 @@ SCENARIO("Marks are logged until start-up is finished, then never again") {
     REQUIRE(message.AfterFirst(':').Trim(false).BeforeFirst(' ').ToLong(&sinceStart));
     REQUIRE(sinceStart >= previous);
     previous = sinceStart;
+  }
+  if (!copyFile.IsEmpty()) {
+    wxTextFile copy;
+    REQUIRE(copy.Open(copyFile));
+    REQUIRE(copy.GetLineCount() == log->messages.size());
+    for (size_t i = 0; i < log->messages.size(); i++)
+      REQUIRE(copy.GetLine(i) == log->messages[i]);
   }
   delete log;
 }

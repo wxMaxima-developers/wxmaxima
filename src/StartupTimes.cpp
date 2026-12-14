@@ -20,14 +20,14 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 /*! \file
-
-/*! \file
   Where the time goes while wxMaxima starts up. See StartupTimes.h.
 */
 
 #include "StartupTimes.h"
 
+#include <wx/ffile.h>
 #include <wx/log.h>
+#include <wx/utils.h>
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -97,6 +97,13 @@ long QueryProcessAgeMs() {
 #endif
 }
 
+wxString StartupTimesFileFromEnvironment() {
+  wxString path;
+  if (!wxGetEnv(wxS("WXM_STARTUP_TIMES_FILE"), &path))
+    path.Clear();
+  return path;
+}
+
 struct StartupState {
   StartupState() : processAgeMs(QueryProcessAgeMs()) {}
   //! When this file was initialised
@@ -105,6 +112,11 @@ struct StartupState {
   const long processAgeMs;
   StartupClock::time_point previous = origin;
   bool firstMark = true;
+  /*! Where WXM_STARTUP_TIMES_FILE says the marks should be copied to, if anywhere
+
+    Read once, at static initialisation, so a mark costs no environment lookup.
+  */
+  const wxString copyToFile = StartupTimesFileFromEnvironment();
   std::mutex mutex;
 };
 
@@ -138,7 +150,18 @@ void LogStartupMark(const wxString &what) {
     state.previous = now;
     state.firstMark = false;
   }
-  wxLogMessage("%s", FormatMark(sinceStart, sincePrevious, what));
+  const wxString line = FormatMark(sinceStart, sincePrevious, what);
+  wxLogMessage("%s", line);
+  // The log window is hidden, and on MS Windows a GUI program's stdout doesn't
+  // reliably reach whoever started it (see the wxmaxima-packaging skill), so a
+  // file is the one channel CI can read the marks from on every platform.
+  if (!state.copyToFile.IsEmpty()) {
+    std::lock_guard<std::mutex> lock(state.mutex);
+    wxLogNull suppressFileErrors;
+    wxFFile file(state.copyToFile, wxS("a"));
+    if (file.IsOpened())
+      file.Write(line + wxS("\n"));
+  }
 }
 } // namespace
 
