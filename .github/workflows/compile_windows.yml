@@ -14,7 +14,7 @@ concurrency:
 
 env:
   BUILD_TYPE: Release
-  WXVERSION: 3.3.4
+  WXVERSION: 3.4.0
   # SignPath.io code signing. The organization id and the slugs are not secrets
   # (only the API token is); SignPath's own examples put them in the workflow.
   # SIGNPATH_SIGNING_POLICY is "test-signing" while we bring the pipeline up:

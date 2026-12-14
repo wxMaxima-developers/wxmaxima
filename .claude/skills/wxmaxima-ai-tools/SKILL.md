@@ -31,9 +31,10 @@ the maintainer found the AI tools only work reliably from that version on.
 It is done in CMake, not with `wxCHECK_VERSION()`, because the one variable
 decides the `#define`, the source list and the unit tests together. It
 overrides a plain variable, not the cache entry, so upgrading wxWidgets
-brings the feature back without touching the cache. **Since 2026-10 the Windows jobs (minGW and MSVC, which build wxWidgets
-themselves) use 3.3.4**, so they are the only CI jobs that compile the
-sidebar's code -- Ubuntu uses its 3.2 packages and leaves it out.
+brings the feature back without touching the cache. **The Windows jobs (minGW and MSVC, which build wxWidgets themselves) use
+wxWidgets 3.4.0 since 2026-12** (3.3.4 from 2026-10), so they (and the
+CLANGARM64 job, whose MSYS2 package is 3.4 too) compile the sidebar's code;
+Ubuntu uses its 3.2 packages and leaves it out.
 `test_AiProvider` is keyed on `WXM_AI_TOOLS_REQUESTED` instead, which keeps
 it running everywhere, but it only covers the provider JSON. On Linux, build
 against a 3.3.4 wxWidgets before trusting a change to
