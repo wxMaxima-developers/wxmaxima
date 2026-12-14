@@ -94,9 +94,10 @@ var searchData=
   ['userconfdir_91',['UserConfDir',['../classDirstructure.html#a098445ee58c9399ff512e3ed20137f5e',1,'Dirstructure::UserConfDir(const wxString &amp;userConfDir)'],['../classDirstructure.html#a41e6178b2f12bd89cf47cb1f83e44791',1,'Dirstructure::UserConfDir()']]],
   ['userinterface_92',['userInterface',['../TroubleshootingChecks_8h.html#a3fa2b64c6302995a783fc02c8eb83442a0f4b44022277e697023e52b244a0b70a',1,'wxm']]],
   ['username_93',['username',['../structAiCustomProviderConfig.html#aed1ce2315283c1f599a23b7fc60e5a37',1,'AiCustomProviderConfig']]],
-  ['userscalexmlflags_94',['UserScaleXMLFlags',['../classImgCellBase.html#a1884f0cf7de6785ddf33b1f1f3b48197',1,'ImgCellBase']]],
-  ['usesbasicauth_95',['UsesBasicAuth',['../classAiProvider.html#a11cd01901d7392b2ef5a814f79ab3323',1,'AiProvider']]],
-  ['usesvgchanged_96',['UsesvgChanged',['../classConfigDialogue.html#ac87a1da42c1b7996d250f5959bbef56f',1,'ConfigDialogue']]],
-  ['usetemplate_97',['UseTemplate',['../classwxPdfDocument.html#a16412846dd2d8ed61d21ae45d87c8a77',1,'wxPdfDocument::UseTemplate(int templateId)'],['../classwxPdfDocument.html#a87bdbbb88e5861dd6085311a52bd98f8',1,'wxPdfDocument::UseTemplate(int templateId, double x, double y, double width=0, double height=0)']]],
-  ['useuserlabels_98',['UseUserLabels',['../classConfiguration.html#ae7cc009bfac177678abcc37e3ccc566e',1,'Configuration']]]
+  ['userscalex_94',['userScaleX',['../structwxm_1_1TextExtentCache_1_1Context.html#ae8af9f9c725e760811aea612df51c201',1,'wxm::TextExtentCache::Context']]],
+  ['userscalexmlflags_95',['UserScaleXMLFlags',['../classImgCellBase.html#a1884f0cf7de6785ddf33b1f1f3b48197',1,'ImgCellBase']]],
+  ['usesbasicauth_96',['UsesBasicAuth',['../classAiProvider.html#a11cd01901d7392b2ef5a814f79ab3323',1,'AiProvider']]],
+  ['usesvgchanged_97',['UsesvgChanged',['../classConfigDialogue.html#ac87a1da42c1b7996d250f5959bbef56f',1,'ConfigDialogue']]],
+  ['usetemplate_98',['UseTemplate',['../classwxPdfDocument.html#a87bdbbb88e5861dd6085311a52bd98f8',1,'wxPdfDocument::UseTemplate(int templateId, double x, double y, double width=0, double height=0)'],['../classwxPdfDocument.html#a16412846dd2d8ed61d21ae45d87c8a77',1,'wxPdfDocument::UseTemplate(int templateId)']]],
+  ['useuserlabels_99',['UseUserLabels',['../classConfiguration.html#ae7cc009bfac177678abcc37e3ccc566e',1,'Configuration']]]
 ];

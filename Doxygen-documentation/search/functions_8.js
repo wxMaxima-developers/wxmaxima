@@ -58,9 +58,10 @@ var searchData=
   ['hidesidebar_55',['HideSidebar',['../classMcpTools.html#a6d4f36b88efb763e6c06d5fca207d03e',1,'McpTools']]],
   ['hidetree_56',['HideTree',['../classGroupCell.html#aa79c40d6d88603e83be78a30e5ba190d',1,'GroupCell']]],
   ['historydclick_57',['HistoryDClick',['../classwxMaxima.html#a779cec517fcd3071172c32d05e7b17af',1,'wxMaxima']]],
-  ['holdssvgrendering_58',['HoldsSvgRendering',['../classImage.html#aa037d990c0708222b49afcd2548bc8d7',1,'Image']]],
-  ['horizontalscrollbarrect_59',['HorizontalScrollbarRect',['../classMatrCell.html#aef348a203ec2890b5fbd1798e0b2944d',1,'MatrCell']]],
-  ['hostallowed_60',['HostAllowed',['../McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76',1,'wxm::mcp']]],
-  ['htmlexportselfcontained_61',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
-  ['htmlhasanchor_62',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]]
+  ['hits_58',['Hits',['../classwxm_1_1TextExtentCache.html#a698685fa6c5a55dc0c5593bb9f06a32c',1,'wxm::TextExtentCache']]],
+  ['holdssvgrendering_59',['HoldsSvgRendering',['../classImage.html#aa037d990c0708222b49afcd2548bc8d7',1,'Image']]],
+  ['horizontalscrollbarrect_60',['HorizontalScrollbarRect',['../classMatrCell.html#aef348a203ec2890b5fbd1798e0b2944d',1,'MatrCell']]],
+  ['hostallowed_61',['HostAllowed',['../McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76',1,'wxm::mcp']]],
+  ['htmlexportselfcontained_62',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
+  ['htmlhasanchor_63',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]]
 ];

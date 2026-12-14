@@ -73,6 +73,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li>Large outputs appear noticeably faster: laying out the output of expand((x+y+z)^15) took a quarter of the time it did, because text sizes are now measured once per font and worksheet instead of once per cell.</li>
 <li>Faster start: the Greek and symbols sidebars check which characters the fonts can show, which took about half of <a class="el" href="classwxMaxima.html">wxMaxima</a>'s start-up time on Linux. The check is now about ten times faster, and its result is saved again (settings written while the last window closed were never saved).</li>
 <li>The log window (View &gt; Toggle Log Window, or &ndash;logtostderr) lists how long each step of the start-up took, from the creation of the process until <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s first prompt.</li>
 <li>An image that can't be decoded says why again (e.g. "PNG: image is

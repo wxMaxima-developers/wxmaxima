@@ -89,13 +89,14 @@ var searchData=
   ['history_2eh_86',['History.h',['../History_8h.html',1,'']]],
   ['historydclick_87',['HistoryDClick',['../classwxMaxima.html#a779cec517fcd3071172c32d05e7b17af',1,'wxMaxima']]],
   ['historyentry_88',['HistoryEntry',['../classEditorCell_1_1History_1_1HistoryEntry.html',1,'EditorCell::History']]],
-  ['holdssvgrendering_89',['HoldsSvgRendering',['../classImage.html#aa037d990c0708222b49afcd2548bc8d7',1,'Image']]],
-  ['horizontalscrollbarrect_90',['HorizontalScrollbarRect',['../classMatrCell.html#aef348a203ec2890b5fbd1798e0b2944d',1,'MatrCell']]],
-  ['hostallowed_91',['HostAllowed',['../McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76',1,'wxm::mcp']]],
-  ['htmlexportformat_92',['htmlExportFormat',['../classConfiguration.html#ae285be0c26dbdd7a86eac37c9cebdd7d',1,'Configuration']]],
-  ['htmlexportformats_93',['htmlExportFormats',['../classConfigDialogue.html#ad25b60509b8711db5f1fb118b88b2d95',1,'ConfigDialogue']]],
-  ['htmlexportselfcontained_94',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
-  ['htmlhasanchor_95',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]],
-  ['huffmancode_96',['HuffmanCode',['../structHuffmanCode.html',1,'']]],
-  ['huffmantreegroup_97',['HuffmanTreeGroup',['../structHuffmanTreeGroup.html',1,'']]]
+  ['hits_89',['Hits',['../classwxm_1_1TextExtentCache.html#a698685fa6c5a55dc0c5593bb9f06a32c',1,'wxm::TextExtentCache']]],
+  ['holdssvgrendering_90',['HoldsSvgRendering',['../classImage.html#aa037d990c0708222b49afcd2548bc8d7',1,'Image']]],
+  ['horizontalscrollbarrect_91',['HorizontalScrollbarRect',['../classMatrCell.html#aef348a203ec2890b5fbd1798e0b2944d',1,'MatrCell']]],
+  ['hostallowed_92',['HostAllowed',['../McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76',1,'wxm::mcp']]],
+  ['htmlexportformat_93',['htmlExportFormat',['../classConfiguration.html#ae285be0c26dbdd7a86eac37c9cebdd7d',1,'Configuration']]],
+  ['htmlexportformats_94',['htmlExportFormats',['../classConfigDialogue.html#ad25b60509b8711db5f1fb118b88b2d95',1,'ConfigDialogue']]],
+  ['htmlexportselfcontained_95',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
+  ['htmlhasanchor_96',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]],
+  ['huffmancode_97',['HuffmanCode',['../structHuffmanCode.html',1,'']]],
+  ['huffmantreegroup_98',['HuffmanTreeGroup',['../structHuffmanTreeGroup.html',1,'']]]
 ];

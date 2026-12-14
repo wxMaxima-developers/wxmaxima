@@ -62,8 +62,9 @@ var searchData=
   ['container_5finput_5fadapter_5ffactory_3c_20containertype_2c_20void_5ft_3c_20decltype_28begin_28std_3a_3adeclval_3c_20containertype_20_3e_28_29_29_2c_20end_28std_3a_3adeclval_3c_20containertype_20_3e_28_29_29_29_3e_20_3e_59',['container_input_adapter_factory&lt; ContainerType, void_t&lt; decltype(begin(std::declval&lt; ContainerType &gt;()), end(std::declval&lt; ContainerType &gt;()))&gt; &gt;',['../structdetail_1_1container__input__adapter__factory__impl_1_1container__input__adapter__factory_3983614ac0e8828aa386ca24b1ddc2bd1.html',1,'detail::container_input_adapter_factory_impl']]],
   ['containselementmatcher_60',['ContainsElementMatcher',['../structCatch_1_1Matchers_1_1Vector_1_1ContainsElementMatcher.html',1,'Catch::Matchers::Vector']]],
   ['containsmatcher_61',['ContainsMatcher',['../structCatch_1_1Matchers_1_1StdString_1_1ContainsMatcher.html',1,'Catch::Matchers::StdString::ContainsMatcher'],['../structCatch_1_1Matchers_1_1Vector_1_1ContainsMatcher.html',1,'Catch::Matchers::Vector::ContainsMatcher&lt; T, AllocComp, AllocMatch &gt;']]],
-  ['coordstruct_62',['CoordStruct',['../structCoordStruct.html',1,'']]],
-  ['counts_63',['Counts',['../structCatch_1_1Counts.html',1,'Catch']]],
-  ['csvexportwiz_64',['CsvExportWiz',['../classCsvExportWiz.html',1,'']]],
-  ['csvimportwiz_65',['CsvImportWiz',['../classCsvImportWiz.html',1,'']]]
+  ['context_62',['Context',['../structwxm_1_1TextExtentCache_1_1Context.html',1,'wxm::TextExtentCache']]],
+  ['coordstruct_63',['CoordStruct',['../structCoordStruct.html',1,'']]],
+  ['counts_64',['Counts',['../structCatch_1_1Counts.html',1,'Catch']]],
+  ['csvexportwiz_65',['CsvExportWiz',['../classCsvExportWiz.html',1,'']]],
+  ['csvimportwiz_66',['CsvImportWiz',['../classCsvImportWiz.html',1,'']]]
 ];
