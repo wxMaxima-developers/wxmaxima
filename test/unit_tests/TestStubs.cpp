@@ -7,6 +7,7 @@
 #include "CellPtr.cpp"
 #include "TextStyle.cpp"
 #include "FontVariantCache.cpp"
+#include "TextExtentCache.cpp"
 #include "TypstMarkup.cpp"
 
 #if !DISABLE_CELLPOINTER_STUBS

@@ -1,5 +1,9 @@
 # Current development version
 
+- Large outputs appear noticeably faster: laying out the output of
+  expand((x+y+z)^15) took a quarter of the time it did, because text
+  sizes are now measured once per font and worksheet instead of once per
+  cell.
 - Faster start: the Greek and symbols sidebars check which characters the
   fonts can show, which took about half of wxMaxima's start-up time on
   Linux. The check is now about ten times faster, and its result is saved

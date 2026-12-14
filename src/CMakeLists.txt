@@ -174,6 +174,7 @@ set(SOURCE_FILES
     FileOpenKind.cpp
     GnuplotProgram.cpp
     FontRenderabilityCache.cpp
+    TextExtentCache.cpp
     AttachmentSource.cpp
     Image.cpp
     MainMenuBar.cpp
