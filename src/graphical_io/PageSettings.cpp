@@ -63,9 +63,9 @@ double Clamp(double value, double lo, double hi) {
 
 //! Reads a number from an attribute, or keeps the default if it isn't one
 void ReadDouble(const wxXmlNode *root, const wxString &name, double &value) {
-  double read;
-  if (root->GetAttribute(name).ToCDouble(&read))
-    value = read;
+  double number;
+  if (root->GetAttribute(name).ToCDouble(&number))
+    value = number;
 }
 } // namespace
 
