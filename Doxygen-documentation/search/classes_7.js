@@ -17,6 +17,7 @@ var searchData=
   ['genwizpanel_14',['GenWizPanel',['../classGenWizPanel.html',1,'']]],
   ['gifdataobject_15',['GifDataObject',['../classAnimationCell_1_1GifDataObject.html',1,'AnimationCell']]],
   ['glyph_16',['Glyph',['../classwoff2_1_1Glyph.html',1,'woff2']]],
-  ['greeksidebar_17',['GreekSidebar',['../classGreekSidebar.html',1,'']]],
-  ['groupcell_18',['GroupCell',['../classGroupCell.html',1,'']]]
+  ['glyphprobe_17',['GlyphProbe',['../classGlyphProbe.html',1,'']]],
+  ['greeksidebar_18',['GreekSidebar',['../classGreekSidebar.html',1,'']]],
+  ['groupcell_19',['GroupCell',['../classGroupCell.html',1,'']]]
 ];
