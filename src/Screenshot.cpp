@@ -31,6 +31,7 @@
 #include <wx/defs.h>
 #include <wx/tokenzr.h>
 #include <algorithm>
+#include <utility>
 
 std::optional<wxm::ScreenshotTarget>
 wxm::ParseScreenshotTarget(const wxString &text) {
@@ -190,7 +191,7 @@ std::optional<wxm::AnimationStep> wxm::ParseAnimationStep(const wxString &text) 
     if (rest.IsEmpty())
       return std::nullopt;
     step.kind = AnimationStep::Kind::Type;
-    step.text = rest;
+    step.text = std::move(rest);
     return step;
   }
   if (text.StartsWith(wxS("key:"), &rest)) {
@@ -263,7 +264,7 @@ wxm::ReadScreenshotScene(const wxConfigBase &config, wxString *error) {
       const auto step = ParseAnimationStep(text);
       if (!step) {
         if (error)
-          *error = wxString::Format(wxS("%s: \"%s\" is no step."), key, text);
+          *error = wxString::Format(wxS("%s: \"%s\" is no step."), key, std::move(text));
         return std::nullopt;
       }
       animation.steps.push_back(*step);

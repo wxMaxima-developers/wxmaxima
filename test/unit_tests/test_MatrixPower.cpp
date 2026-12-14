@@ -103,28 +103,28 @@ SCENARIO("A matrix power draws its exponent between angle brackets") {
   REQUIRE(matrixExpt->IsMatrix());
   REQUIRE(!plainExpt->IsMatrix());
 
-  const Cell *open = matrixExpt->GetInnerCell(5);
+  const Cell *opening = matrixExpt->GetInnerCell(5);
   const Cell *exponent = matrixExpt->GetInnerCell(3);
   const Cell *close = matrixExpt->GetInnerCell(6);
-  REQUIRE(open != nullptr);
+  REQUIRE(opening != nullptr);
   REQUIRE(close != nullptr);
 
   THEN("the brackets are the angle brackets Maxima's own display uses") {
-    CHECK(open->ToString() == wxS("⟨"));
+    CHECK(opening->ToString() == wxS("⟨"));
     CHECK(close->ToString() == wxS("⟩"));
   }
   THEN("they take room") {
-    CHECK(open->GetWidth() > 0);
+    CHECK(opening->GetWidth() > 0);
     CHECK(close->GetWidth() > 0);
     CHECK(matrixExpt->GetWidth() ==
-          plainExpt->GetWidth() + open->GetWidth() + close->GetWidth());
+          plainExpt->GetWidth() + opening->GetWidth() + close->GetWidth());
   }
   THEN("they enclose the exponent") {
     CHECK(exponent->GetCurrentPoint().x ==
-          open->GetCurrentPoint().x + open->GetWidth());
+          opening->GetCurrentPoint().x + opening->GetWidth());
     CHECK(close->GetCurrentPoint().x ==
           exponent->GetCurrentPoint().x + exponent->GetWidth());
-    CHECK(open->GetCurrentPoint().y == exponent->GetCurrentPoint().y);
+    CHECK(opening->GetCurrentPoint().y == exponent->GetCurrentPoint().y);
     CHECK(close->GetCurrentPoint().y == exponent->GetCurrentPoint().y);
   }
   THEN("hovering over it says what a matrix power is") {

@@ -382,6 +382,26 @@ SCENARIO("An image file that yields no data says why") {
       CHECK(image.m_invalidBitmapMessage == _("The file is empty."));
     }
   }
+  GIVEN("a file that isn't an image") {
+    wxString name = dir + wxS("/garbage.png");
+    {
+      wxFile f(name, wxFile::write);
+      f.Write(wxS("This is not a PNG file, just some text."));
+    }
+    // Load it on a worker thread, as the worksheet does: only there is
+    // the decoder's message collected (see ImageLoadLog in Image.cpp).
+    const bool usedThreads = Configuration::UseThreads();
+    Configuration::UseThreads(true);
+    Image image(&config, name, AttachmentSource(), false);
+    const auto failure = image.GetLoadFailureKind(); // waits for the worker
+    Configuration::UseThreads(usedThreads);
+    THEN("the image is invalid, and says what the decoder reported") {
+      // The reason used to be read from a wxLogBuffer that was never made a
+      // log target, so it was always empty.
+      CHECK(failure == Image::LoadFailureKind::DecodeFailed);
+      CHECK(!wxString(image.m_invalidBitmapMessage).Trim().IsEmpty());
+    }
+  }
   GIVEN("a valid image file whose name has two extensions") {
     wxString name = dir + wxS("/test.png.png");
     {

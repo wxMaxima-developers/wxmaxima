@@ -25,6 +25,7 @@
 #include "ScreenshotRecorder.h"
 #include <wx/log.h>
 #include <wx/uiaction.h>
+#include <array>
 #include <utility>
 
 namespace {
@@ -118,8 +119,8 @@ void wxm::ScreenshotRecorder::OnTimer(wxTimerEvent &) {
     wxUIActionSimulator input;
     // Text() presses Shift for the characters that need it on a US
     // keyboard, which is how the X server's keymap is set up by Xvfb.
-    const char text[2] = {static_cast<char>(ch), '\0'};
-    if ((ch >= 128) || !input.Text(text))
+    const std::array<char, 2> text = {static_cast<char>(ch), '\0'};
+    if ((ch >= 128) || !input.Text(text.data()))
       wxLogMessage(wxS("Animation: cannot type \"%c\""), ch);
     m_timer.StartOnce(m_animation.typingMs);
     return;

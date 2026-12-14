@@ -27,8 +27,20 @@
 # the fix belongs in wxMaxima (if Maxima's change is intended) or in a
 # Maxima bug report (if it isn't) -- never in loosening the test.
 
-# wxm_add_maxima_contract_test(<name> RAW|WXMATHML <input> <regex>)
+# wxm_add_maxima_contract_test(<name> RAW|WXMATHML <input> <regex> [TIMEOUT <s>])
+#
+# TIMEOUT (default 120 s) is ctest's limit. check-wxMathML.cmake kills
+# Maxima itself 20 s earlier, so that the test fails with Maxima's output
+# instead of being killed without any. Both limits must come from this one
+# value: when only ctest's was raised (set_tests_properties ... TIMEOUT 300),
+# the script still killed Maxima after 100 s, and draw_default_options failed
+# on Ubuntu 26.04, where loading draw alone takes about 90 s (2026-12-10).
 function(wxm_add_maxima_contract_test name mode input regex)
+  cmake_parse_arguments(PARSE_ARGV 4 arg "" "TIMEOUT" "")
+  if(NOT arg_TIMEOUT)
+    set(arg_TIMEOUT 120)
+  endif()
+  math(EXPR maxima_timeout "${arg_TIMEOUT} - 20")
   set(dir "${CMAKE_CURRENT_BINARY_DIR}/maxima_contract_tests")
   file(WRITE "${dir}/${name}.mac" "${input}\n")
   file(WRITE "${dir}/${name}.regex" "${regex}")
@@ -45,14 +57,14 @@ function(wxm_add_maxima_contract_test name mode input regex)
             "-DMAXIMA=${MAXIMA}"
             "-DWXMATHML_LISP=${CMAKE_SOURCE_DIR}/src/wxMathML.lisp"
             "-DRAW_MAXIMA=${raw}"
-            -DMAXIMA_TIMEOUT=100
+            -DMAXIMA_TIMEOUT=${maxima_timeout}
             "-DINPUT_FILE=${dir}/${name}.mac"
             "-DREGEX_FILE=${dir}/${name}.regex"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/check-wxMathML.cmake")
   set_tests_properties(maxima_contract_${name} PROPERTIES
     LABELS maxima_contract
     SKIP_REGULAR_EXPRESSION "CONTRACT-SKIP"
-    TIMEOUT 120)
+    TIMEOUT ${arg_TIMEOUT})
 endfunction()
 
 # Maxima's internal Lisp functions wxMathML.lisp calls or replaces. A missing
@@ -185,9 +197,9 @@ wxm_add_maxima_contract_test(draw_default_options RAW
   "load(draw)$
 set_draw_defaults(color=red)$
 :lisp (format t \"~&CONTRACT-DRAW-DEFAULTS:~(~a~)~%\" (mapcar #'cadr *user-gr-default-options*))"
-  "CONTRACT-DRAW-DEFAULTS:\\(\\$color\\)")
+  "CONTRACT-DRAW-DEFAULTS:\\(\\$color\\)"
+  TIMEOUT 300)
 # Loading draw alone takes 90 s with GCL 2.7 (Ubuntu 26.04's Maxima 5.49,
 # compile_latest_and_test: 89 s on main, 2026-12-01) and went over 120 s while
 # other tests ran in parallel (PR #2702). The assertion is unchanged; only the
 # time it may take is.
-set_tests_properties(maxima_contract_draw_default_options PROPERTIES TIMEOUT 300)

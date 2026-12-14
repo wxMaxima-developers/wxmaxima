@@ -25,6 +25,7 @@
 
 #include "GnuplotPdf.h"
 
+#include <utility>
 #include <vector>
 #include <wx/filename.h>
 #include <wx/regex.h>
@@ -65,7 +66,7 @@ std::vector<wxString> SplitStatements(const wxString &line) {
     } else
       current += ch;
   }
-  statements.push_back(current);
+  statements.push_back(std::move(current));
   return statements;
 }
 
