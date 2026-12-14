@@ -108,6 +108,9 @@ public:
 
     //! The context a screen DC measures in
     static Context ForScreen(const wxDC &dc);
+    /*! The context a screen DC measures in, with its resolution and content
+      scale factor already known (asking the DC for them is slow) */
+    static Context ForScreen(const wxDC &dc, wxSize ppi, double contentScale);
     //! The context Configuration::TextExtent() measures paper text in
     static Context ForPaper(double zoom, double pageScale, long layoutDpi);
   };
