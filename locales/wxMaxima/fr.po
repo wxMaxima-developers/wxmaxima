@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wxmaxima-gui\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:54+0100\n"
+"POT-Creation-Date: 2026-12-14 20:51+0000\n"
 "PO-Revision-Date: 2026-12-14 17:31+0100\n"
 "Last-Translator: Michel Gosse <michel.gosse@free.fr>\n"
 "Language-Team: French\n"
@@ -98,88 +98,88 @@ msgstr "      -l <nom>"
 msgid "      -u <versionnumber>"
 msgstr "      -u <numéro de version>"
 
-#: ../../src/Configuration.cpp:1850
+#: ../../src/Configuration.cpp:1874
 #, c-format
 msgid "  Cells converted to 2D: %ld"
 msgstr "  Cellules converties en affichage 2D : %ld"
 
-#: ../../src/Configuration.cpp:1849
+#: ../../src/Configuration.cpp:1873
 #, c-format
 msgid "  Cells converted to linear: %ld"
 msgstr "  Cellules converties en affichage linéaire : %ld"
 
-#: ../../src/Configuration.cpp:1851
+#: ../../src/Configuration.cpp:1875
 #, c-format
 msgid "  Cells drawn at the wrong font size: %ld"
 msgstr "  Cellules affichées avec une taille de police incorrecte : %ld"
 
-#: ../../src/Configuration.cpp:1841
+#: ../../src/Configuration.cpp:1865
 #, c-format
 msgid "  Font cache hits: %ld"
 msgstr "  Occurrences trouvées dans le cache des polices : %ld"
 
-#: ../../src/Configuration.cpp:1842
+#: ../../src/Configuration.cpp:1866
 #, c-format
 msgid "  Font cache misses: %ld"
 msgstr "  Échecs de recherche dans le cache des polices : %ld"
 
-#: ../../src/Configuration.cpp:1853
+#: ../../src/Configuration.cpp:1877
 #, c-format
 msgid "  Full-window worksheet repaints: %ld"
 msgstr " Actualisations complètes de la feuille de calcul : %ld"
 
-#: ../../src/Configuration.cpp:1837
+#: ../../src/Configuration.cpp:1861
 #, c-format
 msgid "  Manual anchors from built-in: %ld"
 msgstr " Ancres manuelles venant des éléments intégrés : %ld"
 
-#: ../../src/Configuration.cpp:1838
+#: ../../src/Configuration.cpp:1862
 #, c-format
 msgid "  Manual anchors from cache: %ld"
 msgstr " Ancres manuelles du cache : %ld"
 
-#: ../../src/Configuration.cpp:1839
+#: ../../src/Configuration.cpp:1863
 #, c-format
 msgid "  Manual anchors self-compiled: %ld"
 msgstr " Ancres manuelles compilées en interne : %ld"
 
-#: ../../src/Configuration.cpp:1840
+#: ../../src/Configuration.cpp:1864
 #, c-format
 msgid "  Maxima processes spawned: %ld"
 msgstr " Processus Maxima lancés : %ld"
 
-#: ../../src/Configuration.cpp:1847
+#: ../../src/Configuration.cpp:1871
 #, c-format
 msgid "  Recalculation needed - Cells appended: %ld"
 msgstr " Recalcul nécessaire — cellules ajoutées : %ld"
 
-#: ../../src/Configuration.cpp:1846
+#: ../../src/Configuration.cpp:1870
 #, c-format
 msgid "  Recalculation needed - Config changed: %ld"
 msgstr " Recalcul nécessaire — configuration modifiée : %ld"
 
-#: ../../src/Configuration.cpp:1848
+#: ../../src/Configuration.cpp:1872
 #, c-format
 msgid "  Recalculation needed - Editor dirty: %ld"
 msgstr ""
 " Recalcul nécessaire — modifications non enregistrées dans l’éditeur : %ld"
 
-#: ../../src/Configuration.cpp:1843
+#: ../../src/Configuration.cpp:1867
 #, c-format
 msgid "  Recalculation needed - Font invalid: %ld"
 msgstr " Recalcul nécessaire — police de caractères non valide : %ld"
 
-#: ../../src/Configuration.cpp:1845
+#: ../../src/Configuration.cpp:1869
 #, c-format
 msgid "  Recalculation needed - Font mismatch: %ld"
 msgstr " Recalcul nécessaire — incohérence de police : %ld"
 
-#: ../../src/Configuration.cpp:1844
+#: ../../src/Configuration.cpp:1868
 #, c-format
 msgid "  Recalculation needed - Size invalid: %ld"
 msgstr " Recalcul nécessaire — taille de police non valide : %ld"
 
-#: ../../src/Configuration.cpp:1852
+#: ../../src/Configuration.cpp:1876
 #, c-format
 msgid "  Worksheet repaints: %ld"
 msgstr "  Actualisation de la feuille de calcul : %ld"
@@ -189,7 +189,7 @@ msgid " (File format (WXM version 1, first line of the file) not recognized)"
 msgstr ""
 " (Format de fichier non reconnu (version WXM 1, première ligne du fichier))"
 
-#: ../../src/cells/AnimationCell.cpp:433 ../../src/cells/GroupCell.cpp:1886
+#: ../../src/cells/AnimationCell.cpp:433 ../../src/cells/GroupCell.cpp:1894
 #: ../../src/cells/ImgCell.cpp:223 ../../src/cells/ImgCell.cpp:225
 #: ../../src/cells/ImgCell.cpp:227 ../../src/cells/ImgCell.cpp:234
 msgid " (Graphics) "
@@ -245,7 +245,11 @@ msgid ""
 "\"%s\" might be a program. wxMaxima doesn't open such files, as a worksheet "
 "can come from anybody. Save it with \"Save Attachment As...\" instead, if "
 "you trust it."
-msgstr "« %s » est peut-être un programme. wxMaxima n’ouvre pas de tels fichiers, car une feuille de travail peut provenir de n’importe qui. Enregistrez-le plutôt avec « Enregistrer la pièce jointe sous... » si vous lui faites confiance."
+msgstr ""
+"« %s » est peut-être un programme. wxMaxima n’ouvre pas de tels fichiers, "
+"car une feuille de travail peut provenir de n’importe qui. Enregistrez-le "
+"plutôt avec « Enregistrer la pièce jointe sous... » si vous lui faites "
+"confiance."
 
 #: ../../src/MaximaCommandMenus.cpp:3511
 msgid ""
@@ -700,11 +704,11 @@ msgstr "(Personnalisé)"
 msgid "(Image)"
 msgstr "(Image)"
 
-#: ../../src/MathParser.cpp:1545
+#: ../../src/MathParser.cpp:1547
 msgid "(Invalid XML from maxima)"
 msgstr "(XML invalide provenant de maxima)"
 
-#: ../../src/cells/GroupCell.cpp:729
+#: ../../src/cells/GroupCell.cpp:737
 msgid "(Layout took too long and was suppressed)"
 msgstr "(La mise en page a pris trop de temps et a été supprimée)"
 
@@ -781,7 +785,9 @@ msgstr "--export nécessite exactement un fichier à exporter.\n"
 #, c-format
 msgid ""
 "--export: the name of %s has to end in .html, .tex, .typ, .pdf or .mac.\n"
-msgstr "--export : le nom de %s doit se terminer par .html, .tex, .typ, .pdf ou .mac.\n"
+msgstr ""
+"--export : le nom de %s doit se terminer par .html, .tex, .typ, .pdf "
+"ou .mac.\n"
 
 #: ../../src/MaximaOutputAppender.cpp:118
 msgid ""
@@ -894,7 +900,7 @@ msgstr "Il manque l’argument d’une commande LaTeX."
 msgid "A MathML <%s> element has the wrong number of children."
 msgstr "Un élément MathML <%s> a un nombre incorrect d’enfants."
 
-#: ../../src/cells/GroupCell.cpp:2739
+#: ../../src/cells/GroupCell.cpp:2747
 msgid "A Maxima input cell with its output"
 msgstr "Une cellule de saisie Maxima avec sa sortie"
 
@@ -923,7 +929,7 @@ msgstr "Il manque le délimiteur d’un \\left ou d’un \\right."
 msgid "A \\right has no matching \\left."
 msgstr "Un \\right n’a pas de \\left correspondant."
 
-#: ../../src/cells/TextCell.cpp:252
+#: ../../src/cells/TextCell.cpp:261
 msgid ""
 "A command or number wasn't preceded by a \":\", a \"$\", a \";\" or a \","
 "\".\n"
@@ -938,7 +944,7 @@ msgstr ""
 msgid "A derivative d/dx has nothing to differentiate."
 msgstr "Une dérivée d/dx n’a rien à dériver."
 
-#: ../../src/cells/GroupCell.cpp:2766
+#: ../../src/cells/GroupCell.cpp:2774
 msgid "A file attached to the worksheet"
 msgstr "Un fichier joint à la feuille de travail"
 
@@ -946,7 +952,9 @@ msgstr "Un fichier joint à la feuille de travail"
 msgid ""
 "A file attached to this worksheet. Double-click it to open it, or right-"
 "click it to save it elsewhere."
-msgstr "Un fichier joint à cette feuille de travail. Double-cliquez dessus pour l’ouvrir, ou cliquez dessus avec le bouton droit pour l’enregistrer ailleurs."
+msgstr ""
+"Un fichier joint à cette feuille de travail. Double-cliquez dessus pour "
+"l’ouvrir, ou cliquez dessus avec le bouton droit pour l’enregistrer ailleurs."
 
 #: ../../src/wxMaxima.cpp:3234
 #, c-format
@@ -969,7 +977,7 @@ msgstr "Une fonction qui renvoie des entiers positifs"
 msgid "A good example equation would be x^2+y^2=1"
 msgstr "Un bon exemple d'une telle équation serait x^2+y^2=1"
 
-#: ../../src/cells/GroupCell.cpp:2754 ../../src/cells/GroupCell.cpp:2757
+#: ../../src/cells/GroupCell.cpp:2762 ../../src/cells/GroupCell.cpp:2765
 msgid "A heading"
 msgstr "Un en-tête"
 
@@ -1047,7 +1055,7 @@ msgid "A matrix in which each row is a set of variables"
 msgstr ""
 "Une matrice dans laquelle chaque ligne représente un ensemble de variables"
 
-#: ../../src/cells/ExptCell.cpp:90
+#: ../../src/cells/ExptCell.cpp:94
 msgid ""
 "A matrix power: A^^n is A.A. ... .A (n times), the non-commutative product. "
 "A^n would instead raise every element of A to the n-th power."
@@ -1067,7 +1075,7 @@ msgstr ""
 "aussi les résultats de vos calculs. Lors de l’enregistrement de votre "
 "document, sélectionnez le format 'Document complet (format *.wxmx)'."
 
-#: ../../src/cells/GroupCell.cpp:2736
+#: ../../src/cells/GroupCell.cpp:2744
 msgid "A page break"
 msgstr "Un saut de page"
 
@@ -1111,7 +1119,7 @@ msgstr ""
 msgid "A search-and-replace for equations"
 msgstr "Un rechercher-remplacer pour les équations"
 
-#: ../../src/cells/EditorCell.cpp:5701 ../../src/cells/GroupCell.cpp:2745
+#: ../../src/cells/EditorCell.cpp:5701 ../../src/cells/GroupCell.cpp:2753
 msgid "A section heading"
 msgstr "Un titre de section"
 
@@ -1127,7 +1135,7 @@ msgstr "Un titre de sous-sous-sous-sous-section"
 msgid "A sub-sub-subsection heading"
 msgstr "Un titre de sous-sous-sous-section"
 
-#: ../../src/cells/EditorCell.cpp:5707 ../../src/cells/GroupCell.cpp:2751
+#: ../../src/cells/EditorCell.cpp:5707 ../../src/cells/GroupCell.cpp:2759
 msgid "A sub-subsection heading"
 msgstr "Un titre de sous-sous-section"
 
@@ -1135,7 +1143,7 @@ msgstr "Un titre de sous-sous-section"
 msgid "A subscript has nothing to attach to."
 msgstr "Un indice n’a rien auquel se rattacher."
 
-#: ../../src/cells/EditorCell.cpp:5704 ../../src/cells/GroupCell.cpp:2748
+#: ../../src/cells/EditorCell.cpp:5704 ../../src/cells/GroupCell.cpp:2756
 msgid "A subsection heading"
 msgstr "Un titre de sous-section"
 
@@ -1156,7 +1164,7 @@ msgstr "Un exposant n’a rien auquel se rattacher."
 msgid "A symbol from the configuration dialogue"
 msgstr "Un symbole issu de la boîte de dialogue de configuration"
 
-#: ../../src/cells/GroupCell.cpp:2742
+#: ../../src/cells/GroupCell.cpp:2750
 msgid "A text cell"
 msgstr "Une cellule de texte"
 
@@ -1164,11 +1172,11 @@ msgstr "Une cellule de texte"
 msgid "A text control got the mouse focus"
 msgstr "Un contrôle de texte a reçu le focus de la souris"
 
-#: ../../src/cells/GroupCell.cpp:2760
+#: ../../src/cells/GroupCell.cpp:2768
 msgid "A title"
 msgstr "Un titre"
 
-#: ../../src/cells/TextCell.cpp:210
+#: ../../src/cells/TextCell.cpp:212
 msgid ""
 "A variable that can be assigned a number to.\n"
 "Often used by solve() and algsys(), if there is an infinite number of "
@@ -1178,7 +1186,7 @@ msgstr ""
 "Souvent utilisée par solve() et algsys() lorsqu’il existe une infinité de "
 "solutions."
 
-#: ../../src/cells/GroupCell.cpp:2769
+#: ../../src/cells/GroupCell.cpp:2777
 msgid "A worksheet cell"
 msgstr "Une cellule de la feuille de calcul"
 
@@ -1499,7 +1507,10 @@ msgstr "Toujours la couleur d’arrière-plan"
 msgid ""
 "An AI tool needs this password (token) to connect. It changes every time "
 "wxMaxima starts. Paste the following into the AI tool's MCP configuration:"
-msgstr "Un outil d’IA a besoin de ce mot de passe (jeton) pour se connecter. Il change à chaque démarrage de wxMaxima. Collez ce qui suit dans la configuration MCP de l’outil d’IA :"
+msgstr ""
+"Un outil d’IA a besoin de ce mot de passe (jeton) pour se connecter. Il "
+"change à chaque démarrage de wxMaxima. Collez ce qui suit dans la "
+"configuration MCP de l’outil d’IA :"
 
 #: ../../src/MathImport.cpp:800
 msgid "An \\end has no matching \\begin."
@@ -1518,7 +1529,7 @@ msgid "An ellipsis (...) has no single Maxima meaning."
 msgstr ""
 "Des points de suspension (...) n’ont pas de signification unique en Maxima."
 
-#: ../../src/cells/GroupCell.cpp:2763
+#: ../../src/cells/GroupCell.cpp:2771
 msgid "An image cell"
 msgstr "Une cellule image"
 
@@ -1534,7 +1545,7 @@ msgstr ""
 msgid "An integral needs either both limits or none."
 msgstr "Une intégrale a besoin soit de ses deux bornes, soit d’aucune."
 
-#: ../../src/cells/TextCell.cpp:215
+#: ../../src/cells/TextCell.cpp:217
 msgid "An integration constant."
 msgstr "Une constante d'intégration."
 
@@ -1682,7 +1693,7 @@ msgstr "Tableau"
 msgid "Arrays"
 msgstr "Tableaux"
 
-#: ../../src/cells/TextCell.cpp:225
+#: ../../src/cells/TextCell.cpp:230
 msgid ""
 "As calculating 0.1^12 demonstrates maxima by default doesn't tend to hide "
 "what looks like being the small error using floating-point numbers "
@@ -1749,7 +1760,9 @@ msgstr "Joindre un fichier..."
 msgid ""
 "Attach a file of any kind to the worksheet. It is saved inside the .wxmx "
 "file."
-msgstr "Joindre un fichier de n’importe quel type à la feuille de travail. Il est enregistré dans le fichier .wxmx."
+msgstr ""
+"Joindre un fichier de n’importe quel type à la feuille de travail. Il est "
+"enregistré dans le fichier .wxmx."
 
 #: ../../src/wxMaxima.cpp:1391
 msgid "Attach to the Worksheet"
@@ -1923,7 +1936,7 @@ msgstr ""
 msgid "Behind transparent parts of images"
 msgstr "Derrière les parties transparentes des images"
 
-#: ../../src/cells/TextCell.cpp:318
+#: ../../src/cells/TextCell.cpp:327
 msgid ""
 "Besides a division by 0 the reason for this error message can be a "
 "calculation that returns +/-infinity."
@@ -2063,7 +2076,7 @@ msgstr "Bug : La sortie HTML n'est pas au format XML valide"
 msgid "Bug: Math Cell that claims to have no group Cell it belongs to"
 msgstr "Bug : AltCopyTexts n’est pas implémenté pour les cellules de type %s"
 
-#: ../../src/Configuration.h:1164
+#: ../../src/Configuration.h:1177
 msgid "Bug: Maximum number of digits that is to be displayed is too low!"
 msgstr "Bug : Le nombre maximal de chiffres à afficher est trop petit !"
 
@@ -2071,7 +2084,7 @@ msgstr "Bug : Le nombre maximal de chiffres à afficher est trop petit !"
 msgid "Bug: Missing contents"
 msgstr "Bug : contenus manquants"
 
-#: ../../src/cells/GroupCell.cpp:1740
+#: ../../src/cells/GroupCell.cpp:1748
 msgid "Bug: No image counter to write to!"
 msgstr "Bug : aucun compteur d’image sur lequel écrire !"
 
@@ -2101,13 +2114,13 @@ msgstr ""
 "Bug : le presse-papiers n’est pas ouvert lors du collage dans une cellule de "
 "type édition"
 
-#: ../../src/cells/GroupCell.cpp:2852
+#: ../../src/cells/GroupCell.cpp:2860
 msgid "Bug: The predecessor to a GroupCell is not a GroupCell."
 msgstr ""
 "Bug : le prédécesseur d’une cellule de groupe n’est pas une cellule de "
 "groupe."
 
-#: ../../src/cells/GroupCell.cpp:2850
+#: ../../src/cells/GroupCell.cpp:2858
 msgid "Bug: The successor to a GroupCell is not a GroupCell."
 msgstr ""
 "Bug : le successeur d’une cellule de groupe n’est pas une cellule de groupe."
@@ -2152,7 +2165,7 @@ msgstr ""
 msgid "Bug: Unknown type of text"
 msgstr "Bug : type de texte inconnu"
 
-#: ../../src/cells/EditorCell.cpp:5113 ../../src/cells/TextCell.cpp:700
+#: ../../src/cells/EditorCell.cpp:5113 ../../src/cells/TextCell.cpp:729
 msgid "Bug: dc == NULL"
 msgstr "Bug: dc == NULL"
 
@@ -3206,7 +3219,7 @@ msgstr "Compléter le mot"
 msgid "Completely stop maxima and restart it"
 msgstr "Arrêter complètement Maxima et le redémarrer"
 
-#: ../../src/cells/TextCell.cpp:205
+#: ../../src/cells/TextCell.cpp:207
 msgid "Complex infinity."
 msgstr "Infini complexe."
 
@@ -3716,7 +3729,8 @@ msgstr "Corse"
 #: ../../src/worksheet/Worksheet.cpp:5454
 #, c-format
 msgid "Could not attach \"%s\": the file couldn't be read, or is empty."
-msgstr "Impossible de joindre « %s » : le fichier n’a pas pu être lu ou est vide."
+msgstr ""
+"Impossible de joindre « %s » : le fichier n’a pas pu être lu ou est vide."
 
 #: ../../src/ai/AiProvider.cpp:785 ../../src/ai/AiProvider.cpp:889
 msgid "Could not create the HTTP request."
@@ -4394,7 +4408,7 @@ msgstr "Division de nombres ou de polynômes"
 msgid "Divide polynomials"
 msgstr "Division de polynômes"
 
-#: ../../src/cells/TextCell.cpp:310
+#: ../../src/cells/TextCell.cpp:319
 msgid "Division by 0."
 msgstr "Division par 0."
 
@@ -4480,7 +4494,9 @@ msgstr "Ne pas évaluer l'expression entière"
 msgid ""
 "Don't know how to export to %s: the file name has to end "
 "in .html, .tex, .typ, .pdf or .mac."
-msgstr "Format d’exportation non reconnu pour %s : le nom du fichier doit se terminer par .html, .tex, .typ, .pdf ou .mac."
+msgstr ""
+"Format d’exportation non reconnu pour %s : le nom du fichier doit se "
+"terminer par .html, .tex, .typ, .pdf ou .mac."
 
 #: ../../src/worksheet/WorksheetContextMenu.cpp:785
 #: ../../src/worksheet/WorksheetContextMenu.cpp:918
@@ -4586,7 +4602,7 @@ msgstr ""
 "virgules entre parenthèses. Dans ce dernier cas, c'est le résultat de la "
 "dernière expression entre parenthèses qui est utilisé."
 
-#: ../../src/cells/TextCell.cpp:189
+#: ../../src/cells/TextCell.cpp:191
 msgid ""
 "Either negative or zero.\n"
 "A possible result of sign()."
@@ -4594,7 +4610,7 @@ msgstr ""
 "Soit négatif, soit nul.\n"
 "Résultat possible de sign()."
 
-#: ../../src/cells/TextCell.cpp:185
+#: ../../src/cells/TextCell.cpp:187
 msgid ""
 "Either positive or zero.\n"
 "A possible result of sign()."
@@ -4602,7 +4618,7 @@ msgstr ""
 "Soit positif, soit nul.\n"
 "Résultat possible de sign()."
 
-#: ../../src/cells/TextCell.cpp:181
+#: ../../src/cells/TextCell.cpp:183
 msgid ""
 "Either positive, negative or zero.\n"
 "Normally the result of sign() if the sign cannot be determined."
@@ -4659,7 +4675,7 @@ msgstr "Commande vide => nouvelle évaluation lancée"
 msgid "Enable:"
 msgstr "Autoriser :"
 
-#: ../../src/MathParser.cpp:1432
+#: ../../src/MathParser.cpp:1434
 #, c-format
 msgid "Encountered an unknown XML tag: <%s>"
 msgstr "Tag XML inconnu rencontré : <%s>"
@@ -5488,7 +5504,7 @@ msgstr "Nom du champ :"
 msgid "Fields:"
 msgstr "Champs :"
 
-#: ../../src/cells/GroupCell.cpp:2676
+#: ../../src/cells/GroupCell.cpp:2684
 #, c-format
 msgid "Figure %d:"
 msgstr "Figure %d:"
@@ -6553,7 +6569,7 @@ msgstr ""
 "applications mobiles qui sauvegardent le fichier fréquemment et "
 "l’enregistrent à la fermeture."
 
-#: ../../src/cells/TextCell.cpp:340
+#: ../../src/cells/TextCell.cpp:349
 msgid ""
 "If the thing maxima complains about actually looks like a polynomial you can "
 "try running it through ratdisrep() in order to fix that problem."
@@ -6890,11 +6906,11 @@ msgstr "Variable d’index :"
 msgid "Indonesian"
 msgstr "Indonésien"
 
-#: ../../src/cells/TextCell.cpp:199
+#: ../../src/cells/TextCell.cpp:201
 msgid "Infinitesimal above zero."
 msgstr "Infiniment petit au-dessus de zéro."
 
-#: ../../src/cells/TextCell.cpp:201
+#: ../../src/cells/TextCell.cpp:203
 msgid "Infinitesimal below zero."
 msgstr "Infiniment petit en-dessous de zéro."
 
@@ -7248,7 +7264,7 @@ msgstr "Introduire les valeurs actuelles des variables stockées dans la liste"
 msgid "Invalid RegEx!"
 msgstr "Expression rationnelle invalide !"
 
-#: ../../src/MathParser.cpp:1465
+#: ../../src/MathParser.cpp:1467
 #, c-format
 msgid "Invalid XML: %s"
 msgstr "XML invalide : %s"
@@ -8018,7 +8034,15 @@ msgid ""
 "cannot insert, edit or evaluate anything. It only accepts connections from "
 "this computer (localhost), and refuses requests from web pages served by "
 "other sites."
-msgstr "MCP (Model Context Protocol) est la manière dont les outils d’IA -- une application d’IA de bureau ou un assistant de programmation, par exemple -- demandent du contexte à un programme. Tant que ce serveur fonctionne, tout programme de cet ordinateur qui possède le mot de passe affiché ci-dessous peut lire les cellules de la feuille de travail, sa table des matières et ses variables surveillées. Il ne peut rien insérer, modifier ni évaluer. Le serveur n’accepte que les connexions de cet ordinateur (localhost) et refuse les requêtes provenant de pages web servies par d’autres sites."
+msgstr ""
+"MCP (Model Context Protocol) est la manière dont les outils d’IA -- une "
+"application d’IA de bureau ou un assistant de programmation, par exemple -- "
+"demandent du contexte à un programme. Tant que ce serveur fonctionne, tout "
+"programme de cet ordinateur qui possède le mot de passe affiché ci-dessous "
+"peut lire les cellules de la feuille de travail, sa table des matières et "
+"ses variables surveillées. Il ne peut rien insérer, modifier ni évaluer. Le "
+"serveur n’accepte que les connexions de cet ordinateur (localhost) et refuse "
+"les requêtes provenant de pages web servies par d’autres sites."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2160
 msgid "MCP server port:"
@@ -8121,7 +8145,7 @@ msgstr "Mathématiques par défaut"
 msgid "Math layout strategy"
 msgstr "Choix pour la disposition des formules mathématiques"
 
-#: ../../src/cells/Cell.cpp:1777
+#: ../../src/cells/Cell.cpp:1794
 msgid "Math output"
 msgstr "Sortie mathématique"
 
@@ -8276,7 +8300,14 @@ msgid ""
 "Its name isn't one of gnuplot's. Whatever sets Maxima's variable "
 "gnuplot_command (for example a package or a worksheet) decides which program "
 "this is. Run it?"
-msgstr "Maxima demande à wxMaxima d’exécuter le programme suivant comme gnuplot :\n\n%s\n\nSon nom n’est pas celui de gnuplot. Ce qui définit la variable gnuplot_command de Maxima (par exemple un paquet ou une feuille de travail) décide de quel programme il s’agit. L’exécuter ?"
+msgstr ""
+"Maxima demande à wxMaxima d’exécuter le programme suivant comme gnuplot :\n"
+"\n"
+"%s\n"
+"\n"
+"Son nom n’est pas celui de gnuplot. Ce qui définit la variable "
+"gnuplot_command de Maxima (par exemple un paquet ou une feuille de travail) "
+"décide de quel programme il s’agit. L’exécuter ?"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:362
 #, c-format
@@ -8714,7 +8745,7 @@ msgstr "Mettre Maxima dans une autre langue"
 msgid "Maxima to string"
 msgstr "Maxima en chaîne de caractères"
 
-#: ../../src/cells/TextCell.cpp:268
+#: ../../src/cells/TextCell.cpp:277
 msgid ""
 "Maxima tried to find out where between two points a curve crosses the zero "
 "line. Since the curve is on the same side of the zero line in both points "
@@ -9113,11 +9144,11 @@ msgstr "Méthodes pour générer une matrice"
 msgid "Middle-click clipboard data: %s"
 msgstr "Données du presse-papiers lors d'un clic milieu : %s"
 
-#: ../../src/cells/TextCell.cpp:316
+#: ../../src/cells/TextCell.cpp:325
 msgid "Might also indicate a missing multiplication sign (\"*\")."
 msgstr "Peut également indiquer un signe de multiplication (« * ») manquant."
 
-#: ../../src/cells/TextCell.cpp:336
+#: ../../src/cells/TextCell.cpp:345
 msgid ""
 "Might be caused by reading an csv file with an empty last line:\n"
 "Technically that line can be described as having the length 0 which differs "
@@ -9169,7 +9200,7 @@ msgstr ""
 "Cela n’affecte que ce qui est affiché à l’écran et imprimé, pas les images "
 "elles-mêmes."
 
-#: ../../src/cells/TextCell.cpp:258
+#: ../../src/cells/TextCell.cpp:267
 msgid ""
 "Most probable cause: A dot instead a comma between two list items containing "
 "assignments."
@@ -9177,7 +9208,7 @@ msgstr ""
 "Cause la plus probable : un point au lieu d’une virgule entre deux éléments "
 "d’une liste contenant des affectations."
 
-#: ../../src/cells/TextCell.cpp:321
+#: ../../src/cells/TextCell.cpp:330
 msgid ""
 "Most probable cause: A function was called with a parameter that causes it "
 "to return infinity and/or -infinity."
@@ -9185,13 +9216,13 @@ msgstr ""
 "Cause la plus probable : une fonction a été appelée avec un paramètre qui "
 "lui fait renvoyer l’infini et/ou moins l’infini."
 
-#: ../../src/cells/TextCell.cpp:262
+#: ../../src/cells/TextCell.cpp:271
 msgid "Most probable cause: Two commas or similar separators in a row."
 msgstr ""
 "Cause la plus probable : deux virgules (ou des séparateurs similaires) "
 "consécutives."
 
-#: ../../src/cells/TextCell.cpp:264
+#: ../../src/cells/TextCell.cpp:273
 msgid ""
 "Most probable cause: an operator was directly followed by a closing "
 "parenthesis."
@@ -9199,7 +9230,7 @@ msgstr ""
 "Cause la plus probable : un opérateur a été directement suivi par une "
 "parenthèse fermante."
 
-#: ../../src/cells/TextCell.cpp:331
+#: ../../src/cells/TextCell.cpp:340
 msgid ""
 "Most probably it was attempted to append something to a list that isn't a "
 "list.\n"
@@ -9211,7 +9242,7 @@ msgstr ""
 "En entourant le nouvel élément destiné à la liste de crochets ([]), on le "
 "convertit en liste et il est alors possible de l'ajouter."
 
-#: ../../src/cells/TextCell.cpp:168
+#: ../../src/cells/TextCell.cpp:170
 msgid ""
 "Most questions can be avoided using the assume() and the declare() command. "
 "If that isn't possible the \"Automatically answer questions\" button makes "
@@ -9433,7 +9464,7 @@ msgstr "Pas de gnuplot dans le PATH."
 msgid "No gnuplot source!"
 msgstr "Pas de source gnuplot !"
 
-#: ../../src/cells/GroupCell.cpp:1742
+#: ../../src/cells/GroupCell.cpp:1750
 msgid "No image to export"
 msgstr "Pas d'image à exporter"
 
@@ -9507,7 +9538,9 @@ msgstr "Aucun sujet trouvé dans l'indicateur de sujet"
 #, c-format
 msgid ""
 "No translation for %s is built into this wxMaxima, nor was one found in %s."
-msgstr "Aucune traduction pour %s n’est intégrée à ce wxMaxima, et aucune n’a été trouvée dans %s."
+msgstr ""
+"Aucune traduction pour %s n’est intégrée à ce wxMaxima, et aucune n’a été "
+"trouvée dans %s."
 
 #: ../../src/dialogs/TroubleshootingDialog.cpp:132
 #, c-format
@@ -9538,7 +9571,7 @@ msgstr "Aucun (désactivé)"
 msgid "Normality Test..."
 msgstr "Test de normalité…"
 
-#: ../../src/cells/TextCell.cpp:284
+#: ../../src/cells/TextCell.cpp:293
 msgid ""
 "Normally computers use floating-point numbers that can be handled incredibly "
 "fast while being accurate to dozens of digits. They will, though, introduce "
@@ -9625,7 +9658,9 @@ msgstr "%s n’est pas exécuté comme gnuplot : l’utilisateur a refusé."
 msgid ""
 "Not running %s: it isn't gnuplot, and a batch run can't ask whether to run "
 "it."
-msgstr "%s n’est pas exécuté : ce n’est pas gnuplot, et une exécution en mode batch ne peut pas demander s’il faut l’exécuter."
+msgstr ""
+"%s n’est pas exécuté : ce n’est pas gnuplot, et une exécution en mode batch "
+"ne peut pas demander s’il faut l’exécuter."
 
 #: ../../src/MaximaFileIO.cpp:773
 msgid "Not saving: running non-interactively and no file name is set."
@@ -9822,7 +9857,7 @@ msgstr ""
 "Proposer des réponses pour les questions connues depuis les exécutions "
 "précédentes"
 
-#: ../../src/cells/TextCell.cpp:345
+#: ../../src/cells/TextCell.cpp:354
 msgid ""
 "Often caused by recursive function calls. Some lisps allow increasing the "
 "control stack size using command-line arguments."
@@ -10210,7 +10245,7 @@ msgstr "Le MathML collé ne peut pas être converti en Maxima : %s"
 msgid "Performance Monitor"
 msgstr "Moniteur de performance"
 
-#: ../../src/Configuration.cpp:1836
+#: ../../src/Configuration.cpp:1860
 msgid "Performance Statistics:"
 msgstr "Statistiques de performance :"
 
@@ -12296,7 +12331,9 @@ msgstr "Indiquer combien de chiffres sont affichés pour un nombre"
 msgid ""
 "Shows the image in a window of its own, as large as the screen allows "
 "(double-click it)"
-msgstr "Affiche l’image dans une fenêtre séparée, aussi grande que l’écran le permet (double-clic)"
+msgstr ""
+"Affiche l’image dans une fenêtre séparée, aussi grande que l’écran le permet "
+"(double-clic)"
 
 #: ../../src/wxMaximaFrame.cpp:971
 msgid "Sidebars"
@@ -13371,7 +13408,7 @@ msgstr "Le programme Maxima %s n’existe pas."
 msgid "The URL MathJaX.js should be downloaded from by our HTML export."
 msgstr "L’URL depuis laquelle l'exportation HTML doit télécharger MathJax.js."
 
-#: ../../src/cells/TextCell.cpp:349
+#: ../../src/cells/TextCell.cpp:358
 msgid ""
 "The [] or the part() command tried to access a list or matrix element that "
 "doesn't exist."
@@ -13383,7 +13420,7 @@ msgstr ""
 msgid "The accuracy versus speed tradeoff"
 msgstr "Le compromis entre précision et vitesse"
 
-#: ../../src/cells/TextCell.cpp:370
+#: ../../src/cells/TextCell.cpp:379
 msgid ""
 "The argument of a function was of the wrong type. Most probably an equation "
 "was expected but was lacking an \"=\"."
@@ -13569,7 +13606,7 @@ msgstr ""
 msgid "The fill color for the next objects"
 msgstr "La couleur de remplissage des objets suivants"
 
-#: ../../src/cells/TextCell.cpp:367
+#: ../../src/cells/TextCell.cpp:376
 msgid ""
 "The first argument of subst() isn't an equation or a list of equations. Most "
 "probably it was lacking an \"=\"."
@@ -13676,7 +13713,7 @@ msgstr "Le fichier image \"%s\" est introuvable."
 msgid "The integrated help browser"
 msgstr "Navigateur d’aide intégré"
 
-#: ../../src/cells/TextCell.cpp:410
+#: ../../src/cells/TextCell.cpp:436
 msgid "The inverse laplace transform."
 msgstr "La transformation inverse de Laplace."
 
@@ -13710,7 +13747,7 @@ msgstr ""
 "La liste des répertoires dans lesquels le système d’exploitation recherche "
 "les programmes"
 
-#: ../../src/cells/TextCell.cpp:306
+#: ../../src/cells/TextCell.cpp:315
 msgid ""
 "The list of time-dependent variables to solve to doesn't match the time-"
 "dependent variables the list of dgls contains."
@@ -13878,7 +13915,7 @@ msgstr "La requête a été interrompue — aucune réponse n’a été reçue."
 msgid "The resolution for this image."
 msgstr "La résolution pour cette image."
 
-#: ../../src/cells/TextCell.cpp:195
+#: ../../src/cells/TextCell.cpp:197
 msgid ""
 "The result was indefinite, which might be infinity, both plus or minus "
 "infinity or something additionally potentially involving a complex infinity."
@@ -13886,7 +13923,7 @@ msgstr ""
 "Le résultat était indéterminé : il peut s’agir de l’infini, de plus ou moins "
 "l’infini, ou d’une valeur impliquant potentiellement un infini complexe."
 
-#: ../../src/cells/TextCell.cpp:193
+#: ../../src/cells/TextCell.cpp:195
 msgid "The result was undefined."
 msgstr "Le résultat était indéterminé."
 
@@ -13927,7 +13964,7 @@ msgstr ""
 "La règle qui explique comment générer la valeur d’un élément de liste.\n"
 "Elle pourrait ressembler à \"i\", \"i^2\" ou \"sin(i)\""
 
-#: ../../src/cells/TextCell.cpp:364
+#: ../../src/cells/TextCell.cpp:373
 msgid ""
 "The second argument of at() isn't an equation or a list of equations. Most "
 "probably it was lacking an \"=\"."
@@ -14017,7 +14054,7 @@ msgstr ""
 "Le gestionnaire de secrets du système, qui conserverait les clés API, n’est "
 "pas accessible."
 
-#: ../../src/cells/TextCell.cpp:280
+#: ../../src/cells/TextCell.cpp:289
 msgid ""
 "The value of few special variables is assigned by Maxima and cannot be "
 "changed by the user. Also a few constructs aren't variable names and "
@@ -14049,7 +14086,9 @@ msgstr "La feuille de calcul contenant les entrées et sorties de Maxima"
 #: ../../src/MathParser.cpp:706
 #, c-format
 msgid "The worksheet names an attached file \"%s\" it doesn't contain."
-msgstr "La feuille de travail mentionne un fichier joint « %s » qu’elle ne contient pas."
+msgstr ""
+"La feuille de travail mentionne un fichier joint « %s » qu’elle ne contient "
+"pas."
 
 #: ../../src/dialogs/TroubleshootingDialog.cpp:140
 msgid ""
@@ -14216,7 +14255,7 @@ msgstr ""
 msgid "This document"
 msgstr "Ce document"
 
-#: ../../src/cells/TextCell.cpp:325
+#: ../../src/cells/TextCell.cpp:334
 msgid ""
 "This error message is most probably caused by a try to assign a value to a "
 "number instead of a variable name.\n"
@@ -14265,7 +14304,7 @@ msgstr ""
 "Ce gnuplot n’a pas de terminal pngcairo. wxMaxima trace alors les graphiques "
 "avec le terminal png, ce qui donne un rendu moins lisse."
 
-#: ../../src/cells/TextCell.cpp:242
+#: ../../src/cells/TextCell.cpp:251
 msgid ""
 "This message can appear when trying to numerically find an optimum. In this "
 "case it might indicate that a starting point lies in a local optimum that "
@@ -14289,7 +14328,14 @@ msgid ""
 "program on this computer.\n"
 "\n"
 "Only do this for worksheets from a source you trust. Pop it out?"
-msgstr "Ce graphique a été chargé depuis une feuille de travail. L’ouvrir dans une fenêtre exécute les commandes gnuplot fournies avec la feuille de travail, et des commandes gnuplot peuvent exécuter n’importe quel programme sur cet ordinateur.\n\nNe le faites que pour des feuilles de travail provenant d’une source de confiance. L’ouvrir dans une fenêtre ?"
+msgstr ""
+"Ce graphique a été chargé depuis une feuille de travail. L’ouvrir dans une "
+"fenêtre exécute les commandes gnuplot fournies avec la feuille de travail, "
+"et des commandes gnuplot peuvent exécuter n’importe quel programme sur cet "
+"ordinateur.\n"
+"\n"
+"Ne le faites que pour des feuilles de travail provenant d’une source de "
+"confiance. L’ouvrir dans une fenêtre ?"
 
 #: ../../src/sidebars/AiChatSidebar.cpp:331
 msgid "This provider's settings need fixing."
@@ -14317,7 +14363,7 @@ msgstr "Ce symbole n'a pas de partie réelle"
 msgid "This symbol might have both real and imaginary part"
 msgstr "Ce symbole peut avoir une partie réelle et imaginaire"
 
-#: ../../src/cells/TextCell.cpp:313
+#: ../../src/cells/TextCell.cpp:322
 msgid ""
 "This warning can be deactivated by setting factor_max_degree_print_warning "
 "to false."
@@ -14828,7 +14874,7 @@ msgstr "« %s » inattendu dans le code LaTeX."
 msgid "Unexpected \\%s in the LaTeX code."
 msgstr "\\%s inattendu dans le code LaTeX."
 
-#: ../../src/cells/TextCell.cpp:104
+#: ../../src/cells/TextCell.cpp:106
 #, c-format
 msgid "Unexpected text style %li for TextCell"
 msgstr "Style de texte %li inattendu pour une cellule de texte"
@@ -15266,7 +15312,7 @@ msgstr "Attente de la fin du thread qui analyse le manuel de Maxima"
 msgid "Warn if an inactive window is idle"
 msgstr "Avertir si une fenêtre inactive est inoccupée"
 
-#: ../../src/MathParser.cpp:456 ../../src/MathParser.cpp:1470
+#: ../../src/MathParser.cpp:456 ../../src/MathParser.cpp:1472
 #: ../../src/MaximaFileIO.cpp:543 ../../src/MaximaProcessManager.cpp:1312
 #: ../../src/MaximaResponseReader.cpp:450
 #: ../../src/MaximaResponseReader.cpp:995
@@ -15455,7 +15501,7 @@ msgstr "Les informations de type MIME ont été écrites"
 msgid "X"
 msgstr "X"
 
-#: ../../src/MathParser.cpp:1404
+#: ../../src/MathParser.cpp:1406
 msgid "XML nesting limit exceeded"
 msgstr "Limite d’imbrication XML dépassée"
 
@@ -16052,7 +16098,7 @@ msgstr "ou"
 msgid "outative: f(2*x) = 2*f(x)"
 msgstr "nominatif : f(2*x) = 2*f(x)"
 
-#: ../../src/cells/TextCell.cpp:273
+#: ../../src/cells/TextCell.cpp:282
 msgid ""
 "part() or the [] operator was used in order to extract the nth element of "
 "something that was less than n elements long."
@@ -16142,7 +16188,7 @@ msgstr "lecture de caractère..."
 msgid "readline..."
 msgstr "lecture de la ligne..."
 
-#: ../../src/cells/TextCell.cpp:277
+#: ../../src/cells/TextCell.cpp:286
 msgid "rest() tried to drop more entries from a list than the list was long."
 msgstr ""
 "rest() a tenté de supprimer davantage d’éléments d’une liste que la liste "
@@ -16231,7 +16277,7 @@ msgstr "t:"
 msgid "tau"
 msgstr "tau"
 
-#: ../../src/cells/TextCell.cpp:353
+#: ../../src/cells/TextCell.cpp:362
 msgid ""
 "the [] operator tried to extract an element of a list, a matrix, an equation "
 "or an array. But instead of an integer number something was used whose "
@@ -17291,7 +17337,9 @@ msgstr "La commande d’une cellule de code est exécutée une fois en appuyant 
 msgid ""
 "![Typing a command into a new cell and sending it to Maxima with SHIFT+ENTER]"
 "(./EvaluateCell.png){ id=img_EvaluateCell }"
-msgstr "![Saisie d’une commande dans une nouvelle cellule et envoi à Maxima avec MAJ+ENTRÉE](./EvaluateCell.png){ id=img_EvaluateCell }"
+msgstr ""
+"![Saisie d’une commande dans une nouvelle cellule et envoi à Maxima avec "
+"MAJ+ENTRÉE](./EvaluateCell.png){ id=img_EvaluateCell }"
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:97
@@ -18044,7 +18092,14 @@ msgid ""
 "Whether this works depends on the program the files are dragged from and on "
 "the system: Windows' Explorer drags with the right button, but on macOS and "
 "under Wayland the keys above are the way to choose."
-msgstr "Faire glisser des fichiers avec le bouton droit de la souris affiche à la place un menu lors du dépôt, qui demande s’il faut les joindre, insérer leurs noms ou -- si ce sont tous des feuilles de travail ou toutes des images -- les ouvrir ou les insérer comme images. Cela dépend du programme depuis lequel les fichiers sont glissés et du système : l’Explorateur de Windows glisse avec le bouton droit, mais sous macOS et Wayland ce sont les touches ci-dessus qui permettent de choisir."
+msgstr ""
+"Faire glisser des fichiers avec le bouton droit de la souris affiche à la "
+"place un menu lors du dépôt, qui demande s’il faut les joindre, insérer "
+"leurs noms ou -- si ce sont tous des feuilles de travail ou toutes des "
+"images -- les ouvrir ou les insérer comme images. Cela dépend du programme "
+"depuis lequel les fichiers sont glissés et du système : l’Explorateur de "
+"Windows glisse avec le bouton droit, mais sous macOS et Wayland ce sont les "
+"touches ci-dessus qui permettent de choisir."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:312
@@ -18057,7 +18112,17 @@ msgid ""
 "`.wxm` and `.mac` files cannot contain the file at all: they get the same "
 "text, as a comment. The HTML export contains the file as a link that "
 "downloads it; the other exports only name it."
-msgstr "Les anciennes versions de _wxMaxima_ (26.12 et antérieures) ouvrent une telle feuille de travail et affichent à la place de la pièce jointe une cellule de texte qui nomme le fichier et indique qu’il ne peut pas y être ouvert. Si une telle version enregistre la feuille de travail, le fichier est perdu et seul ce texte reste ; pour avertir de cela, elles indiquent à l’ouverture que la feuille de travail « a été enregistrée avec une version plus récente de wxMaxima ». Les fichiers `.wxm` et `.mac` ne peuvent pas du tout contenir le fichier : ils reçoivent le même texte, sous forme de commentaire. L’export HTML contient le fichier sous forme de lien qui le télécharge ; les autres exports se contentent de le nommer."
+msgstr ""
+"Les anciennes versions de _wxMaxima_ (26.12 et antérieures) ouvrent une "
+"telle feuille de travail et affichent à la place de la pièce jointe une "
+"cellule de texte qui nomme le fichier et indique qu’il ne peut pas y être "
+"ouvert. Si une telle version enregistre la feuille de travail, le fichier "
+"est perdu et seul ce texte reste ; pour avertir de cela, elles indiquent à "
+"l’ouverture que la feuille de travail « a été enregistrée avec une version "
+"plus récente de wxMaxima ». Les fichiers `.wxm` et `.mac` ne peuvent pas du "
+"tout contenir le fichier : ils reçoivent le même texte, sous forme de "
+"commentaire. L’export HTML contient le fichier sous forme de lien qui le "
+"télécharge ; les autres exports se contentent de le nommer."
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:313
@@ -18556,7 +18621,9 @@ msgstr ""
 msgid ""
 "`attachments/`: files attached to the worksheet (see \"Attached files\"), "
 "each in a folder of its own, under its original name."
-msgstr "`attachments/` : fichiers joints à la feuille de travail (voir « Fichiers joints »), chacun dans son propre dossier, sous son nom d’origine."
+msgstr ""
+"`attachments/` : fichiers joints à la feuille de travail (voir « Fichiers "
+"joints »), chacun dans son propre dossier, sous son nom d’origine."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:433
@@ -18640,7 +18707,13 @@ msgid ""
 "like `(%i1)` and `(%o1)`. If a command starts with a descriptive name "
 "followed by `:`, for example `expr: a*x^2+b*x+c;`, wxMaxima can show that "
 "name as a user-defined label instead."
-msgstr "L’option **Montrer les étiquettes** de **Édition → Configurer → Feuille de travail** contrôle les étiquettes affichées à côté des lignes d’entrée et de sortie. Les étiquettes automatiques de Maxima ressemblent à `(%i1)` et `(%o1)`. Si une commande commence par un nom descriptif suivi de `:`, par exemple `expr: a*x^2+b*x+c;`, wxMaxima peut afficher ce nom comme étiquette définie par l’utilisateur à la place."
+msgstr ""
+"L’option **Montrer les étiquettes** de **Édition → Configurer → Feuille de "
+"travail** contrôle les étiquettes affichées à côté des lignes d’entrée et de "
+"sortie. Les étiquettes automatiques de Maxima ressemblent à `(%i1)` et "
+"`(%o1)`. Si une commande commence par un nom descriptif suivi de `:`, par "
+"exemple `expr: a*x^2+b*x+c;`, wxMaxima peut afficher ce nom comme étiquette "
+"définie par l’utilisateur à la place."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:450
@@ -18651,21 +18724,29 @@ msgstr "Les choix disponibles sont :"
 #: ../../info/wxmaxima.md:455
 msgid ""
 "**Automatic labels (%i1, %o1,...):** always show Maxima's automatic labels."
-msgstr "**Étiquettes automatiques (%i1, %o1,...) :** affiche toujours les étiquettes automatiques de Maxima."
+msgstr ""
+"**Étiquettes automatiques (%i1, %o1,...) :** affiche toujours les étiquettes "
+"automatiques de Maxima."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:455
 msgid ""
 "**User-defined labels if available:** show a descriptive name when the input "
 "provides one and an automatic label otherwise."
-msgstr "**Étiquettes définies par l’utilisateur, si disponibles :** affiche un nom descriptif lorsque l’entrée en fournit un, et une étiquette automatique sinon."
+msgstr ""
+"**Étiquettes définies par l’utilisateur, si disponibles :** affiche un nom "
+"descriptif lorsque l’entrée en fournit un, et une étiquette automatique "
+"sinon."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:455
 msgid ""
 "**Only user-defined labels:** show labels derived from input variable names, "
 "not automatic labels."
-msgstr "**Seulement les étiquettes définies par l’utilisateur :** affiche des étiquettes dérivées des noms des variables d’entrée, et non des étiquettes automatiques."
+msgstr ""
+"**Seulement les étiquettes définies par l’utilisateur :** affiche des "
+"étiquettes dérivées des noms des variables d’entrée, et non des étiquettes "
+"automatiques."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:455
@@ -18677,7 +18758,10 @@ msgstr "**Jamais :** masque les étiquettes d’entrée et de sortie."
 msgid ""
 "To restore the standard Maxima worksheet prompts after using user-defined "
 "labels, select **Automatic labels (%i1, %o1,...)**."
-msgstr "Pour rétablir les invites standard de la feuille de travail Maxima après avoir utilisé des étiquettes définies par l’utilisateur, sélectionnez **Étiquettes automatiques (%i1, %o1,...)**."
+msgstr ""
+"Pour rétablir les invites standard de la feuille de travail Maxima après "
+"avoir utilisé des étiquettes définies par l’utilisateur, sélectionnez "
+"**Étiquettes automatiques (%i1, %o1,...)**."
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:458
@@ -19647,7 +19731,22 @@ msgid ""
 "for an animation, of the frame that was shown when it was opened --, so it "
 "is unaffected when the plot is re-evaluated or deleted, and several such "
 "windows can be open at once."
-msgstr "Un double-clic sur un graphique -- ou sur toute autre image, ou sur une animation -- l’ouvre dans une fenêtre séparée qui ne montre que le graphique, aussi grande que la fenêtre le permet, sans la feuille de travail, ses barres latérales ni ses barres d’outils ; un clic droit propose la même chose que « Agrandir ». Redimensionner la fenêtre redimensionne le graphique en conservant ses proportions. _F11_ ou un double-clic dans cette fenêtre la fait passer en plein écran et inversement ; _Échap_ quitte le plein écran, et appuyée une seconde fois ferme la fenêtre. Si _wxMaxima_ affiche les graphiques en images vectorielles (voir « Créer des graphiques vectoriels » dans la boîte de dialogue de configuration), le graphique est redessiné à chaque taille et reste donc net même en plein écran ; une image bitmap est agrandie, ce qui la rend floue. La fenêtre montre une copie du graphique -- pour une animation, de l’image affichée à son ouverture --, elle n’est donc pas affectée quand le graphique est réévalué ou supprimé, et plusieurs fenêtres de ce type peuvent être ouvertes en même temps."
+msgstr ""
+"Un double-clic sur un graphique -- ou sur toute autre image, ou sur une "
+"animation -- l’ouvre dans une fenêtre séparée qui ne montre que le "
+"graphique, aussi grande que la fenêtre le permet, sans la feuille de "
+"travail, ses barres latérales ni ses barres d’outils ; un clic droit propose "
+"la même chose que « Agrandir ». Redimensionner la fenêtre redimensionne le "
+"graphique en conservant ses proportions. _F11_ ou un double-clic dans cette "
+"fenêtre la fait passer en plein écran et inversement ; _Échap_ quitte le "
+"plein écran, et appuyée une seconde fois ferme la fenêtre. Si _wxMaxima_ "
+"affiche les graphiques en images vectorielles (voir « Créer des graphiques "
+"vectoriels » dans la boîte de dialogue de configuration), le graphique est "
+"redessiné à chaque taille et reste donc net même en plein écran ; une image "
+"bitmap est agrandie, ce qui la rend floue. La fenêtre montre une copie du "
+"graphique -- pour une animation, de l’image affichée à son ouverture --, "
+"elle n’est donc pas affectée quand le graphique est réévalué ou supprimé, et "
+"plusieurs fenêtres de ce type peuvent être ouvertes en même temps."
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:707
@@ -22241,7 +22340,21 @@ msgid ""
 "- `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.\n"
 "- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always.\n"
 "- `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).\n"
-msgstr "- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.\n- `--pipe` : redirige les messages de Maxima vers stderr.\n- `--debug` : active des vérifications de débogage coûteuses.\n- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.\n- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.\n- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande\n- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.\n- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.\n- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima\n- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_\n- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.\n- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.\n- `--export=<file>` : exporte le fichier ouvert vers `<file>` puis quitte sans l’enregistrer. L’extension choisit le format : `.html`, `.tex`, `.typ`, `.pdf` ou `.mac`. Peut être donné plusieurs fois, par exemple `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Avec `--batch` ou `--eval`, le fichier est évalué avant d’être exporté ; `--batch` l’enregistre aussi, comme toujours.\n- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).\n"
+msgstr ""
+"- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.\n"
+"- `--pipe` : redirige les messages de Maxima vers stderr.\n"
+"- `--debug` : active des vérifications de débogage coûteuses.\n"
+"- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.\n"
+"- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.\n"
+"- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande\n"
+"- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.\n"
+"- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.\n"
+"- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima\n"
+"- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_\n"
+"- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.\n"
+"- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.\n"
+"- `--export=<file>` : exporte le fichier ouvert vers `<file>` puis quitte sans l’enregistrer. L’extension choisit le format : `.html`, `.tex`, `.typ`, `.pdf` ou `.mac`. Peut être donné plusieurs fois, par exemple `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Avec `--batch` ou `--eval`, le fichier est évalué avant d’être exporté ; `--batch` l’enregistre aussi, comme toujours.\n"
+"- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).\n"
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:1412
@@ -22312,14 +22425,18 @@ msgstr ""
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:1425
 msgid "`96`: `--screenshot` could not show or save what it was asked for."
-msgstr "`96` : `--screenshot` n’a pas pu afficher ou enregistrer ce qui lui était demandé."
+msgstr ""
+"`96` : `--screenshot` n’a pas pu afficher ou enregistrer ce qui lui était "
+"demandé."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:1425
 msgid ""
 "`97`: `--export` could not write a file, or doesn't know the format its name "
 "asks for."
-msgstr "`97` : `--export` n’a pas pu écrire un fichier, ou ne connaît pas le format que son nom demande."
+msgstr ""
+"`97` : `--export` n’a pas pu écrire un fichier, ou ne connaît pas le format "
+"que son nom demande."
 
 #. type: Title #
 #: ../../info/wxmaxima.md:1428
@@ -23264,3 +23381,21 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "wxworksheettohtml : format « %s » inconnu ; utilisation de MathML natif. "
 #~ "Formats connus : mathml, mathjax, svg, bitmap."
+
+#~ msgid ""
+#~ "MCP (Model Context Protocol) is how AI tools -- an AI desktop app or a "
+#~ "coding assistant, for example -- ask a program for context. While this "
+#~ "server runs, any program on this computer that connects to the port below "
+#~ "can read the worksheet's cells, table of contents and watched variables. "
+#~ "It cannot insert, edit or evaluate anything. It only accepts connections "
+#~ "from this computer (localhost), and refuses requests from web pages "
+#~ "served by other sites."
+#~ msgstr ""
+#~ "MCP (Model Context Protocol) est la manière dont les outils d’IA -- une "
+#~ "application d’IA de bureau ou un assistant de programmation, par exemple "
+#~ "-- demandent du contexte à un programme. Tant que ce serveur fonctionne, "
+#~ "tout programme de cet ordinateur qui se connecte au port ci-dessous peut "
+#~ "lire les cellules de la feuille de travail, sa table des matières et ses "
+#~ "variables surveillées. Il ne peut rien insérer, modifier ni évaluer. Le "
+#~ "serveur n’accepte que les connexions de cet ordinateur (localhost) et "
+#~ "refuse les requêtes provenant de pages web servies par d’autres sites."

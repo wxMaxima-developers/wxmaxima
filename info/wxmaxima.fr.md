@@ -60,17 +60,19 @@ Une documentation détaillée pour _Maxima_ est [disponible sur Internet](https:
 
 ### WxMaxima
 
-_WxMaxima_ is a graphical user interface that provides the full
-functionality and flexibility of _Maxima_. WxMaxima offers users a graphical
-display and many features that make working with _Maxima_ easier. For
-example _wxMaxima_ allows one to export any cell’s contents (or, if that is
-needed, any part of a formula, as well) as text, as LaTeX or as MathML
-specification at a simple right-click. Indeed, an entire workbook can be
-exported, either as a HTML file, as a LaTeX file or as a Typst
-file. Documentation for _wxMaxima_, including workbooks to illustrate
-aspects of its use, is online at the _wxMaxima_ [help
-site](https://wxMaxima-developers.github.io/wxmaxima/help.html), as well as
-via the help menu.
+_WxMaxima_ est une interface utilisateur graphique qui offre toutes les
+fonctionnalités et toute la flexibilité de _Maxima_. WxMaxima offre aux
+utilisateurs un affichage graphique et de nombreuses fonctionnalités qui
+facilitent le travail avec _Maxima_. Par exemple, _wxMaxima_ permet
+d’exporter le contenu de n’importe quelle cellule (ou, si nécessaire,
+n’importe quelle partie d’une formule également) sous forme de texte, de
+LaTeX ou de spécification MathML en un simple clic droit. En effet, un
+classeur entier peut être exporté, soit sous forme de fichier HTML, soit
+sous forme de fichier LaTeX, soit sous forme de fichier Typst. La
+documentation de _wxMaxima_, y compris des classeurs illustrant certains
+aspects de son utilisation, est disponible en ligne sur le [site d’aide de
+_wxMaxima_](https://wxMaxima-developers.github.io/wxmaxima/help.html), ainsi
+que via le menu d’aide.
 
 ![fenêtre de wxMaxima](./wxMaximaWindow.png){ id=img_wxMaximaWindow }
 
@@ -197,7 +199,7 @@ menu "Cellule"), comme une cellule de titre ou une cellule de texte, pour
 décrire ce que vous allez faire lorsque vous commencerez à créer votre
 notebook.
 
-The cell the cursor is in can be turned into another type with the keyboard: <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd> makes it a text cell, <kbd>2</kbd> to <kbd>7</kbd> make it a title, section, subsection, subsubsection, heading 5 or heading 6, the same numbers that insert these cells with <kbd>CTRL</kbd> alone, and <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ESC</kbd> makes it a code cell.
+La cellule dans laquelle se trouve le curseur peut être transformée en un autre type au clavier : <kbd>CTRL</kbd>+<kbd>MAJ</kbd>+<kbd>1</kbd> en fait une cellule de texte, <kbd>2</kbd> à <kbd>7</kbd> en font un titre, une section, une sous-section, une sous-sous-section, un titre de niveau 5 ou un titre de niveau 6 (les mêmes chiffres qui insèrent ces cellules avec <kbd>CTRL</kbd> seul), et <kbd>CTRL</kbd>+<kbd>MAJ</kbd>+<kbd>ÉCHAP</kbd> en fait une cellule de code.
 
 Si vous naviguez entre les différentes cellules, vous verrez également le
 curseur horizontal (clignotant), indiquant l'endroit où vous pouvez insérer
@@ -212,6 +214,9 @@ id=img_horizontal_cursor_between_cells }
 ### Envoi des cellules à Maxima
 
 La commande d’une cellule de code est exécutée une fois en appuyant sur <kbd>CTRL</kbd>+<kbd>ENTRÉE</kbd>, <kbd>MAJ</kbd>+<kbd>ENTRÉE</kbd> ou la touche <kbd>ENTRÉE</kbd> du pavé numérique. Par défaut, _wxMaxima_ exécute les commandes lorsque l’on appuie sur <kbd>CTRL</kbd>+<kbd>ENTRÉE</kbd> ou <kbd>MAJ</kbd>+<kbd>ENTRÉE</kbd>, mais _wxMaxima_ peut être configuré pour exécuter les commandes en réponse à la touche <kbd>ENTRÉE</kbd>.
+
+![Saisie d’une commande dans une nouvelle cellule et envoi à Maxima avec
+MAJ+ENTRÉE](./EvaluateCell.png){ id=img_EvaluateCell }
 
 ### Complétion automatique des commandes
 
@@ -348,13 +353,13 @@ symboles mathématiques.
 
 Si un symbole spécial ne figure pas dans la liste, il est possible de saisir n’importe quel caractère Unicode en appuyant sur <kbd>ÉCHAP</kbd> [numéro du caractère (hexadécimal)] <kbd>ÉCHAP</kbd>. De plus, la barre latérale « symboles » dispose d’un menu contextuel accessible par clic droit qui permet d’afficher une liste de tous les symboles Unicode disponibles que l’on peut ajouter à cette barre d’outils ou à la feuille de travail.
 
-<kbd>ESC</kbd><kbd>6</kbd><kbd>1</kbd><kbd>ESC</kbd> therefore results in an `a`. While you type the number, the list of symbols shows the character it stands for and its Unicode name.
+<kbd>ESC</kbd><kbd>6</kbd><kbd>1</kbd><kbd>ESC</kbd> donne donc un `a`. Pendant que vous saisissez le nombre, la liste des symboles affiche le caractère qu’il représente et son nom Unicode.
 
-If the number also is the beginning of a symbol's name (`be` could be the start of `beta`, or the character ¾ with the number `be`), the name wins. A leading `0` or `u+` makes it a number: <kbd>ESC</kbd>`u+be`<kbd>ESC</kbd> and <kbd>ESC</kbd>`00be`<kbd>ESC</kbd> both result in a `¾`.
+Si le nombre est aussi le début du nom d’un symbole (`be` pourrait être le début de `beta`, ou le caractère ¾ avec le nombre `be`), c’est le nom qui l’emporte. Un `0` initial ou `u+` en fait un nombre : <kbd>ESC</kbd>`u+be`<kbd>ESC</kbd> et <kbd>ESC</kbd>`00be`<kbd>ESC</kbd> donnent tous deux un `¾`.
 
-A letter with an accent that Unicode has no character of its own for, like a t with a bar on top of it, is a letter followed by a "combining" accent: <kbd>t</kbd><kbd>ESC</kbd><kbd>3</kbd><kbd>0</kbd><kbd>4</kbd><kbd>ESC</kbd> results in `t̄`, which _Maxima_ treats as a variable name like any other.
+Une lettre accentuée pour laquelle Unicode n’a pas de caractère propre, comme un t surmonté d’une barre, est une lettre suivie d’un accent « combinant » : <kbd>t</kbd><kbd>ESC</kbd><kbd>3</kbd><kbd>0</kbd><kbd>4</kbd><kbd>ESC</kbd> donne `t̄`, que _Maxima_ traite comme un nom de variable ordinaire.
 
-Symbols one needs often can be added to the "Symbols" sidebar in the "Options" tab of the configuration dialog (Edit -> Configure), where they can also be given a keyboard shortcut. A letter with accents counts as one symbol there and gets one button. The Greek letters and the symbols the sidebars show anyway can be given a keyboard shortcut there, too, or by right-clicking their button in the sidebar. A shortcut has to contain <kbd>Ctrl</kbd> or <kbd>Alt</kbd> or be a function key, and types its symbol while the worksheet has the keyboard focus. The configuration dialog warns if a menu entry already uses the same keys.
+Les symboles dont on a souvent besoin peuvent être ajoutés à la barre latérale « Symboles » dans l’onglet « Options » de la boîte de dialogue de configuration (Édition -> Configurer), où l’on peut aussi leur attribuer un raccourci clavier. Une lettre accentuée y compte pour un seul symbole et obtient un seul bouton. Les lettres grecques et les symboles que les barres latérales affichent de toute façon peuvent aussi y recevoir un raccourci clavier, ou par un clic droit sur leur bouton dans la barre latérale. Un raccourci doit contenir <kbd>Ctrl</kbd> ou <kbd>Alt</kbd>, ou être une touche de fonction, et saisit son symbole lorsque la feuille de travail a le focus du clavier. La boîte de dialogue de configuration avertit si une entrée de menu utilise déjà les mêmes touches.
 
 Veuillez noter que la plupart de ces symboles (les exceptions notables étant
 les symboles logiques) n’ont pas de signification particulière dans _Maxima_
@@ -366,21 +371,23 @@ Il peut arriver que des caractères grecs ou des symboles mathématiques ne soie
 
 ### Remplacement de caractères unicodes
 
-wxMaxima will replace several Unicode characters with their respective Maxima expressions, e.g. `²` with `^2`, `³` with `^3`, `≠` with `#` or `≤` with `<=`.
+wxMaxima remplacera plusieurs caractères Unicode par leurs expressions Maxima respectives, par exemple `²` par `^2`, `³` par `^3`, `≠` par `#` ou `≤` par `<=`.
 
-Unicode characters that stand for a Maxima name are instead defined as
-_Maxima_ aliases of that name when wxMaxima starts _Maxima_: `π` for `%pi`,
-`ⅈ` for `%i`, `ⅇ` for `%e`, `∞` for `inf`, the (mathematical) Sigma sign
-(which is not the same Unicode character as the corresponding Greek letter)
-for `sum`, `∏` for `product`, `∫` for `integrate`, the square root sign for
-`sqrt` and `⋀`, `⋁`, `⊻`, `⊼`, `⊽`, `⇒`, `⇔` and `¬` for `and`, `or`, `xor`,
-`nand`, `nor`, `implies`, `equiv` and `not`. This means they work in files
-loaded by `batch()` or `load()`, too, and `aliases` lists the names they
-stand for. As _Maxima_ reads these characters as letters they need to be
-separated from neighbouring names by spaces in such a file: `a⋀b` is a
-variable name, `a ⋀ b` means `a and b`. In an input cell wxMaxima adds these
-spaces automatically. It also puts parenthesis around a number or a variable
-that directly follows the square root sign, so `√2` means `sqrt(2)`.
+Les caractères Unicode qui représentent un nom Maxima sont plutôt définis
+comme alias _Maxima_ de ce nom au démarrage de _Maxima_ par wxMaxima : `π`
+pour `%pi`, `ⅈ` pour `%i`, `ⅇ` pour `%e`, `∞` pour `inf`, le signe Sigma
+(mathématique) (qui n’est pas le même caractère Unicode que la lettre
+grecque correspondante) pour `sum`, `∏` pour `product`, `∫` pour
+`integrate`, le signe racine carrée pour `sqrt` et `⋀`, `⋁`, `⊻`, `⊼`, `⊽`,
+`⇒`, `⇔` et `¬` pour `and`, `or`, `xor`, `nand`, `nor`, `implies`, `equiv`
+et `not`. Ils fonctionnent donc aussi dans les fichiers chargés par
+`batch()` ou `load()`, et `aliases` liste les noms qu’ils
+représentent. Comme _Maxima_ lit ces caractères comme des lettres, il faut
+les séparer des noms voisins par des espaces dans un tel fichier : `a⋀b` est
+un nom de variable, `a ⋀ b` signifie `a and b`. Dans une cellule de saisie,
+wxMaxima ajoute ces espaces automatiquement. Il met aussi des parenthèses
+autour d’un nombre ou d’une variable qui suit directement le signe racine
+carrée, de sorte que `√2` signifie `sqrt(2)`.
 
 Unicode comporte plusieurs fractions « courantes » encodées comme un seul
 point de code Unicode : `¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝,
@@ -431,22 +438,23 @@ sous forme d’équation 2D modifiable — ou, comme LibreOffice, disposent d’
 presse-papiers ». D’autres prennent en charge les mathématiques en
 RTF. _WxMaxima_ propose donc plusieurs entrées dans le menu contextuel.
 
-### Pasting LaTeX or MathML formulas
+### Coller des formules LaTeX ou MathML
 
-**Edit → Paste LaTeX/MathML as Maxima Code** (also in the right-click menu) converts a formula from the clipboard into a _Maxima_ command, for example one copied from a paper, a web page or an equation editor. LaTeX may come with or without `$…$`, `\(…\)` or `\[…\]` around it, so `\int_0^1 \frac{\sin x}{x}\,dx` becomes `integrate(sin(x)/x,x,0,1)`. The command goes where the cursor is, or into a new code cell. MathML pasted into a code cell with the ordinary **Paste** is converted the same way, since nobody wants the XML in a code cell. If MathML copied with **Copy as MathML** is pasted back, the result is the original command: _wxMaxima_ adds it to the MathML as an annotation.
+**Édition → Coller du LaTeX/MathML comme code Maxima** (aussi dans le menu contextuel) convertit une formule du presse-papiers en commande _Maxima_, par exemple une formule copiée depuis un article, une page web ou un éditeur d’équations. Le LaTeX peut être accompagné ou non de `$…$`, `\(…\)` ou `\[…\]`, de sorte que `\int_0^1 \frac{\sin x}{x}\,dx` devient `integrate(sin(x)/x,x,0,1)`. La commande est placée à l’endroit du curseur, ou dans une nouvelle cellule de code. Le MathML collé dans une cellule de code avec le **Coller** ordinaire est converti de la même façon, puisque personne ne veut du XML dans une cellule de code. Si du MathML copié avec **Copier en MathML** est recollé, le résultat est la commande d’origine : _wxMaxima_ l’ajoute au MathML sous forme d’annotation.
 
-LaTeX and MathML describe what a formula looks like, not what it means, so
-the conversion has to interpret it. Fractions, roots, powers, subscripts
-(`x_1` becomes the name `x_1`, `a_{n+1}` the array element `a[n+1]`),
-functions with or without parentheses (`\sin 2x`), `\frac{d}{dx}`, `f'(x)`,
-integrals ending in `dx`, sums and products with limits, `\lim_{x\to 0}`,
-`|x|` and matrices are understood. An `e` is Euler’s number, but an `i` is
-only the imaginary unit when set upright (`\mathrm{i}`), as it more often is
-an index. A product of a name and parentheses, like `x(y+1)`, is taken as a
-product unless the name is `f`, `g`, `h` or longer than one letter. Anything
-without a single meaning, like `\pm`, `\dots` or text, isn’t guessed at:
-_wxMaxima_ says what it couldn’t convert instead. Check the command before
-evaluating it.
+LaTeX et MathML décrivent l’apparence d’une formule, pas sa signification :
+la conversion doit donc l’interpréter. Sont comprises les fractions,
+racines, puissances, indices (`x_1` devient le nom `x_1`, `a_{n+1}`
+l’élément de tableau `a[n+1]`), fonctions avec ou sans parenthèses (`\sin
+2x`), `\frac{d}{dx}`, `f'(x)`, intégrales se terminant par `dx`, sommes et
+produits avec bornes, `\lim_{x\to 0}`, `|x|` et matrices. Un `e` est le
+nombre d’Euler, mais un `i` n’est l’unité imaginaire que s’il est en
+caractère droit (`\mathrm{i}`), car c’est plus souvent un indice. Un produit
+d’un nom et de parenthèses, comme `x(y+1)`, est pris pour un produit, sauf
+si le nom est `f`, `g`, `h` ou comporte plus d’une lettre. Tout ce qui n’a
+pas de signification unique, comme `\pm`, `\dots` ou du texte, n’est pas
+deviné : _wxMaxima_ indique plutôt ce qu’il n’a pas pu convertir. Vérifiez
+la commande avant de l’évaluer.
 
 ### Support Markdown
 
@@ -485,34 +493,63 @@ Les autres symboles que l’exportation HTML et TeX reconnaîtra sont `<=` et `>
 
 ### Liens dans les cellules de texte
 
-A web address in a text cell that starts with `http://`, `https://` or `mailto:` is shown as a link. Since clicking into a text cell places the cursor there, a link is followed by <kbd>CTRL</kbd>+clicking it (<kbd>CMD</kbd>+clicking on macOS), or by right-clicking it and choosing "Open Link"; hovering over it shows where it leads. The HTML export turns it into a link, the TeX export into a `\url{}`. Links are always recognized from the text itself, so nothing about them is stored in the file.
+Une adresse web dans une cellule de texte qui commence par `http://`, `https://` ou `mailto:` est affichée comme un lien. Comme un clic dans une cellule de texte y place le curseur, on suit un lien par <kbd>CTRL</kbd>+clic (<kbd>CMD</kbd>+clic sous macOS), ou par un clic droit puis « Ouvrir le lien » ; le survol indique où il mène. L’export HTML en fait un lien, l’export TeX un `\url{}`. Les liens sont toujours reconnus à partir du texte lui-même, donc rien à leur sujet n’est enregistré dans le fichier.
 
-Links in a code cell's comments (`/* ... */`) work the same way. Elsewhere
-in code, for example inside a string, an address is Maxima syntax and is not
-a link.
+Les liens dans les commentaires d’une cellule de code (`/* ... */`)
+fonctionnent de la même façon. Ailleurs dans le code, par exemple dans une
+chaîne, une adresse est de la syntaxe Maxima et n’est pas un lien.
 
-The same goes for web addresses in _Maxima_'s output, for example in a string printed by `print("See https://wxmaxima-developers.github.io/wxmaxima/")`: <kbd>CTRL</kbd>+clicking the address or choosing "Open Link" from its context menu opens it, while a plain click still selects the output.
+Il en va de même pour les adresses web dans la sortie de _Maxima_, par exemple dans une chaîne affichée par `print("See https://wxmaxima-developers.github.io/wxmaxima/")` : <kbd>CTRL</kbd>+clic sur l’adresse ou le choix de « Ouvrir le lien » dans son menu contextuel l’ouvre, tandis qu’un simple clic sélectionne toujours la sortie.
 
-### Bold, italic, underlined and struck-through text
+### Texte en gras, italique, souligné et barré
 
-Text in a text cell, a title or a section heading can be made bold, italic,
-underlined or struck through. Select the text and press the respective
-button in the toolbar; pressing the button again removes that formatting
-from the selection. With nothing selected the button switches the formatting
-on or off for what is typed next. The buttons are hidden by right-clicking
-the toolbar and unchecking "Text formatting buttons". Code cells cannot be
-formatted: their colors already show the syntax of the code.
+Le texte d’une cellule de texte, d’un titre ou d’un titre de section peut
+être mis en gras, en italique, souligné ou barré. Sélectionnez le texte et
+appuyez sur le bouton correspondant de la barre d’outils ; appuyer de
+nouveau sur le bouton retire cette mise en forme de la sélection. Sans
+sélection, le bouton active ou désactive la mise en forme pour ce qui sera
+saisi ensuite. Les boutons se masquent par un clic droit sur la barre
+d’outils et en décochant « Boutons de mise en forme du texte ». Les cellules
+de code ne peuvent pas être mises en forme : leurs couleurs montrent déjà la
+syntaxe du code.
 
-Superscript and subscript buttons work the same way: they make the text
-smaller and raise it above or lower it below the line, as in E = mc² or
-H₂O. A character cannot be both, so switching one of them on switches the
-other off. A line that contains a superscript, a subscript or a character
-that is taller than the font's usual ones, for example an emoji, gets as
-much additional room as it needs.
+Les boutons exposant et indice fonctionnent de la même façon : ils rendent
+le texte plus petit et le relèvent au-dessus de la ligne ou l’abaissent en
+dessous, comme dans E = mc² ou H₂O. Un caractère ne peut pas être les deux à
+la fois : activer l’un désactive donc l’autre. Une ligne qui contient un
+exposant, un indice ou un caractère plus haut que ceux que la police
+contient habituellement, par exemple un émoji, reçoit autant d’espace
+supplémentaire qu’il lui en faut.
 
-The formatting is saved in `.wxmx` files. Older versions of _wxMaxima_ open
-such a file without the formatting but keep all of the text. `.wxm` files,
-the exports and the clipboard contain the text without its formatting.
+La mise en forme est enregistrée dans les fichiers `.wxmx`. Les anciennes
+versions de _wxMaxima_ ouvrent un tel fichier sans la mise en forme mais
+conservent tout le texte. Les fichiers `.wxm`, les exports et le
+presse-papiers contiennent le texte sans sa mise en forme.
+
+### Fichiers joints
+
+**Cellule → Joindre un fichier...** joint un fichier de n’importe quel type -- un PDF, un tableur, des données de mesure -- à la feuille de travail, sous la forme d’une cellule à part après le curseur. Le fichier est enregistré dans le fichier `.wxmx`, il voyage donc avec la feuille de travail. Un double-clic sur la pièce jointe l’ouvre avec le programme que votre système utilise pour ce type de fichier ; un clic droit propose « Ouvrir la pièce jointe » et « Enregistrer la pièce jointe sous... ». Les fichiers qui pourraient être des programmes ou des scripts (`.exe`, `.sh`, `.js`, fichiers Office avec macros, images disque, fichiers sans extension, ...) ne sont pas ouverts, seulement enregistrés, car une feuille de travail peut provenir de n’importe qui. Sous Windows, un fichier ouvert ou enregistré depuis une feuille de travail téléchargée garde la marque indiquant qu’il provient d’Internet ; Office, par exemple, l’ouvre donc toujours en mode protégé. Le texte saisi dans la ligne sous la pièce jointe en est la légende.
+
+Déposer un fichier sur la feuille de travail le joint aussi, à l’endroit où il a été déposé. Les feuilles de travail (`.wxm`, `.wxmx`, `.mac`) déposées ainsi sont ouvertes à la place, et les images (`.png`, `.jpg`, `.gif`, `.svg`, ...) deviennent des cellules d’image. En maintenant <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> sous macOS) pendant le dépôt, tous les fichiers sont joints, y compris ceux-là ; en maintenant <kbd>Maj</kbd>, le nom du fichier est inséré sous forme de texte, ce que fait aussi le dépôt d’un fichier `.txt`.
+
+Faire glisser des fichiers avec le bouton droit de la souris affiche à la
+place un menu lors du dépôt, qui demande s’il faut les joindre, insérer
+leurs noms ou -- si ce sont tous des feuilles de travail ou toutes des
+images -- les ouvrir ou les insérer comme images. Cela dépend du programme
+depuis lequel les fichiers sont glissés et du système : l’Explorateur de
+Windows glisse avec le bouton droit, mais sous macOS et Wayland ce sont les
+touches ci-dessus qui permettent de choisir.
+
+Les anciennes versions de _wxMaxima_ (26.12 et antérieures) ouvrent une
+telle feuille de travail et affichent à la place de la pièce jointe une
+cellule de texte qui nomme le fichier et indique qu’il ne peut pas y être
+ouvert. Si une telle version enregistre la feuille de travail, le fichier
+est perdu et seul ce texte reste ; pour avertir de cela, elles indiquent à
+l’ouverture que la feuille de travail « a été enregistrée avec une version
+plus récente de wxMaxima ». Les fichiers `.wxm` et `.mac` ne peuvent pas du
+tout contenir le fichier : ils reçoivent le même texte, sous forme de
+commentaire. L’export HTML contient le fichier sous forme de lien qui le
+télécharge ; les autres exports se contentent de le nommer.
 
 ### Raccourcis clavier
 
@@ -530,30 +567,34 @@ raccourcis ne sont pas documentés dans les menus :
   saisie automatique.
 - <kbd>SHIFT</kbd>+<kbd>SPACE</kbd> insère un espace insécable.
 
-### Exploring output with the keyboard
+### Explorer la sortie au clavier
 
-A cell's output can be selected, and explored part by part, without a mouse:
+La sortie d’une cellule peut être sélectionnée et explorée partie par
+partie, sans souris :
 
-- <kbd>DOWN</kbd> at the end of a cell's input selects the first result of
-  its output. Further presses of <kbd>DOWN</kbd> and <kbd>UP</kbd> step
-  through the results; past the last one the cursor leaves the cell. If you
-  prefer <kbd>DOWN</kbd> to skip over the output, switch on "Up/Down keys
-  skip over output" in the Worksheet tab of the configuration dialog.
-- <kbd>ENTER</kbd> goes into the selected expression and selects its first
-  part: the expression without its label, the numerator of a fraction, the
-  name of a function, the first entry of a matrix, ... If the selection has
-  no parts, <kbd>ENTER</kbd> opens a new input cell holding it, as it always
-  did.
-- <kbd>ESCAPE</kbd> selects what the selection is a part of. From a whole
-  result it goes back into the cell's input.
-- <kbd>LEFT</kbd> and <kbd>RIGHT</kbd> select the previous or next part at
-  the same level. In a matrix all four arrow keys move from entry to entry.
-- <kbd>SHIFT</kbd>+<kbd>LEFT</kbd> and <kbd>SHIFT</kbd>+<kbd>RIGHT</kbd>
-  grow or shrink the selection over the neighbouring parts; in a matrix,
-  <kbd>SHIFT</kbd> and any arrow key grow the selected entry into a block of
-  entries.
-- The context-menu key or <kbd>SHIFT</kbd>+<kbd>F10</kbd> opens the
-  right-click menu for the selection, so it can be copied in any format.
+- <kbd>BAS</kbd> à la fin de la saisie d’une cellule sélectionne le premier
+  résultat de sa sortie. D’autres appuis sur <kbd>BAS</kbd> et
+  <kbd>HAUT</kbd> parcourent les résultats ; après le dernier, le curseur
+  quitte la cellule. Si vous préférez que <kbd>BAS</kbd> saute la sortie,
+  activez « Les touches Haut/Bas passent par dessus la sortie » dans
+  l’onglet Feuille de travail de la boîte de dialogue de configuration.
+- <kbd>ENTRÉE</kbd> entre dans l’expression sélectionnée et sélectionne sa
+  première partie : l’expression sans son étiquette, le numérateur d’une
+  fraction, le nom d’une fonction, le premier élément d’une matrice, ... Si
+  la sélection n’a pas de parties, <kbd>ENTRÉE</kbd> ouvre une nouvelle
+  cellule de saisie qui la contient, comme il l’a toujours fait.
+- <kbd>ÉCHAP</kbd> sélectionne ce dont la sélection fait partie. À partir
+  d’un résultat entier, il revient dans la saisie de la cellule.
+- <kbd>GAUCHE</kbd> et <kbd>DROITE</kbd> sélectionnent la partie précédente
+  ou suivante du même niveau. Dans une matrice, les quatre touches fléchées
+  passent d’un élément à l’autre.
+- <kbd>MAJ</kbd>+<kbd>GAUCHE</kbd> et <kbd>MAJ</kbd>+<kbd>DROITE</kbd>
+  agrandissent ou réduisent la sélection sur les parties voisines ; dans une
+  matrice, <kbd>MAJ</kbd> et n’importe quelle touche fléchée étendent
+  l’élément sélectionné en un bloc d’éléments.
+- La touche de menu contextuel ou <kbd>MAJ</kbd>+<kbd>F10</kbd> ouvre le
+  menu du clic droit pour la sélection, qui peut ainsi être copiée dans
+  n’importe quel format.
 
 ### TeX brut dans l’exportation TeX
 
@@ -561,21 +602,24 @@ Si une cellule de texte commence par `TeX:`, l'export TeX inclut le texte
 littéral qui suit le marqueur `TeX:`. Cette fonctionnalité permet d'insérer
 du code TeX directement dans le classeur _wxMaxima_.
 
-### Typst export
+### Export Typst
 
-[Typst](https://typst.app) is a typesetting system whose formula syntax is
-similar to LaTeX's, but shorter. **File → Export** can write a worksheet as
-a Typst (`.typ`) file, and **Edit → Copy as Typst** (also in the right-click
-menu) copies the selection: part of an output becomes a formula between `$ …
-$`, whole cells become what the export makes of them. The exported document
-defines two small functions, `wxinput` and `wxoutput`, that put the prompts
-and labels beside the input and the output; changing them changes the look
-of every cell. Plots and images are written into a folder named after the
-document, with `_img` appended; an animation shows its first frame.
+[Typst](https://typst.app) est un système de composition dont la syntaxe des
+formules ressemble à celle de LaTeX, mais en plus courte. **Fichier →
+Exporter** peut écrire une feuille de travail sous forme de fichier Typst
+(`.typ`), et **Édition → Copier en Typst** (aussi dans le menu contextuel)
+copie la sélection : une partie d’une sortie devient une formule entre `$ …
+$`, des cellules entières deviennent ce que l’export en fait. Le document
+exporté définit deux petites fonctions, `wxinput` et `wxoutput`, qui placent
+les invites et les étiquettes à côté de la saisie et de la sortie ; les
+modifier change l’aspect de chaque cellule. Les graphiques et les images
+sont écrits dans un dossier portant le nom du document, suivi de `_img` ;
+une animation affiche sa première image.
 
-Typst reads a name of several letters as one variable, so names like `abc`
-are exported as strings (`"abc"`), which Typst sets upright, and functions
-it doesn't know as `op("asinh")`.
+Typst lit un nom de plusieurs lettres comme une seule variable ; les noms
+comme `abc` sont donc exportés sous forme de chaînes (`"abc"`), que Typst
+met en caractères droits, et les fonctions qu’il ne connaît pas sous la
+forme `op("asinh")`.
 
 ## Formats de fichier
 
@@ -698,6 +742,8 @@ Il contient les fichiers suivants :
   wxmx
 - Images (par ex. png, jpeg) : graphiques intégrés produits lors de la
   session wxMaxima et images incluses.
+- `attachments/` : fichiers joints à la feuille de travail (voir « Fichiers
+  joints »), chacun dans son propre dossier, sous son nom d’origine.
 - `content.xml` : un document XML contenant les différentes cellules de
   votre document au format XML.
 
@@ -720,6 +766,31 @@ propose deux méthodes de configuration :
 
 ![configuration 1 de wxMaxima](./wxMaxima_configuration_001.png){
 id=img_wxMaxima_configuration_001 }
+
+### Montrer les étiquettes
+
+L’option **Montrer les étiquettes** de **Édition → Configurer → Feuille de
+travail** contrôle les étiquettes affichées à côté des lignes d’entrée et de
+sortie. Les étiquettes automatiques de Maxima ressemblent à `(%i1)` et
+`(%o1)`. Si une commande commence par un nom descriptif suivi de `:`, par
+exemple `expr: a*x^2+b*x+c;`, wxMaxima peut afficher ce nom comme étiquette
+définie par l’utilisateur à la place.
+
+Les choix disponibles sont :
+
+- **Étiquettes automatiques (%i1, %o1,...) :** affiche toujours les
+  étiquettes automatiques de Maxima.
+- **Étiquettes définies par l’utilisateur, si disponibles :** affiche un nom
+  descriptif lorsque l’entrée en fournit un, et une étiquette automatique
+  sinon.
+- **Seulement les étiquettes définies par l’utilisateur :** affiche des
+  étiquettes dérivées des noms des variables d’entrée, et non des étiquettes
+  automatiques.
+- **Jamais :** masque les étiquettes d’entrée et de sortie.
+
+Pour rétablir les invites standard de la feuille de travail Maxima après
+avoir utilisé des étiquettes définies par l’utilisateur, sélectionnez
+**Étiquettes automatiques (%i1, %o1,...)**.
 
 ### Fréquence d’images par défaut des animations
 
@@ -754,8 +825,9 @@ Cette option active deux fonctionnalités :
 - Si une parenthèse ouvrante, un crochet ouvrant ou un guillemet double est
   saisi, _wxMaxima_ insère automatiquement le caractère de fermeture
   correspondant.
-- In a code cell a comment opened by `/*` is closed by an inserted
-  `*/`. Typing `*/` in front of it moves the cursor past it instead.
+- Dans une cellule de code, un commentaire ouvert par `/*` est fermé par un
+  `*/` inséré. Saisir `*/` devant lui déplace le curseur au-delà au lieu
+  d’en ajouter un.
 - Si du texte est sélectionné lorsque l’une de ces touches est enfoncée, le
   texte sélectionné est placé entre les signes correspondants appariés.
 
@@ -773,29 +845,33 @@ une application moderne pour téléphone portable :
   programme
 - Et le fichier sera automatiquement sauvegardé toutes les 3 minutes.
 
-### Arranging the toolbar
+### Organiser la barre d’outils
 
-The toolbar is made of sections, like the "Open" and "Save" buttons, the
-evaluation buttons or the drop-down list that sets the type of a cell. The
-"Toolbar" tab of the configuration dialog lists them in the order the
-toolbar shows them in: drag a section to another place, or select it and
-press "Up" or "Down", to move it, and uncheck it to hide it. The flexible
-space pushes every section after it to the right edge of the
-window. "Default order" restores the original arrangement. Sections can also
-be shown or hidden by right-clicking the toolbar.
+La barre d’outils est composée de sections, comme les boutons « Ouvrir » et
+« Enregistrer », les boutons d’évaluation ou la liste déroulante qui définit
+le type d’une cellule. L’onglet « Barre d’outils » de la boîte de dialogue
+de configuration les liste dans l’ordre où la barre d’outils les affiche :
+faites glisser une section vers un autre endroit, ou sélectionnez-la et
+appuyez sur « Haut » ou « Bas », pour la déplacer, et décochez-la pour la
+masquer. L’espace flexible repousse toutes les sections qui le suivent vers
+le bord droit de la fenêtre. « Ordre par défaut » rétablit la disposition
+d’origine. Les sections peuvent aussi être affichées ou masquées par un clic
+droit sur la barre d’outils.
 
-### Page settings and the page view
+### Paramètres de page et vue de page
 
-The "Page settings" tab of the configuration dialog sets the paper the
-worksheet is printed and exported to PDF on: its size and orientation, the
-margins (in millimetres) and the print scale, which makes everything on
-paper bigger or smaller. Its "Default" tab is what every document is printed
-with; its "This document" tab, which **Edit → Page Settings...** opens on
-its own, can give the current document settings of its own instead. These
-are saved in the document's `.wxmx` file, so the document is printed on the
-same paper wherever it is opened (a `.wxm` file doesn't keep them).
+L’onglet « Paramètres de page » de la boîte de dialogue de configuration
+définit le papier sur lequel la feuille de travail est imprimée et exportée
+en PDF : sa taille et son orientation, les marges (en millimètres) et
+l’échelle d’impression, qui agrandit ou réduit tout ce qui est sur
+papier. Son onglet « Par défaut » est ce avec quoi chaque document est
+imprimé ; son onglet « Ce document », que **Édition → Paramètres de
+page...** ouvre directement, peut donner au document courant ses propres
+paramètres. Ceux-ci sont enregistrés dans le fichier `.wxmx` du document, de
+sorte que le document est imprimé sur le même papier où qu’il soit ouvert
+(un fichier `.wxm` ne les conserve pas).
 
-**View → Page View** shows the worksheet the way it will be printed: it becomes as wide as the printable part of the page, so lines break where they will on paper, a matrix too large for the page is shrunk or split as it will be when printed, images get the size they will have on paper, and a dashed line marks where each page ends. The page view can be switched on and off at any time; it stays on for the next window opened.
+**Vue → Vue de page** montre la feuille de travail telle qu’elle sera imprimée : elle devient aussi large que la partie imprimable de la page, de sorte que les lignes se coupent là où elles se couperont sur le papier, une matrice trop grande pour la page est réduite ou divisée comme elle le sera à l’impression, les images prennent la taille qu’elles auront sur le papier, et une ligne en pointillés marque la fin de chaque page. La vue de page peut être activée et désactivée à tout moment ; elle reste activée pour la prochaine fenêtre ouverte.
 
 ### Où est enregistrée la configuration ?
 
@@ -844,19 +920,22 @@ wxsubscripts](./wxsubscripts.png){ id=img_wxsubscripts }
 
 <div id="wxdeclare_subscripted"></div>
 
-A variable the rules above don’t cover can still be declared as "to be
-subscripted" using the command `wxdeclare_subscripted(variable_name);` or
-`wxdeclare_subscripted([variable_name1,variable_name2,...]);` Declaring a
-variable as subscripted can be reverted using the following command:
-`wxdeclare_subscripted(variable_name,false);`, which also keeps a variable
-the rules above do cover from being subscripted.
+Une variable que les règles ci-dessus ne couvrent pas peut tout de même être
+déclarée « à mettre en indice » à l’aide de la commande
+`wxdeclare_subscripted(nom_de_variable);` ou
+`wxdeclare_subscripted([nom_de_variable1,nom_de_variable2,...]);`. La
+déclaration d’une variable comme étant mise en indice peut être annulée à
+l’aide de la commande suivante :
+`wxdeclare_subscripted(nom_de_variable,false);`, qui empêche aussi qu’une
+variable que les règles ci-dessus couvrent soit mise en indice.
 
 <div id="wxdeclare_subscript"></div>
 
-`wxdeclare_subscript(text_snippet);` or
-`wxdeclare_subscript([text_snippet1,text_snippet2,...]);` instead declares a
-text snippet: every variable whose name ends in an underscore followed by
-that snippet is subscripted, however long the two parts are.
+`wxdeclare_subscript(extrait_de_texte);` ou
+`wxdeclare_subscript([extrait1,extrait2,...]);` déclare à la place un
+extrait de texte : toute variable dont le nom se termine par un tiret bas
+suivi de cet extrait est mise en indice, quelle que soit la longueur des
+deux parties.
 
 Vous pouvez utiliser le menu "Affichage->Mise en indice automatique" pour définir ces valeurs.
 
@@ -908,10 +987,11 @@ travail de _Maxima_. Les options de mot-clé facultatives sont :
 | `flavor` | `mathml` (par défaut), `mathjax`, `svg`, `bitmap` | manière dont les équations sont rendues dans la page exportée |
 | `wxmx`   | `false` (par défaut), `true`                     | intégrer une copie téléchargeable `.wxmx` de la session |
 
-The images and the `.wxmx` copy are written into a folder named after the
-HTML file, with `_htmlimg` appended. If "Embed images into the .html file"
-is checked in the Export tab of the configuration dialog, they are embedded
-into the HTML file instead, so it can be mailed as a single file.
+Les images et la copie `.wxmx` sont écrites dans un dossier portant le nom
+du fichier HTML, suivi de `_htmlimg`. Si « Intégrer les images dans le
+fichier .html » est coché dans l’onglet Export de la boîte de dialogue de
+configuration, elles sont intégrées au fichier HTML, qui peut alors être
+envoyé par courriel en un seul fichier.
 
 Les valeurs de `flavor` correspondent aux formats d’équations proposés par
 la boîte de dialogue graphique **Fichier → Exporter** : `mathml` produit une
@@ -936,34 +1016,36 @@ wxworksheettotex("report.tex", documentclass="report", documentclassoptions="12p
 
 <div id="wxworksheettopdf"></div>
 
-`wxworksheettopdf()` exports the worksheet to a PDF file, as **File →
-Export** does when a `.pdf` file is chosen:
+`wxworksheettopdf()` exporte la feuille de travail dans un fichier PDF,
+comme le fait **Fichier → Exporter** lorsqu’un fichier `.pdf` est choisi :
 
 ```maxima
 wxworksheettopdf("report.pdf")$
 wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
 ```
 
-| option      | meaning                                                                                  |
+| option      | signification                                                                                  |
 | ----------- | ---------------------------------------------------------------------------------------- |
-| `title`     | the document title PDF viewers show (default: the worksheet's title cell, or the file name) |
-| `language`  | the document's language, e.g. `"en"` or `"de-AT"` (default: the language of _wxMaxima_'s menus) |
-| `paper`     | `a4`, `a3`, `a5`, `letter` or `legal` (default: the paper of the page settings)          |
-| `landscape` | `false`, `true` (default: the orientation of the page settings)                          |
+| `title`     | le titre du document affiché par les lecteurs PDF (par défaut : la cellule de titre de la feuille de travail, ou le nom du fichier) |
+| `language`  | la langue du document, par exemple `"en"` or `"de-AT"` (par défaut : la langue des menus de _wxMaxima_) |
+| `paper`     | `a4`, `a3`, `a5`, `letter` or `legal` (par défaut : le papier des paramètres de page)          |
+| `landscape` | `false`, `true` (par défaut : l’orientation des paramètres de page)                          |
 
-The PDF looks like a printout, on the paper, with the margins and the print
-scale, of the document's page settings (see "Page settings and the page
-view"). Unlike a printout to a PDF printer, it keeps the text as text, in
-the worksheet's fonts, all of which are embedded in the file; characters
-that the worksheet's fonts lack, Greek letters and mathematical symbols for
-example, are taken from another installed font that has them. The PDF is
-also *tagged*: screen readers and other assistive technology can tell
-headings, text, code and formulas apart and read them in the right
-order. Each formula carries _Maxima_'s linear notation of it as its spoken
-description and its MathML, which screen readers that understand MathML
-present as a formula, and each plot the command that created it. Screen
-readers need to know the document's language to pronounce it, which is what
-the `language` option is for.
+Le PDF ressemble à une impression, sur le papier, avec les marges et
+l’échelle d’impression, des paramètres de page du document (voir «
+Paramètres de page et vue de page »). Contrairement à une impression vers
+une imprimante PDF, il conserve le texte sous forme de texte, dans les
+polices de la feuille de travail, qui sont toutes incorporées au fichier ;
+les caractères qui manquent aux polices de la feuille de travail, lettres
+grecques et symboles mathématiques par exemple, sont pris dans une autre
+police installée qui les contient. Le PDF est aussi *balisé* : les lecteurs
+d’écran et autres technologies d’assistance peuvent distinguer les titres,
+le texte, le code et les formules et les lire dans le bon ordre. Chaque
+formule porte la notation linéaire de _Maxima_ comme description parlée et
+son MathML, que les lecteurs d’écran qui comprennent le MathML présentent
+comme une formule, et chaque graphique la commande qui l’a créé. Les
+lecteurs d’écran ont besoin de connaître la langue du document pour le
+prononcer, ce à quoi sert l’option `language`.
 
 ## Graphiques
 
@@ -1059,11 +1141,12 @@ les animations intégrées avec les commandes `with_slider_draw` et
 
 <div id="wxplot_scale"></div>
 
-`wxplot_size` tells _Gnuplot_ how many pixels to draw. If a plot is wider
-than the window, _wxMaxima_ shrinks it until it fits. If one specific plot
-is meant to be shown larger, even if that means it no longer fits on the
-screen, or smaller than that, the variable `wxplot_scale` (default: `1`)
-tells _wxMaxima_ to show it that many times as large as it would otherwise:
+`wxplot_size` indique à _Gnuplot_ combien de pixels dessiner. Si un
+graphique est plus large que la fenêtre, _wxMaxima_ le réduit jusqu’à ce
+qu’il tienne. Si un graphique précis doit être affiché plus grand, même s’il
+ne tient alors plus à l’écran, ou plus petit, la variable `wxplot_scale`
+(par défaut : `1`) indique à _wxMaxima_ de l’afficher autant de fois plus
+grand qu’il le serait autrement :
 
 ```maxima
 wxdraw2d(
@@ -1074,20 +1157,23 @@ wxdraw2d(
 ),wxplot_scale=2$
 ```
 
-Unlike a bigger `wxplot_size`, which makes the text and lines of a plot
-smaller in relation to the plot, `wxplot_scale` makes everything larger, the
-text included. The factor is stored in the worksheet with the plot, so it
-survives saving and re-opening the file. It is respected by the same
-commands as `wxplot_size`. If _wxMaxima_ shows plots as scalable vector
-graphics (see "Create scalable plots" in the configuration dialog) they stay
-sharp at any scale; a bitmap plot gets blurry if it is enlarged a lot.
+Contrairement à un `wxplot_size` plus grand, qui rend le texte et les lignes
+d’un graphique plus petits par rapport au graphique, `wxplot_scale` agrandit
+tout, texte compris. Le facteur est enregistré dans la feuille de travail
+avec le graphique, de sorte qu’il survit à l’enregistrement et à la
+réouverture du fichier. Il est respecté par les mêmes commandes que
+`wxplot_size`. Si _wxMaxima_ affiche les graphiques sous forme de graphiques
+vectoriels (voir « Créer des graphiques redimensionnables » dans la boîte de
+dialogue de configuration), ils restent nets à n’importe quelle échelle ; un
+graphique bitmap devient flou s’il est très agrandi.
 
-A plot that should be wide but not high, for example a waveform, is better
-made with `wxplot_size`: a wider `wxplot_size` gives more room for the data,
-at the same height and with text of the same size. As such a plot would
-normally be shrunk to fit into the window, which makes its text tiny again,
-`wxplot_scale='native` tells _wxMaxima_ to show it at exactly the size
-`wxplot_size` asks for, even if that is wider than the window:
+Un graphique qui doit être large mais pas haut, par exemple une forme
+d’onde, se fait mieux avec `wxplot_size` : un `wxplot_size` plus large donne
+plus de place aux données, à la même hauteur et avec un texte de même
+taille. Comme un tel graphique serait normalement réduit pour tenir dans la
+fenêtre, ce qui rend son texte minuscule à nouveau, `wxplot_scale='native`
+indique à _wxMaxima_ de l’afficher exactement à la taille demandée par
+`wxplot_size`, même si elle est plus large que la fenêtre :
 
 ```maxima
 wxdraw2d(
@@ -1097,6 +1183,24 @@ wxdraw2d(
     )
 ),wxplot_size=[1600,300],wxplot_scale='native$
 ```
+
+### Afficher un graphique en plein écran
+
+Un double-clic sur un graphique -- ou sur toute autre image, ou sur une
+animation -- l’ouvre dans une fenêtre séparée qui ne montre que le
+graphique, aussi grande que la fenêtre le permet, sans la feuille de
+travail, ses barres latérales ni ses barres d’outils ; un clic droit propose
+la même chose que « Agrandir ». Redimensionner la fenêtre redimensionne le
+graphique en conservant ses proportions. _F11_ ou un double-clic dans cette
+fenêtre la fait passer en plein écran et inversement ; _Échap_ quitte le
+plein écran, et appuyée une seconde fois ferme la fenêtre. Si _wxMaxima_
+affiche les graphiques en images vectorielles (voir « Créer des graphiques
+vectoriels » dans la boîte de dialogue de configuration), le graphique est
+redessiné à chaque taille et reste donc net même en plein écran ; une image
+bitmap est agrandie, ce qui la rend floue. La fenêtre montre une copie du
+graphique -- pour une animation, de l’image affichée à son ouverture --,
+elle n’est donc pas affectée quand le graphique est réévalué ou supprimé, et
+plusieurs fenêtres de ce type peuvent être ouvertes en même temps.
 
 ### Des graphiques de meilleur qualité
 
@@ -1194,11 +1298,12 @@ with_slider_draw3d(
 )$
 ```
 
-`with_slider_draw` and `with_slider_draw3d` make each frame out of a single
-2D or 3D scene. `with_slider_draw_bare` instead hands the arguments that
-follow the variable and its values to a plain `draw` command. Each frame can
-therefore consist of several `gr2d` and `gr3d` scenes, and `draw`'s global
-options like `columns` or `dimensions` can be used as well:
+`with_slider_draw` et `with_slider_draw3d` fabriquent chaque image à partir
+d’une seule scène 2D ou 3D. `with_slider_draw_bare` transmet à la place les
+arguments qui suivent la variable et ses valeurs à une commande `draw`
+ordinaire. Chaque image peut donc se composer de plusieurs scènes `gr2d` et
+`gr3d`, et les options globales de `draw` comme `columns` ou `dimensions`
+peuvent aussi être utilisées :
 
 ```maxima
 with_slider_draw_bare(
@@ -1214,12 +1319,13 @@ with_slider_draw_bare(
 );
 ```
 
-Like `with_slider_draw`, `with_slider_draw_bare` accepts `file_name="name"`,
-which saves the animation as `name.gif` in Maxima's working directory. As
-`draw` cannot turn a frame of several scenes into a single frame of a gif,
-wxMaxima assembles that gif from the frames it shows, and the animation is
-still shown in the worksheet. The gif file is only written when the command
-is evaluated in wxMaxima.
+Comme `with_slider_draw`, `with_slider_draw_bare` accepte
+`file_name="name"`, qui enregistre l’animation sous le nom `name.gif` dans
+le répertoire de travail de Maxima. Comme `draw` ne peut pas transformer une
+image de plusieurs scènes en une seule image d’un gif, wxMaxima assemble ce
+gif à partir des images qu’il affiche, et l’animation est toujours affichée
+dans la feuille de travail. Le fichier gif n’est écrit que lorsque la
+commande est évaluée dans wxMaxima.
 
 <div id="with_slider"></div>
 <div id="wxanimate"></div>
@@ -1568,16 +1674,18 @@ Maxima qui permet une mise en forme plus flexible des matrices dans wxMaxima
 - **`parenstyle=<style>`** : définit le type de parenthèses ou de crochets à
   dessiner autour de la matrice. Les styles pris en charge sont : `round`
   `()`, `square` `[]`, `angled` `<>`, `straight` `||` ou `none`.
-- **`oversized=<mode>`**: Decides how this one matrix is shown if it is too
-  large for the window, whatever the option _Matrices too large for the
-  window_ (see below) says: `full` draws it in full, `elide` leaves out its
-  middle rows and columns, and `scroll` shows it in a box the size of the
-  window, with scrollbars of its own.
-- **`banding=<mode>`**: Decides whether every other row and column of this
-  matrix is faintly shaded (see below): `true` always shades them, even if
-  the matrix fits the window, `false` never does, not even in the window
-  double-clicking opens, and `auto`, the default, shades them only if the
-  matrix is too large for the window.
+- **`oversized=<mode>`** : décide de la façon dont cette matrice est
+  affichée si elle est trop grande pour la fenêtre, quelle que soit l’option
+  _Matrices trop grandes pour la fenêtre_ (voir ci-dessous) : `full` la
+  dessine en entier, `elide` omet ses lignes et colonnes du milieu, et
+  `scroll` l’affiche dans une zone de la taille de la fenêtre, avec ses
+  propres barres de défilement.
+- **`banding=<mode>`** : décide si une ligne et une colonne sur deux de
+  cette matrice sont légèrement ombrées (voir ci-dessous) : `true` les ombre
+  toujours, même si la matrice tient dans la fenêtre, `false` ne les ombre
+  jamais, pas même dans la fenêtre qu’ouvre un double-clic, et `auto`, la
+  valeur par défaut, ne les ombre que si la matrice est trop grande pour la
+  fenêtre.
 
 Exemple :
 
@@ -1586,42 +1694,48 @@ wx_matrix(matrix(["Name", "Value"], ["X", 10], ["Y", 20]),
           lines=true, rownames=true, colnames=true, parenstyle=square);
 ```
 
-`wx_matrix()` doesn't display anything itself: it returns the matrix with
-the formatting attached, which is used whenever that value is displayed. So
-it can be stored in a variable and displayed later, formatted, and a matrix
-ended with `$` isn't displayed at all. A new matrix calculated from it, for
-example by adding to it or transposing it, is displayed the normal way
-again.
+`wx_matrix()` n’affiche rien lui-même : il renvoie la matrice avec la mise
+en forme attachée, qui est utilisée chaque fois que cette valeur est
+affichée. Elle peut donc être stockée dans une variable et affichée plus
+tard, mise en forme, et une matrice terminée par `$` n’est pas affichée du
+tout. Une nouvelle matrice calculée à partir d’elle, par exemple en lui
+ajoutant quelque chose ou en la transposant, est à nouveau affichée
+normalement.
 
-A matrix cannot be broken into lines the way a long sum can. So by default
-wxMaxima leaves out the middle rows and columns of a matrix that is too
-large for the window and marks the gap with `⋯`, `⋮` and `⋱`, the way a
-large matrix is written by hand. The first and last rows and columns always
-stay visible, and hovering the mouse over the matrix tells which rows and
-columns are not shown. The option _Matrices too large for the window_ in the
-_Worksheet_ tab of the configuration dialog can instead draw such a matrix
-in full, which makes the whole worksheet scroll sideways, or show it in a
-box the size of the window, with scrollbars of its own; there the mouse
-wheel scrolls the worksheet, unless that matrix or something inside it is
-selected, and such a matrix is printed with its middle rows and columns left
-out. Whether it is elided or shown in a scrolling box, every other row and
-column of such a matrix is faintly shaded, so that a row or a column is easy
-to follow across it; a matrix that fits the window stays plain, unless
-`wx_matrix()`'s `banding` option says otherwise. All of this affects only
-what is shown on screen and printed: copying, saving and exporting the
-matrix always include every entry. `wx_matrix()`'s `oversized` option
-overrides that option for a single matrix; a matrix it asks to scroll is
-still elided on paper, and exporting a matrix as an image still always shows
-all of it. On paper -- printing and the PDF export -- a matrix that is drawn
-in full but is too wide for the page is shrunk to fit it, though not below
-60% of its size; one that would have to shrink further is split into blocks
-of columns printed one below the other, each headed with the numbers of its
-columns. A matrix taller than a page continues on the next page between two
-of its rows. Double-clicking a matrix that is elided or shown in a scrolling
-box opens a window of its own that shows all of it; the window can be
-resized and scrolled, and _Escape_ closes it. _Ctrl+F_ in that window
-searches the matrix: each match selects the entry it is in and scrolls it
-into view, and searching again steps on to the next matching entry.
+Une matrice ne peut pas être coupée en lignes comme une longue somme. Par
+défaut, wxMaxima omet donc les lignes et colonnes du milieu d’une matrice
+trop grande pour la fenêtre et marque l’omission par `⋯`, `⋮` et `⋱`, comme
+on écrit à la main une grande matrice. Les premières et dernières lignes et
+colonnes restent toujours visibles, et survoler la matrice avec la souris
+indique quelles lignes et colonnes ne sont pas affichées. L’option _Matrices
+trop grandes pour la fenêtre_ de l’onglet _Feuille de travail_ de la boîte
+de dialogue de configuration peut à la place dessiner une telle matrice en
+entier, ce qui fait défiler toute la feuille de travail latéralement, ou
+l’afficher dans une zone de la taille de la fenêtre, avec ses propres barres
+de défilement ; la molette de la souris y fait défiler la feuille de
+travail, sauf si cette matrice ou un de ses éléments est sélectionné, et une
+telle matrice est imprimée sans ses lignes et colonnes du milieu. Qu’elle
+soit omise ou affichée dans une zone défilante, une ligne et une colonne sur
+deux d’une telle matrice sont légèrement ombrées, afin qu’une ligne ou une
+colonne soit facile à suivre ; une matrice qui tient dans la fenêtre reste
+unie, sauf si l’option `banding` de `wx_matrix()` dit le contraire. Tout
+cela n’affecte que ce qui est affiché à l’écran et imprimé : la copie,
+l’enregistrement et l’exportation de la matrice incluent toujours tous les
+éléments. L’option `oversized` de `wx_matrix()` remplace cette option pour
+une seule matrice ; une matrice qu’elle demande de faire défiler est tout de
+même omise sur papier, et l’exportation d’une matrice en image la montre
+toujours en entier. Sur papier -- impression et export PDF --, une matrice
+dessinée en entier mais trop large pour la page est réduite pour y tenir,
+sans descendre sous 60 % de sa taille ; celle qui devrait être réduite
+davantage est divisée en blocs de colonnes imprimés l’un sous l’autre,
+chacun précédé des numéros de ses colonnes. Une matrice plus haute qu’une
+page continue sur la page suivante entre deux de ses lignes. Un double-clic
+sur une matrice omise ou affichée dans une zone défilante ouvre une fenêtre
+propre qui la montre en entier ; la fenêtre peut être redimensionnée et
+défilée, et _Échap_ la ferme. _Ctrl+F_ dans cette fenêtre recherche dans la
+matrice : chaque occurrence sélectionne l’élément où elle se trouve et le
+fait défiler dans la vue, et une nouvelle recherche passe à l’élément
+correspondant suivant.
 
 ## Signalement de bugs
 
@@ -1679,9 +1793,9 @@ ______________________________________________________________________
 
 # Résolution des problèmes
 
-## The troubleshooting dialog
+## La boîte de dialogue de résolution des problèmes
 
-_Help > Troubleshooting_ checks the things that most often keep _wxMaxima_ from working: whether it finds _Maxima_, whether _Maxima_ starts, connects to _wxMaxima_, sends its first prompt and proves that it is the _Maxima_ _wxMaxima_ started, whether it accepts _wxMaxima_'s Lisp code and can load packages and `draw`, whether its temp directory is usable for plots, whether _gnuplot_ can draw `png` and `pngcairo` plots, whether _wxMaxima_ can stop _Maxima_ again, and whether the manuals, the help sidebar, a web browser, the translations, text in SVG images and the AI sidebar are available. For that it starts a _Maxima_ of its own, so the worksheet's _Maxima_ and anything it is calculating are left alone. The checks are grouped into pages (_Maxima_, packages and plots, help and manuals, user interface), each marked with the symbol of its most important result: a green check mark if everything works, a red cross if something doesn't. Selecting a line tells what was found and, for a problem, what can be done about it; _Copy report_ puts all of it on the clipboard, ready to be pasted into a bug report.
+_Aide > Résolution des problèmes_ vérifie ce qui empêche le plus souvent _wxMaxima_ de fonctionner : s’il trouve _Maxima_, si _Maxima_ démarre, se connecte à _wxMaxima_, envoie sa première invite et prouve qu’il est bien le _Maxima_ que _wxMaxima_ a lancé, s’il accepte le code Lisp de _wxMaxima_ et peut charger des paquets et `draw`, si son répertoire temporaire est utilisable pour les graphiques, si _gnuplot_ peut tracer des graphiques `png` et `pngcairo`, si _wxMaxima_ peut à nouveau arrêter _Maxima_, et si les manuels, la barre latérale d’aide, un navigateur web, les traductions, le texte dans les images SVG et la barre latérale d’IA sont disponibles. Pour cela, il lance son propre _Maxima_, de sorte que le _Maxima_ de la feuille de travail et tout ce qu’il calcule ne sont pas touchés. Les vérifications sont regroupées en pages (_Maxima_, paquets et graphiques, aide et manuels, interface utilisateur), chacune marquée du symbole de son résultat le plus important : une coche verte si tout fonctionne, une croix rouge si quelque chose ne fonctionne pas. Sélectionner une ligne indique ce qui a été trouvé et, en cas de problème, ce qu’on peut faire ; _Copier le rapport_ place le tout dans le presse-papiers, prêt à être collé dans un rapport de bogue.
 
 ## Impossible de se connecter à _Maxima_
 
@@ -1896,9 +2010,9 @@ manuellement avec :
 Soit wxWidgets n’a pas été compilé avec la prise en charge de WebView2 de
 Microsoft, soit WebView2 de Microsoft n’est pas installé.
 
-_Help/About_ lists which of the things the integrated browser needs this
-wxMaxima has and which it is missing; the log window (_View/Toggle log
-window_) shows the same list.
+_Aide/À propos_ liste lesquels des éléments dont le navigateur intégré a
+besoin ce wxMaxima possède et lesquels lui manquent ; la fenêtre de journal
+(_Vue/Basculer la fenêtre de journal_) montre la même liste.
 
 ## Pourquoi le navigateur pour le manuel externe ne fonctionne-t-il pas sur ma machine Linux ?
 
@@ -1970,9 +2084,9 @@ wxdraw2d(
 
 Ce problème pourrait être lié au système d'exploitation. Désactiver le masquage automatique de la barre de menus (via Réglages Système => Bureau et Dock => Barre des menus) pourrait résoudre le problème. Pour plus d'informations, voir [l'issue wxMaxima #1746](https://github.com/wxMaxima-developers/wxmaxima/issues/1746).
 
-## On MacOS `plot2d` or `draw` open no window, but print “Broken pipe”
+## Sous macOS, `plot2d` ou `draw` n’ouvrent aucune fenêtre, mais affichent « Broken pipe »
 
-A message like
+Un message comme
 
 ```text
 WARNING:
@@ -1980,15 +2094,16 @@ WARNING:
      Broken pipe
 ```
 
-means that _Gnuplot_ stopped before _Maxima_ could send it the plot. On MacOS the usual reason is that MacOS blocks a _Gnuplot_ that was downloaded from the internet: since _Maxima_ starts _Gnuplot_ in the background, MacOS can't ask whether it may run. Starting _Gnuplot_ once from a Terminal, or allowing it in System Settings => Privacy & Security, tells MacOS that it may; `xattr -r -d com.apple.quarantine` followed by the path of _Gnuplot_ (for example `Gnuplot.app`) does the same. See [wxMaxima issue #1461](https://github.com/wxMaxima-developers/wxmaxima/issues/1461).
+signifie que _Gnuplot_ s’est arrêté avant que _Maxima_ puisse lui envoyer le graphique. Sous macOS, la raison habituelle est que macOS bloque un _Gnuplot_ téléchargé depuis Internet : comme _Maxima_ lance _Gnuplot_ en arrière-plan, macOS ne peut pas demander s’il a le droit de s’exécuter. Lancer _Gnuplot_ une fois depuis un Terminal, ou l’autoriser dans Réglages Système => Confidentialité et sécurité, indique à macOS qu’il peut le faire ; `xattr -r -d com.apple.quarantine` suivi du chemin de _Gnuplot_ (par exemple `Gnuplot.app`) fait de même. Voir le [ticket n° 1461 de wxMaxima](https://github.com/wxMaxima-developers/wxmaxima/issues/1461).
 
-_XQuartz_ isn't needed for plots in separate windows: neither _wxMaxima_ nor
-_Maxima_ chooses a _Gnuplot_ terminal for them, so _Gnuplot_ uses its own
-default one. That is `qt` for a _Gnuplot_ from Homebrew and `aqua`
-(AquaTerm) for one from MacPorts, both of which draw without _XQuartz_. Only
-a _Gnuplot_ that offers nothing but its `x11` terminal, or `GNUTERM` set to
-`x11`, needs _XQuartz_. Embedded plots (`wxplot2d`, `wxdraw` and friends)
-never open a window and don't need any of this.
+_XQuartz_ n’est pas nécessaire pour les graphiques dans des fenêtres
+séparées : ni _wxMaxima_ ni _Maxima_ ne choisit de terminal _Gnuplot_ pour
+eux, donc _Gnuplot_ utilise le sien par défaut. C’est `qt` pour un _Gnuplot_
+de Homebrew et `aqua` (AquaTerm) pour un _Gnuplot_ de MacPorts, qui
+dessinent tous deux sans _XQuartz_. Seul un _Gnuplot_ qui n’offre que son
+terminal `x11`, ou `GNUTERM` défini à `x11`, a besoin de _XQuartz_. Les
+graphiques intégrés (`wxplot2d`, `wxdraw` et consorts) n’ouvrent jamais de
+fenêtre et n’ont besoin de rien de tout cela.
 
 ## Journalisation
 
@@ -2032,13 +2147,15 @@ feuille de travail a un fond clair, mais cela peut être personnalisé. Sinon,
 il existe une option 'Affichage/Inverser la luminosité de la feuille' qui
 permet de basculer rapidement entre un fond clair et un fond sombre.
 
-Most images are drawn for a white background, and black line art with a
-transparent background would be invisible on a dark worksheet. So by
-default, if the worksheet background is dark, the transparent parts of
-images are filled with a backdrop color. Its color is the style _Backdrop of
-transparent images_ in the _Style_ tab of the configuration dialog, and the
-option _Behind transparent parts of images_ in its _Worksheet_ tab can
-switch the backdrop off, or draw it on a bright worksheet, too.
+La plupart des images sont dessinées pour un fond blanc, et un dessin au
+trait noir sur fond transparent serait invisible sur une feuille de travail
+sombre. Par défaut, si le fond de la feuille de travail est sombre, les
+parties transparentes des images sont donc remplies d’une couleur
+d’arrière-plan. Sa couleur est le style _Arrière-plan des images
+transparentes_ dans l’onglet _Style_ de la boîte de dialogue de
+configuration, et l’option _Derrière les parties transparentes des images_
+dans son onglet _Feuille de travail_ peut désactiver cet arrière-plan, ou le
+dessiner aussi sur une feuille de travail claire.
 
 ## _WxMaxima_ se fige parfois pendant plusieurs secondes lors de la première minute d'utilisation
 
@@ -2074,25 +2191,25 @@ contient la version de wxMaxima.
 Si aucun programme pour le frontend n'est utilisé (si vous utilisez Maxima
 en ligne de commande), ces variables valent `false`.
 
-### Is wxMaxima new enough for this worksheet?
+### WxMaxima est-il assez récent pour cette feuille de travail ?
 
 <div id="wx_version_min"></div>
 
-`wx_version_min("26.09.0")` returns `true` if the running _wxMaxima_ is at
-least version 26.09.0, and `false` if it is older, or if the command runs in
-command line _Maxima_. The parts of the version number are compared as
-numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left out
-counts as 0: `wx_version_min("26.9")` is the same as
-`wx_version_min("26.09.0")`. A development version counts as the version it
-will be released as.
+`wx_version_min("26.09.0")` renvoie `true` si le _wxMaxima_ en cours
+d’exécution est au moins en version 26.09.0, et `false` s’il est plus
+ancien, ou si la commande s’exécute dans _Maxima_ en ligne de commande. Les
+parties du numéro de version sont comparées comme des nombres, donc 26.10.0
+est plus récent que 26.9.0, et une partie omise vaut 0 :
+`wx_version_min("26.9")` équivaut à `wx_version_min("26.09.0")`. Une version
+de développement compte comme la version dans laquelle elle sera publiée.
 
-_wxMaxima_ 26.08.0 and older don't know `wx_version_min()` yet. There, as
-with any function _Maxima_ doesn't know, the call isn't an error: it just
-returns itself, unevaluated, as `wx_version_min("26.09.0")`, which is
-neither `true` nor `false`. So a plain `if wx_version_min("26.09.0") then
-...` stays unevaluated on these versions, too. A worksheet that has to work
-with them as well can compare the result with `true`, which gives `false`
-there:
+_wxMaxima_ 26.08.0 et les versions plus anciennes ne connaissent pas encore
+`wx_version_min()`. Là, comme pour toute fonction que _Maxima_ ne connaît
+pas, l’appel n’est pas une erreur : il se renvoie lui-même, non évalué, sous
+la forme `wx_version_min("26.09.0")`, qui n’est ni `true` ni `false`. Un
+simple `if wx_version_min("26.09.0") then ...` reste donc aussi non évalué
+sur ces versions. Une feuille de travail qui doit aussi fonctionner avec
+elles peut comparer le résultat à `true`, ce qui donne `false` :
 
 ```maxima
 if wx_version_min("26.09.0") = true then
@@ -2119,51 +2236,58 @@ certains arguments.
 - `-o` ou `--open=<fichier>` : ouvre le fichier spécifié en argument de
   cette option de la ligne de commande
 - `-e` ou `--eval` : évalue le fichier après l'avoir ouvert.
-- `-b` or `--batch`: If the command-line opens a file all cells in this file
-  are evaluated and the file is saved afterward. This is for example useful
-  if the session described in the file makes _Maxima_ generate output
-  files. Batch-processing will be stopped if _wxMaxima_ detects that
-  _Maxima_ has output an error and will exit if _Maxima_ asks a question no
-  scripted answer exists for: Mathematics is somewhat interactive by nature
-  so a completely interaction-free batch processing cannot always be
-  guaranteed.
-- `-d` or `--diff`: Compare 2 or 3 files side-by-side using the Diff viewer.
-- `--single_process`: Open all worksheets from within the same process.
-- `--single_thread`: Run all background tasks from within the main thread.
-- `--logtostderr`:                 Log all "debug messages" sidebar messages to stderr, too.
-- `--pipe`:                        Pipe messages from Maxima to stderr.
-- `--debug`: Enable costly debug checks.
-- `--exit-on-error`:               Close the program on any maxima error.
-- `--language=<lang>`: Use this language for the user interface instead of the one configured in the settings, for example `de`, `pt_BR` or `zh_CN`. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.
-- `-f` or `--ini=<str>`: Use the init file that was given as an argument to this command-line switch
-- `-u`, `--use-version=<str>`:     Use maxima version `<str>`.
-- `-l`, `--lisp=<str>`:              Use a Maxima compiled with Lisp compiler `<str>`.
-- `-X`, `--extra-args=<str>`:        Allows to specify extra Maxima arguments
-- `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
-- `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
-- `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
-- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always.
-- `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
+- `-b` ou `--batch` : si un fichier est ouvert en ligne de commande, toutes
+  ses cellules sont évaluées et le fichier est ensuite enregistré. Cela peut
+  être utile, par exemple, si la session décrite dans le fichier amène
+  _Maxima_ à générer des fichiers de sortie. Le traitement en mode batch
+  s'arrête si _wxMaxima_ détecte une erreur émise par _Maxima_, et
+  s'interrompt au cas où _Maxima_ pose une question : la nature interactive
+  des mathématiques ne permet pas toujours un traitement entièrement
+  automatisé.
+- `-d` ou `--diff` : compare 2 ou 3 fichiers côte à côte avec la visionneuse
+  de différences.
+- `--single_process` : ouvre toutes les feuilles de travail dans le même
+  processus.
+- `--single_thread` : exécute toutes les tâches d’arrière-plan dans le fil
+  principal.
+- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.
+- `--pipe` : redirige les messages de Maxima vers stderr.
+- `--debug` : active des vérifications de débogage coûteuses.
+- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.
+- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.
+- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande
+- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.
+- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.
+- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima
+- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_
+- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.
+- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.
+- `--export=<file>` : exporte le fichier ouvert vers `<file>` puis quitte sans l’enregistrer. L’extension choisit le format : `.html`, `.tex`, `.typ`, `.pdf` ou `.mac`. Peut être donné plusieurs fois, par exemple `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Avec `--batch` ou `--eval`, le fichier est évalué avant d’être exporté ; `--batch` l’enregistre aussi, comme toujours.
+- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).
 
 Certains systèmes d'exploitation peuvent utiliser un tiret long (—) au lieu
 d'un tiret court (-) devant les options en ligne de commande.
 
-On Linux and other Unix-like systems wxMaxima installs completions for bash, zsh and fish, so the <kbd>Tab</kbd> key completes these options and the names of the files wxMaxima can open.
+Sous Linux et les autres systèmes de type Unix, wxMaxima installe des complétions pour bash, zsh et fish, de sorte que la touche <kbd>Tab</kbd> complète ces options et les noms des fichiers que wxMaxima peut ouvrir.
 
-A successful run exits with status 0. A batch run that had to stop before
-finishing exits with one of the following statuses instead, so a script that
-calls _wxMaxima_ can tell why it stopped without reading its log:
+Une exécution réussie se termine avec le statut 0. Une exécution en mode
+batch qui a dû s’arrêter avant la fin se termine à la place avec l’un des
+statuts suivants, de sorte qu’un script qui appelle _wxMaxima_ peut savoir
+pourquoi il s’est arrêté sans lire son journal :
 
-- `90`: _Maxima_ reported an error and `--exit-on-error` was given.
-- `91`: _Maxima_ asked a question no scripted answer exists for.
-- `92`: The file named on the command line could not be opened.
-- `93`: Saving the worksheet failed.
-- `94`: The data of an image in the worksheet could not be loaded.
-- `95`: An image in the worksheet could not be decoded (only checked with
-  `--debug`).
-- `96`: `--screenshot` could not show or save what it was asked for.
-- `97`: `--export` could not write a file, or doesn't know the format its
-  name asks for.
+- `90` : _Maxima_ a signalé une erreur et `--exit-on-error` a été donné.
+- `91` : _Maxima_ a posé une question à laquelle aucune réponse scriptée
+  n’existe.
+- `92` : le fichier indiqué sur la ligne de commande n’a pas pu être ouvert.
+- `93` : l’enregistrement de la feuille de travail a échoué.
+- `94` : les données d’une image de la feuille de travail n’ont pas pu être
+  chargées.
+- `95` : une image de la feuille de travail n’a pas pu être décodée (vérifié
+  seulement avec `--debug`).
+- `96` : `--screenshot` n’a pas pu afficher ou enregistrer ce qui lui était
+  demandé.
+- `97` : `--export` n’a pas pu écrire un fichier, ou ne connaît pas le
+  format que son nom demande.
 
 ______________________________________________________________________
 

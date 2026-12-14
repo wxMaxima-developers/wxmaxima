@@ -181,6 +181,9 @@ id=img_horizontal_cursor_between_cells }
 
 Der Befehl in einer Code-Zelle wird ausgeführt, sobald <kbd>CTRL</kbd>+<kbd>ENTER</kbd>, <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> oder die <kbd>ENTER</kbd>-Taste im Ziffernblock gedrückt wird. In der Standardeinstellung schickt _wxMaxima_ Befehle ab, wenn <kbd>CTRL</kbd>+<kbd>ENTER</kbd> oder <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> gedrückt wird; _wxMaxima_ lässt sich aber auch so einstellen, dass Befehle schon auf <kbd>ENTER</kbd> hin ausgeführt werden.
 
+![Typing a command into a new cell and sending it to Maxima with
+SHIFT+ENTER](./EvaluateCell.png){ id=img_EvaluateCell }
+
 ### Automatische Vervollständigung von Befehlen
 
 _WxMaxima_ enthält eine automatische Vervollständigung, die über das Menü (Zellen/Vervollständige Befehl) oder alternativ über die Tastenkombination <kbd>CTRL</kbd>+<kbd>SPACE</kbd> aufgerufen wird. Die Vervollständigung berücksichtigt den Kontext: Innerhalb einer Einheitenangabe für ezUnits bietet sie zum Beispiel eine Liste passender Einheiten an.
@@ -476,6 +479,28 @@ The formatting is saved in `.wxmx` files. Older versions of _wxMaxima_ open
 such a file without the formatting but keep all of the text. `.wxm` files,
 the exports and the clipboard contain the text without its formatting.
 
+### Attached files
+
+**Cell → Attach File...** attaches a file of any kind -- a PDF, a spreadsheet, measured data -- to the worksheet, as a cell of its own after the cursor. The file is saved inside the `.wxmx` file, so it travels with the worksheet. Double-clicking the attachment opens it with the program your system uses for its type; right-clicking it offers "Open Attachment" and "Save Attachment As...". Files that might be programs or scripts (`.exe`, `.sh`, `.js`, macro-enabled Office files, disk images, files without an extension, ...) are not opened, only saved, as a worksheet can come from anybody. On Windows, a file opened or saved from a downloaded worksheet keeps the mark that it came from the internet, so e.g. Office still opens it in Protected View. Text typed into the line below the attachment is its caption.
+
+Dropping a file onto the worksheet attaches it, too, at the place it was dropped. Worksheets (`.wxm`, `.wxmx`, `.mac`) dropped there are opened instead, and images (`.png`, `.jpg`, `.gif`, `.svg`, ...) become image cells. Holding <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on macOS) while dropping attaches every file, those included; holding <kbd>Shift</kbd> inserts the file's name as text, which is also what dropping a `.txt` file does.
+
+Dragging files with the right mouse button instead shows a menu when they
+are dropped, which asks whether to attach them, insert their names, or -- if
+they all are worksheets or all images -- open them or insert them as
+images. Whether this works depends on the program the files are dragged from
+and on the system: Windows' Explorer drags with the right button, but on
+macOS and under Wayland the keys above are the way to choose.
+
+Older versions of _wxMaxima_ (26.12 and before) open such a worksheet and
+show a text cell instead of the attachment, which names the file and says
+that it cannot be opened there. If such a version saves the worksheet, the
+file is lost and only that text remains; to warn about this, they say the
+worksheet "was saved using a newer version of wxMaxima" when opening
+it. `.wxm` and `.mac` files cannot contain the file at all: they get the
+same text, as a comment. The HTML export contains the file as a link that
+downloads it; the other exports only name it.
+
 ### Tastenkürzel
 
 Die meisten Tastenkürzel entstammen den Menüs, was bedeutet, dass sie mit
@@ -653,6 +678,8 @@ Sie enthält die folgenden Dateien:
   wxmx-Dateiformat
 - Bilder (z. B. png, jpeg): Inline-Plots, die in der wxMaxima-Sitzung
   erzeugt wurden, und eingefügte Bilder.
+- `attachments/`: files attached to the worksheet (see "Attached files"),
+  each in a folder of its own, under its original name.
 - `content.xml`: ein XML-Dokument, das die einzelnen Zellen des Dokuments im
   XML-Format enthält.
 
@@ -674,6 +701,27 @@ eingestellt werden:
 
 ![wxMaxima Konfiguration 1](./wxMaxima_configuration_001.png){
 id=img_wxMaxima_configuration_001 }
+
+### Show labels
+
+The **Show labels** option in **Edit → Configure → Worksheet** controls the
+labels shown beside input and output lines. Maxima's automatic labels look
+like `(%i1)` and `(%o1)`. If a command starts with a descriptive name
+followed by `:`, for example `expr: a*x^2+b*x+c;`, wxMaxima can show that
+name as a user-defined label instead.
+
+The available choices are:
+
+- **Automatic labels (%i1, %o1,...):** always show Maxima's automatic
+  labels.
+- **User-defined labels if available:** show a descriptive name when the
+  input provides one and an automatic label otherwise.
+- **Only user-defined labels:** show labels derived from input variable
+  names, not automatic labels.
+- **Never:** hide input and output labels.
+
+To restore the standard Maxima worksheet prompts after using user-defined
+labels, select **Automatic labels (%i1, %o1,...)**.
 
 ### Voreingestellte Bildrate für Animationen
 
@@ -1032,6 +1080,22 @@ wxdraw2d(
     )
 ),wxplot_size=[1600,300],wxplot_scale='native$
 ```
+
+### Looking at a plot at full screen size
+
+Double-clicking a plot -- or any other image, or an animation -- opens it in
+a window of its own that shows nothing but the plot, as large as the window
+allows, without the worksheet, its sidebars or toolbars; right-clicking it
+offers the same as "Show Enlarged". Resizing the window resizes the plot,
+keeping its proportions. _F11_ or a double-click into that window switch it
+to full screen and back; _Escape_ leaves full screen, and pressed again
+closes the window. If _wxMaxima_ shows plots as scalable vector graphics
+(see "Create scalable plots" in the configuration dialog) the plot is drawn
+anew at every size, so it stays sharp even at full screen; a bitmap plot is
+enlarged, which gets blurry. The window shows a copy of the plot -- for an
+animation, of the frame that was shown when it was opened --, so it is
+unaffected when the plot is re-evaluated or deleted, and several such
+windows can be open at once.
 
 ### Diagramme in besserer Qualität
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wxmaxima-gui\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 17:59+0100\n"
+"POT-Creation-Date: 2026-12-14 20:50+0000\n"
 "PO-Revision-Date: 2026-12-14 17:31+0100\n"
 "Last-Translator: Michel Gosse <michel.gosse@free.fr>\n"
 "Language-Team: French\n"
@@ -171,8 +171,8 @@ msgid ""
 "specification at a simple right-click. Indeed, an entire workbook can be "
 "exported, either as a HTML file, as a LaTeX file or as a Typst file. "
 "Documentation for _wxMaxima_, including workbooks to illustrate aspects of "
-"its use, is online at the _wxMaxima_ [help site](https://wxMaxima-developers."
-"github.io/wxmaxima/help.html), as well as via the help menu."
+"its use, is online at the _wxMaxima_ [help site](https://wxMaxima-"
+"developers.github.io/wxmaxima/help.html), as well as via the help menu."
 msgstr ""
 "_WxMaxima_ est une interface utilisateur graphique qui offre toutes les "
 "fonctionnalités et toute la flexibilité de _Maxima_. WxMaxima offre aux "
@@ -552,7 +552,9 @@ msgstr "La commande d’une cellule de code est exécutée une fois en appuyant 
 msgid ""
 "![Typing a command into a new cell and sending it to Maxima with SHIFT+ENTER]"
 "(./EvaluateCell.png){ id=img_EvaluateCell }"
-msgstr "![Saisie d’une commande dans une nouvelle cellule et envoi à Maxima avec MAJ+ENTRÉE](./EvaluateCell.png){ id=img_EvaluateCell }"
+msgstr ""
+"![Saisie d’une commande dans une nouvelle cellule et envoi à Maxima avec "
+"MAJ+ENTRÉE](./EvaluateCell.png){ id=img_EvaluateCell }"
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:97
@@ -603,9 +605,9 @@ msgstr ""
 msgid ""
 "For most countries, the codepage of 256 characters that has been chosen does "
 "not include things like Greek letters, though, that are frequently used in "
-"mathematics. To overcome this type of limitation [Unicode](https://home."
-"unicode.org/) has been invented: An encoding that makes English text work "
-"like normal, but to use much more than 256 characters."
+"mathematics. To overcome this type of limitation [Unicode](https://"
+"home.unicode.org/) has been invented: An encoding that makes English text "
+"work like normal, but to use much more than 256 characters."
 msgstr ""
 "Pour la plupart des pays, la page de codes de 256 caractères choisie "
 "n'inclut cependant pas des éléments comme les lettres grecques, pourtant "
@@ -1134,9 +1136,9 @@ msgid ""
 "Markdown) conventions that don’t collide with mathematical notation. One of "
 "these elements is bullet lists."
 msgstr ""
-"_WxMaxima_ offre un ensemble de conventions [Markdown](https://fr.wikipedia."
-"org/wiki/Markdown) standard qui n’entrent pas en conflit avec la notation "
-"mathématique. L’un de ces éléments est les listes à puces."
+"_WxMaxima_ offre un ensemble de conventions [Markdown](https://"
+"fr.wikipedia.org/wiki/Markdown) standard qui n’entrent pas en conflit avec "
+"la notation mathématique. L’un de ces éléments est les listes à puces."
 
 #. type: Fenced code block (text)
 #: ../../info/wxmaxima.md:259
@@ -1311,7 +1313,14 @@ msgid ""
 "Whether this works depends on the program the files are dragged from and on "
 "the system: Windows' Explorer drags with the right button, but on macOS and "
 "under Wayland the keys above are the way to choose."
-msgstr "Faire glisser des fichiers avec le bouton droit de la souris affiche à la place un menu lors du dépôt, qui demande s’il faut les joindre, insérer leurs noms ou -- si ce sont tous des feuilles de travail ou toutes des images -- les ouvrir ou les insérer comme images. Cela dépend du programme depuis lequel les fichiers sont glissés et du système : l’Explorateur de Windows glisse avec le bouton droit, mais sous macOS et Wayland ce sont les touches ci-dessus qui permettent de choisir."
+msgstr ""
+"Faire glisser des fichiers avec le bouton droit de la souris affiche à la "
+"place un menu lors du dépôt, qui demande s’il faut les joindre, insérer "
+"leurs noms ou -- si ce sont tous des feuilles de travail ou toutes des "
+"images -- les ouvrir ou les insérer comme images. Cela dépend du programme "
+"depuis lequel les fichiers sont glissés et du système : l’Explorateur de "
+"Windows glisse avec le bouton droit, mais sous macOS et Wayland ce sont les "
+"touches ci-dessus qui permettent de choisir."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:312
@@ -1320,11 +1329,21 @@ msgid ""
 "show a text cell instead of the attachment, which names the file and says "
 "that it cannot be opened there. If such a version saves the worksheet, the "
 "file is lost and only that text remains; to warn about this, they say the "
-"worksheet \"was saved using a newer version of wxMaxima\" when opening it. `."
-"wxm` and `.mac` files cannot contain the file at all: they get the same "
+"worksheet \"was saved using a newer version of wxMaxima\" when opening it. "
+"`.wxm` and `.mac` files cannot contain the file at all: they get the same "
 "text, as a comment. The HTML export contains the file as a link that "
 "downloads it; the other exports only name it."
-msgstr "Les anciennes versions de _wxMaxima_ (26.12 et antérieures) ouvrent une telle feuille de travail et affichent à la place de la pièce jointe une cellule de texte qui nomme le fichier et indique qu’il ne peut pas y être ouvert. Si une telle version enregistre la feuille de travail, le fichier est perdu et seul ce texte reste ; pour avertir de cela, elles indiquent à l’ouverture que la feuille de travail « a été enregistrée avec une version plus récente de wxMaxima ». Les fichiers `.wxm` et `.mac` ne peuvent pas du tout contenir le fichier : ils reçoivent le même texte, sous forme de commentaire. L’export HTML contient le fichier sous forme de lien qui le télécharge ; les autres exports se contentent de le nommer."
+msgstr ""
+"Les anciennes versions de _wxMaxima_ (26.12 et antérieures) ouvrent une "
+"telle feuille de travail et affichent à la place de la pièce jointe une "
+"cellule de texte qui nomme le fichier et indique qu’il ne peut pas y être "
+"ouvert. Si une telle version enregistre la feuille de travail, le fichier "
+"est perdu et seul ce texte reste ; pour avertir de cela, elles indiquent à "
+"l’ouverture que la feuille de travail « a été enregistrée avec une version "
+"plus récente de wxMaxima ». Les fichiers `.wxm` et `.mac` ne peuvent pas du "
+"tout contenir le fichier : ils reçoivent le même texte, sous forme de "
+"commentaire. L’export HTML contient le fichier sous forme de lien qui le "
+"télécharge ; les autres exports se contentent de le nommer."
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:313
@@ -1494,8 +1513,8 @@ msgid ""
 msgstr ""
 "[Typst](https://typst.app) est un système de composition dont la syntaxe des "
 "formules ressemble à celle de LaTeX, mais en plus courte. **Fichier → "
-"Exporter** peut écrire une feuille de travail sous forme de fichier Typst (`."
-"typ`), et **Édition → Copier en Typst** (aussi dans le menu contextuel) "
+"Exporter** peut écrire une feuille de travail sous forme de fichier Typst "
+"(`.typ`), et **Édition → Copier en Typst** (aussi dans le menu contextuel) "
 "copie la sélection : une partie d’une sortie devient une formule entre `$ … "
 "$`, des cellules entières deviennent ce que l’export en fait. Le document "
 "exporté définit deux petites fonctions, `wxinput` et `wxoutput`, qui placent "
@@ -1823,7 +1842,9 @@ msgstr ""
 msgid ""
 "`attachments/`: files attached to the worksheet (see \"Attached files\"), "
 "each in a folder of its own, under its original name."
-msgstr "`attachments/` : fichiers joints à la feuille de travail (voir « Fichiers joints »), chacun dans son propre dossier, sous son nom d’origine."
+msgstr ""
+"`attachments/` : fichiers joints à la feuille de travail (voir « Fichiers "
+"joints »), chacun dans son propre dossier, sous son nom d’origine."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:433
@@ -1907,7 +1928,13 @@ msgid ""
 "like `(%i1)` and `(%o1)`. If a command starts with a descriptive name "
 "followed by `:`, for example `expr: a*x^2+b*x+c;`, wxMaxima can show that "
 "name as a user-defined label instead."
-msgstr "L’option **Montrer les étiquettes** de **Édition → Configurer → Feuille de travail** contrôle les étiquettes affichées à côté des lignes d’entrée et de sortie. Les étiquettes automatiques de Maxima ressemblent à `(%i1)` et `(%o1)`. Si une commande commence par un nom descriptif suivi de `:`, par exemple `expr: a*x^2+b*x+c;`, wxMaxima peut afficher ce nom comme étiquette définie par l’utilisateur à la place."
+msgstr ""
+"L’option **Montrer les étiquettes** de **Édition → Configurer → Feuille de "
+"travail** contrôle les étiquettes affichées à côté des lignes d’entrée et de "
+"sortie. Les étiquettes automatiques de Maxima ressemblent à `(%i1)` et "
+"`(%o1)`. Si une commande commence par un nom descriptif suivi de `:`, par "
+"exemple `expr: a*x^2+b*x+c;`, wxMaxima peut afficher ce nom comme étiquette "
+"définie par l’utilisateur à la place."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:450
@@ -1918,21 +1945,29 @@ msgstr "Les choix disponibles sont :"
 #: ../../info/wxmaxima.md:455
 msgid ""
 "**Automatic labels (%i1, %o1,...):** always show Maxima's automatic labels."
-msgstr "**Étiquettes automatiques (%i1, %o1,...) :** affiche toujours les étiquettes automatiques de Maxima."
+msgstr ""
+"**Étiquettes automatiques (%i1, %o1,...) :** affiche toujours les étiquettes "
+"automatiques de Maxima."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:455
 msgid ""
 "**User-defined labels if available:** show a descriptive name when the input "
 "provides one and an automatic label otherwise."
-msgstr "**Étiquettes définies par l’utilisateur, si disponibles :** affiche un nom descriptif lorsque l’entrée en fournit un, et une étiquette automatique sinon."
+msgstr ""
+"**Étiquettes définies par l’utilisateur, si disponibles :** affiche un nom "
+"descriptif lorsque l’entrée en fournit un, et une étiquette automatique "
+"sinon."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:455
 msgid ""
 "**Only user-defined labels:** show labels derived from input variable names, "
 "not automatic labels."
-msgstr "**Seulement les étiquettes définies par l’utilisateur :** affiche des étiquettes dérivées des noms des variables d’entrée, et non des étiquettes automatiques."
+msgstr ""
+"**Seulement les étiquettes définies par l’utilisateur :** affiche des "
+"étiquettes dérivées des noms des variables d’entrée, et non des étiquettes "
+"automatiques."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:455
@@ -1944,7 +1979,10 @@ msgstr "**Jamais :** masque les étiquettes d’entrée et de sortie."
 msgid ""
 "To restore the standard Maxima worksheet prompts after using user-defined "
 "labels, select **Automatic labels (%i1, %o1,...)**."
-msgstr "Pour rétablir les invites standard de la feuille de travail Maxima après avoir utilisé des étiquettes définies par l’utilisateur, sélectionnez **Étiquettes automatiques (%i1, %o1,...)**."
+msgstr ""
+"Pour rétablir les invites standard de la feuille de travail Maxima après "
+"avoir utilisé des étiquettes définies par l’utilisateur, sélectionnez "
+"**Étiquettes automatiques (%i1, %o1,...)**."
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:458
@@ -2141,8 +2179,8 @@ msgstr ""
 "onglet « Ce document », que **Édition → Paramètres de page...** ouvre "
 "directement, peut donner au document courant ses propres paramètres. Ceux-ci "
 "sont enregistrés dans le fichier `.wxmx` du document, de sorte que le "
-"document est imprimé sur le même papier où qu’il soit ouvert (un fichier `."
-"wxm` ne les conserve pas)."
+"document est imprimé sur le même papier où qu’il soit ouvert (un fichier "
+"`.wxm` ne les conserve pas)."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:503
@@ -2291,9 +2329,9 @@ msgstr ""
 "`wxdeclare_subscripted(nom_de_variable);` ou "
 "`wxdeclare_subscripted([nom_de_variable1,nom_de_variable2,...]);`. La "
 "déclaration d’une variable comme étant mise en indice peut être annulée à "
-"l’aide de la commande suivante : `wxdeclare_subscripted(nom_de_variable,"
-"false);`, qui empêche aussi qu’une variable que les règles ci-dessus "
-"couvrent soit mise en indice."
+"l’aide de la commande suivante : "
+"`wxdeclare_subscripted(nom_de_variable,false);`, qui empêche aussi qu’une "
+"variable que les règles ci-dessus couvrent soit mise en indice."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:539
@@ -2304,15 +2342,16 @@ msgstr "<div id=\"wxdeclare_subscript\"></div>\n"
 #. type: Plain text
 #: ../../info/wxmaxima.md:541
 msgid ""
-"`wxdeclare_subscript(text_snippet);` or `wxdeclare_subscript([text_snippet1,"
-"text_snippet2,...]);` instead declares a text snippet: every variable whose "
-"name ends in an underscore followed by that snippet is subscripted, however "
-"long the two parts are."
+"`wxdeclare_subscript(text_snippet);` or "
+"`wxdeclare_subscript([text_snippet1,text_snippet2,...]);` instead declares a "
+"text snippet: every variable whose name ends in an underscore followed by "
+"that snippet is subscripted, however long the two parts are."
 msgstr ""
-"`wxdeclare_subscript(extrait_de_texte);` ou `wxdeclare_subscript([extrait1,"
-"extrait2,...]);` déclare à la place un extrait de texte : toute variable "
-"dont le nom se termine par un tiret bas suivi de cet extrait est mise en "
-"indice, quelle que soit la longueur des deux parties."
+"`wxdeclare_subscript(extrait_de_texte);` ou "
+"`wxdeclare_subscript([extrait1,extrait2,...]);` déclare à la place un "
+"extrait de texte : toute variable dont le nom se termine par un tiret bas "
+"suivi de cet extrait est mise en indice, quelle que soit la longueur des "
+"deux parties."
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:543
@@ -2563,8 +2602,8 @@ msgid ""
 "the `language` option is for."
 msgstr ""
 "Le PDF ressemble à une impression, sur le papier, avec les marges et "
-"l’échelle d’impression, des paramètres de page du document (voir « "
-"Paramètres de page et vue de page »). Contrairement à une impression vers "
+"l’échelle d’impression, des paramètres de page du document (voir "
+"« Paramètres de page et vue de page »). Contrairement à une impression vers "
 "une imprimante PDF, il conserve le texte sous forme de texte, dans les "
 "polices de la feuille de travail, qui sont toutes incorporées au fichier ; "
 "les caractères qui manquent aux polices de la feuille de travail, lettres "
@@ -2635,8 +2674,8 @@ msgstr ""
 #: ../../info/wxmaxima.md:629
 msgid "The following plotting functions have wx-counterparts:"
 msgstr ""
-"Les fonctions graphiques suivantes ont leurs équivalents préfixés par « wx "
-"» :"
+"Les fonctions graphiques suivantes ont leurs équivalents préfixés par "
+"« wx » :"
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:643
@@ -2913,7 +2952,22 @@ msgid ""
 "for an animation, of the frame that was shown when it was opened --, so it "
 "is unaffected when the plot is re-evaluated or deleted, and several such "
 "windows can be open at once."
-msgstr "Un double-clic sur un graphique -- ou sur toute autre image, ou sur une animation -- l’ouvre dans une fenêtre séparée qui ne montre que le graphique, aussi grande que la fenêtre le permet, sans la feuille de travail, ses barres latérales ni ses barres d’outils ; un clic droit propose la même chose que « Agrandir ». Redimensionner la fenêtre redimensionne le graphique en conservant ses proportions. _F11_ ou un double-clic dans cette fenêtre la fait passer en plein écran et inversement ; _Échap_ quitte le plein écran, et appuyée une seconde fois ferme la fenêtre. Si _wxMaxima_ affiche les graphiques en images vectorielles (voir « Créer des graphiques vectoriels » dans la boîte de dialogue de configuration), le graphique est redessiné à chaque taille et reste donc net même en plein écran ; une image bitmap est agrandie, ce qui la rend floue. La fenêtre montre une copie du graphique -- pour une animation, de l’image affichée à son ouverture --, elle n’est donc pas affectée quand le graphique est réévalué ou supprimé, et plusieurs fenêtres de ce type peuvent être ouvertes en même temps."
+msgstr ""
+"Un double-clic sur un graphique -- ou sur toute autre image, ou sur une "
+"animation -- l’ouvre dans une fenêtre séparée qui ne montre que le "
+"graphique, aussi grande que la fenêtre le permet, sans la feuille de "
+"travail, ses barres latérales ni ses barres d’outils ; un clic droit propose "
+"la même chose que « Agrandir ». Redimensionner la fenêtre redimensionne le "
+"graphique en conservant ses proportions. _F11_ ou un double-clic dans cette "
+"fenêtre la fait passer en plein écran et inversement ; _Échap_ quitte le "
+"plein écran, et appuyée une seconde fois ferme la fenêtre. Si _wxMaxima_ "
+"affiche les graphiques en images vectorielles (voir « Créer des graphiques "
+"vectoriels » dans la boîte de dialogue de configuration), le graphique est "
+"redessiné à chaque taille et reste donc net même en plein écran ; une image "
+"bitmap est agrandie, ce qui la rend floue. La fenêtre montre une copie du "
+"graphique -- pour une animation, de l’image affichée à son ouverture --, "
+"elle n’est donc pas affectée quand le graphique est réévalué ou supprimé, et "
+"plusieurs fenêtres de ce type peuvent être ouvertes en même temps."
 
 #. type: Title ###
 #: ../../info/wxmaxima.md:707
@@ -2972,8 +3026,8 @@ msgstr "Ouverture de la console de commandes de _Gnuplot_ dans les fenêtres `pl
 #. type: Plain text
 #: ../../info/wxmaxima.md:719
 msgid ""
-"On MS Windows, there are two Gnuplot programs, `gnuplot.exe` and `wgnuplot."
-"exe`.  You can configure, which command should be used using the "
+"On MS Windows, there are two Gnuplot programs, `gnuplot.exe` and "
+"`wgnuplot.exe`.  You can configure, which command should be used using the "
 "configuration menu. `wgnuplot.exe` offers the possibility to open a console "
 "window, where _gnuplot_ commands can be entered into, `gnuplot.exe` does not "
 "offer this possibility. Unfortunately, `wgnuplot.exe` causes _Gnuplot_ to "
@@ -4821,13 +4875,13 @@ msgstr "Sous Ubuntu, la saisie est parfois lente ou certaines touches sont ignor
 #: ../../info/wxmaxima.md:1173
 msgid ""
 "Installing the package `ibus-gtk` should resolve this issue. See ([https://"
-"bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558](https://bugs."
-"launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558)) for details."
+"bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558](https://"
+"bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558)) for details."
 msgstr ""
 "L'installation du paquet 'ibus-gtk' devrait résoudre ce problème. Pour plus "
-"de détails, voir : [https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/"
-"+bug/1421558](https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/"
-"+bug/1421558)."
+"de détails, voir : [https://bugs.launchpad.net/ubuntu/+source/"
+"wxwidgets3.0/+bug/1421558](https://bugs.launchpad.net/ubuntu/+source/"
+"wxwidgets3.0/+bug/1421558)."
 
 #. type: Title ##
 #: ../../info/wxmaxima.md:1174
@@ -5579,7 +5633,21 @@ msgid ""
 "- `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.\n"
 "- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always.\n"
 "- `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).\n"
-msgstr "- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.\n- `--pipe` : redirige les messages de Maxima vers stderr.\n- `--debug` : active des vérifications de débogage coûteuses.\n- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.\n- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.\n- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande\n- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.\n- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.\n- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima\n- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_\n- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.\n- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.\n- `--export=<file>` : exporte le fichier ouvert vers `<file>` puis quitte sans l’enregistrer. L’extension choisit le format : `.html`, `.tex`, `.typ`, `.pdf` ou `.mac`. Peut être donné plusieurs fois, par exemple `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Avec `--batch` ou `--eval`, le fichier est évalué avant d’être exporté ; `--batch` l’enregistre aussi, comme toujours.\n- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).\n"
+msgstr ""
+"- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.\n"
+"- `--pipe` : redirige les messages de Maxima vers stderr.\n"
+"- `--debug` : active des vérifications de débogage coûteuses.\n"
+"- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.\n"
+"- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.\n"
+"- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande\n"
+"- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.\n"
+"- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.\n"
+"- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima\n"
+"- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_\n"
+"- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.\n"
+"- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.\n"
+"- `--export=<file>` : exporte le fichier ouvert vers `<file>` puis quitte sans l’enregistrer. L’extension choisit le format : `.html`, `.tex`, `.typ`, `.pdf` ou `.mac`. Peut être donné plusieurs fois, par exemple `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Avec `--batch` ou `--eval`, le fichier est évalué avant d’être exporté ; `--batch` l’enregistre aussi, comme toujours.\n"
+"- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).\n"
 
 #. type: Plain text
 #: ../../info/wxmaxima.md:1412
@@ -5650,14 +5718,18 @@ msgstr ""
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:1425
 msgid "`96`: `--screenshot` could not show or save what it was asked for."
-msgstr "`96` : `--screenshot` n’a pas pu afficher ou enregistrer ce qui lui était demandé."
+msgstr ""
+"`96` : `--screenshot` n’a pas pu afficher ou enregistrer ce qui lui était "
+"demandé."
 
 #. type: Bullet: '- '
 #: ../../info/wxmaxima.md:1425
 msgid ""
 "`97`: `--export` could not write a file, or doesn't know the format its name "
 "asks for."
-msgstr "`97` : `--export` n’a pas pu écrire un fichier, ou ne connaît pas le format que son nom demande."
+msgstr ""
+"`97` : `--export` n’a pas pu écrire un fichier, ou ne connaît pas le format "
+"que son nom demande."
 
 #. type: Title #
 #: ../../info/wxmaxima.md:1428
@@ -5734,36 +5806,6 @@ msgstr ""
 #, no-wrap
 msgid "If you are a developer, you might want to try out a modified `wxmathML.lisp`-file without recompiling everything, one can use the command line option `--wxmathml-lisp=<str>` to use another Lisp file, not the included one.\n"
 msgstr "Si vous êtes développeur et que vous souhaitez tester une version modifiée du fichier `wxmathML.lisp`  sans tout recompiler, vous pouvez utiliser l'option en ligne de commande : `--wxmathml-lisp=<chemin>` pour spécifier un autre fichier Lisp à la place de celui intégré à la version actuelle.\n"
-
-#, no-wrap
-#~ msgid ""
-#~ "- `--logtostderr`:                 Log all \"debug messages\" sidebar messages to stderr, too.\n"
-#~ "- `--pipe`:                        Pipe messages from Maxima to stderr.\n"
-#~ "- `--debug`: Enable costly debug checks.\n"
-#~ "- `--exit-on-error`:               Close the program on any maxima error.\n"
-#~ "- `--language=<lang>`: Use this language for the user interface instead of the one configured in the settings, for example `de`, `pt_BR` or `zh_CN`. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.\n"
-#~ "- `-f` or `--ini=<str>`: Use the init file that was given as an argument to this command-line switch\n"
-#~ "- `-u`, `--use-version=<str>`:     Use maxima version `<str>`.\n"
-#~ "- `-l`, `--lisp=<str>`:              Use a Maxima compiled with Lisp compiler `<str>`.\n"
-#~ "- `-X`, `--extra-args=<str>`:        Allows to specify extra Maxima arguments\n"
-#~ "- `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary\n"
-#~ "- `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.\n"
-#~ "- `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.\n"
-#~ "- `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).\n"
-#~ msgstr ""
-#~ "- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.\n"
-#~ "- `--pipe` : redirige les messages de Maxima vers stderr.\n"
-#~ "- `--debug` : active des vérifications de débogage coûteuses.\n"
-#~ "- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.\n"
-#~ "- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.\n"
-#~ "- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande\n"
-#~ "- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.\n"
-#~ "- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.\n"
-#~ "- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima\n"
-#~ "- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_\n"
-#~ "- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.\n"
-#~ "- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.\n"
-#~ "- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).\n"
 
 #, c-format
 #~ msgid ""
@@ -5944,6 +5986,17 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #, c-format
 #~ msgid "\"%s\" isn't a number Maxima understands."
 #~ msgstr "« %s » n’est pas un nombre que Maxima comprend."
+
+#, c-format
+#~ msgid ""
+#~ "\"%s\" might be a program. wxMaxima doesn't open such files, as a "
+#~ "worksheet can come from anybody. Save it with \"Save Attachment As...\" "
+#~ "instead, if you trust it."
+#~ msgstr ""
+#~ "« %s » est peut-être un programme. wxMaxima n’ouvre pas de tels fichiers, "
+#~ "car une feuille de travail peut provenir de n’importe qui. Enregistrez-le "
+#~ "plutôt avec « Enregistrer la pièce jointe sous... » si vous lui faites "
+#~ "confiance."
 
 #~ msgid ""
 #~ "\".\" = \"The current directory\"\n"
@@ -6358,6 +6411,16 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "- Infinity"
 #~ msgstr "- Infini"
 
+#~ msgid "--export needs exactly one file to export.\n"
+#~ msgstr "--export nécessite exactement un fichier à exporter.\n"
+
+#, c-format
+#~ msgid ""
+#~ "--export: the name of %s has to end in .html, .tex, .typ, .pdf or .mac.\n"
+#~ msgstr ""
+#~ "--export : le nom de %s doit se terminer par .html, .tex, .typ, .pdf "
+#~ "ou .mac.\n"
+
 #~ msgid ""
 #~ "... [suppressed additional lines as the output is longer than allowed in "
 #~ "the wxMaxima configuration] "
@@ -6446,8 +6509,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "Une cellule de saisie Maxima avec sa sortie"
 
 #~ msgid ""
-#~ "A Maxima that connects but never prompts may be stuck in its maxima-init."
-#~ "mac or in a Lisp error. The text it sent above may tell why."
+#~ "A Maxima that connects but never prompts may be stuck in its maxima-"
+#~ "init.mac or in a Lisp error. The text it sent above may tell why."
 #~ msgstr ""
 #~ "Un Maxima qui se connecte mais n’affiche jamais d’invite est peut-être "
 #~ "bloqué dans son fichier maxima-init.mac ou par une erreur Lisp. Le texte "
@@ -6477,6 +6540,17 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "A derivative d/dx has nothing to differentiate."
 #~ msgstr "Une dérivée d/dx n’a rien à dériver."
+
+#~ msgid "A file attached to the worksheet"
+#~ msgstr "Un fichier joint à la feuille de travail"
+
+#~ msgid ""
+#~ "A file attached to this worksheet. Double-click it to open it, or right-"
+#~ "click it to save it elsewhere."
+#~ msgstr ""
+#~ "Un fichier joint à cette feuille de travail. Double-cliquez dessus pour "
+#~ "l’ouvrir, ou cliquez dessus avec le bouton droit pour l’enregistrer "
+#~ "ailleurs."
 
 #, c-format
 #~ msgid "A find event, %s"
@@ -6591,8 +6665,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "\"wx\". \"draw\" can be replaced by \"wxdraw\", plot by \"wxplot\" etc."
 #~ msgstr ""
 #~ "Un graphique à intégrer dans la feuille de calcul en faisant précéder son "
-#~ "nom de « wx ». « draw » peut être remplacé par « wxdraw », « plot » par « "
-#~ "wxplot », etc."
+#~ "nom de « wx ». « draw » peut être remplacé par « wxdraw », « plot » par "
+#~ "« wxplot », etc."
 
 #~ msgid "A plus-minus sign has no single Maxima meaning."
 #~ msgstr "Un signe plus-moins n’a pas de signification unique en Maxima."
@@ -6856,15 +6930,15 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "Tous les éléments sauf les n derniers"
 
 #~ msgid ""
-#~ "All openable types (*.wxm, *.wxmx, *.mac, *.out, *.xml)|*.wxm;*.wxmx;*."
-#~ "mac;*.out;*.xml|wxMaxima document (*.wxm, *.wxmx)|*.wxm;*.wxmx|Maxima "
-#~ "session (*.mac)|*.mac|Xmaxima session (*.out)|*.out|xml from broken .wxmx "
-#~ "(*.xml)|*.xml"
+#~ "All openable types (*.wxm, *.wxmx, *.mac, *.out, *.xml)|"
+#~ "*.wxm;*.wxmx;*.mac;*.out;*.xml|wxMaxima document (*.wxm, *.wxmx)|"
+#~ "*.wxm;*.wxmx|Maxima session (*.mac)|*.mac|Xmaxima session (*.out)|*.out|"
+#~ "xml from broken .wxmx (*.xml)|*.xml"
 #~ msgstr ""
-#~ "Tous les types de documents pouvant être ouverts (*.wxm, *.wxmx, *.mac, *."
-#~ "out, *.xml)|*.wxm;*.wxmx;*.mac;*.out;*.xml|wxMaxima document (*.wxm, *."
-#~ "wxmx)|*.wxm;*.wxmx|Maxima session (*.mac)|*.mac|Xmaxima session (*.out)|*."
-#~ "out|xml from broken .wxmx (*.xml)|*.xml"
+#~ "Tous les types de documents pouvant être ouverts (*.wxm, *.wxmx, *.mac, "
+#~ "*.out, *.xml)|*.wxm;*.wxmx;*.mac;*.out;*.xml|wxMaxima document (*.wxm, "
+#~ "*.wxmx)|*.wxm;*.wxmx|Maxima session (*.mac)|*.mac|Xmaxima session (*.out)|"
+#~ "*.out|xml from broken .wxmx (*.xml)|*.xml"
 
 #~ msgid "All variable names"
 #~ msgstr "Tous les noms de variables"
@@ -6914,6 +6988,14 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Always the backdrop color"
 #~ msgstr "Toujours la couleur d’arrière-plan"
 
+#~ msgid ""
+#~ "An AI tool needs this password (token) to connect. It changes every time "
+#~ "wxMaxima starts. Paste the following into the AI tool's MCP configuration:"
+#~ msgstr ""
+#~ "Un outil d’IA a besoin de ce mot de passe (jeton) pour se connecter. Il "
+#~ "change à chaque démarrage de wxMaxima. Collez ce qui suit dans la "
+#~ "configuration MCP de l’outil d’IA :"
+
 #~ msgid "An \\end has no matching \\begin."
 #~ msgstr "Un \\end n’a pas de \\begin correspondant."
 
@@ -6961,6 +7043,10 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Animation framerate..."
 #~ msgstr "Fréquence des images pour les animations..."
+
+#, c-format
+#~ msgid "Animation, frame %i of %i"
+#~ msgstr "Animation, image %i sur %i"
 
 #~ msgid "Announce Maxima's output as MathML"
 #~ msgstr "Prévenir que la sortie de Maxima sera en MathML"
@@ -7097,6 +7183,29 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Asynchronous output from Maxima that could not be parsed."
 #~ msgstr "Cette sortie asynchrone de Maxima n'a pas pu être analysée."
+
+#~ msgid "Attach File"
+#~ msgstr "Joindre un fichier"
+
+#~ msgid "Attach File..."
+#~ msgstr "Joindre un fichier..."
+
+#~ msgid ""
+#~ "Attach a file of any kind to the worksheet. It is saved inside the .wxmx "
+#~ "file."
+#~ msgstr ""
+#~ "Joindre un fichier de n’importe quel type à la feuille de travail. Il est "
+#~ "enregistré dans le fichier .wxmx."
+
+#~ msgid "Attach to the Worksheet"
+#~ msgstr "Joindre à la feuille de travail"
+
+#, c-format
+#~ msgid "Attached file: %s (%s)"
+#~ msgstr "Fichier joint : %s (%s)"
+
+#~ msgid "Attachment not opened"
+#~ msgstr "Pièce jointe non ouverte"
 
 #~ msgid ""
 #~ "Attention: Extracting a random list element isn't efficient for long "
@@ -8542,6 +8651,11 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Corsican"
 #~ msgstr "Corse"
 
+#, c-format
+#~ msgid "Could not attach \"%s\": the file couldn't be read, or is empty."
+#~ msgstr ""
+#~ "Impossible de joindre « %s » : le fichier n’a pas pu être lu ou est vide."
+
 #~ msgid "Could not create the HTTP request."
 #~ msgstr "Impossible de créer la requête HTTP."
 
@@ -8549,6 +8663,10 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "Impossible de créer le fichier de sauvegarde pendant l’enregistrement "
 #~ "=>opération annulée."
+
+#, c-format
+#~ msgid "Could not export the worksheet to %s"
+#~ msgstr "Impossible d’exporter la feuille de travail vers %s"
 
 #, c-format
 #~ msgid "Could not fetch the model list: %s"
@@ -8567,6 +8685,10 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "Impossible de mapper la vue du fichier nécessaire pour envoyer un signal "
 #~ "d'interruption à Maxima."
+
+#, c-format
+#~ msgid "Could not open the attached file \"%s\"."
+#~ msgstr "Impossible d’ouvrir le fichier joint « %s »."
 
 #~ msgid "Could not parse the SVG image data."
 #~ msgstr "Impossible d’analyser les données de l’image SVG."
@@ -8592,6 +8714,10 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Could not send an interrupt signal to maxima."
 #~ msgstr "Impossible d'envoyer un signal d'interruption à Maxima."
+
+#, c-format
+#~ msgid "Could not write \"%s\"."
+#~ msgstr "Impossible d’écrire « %s »."
 
 #~ msgid "Could not write the file's contents during saving => aborting."
 #~ msgstr ""
@@ -9113,6 +9239,14 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Don't evaluate one whole expression"
 #~ msgstr "Ne pas évaluer l'expression entière"
+
+#, c-format
+#~ msgid ""
+#~ "Don't know how to export to %s: the file name has to end "
+#~ "in .html, .tex, .typ, .pdf or .mac."
+#~ msgstr ""
+#~ "Format d’exportation non reconnu pour %s : le nom du fichier doit se "
+#~ "terminer par .html, .tex, .typ, .pdf ou .mac."
 
 #~ msgid "Don't mark cells that contain tooltips in yellow"
 #~ msgstr "Ne pas marquer en jaune les cellules qui contiennent des infobulles"
@@ -9777,6 +9911,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Extracts a rectangle from a 2D array and converts it to a matrix"
 #~ msgstr "Extrait un rectangle d'un tableau 2D et le convertit en une matrice"
 
+#~ msgid "F11 or double-click: full screen. Esc: close."
+#~ msgstr "F11 ou double-clic : plein écran. Échap : fermer."
+
 #~ msgid "Factor"
 #~ msgstr "Factoriser"
 
@@ -9800,10 +9937,6 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Failed"
 #~ msgstr "Échec"
-
-#, c-format
-#~ msgid "Failed to delete gnuplot data file %s"
-#~ msgstr "Échec de la suppression du fichier de données gnuplot %s"
 
 #, c-format
 #~ msgid "Failed to delete gnuplot file %s"
@@ -10392,8 +10525,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "HTML"
 
 #~ msgid ""
-#~ "HTML file (*.html)|*.html|maxima batch file (*.mac)|*.mac|LaTeX file (*."
-#~ "tex)|*.tex"
+#~ "HTML file (*.html)|*.html|maxima batch file (*.mac)|*.mac|LaTeX file "
+#~ "(*.tex)|*.tex"
 #~ msgstr ""
 #~ "Fichier HTML (*.html)|*.html|maxima batch file (*.mac)|*.mac|LaTeX file "
 #~ "(*.tex)|*.tex"
@@ -10783,11 +10916,11 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "placing them in a separate folder next to it. Such a file can be mailed "
 #~ "or uploaded on its own, but is larger."
 #~ msgstr ""
-#~ "Si cette option est activée, l’exportation HTML crée un seul fichier ."
-#~ "html contenant les images (et, si demandé, le fichier source .wxmx), au "
-#~ "lieu de les placer dans un dossier séparé à côté du fichier. Ce fichier "
-#~ "peut être envoyé par e-mail ou téléversé seul, mais il est plus "
-#~ "volumineux."
+#~ "Si cette option est activée, l’exportation HTML crée un seul "
+#~ "fichier .html contenant les images (et, si demandé, le fichier "
+#~ "source .wxmx), au lieu de les placer dans un dossier séparé à côté du "
+#~ "fichier. Ce fichier peut être envoyé par e-mail ou téléversé seul, mais "
+#~ "il est plus volumineux."
 
 #~ msgid ""
 #~ "If unset, Maxima's output is announced to the screen reader as maths in a "
@@ -10817,8 +10950,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "Si vous saisissez un opérateur (l’un des symboles +, -, *, /, ^, = ou ,) "
 #~ "comme premier symbole dans une cellule d’entrée, % sera automatiquement "
 #~ "inséré avant l’opérateur, comme sur une calculatrice graphique. Vous "
-#~ "pouvez désactiver cette fonctionnalité dans la boîte de dialogue « "
-#~ "Édition → Configurer »."
+#~ "pouvez désactiver cette fonctionnalité dans la boîte de dialogue "
+#~ "« Édition → Configurer »."
 
 #~ msgid ""
 #~ "If your calculation is taking too long to evaluate, you can try 'Maxima-"
@@ -11044,6 +11177,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Insert Cell\tAlt+Shift+C"
 #~ msgstr "Insérer une cellule\tAlt+Maj-C"
 
+#~ msgid "Insert File Name"
+#~ msgstr "Insérer le nom du fichier"
+
 #~ msgid "Insert Heading5 Cell"
 #~ msgstr "Insérer une cellule de titre niveau 5"
 
@@ -11115,6 +11251,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Insert a string into another"
 #~ msgstr "Insérer une chaîne dans une autre"
+
+#~ msgid "Insert as Image"
+#~ msgstr "Insérer comme image"
 
 #~ msgid "Insert char..."
 #~ msgstr "Insérer un caractère..."
@@ -11817,20 +11956,21 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid ""
 #~ "MCP (Model Context Protocol) is how AI tools -- an AI desktop app or a "
 #~ "coding assistant, for example -- ask a program for context. While this "
-#~ "server runs, any program on this computer that connects to the port below "
-#~ "can read the worksheet's cells, table of contents and watched variables. "
-#~ "It cannot insert, edit or evaluate anything. It only accepts connections "
-#~ "from this computer (localhost), and refuses requests from web pages "
-#~ "served by other sites."
+#~ "server runs, any program on this computer that has the password shown "
+#~ "below can read the worksheet's cells, table of contents and watched "
+#~ "variables. It cannot insert, edit or evaluate anything. It only accepts "
+#~ "connections from this computer (localhost), and refuses requests from web "
+#~ "pages served by other sites."
 #~ msgstr ""
 #~ "MCP (Model Context Protocol) est la manière dont les outils d’IA -- une "
 #~ "application d’IA de bureau ou un assistant de programmation, par exemple "
 #~ "-- demandent du contexte à un programme. Tant que ce serveur fonctionne, "
-#~ "tout programme de cet ordinateur qui se connecte au port ci-dessous peut "
-#~ "lire les cellules de la feuille de travail, sa table des matières et ses "
-#~ "variables surveillées. Il ne peut rien insérer, modifier ni évaluer. Le "
-#~ "serveur n’accepte que les connexions de cet ordinateur (localhost) et "
-#~ "refuse les requêtes provenant de pages web servies par d’autres sites."
+#~ "tout programme de cet ordinateur qui possède le mot de passe affiché ci-"
+#~ "dessous peut lire les cellules de la feuille de travail, sa table des "
+#~ "matières et ses variables surveillées. Il ne peut rien insérer, modifier "
+#~ "ni évaluer. Le serveur n’accepte que les connexions de cet ordinateur "
+#~ "(localhost) et refuse les requêtes provenant de pages web servies par "
+#~ "d’autres sites."
 
 #~ msgid "MCP server port:"
 #~ msgstr "Port du serveur MCP :"
@@ -12026,6 +12166,25 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #, c-format
 #~ msgid ""
+#~ "Maxima asks wxMaxima to run the following program as gnuplot:\n"
+#~ "\n"
+#~ "%s\n"
+#~ "\n"
+#~ "Its name isn't one of gnuplot's. Whatever sets Maxima's variable "
+#~ "gnuplot_command (for example a package or a worksheet) decides which "
+#~ "program this is. Run it?"
+#~ msgstr ""
+#~ "Maxima demande à wxMaxima d’exécuter le programme suivant comme "
+#~ "gnuplot :\n"
+#~ "\n"
+#~ "%s\n"
+#~ "\n"
+#~ "Son nom n’est pas celui de gnuplot. Ce qui définit la variable "
+#~ "gnuplot_command de Maxima (par exemple un paquet ou une feuille de "
+#~ "travail) décide de quel programme il s’agit. L’exécuter ?"
+
+#, c-format
+#~ msgid ""
 #~ "Maxima assigns each command/equation an automatic label (which looks like "
 #~ "%i1 or %o1). If a command begins with a descriptive name followed by a : "
 #~ "wxMaxima will call the descriptive name a \"user-defined label\" instead. "
@@ -12038,8 +12197,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "Maxima attribue à chaque commande/équation une étiquette automatique (de "
 #~ "la forme %i1 ou %o1). Si une commande commence par un nom descriptif "
-#~ "suivi de « : », wxMaxima considérera ce nom descriptif comme une « "
-#~ "étiquette définie par l’utilisateur ». Cette option permet d’indiquer à "
+#~ "suivi de « : », wxMaxima considérera ce nom descriptif comme une "
+#~ "« étiquette définie par l’utilisateur ». Cette option permet d’indiquer à "
 #~ "wxMaxima s’il faut afficher uniquement les étiquettes automatiques, les "
 #~ "étiquettes automatiques en cas d'absence d’étiquettes définies par "
 #~ "l’utilisateur, ou bien aucune étiquette tant qu’une étiquette définie par "
@@ -12106,8 +12265,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "Maxima didn't send the secret: it has no auth= line, and wxMathML.lisp "
 #~ "didn't print its key."
 #~ msgstr ""
-#~ "Maxima n’a pas envoyé le secret : il n’a pas de ligne auth= et wxMathML."
-#~ "lisp n’a pas affiché sa clé."
+#~ "Maxima n’a pas envoyé le secret : il n’a pas de ligne auth= et "
+#~ "wxMathML.lisp n’a pas affiché sa clé."
 
 #~ msgid "Maxima didn't start."
 #~ msgstr "Maxima n’a pas démarré."
@@ -12564,8 +12723,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "Maxima."
 
 #~ msgid ""
-#~ "Maxima's share directory may be missing or incomplete, or a maxima-init."
-#~ "mac may have changed where Maxima looks for packages."
+#~ "Maxima's share directory may be missing or incomplete, or a maxima-"
+#~ "init.mac may have changed where Maxima looks for packages."
 #~ msgstr ""
 #~ "Le répertoire share de Maxima est peut-être manquant ou incomplet, ou un "
 #~ "fichier maxima-init.mac a peut-être modifié l’endroit où Maxima cherche "
@@ -12688,9 +12847,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid ""
 #~ "Maxima, the program that does the actual maths, cannot be started. This "
-#~ "might mean that it isn't installed (it can be found at ↗https://maxima."
-#~ "sourceforge.net) or that wxMaxima doesn't know where to search for it. In "
-#~ "that case please choose the location of a working maxima binary"
+#~ "might mean that it isn't installed (it can be found at ↗https://"
+#~ "maxima.sourceforge.net) or that wxMaxima doesn't know where to search for "
+#~ "it. In that case please choose the location of a working maxima binary"
 #~ msgstr ""
 #~ "Maxima, le programme qui effectue les calculs mathématiques, ne peut pas "
 #~ "être démarré. Cela peut signifier qu’il n’est pas installé (il est "
@@ -12793,8 +12952,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "La plupart des images sont conçues pour un fond blanc : un dessin au "
 #~ "trait noir sur fond transparent est invisible sur une feuille de travail "
 #~ "sombre.\n"
-#~ "La couleur d’arrière-plan se règle dans l’onglet « Style », sous « "
-#~ "Arrière-plan des images transparentes ».\n"
+#~ "La couleur d’arrière-plan se règle dans l’onglet « Style », sous "
+#~ "« Arrière-plan des images transparentes ».\n"
 #~ "Cela n’affecte que ce qui est affiché à l’écran et imprimé, pas les "
 #~ "images elles-mêmes."
 
@@ -13062,6 +13221,14 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "Aucun sujet trouvé dans l'indicateur de sujet"
 
 #, c-format
+#~ msgid ""
+#~ "No translation for %s is built into this wxMaxima, nor was one found in "
+#~ "%s."
+#~ msgstr ""
+#~ "Aucune traduction pour %s n’est intégrée à ce wxMaxima, et aucune n’a été "
+#~ "trouvée dans %s."
+
+#, c-format
 #~ msgid "No translation for %s was found in %s."
 #~ msgstr "Aucune traduction pour %s n’a été trouvée dans %s."
 
@@ -13153,6 +13320,18 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "Ne pas interroger à nouveau les pilotes graphiques de gnuplot : même "
 #~ "gnuplot que précédemment."
+
+#, c-format
+#~ msgid "Not running %s as gnuplot: the user said no."
+#~ msgstr "%s n’est pas exécuté comme gnuplot : l’utilisateur a refusé."
+
+#, c-format
+#~ msgid ""
+#~ "Not running %s: it isn't gnuplot, and a batch run can't ask whether to "
+#~ "run it."
+#~ msgstr ""
+#~ "%s n’est pas exécuté : ce n’est pas gnuplot, et une exécution en mode "
+#~ "batch ne peut pas demander s’il faut l’exécuter."
 
 #~ msgid "Not saving: running non-interactively and no file name is set."
 #~ msgstr ""
@@ -13332,6 +13511,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Open AI Chat"
 #~ msgstr "Lancer un Chat IA"
 
+#~ msgid "Open Attachment"
+#~ msgstr "Ouvrir la pièce jointe"
+
 #~ msgid "Open Link"
 #~ msgstr "Ouvrir le lien"
 
@@ -13463,11 +13645,11 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "Fichier PDF (*.pdf)|*.pdf"
 
 #~ msgid ""
-#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|*."
-#~ "bmp|"
+#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|"
+#~ "*.bmp|"
 #~ msgstr ""
-#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|*."
-#~ "bmp|"
+#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|"
+#~ "*.bmp|"
 
 #~ msgid "Packages and plots"
 #~ msgstr "Paquets et graphiques"
@@ -13598,6 +13780,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Please select exactly 2 or 3 files."
 #~ msgstr "Veuillez sélectionner exactement 2 ou 3 fichiers."
 
+#~ msgid "Plot"
+#~ msgstr "Graphique"
+
 #~ msgid "Plot &2d..."
 #~ msgstr "Courbe &2d…"
 
@@ -13708,8 +13893,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "Portable anymap (*.pnm)|*.pnm|Tagged image file format (*.tif)|*.tif|X "
 #~ "pixmap (*.xpm)|*.xpm"
 #~ msgstr ""
-#~ "Portable anymap (*.pnm)|*.pnm|Format de fichier image taggée (*.tif)|*."
-#~ "tif|X pixmap (*.xpm)|*.xpm"
+#~ "Portable anymap (*.pnm)|*.pnm|Format de fichier image taggée (*.tif)|"
+#~ "*.tif|X pixmap (*.xpm)|*.xpm"
 
 #~ msgid "Portrait"
 #~ msgstr "Portrait"
@@ -14481,8 +14666,14 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Rules"
 #~ msgstr "Régles"
 
+#~ msgid "Run an unknown program?"
+#~ msgstr "Exécuter un programme inconnu ?"
+
 #~ msgid "Run each element through an expression"
 #~ msgstr "Evaluer l'expression pour chaque élément"
+
+#~ msgid "Run gnuplot commands?"
+#~ msgstr "Exécuter des commandes gnuplot ?"
 
 #~ msgid "Run program?"
 #~ msgstr "Exécuter le programme ?"
@@ -14604,6 +14795,12 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Save As...\tShift+Ctrl+S"
 #~ msgstr "Sauvegarder la session sous…\tMaj-Ctrl+S"
 
+#~ msgid "Save Attachment As"
+#~ msgstr "Enregistrer la pièce jointe sous"
+
+#~ msgid "Save Attachment As..."
+#~ msgstr "Enregistrer la pièce jointe sous..."
+
 #~ msgid "Save Image..."
 #~ msgstr "Enregistrer l'image…"
 
@@ -14674,13 +14871,13 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "La sauvegarde a réussi, mais le fichier résultant a disparu ?!?."
 
 #~ msgid ""
-#~ "Scalable Vector image (*.svg)|*.svg|Compressed Scalable Vector Image (*."
-#~ "svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|GIF image "
-#~ "(*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|"
+#~ "Scalable Vector image (*.svg)|*.svg|Compressed Scalable Vector Image "
+#~ "(*.svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|GIF "
+#~ "image (*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|"
 #~ msgstr ""
-#~ "Scalable Vector image (*.svg)|*.svg|Compressed Scalable Vector Image (*."
-#~ "svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|GIF image "
-#~ "(*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|"
+#~ "Scalable Vector image (*.svg)|*.svg|Compressed Scalable Vector Image "
+#~ "(*.svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|GIF "
+#~ "image (*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|"
 
 #~ msgid "Scatterplot"
 #~ msgstr "Nuage de points"
@@ -15002,6 +15199,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Show * as multiplication dot"
 #~ msgstr "Afficher * sous forme de point de multiplication"
 
+#~ msgid "Show Enlarged"
+#~ msgstr "Agrandir"
+
 #~ msgid "Show Template\tCtrl+Shift+Space"
 #~ msgstr "Montrer le modèle\tCtrl+Shift+Space"
 
@@ -15066,6 +15266,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Show input labels"
 #~ msgstr "Montrer les étiquettes d'entrée"
+
+#~ msgid "Show labels:"
+#~ msgstr "Montrer les étiquettes :"
 
 #~ msgid "Show lisp representation"
 #~ msgstr "Montrer la représentation en lisp"
@@ -15137,6 +15340,13 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "Shows how many digits of a numbers are displayed"
 #~ msgstr "Indiquer combien de chiffres sont affichés pour un nombre"
+
+#~ msgid ""
+#~ "Shows the image in a window of its own, as large as the screen allows "
+#~ "(double-click it)"
+#~ msgstr ""
+#~ "Affiche l’image dans une fenêtre séparée, aussi grande que l’écran le "
+#~ "permet (double-clic)"
 
 #~ msgid "Sidebars"
 #~ msgstr "Barres latérales"
@@ -15693,8 +15903,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "Suédois"
 
 #~ msgid ""
-#~ "Switch off simplifications of log(). Set Maxima option variable logexpand:"
-#~ "false"
+#~ "Switch off simplifications of log(). Set Maxima option variable "
+#~ "logexpand:false"
 #~ msgstr ""
 #~ "Désactiver les simplifications de log(). Définit la variable d’option de "
 #~ "Maxima logexpand:false"
@@ -15861,8 +16071,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "indentation level, as it does with bullet lists."
 #~ msgstr ""
 #~ "Les cellules de texte peuvent contenir des citations, signalées comme "
-#~ "telles en commençant une ligne par « > ». Le nombre d’espaces devant le « "
-#~ "> » détermine le niveau d’indentation, comme pour les listes à puces."
+#~ "telles en commençant une ligne par « > ». Le nombre d’espaces devant le "
+#~ "« > » détermine le niveau d’indentation, comme pour les listes à puces."
 
 #~ msgid "Text formatting buttons"
 #~ msgstr "Boutons de mise en forme du texte"
@@ -15903,8 +16113,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "The .xml file doesn't seem to be valid xml or isn't a content.xml "
 #~ "extracted from a .wxmx zip archive"
 #~ msgstr ""
-#~ "Le fichier .xml ne semble pas être un xml valide ou n’est pas un content."
-#~ "xml extrait d’une archive zip .wxmx"
+#~ "Le fichier .xml ne semble pas être un xml valide ou n’est pas un "
+#~ "content.xml extrait d’une archive zip .wxmx"
 
 #~ msgid ""
 #~ "The AI Chat sidebar is configured and ready.\n"
@@ -16120,10 +16330,25 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "The expression to substitute in"
 #~ msgstr "L’expression dans laquelle effectuer la substitution"
 
+#~ msgid "The file cannot be opened."
+#~ msgstr "Le fichier ne peut pas être ouvert."
+
+#~ msgid "The file cannot be read."
+#~ msgstr "Le fichier ne peut pas être lu."
+
 #, c-format
 #~ msgid "The file claims %ld watch variables; capping at %ld."
 #~ msgstr ""
 #~ "Le fichier indique qu'il y a %ld variables surveillées ; limitation à %ld."
+
+#~ msgid "The file does not exist."
+#~ msgstr "Le fichier n’existe pas."
+
+#~ msgid "The file is empty."
+#~ msgstr "Le fichier est vide."
+
+#~ msgid "The file is not readable."
+#~ msgstr "Le fichier n’est pas lisible."
 
 #~ msgid "The file should contain text, but contains binary data."
 #~ msgstr ""
@@ -16150,6 +16375,12 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 
 #~ msgid "The formula ends where an expression was expected."
 #~ msgstr "La formule se termine là où une expression était attendue."
+
+#~ msgid "The formula is nested too deeply to be converted."
+#~ msgstr "La formule est imbriquée trop profondément pour être convertie."
+
+#~ msgid "The formula is too long to be converted."
+#~ msgstr "La formule est trop longue pour être convertie."
 
 #, c-format
 #~ msgid "The function %s can't have a subscript."
@@ -16338,8 +16569,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "might be suppressed by wxMaxima. As always maxima commands are required "
 #~ "to end in a \";\" or a \"$\""
 #~ msgstr ""
-#~ "La partie des résultats de ces commandes qui n’est pas déclarée comme « "
-#~ "math » pourrait être supprimée par wxMaxima. Comme toujours, les "
+#~ "La partie des résultats de ces commandes qui n’est pas déclarée comme "
+#~ "« math » pourrait être supprimée par wxMaxima. Comme toujours, les "
 #~ "commandes Maxima doivent se terminer par un « ; » ou un « $ »."
 
 #~ msgid "The path contains a quote character."
@@ -16365,8 +16596,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "L’URL de la requête doit commencer par « http:// » ou « https:// » — un "
 #~ "hôte et un port seuls, tels que « 127.0.0.1:11434 », ne constituent pas "
-#~ "une URL complète. Pour un serveur Ollama local, l’URL complète est « "
-#~ "http://localhost:11434/v1/chat/completions » ; la liste « Remplissage "
+#~ "une URL complète. Pour un serveur Ollama local, l’URL complète est "
+#~ "« http://localhost:11434/v1/chat/completions » ; la liste « Remplissage "
 #~ "rapide » ci-dessus renseigne automatiquement cette URL pour les serveurs "
 #~ "locaux les plus courants."
 
@@ -16533,6 +16764,12 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "The worksheet containing maxima's input and output"
 #~ msgstr "La feuille de calcul contenant les entrées et sorties de Maxima"
 
+#, c-format
+#~ msgid "The worksheet names an attached file \"%s\" it doesn't contain."
+#~ msgstr ""
+#~ "La feuille de travail mentionne un fichier joint « %s » qu’elle ne "
+#~ "contient pas."
+
 #~ msgid ""
 #~ "The wxMaxima.mo files may be missing from the installation, or there may "
 #~ "be no translation for this language yet. Edit > Configure > Worksheet "
@@ -16576,8 +16813,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "You can ask questions there - and please help other users, by answering "
 #~ "their questions, if you know an answer."
 #~ msgstr ""
-#~ "Il existe un forum de discussion pour wxMaxima à l’adresse https://github."
-#~ "com/wxMaxima-developers/wxmaxima/discussions.\n"
+#~ "Il existe un forum de discussion pour wxMaxima à l’adresse https://"
+#~ "github.com/wxMaxima-developers/wxmaxima/discussions.\n"
 #~ "Vous pouvez y poser vos questions et, si vous connaissez une réponse, "
 #~ "aider les autres utilisateurs en répondant à leurs questions."
 
@@ -16737,6 +16974,21 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "une équation qui correspond en réalité au mieux aux données si l’un des "
 #~ "paramètres est fixé à plus ou moins l’infini."
 
+#~ msgid ""
+#~ "This plot was loaded from a worksheet. Popping it out runs the gnuplot "
+#~ "commands that came with the worksheet, and gnuplot commands can run any "
+#~ "program on this computer.\n"
+#~ "\n"
+#~ "Only do this for worksheets from a source you trust. Pop it out?"
+#~ msgstr ""
+#~ "Ce graphique a été chargé depuis une feuille de travail. L’ouvrir dans "
+#~ "une fenêtre exécute les commandes gnuplot fournies avec la feuille de "
+#~ "travail, et des commandes gnuplot peuvent exécuter n’importe quel "
+#~ "programme sur cet ordinateur.\n"
+#~ "\n"
+#~ "Ne le faites que pour des feuilles de travail provenant d’une source de "
+#~ "confiance. L’ouvrir dans une fenêtre ?"
+
 #~ msgid "This provider's settings need fixing."
 #~ msgstr "Les paramètres de ce fournisseur doivent être corrigés."
 
@@ -16790,6 +17042,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "Ce wxMaxima a été compilé sans les outils d’IA (ils nécessitent wxWidgets "
 #~ "3.3.4 ou plus récent)."
 
+#~ msgid "This wxMaxima was built without the PDF export."
+#~ msgstr "Ce wxMaxima a été compilé sans l’export PDF."
+
 #, c-format
 #~ msgid ""
 #~ "This wxMaxima was built without wxPdfDocument, which the PDF export "
@@ -16819,6 +17074,7 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "Title"
 #~ msgstr "Titre"
 
+#, c++-format
 #~ msgid "Title (Sub- and superscripts as x_{10} or x^{10})"
 #~ msgstr "Titre (Indices et exposants sous la forme x_{10} ou x^{10})"
 
@@ -17678,10 +17934,11 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "changer de quelque manière que ce soit ; seul l’utilisateur peut le faire "
 #~ "depuis l’interface de wxMaxima. Une cellule marquée « (CELLULE ACTUELLE — "
 #~ "le curseur de l’utilisateur se trouve ici) » correspond à l’emplacement "
-#~ "actuel du curseur ; c’est ce que l’utilisateur entend par « cette cellule "
-#~ "», « la cellule actuelle » ou « la cellule ci-dessus/ici ». Une cellule "
-#~ "marquée « (CETTE CELLULE CONTIENT UNE ERREUR) » indique que Maxima y a "
-#~ "signalé une erreur. Utilisez l’instantané uniquement comme contexte.\n"
+#~ "actuel du curseur ; c’est ce que l’utilisateur entend par « cette "
+#~ "cellule », « la cellule actuelle » ou « la cellule ci-dessus/ici ». Une "
+#~ "cellule marquée « (CETTE CELLULE CONTIENT UNE ERREUR) » indique que "
+#~ "Maxima y a signalé une erreur. Utilisez l’instantané uniquement comme "
+#~ "contexte.\n"
 #~ "\n"
 #~ "--- Instantané de la feuille de travail ---\n"
 
@@ -17809,11 +18066,11 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "[[x_1,x_2,...],[y_1,y_2,...]]"
 
 #~ msgid ""
-#~ "[x_1, x_2,...] or [x_1, x_2,...],[y_1, y_2,...] or matrix([x_1,y_1],[x_2,"
-#~ "y_2],...)"
+#~ "[x_1, x_2,...] or [x_1, x_2,...],[y_1, y_2,...] or matrix([x_1,y_1],"
+#~ "[x_2,y_2],...)"
 #~ msgstr ""
-#~ "[x_1, x_2,...] or [x_1, x_2,...],[y_1, y_2,...] or matrix([x_1,y_1],[x_2,"
-#~ "y_2],...)"
+#~ "[x_1, x_2,...] or [x_1, x_2,...],[y_1, y_2,...] or matrix([x_1,y_1],"
+#~ "[x_2,y_2],...)"
 
 #, c-format
 #~ msgid "\\begin{%s} has no \\end."
@@ -18701,6 +18958,40 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid "↗Tutorials on the web"
 #~ msgstr "↗Tutoriels sur le web"
 
+#, c-format
+#~ msgid "Failed to delete gnuplot data file %s"
+#~ msgstr "Échec de la suppression du fichier de données gnuplot %s"
+
+#, no-wrap
+#~ msgid ""
+#~ "- `--logtostderr`:                 Log all \"debug messages\" sidebar messages to stderr, too.\n"
+#~ "- `--pipe`:                        Pipe messages from Maxima to stderr.\n"
+#~ "- `--debug`: Enable costly debug checks.\n"
+#~ "- `--exit-on-error`:               Close the program on any maxima error.\n"
+#~ "- `--language=<lang>`: Use this language for the user interface instead of the one configured in the settings, for example `de`, `pt_BR` or `zh_CN`. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.\n"
+#~ "- `-f` or `--ini=<str>`: Use the init file that was given as an argument to this command-line switch\n"
+#~ "- `-u`, `--use-version=<str>`:     Use maxima version `<str>`.\n"
+#~ "- `-l`, `--lisp=<str>`:              Use a Maxima compiled with Lisp compiler `<str>`.\n"
+#~ "- `-X`, `--extra-args=<str>`:        Allows to specify extra Maxima arguments\n"
+#~ "- `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary\n"
+#~ "- `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.\n"
+#~ "- `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.\n"
+#~ "- `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).\n"
+#~ msgstr ""
+#~ "- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.\n"
+#~ "- `--pipe` : redirige les messages de Maxima vers stderr.\n"
+#~ "- `--debug` : active des vérifications de débogage coûteuses.\n"
+#~ "- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.\n"
+#~ "- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.\n"
+#~ "- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande\n"
+#~ "- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.\n"
+#~ "- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.\n"
+#~ "- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima\n"
+#~ "- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_\n"
+#~ "- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.\n"
+#~ "- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.\n"
+#~ "- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).\n"
+
 #~ msgid "Bottom"
 #~ msgstr "Bas"
 
@@ -19119,11 +19410,11 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "opération est alors la valeur retournée par le programme."
 
 #~ msgid ""
-#~ "Image files (*.png, *.jpg, *.bmp, *.xpm, *.gif, *.svg, *.svgz)|*.png;*."
-#~ "jpg;*.bmp;*.xpm;*.gif;*.svg;*.svgz"
+#~ "Image files (*.png, *.jpg, *.bmp, *.xpm, *.gif, *.svg, *.svgz)|"
+#~ "*.png;*.jpg;*.bmp;*.xpm;*.gif;*.svg;*.svgz"
 #~ msgstr ""
-#~ "Fichiers Image (*.png, *.jpg, *.bmp, *.xpm, *.gif, *.svg, *.svgz)|*.png;*."
-#~ "jpg;*.bmp;*.xpm;*.gif;*.svg;*.svgz"
+#~ "Fichiers Image (*.png, *.jpg, *.bmp, *.xpm, *.gif, *.svg, *.svgz)|"
+#~ "*.png;*.jpg;*.bmp;*.xpm;*.gif;*.svg;*.svgz"
 
 #~ msgid "Integrate numerically"
 #~ msgstr "Intégrer numériquement"
@@ -19176,12 +19467,12 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "pixmap (*.xpm)|*.xpm"
 
 #~ msgid ""
-#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|*."
-#~ "bmp|GIF image (*.gif)|*.gif|Portable anymap (*.pnm)|*.pnm|Tagged image "
+#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|"
+#~ "*.bmp|GIF image (*.gif)|*.gif|Portable anymap (*.pnm)|*.pnm|Tagged image "
 #~ "file format (*.tif)|*.tif|X pixmap (*.xpm)|*.xpm"
 #~ msgstr ""
-#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|*."
-#~ "bmp|GIF image (*.gif)|*.gif|Portable anymap (*.pnm)|*.pnm|Tagged image "
+#~ "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|Windows bitmap (*.bmp)|"
+#~ "*.bmp|GIF image (*.gif)|*.gif|Portable anymap (*.pnm)|*.pnm|Tagged image "
 #~ "file format (*.tif)|*.tif|X pixmap (*.xpm)|*.xpm"
 
 #~ msgid "Parts of the document will not be loaded correctly!"
@@ -19218,16 +19509,16 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr "Supprimer les lignes et/ou les colonnes de la matrice"
 
 #~ msgid ""
-#~ "Scalable Vector image (*.svg)|*.svg|Compressed Scalable Vector Image (*."
-#~ "svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|GIF image "
-#~ "(*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|Portable anymap (*.pnm)|*.pnm|"
-#~ "Tagged image file format (*.tif)|*.tif|X pixmap (*.xpm)|*.xpm"
+#~ "Scalable Vector image (*.svg)|*.svg|Compressed Scalable Vector Image "
+#~ "(*.svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|GIF "
+#~ "image (*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|Portable anymap (*.pnm)|"
+#~ "*.pnm|Tagged image file format (*.tif)|*.tif|X pixmap (*.xpm)|*.xpm"
 #~ msgstr ""
 #~ "Image vectorielle redimensionnable (*.svg)|*.svg|Compressed Scalable "
-#~ "Vector Image (*.svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|*."
-#~ "jpg|GIF image (*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|Portable anymap "
-#~ "(*.pnm)|*.pnm|Tagged image file format (*.tif)|*.tif|X pixmap (*.xpm)|*."
-#~ "xpm"
+#~ "Vector Image (*.svgz)|*.svgz|PNG image (*.png)|*.png|JPEG image (*.jpg)|"
+#~ "*.jpg|GIF image (*.gif)|*.gif|Windows bitmap (*.bmp)|*.bmp|Portable "
+#~ "anymap (*.pnm)|*.pnm|Tagged image file format (*.tif)|*.tif|X pixmap "
+#~ "(*.xpm)|*.xpm"
 
 #~ msgid "Starting to save the worksheet as .wxmx"
 #~ msgstr "Commencer à sauvegarder la feuille de calcul au format .wxmx"
@@ -19293,21 +19584,21 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgid ""
 #~ "/* Parabola in window #1 */ draw2d(terminal=[wxt,1],explicit(x^2,x,-1,1));"
 #~ msgstr ""
-#~ "/* Une parabole dans une fenêtre #1 */ draw2d(terminal=[wxt,1],"
-#~ "explicit(x^2,x,-1,1));"
+#~ "/* Une parabole dans une fenêtre #1 */ "
+#~ "draw2d(terminal=[wxt,1],explicit(x^2,x,-1,1));"
 
 #~ msgid ""
 #~ "/* Parabola in window #2 */ draw2d(terminal=[wxt,2],explicit(x^2,x,-1,1));"
 #~ msgstr ""
-#~ "/* Une parabole dans une fenêtre #2 */ draw2d(terminal=[wxt,2],"
-#~ "explicit(x^2,x,-1,1));"
+#~ "/* Une parabole dans une fenêtre #2 */ "
+#~ "draw2d(terminal=[wxt,2],explicit(x^2,x,-1,1));"
 
 #~ msgid ""
-#~ "/* Paraboloid in window #3 */ draw3d(terminal=[wxt,3],explicit(x^2+y^2,"
-#~ "x,-1,1,y,-1,1)); ```"
+#~ "/* Paraboloid in window #3 */ "
+#~ "draw3d(terminal=[wxt,3],explicit(x^2+y^2,x,-1,1,y,-1,1)); ```"
 #~ msgstr ""
-#~ "/* Un paraboloide dans une fenêtre #3 */ draw3d(terminal=[wxt,3],"
-#~ "explicit(x^2+y^2,x,-1,1,y,-1,1)); ```"
+#~ "/* Un paraboloide dans une fenêtre #3 */ "
+#~ "draw3d(terminal=[wxt,3],explicit(x^2+y^2,x,-1,1,y,-1,1)); ```"
 
 #~ msgid "#### 2D"
 #~ msgstr "#### 2D"
@@ -19428,9 +19719,9 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "et peut donc être désactivée (`false`) depuis la boîte de dialogue de "
 #~ "configuration. -`wxanimate_framerate` : Définit le nombre d'images par "
 #~ "seconde pour la lecture des animations suivantes. - "
-#~ "`wxanimate_autoplay` : Lecture automatique des animations par défaut ? -"
-#~ "`wxmaximaversion` : Retourne le numéro de version de _wxMaxima_. -"
-#~ "`wxwidgetsversion` : Retourne la version de wxWidgets utilisée par "
+#~ "`wxanimate_autoplay` : Lecture automatique des animations par défaut ? "
+#~ "-`wxmaximaversion` : Retourne le numéro de version de _wxMaxima_. "
+#~ "-`wxwidgetsversion` : Retourne la version de wxWidgets utilisée par "
 #~ "_wxMaxima_."
 
 #~ msgid ""
@@ -19453,8 +19744,8 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ "`implicit_plot`, mais ce package n’a pas été chargé avec la commande "
 #~ "`load()` de _Maxima_ avant d’essayer de tracer le graphique. - _Maxima_ a "
 #~ "tenté d’exécuter une instruction que la version installée de _Gnuplot_ ne "
-#~ "peut pas interpréter. Dans ce cas, un fichier se terminant par `."
-#~ "gnuplot`, situé dans le répertoire indiqué par la variable "
+#~ "peut pas interpréter. Dans ce cas, un fichier se terminant par "
+#~ "`.gnuplot`, situé dans le répertoire indiqué par la variable "
 #~ "`maxima_userdir` de _Maxima_, contient les instructions envoyées par "
 #~ "_Maxima_ à _Gnuplot_. La plupart du temps, le contenu de ce fichier est "
 #~ "utile pour trouver la source du problème. - _Gnuplot_ a été configuré "
@@ -19534,3 +19825,21 @@ msgstr "Si vous êtes développeur et que vous souhaitez tester une version modi
 #~ msgstr ""
 #~ "wxworksheettohtml : format « %s » inconnu ; utilisation de MathML natif. "
 #~ "Formats connus : mathml, mathjax, svg, bitmap."
+
+#~ msgid ""
+#~ "MCP (Model Context Protocol) is how AI tools -- an AI desktop app or a "
+#~ "coding assistant, for example -- ask a program for context. While this "
+#~ "server runs, any program on this computer that connects to the port below "
+#~ "can read the worksheet's cells, table of contents and watched variables. "
+#~ "It cannot insert, edit or evaluate anything. It only accepts connections "
+#~ "from this computer (localhost), and refuses requests from web pages "
+#~ "served by other sites."
+#~ msgstr ""
+#~ "MCP (Model Context Protocol) est la manière dont les outils d’IA -- une "
+#~ "application d’IA de bureau ou un assistant de programmation, par exemple "
+#~ "-- demandent du contexte à un programme. Tant que ce serveur fonctionne, "
+#~ "tout programme de cet ordinateur qui se connecte au port ci-dessous peut "
+#~ "lire les cellules de la feuille de travail, sa table des matières et ses "
+#~ "variables surveillées. Il ne peut rien insérer, modifier ni évaluer. Le "
+#~ "serveur n’accepte que les connexions de cet ordinateur (localhost) et "
+#~ "refuse les requêtes provenant de pages web servies par d’autres sites."
