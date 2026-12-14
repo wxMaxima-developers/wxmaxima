@@ -624,6 +624,20 @@ void GroupCell::RecalculateInput() const {
   m_width = m_inputWidth;
 }
 
+void GroupCell::RecalculateOutputCells(const Cell *list) const {
+  // The list caches are invalidated once for the whole list, not after
+  // each cell: see Cell::RecalculateTracked().
+  const Cell *lastChanged = nullptr;
+  for (const Cell &tmp : OnList(list)) {
+    if (tmp.RecalculateTracked(tmp.IsMath() ? m_mathFontSize
+                               : m_configuration->GetDefaultFontSize(),
+                               false))
+      lastChanged = &tmp;
+  }
+  if (lastChanged)
+    list->InvalidateListCachesThrough(lastChanged);
+}
+
 void GroupCell::RecalculateOutput() const {
   m_outputRect = wxRect(m_currentPoint.x, m_currentPoint.y + (m_inputHeight - m_center), 0, 0);
   if (IsHidden())
@@ -642,10 +656,7 @@ void GroupCell::RecalculateOutput() const {
     m_output->ForceBreakLine();
 
     // Recalculate size of all output cells
-    for (Cell &tmp : OnList(m_output.get())) {
-      tmp.RecalculateTracked(tmp.IsMath() ? m_mathFontSize
-                             : m_configuration->GetDefaultFontSize());
-    }
+    RecalculateOutputCells(m_output.get());
 
     if (m_configuration->MaxLayoutTime() > 0)
       m_configuration->SetLayoutDeadline(m_configuration->MaxLayoutTime());
@@ -671,10 +682,7 @@ void GroupCell::RecalculateOutput() const {
 
   // Recalculate size of cells again: Their size might have changed during
   // breaking lines
-  for (Cell &tmp : OnList(displayed)) {
-    tmp.RecalculateTracked(tmp.IsMath() ? m_mathFontSize
-                           : m_configuration->GetDefaultFontSize());
-  }
+  RecalculateOutputCells(displayed);
 
   // Calculate the height of the output
   for (const Cell &tmp : OnDrawList(displayed)) {

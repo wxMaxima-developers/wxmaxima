@@ -555,16 +555,32 @@ void Cell::DrawList(wxDC *dc, wxDC *adc) {
 }
 
 bool Cell::RecalculateList(AFontSize fontsize) const {
-  bool changed = false;
+  const Cell *lastChanged = nullptr;
   for (const Cell &tmp : OnList(this)) {
     if (m_configuration->IsLayoutCancelled())
-      return changed;
-    changed |= tmp.RecalculateTracked(fontsize);
+      break;
+    if (tmp.RecalculateTracked(fontsize, false))
+      lastChanged = &tmp;
   }
-  return changed;
+  if (lastChanged)
+    InvalidateListCachesThrough(lastChanged);
+  return lastChanged != nullptr;
 }
 
-bool Cell::RecalculateTracked(AFontSize fontsize) const {
+void Cell::InvalidateListCachesThrough(const Cell *last) const {
+  for (const Cell *cell = this; cell; cell = cell->GetNext()) {
+    cell->m_cachedMaxDrop.Invalidate();
+    cell->m_cachedCenterList.Invalidate();
+    cell->m_cachedLineWidth.Invalidate();
+    if (cell == last)
+      break;
+  }
+  // The cells before this one on its line
+  InvalidateListCache();
+}
+
+bool Cell::RecalculateTracked(AFontSize fontsize,
+                              bool invalidateListCache) const {
   m_fontSize_expected = fontsize;
   const bool wasValid = HasValidSize();
   const wxCoord oldWidth = m_width.GetOrElse(-1);
@@ -577,7 +593,7 @@ bool Cell::RecalculateTracked(AFontSize fontsize) const {
   // A changed size makes the cached list extents of this cell's list stale;
   // the usual invalidation (ResetSize) may not have run if the change came
   // from a font size mismatch alone.
-  if (changed)
+  if (changed && invalidateListCache)
     InvalidateListCache();
   return changed;
 }

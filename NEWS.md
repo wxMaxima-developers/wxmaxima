@@ -9,6 +9,15 @@
   ",", ")") are now made when that form is first needed. For
   expand((x+y+z)^15) that takes about a quarter off building the output and
   laying it out.
+- Large outputs appear much faster: laying out the output of
+  expand((x+y+z)^15) now takes about a twentieth of the time it did. Text
+  sizes are measured once per font and worksheet instead of once per cell,
+  and laying out a long line no longer takes time proportional to the
+  square of its length. Resizing the window keeps the measured sizes.
+- Building the cells of a large output from what Maxima sends takes about
+  40% less time: a cell's attributes are read in one pass, and the automatic
+  tooltips no longer test every number and operator against Maxima's error
+  messages.
 - Faster start: the Greek and symbols sidebars check which characters the
   fonts can show, which took about half of wxMaxima's start-up time on
   Linux. The check is now about ten times faster, and its result is saved

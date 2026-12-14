@@ -52,6 +52,12 @@ wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descen
     *descent = desc;
   return {width, height};
 }
+wxSize Configuration::TextExtent(wxDC *dc, const wxFont &font,
+                                 const wxString &text, wxCoord *descent) const {
+  if (!dc->GetFont().IsSameAs(font))
+    dc->SetFont(font);
+  return TextExtent(dc, text, descent);
+}
 void Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *width,
                                wxCoord *height, wxCoord *descent) const {
   const wxSize extent = TextExtent(dc, text, descent);

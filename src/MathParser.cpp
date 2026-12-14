@@ -1117,29 +1117,31 @@ void MathParser::ParseCommonAttrs(wxXmlNode *node, Cell *cell) {
   if (node == nullptr)
     return;
 
-  if (node->GetAttribute(wxS("breakline"), wxS("false")) == wxS("true"))
-    cell->ForceBreakLine(true);
-
-  wxString val;
-  if (node->GetAttribute(wxS("altCopy"), &val))
-    cell->SetAltCopyText(val);
-  if (node->GetAttribute(wxS("tooltip"), &val))
-    if (!val.empty())
-      cell->SetToolTip(val);
-
-  wxXmlAttribute *attr = node->GetAttributes();
-  while (attr) {
-    wxString name = attr->GetName();
-    wxString value = attr->GetValue();
-    if (name == wxS("uuid"))
+  // One pass over the attributes, by reference: this runs for every cell
+  // Maxima sends, and looking each attribute up by name (plus copying every
+  // name and value) cost as much as building the cell itself.
+  for (const wxXmlAttribute *attr = node->GetAttributes(); attr;
+       attr = attr->GetNext()) {
+    const wxString &name = attr->GetName();
+    const wxString &value = attr->GetValue();
+    if (name == wxS("uuid")) {
       cell->SetUUID(value);
-    else if (!m_knownAttributes.contains(name) &&
-             !name.StartsWith(wxS("question")) &&
-             !name.StartsWith(wxS("answer")) &&
-             !name.StartsWith(wxS("gnuplot"))) {
-      cell->AddExtraAttribute(name, value);
+      continue;
     }
-    attr = attr->GetNext();
+    if (name == wxS("breakline")) {
+      if (value == wxS("true"))
+        cell->ForceBreakLine(true);
+    } else if (name == wxS("altCopy"))
+      cell->SetAltCopyText(value);
+    else if (name == wxS("tooltip")) {
+      if (!value.empty())
+        cell->SetToolTip(value);
+    }
+    if (!m_knownAttributes.contains(name) &&
+        !name.StartsWith(wxS("question")) &&
+        !name.StartsWith(wxS("answer")) &&
+        !name.StartsWith(wxS("gnuplot")))
+      cell->AddExtraAttribute(name, value);
   }
 }
 

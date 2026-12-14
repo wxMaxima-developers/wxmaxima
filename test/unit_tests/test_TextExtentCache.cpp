@@ -42,6 +42,7 @@
 #include "cells/Cell.h"
 #include "cells/CellIterators.h"
 #include "cells/GroupCell.h"
+#include "cells/TextCell.h"
 #include "worksheet/Worksheet.h"
 
 #include <vector>
@@ -101,6 +102,9 @@ std::vector<wxSize> LaidOutSizes() {
 }
 
 const wxm::TextExtentCache &Cache() { return g_cfg->TextExtentCacheInUse(); }
+// The cache is a mutable member of a non-const Configuration, so casting the
+// const away is safe; nothing in wxMaxima needs to empty it on purpose.
+void ClearCache() { const_cast<wxm::TextExtentCache &>(Cache()).Clear(); }
 } // namespace
 
 SCENARIO("Configuration::TextExtent() answers from its cache exactly what the "
@@ -245,17 +249,24 @@ SCENARIO("The cache stays bounded, ignores invalid fonts and isn't copied") {
   }
 }
 
-SCENARIO("RecalculateForce() empties the cache") {
+SCENARIO("A window resize keeps the measured sizes") {
   g_dc->SetFont(FontOfSize(12));
   ViaConfiguration(*g_dc, wxS("something"));
-  REQUIRE(Cache().Size() > 0);
-  g_cfg->RecalculateForce();
-  CHECK(Cache().Size() == 0);
+  const auto size = Cache().Size();
+  REQUIRE(size > 0);
+  const wxSize canvas = g_cfg->GetCanvasSize();
+  g_cfg->SetCanvasSize(wxSize(canvas.x + 100, canvas.y));
+  g_cfg->SetCanvasSize(canvas);
+  const auto hits = Cache().Hits();
+  CHECK(Cache().Size() == size);
+  CHECK(ViaConfiguration(*g_dc, wxS("something")) ==
+        Measured(*g_dc, wxS("something")));
+  CHECK(Cache().Hits() == hits + 1);
 }
 
 SCENARIO("A layout comes out the same with a cold and a warm cache") {
   GIVEN("an output laid out with an empty cache") {
-    g_cfg->RecalculateForce();
+    ClearCache();
     const auto cold = LaidOutSizes();
     WHEN("the same output is laid out again, answered from the cache") {
       const auto hits = Cache().Hits();
@@ -268,7 +279,7 @@ SCENARIO("A layout comes out the same with a cold and a warm cache") {
   }
   GIVEN("the page view, which measures as on paper") {
     g_cfg->PageView(true);
-    g_cfg->RecalculateForce();
+    ClearCache();
     const auto cold = LaidOutSizes();
     const auto warm = LaidOutSizes();
     g_cfg->PageView(false);
@@ -284,10 +295,10 @@ SCENARIO("A size measured on screen isn't reused on paper, or vice versa") {
   g_dc->SetFont(FontOfSize(12));
   // What paper and screen say when nothing is cached
   g_cfg->PageView(true);
-  g_cfg->RecalculateForce();
+  ClearCache();
   const auto paper = ViaConfiguration(*g_dc, text);
   g_cfg->PageView(false);
-  g_cfg->RecalculateForce();
+  ClearCache();
   const auto screen = ViaConfiguration(*g_dc, text);
   WHEN("the screen size is cached and the page view is switched on") {
     g_cfg->PageView(true);
@@ -304,6 +315,83 @@ SCENARIO("A size measured on screen isn't reused on paper, or vice versa") {
       CHECK(ViaConfiguration(*g_dc, text) == screen);
     }
   }
+}
+
+SCENARIO("Measuring in a font the DC hasn't selected gives the DC's own size") {
+  const wxFont large = FontOfSize(20);
+  const wxString text = wxS("lazily selected");
+  g_dc->SetFont(large);
+  const auto direct = Measured(*g_dc, text);
+  GIVEN("a DC with another font selected and nothing cached") {
+    ClearCache();
+    g_dc->SetFont(FontOfSize(9));
+    TextExtentCache::Extent viaFont;
+    const wxSize size = g_cfg->TextExtent(g_dc, large, text, &viaFont.descent);
+    viaFont.width = size.x;
+    viaFont.height = size.y;
+    THEN("the size is the one in the font asked for") {
+      CHECK(viaFont == direct);
+    }
+    AND_WHEN("it is asked for again, from the cache") {
+      g_dc->SetFont(FontOfSize(9));
+      const wxSize again = g_cfg->TextExtent(g_dc, large, text);
+      THEN("the size is the same") {
+        CHECK(again == wxSize(direct.width, direct.height));
+      }
+    }
+  }
+}
+
+SCENARIO("A new drawing context is asked for its resolution again") {
+  // Configuration remembers the resolution of the DC it last measured on
+  // (asking a DC is slow); a DC of another resolution must not be filed
+  // under the old one.
+  g_dc->SetFont(FontOfSize(12));
+  ViaConfiguration(*g_dc, wxS("resolution"));
+  wxBitmap otherBitmap(200, 200);
+  wxMemoryDC otherDC;
+  otherDC.SelectObject(otherBitmap);
+  wxGCDC gcdc(otherDC);
+  gcdc.SetFont(FontOfSize(12));
+  g_cfg->SetRecalcContext(gcdc);
+  const TextExtentCache::Extent viaConfiguration = ViaConfiguration(gcdc, wxS("resolution"));
+  g_cfg->SetRecalcContext(*g_dc);
+  CHECK(viaConfiguration == Measured(gcdc, wxS("resolution")));
+}
+
+SCENARIO("Symbols are shown as before the lookup became a table") {
+  struct Case {
+    const wchar_t *text;
+    bool keepPercent;
+    const wchar_t *shown;
+  };
+  const std::vector<Case> cases = {
+    {L"inf", true, L"\u221E"},
+    {L"minf", true, L"-\u221E"},
+    {L"%pi", true, L"\u03C0"},
+    {L"%pi", false, L"\u03C0"},
+    {L"<=", true, L"\u2264"},
+    {L"->", true, L"\u2192"},
+    {L" --> ", true, L"\u2794"},
+    {L"%e", true, L"%e"},
+    {L"%e", false, L"e"},
+    {L"%i", false, L"i"},
+    {L"x", false, L"x"},
+    {L"a->b", true, L"a\u2192b"},
+#ifndef __WXMSW__
+    {L" and ", true, L" \u22C0 "},
+    {L"not", true, L"\u00AC"},
+#endif
+  };
+  const bool keepPercentBefore = g_cfg->CheckKeepPercent();
+  for (const auto &c : cases) {
+    g_cfg->SetKeepPercent(c.keepPercent);
+    const TextCell cell(nullptr, g_cfg, c.text, TS_VARIABLE);
+    INFO("text: \"" << wxString(c.text).utf8_str() << "\" keepPercent: "
+         << c.keepPercent);
+    CHECK(cell.GetDisplayedString() == wxString(c.shown));
+  }
+  g_cfg->SetKeepPercent(keepPercentBefore);
 }
 
 class TestApp : public wxApp {

@@ -58,13 +58,19 @@ bool TextExtentKeysEqual(const wxFont &fontA, const wxString &textA,
 } // namespace
 
 TextExtentCache::Context TextExtentCache::Context::ForScreen(const wxDC &dc) {
+  return ForScreen(dc, dc.GetPPI(), dc.GetContentScaleFactor());
+}
+
+TextExtentCache::Context TextExtentCache::Context::ForScreen(const wxDC &dc,
+                                                             wxSize ppi,
+                                                             double contentScale) {
   Context context;
   context.paper = false;
   context.dcClass = dc.GetClassInfo();
-  context.ppi = dc.GetPPI();
+  context.ppi = ppi;
   dc.GetUserScale(&context.userScaleX, &context.userScaleY);
   dc.GetLogicalScale(&context.logicalScaleX, &context.logicalScaleY);
-  context.contentScale = dc.GetContentScaleFactor();
+  context.contentScale = contentScale;
   return context;
 }
 
