@@ -1342,19 +1342,22 @@ wxPdfFontManagerBase::FindFallbackFontByFamily(const wxString& chr, int fontStyl
   // this character", so a list of well-known font families with a large Unicode
   // coverage (Greek, mathematical symbols, ...) is tried instead, in this order.
   // Most of them are preinstalled on the respective platform.
-  static const wxChar* const fallbackFamilies[] =
+  // Plain ASCII literals: wxS() is a narrow literal in some wxWidgets builds
+  // (MSYS2's wxWidgets 3.4) and a wide one in others, so it can't fill a
+  // wxChar array portably.
+  static const char* const fallbackFamilies[] =
   {
 #if defined(__WXMSW__)
-    wxS("Segoe UI"), wxS("Cambria Math"), wxS("Segoe UI Symbol"), wxS("Arial Unicode MS"),
-    wxS("Segoe UI Historic"), wxS("Nirmala UI"), wxS("Microsoft YaHei"), wxS("Yu Gothic"),
-    wxS("Malgun Gothic"), wxS("Ebrima"), wxS("Gadugi"), wxS("Leelawadee UI"),
+    "Segoe UI", "Cambria Math", "Segoe UI Symbol", "Arial Unicode MS",
+    "Segoe UI Historic", "Nirmala UI", "Microsoft YaHei", "Yu Gothic",
+    "Malgun Gothic", "Ebrima", "Gadugi", "Leelawadee UI",
 #elif defined(__WXMAC__)
-    wxS("Helvetica Neue"), wxS("Lucida Grande"), wxS("STIX Two Math"), wxS("Apple Symbols"),
-    wxS("Arial Unicode MS"), wxS("Menlo"), wxS("PingFang SC"), wxS("Hiragino Sans"),
-    wxS("Apple SD Gothic Neo"),
+    "Helvetica Neue", "Lucida Grande", "STIX Two Math", "Apple Symbols",
+    "Arial Unicode MS", "Menlo", "PingFang SC", "Hiragino Sans",
+    "Apple SD Gothic Neo",
 #endif
-    wxS("DejaVu Sans"), wxS("Noto Sans"), wxS("Noto Sans Math"), wxS("Noto Sans Symbols"),
-    wxS("Noto Sans Symbols 2"), wxS("FreeSerif"), wxS("STIX Two Math"), wxS("Symbola"),
+    "DejaVu Sans", "Noto Sans", "Noto Sans Math", "Noto Sans Symbols",
+    "Noto Sans Symbols 2", "FreeSerif", "STIX Two Math", "Symbola",
     NULL
   };
 
@@ -1362,7 +1365,7 @@ wxPdfFontManagerBase::FindFallbackFontByFamily(const wxString& chr, int fontStyl
   const bool italic = (fontStyle & wxPDF_FONTSTYLE_ITALIC) != 0;
   for (int j = 0; fallbackFamilies[j] != NULL && !found.IsValid(); ++j)
   {
-    const wxString family = fallbackFamilies[j];
+    const wxString family = wxString::FromAscii(fallbackFamilies[j]);
     if (!wxFontEnumerator::IsValidFacename(family))
     {
       continue;
