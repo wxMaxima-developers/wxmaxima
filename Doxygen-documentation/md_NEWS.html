@@ -137,10 +137,10 @@ $(function() {
 <li><a class="el" href="classPrinting.html" title="Sets the configuration&#39;s &quot;printing&quot; flag until this class is left.">Printing</a> breaks pages like the PDF export: a heading is no longer left alone at the bottom of a page, and what follows a page break cell is printed (it used to be left out unless the page was full anyway).</li>
 <li>The source tarball no longer contains a Python byte-code cache (<code>locales/wxMaxima/__pycache__</code>), which had been committed by mistake (#2715).</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md1184"></a>
+<h1><a class="anchor" id="autotoc_md1181"></a>
 26.12.0</h1>
 <p>This release is about getting worksheets out of <a class="el" href="classwxMaxima.html">wxMaxima</a>, and again was developed with substantial help from the AI assistant <b>Claude</b>. Worksheets can be exported to tagged, accessible PDF and to Typst; page settings can be stored in the document, and a page view shows on screen where printing will break lines and pages. LaTeX and MathML formulas can be pasted as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> commands. <a class="el" href="classwxMaxima.html">wxMaxima</a> stays responsive while a command floods it with output, the manual is translated into many more languages, and there are many smaller fixes.</p>
-<h2><a class="anchor" id="autotoc_md1185"></a>
+<h2><a class="anchor" id="autotoc_md1182"></a>
 PDF, printing and page layout</h2>
 <ul>
 <li>New: File &gt; Export can write a PDF, and <code>wxworksheettopdf("file.pdf")</code> does the same from a batch file or a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> program. Unlike printing to PDF, the text stays text in the worksheet's own fonts, embedded in the file; characters those fonts lack (Greek letters, maths symbols) are taken from another installed font, as on screen. The PDF is tagged for screen readers (headings, paragraphs, code, figures and formulas, each formula with its linear form as alternate text and its MathML attached), and the headings become its bookmarks. It is made with <a class="el" href="classwxPdfDocument.html" title="Class representing a PDF document.">wxPdfDocument</a>, whose sources come with <a class="el" href="classwxMaxima.html">wxMaxima</a>'s (<code>thirdparty/wxpdfdoc</code>); <code>-DWXM_USE_WXPDFDOC=OFF</code> builds without it.</li>
