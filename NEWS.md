@@ -1,5 +1,8 @@
 # Current development version
 
+- wxMaxima builds with wxWidgets 3.4, including wxWidgets built in UTF-8
+  mode (as MSYS2 builds it): the Windows ARM build uses it now.
+
 # 26.12.1
 
 This release is mostly about safety and about the LaTeX export, and again

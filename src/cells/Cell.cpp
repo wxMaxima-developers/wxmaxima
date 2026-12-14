@@ -1355,7 +1355,7 @@ wxString Cell::XMLescape(wxString input) {
   for (const auto &i: input)
     {
       if((i < wxS('\u001F')) ||
-         ((i >= wxS('\u007F')) && (i <= wxS('\u009F'))))
+         ((i >= wxS('\u007F')) && (i <= wxUniChar(0x009F))))
         output += wxString::Format("&#x%02X;", static_cast<int>(i));
       else
         output += i;

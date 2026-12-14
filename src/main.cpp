@@ -297,7 +297,7 @@ wxString DescribeStdHandle(DWORD stdHandleId) {
   // width (see AGENTS.md's note on wxLogMessage/%zu asserting from a mismatched
   // narrow argument), so a raw "pipe"/"disk"/... here could assert instead of
   // just printing on a Unicode build.
-  const wxChar *typeName = wxS("unknown");
+  const wxStringCharType *typeName = wxS("unknown");
   switch (GetFileType(h)) {
   case FILE_TYPE_PIPE: typeName = wxS("pipe"); break;
   case FILE_TYPE_DISK: typeName = wxS("disk"); break;
@@ -1278,7 +1278,7 @@ void MyApp::OnAssertFailure(const wxChar *file, int line, const wxChar *func,
   // hang into a fast test failure with a usable backtrace/core.
   wxString report =
     wxString::Format(wxS("wxMaxima assertion failed: %s:%d"),
-                     (file && *file) ? file : wxS("?"), line);
+                     (file && *file) ? wxString(file) : wxString(wxS("?")), line);
   if (func && *func)
     report += wxString::Format(wxS(" in %s"), func);
   if (cond && *cond)

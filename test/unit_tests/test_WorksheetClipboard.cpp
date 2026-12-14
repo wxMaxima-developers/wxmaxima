@@ -170,7 +170,7 @@ static void BuildDocumentOnce() {
   g_ws->InsertGroupCells(ParseCorpusFile(wxS("math-constructs.xml")),
                          g_ws->GetLastCellInWorksheet());
 
-  auto appendCell = [](GroupType type, const wxChar *text) {
+  auto appendCell = [](GroupType type, const wxStringCharType *text) {
     g_ws->InsertGroupCells(
       std::make_unique<GroupCell>(g_cfg, type, wxString(text)),
       g_ws->GetLastCellInWorksheet());

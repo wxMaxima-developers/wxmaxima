@@ -255,7 +255,7 @@ SCENARIO("Files dropped onto the worksheet") {
 SCENARIO("The menu after a right-button drag") {
   using wxm::FileDropAction;
   using wxm::PossibleDropActions;
-  auto files = [](std::initializer_list<const wxChar *> names) {
+  auto files = [](std::initializer_list<const wxStringCharType *> names) {
     wxArrayString result;
     for (const auto *name : names)
       result.Add(name);

@@ -153,7 +153,7 @@ bool wxm::ParseKey(const wxString &text, int &keyCode, int &modifiers) {
     rest = rest.Mid(static_cast<std::size_t>(plus) + 1);
   }
   static const struct {
-    const wxChar *name;
+    const wxStringCharType *name;
     int code;
   } names[] = {
     {wxS("return"), WXK_RETURN},  {wxS("enter"), WXK_RETURN},

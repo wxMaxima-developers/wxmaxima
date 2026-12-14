@@ -704,7 +704,7 @@ void Configuration::ReadConfig() {
   // being false already hides the whole AI Chat feature from the UI, so
   // this dormant value is simply unreachable until then, not lost.
   if (AiProvider::SecretStoreAvailable()) {
-    static const struct { const wxChar *configKey; AiProviderKind kind; }
+    static const struct { const wxStringCharType *configKey; AiProviderKind kind; }
     legacyAiKeys[] = {
       {wxS("aiApiKeyAnthropic"), AiProviderKind::Anthropic},
       {wxS("aiApiKeyOpenAI"), AiProviderKind::OpenAI},
@@ -1333,7 +1333,7 @@ void Configuration::DrawText(wxDC *dc, const wxString &text, wxCoord x,
   // Each word starts where the paper measurement of everything in front of
   // it ends. The whitespace between the words isn't drawn at all.
   const auto isSpace = [](wxUniChar ch) {
-    return (ch == wxS(' ')) || (ch == wxS('\t')) || (ch == wxS('\u00A0'));
+    return (ch == wxS(' ')) || (ch == wxS('\t')) || (ch == wxUniChar(0x00A0));
   };
   const size_t length = text.Length();
   size_t pos = 0;

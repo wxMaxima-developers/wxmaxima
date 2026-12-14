@@ -52,12 +52,12 @@ namespace {
   caller falls back to a loose wxFONTFAMILY_TELETYPE request.
 */
 wxString FindMonospaceFaceName() {
-  static const wxChar *const candidates[] = {
+  static const wxStringCharType *const candidates[] = {
     wxS("DejaVu Sans Mono"), wxS("Consolas"),      wxS("Courier New"),
     wxS("Liberation Mono"),  wxS("Noto Sans Mono"), wxS("Menlo"),
     wxS("Monaco"),           wxS("Monospace"),      wxS("Courier"),
   };
-  for (const wxChar *const name : candidates)
+  for (const wxStringCharType *const name : candidates)
     if (wxFontEnumerator::IsValidFacename(name))
       return name;
   return {};

@@ -1787,7 +1787,7 @@ void WriteHTMLFooter(wxString &output, GroupCell *tree,
 }
 
 //! The MIME type for one of the image extensions this exporter ever writes.
-const wxChar *ImageMimeType(const wxString &ext) {
+const wxStringCharType *ImageMimeType(const wxString &ext) {
   const wxString e = ext.Lower();
   if (e == wxS(".svg"))
     return wxS("image/svg+xml");

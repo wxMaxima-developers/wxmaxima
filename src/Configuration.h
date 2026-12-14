@@ -923,7 +923,7 @@ public:
   */
   struct ScalarSetting {
     //! The key the setting is stored under in the configuration store
-    const wxChar *key;
+    const wxStringCharType *key;
     //! Which member of Configuration holds the setting's cached value
     std::variant<bool Configuration::*, int Configuration::*,
                  long Configuration::*, double Configuration::*,

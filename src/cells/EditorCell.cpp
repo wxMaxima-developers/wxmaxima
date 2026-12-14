@@ -3348,7 +3348,7 @@ bool EditorCell::AddEnding() {
   auto IsWhitespace = [](const wxString& s) {
     for (size_t i = 0; i < s.length(); ++i) {
       wxUniChar c = s[i];
-      if (!wxIsspace(c) && c != wxS('\u00a0') && c != wxS('\u2028') && c != wxS('\u2029'))
+      if (!wxIsspace(c) && c != wxUniChar(0x00a0) && c != wxUniChar(0x2028) && c != wxUniChar(0x2029))
         return false;
     }
     return true;

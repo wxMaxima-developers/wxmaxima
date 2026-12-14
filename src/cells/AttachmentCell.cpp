@@ -147,7 +147,7 @@ bool AttachmentCell::IsRiskyToOpen(const wxString &name) {
   // Extensions systems run as a program, or as a script, when such a file is
   // opened. Not complete, which is why this only decides what is *offered*:
   // the user still opens the file with a program of their choice.
-  static const wxChar *const risky[] = {
+  static const wxStringCharType *const risky[] = {
     // MSW programs, installers, scripts and shortcuts
     wxS("exe"), wxS("com"), wxS("bat"), wxS("cmd"), wxS("msi"), wxS("msp"),
     wxS("scr"), wxS("pif"), wxS("cpl"), wxS("dll"), wxS("lnk"), wxS("url"),
@@ -178,7 +178,7 @@ bool AttachmentCell::IsRiskyToOpen(const wxString &name) {
   if (ext.IsEmpty())
     // A file without an extension may well be a program on Linux and macOS
     return true;
-  for (const wxChar *r : risky)
+  for (const wxStringCharType *r : risky)
     if (ext == r)
       return true;
   return false;

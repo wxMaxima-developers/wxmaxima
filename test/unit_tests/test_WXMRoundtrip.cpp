@@ -110,7 +110,7 @@ static bool SameBytes(const wxMemoryBuffer &a, const wxMemoryBuffer &b) {
 }
 
 SCENARIO("Raster images survive the .wxm round-trip byte-for-byte") {
-  struct Fmt { wxBitmapType type; const wxChar *ext; };
+  struct Fmt { wxBitmapType type; const wxStringCharType *ext; };
   const Fmt formats[] = {
     {wxBITMAP_TYPE_PNG, wxS("png")},
     {wxBITMAP_TYPE_JPEG, wxS("jpg")},
@@ -208,7 +208,7 @@ static std::unique_ptr<GroupCell> SerializeAndReload(
 }
 
 SCENARIO("Every text cell type survives the .wxm round-trip with its content and order") {
-  struct Spec { GroupType type; const wxChar *text; };
+  struct Spec { GroupType type; const wxStringCharType *text; };
   const Spec specs[] = {
     {GC_TYPE_TITLE, wxS("The document title")},
     {GC_TYPE_SECTION, wxS("A section heading")},
@@ -435,7 +435,7 @@ SCENARIO("A title/section/comment cell's \"*/\"/\"/*\" survives the .wxm round-t
   // plain Maxima parser happened to find was read as live, executable
   // input instead of inert prose. The reported PoC: a title cell containing
   // "abc */ x:2$ /* def " silently ran "x:2$" when the file was loaded.
-  struct Spec { GroupType type; const wxChar *text; };
+  struct Spec { GroupType type; const wxStringCharType *text; };
   const Spec specs[] = {
     {GC_TYPE_TITLE, wxS("abc */ x:2$ /* def")},
     {GC_TYPE_SECTION, wxS("starts with /* a comment opener")},
