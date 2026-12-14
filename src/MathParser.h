@@ -294,7 +294,6 @@ private:
   bool m_highlight = false;
   //! Where to load images from. Empty: from the file system.
   AttachmentSource m_attachments;
-  static wxString m_unknownXMLTagToolTip;
 };
 
 #endif // MATHPARSER_H

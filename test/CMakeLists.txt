@@ -451,6 +451,30 @@ add_test(
 )
 set_property(TEST check-translatable-literals APPEND PROPERTY LABELS unittest)
 
+# Text produced at run time must never be the format string of wxLogMessage()
+# and friends: a "%" in it makes wxWidgets read arguments never passed.
+add_test(
+    NAME check-format-strings
+    COMMAND "${CMAKE_COMMAND}"
+            "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check-format-strings.cmake"
+)
+set_property(TEST check-format-strings APPEND PROPERTY LABELS unittest)
+
+# ...and neither may a translation change a format string's placeholders.
+find_package(Gettext QUIET)
+if(GETTEXT_MSGFMT_EXECUTABLE)
+  add_test(
+      NAME check-translation-formats
+      COMMAND "${CMAKE_COMMAND}"
+              "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}"
+              "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+              "-DMSGFMT=${GETTEXT_MSGFMT_EXECUTABLE}"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check-translation-formats.cmake"
+  )
+  set_property(TEST check-translation-formats APPEND PROPERTY LABELS unittest)
+endif()
+
 # Every ID a MaximaCommandMenus handler reacts to has to be bound, or its menu
 # entry or shortcut silently does nothing.
 add_test(

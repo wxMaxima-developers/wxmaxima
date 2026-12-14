@@ -1,5 +1,10 @@
 # Current development version
 
+- A log message containing a "%" could make wxMaxima read arguments that were
+  never passed, and crash: the message that an animation couldn't be saved
+  used the file name as the format of wxLogMessage(). Two new tests make sure
+  no text produced at run time is used as a format and that no translation
+  changes the placeholders of the text it translates.
 - LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
   bars, matrices, sums and integrals with box-drawing characters, no longer
   stops pdfLaTeX ("Unicode character U+2500 not set up for use with
