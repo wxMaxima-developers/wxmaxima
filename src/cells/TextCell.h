@@ -240,6 +240,9 @@ protected:
   };
 
   wxSize CalculateTextSize(wxDC *dc, const wxString &text, TextCell::TextIndex const index) const;
+  //! CalculateTextSize() in a font the DC may not have selected; leaves the DC's font undefined
+  wxSize CalculateTextSize(wxDC *dc, const wxFont &font, const wxString &text,
+                           TextCell::TextIndex const index) const;
 
   static wxRegEx m_unescapeRegEx;
   static wxRegEx m_roundingErrorRegEx1;

@@ -30,6 +30,8 @@
 */
 
 #include "TextCell.h"
+#include <unordered_map>
+#include <wx/hashmap.h>
 #include "CellImpl.h"
 #include "DigitGrouping.h"
 #include "StringUtils.h"
@@ -401,16 +403,33 @@ wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxString &text,
   return size;
 }
 
+wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxFont &font,
+                                   const wxString &text,
+                                   TextCell::TextIndex const index) const {
+  AFontSize const fontSize = GetScaledTextSize();
+  if (text.empty())
+    return {};
+
+  auto const size = m_configuration->TextExtent(dc, font, text);
+  m_sizeCache.emplace_back(size, fontSize, index);
+  return size;
+}
+
 void TextCell::UpdateDisplayedText() const {
   wxString displayedText_old = m_displayedText;
   m_displayedText = m_text;
 
-  m_displayedText.Replace(wxS("\n"), wxEmptyString);
-  m_displayedText.Replace(wxS("-->"), wxS("\u2794"));
-  m_displayedText.Replace(wxS(" -->"), wxS("\u2794"));
-  m_displayedText.Replace(wxS(" \u2212\u2192 "), wxS("\u2794"));
-  m_displayedText.Replace(wxS("->"), wxS("\u2192"));
-  m_displayedText.Replace(wxS("\u2212>"), wxS("\u2192"));
+  // Every pattern below contains one of these characters. Most texts (a
+  // number, a variable, an operator) contain none, and this runs for every
+  // cell on every layout, so they skip the five searches.
+  if (m_text.find_first_of(wxS("\n>\u2192")) != wxString::npos) {
+    m_displayedText.Replace(wxS("\n"), wxEmptyString);
+    m_displayedText.Replace(wxS("-->"), wxS("\u2794"));
+    m_displayedText.Replace(wxS(" -->"), wxS("\u2794"));
+    m_displayedText.Replace(wxS(" \u2212\u2192 "), wxS("\u2794"));
+    m_displayedText.Replace(wxS("->"), wxS("\u2192"));
+    m_displayedText.Replace(wxS("\u2212>"), wxS("\u2192"));
+  }
 
   if (GetTextStyle() == TS_FUNCTION) {
     if (m_text == wxS("ilt"))
@@ -582,15 +601,18 @@ void TextCell::Recalculate(AFontSize fontsize) const {
       ForceBreakLine(true);
     if (configChanged)
         UpdateDisplayedText();
-    SetFont(m_configuration->GetRecalcDC(), m_fontSize_Scaled);
-
-    wxSize sz =
-      CalculateTextSize(m_configuration->GetRecalcDC(), m_displayedText, cellText);
+    // Measured without selecting the font into the DC first: on a cache
+    // hit it isn't needed (see Configuration::TextExtent()).
+    wxSize sz = CalculateTextSize(m_configuration->GetRecalcDC(),
+                                  GetFont(m_fontSize_Scaled), m_displayedText,
+                                  cellText);
     m_width = sz.GetWidth();
     UpdateDigitGroupGaps();
-    if (!m_digitGroupGaps.empty())
+    if (!m_digitGroupGaps.empty()) {
+      SetFont(m_configuration->GetRecalcDC(), m_fontSize_Scaled);
       m_width = DrawGroupedDigits(m_configuration->GetRecalcDC(),
                                   m_displayedText, 0, 0, false);
+    }
     m_height = sz.GetHeight();
 
     m_width += LeftPadding() + RightPadding();
@@ -1899,60 +1921,49 @@ wxString TextCell::GetGreekStringUnicode() const {
 }
 
 wxString TextCell::GetSymbolUnicode(bool keepPercent) const {
-  if (m_text == wxS("+"))
-    return wxS("+");
-  else if (m_text == wxS("="))
-    return wxS("=");
-  else if (m_text == wxS("inf"))
-    return wxS("\u221E");
-  else if (m_text == wxS("minf"))
-    return wxS("-\u221E");
-  else if (m_text == wxS("%pi"))
-    return wxS("\u03C0");
-  else if (m_text == wxS("<="))
-    return wxS("\u2264");
-  else if (m_text == wxS(">="))
-    return wxS("\u2265");
+  // A table rather than a chain of comparisons: this runs for every text
+  // cell on every layout, and the chain compared each text with ~25 strings.
+  static const std::unordered_map<wxString, wxString, wxStringHash,
+                                  wxStringEqual>
+    symbols = {
+      {wxS("+"), wxS("+")},
+      {wxS("="), wxS("=")},
+      {wxS("inf"), wxS("\u221E")},
+      {wxS("minf"), wxS("-\u221E")},
+      {wxS("%pi"), wxS("\u03C0")},
+      {wxS("<="), wxS("\u2264")},
+      {wxS(">="), wxS("\u2265")},
 #ifndef __WXMSW__
-  else if (m_text == wxS(" and "))
-    return wxS(" \u22C0 ");
-  else if (m_text == wxS(" or "))
-    return wxS(" \u22C1 ");
-  else if (m_text == wxS(" xor "))
-    return wxS(" \u22BB ");
-  else if (m_text == wxS(" nand "))
-    return wxS(" \u22BC ");
-  else if (m_text == wxS(" nor "))
-    return wxS(" \u22BD ");
-  else if (m_text == wxS(" implies "))
-    return wxS(" \u21D2 ");
-  else if (m_text == wxS(" equiv "))
-    return wxS(" \u21D4 ");
-  else if (m_text == wxS("not"))
-    return wxS("\u00AC");
+      {wxS(" and "), wxS(" \u22C0 ")},
+      {wxS(" or "), wxS(" \u22C1 ")},
+      {wxS(" xor "), wxS(" \u22BB ")},
+      {wxS(" nand "), wxS(" \u22BC ")},
+      {wxS(" nor "), wxS(" \u22BD ")},
+      {wxS(" implies "), wxS(" \u21D2 ")},
+      {wxS(" equiv "), wxS(" \u21D4 ")},
+      {wxS("not"), wxS("\u00AC")},
 #endif
-  else if (m_text == wxS("->"))
-    return wxS("\u2192");
-  // The last two ones are needed for the output of let(a/b,a+1);
-  else if ((m_text == wxS("-->")) || (m_text == wxS(" --> ")) ||
-           (m_text == wxS(" \u2212\u2192 ")))
-    return wxS("\u2794");
-  /*
-    else if (GetTextStyle() == TS_SPECIAL_CONSTANT && m_text == wxS("d"))
-    return wxS("\u2202");
-  */
+      {wxS("->"), wxS("\u2192")},
+      // The last two ones are needed for the output of let(a/b,a+1);
+      {wxS("-->"), wxS("\u2794")},
+      {wxS(" --> "), wxS("\u2794")},
+      {wxS(" \u2212\u2192 "), wxS("\u2794")},
+    };
+  //! Only shown without their % if the "keep percent" option is off
+  static const std::unordered_map<wxString, wxString, wxStringHash,
+                                  wxStringEqual>
+    percentConstants = {
+      {wxS("%e"), wxS("e")},
+      {wxS("%catalan"), wxS("catalan")},
+      {wxS("%i"), wxS("i")},
+    };
 
-  if (!keepPercent) {
-    if (m_text == wxS("%e"))
-      return wxS("e");
-    if (m_text == wxS("%catalan"))
-      return wxS("catalan");
-    else if (m_text == wxS("%i"))
-      return wxS("i");
-    else if (m_text == wxS("%pi"))
-      return wxS("\u03C0");
-  }
-
+  if (const auto symbol = symbols.find(m_text); symbol != symbols.end())
+    return symbol->second;
+  if (!keepPercent)
+    if (const auto constant = percentConstants.find(m_text);
+        constant != percentConstants.end())
+      return constant->second;
   return wxEmptyString;
 }
 

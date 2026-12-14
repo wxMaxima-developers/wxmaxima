@@ -240,8 +240,13 @@ public:
   void SetRecalcContext(wxDC &dc)
     {
       m_renderContext.SetRecalcDC(&dc);
+      m_screenContextDC = nullptr;
     }
-  void UnsetContext() {m_renderContext.SetRecalcDC(nullptr);}
+  void UnsetContext()
+    {
+      m_renderContext.SetRecalcDC(nullptr);
+      m_screenContextDC = nullptr;
+    }
 
   //! Set the brush to be used for the worksheet background
   void SetBackgroundBrush(const wxBrush &brush);
@@ -434,6 +439,14 @@ public:
     selection are drawn).
   */
   wxSize TextExtent(wxDC *dc, const wxString &text, wxCoord *descent = nullptr) const;
+  /*! TextExtent() of a text in a font the DC may not have selected yet
+
+    Selects the font into the DC only if the size isn't cached, so afterwards
+    the DC's font is undefined. Faster than selecting it first: on a wxGCDC
+    that creates a Cairo font every time.
+  */
+  wxSize TextExtent(wxDC *dc, const wxFont &font, const wxString &text,
+                    wxCoord *descent = nullptr) const;
   //! The sizes TextExtent() measured, shared by all cells (see wxm::TextExtentCache)
   const wxm::TextExtentCache &TextExtentCacheInUse() const {return m_textExtentCache;}
   //! TextExtent(), with wxDC::GetTextExtent()'s signature
@@ -1849,9 +1862,10 @@ public:
     tracking, which would leave cells outside a pending bounded range stale. */
   void RecalculateForce() {
     m_cellCfgCnt++;
-    // Nothing in it is wrong now (fonts and DCs are part of its key), but
-    // the fonts it keeps alive may be ones no style uses any more.
-    m_textExtentCache.Clear();
+    // The text sizes stay: fonts and DCs are part of their key, so none of
+    // them is wrong now, and a window resize, which ends up here, would
+    // otherwise measure every text again. Fonts no style uses any more stay
+    // in the cache until it is full (wxm::TextExtentCache::MaxEntries).
     RequestRecalculateAll();
   }
   static bool UseThreads(){return m_use_threads;}
@@ -1941,6 +1955,18 @@ private:
                           const wxm::PageSettings &page, wxCoord *descent) const;
   //! What TextExtent() measured. Not copied: a copy may measure on another DC.
   mutable wxm::TextExtentCache m_textExtentCache;
+  //! How a screen DC measures, see ScreenContext()
+  wxm::TextExtentCache::Context ScreenContext(const wxDC &dc) const;
+  //! The DC ScreenContext() last asked for its resolution
+  mutable const wxDC *m_screenContextDC = nullptr;
+  //! The class of m_screenContextDC
+  mutable const wxClassInfo *m_screenContextClass = nullptr;
+  //! The CellCfgCnt() m_screenPPI was asked at
+  mutable std::int_fast32_t m_screenContextCfgCnt = -1;
+  //! m_screenContextDC's resolution
+  mutable wxSize m_screenPPI;
+  //! m_screenContextDC's content scale factor
+  mutable double m_screenContentScale = 1;
   //! The last font TextExtent() measured in, and the one it measured with
   mutable wxFont m_printMetricsFontFor;
   mutable wxFont m_printMetricsFont;
