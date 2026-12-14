@@ -1,5 +1,10 @@
 # Current development version
 
+- An image that can't be decoded says why again (e.g. "PNG: image is
+  corrupted"): the reason was collected in a log buffer that was never
+  installed, so it was always empty. The image-loading threads no longer
+  switch logging off process-wide with wxLogNull, which the thread
+  sanitizer had flagged as a race between two of them.
 - LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
   bars, matrices, sums and integrals with box-drawing characters, no longer
   stops pdfLaTeX ("Unicode character U+2500 not set up for use with
