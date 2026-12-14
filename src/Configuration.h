@@ -35,6 +35,7 @@
 #include "MaximaSessionInfo.h"
 #include "RenderContext.h"
 #include "Styles.h"
+#include "TextExtentCache.h"
 #include "SymbolShortcuts.h"
 #include <cstdint>
 #include <functional>
@@ -433,6 +434,8 @@ public:
     selection are drawn).
   */
   wxSize TextExtent(wxDC *dc, const wxString &text, wxCoord *descent = nullptr) const;
+  //! The sizes TextExtent() measured, shared by all cells (see wxm::TextExtentCache)
+  const wxm::TextExtentCache &TextExtentCacheInUse() const {return m_textExtentCache;}
   //! TextExtent(), with wxDC::GetTextExtent()'s signature
   void TextExtent(wxDC *dc, const wxString &text, wxCoord *width, wxCoord *height,
                   wxCoord *descent = nullptr) const;
@@ -1846,6 +1849,9 @@ public:
     tracking, which would leave cells outside a pending bounded range stale. */
   void RecalculateForce() {
     m_cellCfgCnt++;
+    // Nothing in it is wrong now (fonts and DCs are part of its key), but
+    // the fonts it keeps alive may be ones no style uses any more.
+    m_textExtentCache.Clear();
     RequestRecalculateAll();
   }
   static bool UseThreads(){return m_use_threads;}
@@ -1928,6 +1934,13 @@ private:
   std::optional<wxm::PageSettings> m_documentPageSettings;
   //! See PageView()
   bool m_pageView = false;
+  //! TextExtent() without its cache, on screen
+  static wxSize MeasureScreenText(wxDC *dc, const wxString &text, wxCoord *descent);
+  //! TextExtent() without its cache, on paper
+  wxSize MeasurePaperText(wxDC *dc, const wxString &text,
+                          const wxm::PageSettings &page, wxCoord *descent) const;
+  //! What TextExtent() measured. Not copied: a copy may measure on another DC.
+  mutable wxm::TextExtentCache m_textExtentCache;
   //! The last font TextExtent() measured in, and the one it measured with
   mutable wxFont m_printMetricsFontFor;
   mutable wxFont m_printMetricsFont;

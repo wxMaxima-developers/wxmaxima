@@ -1215,20 +1215,50 @@ wxMemoryDC &PaperMeasuringDC() {
 } // namespace
 
 wxSize Configuration::TextExtent(wxDC *dc, const wxString &text, wxCoord *descent) const {
-  wxCoord width = 0, height = 0, desc = 0;
-  if (!PaperLayout()) {
-    dc->GetTextExtent(text, &width, &height, &desc);
+  // Every new cell measures its text, and freshly parsed output is nothing
+  // but new cells measuring the same few strings ("+", "x", "2") in the same
+  // few fonts: a cache shared by all cells halves the layout time of a large
+  // output. See wxm::TextExtentCache for what makes a hit correct.
+  const wxFont &font = dc->GetFont();
+  const bool paper = PaperLayout();
+  std::optional<wxm::PageSettings> page;
+  if (paper)
+    page = PageSettingsInUse();
+  const auto context = paper
+    ? wxm::TextExtentCache::Context::ForPaper(GetZoomFactor(), page->scale,
+                                             page->layoutDpi)
+    : wxm::TextExtentCache::Context::ForScreen(*dc);
+  if (const auto cached = m_textExtentCache.Find(font, text, context)) {
     if (descent)
-      *descent = desc;
-    return {width, height};
+      *descent = cached->descent;
+    return {cached->width, cached->height};
   }
+  wxCoord desc = 0;
+  const wxSize extent = paper ? MeasurePaperText(dc, text, *page, &desc)
+                              : MeasureScreenText(dc, text, &desc);
+  m_textExtentCache.Insert(font, text, context, {extent.x, extent.y, desc});
+  if (descent)
+    *descent = desc;
+  return extent;
+}
+
+wxSize Configuration::MeasureScreenText(wxDC *dc, const wxString &text,
+                                        wxCoord *descent) {
+  wxCoord width = 0, height = 0;
+  dc->GetTextExtent(text, &width, &height, descent);
+  return {width, height};
+}
+
+wxSize Configuration::MeasurePaperText(wxDC *dc, const wxString &text,
+                                       const wxm::PageSettings &page,
+                                       wxCoord *descent) const {
+  wxCoord width = 0, height = 0, desc = 0;
   // The cell's font is its style's size times the zoom factor; on paper
   // that size is enlarged once more by the print scale. On the measuring
   // DC, whose pixels are 1/ppi inch, a font dpi/ppi times that size is
   // measured in 1/dpi inch, rounded as a printer of that resolution rounds.
   wxMemoryDC &measuringDC = PaperMeasuringDC();
   const double zoom = GetZoomFactor();
-  const wxm::PageSettings page = PageSettingsInUse();
   const double scale = page.scale;
   const double dpi = static_cast<double>(page.layoutDpi);
   const double measuringPpi = std::max(1, measuringDC.GetPPI().y);

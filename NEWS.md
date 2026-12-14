@@ -1,5 +1,9 @@
 # Current development version
 
+- Large outputs appear noticeably faster: laying out the output of
+  expand((x+y+z)^15) took a quarter of the time it did, because text
+  sizes are now measured once per font and worksheet instead of once per
+  cell.
 - LaTeX export: 2-D output from Maxima 5.49 and newer, which draws fraction
   bars, matrices, sums and integrals with box-drawing characters, no longer
   stops pdfLaTeX ("Unicode character U+2500 not set up for use with

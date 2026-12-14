@@ -1392,6 +1392,17 @@ if(TARGET wxmTestApp)
     add_test(NAME CellSize
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_CellSize>")
 
+    # The text size cache shared by all cells (wxm::TextExtentCache):
+    # never answers with a size measured for another font, DC or medium.
+    add_executable(test_TextExtentCache
+        test_TextExtentCache.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_TextExtentCache PUBLIC cxx_std_20)
+    target_link_libraries(test_TextExtentCache PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME TextExtentCache
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TextExtentCache>")
+
     # RTF/OMML export (GH #1456, GH #1457): previously untested entirely.
     add_executable(test_RTFExport
         test_RTFExport.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
