@@ -1,5 +1,10 @@
 # Current development version
 
+- An image that can't be decoded says why again (e.g. "PNG: image is
+  corrupted"): the reason was collected in a log buffer that was never
+  installed, so it was always empty. The image-loading threads no longer
+  switch logging off process-wide with wxLogNull, which the thread
+  sanitizer had flagged as a race between two of them.
 - A log message containing a "%" could make wxMaxima read arguments that were
   never passed, and crash: the message that an animation couldn't be saved
   used the file name as the format of wxLogMessage(). Two new tests make sure

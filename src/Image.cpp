@@ -52,6 +52,63 @@
 #include <wx/sstream.h>
 #include <wx/bmpbndl.h>
 
+namespace {
+/*! Collects what wxWidgets logs while a worker thread reads an image, so that
+  a failure can say why (e.g. "PNG: image is corrupted" from wxImage's
+  decoder).
+
+  On one of BackgroundQueue's worker threads the messages go to that thread's
+  own log target (wxLog::SetThreadActiveTarget()) and to nothing else, so
+  nothing a worker logs touches state the threads share. The workers used
+  wxLogNull for this before, which switches logging off process-wide: the
+  thread sanitizer reported two image-loading threads racing inside it (a CI
+  run of PR #2771). That race was inside wxWidgets, which isn't instrumented,
+  so whether it was real was not settled; a worker now simply doesn't call it.
+
+  On the main thread (Configuration::UseThreads() off) it does nothing at all,
+  and Messages() stays empty: the only way to capture there would be
+  wxLog::SetActiveTarget(), which flushes the current target first -- and if
+  that is wxLogGui with a message pending, the flush is a modal message box
+  (the unit tests hung on exactly that). There, wxWidgets' messages go to the
+  log as they always did.
+
+  Before this, each loader made a wxLogBuffer it never installed as a log
+  target, so the reason it read back was always empty.
+*/
+class ImageLoadLog : public wxLog {
+public:
+  ImageLoadLog()
+    : m_active(!wxThread::IsMain()),
+      m_previousTarget(m_active ? wxLog::SetThreadActiveTarget(this) : nullptr) {}
+  ~ImageLoadLog() override { Stop(); }
+  ImageLoadLog(const ImageLoadLog &) = delete;
+  ImageLoadLog &operator=(const ImageLoadLog &) = delete;
+
+  //! Hands the thread's log back to whoever had it. Messages logged afterwards
+  //! are not collected. Calling it twice does nothing.
+  void Stop() {
+    if (!m_active)
+      return;
+    m_active = false;
+    wxLog::SetThreadActiveTarget(m_previousTarget);
+  }
+  //! Everything collected so far, one message per line.
+  const wxString &Messages() const { return m_messages; }
+
+protected:
+  void DoLogTextAtLevel(wxLogLevel level, const wxString &msg) override {
+    if ((level == wxLOG_Debug) || (level == wxLOG_Trace))
+      return;
+    m_messages << msg << wxS("\n");
+  }
+
+private:
+  bool m_active;
+  wxLog *m_previousTarget;
+  wxString m_messages;
+};
+} // namespace
+
 Image::Image(Configuration *config) {
   m_configuration = config;
   InvalidBitmap();
@@ -63,7 +120,7 @@ Image::Image(Configuration *config, const wxMemoryBuffer &image, const wxString 
   m_compressedImage = image;
   m_extension = type;
 
-  wxLogBuffer errorAggregator;
+  ImageLoadLog errorAggregator;
   if (m_compressedImage.GetDataLen() > 0) {
     if (IsSvg()) {
       // Rendered by SvgBundle() when drawn, at whatever size it is drawn
@@ -93,7 +150,7 @@ Image::Image(Configuration *config, const wxMemoryBuffer &image, const wxString 
       }
       else
       {
-        InvalidBitmap(errorAggregator.GetBuffer());
+        InvalidBitmap(errorAggregator.Messages());
       }
     }
   } else
@@ -697,7 +754,6 @@ wxBitmap Image::GetBitmap(double scale) {
   if (m_isInvalid)
     GenerateInvalidBitmap();
 
-  wxLogBuffer errorAggregator;
   // Let's see if we have cached the scaled bitmap with the right size.
   // Guard the size query: GetWidth() on an invalid bitmap asserts in wxWidgets.
   if (m_scaledBitmap.IsOk() && (m_scaledBitmap.GetWidth() == m_width))
@@ -714,18 +770,20 @@ wxBitmap Image::GetBitmap(double scale) {
     Recalculate();
   } else {
     wxImage img;
+    wxString errorMessage;
     if (m_compressedImage.GetDataLen() > 0) {
       wxMemoryInputStream istream(m_compressedImage.GetData(),
                                   m_compressedImage.GetDataLen());
 
+      ImageLoadLog errorAggregator;
       img = wxImage(istream, wxBITMAP_TYPE_ANY);
+      errorMessage = errorAggregator.Messages();
     }
 
     if (img.Ok())
       m_scaledBitmap = wxBitmap(img);
     else
     {
-      wxString errorMessage = errorAggregator.GetBuffer();
       InvalidBitmap(errorMessage);
       wxLogMessage("GetBitmap(): %s", errorMessage.mb_str());
       Recalculate();
@@ -911,7 +969,7 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
                                      const wxString& image, const AttachmentSource& attachments,
                                      bool remove, int ppi,
                                      const wxString& workingDirectory) {
-  wxLogBuffer errorAggregator;
+  ImageLoadLog errorAggregator;
   // A fresh attempt starts with a clean slate: if this Image is being
   // reloaded after a previous attempt failed (e.g. a config change), a
   // successful reload must not leave the earlier failure recorded.
@@ -939,7 +997,6 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
     else if (!wxIsReadable(fileName))
       noDataReason = _("The file is not readable.");
     else {
-      wxLogNull suppressor;
       if (!file.Open(fileName))
         noDataReason = _("The file cannot be opened.");
     }
@@ -957,7 +1014,6 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
 
       file.Close();
       if (ok && remove && IsSafePath(image)) {
-        wxLogNull suppressor;
         if(!wxRemoveFile(image))
         {
           wxMilliSleep(300);
@@ -1067,7 +1123,8 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
             m_ppi = resolution;
         }
       } else {
-        wxString errorMessage = errorAggregator.GetBuffer();
+        const wxString errorMessage = errorAggregator.Messages();
+        errorAggregator.Stop(); // so the message below reaches the log window
         // A null handler means this wxWidgets build has no decoder registered
         // for the format at all (e.g. WebP/TIFF support not compiled in) --
         // not our bug. A registered handler that still failed to decode the
