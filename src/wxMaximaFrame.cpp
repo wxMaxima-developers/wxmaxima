@@ -130,7 +130,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   wxAcceleratorTable accel(entries.size(), entries.data());
   SetAcceleratorTable(accel);
 
-  wxLogMessage(wxString::Format(_("wxMaxima version %s"), WXMAXIMA_VERSION));
+  wxLogMessage(_("wxMaxima version %s"), WXMAXIMA_VERSION);
 #ifdef __WXMSW__
   if (wxSystemOptions::IsFalse("msw.display.directdraw"))
     wxLogMessage(_("Running on MS Windows"));
