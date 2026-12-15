@@ -2,6 +2,7 @@
 
 - wxMaxima builds with wxWidgets 3.4, including wxWidgets built in UTF-8
   mode (as MSYS2 builds it): the Windows ARM build uses it now.
+- The Windows builds use wxWidgets 3.4.0 (was 3.3.4).
 
 # 26.12.1
 
