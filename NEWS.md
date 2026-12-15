@@ -1,3 +1,13 @@
+# Current development version
+
+- The window a double-click on a plot opens can fit the plot to its width or
+  its height instead of showing all of it, so a plot much wider than high can
+  be read by scrolling sideways (the mouse wheel then scrolls sideways, too).
+  Its status bar says how much the plot is enlarged and, if that is a lot,
+  why it may not show more detail: a bitmap plot only gets blurrier, and an
+  SVG plot's curves still consist of the points Maxima computed (`nticks`,
+  `adapt_depth`).
+
 # 26.12.1
 
 This release is mostly about safety and about the LaTeX export, and again
