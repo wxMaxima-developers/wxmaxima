@@ -1,3 +1,9 @@
+# Current development version
+
+- The Windows builds speak the user's language again: their build machine
+  lacked gettext, so 26.12.1 and earlier Windows releases contained no
+  translations at all (GH discussion #2784).
+
 # 26.12.1
 
 This release is mostly about safety and about the LaTeX export, and again
