@@ -1,6 +1,6 @@
 var indexSectionsWithContent =
 {
-  0: "2_abcdefghijklmnopqrstuvwxyz~пр",
+  0: "_abcdefghijklmnopqrstuvwxyz~пр",
   1: "_abcdefghijklmnopqrstuvwx",
   2: "cdnptw",
   3: "abcdefghilmnoprstuvwx",
@@ -12,7 +12,7 @@ var indexSectionsWithContent =
   9: "emos",
   10: "abcdmrtw",
   11: "lmtu",
-  12: "2abcdegilmoprstvwпр"
+  12: "abcdegilmoprstvwпр"
 };
 
 var indexSectionNames =

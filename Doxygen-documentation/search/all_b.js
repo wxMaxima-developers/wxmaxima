@@ -1,16 +1,20 @@
 var searchData=
 [
-  ['javadoc_5ftest_0',['Javadoc_Test',['../classJavadoc__Test.html',1,'Javadoc_Test'],['../classJavadoc__Test.html#a17313327932ae97596b0a455ba8342cc',1,'Javadoc_Test::Javadoc_Test()']]],
-  ['join_1',['Join',['../TypstMarkup_8cpp.html#a5d4fefafcd6b8e4c35aa0ae35ba001ac',1,'wxm::typst']]],
-  ['joinsymbols_2',['JoinSymbols',['../SymbolShortcuts_8cpp.html#af719a6bffbb7b2912c6d5a6be5012bc3',1,'wxm']]],
-  ['json_5fdefault_5fbase_3',['json_default_base',['../structdetail_1_1json__default__base.html',1,'detail']]],
-  ['json_5fpointer_4',['json_pointer',['../classbasic__json.html#afe66720a34c11920f359394a4430a16e',1,'basic_json::json_pointer()'],['../classjson__pointer.html#a5288b8f5d6ff6faca37f664b98a16ecd',1,'json_pointer::json_pointer()'],['../classjson__pointer.html',1,'json_pointer&lt; RefStringType &gt;']]],
-  ['json_5fref_5',['json_ref',['../classdetail_1_1json__ref.html',1,'detail']]],
-  ['json_5freverse_5fiterator_6',['json_reverse_iterator',['../classdetail_1_1json__reverse__iterator.html',1,'detail::json_reverse_iterator&lt; Base &gt;'],['../classdetail_1_1json__reverse__iterator.html#ad0012dca9469c2d5669ca2e446c8957d',1,'detail::json_reverse_iterator::json_reverse_iterator(const typename base_iterator::iterator_type &amp;it) noexcept'],['../classdetail_1_1json__reverse__iterator.html#a95ef832171f9aba019f284125bed75ca',1,'detail::json_reverse_iterator::json_reverse_iterator(const base_iterator &amp;it) noexcept']]],
-  ['json_5fsax_7',['json_sax',['../structjson__sax.html',1,'']]],
-  ['json_5fsax_5facceptor_8',['json_sax_acceptor',['../classdetail_1_1json__sax__acceptor.html',1,'detail']]],
-  ['json_5fsax_5fdom_5fcallback_5fparser_9',['json_sax_dom_callback_parser',['../classdetail_1_1json__sax__dom__callback__parser.html',1,'detail']]],
-  ['json_5fsax_5fdom_5fparser_10',['json_sax_dom_parser',['../classdetail_1_1json__sax__dom__parser.html',1,'detail::json_sax_dom_parser&lt; BasicJsonType &gt;'],['../classdetail_1_1json__sax__dom__parser.html#a3ee72f78d1ebdd8f8573ccf2b8e3ea6f',1,'detail::json_sax_dom_parser::json_sax_dom_parser()']]],
-  ['json_5fsax_5ft_11',['json_sax_t',['../classbasic__json.html#acefb05e1022be791038db86c9963cec7',1,'basic_json']]],
-  ['jthread_12',['jthread',['../classjthread.html',1,'']]]
+  ['keepcursorstillonscreen_0',['KeepCursorStillOnScreen',['../classWorksheet.html#a139a6a5d185b3b075a707777c0efc88b',1,'Worksheet']]],
+  ['kerning_1',['kerning',['../classwxPdfKernPairDesc.html#aa868c472310b516a5b4eb24ed3fa9d07',1,'wxPdfKernPairDesc']]],
+  ['key_2',['Key',['../structwxm_1_1AnimationStep.html#a6fe634ba2be8970f5951b22b0d62bebea897356954c2cd3d41b221e3f24f99bba',1,'wxm::AnimationStep']]],
+  ['key_3',['key',['../structConfiguration_1_1ScalarSetting.html#a70bdee6769dcdd4936d0b14e16acf1e7',1,'Configuration::ScalarSetting::key()'],['../classdetail_1_1iteration__proxy__value.html#ad12633bc0d3ac7a651381b174a7914ee',1,'detail::iteration_proxy_value::key()'],['../structjson__sax.html#a3355ecd7e3e9806dcb80b2f8842b82ce',1,'json_sax::key()'],['../classdetail_1_1iter__impl.html#a4064b295014b32f3cabd86f94264fc74',1,'detail::iter_impl::key()'],['../classdetail_1_1json__reverse__iterator.html#a68d4f0c3e978afdc7509ee88e2f7b996',1,'detail::json_reverse_iterator::key()']]],
+  ['key_4',['Key',['../ToolBarSections_8cpp.html#ab2f0af83120b0ab54abd434d16e7b2b2',1,'ToolBarSections']]],
+  ['key_5',['key',['../namespacedetail.html#a47b1bb0bbd3596589ed9187059c312efa3c6e0b8a9c15224a8228b9a98ca1531d',1,'detail::key()'],['../ToolBarSections_8cpp.html#a67c3c35a152bd477322569c38c4907b6',1,'key():&#160;ToolBarSections.cpp']]],
+  ['keyboard_5finactivity_5ftimer_5fid_6',['KEYBOARD_INACTIVITY_TIMER_ID',['../classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a479837052cb219e9f46244eb65a298b2',1,'wxMaxima']]],
+  ['keyboardinactivetimer_7',['KeyboardInactiveTimer',['../classWorksheet.html#a79d3f9c91582dac67a19780cd5c4006c',1,'Worksheet']]],
+  ['keyboardselectionstart_8',['KeyboardSelectionStart',['../classViewCellPointers.html#abdf44185af2d06ef9e2c4b2d0e62041e',1,'ViewCellPointers::KeyboardSelectionStart()'],['../classWorksheet.html#aa3a64ca2a00762474da8be283bae84c2',1,'Worksheet::KeyboardSelectionStart()']]],
+  ['keyboardselectionstartedhere_9',['KeyboardSelectionStartedHere',['../classEditorCell.html#a657f28462a91ec41213a446b5b85bc31',1,'EditorCell']]],
+  ['keycode_10',['keyCode',['../structwxm_1_1AnimationStep.html#aa50c798e7d52a4f4e94f9535ea0715cf',1,'wxm::AnimationStep']]],
+  ['keywords_11',['Keywords',['../WxMaximaManualAnchors_8cpp.html#a90e0de777a9e2b4df60c38af1f32b04c',1,'WxMaximaManualAnchors']]],
+  ['kid_12',['Kid',['../structwxPdfStructElement_1_1Kid.html',1,'wxPdfStructElement']]],
+  ['killallchildmaximas_13',['KillAllChildMaximas',['../classMaximaProcessManager.html#a65f3dea0993f8ef1caa647f2a02a6072',1,'MaximaProcessManager']]],
+  ['killmaxima_14',['KillMaxima',['../classMaximaProcessManager.html#a6ba1a201f97636e0ca03d06629d1e799',1,'MaximaProcessManager']]],
+  ['kind_15',['Kind',['../structMaximaMenuSyncRow.html#aab1861fb80f5b88b3b3c6f6abba42efa',1,'MaximaMenuSyncRow::Kind()'],['../structwxm_1_1ScreenshotTarget.html#a03501277ae2d58c8246a3e6cb1279490',1,'wxm::ScreenshotTarget::Kind()'],['../structwxm_1_1AnimationStep.html#a6fe634ba2be8970f5951b22b0d62bebe',1,'wxm::AnimationStep::Kind()'],['../CommandLineOptions_8h.html#a765bdd0d99daec9750f969c3ffd2ecfe',1,'wxm::cmdline::Kind()']]],
+  ['kparray_16',['kpArray',['../struct__wxPdfCoreFontDesc.html#a8c23017f343fd5da468a4476eee36792',1,'_wxPdfCoreFontDesc']]]
 ];

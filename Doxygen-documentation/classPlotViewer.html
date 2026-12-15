@@ -70,6 +70,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a>  </div>
   <div class="headertitle"><div class="title">PlotViewer Class Reference</div></div>
@@ -93,6 +94,15 @@ Collaboration diagram for PlotViewer:</div>
 </div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:af5a59aac780fbeacf4a4f69d60cfcf02"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">FitMode</a> { <a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02a05b8c74cbd96fbf2de4c1a352702fbf4">window</a>
+, <a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02aeaae26a6fb20ed3ef54fb23bfa0b1fcc">width</a>
+, <a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02ab435e227d5dd201e1768b2bcb2e0aa81">height</a>
+ }</td></tr>
+<tr class="memdesc:af5a59aac780fbeacf4a4f69d60cfcf02"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the image is fitted into the window.  <a href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">More...</a><br /></td></tr>
+<tr class="separator:af5a59aac780fbeacf4a4f69d60cfcf02"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a26eab7a91c3a59db5bb70cc9d9d24b82"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPlotViewer.html#a26eab7a91c3a59db5bb70cc9d9d24b82">PlotViewer</a> (wxWindow *parent, const <a class="el" href="classImgCellBase.html">ImgCellBase</a> &amp;image, <a class="el" href="classConfiguration.html">Configuration</a> *config)</td></tr>
@@ -104,8 +114,28 @@ wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>GetImageSize</b> ()
 <tr class="separator:a2972d7f14aecabe84c40b0a8dc941512"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7b6ca53031dc0620d2037678795e44d0"><td class="memItemLeft" align="right" valign="top"><a id="a7b6ca53031dc0620d2037678795e44d0" name="a7b6ca53031dc0620d2037678795e44d0"></a>
 wxRect&#160;</td><td class="memItemRight" valign="bottom"><b>GetImageRect</b> () const</td></tr>
-<tr class="memdesc:a7b6ca53031dc0620d2037678795e44d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where in the window's client area the image is drawn. <br /></td></tr>
+<tr class="memdesc:a7b6ca53031dc0620d2037678795e44d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where on the canvas the image is drawn, in scrolled coordinates. <br /></td></tr>
 <tr class="separator:a7b6ca53031dc0620d2037678795e44d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a431a885e4da517e7dd6a138be3dc7c1c"><td class="memItemLeft" align="right" valign="top"><a id="a431a885e4da517e7dd6a138be3dc7c1c" name="a431a885e4da517e7dd6a138be3dc7c1c"></a>
+wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>GetScrollableSize</b> () const</td></tr>
+<tr class="memdesc:a431a885e4da517e7dd6a138be3dc7c1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the area that can be scrolled through. <br /></td></tr>
+<tr class="separator:a431a885e4da517e7dd6a138be3dc7c1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ace2559b61848d397f4b93f1a9e66fda1"><td class="memItemLeft" align="right" valign="top"><a id="ace2559b61848d397f4b93f1a9e66fda1" name="ace2559b61848d397f4b93f1a9e66fda1"></a>
+wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>GetVisibleSize</b> () const</td></tr>
+<tr class="memdesc:ace2559b61848d397f4b93f1a9e66fda1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the part of the canvas that is visible. <br /></td></tr>
+<tr class="separator:ace2559b61848d397f4b93f1a9e66fda1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a58d26bb6abd211bb5a37ee0c1817ed36"><td class="memItemLeft" align="right" valign="top"><a id="a58d26bb6abd211bb5a37ee0c1817ed36" name="a58d26bb6abd211bb5a37ee0c1817ed36"></a>
+<a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">FitMode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>GetFitMode</b> () const</td></tr>
+<tr class="memdesc:a58d26bb6abd211bb5a37ee0c1817ed36"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the image is currently fitted into the window. <br /></td></tr>
+<tr class="separator:a58d26bb6abd211bb5a37ee0c1817ed36"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf2d80e11868caf4e23eec3c1a1665d7"><td class="memItemLeft" align="right" valign="top"><a id="adf2d80e11868caf4e23eec3c1a1665d7" name="adf2d80e11868caf4e23eec3c1a1665d7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetFitMode</b> (<a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">FitMode</a> mode)</td></tr>
+<tr class="memdesc:adf2d80e11868caf4e23eec3c1a1665d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fits the image into the window in a different way. <br /></td></tr>
+<tr class="separator:adf2d80e11868caf4e23eec3c1a1665d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5acadac04673d88b295bf789ae2e0d06"><td class="memItemLeft" align="right" valign="top"><a id="a5acadac04673d88b295bf789ae2e0d06" name="a5acadac04673d88b295bf789ae2e0d06"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GetStatusText</b> () const</td></tr>
+<tr class="memdesc:a5acadac04673d88b295bf789ae2e0d06"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text the status bar shows. <br /></td></tr>
+<tr class="separator:a5acadac04673d88b295bf789ae2e0d06"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a24ebc917edbaae0cb1240dc11c447664"><td class="memItemLeft" align="right" valign="top"><a id="a24ebc917edbaae0cb1240dc11c447664" name="a24ebc917edbaae0cb1240dc11c447664"></a>
 wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetRenderedBitmap</b> ()</td></tr>
 <tr class="memdesc:a24ebc917edbaae0cb1240dc11c447664"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bitmap shown, as rendered for the current window size. <br /></td></tr>
@@ -116,6 +146,12 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ad815a0df3ff8c3121f42baab1141078a"><td class="memItemLeft" align="right" valign="top">static wxRect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPlotViewer.html#ad815a0df3ff8c3121f42baab1141078a">FitInto</a> (wxSize image, wxSize area)</td></tr>
 <tr class="memdesc:ad815a0df3ff8c3121f42baab1141078a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The largest rectangle with the image's aspect ratio that fits into area.  <br /></td></tr>
 <tr class="separator:ad815a0df3ff8c3121f42baab1141078a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a90eb5e3b13540ca1ba4b8c83bc1cbf9c"><td class="memItemLeft" align="right" valign="top">static wxRect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPlotViewer.html#a90eb5e3b13540ca1ba4b8c83bc1cbf9c">Place</a> (<a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">FitMode</a> mode, wxSize image, wxSize area, int maxSide=32000, double maxArea=64e6)</td></tr>
+<tr class="memdesc:a90eb5e3b13540ca1ba4b8c83bc1cbf9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the image goes for this fit mode, in scrolled coordinates.  <br /></td></tr>
+<tr class="separator:a90eb5e3b13540ca1ba4b8c83bc1cbf9c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abb8a8ca910e2c64dbb4c5e95d0a7a815"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPlotViewer.html#abb8a8ca910e2c64dbb4c5e95d0a7a815">DetailHint</a> (double zoom, bool isSvg, bool isPlot)</td></tr>
+<tr class="memdesc:abb8a8ca910e2c64dbb4c5e95d0a7a815"><td class="mdescLeft">&#160;</td><td class="mdescRight">The status bar's text for an image shown at this zoom factor.  <br /></td></tr>
+<tr class="separator:abb8a8ca910e2c64dbb4c5e95d0a7a815"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4be9fe612d2fb23ba9b2baf138a27128"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classImgCellBase.html">ImgCellBase</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPlotViewer.html#a4be9fe612d2fb23ba9b2baf138a27128">ImageAt</a> (const <a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, wxPoint point)</td></tr>
 <tr class="memdesc:a4be9fe612d2fb23ba9b2baf138a27128"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image a double-click at this point should open a viewer for.  <br /></td></tr>
 <tr class="separator:a4be9fe612d2fb23ba9b2baf138a27128"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -123,9 +159,43 @@ Static Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classA.html">A</a> window that shows a plot or image as large as the screen allows. </p>
 <p>Double-clicking a plot (or any image, or an animation) in the worksheet opens this viewer. It shows the image alone &ndash; no worksheet, no sidebars, no toolbar &ndash; scaled to fill its window while keeping its aspect ratio, and F11 or a double-click switch it to full screen and back.</p>
+<p>Three buttons choose how the image is fitted (FitMode): all of it into the window, or as wide as the window, scrolling up and down, or as tall as the window, scrolling sideways &ndash; the latter is what a plot many times wider than high (a long time series, a waveform) needs to be readable. The status bar says how much the image is enlarged and, for an enlarged plot, why that may not show more detail (see <a class="el" href="classPlotViewer.html#abb8a8ca910e2c64dbb4c5e95d0a7a815" title="The status bar&#39;s text for an image shown at this zoom factor.">DetailHint()</a>).</p>
 <p>An SVG image (which plots are by default where LunaSVG can render their text) is rendered anew at every size, so it stays sharp at any size; a bitmap is rescaled with high quality, which can't add detail it doesn't have. On a HiDPI screen the image is rendered at the screen's physical resolution.</p>
 <p>Like the matrix viewer, it is independent of the cell it was opened from: it keeps a copy of the image (for an animation, of the frame shown when it was opened), so re-evaluating or deleting the cell doesn't affect it, and several viewers can be open at once. Escape leaves full screen, or closes the viewer. </p>
-</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="af5a59aac780fbeacf4a4f69d60cfcf02" name="af5a59aac780fbeacf4a4f69d60cfcf02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5a59aac780fbeacf4a4f69d60cfcf02">&#9670;&#160;</a></span>FitMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">PlotViewer::FitMode</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How the image is fitted into the window. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="af5a59aac780fbeacf4a4f69d60cfcf02a05b8c74cbd96fbf2de4c1a352702fbf4" name="af5a59aac780fbeacf4a4f69d60cfcf02a05b8c74cbd96fbf2de4c1a352702fbf4"></a>window&#160;</td><td class="fielddoc"><p>All of the image, as large as the window allows. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="af5a59aac780fbeacf4a4f69d60cfcf02aeaae26a6fb20ed3ef54fb23bfa0b1fcc" name="af5a59aac780fbeacf4a4f69d60cfcf02aeaae26a6fb20ed3ef54fb23bfa0b1fcc"></a>width&#160;</td><td class="fielddoc"><p>As wide as the window; scrolls vertically. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="af5a59aac780fbeacf4a4f69d60cfcf02ab435e227d5dd201e1768b2bcb2e0aa81" name="af5a59aac780fbeacf4a4f69d60cfcf02ab435e227d5dd201e1768b2bcb2e0aa81"></a>height&#160;</td><td class="fielddoc"><p>As tall as the window; scrolls horizontally. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a26eab7a91c3a59db5bb70cc9d9d24b82" name="a26eab7a91c3a59db5bb70cc9d9d24b82"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a26eab7a91c3a59db5bb70cc9d9d24b82">&#9670;&#160;</a></span>PlotViewer()</h2>
 
@@ -171,6 +241,59 @@ Static Public Member Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="abb8a8ca910e2c64dbb4c5e95d0a7a815" name="abb8a8ca910e2c64dbb4c5e95d0a7a815"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb8a8ca910e2c64dbb4c5e95d0a7a815">&#9670;&#160;</a></span>DetailHint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString PlotViewer::DetailHint </td>
+          <td>(</td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>zoom</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>isSvg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>isPlot</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The status bar's text for an image shown at this zoom factor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">zoom</td><td>How many window pixels one of the image's pixels takes up. </td></tr>
+    <tr><td class="paramname">isSvg</td><td>Is the image a scalable vector graphic (rendered anew at every size) rather than a bitmap (only rescaled)? </td></tr>
+    <tr><td class="paramname">isPlot</td><td>Was it made by a plot command (it can be popped out)?</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Says how much the image is enlarged. If it is enlarged noticeably, it also says why that may not show more detail: a bitmap only gets blurrier, and an SVG plot's curves still consist of only the points <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> computed (nticks, adapt_depth, or grid for surfaces) &ndash; the question this answers is why a plot doesn't get smoother when zoomed. </p>
+
+</div>
+</div>
 <a id="ad815a0df3ff8c3121f42baab1141078a" name="ad815a0df3ff8c3121f42baab1141078a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad815a0df3ff8c3121f42baab1141078a">&#9670;&#160;</a></span>FitInto()</h2>
 
@@ -253,6 +376,73 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <p>nullptr if there is no image with something to show at that point. </p>
+
+</div>
+</div>
+<a id="a90eb5e3b13540ca1ba4b8c83bc1cbf9c" name="a90eb5e3b13540ca1ba4b8c83bc1cbf9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90eb5e3b13540ca1ba4b8c83bc1cbf9c">&#9670;&#160;</a></span>Place()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxRect PlotViewer::Place </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classPlotViewer.html#af5a59aac780fbeacf4a4f69d60cfcf02">FitMode</a>&#160;</td>
+          <td class="paramname"><em>mode</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxSize&#160;</td>
+          <td class="paramname"><em>image</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxSize&#160;</td>
+          <td class="paramname"><em>area</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>maxSide</em> = <code>32000</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>maxArea</em> = <code>64e6</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Where the image goes for this fit mode, in scrolled coordinates. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>How to fit the image. </td></tr>
+    <tr><td class="paramname">image</td><td>The image's size. </td></tr>
+    <tr><td class="paramname">area</td><td>The visible part of the canvas. </td></tr>
+    <tr><td class="paramname">maxSide</td><td>No side of the result gets longer than this... </td></tr>
+    <tr><td class="paramname">maxArea</td><td>...nor its area larger than this: fitting a 1:50 image to a window's width would otherwise ask for a bitmap no graphics system can allocate. The result then keeps the aspect ratio and is centred in the direction that would have been filled.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Fitting to the width fills area's width and is as high as the aspect ratio says; if that is less than area's height, it is centred vertically (and vice versa for the height). Empty if the image or area is. </p>
 
 </div>
 </div>
