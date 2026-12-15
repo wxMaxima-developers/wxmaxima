@@ -22,6 +22,10 @@
   why it may not show more detail: a bitmap plot only gets blurrier, and an
   SVG plot's curves still consist of the points Maxima computed (`nticks`,
   `adapt_depth`).
+- An animated PNG (APNG) that is inserted as an image or dropped onto the
+  worksheet becomes an animation, as an animated GIF already did; wxWidgets
+  alone only showed one of its frames. The reader understands the APNG
+  frame offsets, blending and disposal, palette images and transparency.
 
 # 26.12.1
 

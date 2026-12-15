@@ -31,10 +31,12 @@
 */
 
 #include "../precomp.h"
+#include <algorithm>
 #include <string>
 #include <memory>
 #include <utility>
 #include "GroupCell.h"
+#include "ApngReader.h"
 #include "GnuplotPdf.h"
 #include "AnimationCell.h"
 #include "AttachmentCell.h"
@@ -84,7 +86,17 @@ GroupCell::GroupCell(Configuration *config, GroupType groupType,
   // it loads an image (without deleting it)
   if ((groupType == GC_TYPE_IMAGE) && (initString.Length() > 0)) {
     std::unique_ptr<Cell> ic;
-    if (wxImage::GetImageCount(initString) < 2) {
+    // An animated PNG looks like a still PNG to wxImage, which shows only
+    // its default image: ask the APNG reader first.
+    std::vector<wxm::ApngFrame> apngFrames;
+    if (wxm::IsApngFile(initString))
+      apngFrames = wxm::ReadApngFile(initString);
+    if (apngFrames.size() > 1) {
+      int delayMs = 100;
+      const auto frames = wxm::EqualDelayFrames(apngFrames, delayMs);
+      ic = std::make_unique<AnimationCell>(this, m_configuration, frames,
+                                           1000.0 / std::max(delayMs, 1));
+    } else if (wxImage::GetImageCount(initString) < 2) {
       ic = std::make_unique<ImgCell>(
                                      this, m_configuration, initString,
                                      AttachmentSource(), false);

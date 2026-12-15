@@ -52,6 +52,7 @@
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
 #include "cells/ImgCell.h"
+#include "cells/AnimationCell.h"
 
 #include <cstdlib>
 #ifndef _WIN32
@@ -658,6 +659,19 @@ public:
   bool OnInit() override { return true; }
 };
 wxDECLARE_APP(TestApp);
+
+// "Insert Image" and dropping a file both end in GroupCell's constructor.
+// wxImage sees an animated PNG as a still, so without the APNG reader this
+// became an ImgCell showing one frame.
+SCENARIO("Inserting an animated PNG makes an animation") {
+  GroupCell group(g_cfg, GC_TYPE_IMAGE, wxS(WXM_APNG_FIXTURE));
+  auto *animation = dynamic_cast<AnimationCell *>(group.GetLabel());
+  REQUIRE(animation != nullptr);
+  CHECK(animation->Length() == 6);
+  // Every frame of the fixture shows for 80 ms
+  CHECK(animation->GetFrameRate() == Approx(12.5));
+  CHECK(animation->GetBitmap(5).GetSize() == wxSize(40, 30));
+}
 
 int main(int argc, char **argv) {
   wxLog::EnableLogging(false);

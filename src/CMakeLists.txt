@@ -202,6 +202,7 @@ set(SOURCE_FILES
     RegexSearch.cpp
     Screenshot.cpp
     Apng.cpp
+    ApngReader.cpp
     ScreenshotRecorder.cpp
     StatusBar.cpp
     StartupTimes.cpp
