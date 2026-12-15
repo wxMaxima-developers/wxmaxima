@@ -1,5 +1,7 @@
 # Current development version
 
+- The Windows builds use wxWidgets 3.4.0 (was 3.3.4).
+
 # 26.12.1
 
 This release is mostly about safety and about the LaTeX export, and again
