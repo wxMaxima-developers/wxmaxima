@@ -27,6 +27,7 @@
 #include <wx/image.h>
 #include <wx/init.h>
 #include <wx/mstream.h>
+#include <wx/zstream.h>
 #include <algorithm>
 #include <array>
 #include <string>
@@ -169,6 +170,63 @@ SCENARIO("An animation is written as an APNG") {
       CHECK(((f1[20] << 8) | f1[21]) == 500); // delay numerator
       CHECK(((f1[22] << 8) | f1[23]) == 1000);
     }
+  }
+  GIVEN("Frames with partial transparency, as a saved animation can have") {
+    wxImage first = Filled(20, 10, 255);
+    first.InitAlpha();
+    for (int x = 0; x < 20; ++x)
+      for (int y = 0; y < 10; ++y)
+        first.SetAlpha(x, y, static_cast<unsigned char>(x * 10));
+    // Changes only the opacity of an area that is fully opaque in the
+    // still, so the frame's own sub-image would need no alpha at all
+    wxImage second = first.Copy();
+    second.SetAlpha(1, 1, 255);
+    wxImage still = Filled(20, 10, 0);
+    still.InitAlpha();
+    still.SetAlpha(0, 0, 0);
+    bool ok = false;
+    const auto file = Write({{first, 100}, {second, 100}}, still, ok);
+    REQUIRE(ok);
+    const auto chunks = Chunks(file);
+    REQUIRE(!chunks.empty());
+    THEN("The file is RGBA, so every frame's data decodes in its format") {
+      REQUIRE(chunks[0].data.size() == 13);
+      CHECK(chunks[0].data[8] == 8); // bit depth
+      CHECK(chunks[0].data[9] == 6); // colour type: RGB + alpha
+    }
+    THEN("A change in opacity alone is a change: two frames") {
+      CHECK(U32(&chunks[1].data[0]) == 2);
+      CHECK(wxm::DifferingRect(first, second) == wxRect(1, 1, 1, 1));
+    }
+    THEN("The opaque 1x1 second frame is still stored with alpha: a filter "
+         "byte and four bytes of RGBA") {
+      std::vector<unsigned char> compressed;
+      int fdats = 0;
+      for (const auto &chunk : chunks)
+        if ((chunk.type == "fdAT") && (++fdats > 1) && (chunk.data.size() > 4))
+          compressed.insert(compressed.end(), chunk.data.begin() + 4, chunk.data.end());
+      REQUIRE(!compressed.empty());
+      wxMemoryInputStream raw(compressed.data(), compressed.size());
+      wxZlibInputStream zlib(raw, wxZLIB_ZLIB);
+      std::array<unsigned char, 64> buffer{};
+      zlib.Read(buffer.data(), buffer.size());
+      CHECK(zlib.LastRead() == 5);
+    }
+    THEN("A program without APNG support sees the still, with its alpha") {
+      wxMemoryInputStream stream(file.data(), file.size());
+      wxImage image(stream, wxBITMAP_TYPE_PNG);
+      REQUIRE(image.IsOk());
+      CHECK(image.HasAlpha());
+    }
+  }
+  GIVEN("Opaque frames") {
+    bool ok = false;
+    const auto file =
+      Write({{Filled(8, 8, 0), 100}}, Filled(8, 8, 0), ok);
+    REQUIRE(ok);
+    const auto chunks = Chunks(file);
+    REQUIRE(!chunks.empty());
+    THEN("The file stays plain RGB") { CHECK(chunks[0].data[9] == 2); }
   }
   GIVEN("Frames that don't fit the still") {
     bool ok = true;

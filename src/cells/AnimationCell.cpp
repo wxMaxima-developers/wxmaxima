@@ -30,6 +30,7 @@
 // 72 points per inch / 96 pixels per inch
 
 #include "AnimationCell.h"
+#include "Apng.h"
 #include "TypstMarkup.h"
 #include "CellImpl.h"
 #include "CellPointers.h"
@@ -506,6 +507,45 @@ wxSize AnimationCell::ToGif(const wxString& file) {
     }
   }
   return wxDefaultSize;
+}
+
+wxSize AnimationCell::ToApng(const wxString& file) {
+  if (!IsOk())
+    return wxDefaultSize;
+
+  wxBusyCursor crs;
+
+  std::vector<wxImage> images;
+  images.reserve(m_images.size());
+  wxSize size(0, 0);
+  for (const auto &i: m_images) {
+    if (!i)
+      return wxDefaultSize;
+    images.push_back(i->GetUnscaledBitmap().ConvertToImage());
+    if (!images.back().IsOk())
+      return wxDefaultSize;
+    size.IncTo(images.back().GetSize());
+  }
+  // An APNG's frames all have the file's size. Maxima's animations have
+  // frames of one size, but a .wxmx can hold anything: a smaller frame is
+  // padded at its right and bottom edge.
+  for (auto &image : images)
+    if (image.GetSize() != size)
+      image.Resize(size, wxPoint(0, 0), 255, 255, 255);
+
+  const int delayMs = static_cast<int>(1000.0 / GetFrameRate());
+  std::vector<wxm::ApngFrame> frames;
+  frames.reserve(images.size());
+  for (const auto &image : images)
+    frames.push_back({image, delayMs});
+
+  wxFileOutputStream out(file);
+  if (!out.IsOk())
+    return wxDefaultSize;
+  if (!wxm::WriteApng(frames, images.at(static_cast<std::size_t>(m_displayed)), out) ||
+      !out.Close())
+    return wxDefaultSize;
+  return images.at(static_cast<std::size_t>(m_displayed)).GetSize();
 }
 
 void AnimationCell::ClearCache() {

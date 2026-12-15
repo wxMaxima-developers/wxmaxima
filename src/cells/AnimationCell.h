@@ -142,6 +142,16 @@ public:
   //! Exports the whole animation as animated gif
   wxSize ToGif(const wxString& file);
 
+  /*! Exports the whole animation as animated PNG (APNG)
+
+    Unlike ToGif() this keeps every colour and partial transparency. A
+    program that doesn't know APNG shows the frame the animation currently
+    displays.
+
+    \return the size of that frame, or wxDefaultSize if writing failed
+  */
+  wxSize ToApng(const wxString& file);
+
   bool CopyToClipboard() const override;
 
   //! Put the animation on the clipboard.

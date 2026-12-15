@@ -723,6 +723,8 @@ You can configure, which command should be used using the configuration menu. `w
 
 3D diagrams tend to make it hard to read quantitative data. A viable alternative might be to assign the 3rd parameter to the mouse wheel. The `with_slider_draw` command is a version of `wxdraw2d` that does prepare multiple plots and allows to switch between them by moving the slider on top of the screen. _WxMaxima_ allows to export this animation as an animated gif.
 
+Right-clicking an animation and choosing "Save Animation..." saves it either as an animated PNG (APNG) or as an animated GIF, chosen by the file type in the dialog. An animated PNG keeps every colour and partial transparency, while a GIF is limited to 256 colours; every current web browser plays both. A program that doesn't know animated PNGs shows the frame the animation currently displays.
+
 The first two arguments for `with_slider_draw` are the name of the variable that is stepped between the plots and a list of the values of these variable. The arguments that follow are the ordinary arguments for `wxdraw2d`:
 
 ```maxima
