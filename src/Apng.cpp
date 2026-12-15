@@ -113,11 +113,16 @@ std::uint32_t wxm::PngCrc(const unsigned char *data, std::size_t length,
                           std::uint32_t crc) {
   static const auto table = [] {
     std::array<std::uint32_t, 256> t{};
-    for (std::size_t n = 0; n < t.size(); ++n) {
-      auto c = static_cast<std::uint32_t>(n);
+    // Filled through a range-for rather than t[n]: PREfast (C28020) does
+    // not carry a loop bound such as "n < t.size()" over to the index
+    // annotation of std::array::operator[], so any indexed write here was
+    // reported as out of range. Without an index there is nothing to check.
+    std::uint32_t n = 0;
+    for (auto &entry : t) {
+      auto c = n++;
       for (int k = 0; k < 8; ++k)
         c = (c & 1) ? (0xedb88320U ^ (c >> 1)) : (c >> 1);
-      t[n] = c;
+      entry = c;
     }
     return t;
   }();
