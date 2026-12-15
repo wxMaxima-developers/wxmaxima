@@ -1,5 +1,12 @@
 # Current development version
 
+## New
+
+- A sidebar "Attachments and Plots" (View → Sidebars) lists the files
+  attached to the worksheet and shows thumbnails of its plots and images.
+  Clicking an entry jumps to it (unfolding a folded section if needed),
+  double-clicking opens the file or shows the plot enlarged. It costs
+  nothing while it is closed: it then doesn't even look at the worksheet.
 - The Windows builds speak the user's language again: their build machine
   lacked gettext, so 26.12.1 and earlier Windows releases contained no
   translations at all (GH discussion #2784).
