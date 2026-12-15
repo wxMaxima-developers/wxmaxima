@@ -1,0 +1,347 @@
+// -*- mode: c++; c-file-style: "linux"; c-basic-offset: 2; indent-tabs-mode: nil -*-
+//
+//  Copyright (C) 2026 Gunter Königsmann <wxMaxima@physikbuch.de>
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software
+//  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+//
+//  SPDX-License-Identifier: GPL-2.0+
+
+/*! \file
+  The "Attachments and Plots" sidebar.
+
+  Checks what it finds in a worksheet (attachments, plots, folded-away
+  ones), how it labels them, that it notices changes -- and, the point of
+  the design, that it does no work at all while it is hidden. Also prints
+  how long one rescan of a large worksheet takes, which is the only work it
+  does every second while it is shown.
+*/
+
+#include <wx/app.h>
+#include <wx/bitmap.h>
+#include <wx/dcmemory.h>
+#include <wx/evtloop.h>
+#include <wx/frame.h>
+#include <wx/log.h>
+#include <wx/mstream.h>
+#include <wx/stopwatch.h>
+
+#include "Configuration.h"
+#include "cells/AttachmentCell.h"
+#include "cells/CellList.h"
+#include "cells/GroupCell.h"
+#include "cells/ImgCell.h"
+#include "cells/LabelCell.h"
+#include "cells/TextCell.h"
+#include "sidebars/AttachmentsSidebar.h"
+#include "worksheet/Worksheet.h"
+
+#include <iostream>
+
+#define CATCH_CONFIG_RUNNER
+#include <catch2/catch.hpp>
+
+namespace {
+Configuration *g_cfg = nullptr;
+Worksheet *g_ws = nullptr;
+wxFrame *g_frame = nullptr;
+wxBitmap *g_bmp = nullptr;
+wxMemoryDC *g_dc = nullptr;
+
+//! A 30x10 PNG, red
+wxMemoryBuffer RedPng() {
+  wxImage img(30, 10);
+  img.SetRGB(wxRect(0, 0, 30, 10), 255, 0, 0);
+  wxMemoryOutputStream mstream;
+  img.SaveFile(mstream, wxBITMAP_TYPE_PNG);
+  wxMemoryBuffer png;
+  png.AppendData(mstream.GetOutputStreamBuffer()->GetBufferStart(),
+                 mstream.GetSize());
+  return png;
+}
+
+wxMemoryBuffer Bytes(std::size_t n) {
+  wxMemoryBuffer data;
+  data.SetDataLen(0);
+  for (std::size_t i = 0; i < n; i++)
+    data.AppendByte('x');
+  return data;
+}
+
+//! A code cell whose output is a label and a plot
+std::unique_ptr<GroupCell> PlotGroup(const wxString &input, const wxString &label) {
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, input);
+  if (!label.IsEmpty())
+    group->AppendOutput(std::make_unique<LabelCell>(group.get(), g_cfg, label));
+  group->AppendOutput(std::make_unique<ImgCell>(group.get(), g_cfg, RedPng(),
+                                                wxS("png")));
+  return group;
+}
+
+//! An attachment cell
+std::unique_ptr<GroupCell> AttachmentGroup(const wxString &name, std::size_t size) {
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_ATTACHMENT);
+  group->AppendOutput(std::make_unique<AttachmentCell>(group.get(), g_cfg, name,
+                                                       Bytes(size)));
+  return group;
+}
+
+//! A code cell with some plain text output
+std::unique_ptr<GroupCell> TextGroup(const wxString &input, int lines) {
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, input);
+  group->AppendOutput(std::make_unique<LabelCell>(group.get(), g_cfg, wxS("(%o1)")));
+  for (int i = 0; i < lines; i++)
+    group->AppendOutput(std::make_unique<TextCell>(group.get(), g_cfg, wxS("x+1")));
+  return group;
+}
+
+//! Runs the event loop, timers included, for this long
+void RunEventLoopFor(long ms) {
+  wxGUIEventLoop loop;
+  wxEventLoopActivator activator(&loop);
+  wxStopWatch watch;
+  while (watch.Time() < ms) {
+    while (loop.Pending())
+      loop.Dispatch();
+    wxTheApp->ProcessPendingEvents();
+    wxMilliSleep(5);
+  }
+}
+
+/*! A worksheet: text, an attachment, a plot with a label, a section with a
+    plot without a label and a second attachment
+*/
+void BuildDocument() {
+  g_ws->ClearDocument();
+  GroupCell *pos = g_ws->GetTree();
+  pos = g_ws->InsertGroupCells(TextGroup(wxS("x+1;"), 1), pos);
+  pos = g_ws->InsertGroupCells(AttachmentGroup(wxS("data.csv"), 2048), pos);
+  pos = g_ws->InsertGroupCells(PlotGroup(wxS("wxplot2d(sin(x),[x,0,5]);"),
+                                         wxS("(%t3)")), pos);
+  pos = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_SECTION, wxS("More")), pos);
+  pos = g_ws->InsertGroupCells(PlotGroup(wxS("wxdraw2d(explicit(x^2,x,0,1))$"),
+                                         wxEmptyString), pos);
+  g_ws->InsertGroupCells(AttachmentGroup(wxS("notes.pdf"), 10), pos);
+}
+
+GroupCell *FindSection() {
+  for (GroupCell &group : OnList(g_ws->GetTree()))
+    if (group.GetGroupType() == GC_TYPE_SECTION)
+      return &group;
+  return nullptr;
+}
+} // namespace
+
+SCENARIO("Collect() finds attachments and images in document order") {
+  BuildDocument();
+  const auto items = AttachmentsSidebar::Collect(g_ws->GetTree());
+  REQUIRE(items.size() == 4);
+  CHECK(items[0].kind == AttachmentsSidebar::Kind::Attachment);
+  CHECK(items[1].kind == AttachmentsSidebar::Kind::Image);
+  CHECK(items[2].kind == AttachmentsSidebar::Kind::Image);
+  CHECK(items[3].kind == AttachmentsSidebar::Kind::Attachment);
+  THEN("a plot without a label, which sits in the label slot, is found too") {
+    CHECK(items[2].cell == items[2].group->GetLabel());
+  }
+  WHEN("the section is folded") {
+    GroupCell *section = FindSection();
+    REQUIRE(section);
+    REQUIRE(section->Fold() == section);
+    REQUIRE(section->GetHiddenTree());
+    THEN("what it hides is still listed") {
+      CHECK(AttachmentsSidebar::Collect(g_ws->GetTree()).size() == 4);
+    }
+    section->Unfold();
+  }
+  THEN("an empty worksheet has nothing") {
+    CHECK(AttachmentsSidebar::Collect(nullptr).empty());
+  }
+}
+
+SCENARIO("Entries are labelled") {
+  BuildDocument();
+  const auto items = AttachmentsSidebar::Collect(g_ws->GetTree());
+  REQUIRE(items.size() == 4);
+  THEN("an attachment shows its name and size") {
+    CHECK(AttachmentsSidebar::AttachmentText(items[0].cell) == wxS("data.csv (2.0 KB)"));
+  }
+  THEN("a plot shows its output label, without the parentheses") {
+    CHECK(AttachmentsSidebar::ImageLabel(items[1].group, items[1].cell) == wxS("%t3"));
+  }
+  THEN("a plot without a label shows the start of its input") {
+    CHECK(AttachmentsSidebar::ImageLabel(items[2].group, items[2].cell) ==
+          wxS("wxdraw2d(explicit(x^2,x") + wxString(wxUniChar(0x2026)));
+  }
+}
+
+SCENARIO("A hidden sidebar does no work at all") {
+  BuildDocument();
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  sidebar->Hide();
+  WHEN("the worksheet has attachments and plots and time passes") {
+    RunEventLoopFor(2500);
+    THEN("it never looked at the worksheet, and lists nothing") {
+      CHECK(!sidebar->IsActive());
+      CHECK(sidebar->GetScanCount() == 0);
+      CHECK(sidebar->GetImageCount() == 0);
+    }
+  }
+  WHEN("it is shown, and hidden again") {
+    sidebar->Show();
+    sidebar->SetActive(true);
+    REQUIRE(sidebar->GetScanCount() == 1);
+    sidebar->Hide();
+    THEN("hiding it deactivates it (wxEVT_SHOW)") {
+      CHECK(!sidebar->IsActive());
+    }
+    const std::size_t scans = sidebar->GetScanCount();
+    RunEventLoopFor(2500);
+    THEN("it stops scanning") {
+      CHECK(sidebar->GetScanCount() == scans);
+    }
+  }
+  sidebar->Destroy();
+}
+
+SCENARIO("A shown sidebar lists the worksheet and follows its changes") {
+  BuildDocument();
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  g_frame->Show();
+  sidebar->SetSize(wxSize(300, 600));
+  sidebar->SetActive(true);
+  REQUIRE(sidebar->GetAttachmentCount() == 2);
+  REQUIRE(sidebar->GetImageCount() == 2);
+  CHECK(sidebar->GetAttachmentText(1) == wxS("notes.pdf (10 B)"));
+  CHECK(sidebar->GetImageLabel(0) == wxS("%t3"));
+
+  THEN("thumbnails are rendered afterwards, at the thumbnail size") {
+    CHECK(!sidebar->HasThumbnail(0));
+    CHECK(!sidebar->RenderPendingThumbnails(10000));
+    CHECK(sidebar->HasThumbnail(0));
+    CHECK(sidebar->HasThumbnail(1));
+  }
+  THEN("an unchanged worksheet doesn't rebuild the lists") {
+    CHECK(!sidebar->UpdateIfChanged());
+  }
+  WHEN("a plot is deleted") {
+    GroupCell *plot = AttachmentsSidebar::Collect(g_ws->GetTree())[1].group;
+    g_ws->DeleteRegion(plot, plot);
+    THEN("the next scan notices") {
+      CHECK(sidebar->UpdateIfChanged());
+      CHECK(sidebar->GetImageCount() == 1);
+      CHECK(sidebar->GetAttachmentCount() == 2);
+    }
+  }
+  WHEN("a plot is replaced by a new one, as re-evaluating does") {
+    GroupCell *group = AttachmentsSidebar::Collect(g_ws->GetTree())[1].group;
+    group->RemoveOutput();
+    group->AppendOutput(std::make_unique<ImgCell>(group, g_cfg, RedPng(), wxS("png")));
+    THEN("the next scan notices") {
+      CHECK(sidebar->UpdateIfChanged());
+      CHECK(sidebar->GetImageCount() == 2);
+    }
+  }
+  WHEN("the timer runs") {
+    const std::size_t scans = sidebar->GetScanCount();
+    RunEventLoopFor(2500);
+    THEN("it rescans about once a second and renders the thumbnails") {
+      CHECK(sidebar->GetScanCount() > scans);
+      CHECK(sidebar->HasThumbnail(1));
+    }
+  }
+  sidebar->SetActive(false);
+  sidebar->Destroy();
+}
+
+SCENARIO("A click selects the cell in the worksheet") {
+  BuildDocument();
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  sidebar->SetActive(true);
+  const auto items = AttachmentsSidebar::Collect(g_ws->GetTree());
+  WHEN("the plot inside a folded section is chosen") {
+    GroupCell *section = FindSection();
+    REQUIRE(section->Fold() == section);
+    sidebar->GoTo(AttachmentsSidebar::Kind::Image, 1);
+    THEN("the section is unfolded and the plot selected") {
+      CHECK(!section->GetHiddenTree());
+      CHECK(g_ws->GetSelectionStart() == items[2].cell);
+    }
+  }
+  WHEN("an attachment is chosen") {
+    sidebar->GoTo(AttachmentsSidebar::Kind::Attachment, 0);
+    THEN("it is selected, so the worksheet's attachment commands apply to it") {
+      CHECK(g_ws->GetSelectedAttachment() == items[0].cell);
+    }
+  }
+  sidebar->SetActive(false);
+  sidebar->Destroy();
+}
+
+SCENARIO("How long a rescan of a large worksheet takes") {
+  // 3000 code cells with 20 output cells each, and 100 plots: the work a
+  // shown sidebar does once a second when nothing changed.
+  g_ws->ClearDocument();
+  GroupCell *pos = g_ws->GetTree();
+  for (int i = 0; i < 3000; i++) {
+    pos = g_ws->InsertGroupCells(TextGroup(wxS("f(x);"), 20), pos);
+    if (i % 30 == 0)
+      pos = g_ws->InsertGroupCells(PlotGroup(wxS("plot;"), wxS("(%t1)")), pos);
+  }
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  sidebar->SetActive(true);
+  REQUIRE(sidebar->GetImageCount() == 100);
+  constexpr int runs = 20;
+  wxStopWatch watch;
+  for (int i = 0; i < runs; i++)
+    CHECK(!sidebar->UpdateIfChanged());
+  const double ms = static_cast<double>(watch.TimeInMicro().ToDouble()) / 1000.0 / runs;
+  std::cout << "Rescanning 3100 cells (63000 output cells, 100 plots) took "
+            << ms << " ms\n";
+  // A generous bound, so a slow CI runner doesn't fail: it is ~1 ms here.
+  CHECK(ms < 250);
+  sidebar->SetActive(false);
+  sidebar->Destroy();
+  g_ws->ClearDocument();
+}
+
+class TestApp : public wxApp {
+public:
+  bool OnInit() override { return true; }
+};
+wxDECLARE_APP(TestApp);
+
+int main(int argc, char **argv) {
+  wxLog::EnableLogging(false);
+  wxApp::SetInstance(new TestApp());
+  wxEntryStart(argc, argv);
+  wxTheApp->CallOnInit();
+  wxInitAllImageHandlers();
+
+  g_bmp = new wxBitmap(400, 400);
+  g_dc = new wxMemoryDC();
+  g_dc->SelectObject(*g_bmp);
+  g_cfg = new Configuration(g_dc);
+  g_cfg->SetZoomFactor(1.0);
+  g_frame = new wxFrame(nullptr, wxID_ANY, wxS("test"));
+  g_ws = new Worksheet(g_frame, wxID_ANY, g_cfg, wxDefaultPosition,
+                       wxDefaultSize, /*reactToEvents=*/false);
+  g_cfg->SetWorkSheet(g_ws);
+
+  const int result = Catch::Session().run(argc, argv);
+
+  wxEntryCleanup();
+  return result;
+}

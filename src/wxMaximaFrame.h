@@ -56,6 +56,7 @@
 #include "sidebars/History.h"
 #include "sidebars/XmlInspector.h"
 #include "sidebars/PerformanceSidebar.h"
+#include "sidebars/AttachmentsSidebar.h"
 #include "StatusBar.h"
 #include "TrayIcon.h"
 #include "sidebars/ButtonWrapSizer.h"
@@ -451,6 +452,8 @@ protected:
   XmlInspector *m_xmlInspector = nullptr;
   //! The panel showing performance statistics
   PerformanceSidebar *m_performanceSidebar = nullptr;
+  //! The attachments and plots sidebar; only does work while it is shown
+  AttachmentsSidebar *m_attachmentsSidebar = nullptr;
   //! The panel the log and debug messages will appear on
   RecentDocuments m_recentDocuments;
   RecentDocuments m_recentPackages;

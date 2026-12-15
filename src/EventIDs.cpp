@@ -75,6 +75,7 @@ const wxWindowIDRef EventIDs::menu_pane_help(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_pane_symbols(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_pane_stats(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_pane_performance(wxWindow::NewControlId());
+const wxWindowIDRef EventIDs::menu_pane_attachments(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_pane_wizard(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_pane_find(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_pane_toolbar(wxWindow::NewControlId());
