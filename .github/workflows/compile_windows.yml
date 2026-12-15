@@ -205,6 +205,23 @@ jobs:
               echo "::warning::gnuplot.exe not found after install; plotting tests may stall."
             }
 
+      # Without gettext's msgfmt the translations can't be compiled, and
+      # CMake then only warns and builds a wxMaxima that speaks nothing but
+      # English. That is how 26.12.x and earlier Windows releases shipped
+      # without any translation (GH discussion #2784). The step after
+      # "Compile wxMaxima" makes sure that can't happen silently again.
+      - name: Install gettext
+        run: |
+            choco install gettext -y --no-progress
+            # Put msgfmt on PATH wherever this package version installed it.
+            $mf = Get-ChildItem -Path 'C:\Program Files','C:\Program Files (x86)','C:\ProgramData\chocolatey' -Filter 'msgfmt.exe' -Recurse -Depth 5 -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($mf) {
+              Write-Host "msgfmt found at $($mf.FullName)"
+              Add-Content -Path $env:GITHUB_PATH -Value $mf.DirectoryName
+            } else {
+              echo "::error::msgfmt.exe not found after installing gettext."
+              exit 1
+            }
       - name: Install ccache
         run: choco install ccache -y --no-progress
       # The repository is checked out into wxMaxima/, so a local action is
@@ -236,6 +253,14 @@ jobs:
             cmake --build .
             cd ..
             cd ..
+      # A release without translations must not ship again (see the gettext
+      # step above): CMake only warns if they are missing.
+      - name: Check that the translations were compiled in
+        run: |
+            if (-not (Test-Path wxMaxima/build/embedded/translations.zip)) {
+              echo "::error::No translations were compiled into wxmaxima.exe (is gettext's msgfmt on PATH?)."
+              exit 1
+            }
       - name: save the ccache
         if: ${{ !cancelled() }}
         uses: ./wxMaxima/.github/actions/ccache-save

@@ -71,6 +71,7 @@ jobs:
             mingw-w64-clang-aarch64-ccache
             mingw-w64-clang-aarch64-clang
             mingw-w64-clang-aarch64-cmake
+            mingw-w64-clang-aarch64-gettext-tools
             mingw-w64-clang-aarch64-ninja
             mingw-w64-clang-aarch64-pkgconf
             mingw-w64-clang-aarch64-wxwidgets3.4-msw
@@ -102,6 +103,11 @@ jobs:
 
       - name: Compile wxMaxima
         run: cmake --build build
+      # CMake only warns when gettext is missing and then builds a wxMaxima
+      # without any translation, which is how Windows releases up to 26.12.1
+      # shipped (GH discussion #2784).
+      - name: Check that the translations were compiled in
+        run: test -f build/embedded/translations.zip || { echo "::error::No translations were compiled into wxmaxima.exe (is gettext's msgfmt installed?)."; exit 1; }
       - name: save the ccache
         if: ${{ !cancelled() }}
         uses: ./.github/actions/ccache-save
