@@ -1,9 +1,3 @@
-# Current development version
-
-- wxMaxima builds with wxWidgets 3.4, including wxWidgets built in UTF-8
-  mode (as MSYS2 builds it): the Windows ARM build uses it now.
-- The Windows builds use wxWidgets 3.4.0 (was 3.3.4).
-
 # 26.12.1
 
 This release is mostly about safety and about the LaTeX export, and again
@@ -125,6 +119,10 @@ outputs much faster, and the French translation is up to date again.
 - Installing creates the `wxmaxima-en.html`/`.pdf`/`.epub` links only next
   to a manual that was built, also with `cmake --install --prefix`. The
   source tarball no longer contains a Python byte-code cache (#2715).
+
+## Binary packages
+
+- Many binary packages of wxMaxima now build with wxWidgets 3.4.0.
 
 # 26.12.0
 
