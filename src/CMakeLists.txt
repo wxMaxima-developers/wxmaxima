@@ -95,6 +95,7 @@ set(SIDEBAR_SOURCE_FILES
     RegexCtrl.cpp
     HelpBrowser.cpp
     PerformanceSidebar.cpp
+    AttachmentsSidebar.cpp
 )
 list(TRANSFORM SIDEBAR_SOURCE_FILES PREPEND sidebars/)
 

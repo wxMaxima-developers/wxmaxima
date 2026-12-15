@@ -121,6 +121,7 @@ public:
   */
   static const wxWindowIDRef menu_pane_stats;
   static const wxWindowIDRef menu_pane_performance;
+  static const wxWindowIDRef menu_pane_attachments; //!< Both the "toggle the attachments pane" command and the pane
   static const wxWindowIDRef menu_pane_dockAll;
   static const wxWindowIDRef input_line_id;
   static const wxWindowIDRef refresh_id;

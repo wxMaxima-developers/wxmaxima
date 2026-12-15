@@ -128,6 +128,73 @@ SCENARIO("FitInto() keeps the aspect ratio and centres the image") {
   }
 }
 
+SCENARIO("Place() fits an image to the window's width or height") {
+  using Mode = PlotViewer::FitMode;
+  GIVEN("a plot 10 times wider than high") {
+    const wxSize image(1000, 100);
+    THEN("fitting it to the window shows all of it, as FitInto() does") {
+      CHECK(PlotViewer::Place(Mode::window, image, wxSize(800, 600)) ==
+            PlotViewer::FitInto(image, wxSize(800, 600)));
+    }
+    THEN("fitting it to the height makes it wider than the window, from its left edge") {
+      CHECK(PlotViewer::Place(Mode::height, image, wxSize(800, 600)) ==
+            wxRect(0, 0, 6000, 600));
+    }
+    THEN("fitting it to the width centres it vertically, as it is lower than the window") {
+      CHECK(PlotViewer::Place(Mode::width, image, wxSize(800, 600)) ==
+            wxRect(0, 260, 800, 80));
+    }
+    THEN("a bitmap too large to allocate is avoided, keeping the aspect ratio") {
+      const wxRect rect =
+        PlotViewer::Place(Mode::height, image, wxSize(800, 60000), 32000, 1e12);
+      CHECK(rect.width == 32000);
+      CHECK(rect.height == 3200);
+      // Centred in the height it doesn't fill.
+      CHECK(rect.y == (60000 - 3200) / 2);
+      const wxRect byArea =
+        PlotViewer::Place(Mode::height, image, wxSize(800, 6000), 32000, 1e6);
+      CHECK(static_cast<double>(byArea.width) * byArea.height <= 1.01e6);
+      CHECK(std::abs(byArea.width - 10 * byArea.height) <= 10);
+    }
+  }
+  GIVEN("a plot 10 times higher than wide") {
+    const wxSize image(100, 1000);
+    THEN("fitting it to the width makes it higher than the window") {
+      CHECK(PlotViewer::Place(Mode::width, image, wxSize(800, 600)) ==
+            wxRect(0, 0, 800, 8000));
+    }
+  }
+  THEN("an empty image or window gives an empty rectangle") {
+    CHECK(PlotViewer::Place(Mode::width, wxSize(0, 10), wxSize(800, 600)).IsEmpty());
+    CHECK(PlotViewer::Place(Mode::height, wxSize(10, 10), wxSize(800, 0)).IsEmpty());
+  }
+}
+
+SCENARIO("The status bar explains why an enlarged plot may not show more detail") {
+  THEN("it always says how much the image is enlarged") {
+    CHECK(PlotViewer::DetailHint(1.0, true, true).Contains(wxS("100%")));
+    CHECK(PlotViewer::DetailHint(2.5, false, false).Contains(wxS("250%")));
+  }
+  THEN("an image hardly enlarged gets no explanation") {
+    CHECK(!PlotViewer::DetailHint(1.2, true, true).Contains(wxS("nticks")));
+    CHECK(!PlotViewer::DetailHint(1.2, false, true).Contains(wxS("wxplot_size")));
+  }
+  THEN("an enlarged SVG plot names what decides how smooth its curves are") {
+    const wxString hint = PlotViewer::DetailHint(3, true, true);
+    CHECK(hint.Contains(wxS("nticks")));
+    CHECK(hint.Contains(wxS("adapt_depth")));
+  }
+  THEN("an enlarged bitmap plot is pointed to scalable plots instead") {
+    const wxString hint = PlotViewer::DetailHint(3, false, true);
+    CHECK(hint.Contains(wxS("wxplot_size")));
+    CHECK(!hint.Contains(wxS("nticks")));
+  }
+  THEN("an SVG that isn't a plot needs no explanation: it stays sharp") {
+    CHECK(PlotViewer::DetailHint(3, true, false) ==
+          wxS("Shown at 300% of its original size."));
+  }
+}
+
 SCENARIO("Image::BitmapAt() renders at exactly the size asked for") {
   GIVEN("an SVG of 40x20 pixels") {
     Image image(g_cfg, RedRectSvgz(), wxS("svgz"));
@@ -214,6 +281,29 @@ SCENARIO("A double-click finds the image, and the viewer shows a copy of it") {
           // In logical pixels; on a HiDPI screen the bitmap has more.
           CHECK(std::abs(bitmap.GetLogicalWidth() - shown.width) <= 1);
           CHECK(std::abs(bitmap.GetLogicalHeight() - shown.height) <= 1);
+        }
+      }
+      AND_WHEN("it is fitted to the window's height") {
+        viewer->SetFitMode(PlotViewer::FitMode::height);
+        viewer->SendSizeEvent();
+        THEN("the image is as tall as the canvas and scrolls sideways") {
+          CHECK(viewer->GetFitMode() == PlotViewer::FitMode::height);
+          const wxRect shown = viewer->GetImageRect();
+          const wxSize visible = viewer->GetVisibleSize();
+          CHECK(shown.height == visible.y);
+          CHECK(shown.width == 2 * shown.height);
+          CHECK(viewer->GetScrollableSize().x >= shown.width);
+          CHECK(viewer->GetScrollableSize().y == visible.y);
+        }
+        THEN("the status bar says how much it is enlarged") {
+          CHECK(viewer->GetStatusText().Contains(wxS("%")));
+        }
+        AND_WHEN("it is fitted to the window again") {
+          viewer->SetFitMode(PlotViewer::FitMode::window);
+          THEN("nothing scrolls") {
+            CHECK(viewer->GetImageRect() ==
+                  PlotViewer::FitInto(wxSize(40, 20), viewer->GetVisibleSize()));
+          }
         }
       }
       AND_WHEN("the cell it was opened from is deleted") {

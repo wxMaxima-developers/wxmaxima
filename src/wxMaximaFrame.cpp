@@ -305,6 +305,19 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                     .Name(m_sidebarNames[EventIDs::menu_pane_performance])
                     .Right());
 
+  if(GetWorksheet())
+    {
+      m_sidebarNames[EventIDs::menu_pane_attachments] = wxS("attachments");
+      m_sidebarCaption[EventIDs::menu_pane_attachments] = _("Attachments and Plots");
+      m_attachmentsSidebar = new AttachmentsSidebar(this, GetWorksheet());
+      // Hidden unless the stored perspective says it was open: a new pane
+      // that isn't in the user's perspective yet would start out visible.
+      m_manager.AddPane(m_attachmentsSidebar, wxAuiPaneInfo()
+                        .Name(m_sidebarNames[EventIDs::menu_pane_attachments])
+                        .Right()
+                        .Hide());
+    }
+
   wxm::startup::Mark(wxS("history, contents, XML, statistics and performance sidebars"));
   if(GetWorksheet())
     {
@@ -651,6 +664,15 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   Bind(wxEVT_MENU_HIGHLIGHT, &wxMaximaFrame::OnMenuStatusText, this);
   Bind(wxEVT_MENU, &wxMaximaFrame::DockAllSidebars, this, EventIDs::menu_pane_dockAll);
   Bind(wxEVT_MENU, &wxMaximaFrame::HideAllSidebars, this, EventIDs::menu_pane_hideall);
+  // A pane's close button hides it inside wxAuiManager, bypassing
+  // AuiManagerUpdate(); a floating pane doesn't even hide its window (only its
+  // frame), so the attachments sidebar wouldn't notice it is gone.
+  Bind(wxEVT_AUI_PANE_CLOSE, [this](wxAuiManagerEvent &event) {
+    if (m_attachmentsSidebar && event.GetPane() &&
+        (event.GetPane()->window == m_attachmentsSidebar))
+      m_attachmentsSidebar->SetActive(false);
+    event.Skip();
+  });
   m_worksheet->SetFocus();
 }
 
@@ -946,6 +968,10 @@ void wxMaximaFrame::SetupViewMenu() {
                                       _("The integrated help browser"));
 #endif
   m_Maxima_Panes_Sub->AppendCheckItem(EventIDs::menu_pane_variables, _("Variables"));
+  // The menu is made before the sidebars; the sidebar exists if the worksheet does.
+  if (GetWorksheet())
+    m_Maxima_Panes_Sub->AppendCheckItem(EventIDs::menu_pane_attachments,
+                                        _("Attachments and Plots"));
 #ifdef WXM_USE_AI_TOOLS
 
 
@@ -2561,10 +2587,16 @@ void wxMaximaFrame::HideAllSidebars(wxCommandEvent &WXUNUSED(ev)) {
 #endif
   m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_xmlInspector]).Hide();
   m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_find]).Hide();
+  if (m_attachmentsSidebar)
+    m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_attachments]).Hide();
   AuiManagerUpdate();
 }
 void wxMaximaFrame::AuiManagerUpdate() {
   m_manager.Update();
+  // The attachments sidebar does no work at all while it is hidden; every
+  // change to which sidebars are shown passes through here.
+  if (m_attachmentsSidebar)
+    m_attachmentsSidebar->SetActive(IsPaneDisplayed(EventIDs::menu_pane_attachments));
   if (m_MenuBar) {
     if (GetMenuBar() != m_MenuBar)
       SetMenuBar(m_MenuBar);

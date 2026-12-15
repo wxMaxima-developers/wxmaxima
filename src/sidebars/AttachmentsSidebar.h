@@ -1,0 +1,226 @@
+// -*- mode: c++; c-file-style: "linux"; c-basic-offset: 2; indent-tabs-mode: nil -*-
+//
+//  Copyright (C) 2026 Gunter Königsmann <wxMaxima@physikbuch.de>
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software
+//  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+//
+//  SPDX-License-Identifier: GPL-2.0+
+
+/*! \file
+  The "Attachments and Plots" sidebar.
+*/
+
+#ifndef ATTACHMENTSSIDEBAR_H
+#define ATTACHMENTSSIDEBAR_H
+
+#include "precomp.h"
+#include "cells/CellPtr.h"
+#include <wx/listctrl.h>
+#include <wx/panel.h>
+#include <wx/stattext.h>
+#include <wx/timer.h>
+#include <cstddef>
+#include <vector>
+
+class Cell;
+class GroupCell;
+class Worksheet;
+class ThumbnailList;
+
+/*! A sidebar listing the worksheet's attached files, with thumbnails of its
+    plots and images below them
+
+  A click on an entry selects that cell in the worksheet and scrolls to it
+  (unfolding it if it was folded away), a double-click opens the attached
+  file or shows the plot in the plot viewer, and a right-click on an
+  attachment offers "Open" and "Save As...".
+
+  **It costs nothing while it is hidden**, which is a requirement, not a
+  nicety: it hooks into nothing the worksheet does. Instead, while it is
+  active (SetActive(), which wxMaximaFrame::AuiManagerUpdate() calls whenever
+  the sidebar layout changes, and a wxEVT_SHOW the pane gets) a timer
+  compares the worksheet's attachments and images with what it shows, about
+  once a second. A hidden sidebar has no timer running, so it does no work
+  at all -- no scanning, no thumbnail rendering, no event handling.
+  test_AttachmentsSidebar checks that with GetScanCount().
+
+  Change detection doesn't trust addresses: each entry is held by a CellPtr,
+  which becomes null when its cell is deleted, so a new cell that happens to
+  be allocated where a deleted one was is still seen as new.
+
+  Thumbnails are rendered a few at a time (Image::BitmapAt(), which renders
+  an SVG plot at the thumbnail's size), with a time budget per step, so a
+  worksheet with hundreds of plots doesn't freeze the program when the
+  sidebar is opened. A thumbnail that is still there after a rescan is kept,
+  not rendered again.
+*/
+class AttachmentsSidebar : public wxPanel
+{
+public:
+  //! What one entry of the sidebar shows
+  enum class Kind { Attachment, Image };
+
+  //! One attachment or image of the worksheet, as Collect() finds it
+  struct Item
+  {
+    Kind kind;
+    GroupCell *group;
+    Cell *cell;
+  };
+
+  AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet, int id = wxID_ANY);
+  ~AttachmentsSidebar() override;
+
+  /*! Every attachment and image of a worksheet, in document order
+
+    Includes the contents of folded sections. An image is any ImgCellBase in
+    a group's output (plots, animations, inserted images) that has an image
+    to show.
+  */
+  static std::vector<Item> Collect(GroupCell *tree);
+
+  /*! Start or stop watching the worksheet
+
+    Activating rescans at once; deactivating stops every timer, so that a
+    hidden sidebar does no work at all.
+  */
+  void SetActive(bool active);
+  bool IsActive() const { return m_active; }
+
+  /*! Compare the worksheet with what is shown, and rebuild the lists if they differ
+
+    \return true if the lists were rebuilt.
+  */
+  bool UpdateIfChanged();
+
+  /*! Render thumbnails that are still missing, for at most budgetMs milliseconds
+
+    \return true if some are still missing afterwards.
+  */
+  bool RenderPendingThumbnails(long budgetMs);
+
+  //! How often the worksheet was scanned for attachments and images
+  std::size_t GetScanCount() const { return m_scanCount; }
+  //! How many attachments are listed
+  std::size_t GetAttachmentCount() const { return m_attachments.size(); }
+  //! How many plots and images are listed
+  std::size_t GetImageCount() const { return m_images.size(); }
+  //! The label shown below the thumbnail of image number n
+  wxString GetImageLabel(long n) const;
+  //! The text shown for attachment number n
+  wxString GetAttachmentText(long n) const;
+  //! Is the thumbnail of image number n rendered yet?
+  bool HasThumbnail(long n) const;
+
+  //! Is the attachments section shown? (Hidden while there are none.)
+  bool AttachmentSectionShown() const;
+  //! Is the plots section shown? (Hidden while there are none.)
+  bool ImageSectionShown() const;
+  //! Is the "nothing here" hint shown instead of both sections?
+  bool EmptyHintShown() const;
+
+  //! The size of a thumbnail, in pixels
+  wxSize ThumbnailSize() const { return m_thumbSize; }
+
+  /*! Select the cell of an entry in the worksheet and scroll to it
+
+    Unfolds it if it was folded away. Does nothing if the cell has been
+    deleted since the list was made.
+  */
+  void GoTo(Kind kind, long n);
+
+  /*! The text a list shows for an attachment: its name and size
+
+    Static so that it can be tested without a sidebar.
+  */
+  static wxString AttachmentText(const Cell *attachment);
+  /*! The label below an image's thumbnail
+
+    The output label ("%o5", or a user-defined one) of the image's group, or
+    else the first line of its input, shortened. "Image" if neither exists.
+  */
+  static wxString ImageLabel(const GroupCell *group, const Cell *image);
+
+private:
+  //! An entry of one of the two lists
+  struct Entry
+  {
+    CellPtr<GroupCell> group;
+    CellPtr<Cell> cell;
+    //! The thumbnail, if rendered (images only)
+    wxBitmap thumbnail;
+    //! The label below the thumbnail (images only)
+    wxString label;
+  };
+
+  //! Shows only the sections that have entries, or the hint if none has
+  void ShowSections();
+  //! Have any of the cells we show been deleted, or are there others now?
+  bool Differs(const std::vector<Item> &items) const;
+  //! Rebuild both lists from items, keeping thumbnails that are still valid
+  void Rebuild(const std::vector<Item> &items);
+  /*! Renders the image of an image cell to fit into a thumbnail
+
+    At the screen's physical resolution, so that it is sharp on a HiDPI
+    screen too.
+  */
+  wxBitmap RenderThumbnail(const Cell *image) const;
+  //! (Re)arm the timers, according to m_active and pending thumbnails
+  void ScheduleWork();
+
+  void OnTimer(wxTimerEvent &event);
+  void OnShow(wxShowEvent &event);
+  void OnAttachmentSelected(wxListEvent &event);
+  void OnAttachmentActivated(wxListEvent &event);
+  void OnAttachmentRightClick(wxListEvent &event);
+  void OnImageSelected(wxCommandEvent &event);
+  void OnImageActivated(wxCommandEvent &event);
+
+  friend class ThumbnailList;
+
+  Worksheet *m_worksheet;
+  wxListCtrl *m_attachmentList = nullptr;
+  wxStaticText *m_emptyHint = nullptr;
+  //! The width m_emptyHint was last wrapped to
+  int m_emptyHintWidth = -1;
+  //! The text of m_emptyHint
+  static wxString EmptyHintText();
+  wxStaticText *m_attachmentHeading = nullptr;
+  wxStaticText *m_imageHeading = nullptr;
+  //! The plots' thumbnails, one below the other, each with its label
+  ThumbnailList *m_imageList = nullptr;
+  //! The size of a thumbnail, in logical pixels
+  wxSize m_thumbSize;
+  std::vector<Entry> m_attachments;
+  std::vector<Entry> m_images;
+  //! The first image whose thumbnail may still be missing
+  std::size_t m_nextThumbnail = 0;
+  //! The periodic rescan; only running while active
+  wxTimer m_pollTimer;
+  //! Renders the next few thumbnails; only running while some are missing
+  wxTimer m_thumbnailTimer;
+  bool m_active = false;
+  std::size_t m_scanCount = 0;
+  //! True while we change a list's selection ourselves
+  bool m_ignoreSelection = false;
+
+  //! How often the worksheet is rescanned while the sidebar is shown
+  static constexpr int pollIntervalMs = 1000;
+  //! How long one step of thumbnail rendering may take
+  static constexpr long thumbnailBudgetMs = 40;
+};
+
+#endif // ATTACHMENTSSIDEBAR_H
