@@ -42,25 +42,25 @@
 
 namespace {
 
-void PutUint32(std::vector<unsigned char> &out, std::uint32_t value) {
+void TestPutU32(std::vector<unsigned char> &out, std::uint32_t value) {
   out.push_back(static_cast<unsigned char>(value >> 24));
   out.push_back(static_cast<unsigned char>(value >> 16));
   out.push_back(static_cast<unsigned char>(value >> 8));
   out.push_back(static_cast<unsigned char>(value));
 }
 
-void PutUint16(std::vector<unsigned char> &out, std::uint16_t value) {
+void TestPutU16(std::vector<unsigned char> &out, std::uint16_t value) {
   out.push_back(static_cast<unsigned char>(value >> 8));
   out.push_back(static_cast<unsigned char>(value));
 }
 
 void Chunk(std::vector<unsigned char> &out, const std::string &type,
            const std::vector<unsigned char> &data) {
-  PutUint32(out, static_cast<std::uint32_t>(data.size()));
+  TestPutU32(out, static_cast<std::uint32_t>(data.size()));
   std::vector<unsigned char> typeAndData(type.begin(), type.end());
   typeAndData.insert(typeAndData.end(), data.begin(), data.end());
   out.insert(out.end(), typeAndData.begin(), typeAndData.end());
-  PutUint32(out, wxm::PngCrc(typeAndData.data(), typeAndData.size()));
+  TestPutU32(out, wxm::PngCrc(typeAndData.data(), typeAndData.size()));
 }
 
 //! An RGBA image of one colour
@@ -109,25 +109,25 @@ struct HandFrame {
 std::vector<unsigned char> HandMadeApng(int w, int h, const std::vector<HandFrame> &frames) {
   std::vector<unsigned char> file = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
   std::vector<unsigned char> ihdr;
-  PutUint32(ihdr, static_cast<std::uint32_t>(w));
-  PutUint32(ihdr, static_cast<std::uint32_t>(h));
+  TestPutU32(ihdr, static_cast<std::uint32_t>(w));
+  TestPutU32(ihdr, static_cast<std::uint32_t>(h));
   ihdr.insert(ihdr.end(), {8, 6, 0, 0, 0});
   Chunk(file, "IHDR", ihdr);
   std::vector<unsigned char> actl;
-  PutUint32(actl, static_cast<std::uint32_t>(frames.size()));
-  PutUint32(actl, 0);
+  TestPutU32(actl, static_cast<std::uint32_t>(frames.size()));
+  TestPutU32(actl, 0);
   Chunk(file, "acTL", actl);
   std::uint32_t sequence = 0;
   for (std::size_t i = 0; i < frames.size(); ++i) {
     const HandFrame &f = frames[i];
     std::vector<unsigned char> fctl;
-    PutUint32(fctl, sequence++);
-    PutUint32(fctl, static_cast<std::uint32_t>(f.image.GetWidth()));
-    PutUint32(fctl, static_cast<std::uint32_t>(f.image.GetHeight()));
-    PutUint32(fctl, static_cast<std::uint32_t>(f.x));
-    PutUint32(fctl, static_cast<std::uint32_t>(f.y));
-    PutUint16(fctl, static_cast<std::uint16_t>(f.delayMs));
-    PutUint16(fctl, 1000);
+    TestPutU32(fctl, sequence++);
+    TestPutU32(fctl, static_cast<std::uint32_t>(f.image.GetWidth()));
+    TestPutU32(fctl, static_cast<std::uint32_t>(f.image.GetHeight()));
+    TestPutU32(fctl, static_cast<std::uint32_t>(f.x));
+    TestPutU32(fctl, static_cast<std::uint32_t>(f.y));
+    TestPutU16(fctl, static_cast<std::uint16_t>(f.delayMs));
+    TestPutU16(fctl, 1000);
     fctl.push_back(static_cast<unsigned char>(f.dispose));
     fctl.push_back(static_cast<unsigned char>(f.blend));
     Chunk(file, "fcTL", fctl);
@@ -136,7 +136,7 @@ std::vector<unsigned char> HandMadeApng(int w, int h, const std::vector<HandFram
       Chunk(file, "IDAT", idat);
     else {
       std::vector<unsigned char> fdat;
-      PutUint32(fdat, sequence++);
+      TestPutU32(fdat, sequence++);
       fdat.insert(fdat.end(), idat.begin(), idat.end());
       Chunk(file, "fdAT", fdat);
     }
