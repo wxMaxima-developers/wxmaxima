@@ -149,6 +149,24 @@ SCENARIO("The lines of a text cell don't run together") {
   REQUIRE(!tex.Contains(wxS("theresult")));
 }
 
+SCENARIO("A code line starting with \"[\" isn't the argument of a line break") {
+  // "\\" skips the line break looking for an optional "[<length>]", so a
+  // parallel assignment on the second line of a code cell made LaTeX stop
+  // with "Missing number, treated as zero" (GH #2785).
+  const wxString tex = TeX(GC_TYPE_CODE, wxS("a:1$\n[x,y]:[0,2.7182818];"));
+  INFO(tex.ToStdString());
+  REQUIRE(tex.Contains(wxS("[x,y]")));
+  // Every "\\" must be followed by something that isn't a space or a "[".
+  for (size_t pos = tex.find(wxS("\\\\")); pos != wxString::npos;
+       pos = tex.find(wxS("\\\\"), pos + 2)) {
+    size_t next = pos + 2;
+    while ((next < tex.Length()) && wxIsspace(tex[next]))
+      ++next;
+    REQUIRE(next < tex.Length());
+    REQUIRE(tex[next] != wxS('['));
+  }
+}
+
 SCENARIO("A heading of more than one line stays one argument") {
   // An empty line inside \section{} is an error.
   const wxString tex = TeX(GC_TYPE_SECTION, wxS("first\nsecond"));

@@ -1,5 +1,10 @@
 # Current development version
 
+## Fixes
+
+- LaTeX export: a line of a code cell that starts with "[", such as the
+  parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
+  number" (GH #2785).
 ## New
 
 - A sidebar "Attachments and Plots" (View → Sidebars) lists the files
