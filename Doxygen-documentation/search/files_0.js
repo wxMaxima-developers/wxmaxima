@@ -16,11 +16,13 @@ var searchData=
   ['atcell_2ecpp_13',['AtCell.cpp',['../AtCell_8cpp.html',1,'']]],
   ['attachmentcell_2ecpp_14',['AttachmentCell.cpp',['../AttachmentCell_8cpp.html',1,'']]],
   ['attachmentsource_2eh_15',['AttachmentSource.h',['../AttachmentSource_8h.html',1,'']]],
-  ['auiperspectiverepair_2ecpp_16',['AuiPerspectiveRepair.cpp',['../AuiPerspectiveRepair_8cpp.html',1,'']]],
-  ['auiperspectiverepair_2eh_17',['AuiPerspectiveRepair.h',['../AuiPerspectiveRepair_8h.html',1,'']]],
-  ['autocomplete_2ecpp_18',['Autocomplete.cpp',['../Autocomplete_8cpp.html',1,'']]],
-  ['autocomplete_2eh_19',['Autocomplete.h',['../Autocomplete_8h.html',1,'']]],
-  ['autocompletepopup_2ecpp_20',['AutocompletePopup.cpp',['../AutocompletePopup_8cpp.html',1,'']]],
-  ['autocompletepopup_2eh_21',['AutocompletePopup.h',['../AutocompletePopup_8h.html',1,'']]],
-  ['autolink_2ecpp_22',['autolink.cpp',['../autolink_8cpp.html',1,'']]]
+  ['attachmentssidebar_2ecpp_16',['AttachmentsSidebar.cpp',['../AttachmentsSidebar_8cpp.html',1,'']]],
+  ['attachmentssidebar_2eh_17',['AttachmentsSidebar.h',['../AttachmentsSidebar_8h.html',1,'']]],
+  ['auiperspectiverepair_2ecpp_18',['AuiPerspectiveRepair.cpp',['../AuiPerspectiveRepair_8cpp.html',1,'']]],
+  ['auiperspectiverepair_2eh_19',['AuiPerspectiveRepair.h',['../AuiPerspectiveRepair_8h.html',1,'']]],
+  ['autocomplete_2ecpp_20',['Autocomplete.cpp',['../Autocomplete_8cpp.html',1,'']]],
+  ['autocomplete_2eh_21',['Autocomplete.h',['../Autocomplete_8h.html',1,'']]],
+  ['autocompletepopup_2ecpp_22',['AutocompletePopup.cpp',['../AutocompletePopup_8cpp.html',1,'']]],
+  ['autocompletepopup_2eh_23',['AutocompletePopup.h',['../AutocompletePopup_8h.html',1,'']]],
+  ['autolink_2ecpp_24',['autolink.cpp',['../autolink_8cpp.html',1,'']]]
 ];

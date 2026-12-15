@@ -31,9 +31,10 @@ var searchData=
   ['atcell_28',['AtCell',['../classAtCell.html',1,'']]],
   ['attachmentcell_29',['AttachmentCell',['../classAttachmentCell.html',1,'']]],
   ['attachmentsource_30',['AttachmentSource',['../classAttachmentSource.html',1,'']]],
-  ['autocomplete_31',['AutoComplete',['../classAutoComplete.html',1,'']]],
-  ['autocompletepopup_32',['AutocompletePopup',['../classAutocompletePopup.html',1,'']]],
-  ['autolink_5ftest_33',['Autolink_Test',['../classAutolink__Test.html',1,'']]],
-  ['autoreg_34',['AutoReg',['../structCatch_1_1AutoReg.html',1,'Catch']]],
-  ['axiswiz_35',['AxisWiz',['../classAxisWiz.html',1,'']]]
+  ['attachmentssidebar_31',['AttachmentsSidebar',['../classAttachmentsSidebar.html',1,'']]],
+  ['autocomplete_32',['AutoComplete',['../classAutoComplete.html',1,'']]],
+  ['autocompletepopup_33',['AutocompletePopup',['../classAutocompletePopup.html',1,'']]],
+  ['autolink_5ftest_34',['Autolink_Test',['../classAutolink__Test.html',1,'']]],
+  ['autoreg_35',['AutoReg',['../structCatch_1_1AutoReg.html',1,'Catch']]],
+  ['axiswiz_36',['AxisWiz',['../classAxisWiz.html',1,'']]]
 ];
