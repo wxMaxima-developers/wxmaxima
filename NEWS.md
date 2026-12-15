@@ -1,5 +1,8 @@
 # Current development version
 
+- The Windows builds speak the user's language again: their build machine
+  lacked gettext, so 26.12.1 and earlier Windows releases contained no
+  translations at all (GH discussion #2784).
 - The window a double-click on a plot opens can fit the plot to its width or
   its height instead of showing all of it, so a plot much wider than high can
   be read by scrolling sideways (the mouse wheel then scrolls sideways, too).
