@@ -233,19 +233,19 @@ static std::unique_ptr<GroupCell> ParseCorpusFile(const wxString &name) {
 }
 
 // Sentinel texts that must be findable in every export format.
-static const wxChar *const kTitleSentinel = wxS("ExportNetDocumentTitle");
-static const wxChar *const kSectionSentinel = wxS("ExportNetSectionHeading");
-static const wxChar *const kTextSentinel = wxS("ExportNetTextParagraph");
+static const wxStringCharType *const kTitleSentinel = wxS("ExportNetDocumentTitle");
+static const wxStringCharType *const kSectionSentinel = wxS("ExportNetSectionHeading");
+static const wxStringCharType *const kTextSentinel = wxS("ExportNetTextParagraph");
 //! A text cell with a link (GH #2396), holding characters both exporters escape.
-static const wxChar *const kLinkSentinel =
+static const wxStringCharType *const kLinkSentinel =
   wxS("ExportNetLink https://example.org/a_b%20c?x=1&y=2#top (see).");
-static const wxChar *const kCodeSentinel = wxS("factor(xexportnet^2-1);");
+static const wxStringCharType *const kCodeSentinel = wxS("factor(xexportnet^2-1);");
 
 // A code cell whose output is *non-math* text: a warning (whose message
 // contains characters that must be HTML-escaped) and a labelled string. Both
 // must be exported as plain text, not routed through the equation renderer.
-static const wxChar *const kStringSentinel = wxS("ExportNetString value");
-static const wxChar *const kTextOutputXml = wxS(
+static const wxStringCharType *const kStringSentinel = wxS("ExportNetString value");
+static const wxStringCharType *const kTextOutputXml = wxS(
   "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
   "<wxMaximaDocument version=\"1.5\" zoom=\"100\">\n"
   "<cell type=\"code\">\n"
@@ -365,7 +365,7 @@ static void BuildDocumentOnce() {
                          g_ws->GetLastCellInWorksheet());
 
   // Sentinels for asserting content presence per format.
-  auto appendCell = [](GroupType type, const wxChar *text) {
+  auto appendCell = [](GroupType type, const wxStringCharType *text) {
     g_ws->InsertGroupCells(
       std::make_unique<GroupCell>(g_cfg, type, wxString(text)),
       g_ws->GetLastCellInWorksheet());
@@ -615,7 +615,7 @@ SCENARIO("HTML export succeeds, is deterministic and contains the document") {
 
   // Every equation-rendering flavor is a separate code path in the exporter;
   // bitmap and svg additionally exercise the CopyToFile image rendering.
-  struct EqFormat { Configuration::htmlExportFormat format; const wxChar *name; };
+  struct EqFormat { Configuration::htmlExportFormat format; const wxStringCharType *name; };
   const EqFormat formats[] = {
     {Configuration::mathML, wxS("mathml_native")},
     {Configuration::mathML_mathJaX, wxS("mathml_fillin")},
@@ -1003,7 +1003,7 @@ SCENARIO("Typst export succeeds, is deterministic and contains the document") {
 SCENARIO("Batch (.mac) and .wxm export succeed, are deterministic and complete") {
   BuildDocumentOnce();
 
-  for (const wxChar *ext : {wxS("mac"), wxS("wxm")}) {
+  for (const wxStringCharType *ext : {wxS("mac"), wxS("wxm")}) {
     const wxString name = wxString(wxS("doc.")) + ext;
     const wxString dir1 = MakeExportDir(wxString(wxS("mac_run1_")) + ext);
     const wxString dir2 = MakeExportDir(wxString(wxS("mac_run2_")) + ext);

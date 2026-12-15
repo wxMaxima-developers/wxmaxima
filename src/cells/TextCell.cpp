@@ -422,7 +422,11 @@ void TextCell::UpdateDisplayedText() const {
   // Every pattern below contains one of these characters. Most texts (a
   // number, a variable, an operator) contain none, and this runs for every
   // cell on every layout, so they skip the five searches.
-  if (m_text.find_first_of(wxS("\n>\u2192")) != wxString::npos) {
+  // The set is a wxString: in a UTF-8 build of wxWidgets (MSYS2's 3.4)
+  // find_first_of() given a narrow literal compares single bytes, so the
+  // three bytes of the arrow would never match a character.
+  static const wxString specialChars(wxS("\n>\u2192"));
+  if (m_text.find_first_of(specialChars) != wxString::npos) {
     m_displayedText.Replace(wxS("\n"), wxEmptyString);
     m_displayedText.Replace(wxS("-->"), wxS("\u2794"));
     m_displayedText.Replace(wxS(" -->"), wxS("\u2794"));

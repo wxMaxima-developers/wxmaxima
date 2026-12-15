@@ -223,7 +223,7 @@ Worksheet::Worksheet(wxWindow *parent, int id,
   {
     bool rightToLeft = wxTheApp && (wxTheApp->GetLayoutDirection() ==
                                     wxLayout_RightToLeft);
-    const wxChar *source = wxS("the UI language");
+    const wxStringCharType *source = wxS("the UI language");
 
     wxString layoutDir;
     if (wxGetEnv(wxS("WXM_LAYOUT_DIRECTION"), &layoutDir)) {
@@ -2928,11 +2928,11 @@ bool Worksheet::CanCopyAsMathML() const {
   // multi-line or labelled *text* in a table, so it isn't a math signal (a
   // matrix's entries are caught by <mn>/<mi> instead).
   const wxString mathml = ConvertSelectionToMathML();
-  static const wxChar *const mathTags[] = {
+  static const wxStringCharType *const mathTags[] = {
     wxS("<mi"),    wxS("<mn"),      wxS("<mfrac"), wxS("<msup"),
     wxS("<msub"),  wxS("<msubsup"), wxS("<msqrt"), wxS("<mroot"),
     wxS("<munder"), wxS("<mover"),  wxS("<munderover")};
-  for (const wxChar *const tag : mathTags)
+  for (const wxStringCharType *const tag : mathTags)
     if (mathml.Contains(tag))
       return true;
   return false;

@@ -111,14 +111,14 @@ SCENARIO("Real content.xml corpus files round-trip to a stable serialization") {
   // Image cells reference bytes stored in the .wxmx zip, which this XML-only test
   // does not provide, so image-free corpus files are used here (image data is
   // covered byte-for-byte by test_WXMRoundtrip).
-  const wxChar *files[] = {
+  const wxStringCharType *files[] = {
     wxS("sampleWorksheet.xml"),
     wxS("intervals.xml"),
     // A rich seed exercising every math cell class plus nesting and the
     // frac-in-exponent context flag (also a fuzzer seed).
     wxS("math-constructs.xml"),
   };
-  for (const wxChar *name : files) {
+  for (const wxStringCharType *name : files) {
     const wxString path =
       wxFileName(wxString(wxS(WXM_CORPUS_DIR)), name).GetFullPath();
     THEN(wxString::Format(wxS("%s is idempotent"), name).ToStdString()) {

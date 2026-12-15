@@ -196,9 +196,9 @@ SCENARIO("GitHub Models -- GitHub's own official, OpenAI-compatible model API") 
 SCENARIO("DeepSeek, OpenRouter and Hetzner -- OpenAI-compatible, each at its own URL") {
   struct Expected {
     AiProviderKind kind;
-    const wxChar *url;
-    const wxChar *modelsUrl;
-    const wxChar *defaultModel;
+    const wxStringCharType *url;
+    const wxStringCharType *modelsUrl;
+    const wxStringCharType *defaultModel;
   };
   const Expected providers[] = {
     {AiProviderKind::DeepSeek, wxS("https://api.deepseek.com/chat/completions"),

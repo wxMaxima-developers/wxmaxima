@@ -34,9 +34,9 @@ namespace {
 struct ToolBarSectionInfo {
   Section section;
   //! The name in the config file
-  const wxChar *key;
+  const wxStringCharType *key;
   //! The config key that says if the section is shown
-  const wxChar *visibilityKey;
+  const wxStringCharType *visibilityKey;
   bool shownByDefault;
   /*! Neighbouring sections of the same group aren't separated
 

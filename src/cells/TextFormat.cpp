@@ -36,7 +36,7 @@ namespace {
 //! mean the same.
 struct FormatName {
   Format flag;
-  const wxChar *attribute;
+  const wxStringCharType *attribute;
 };
 constexpr FormatName g_formatNames[] = {
   {Bold, wxS("bold")},
@@ -503,7 +503,7 @@ bool DecodeEntity(const wxString &name, wxString &result) {
     return true;
   }
   static const struct {
-    const wxChar *name;
+    const wxStringCharType *name;
     wxUint32 code;
   } entities[] = {
     {wxS("amp"), '&'},       {wxS("lt"), '<'},         {wxS("gt"), '>'},
@@ -531,7 +531,7 @@ bool IsHTMLSpace(wxUniChar c) {
 wxString HTMLFragment(const wxString &html) {
   const wxString lower = html.Lower();
   // Everything between start and the end marker, or else nothing
-  auto between = [&](const wxString &start, const wxChar *startEnd,
+  auto between = [&](const wxString &start, const wxStringCharType *startEnd,
                      const wxString &end, wxString &result) {
     const std::size_t startPos = lower.find(start);
     if (startPos == wxString::npos)

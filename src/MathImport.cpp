@@ -861,7 +861,7 @@ private:
 //! Removes the $...$, $$...$$, \(...\) or \[...\] around a formula
 wxString StripMathDelimiters(wxString latex) {
   latex.Trim(true).Trim(false);
-  const std::pair<const wxChar *, const wxChar *> delimiters[] = {
+  const std::pair<const wxStringCharType *, const wxStringCharType *> delimiters[] = {
     {wxS("$$"), wxS("$$")}, {wxS("\\["), wxS("\\]")},
     {wxS("\\("), wxS("\\)")}, {wxS("$"), wxS("$")}};
   for (const auto &[opening, close] : delimiters) {
@@ -881,7 +881,7 @@ wxString StripMathDelimiters(wxString latex) {
 
 //! Named entities MathML generators like to use; XML itself knows only five
 wxString ReplaceNamedEntities(wxString mathml) {
-  static const std::pair<const wxChar *, const wxChar *> entities[] = {
+  static const std::pair<const wxStringCharType *, const wxStringCharType *> entities[] = {
     {wxS("&InvisibleTimes;"), wxS("&#x2062;")}, {wxS("&it;"), wxS("&#x2062;")},
     {wxS("&ApplyFunction;"), wxS("&#x2061;")}, {wxS("&af;"), wxS("&#x2061;")},
     {wxS("&InvisibleComma;"), wxS("&#x2063;")}, {wxS("&ic;"), wxS("&#x2063;")},
