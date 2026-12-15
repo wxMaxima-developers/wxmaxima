@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['readme_0',['README',['../md_cmake_bin2h_README.html',1,'']]],
-  ['readme_1',['readme',['../md_thirdparty_wxpdfdoc_readme.html',1,'']]],
-  ['readme_2',['README',['../md_thirdparty_wxpdfdoc_thirdparty_woff2_README.html',1,'']]],
-  ['reference_20manual_3',['Reference Manual',['../overview.html',1,'']]]
+  ['pag_5fexample_0',['pag_example',['../pag_example.html',1,'']]],
+  ['parser_20fuzzers_1',['Parser fuzzers',['../md_test_fuzz_README.html',1,'']]],
+  ['project_20instructions_2',['Project Instructions',['../md_AGENTS.html',1,'']]],
+  ['project_20instructions_20for_20claude_20code_3',['Project instructions for Claude Code',['../md_CLAUDE.html',1,'']]]
 ];

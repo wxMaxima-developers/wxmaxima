@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.6"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>wxMaxima: Current development version</title>
+<title>wxMaxima: 26.12.1</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -69,18 +69,12 @@ $(function() {
 
 </div><!-- top -->
 <div><div class="header">
-  <div class="headertitle"><div class="title">Current development version </div></div>
+  <div class="headertitle"><div class="title">26.12.1 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><ul>
-<li><a class="el" href="classwxMaxima.html">wxMaxima</a> builds with wxWidgets 3.4, including wxWidgets built in UTF-8 mode (as MSYS2 builds it): the Windows ARM build uses it now.</li>
-<li>The Windows builds use wxWidgets 3.4.0 (was 3.3.4).</li>
-</ul>
+<div class="textblock"><p>This release is mostly about safety and about the LaTeX export, and again was developed with substantial help from the AI assistant <b>Claude</b>. <a class="el" href="classA.html">A</a> worksheet from someone else can no longer make <a class="el" href="classwxMaxima.html">wxMaxima</a> run programs or overwrite files, the MCP server needs a password, and the builds are hardened. The LaTeX export now compiles with every common TeX engine and is tested against them. Files of any kind can be attached to a worksheet, plots can be viewed enlarged, <a class="el" href="classwxMaxima.html">wxMaxima</a> starts faster and shows large outputs much faster, and the French translation is up to date again.</p>
 <h1><a class="anchor" id="autotoc_md1199"></a>
-26.12.1</h1>
-<p>This release is mostly about safety and about the LaTeX export, and again was developed with substantial help from the AI assistant <b>Claude</b>. <a class="el" href="classA.html">A</a> worksheet from someone else can no longer make <a class="el" href="classwxMaxima.html">wxMaxima</a> run programs or overwrite files, the MCP server needs a password, and the builds are hardened. The LaTeX export now compiles with every common TeX engine and is tested against them. Files of any kind can be attached to a worksheet, plots can be viewed enlarged, <a class="el" href="classwxMaxima.html">wxMaxima</a> starts faster and shows large outputs much faster, and the French translation is up to date again.</p>
-<h2><a class="anchor" id="autotoc_md1200"></a>
-Security</h2>
+Security</h1>
 <ul>
 <li><a class="el" href="classA.html">A</a> worksheet can no longer make <a class="el" href="classwxMaxima.html">wxMaxima</a> run programs or write files: the gnuplot commands it brings along with its plots aren't trusted ("Pop out
   interactively" on a plot loaded from a file asks first), its gnuplot file names are no longer used as paths (the files are written under fresh names into a directory only the user can enter), and an animation's <code>gifFile</code> attribute, which could overwrite any file with a gif, is only honoured in <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s own output.</li>
@@ -91,8 +85,8 @@ Security</h2>
 <li>On Windows and macOS the translations and the HTML manual are compiled into <a class="el" href="classwxMaxima.html">wxMaxima</a> (<code>-DWXM_EMBED_TRANSLATIONS=ON</code>, <code>-DWXM_EMBED_HELP=ON</code> elsewhere), so they can't go missing or be replaced by whoever can write where <a class="el" href="classwxMaxima.html">wxMaxima</a> searches. The manual is unpacked into a directory only the user can read.</li>
 <li>On Linux and the BSDs <a class="el" href="classwxMaxima.html">wxMaxima</a> is built with exploit mitigations (stack protector, <code>_FORTIFY_SOURCE=3</code>, full RELRO, ...), unless <code>-DWXM_HARDENING=OFF</code> is given.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1201"></a>
-LaTeX export</h2>
+<h1><a class="anchor" id="autotoc_md1200"></a>
+LaTeX export</h1>
 <ul>
 <li><a class="el" href="classA.html">A</a> fraction, root, list or long number too wide for a page is exported in its linear form, and a long equation is broken into several lines (a <code>multline*</code>), where <a class="el" href="classwxMaxima.html">wxMaxima</a> would break it on a page about 30 em wide. The export no longer depends on the window's width: a wrapped fraction or root used to produce LaTeX (and Typst) that didn't compile. Long text output is wrapped, too.</li>
 <li>Plots gnuplot can redraw are also written as vector PDFs, so they stay sharp; SVG, GIF and WebP images are written as PNG, which TeX engines can include. <a class="el" href="classA.html">A</a> document with plots compiles with <code>latex</code> + dvipdfmx, too.</li>
@@ -100,27 +94,27 @@ LaTeX export</h2>
 <li>The export is compiled with pdflatex, lualatex, xelatex and latex from several TeX Live versions, weekly and on pull requests that change it.</li>
 <li>New command-line option <code>--export=&lt;file&gt;</code>: exports the opened worksheet to HTML, LaTeX, Typst, PDF or a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> batch file and exits; with <code>--batch</code> or <code>--eval</code> it is evaluated first.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1202"></a>
-New</h2>
+<h1><a class="anchor" id="autotoc_md1201"></a>
+New</h1>
 <ul>
 <li><a class="el" href="classCell.html" title="The base class all cell types the worksheet can consist of are derived from.">Cell</a> &gt; Attach File... attaches a file of any kind (a PDF, a spreadsheet, measured data, ...) to the worksheet. It is saved inside the .wxmx, opens with a double-click and can have a caption. <a class="el" href="classA.html">A</a> file dropped onto the worksheet is attached where it was dropped, unless it is a worksheet or an image; Ctrl (Cmd on macOS) attaches those too. Older versions show a note instead and warn that the worksheet comes from a newer version.</li>
 <li>Double-clicking a plot, an image or an animation opens it in a window of its own, as large as that window (F11: full screen); SVG plots are rendered anew at that size. Also in the context menu as "Show Enlarged".</li>
 <li>The AI chat sidebar can use Hetzner's EU-hosted Inference API.</li>
 <li>The manual can show animations, recorded by <a class="el" href="classwxMaxima.html">wxMaxima</a> like its screenshots; the first one shows a command being typed and evaluated (#278).</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1203"></a>
-Speed</h2>
+<h1><a class="anchor" id="autotoc_md1202"></a>
+Speed</h1>
 <ul>
 <li>Large outputs appear much faster: laying out the output of expand((x+y+z)^15) takes about a twentieth of the time it did, and building its cells from what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends about half. Text is measured once per font instead of once per cell (and survives resizing the window), a long line no longer takes time proportional to the square of its length, and the cells only the one-line form of a power, root, sum, ... needs are made only when that form is first needed.</li>
 <li>Faster start: the Greek and symbols sidebars' check of which characters the fonts can show is about ten times faster, and its result is saved again. The log window lists how long each step of the start-up took.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1204"></a>
-Translations</h2>
+<h1><a class="anchor" id="autotoc_md1203"></a>
+Translations</h1>
 <ul>
 <li>The French translation of the interface and the manual was updated for the current version (Michel Gosse).</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1205"></a>
-Fixes</h2>
+<h1><a class="anchor" id="autotoc_md1204"></a>
+Fixes</h1>
 <ul>
 <li>Opening or evaluating a worksheet with several SVG plots could crash <a class="el" href="classwxMaxima.html">wxMaxima</a> at random (seen with GTK 4).</li>
 <li><a class="el" href="classA.html">A</a> log message containing a "%", such as a file name, could crash <a class="el" href="classwxMaxima.html">wxMaxima</a>.</li>
@@ -131,6 +125,11 @@ Fixes</h2>
 <li>An image that can't be loaded or inserted says why again.</li>
 <li>With wxWidgets 3.3.4 on Linux, copied non-ASCII text reached programs asking for the old <code>STRING</code> format empty in the "C" locale (#2748).</li>
 <li>Installing creates the <code>wxmaxima-en.html</code>/<code>.pdf</code>/<code>.epub</code> links only next to a manual that was built, also with <code>cmake --install --prefix</code>. The source tarball no longer contains a Python byte-code cache (#2715).</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md1205"></a>
+Binary packages</h1>
+<ul>
+<li>Many binary packages of <a class="el" href="classwxMaxima.html">wxMaxima</a> now build with wxWidgets 3.4.0.</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md1206"></a>
 26.12.0</h1>
