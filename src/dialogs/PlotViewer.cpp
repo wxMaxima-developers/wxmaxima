@@ -34,6 +34,7 @@
 #include <wx/display.h>
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 namespace {
 //! The title of a viewer showing this cell's image
@@ -66,13 +67,52 @@ PlotViewer::PlotViewer(wxWindow *parent, const ImgCellBase &image,
                          static_cast<int>(m_image->GetOriginalHeight()));
   }
 
-  m_canvas = new wxWindow(this, wxID_ANY);
+  m_isSvg = m_image && (m_image->GetExtension() == wxS("svgz"));
+  m_isPlot = image.CanPopOut();
+
+  // A panel, so the buttons get the dialog background on every platform.
+  auto *panel = new wxPanel(this, wxID_ANY);
+  auto *buttons = new wxBoxSizer(wxHORIZONTAL);
+  // Why enlarging a plot may not make it smoother, where users look for it.
+  const wxString plotNote = m_isPlot ?
+    wxString(wxS("\n")) +
+    _("Enlarging a plot shows no more points than it was computed with: for "
+      "more detail, plot it again with a larger nticks or adapt_depth.") :
+    wxString();
+  const struct {
+    wxString label;
+    wxString tooltip;
+  } fitButtons[] = {
+    {_("Fit &window"), _("Show all of the image, as large as the window allows (F)")},
+    {_("Fit wi&dth"),
+     _("Make the image as wide as the window and scroll up and down (W)") + plotNote},
+    {_("Fit &height"),
+     _("Make the image as tall as the window and scroll sideways, e.g. for a "
+       "plot much wider than high (H)") + plotNote}
+  };
+  for (std::size_t i = 0; i < std::size(fitButtons); i++) {
+    m_fitButtons[i] = new wxToggleButton(panel, wxID_ANY, fitButtons[i].label);
+    m_fitButtons[i]->SetToolTip(fitButtons[i].tooltip);
+    m_fitButtons[i]->Bind(wxEVT_TOGGLEBUTTON, [this, i](wxCommandEvent &) {
+      SetFitMode(static_cast<FitMode>(i));
+      // Back to the canvas, so the arrow keys scroll it.
+      m_canvas->SetFocus();
+    });
+    buttons->Add(m_fitButtons[i], wxSizerFlags().Border(wxALL, 3));
+  }
+  m_fitButtons[0]->SetValue(true);
+
+  m_canvas = new wxScrolled<wxWindow>(panel, wxID_ANY);
   // Everything is painted by OnPaint(), which also clears the background.
   m_canvas->SetBackgroundStyle(wxBG_STYLE_PAINT);
   m_canvas->SetToolTip(_("F11 or double-click: full screen. Esc: close."));
+  m_canvas->SetScrollRate(10, 10);
+  m_canvas->ShowScrollbars(wxSHOW_SB_NEVER, wxSHOW_SB_NEVER);
   auto *sizer = new wxBoxSizer(wxVERTICAL);
-  sizer->Add(m_canvas, 1, wxEXPAND);
-  SetSizer(sizer);
+  sizer->Add(buttons);
+  sizer->Add(m_canvas, wxSizerFlags(1).Expand());
+  panel->SetSizer(sizer);
+  CreateStatusBar();
 
   // As large as most of the screen, with the image's aspect ratio: the point
   // of the viewer is to see the plot larger than the worksheet shows it.
@@ -81,9 +121,14 @@ PlotViewer::PlotViewer(wxWindow *parent, const ImgCellBase &image,
     display = 0;
   const wxRect screen =
     wxDisplay(static_cast<unsigned int>(display)).GetClientArea();
+  // The buttons and the status bar take room the image doesn't get.
+  const wxSize decoration(0, buttons->GetMinSize().y +
+                          GetStatusBar()->GetSize().y);
   wxSize size = FitInto(m_imageSize, wxSize(screen.width * 9 / 10,
-                                            screen.height * 9 / 10)).GetSize();
-  size.x = std::max(size.x, 300);
+                                            screen.height * 9 / 10 -
+                                            decoration.y)).GetSize() +
+    decoration;
+  size.x = std::max(size.x, std::max(300, buttons->GetMinSize().x));
   size.y = std::max(size.y, 200);
   SetClientSize(size);
   Centre();
@@ -91,7 +136,9 @@ PlotViewer::PlotViewer(wxWindow *parent, const ImgCellBase &image,
   m_canvas->Bind(wxEVT_PAINT, &PlotViewer::OnPaint, this);
   m_canvas->Bind(wxEVT_LEFT_DCLICK, &PlotViewer::OnDoubleClick, this);
   m_canvas->Bind(wxEVT_SIZE, &PlotViewer::OnSize, this);
+  m_canvas->Bind(wxEVT_MOUSEWHEEL, &PlotViewer::OnMouseWheel, this);
   Bind(wxEVT_CHAR_HOOK, &PlotViewer::OnCharHook, this);
+  UpdateScrolling();
 }
 
 PlotViewer::~PlotViewer() {
@@ -112,6 +159,51 @@ wxRect PlotViewer::FitInto(wxSize image, wxSize area) {
   return wxRect((area.x - width) / 2, (area.y - height) / 2, width, height);
 }
 
+wxRect PlotViewer::Place(FitMode mode, wxSize image, wxSize area,
+                         int maxSide, double maxArea) {
+  if ((image.x <= 0) || (image.y <= 0) || (area.x <= 0) || (area.y <= 0))
+    return wxRect();
+  if (mode == FitMode::window)
+    return FitInto(image, area);
+  double scale = (mode == FitMode::width) ?
+    static_cast<double>(area.x) / image.x :
+    static_cast<double>(area.y) / image.y;
+  // Limit the bitmap this asks for.
+  scale = std::min(scale, maxSide / static_cast<double>(std::max(image.x, image.y)));
+  scale = std::min(scale, std::sqrt(maxArea / (static_cast<double>(image.x) * image.y)));
+  const int width = std::max(1, static_cast<int>(std::lround(image.x * scale)));
+  const int height = std::max(1, static_cast<int>(std::lround(image.y * scale)));
+  // Centred in whichever direction it is smaller than the area; it starts at
+  // the top or left edge in the direction it scrolls.
+  return wxRect(std::max(0, (area.x - width) / 2),
+                std::max(0, (area.y - height) / 2), width, height);
+}
+
+wxString PlotViewer::DetailHint(double zoom, bool isSvg, bool isPlot) {
+  const int percent = static_cast<int>(std::lround(zoom * 100));
+  wxString text = isPlot ?
+    wxString::Format(_("Shown at %i%% of the size it was plotted at."), percent) :
+    wxString::Format(_("Shown at %i%% of its original size."), percent);
+  // Below this, enlarging doesn't make a missing detail noticeable.
+  constexpr double noticeable = 1.5;
+  if (zoom < noticeable)
+    return text;
+  text += wxS(" ");
+  if (!isSvg && isPlot)
+    text += _("A bitmap plot only gets blurrier when enlarged: \"Create "
+              "scalable plots\" in the configuration or a larger wxplot_size "
+              "give it more detail.");
+  else if (!isSvg)
+    text += _("Enlarging a bitmap adds no detail.");
+  else if (isPlot)
+    text += _("Curves still consist of the points they were computed at: if "
+              "one looks jagged, plot it again with a larger nticks or "
+              "adapt_depth (surfaces: grid, xu_grid, yv_grid).");
+  else
+    return text.Trim();
+  return text;
+}
+
 ImgCellBase *PlotViewer::ImageAt(const GroupCell *group, wxPoint point) {
   // Hidden output isn't drawn, so its cells' positions are stale.
   if (!group || group->IsHidden() || !group->ContainsPointOrOutput(point))
@@ -128,7 +220,50 @@ ImgCellBase *PlotViewer::ImageAt(const GroupCell *group, wxPoint point) {
 }
 
 wxRect PlotViewer::GetImageRect() const {
-  return FitInto(m_imageSize, m_canvas->GetClientSize());
+  // Keep the bitmap within what the graphics system can allocate, counted in
+  // physical pixels.
+  const double scale = std::max(1.0, m_canvas->GetContentScaleFactor());
+  return Place(m_fitMode, m_imageSize, m_canvas->GetClientSize(),
+               static_cast<int>(32000 / scale), 64e6 / (scale * scale));
+}
+
+void PlotViewer::SetFitMode(FitMode mode) {
+  m_fitMode = mode;
+  for (std::size_t i = 0; i < std::size(m_fitButtons); i++)
+    m_fitButtons[i]->SetValue(static_cast<FitMode>(i) == mode);
+  // A scrollbar takes room from the other direction. Showing the one that is
+  // needed always, and the other never, keeps the image's size from deciding
+  // whether there is a scrollbar, which would decide the image's size.
+  m_canvas->ShowScrollbars(
+    (mode == FitMode::height) ? wxSHOW_SB_ALWAYS : wxSHOW_SB_NEVER,
+    (mode == FitMode::width) ? wxSHOW_SB_ALWAYS : wxSHOW_SB_NEVER);
+  m_wheelRemainder = 0;
+  m_canvas->Scroll(0, 0);
+  UpdateScrolling();
+}
+
+void PlotViewer::UpdateScrolling() {
+  const wxRect rect = GetImageRect();
+  const wxSize visible = m_canvas->GetClientSize();
+  m_canvas->SetVirtualSize(std::max(rect.GetRight() + 1, visible.x),
+                           std::max(rect.GetBottom() + 1, visible.y));
+  UpdateStatus();
+  m_canvas->Refresh();
+}
+
+wxString PlotViewer::GetStatusText() const {
+  return GetStatusBar() ? GetStatusBar()->GetStatusText() : wxString();
+}
+
+void PlotViewer::UpdateStatus() {
+  const wxRect rect = GetImageRect();
+  if (!GetStatusBar() || rect.IsEmpty() || (m_imageSize.x <= 0))
+    return;
+  const wxString text =
+    DetailHint(static_cast<double>(rect.width) / m_imageSize.x, m_isSvg, m_isPlot);
+  // A hint too long for the window is shortened with an ellipsis, and the
+  // status bar then shows all of it as its tooltip (wxSTB_SHOW_TIPS).
+  SetStatusText(text);
 }
 
 wxBitmap PlotViewer::GetRenderedBitmap() {
@@ -151,6 +286,7 @@ wxBitmap PlotViewer::GetRenderedBitmap() {
 
 void PlotViewer::OnPaint(wxPaintEvent &WXUNUSED(event)) {
   wxAutoBufferedPaintDC dc(m_canvas);
+  m_canvas->DoPrepareDC(dc);
   // The worksheet's background, so a plot with a transparent background looks
   // as it does there.
   dc.SetBackground(*(wxTheBrushList->FindOrCreateBrush(
@@ -170,9 +306,33 @@ void PlotViewer::OnPaint(wxPaintEvent &WXUNUSED(event)) {
 }
 
 void PlotViewer::OnSize(wxSizeEvent &event) {
-  // The image is centred, so all of it moves when the window's size changes.
-  m_canvas->Refresh();
+  // The image is centred or fills a direction, so all of it moves when the
+  // window's size changes.
+  UpdateScrolling();
   event.Skip();
+}
+
+void PlotViewer::OnMouseWheel(wxMouseEvent &event) {
+  // Fitted to the height there is nothing to scroll vertically, and a plot
+  // much wider than high is read by scrolling sideways: let the ordinary
+  // wheel do that, as a horizontal wheel or a touchpad already does.
+  if ((m_fitMode != FitMode::height) ||
+      (event.GetWheelAxis() != wxMOUSE_WHEEL_VERTICAL) ||
+      (event.GetWheelDelta() <= 0)) {
+    event.Skip();
+    return;
+  }
+  // Turning the wheel towards the user (a negative rotation) scrolls on
+  // towards the end, as it would scroll down. Counted in scroll units, of
+  // which a wheel step scrolls as many as it scrolls lines; touchpads send
+  // fractions of a step, which add up.
+  m_wheelRemainder -= static_cast<double>(event.GetWheelRotation()) /
+    event.GetWheelDelta() * event.GetLinesPerAction();
+  const int units = static_cast<int>(m_wheelRemainder);
+  if (units == 0)
+    return;
+  m_wheelRemainder -= units;
+  m_canvas->Scroll(std::max(0, m_canvas->GetViewStart().x + units), -1);
 }
 
 void PlotViewer::OnCharHook(wxKeyEvent &event) {
@@ -184,6 +344,12 @@ void PlotViewer::OnCharHook(wxKeyEvent &event) {
   }
   else if ((event.GetKeyCode() == WXK_F11) && !event.HasAnyModifiers())
     ToggleFullScreen();
+  else if (!event.HasAnyModifiers() && (event.GetKeyCode() == 'F'))
+    SetFitMode(FitMode::window);
+  else if (!event.HasAnyModifiers() && (event.GetKeyCode() == 'W'))
+    SetFitMode(FitMode::width);
+  else if (!event.HasAnyModifiers() && (event.GetKeyCode() == 'H'))
+    SetFitMode(FitMode::height);
   else
     event.Skip();
 }
