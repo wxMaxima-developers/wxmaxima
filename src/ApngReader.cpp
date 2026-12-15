@@ -71,7 +71,8 @@ void WriteFrameChunk(std::vector<unsigned char> &out, const char *type,
 //! Reads up to limit bytes; false if the stream holds more
 bool ReadAll(wxInputStream &in, std::vector<unsigned char> &bytes,
              std::size_t limit) {
-  std::array<unsigned char, 65536> buffer{};
+  // On the heap: 64 kB is too much stack for PREfast (C6262)
+  std::vector<unsigned char> buffer(65536);
   while (true) {
     in.Read(buffer.data(), buffer.size());
     const std::size_t got = in.LastRead();
