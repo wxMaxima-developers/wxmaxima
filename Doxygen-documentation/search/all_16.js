@@ -44,7 +44,7 @@ var searchData=
   ['viewportrect_41',['ViewportRect',['../classMatrCell.html#ac7115ee82a7182a8ffbfa1d31624114d',1,'MatrCell']]],
   ['viewportsize_42',['ViewportSize',['../classMatrCell.html#ad988787ce44564daecef2c2fa84ba612',1,'MatrCell']]],
   ['visibilityconfigkey_43',['VisibilityConfigKey',['../ToolBarSections_8cpp.html#ad5f1032e1da421b58bf7bde94a85ef21',1,'ToolBarSections']]],
-  ['visibilitykey_44',['visibilityKey',['../ToolBarSections_8cpp.html#aadd715fd01081592b1bbfd8871dfdd28',1,'ToolBarSections.cpp']]],
+  ['visibilitykey_44',['visibilityKey',['../ToolBarSections_8cpp.html#adeb150bb889497984f92101e5c73ceab',1,'ToolBarSections.cpp']]],
   ['visible_45',['visible',['../structMcpSidebarInfo.html#aff3b46795e217e1f1dce36e11c699d74',1,'McpSidebarInfo']]],
   ['visiblescrollbars_46',['VisibleScrollbars',['../classMatrixScrollbars.html#a2390729c3ee186489129a073fe607ec7',1,'MatrixScrollbars']]],
   ['visiblyinvalidcell_47',['VisiblyInvalidCell',['../classVisiblyInvalidCell.html#ac5a17667589fa2a237647f3d0b2ae941',1,'VisiblyInvalidCell::VisiblyInvalidCell()'],['../classVisiblyInvalidCell.html',1,'VisiblyInvalidCell'],['../classVisiblyInvalidCell.html#ab87f908b177ea4b2b4a148445c750cf1',1,'VisiblyInvalidCell::VisiblyInvalidCell()']]],
