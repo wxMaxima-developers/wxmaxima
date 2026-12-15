@@ -30,6 +30,7 @@
 #include "cells/CellPtr.h"
 #include <wx/listctrl.h>
 #include <wx/panel.h>
+#include <wx/stattext.h>
 #include <wx/timer.h>
 #include <cstddef>
 #include <vector>
@@ -124,6 +125,13 @@ public:
   //! Is the thumbnail of image number n rendered yet?
   bool HasThumbnail(long n) const;
 
+  //! Is the attachments section shown? (Hidden while there are none.)
+  bool AttachmentSectionShown() const;
+  //! Is the plots section shown? (Hidden while there are none.)
+  bool ImageSectionShown() const;
+  //! Is the "nothing here" hint shown instead of both sections?
+  bool EmptyHintShown() const;
+
   //! The size of a thumbnail, in pixels
   wxSize ThumbnailSize() const { return m_thumbSize; }
 
@@ -158,6 +166,8 @@ private:
     wxString label;
   };
 
+  //! Shows only the sections that have entries, or the hint if none has
+  void ShowSections();
   //! Have any of the cells we show been deleted, or are there others now?
   bool Differs(const std::vector<Item> &items) const;
   //! Rebuild both lists from items, keeping thumbnails that are still valid
@@ -183,6 +193,13 @@ private:
 
   Worksheet *m_worksheet;
   wxListCtrl *m_attachmentList = nullptr;
+  wxStaticText *m_emptyHint = nullptr;
+  //! The width m_emptyHint was last wrapped to
+  int m_emptyHintWidth = -1;
+  //! The text of m_emptyHint
+  static wxString EmptyHintText();
+  wxStaticText *m_attachmentHeading = nullptr;
+  wxStaticText *m_imageHeading = nullptr;
   //! The plots' thumbnails, one below the other, each with its label
   ThumbnailList *m_imageList = nullptr;
   //! The size of a thumbnail, in logical pixels

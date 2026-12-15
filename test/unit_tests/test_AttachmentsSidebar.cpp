@@ -266,6 +266,42 @@ SCENARIO("A shown sidebar lists the worksheet and follows its changes") {
   sidebar->Destroy();
 }
 
+SCENARIO("Empty sections are hidden") {
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  WHEN("the worksheet has neither attachments nor plots") {
+    g_ws->ClearDocument();
+    g_ws->InsertGroupCells(TextGroup(wxS("x+1;"), 1), g_ws->GetTree());
+    sidebar->SetActive(true);
+    THEN("only the hint is shown") {
+      CHECK(sidebar->EmptyHintShown());
+      CHECK(!sidebar->AttachmentSectionShown());
+      CHECK(!sidebar->ImageSectionShown());
+    }
+    AND_WHEN("a plot is added") {
+      g_ws->InsertGroupCells(PlotGroup(wxS("plot;"), wxS("(%t2)")),
+                             g_ws->GetLastCellInWorksheet());
+      REQUIRE(sidebar->UpdateIfChanged());
+      THEN("the plots section appears, the attachments section stays hidden") {
+        CHECK(!sidebar->EmptyHintShown());
+        CHECK(!sidebar->AttachmentSectionShown());
+        CHECK(sidebar->ImageSectionShown());
+      }
+    }
+  }
+  WHEN("the worksheet has both") {
+    BuildDocument();
+    sidebar->SetActive(true);
+    sidebar->UpdateIfChanged();
+    THEN("both sections are shown") {
+      CHECK(!sidebar->EmptyHintShown());
+      CHECK(sidebar->AttachmentSectionShown());
+      CHECK(sidebar->ImageSectionShown());
+    }
+  }
+  sidebar->SetActive(false);
+  sidebar->Destroy();
+}
+
 SCENARIO("A click selects the cell in the worksheet") {
   BuildDocument();
   auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);

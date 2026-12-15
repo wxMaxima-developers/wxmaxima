@@ -141,7 +141,10 @@ AttachmentsSidebar::AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet,
     m_thumbSize(FromDIP(wxSize(128, 96))) {
   auto *sizer = new wxBoxSizer(wxVERTICAL);
 
-  sizer->Add(new wxStaticText(this, wxID_ANY, _("Attached files")),
+  // Shown instead of both sections while the worksheet has neither
+  m_emptyHint = new wxStaticText(this, wxID_ANY, EmptyHintText());
+  sizer->Add(m_emptyHint, wxSizerFlags().Expand().Border(wxALL));
+  sizer->Add(m_attachmentHeading = new wxStaticText(this, wxID_ANY, _("Attached files")),
              wxSizerFlags().Border(wxLEFT | wxRIGHT | wxTOP));
   m_attachmentList = new wxListCtrl(this, wxID_ANY, wxDefaultPosition,
                                     FromDIP(wxSize(200, 80)),
@@ -149,11 +152,22 @@ AttachmentsSidebar::AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet,
   m_attachmentList->AppendColumn(wxEmptyString);
   sizer->Add(m_attachmentList, wxSizerFlags(1).Expand().Border(wxALL));
 
-  sizer->Add(new wxStaticText(this, wxID_ANY, _("Plots and images")),
+  sizer->Add(m_imageHeading = new wxStaticText(this, wxID_ANY, _("Plots and images")),
              wxSizerFlags().Border(wxLEFT | wxRIGHT));
   m_imageList = new ThumbnailList(this);
   sizer->Add(m_imageList, wxSizerFlags(3).Expand().Border(wxALL));
   SetSizer(sizer);
+  ShowSections();
+  // A static text doesn't wrap by itself; the sidebar is narrow.
+  Bind(wxEVT_SIZE, [this](wxSizeEvent &event) {
+    const int width = GetClientSize().x - FromDIP(10);
+    if ((width > 0) && (width != m_emptyHintWidth)) {
+      m_emptyHintWidth = width;
+      m_emptyHint->SetLabel(EmptyHintText());
+      m_emptyHint->Wrap(width);
+    }
+    event.Skip();
+  });
   // Room for one thumbnail and its label beside the scrollbar: the frame
   // makes a sidebar's minimum size its default size, too.
   SetMinClientSize(wxSize(m_thumbSize.x + FromDIP(60), FromDIP(400)));
@@ -294,6 +308,22 @@ void AttachmentsSidebar::Rebuild(const std::vector<Item> &items) {
   m_imageList->SetItemCount(m_images.size());
   m_imageList->RefreshAll();
   m_ignoreSelection = false;
+  ShowSections();
+}
+
+void AttachmentsSidebar::ShowSections() {
+  const bool attachments = !m_attachments.empty();
+  const bool images = !m_images.empty();
+  bool changed = false;
+  // wxWindow::Show() returns false if nothing changed: re-layout only if
+  // a section actually appeared or disappeared.
+  changed |= m_emptyHint->Show(!attachments && !images);
+  changed |= m_attachmentHeading->Show(attachments);
+  changed |= m_attachmentList->Show(attachments);
+  changed |= m_imageHeading->Show(images);
+  changed |= m_imageList->Show(images);
+  if (changed)
+    Layout();
 }
 
 bool AttachmentsSidebar::RenderPendingThumbnails(long budgetMs) {
@@ -452,4 +482,20 @@ void AttachmentsSidebar::OnImageActivated(wxCommandEvent &event) {
   if (const auto *image = dynamic_cast<const ImgCellBase *>(
         m_images[static_cast<std::size_t>(n)].cell.get()))
     m_worksheet->OpenPlotViewer(*image);
+}
+
+bool AttachmentsSidebar::AttachmentSectionShown() const {
+  return m_attachmentList->IsShown();
+}
+
+bool AttachmentsSidebar::ImageSectionShown() const {
+  return m_imageList->IsShown();
+}
+
+bool AttachmentsSidebar::EmptyHintShown() const {
+  return m_emptyHint->IsShown();
+}
+
+wxString AttachmentsSidebar::EmptyHintText() {
+  return _("This worksheet has no attached files, plots or images.");
 }
