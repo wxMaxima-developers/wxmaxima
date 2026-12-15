@@ -105,15 +105,58 @@ jobs:
           PY
           grep -n 'maxima' snap/snapcraft.yaml
 
+      # Most failures of this job have not been wxMaxima's: on 2026-12-15 it
+      # failed three times in two hours (tag Version-26.12.1 arm64, two PR
+      # pushes amd64) while compiling nothing -- twice snapcraft reported only
+      # "Cannot install all requested build packages" within seconds of
+      # starting the build instance (apt couldn't download from the Ubuntu
+      # archive or ports.ubuntu.com), once "snap install lxd" got an HTTP 408
+      # from api.snapcraft.io. The job printed nothing more: the reason is in
+      # snapcraft's own log file, which stayed on the runner.
+      #
+      # So: print that log whenever the build fails, and try once more only
+      # if the failure was a download -- a failure while installing LXD or
+      # snapcraft (there is no snapcraft log yet), or a download error in the
+      # log. A failure while building wxMaxima is never retried.
       - name: Build snap
         uses: snapcore/action-build@v1
         id: build
+        continue-on-error: true
+
+      - name: Show why the snap build failed
+        id: diagnose
+        if: steps.build.outcome == 'failure'
+        run: |
+          log=$(ls -t "$HOME"/.local/state/snapcraft/log/*.log 2>/dev/null | head -n 1)
+          if [ -z "$log" ]; then
+            echo "No snapcraft log: the build failed while installing LXD or snapcraft (see the step above)."
+            echo "download=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::group::$log (last 200 lines)"
+          tail -n 200 "$log"
+          echo "::endgroup::"
+          if grep -q -E 'Cannot install all requested build packages|Failed to fetch|Temporary failure resolving|Could not (resolve|connect)|Hash Sum mismatch|HTTP status code (40[89]|5[0-9][0-9])' "$log"; then
+            echo "::warning::The snap build failed downloading packages; trying once more."
+            echo "download=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build snap (second attempt, after a download failure)
+        if: steps.diagnose.outputs.download == 'true'
+        uses: snapcore/action-build@v1
+        id: retry
+
+      - name: Fail if the snap was not built
+        if: steps.build.outcome == 'failure' && steps.retry.outcome != 'success'
+        run: |
+          echo "::error::The snap build failed; its log is printed by \"Show why the snap build failed\"."
+          exit 1
 
       - name: Upload snap artifact
         uses: actions/upload-artifact@v7
         with:
           name: wxmaxima-snap-edge-${{ matrix.arch }}
-          path: ${{ steps.build.outputs.snap }}
+          path: ${{ steps.build.outputs.snap || steps.retry.outputs.snap }}
           if-no-files-found: error
 
       # Only publish on the weekly schedule or a manual dispatch, never on an
@@ -127,5 +170,5 @@ jobs:
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         with:
-          snap: ${{ steps.build.outputs.snap }}
+          snap: ${{ steps.build.outputs.snap || steps.retry.outputs.snap }}
           release: edge
