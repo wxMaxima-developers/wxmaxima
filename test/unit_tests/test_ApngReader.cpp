@@ -284,6 +284,11 @@ SCENARIO("Broken or oversized APNGs are refused") {
     std::vector<HandFrame> spec = {{Rgba(1, 1, 0, 0, 0, 255), 0, 0, 0, 0}};
     CHECK(Read(HandMadeApng(100000, 100000, spec)).empty());
   }
+  GIVEN("A canvas too tall to save again, though small in pixels") {
+    // Found by fuzz_apng: libpng refuses images taller than a million pixels
+    std::vector<HandFrame> spec = {{Rgba(1, 1, 0, 0, 0, 255), 0, 0, 0, 0}};
+    CHECK(Read(HandMadeApng(16, 1048588, spec)).empty());
+  }
   GIVEN("A valid file") {
     THEN("It is read") { CHECK(Read(HandMadeApng(4, 2, twoFrames)).size() == 2); }
   }

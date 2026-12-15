@@ -11,6 +11,7 @@ readers. The command-line fuzzer needs nothing but wxBase.
 | `fuzz_wxm`        | `.wxm` files via `Format::TreeFromWXM` | the old, paste-exposed input/text parser |
 | `fuzz_mathparser` | the MathML-like `content.xml` of `.wxmx` via `MathParser::ParseTag` | Maxima's rich 2D output: fractions, matrices, integrals, sub/superscripts, … |
 | `fuzz_mathimport` | "Paste LaTeX/MathML as Maxima code" via `wxm::MathToMaxima` (`src/MathImport.cpp`) | the LaTeX and MathML front ends and the shared `RowParser`, with text from the clipboard |
+| `fuzz_apng`       | animated PNGs via `wxm::ReadApng` (`src/ApngReader.cpp`) | the chunk parser, frame offsets and sizes, blending and disposal, with files dropped onto a worksheet |
 | `fuzz_cmdline`    | the command line via `wxm::cmdline::Parse`/`Interpret` (`src/CommandLine.cpp`) | wxCmdLineParser with our option table, the `wxmxdiff` alias, file names on their way to a window and to Maxima |
 
 ## The command-line fuzzer
@@ -36,6 +37,29 @@ survive `MaximaStringLiteral()` unchanged. What it found is pinned down by
   that can't be part of an option name make wxWidgets' own parser assert
   (it asks the empty option name for its last character; still so in
   wxWidgets' master as of 2026-11). `wxm::cmdline::Parse()` works around it.
+
+## The animated-PNG fuzzer
+
+`fuzz_apng` is built from `ApngReader.cpp` and `Apng.cpp` and needs only
+wxWidgets' image code, so it builds in seconds and runs without a display:
+
+```bash
+ninja -C build-fuzz fuzz_apng
+./build-fuzz/src/fuzz_apng -max_total_time=300 test/fuzz/corpus_apng
+```
+
+The input is the file. The seeds come from three encoders (Pillow: palette,
+grey+alpha, RGBA with every blend and dispose operation; ffmpeg; wxMaxima's
+own writer). The target defines `FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION`,
+which makes the reader skip its chunk CRC check, as libpng's fuzzers do:
+otherwise nearly every mutation is refused there. Besides crashes it checks
+that every frame has the canvas's size, the limits hold, and what wxMaxima's
+writer makes of the frames reads back. What it found is in
+`test/unit_tests/test_ApngReader.cpp`:
+
+- A canvas 16 pixels wide and a million tall was accepted (few pixels in
+  all) but couldn't be saved again, since libpng refuses images taller than
+  a million pixels. The reader now limits each side, too.
 
 ## The paste-as-Maxima fuzzer
 
@@ -63,7 +87,7 @@ Clang compiler and `-DWXM_FUZZ=ON`:
 ```bash
 cmake -S . -B build-fuzz -G Ninja \
       -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DWXM_FUZZ=ON
-ninja -C build-fuzz fuzz_wxm fuzz_mathparser fuzz_cmdline fuzz_mathimport
+ninja -C build-fuzz fuzz_wxm fuzz_mathparser fuzz_cmdline fuzz_mathimport fuzz_apng
 ```
 
 For `fuzz_wxm` and `fuzz_mathparser` the whole application (minus `main.cpp`, which holds libFuzzer's own `main()`)

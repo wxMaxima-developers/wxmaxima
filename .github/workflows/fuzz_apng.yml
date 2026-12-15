@@ -1,0 +1,71 @@
+name: fuzz_apng
+
+# Fuzzes the animated-PNG reader (src/ApngReader.cpp) with libFuzzer for a
+# few minutes; see test/fuzz/README.md. An APNG dropped onto a worksheet can
+# come from anywhere. Like fuzz_cmdline this target is built from three files
+# and needs no display, so it is cheap enough to run whenever the reader
+# changes.
+on:
+  schedule:
+    - cron: "0 4 * * 0"    # Sundays, after fuzz_mathimport.yml
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/ApngReader.*'
+      - 'src/Apng.*'
+      - 'test/fuzz/fuzz_apng.cpp'
+      - 'test/fuzz/corpus_apng/**'
+      - '.github/workflows/fuzz_apng.yml'
+  pull_request:
+    paths:
+      - 'src/ApngReader.*'
+      - 'src/Apng.*'
+      - 'test/fuzz/fuzz_apng.cpp'
+      - 'test/fuzz/corpus_apng/**'
+      - '.github/workflows/fuzz_apng.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz_apng:
+    # Pinned: libFuzzer's runtime comes with the clang version's own
+    # libclang-rt package.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout_git
+        uses: actions/checkout@v7
+      - name: install_packages
+        # Caches the downloaded .debs; see the action for why.
+        uses: ./.github/actions/apt-install
+        with:
+          packages: clang-18 libclang-rt-18-dev cmake gettext libwxgtk3.2-dev libfontconfig-dev ninja-build
+      - name: configure
+        run: |
+             cmake -S . -B build-fuzz -G Ninja \
+               -DCMAKE_BUILD_TYPE=Debug \
+               -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_C_COMPILER=clang-18 \
+               -DWXM_FUZZ=ON
+      - name: build
+        run: ninja -C build-fuzz fuzz_apng
+      - name: fuzz
+        run: |
+             export ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:handle_abort=1
+             # libFuzzer grows the corpus in place; keep the checkout clean.
+             mkdir -p /tmp/corpus_apng "$PWD/fuzz-artifacts"
+             cp test/fuzz/corpus_apng/* /tmp/corpus_apng/
+             build-fuzz/src/fuzz_apng -max_total_time=180 -timeout=10 \
+               -artifact_prefix="$PWD/fuzz-artifacts/" -print_final_stats=1 \
+               /tmp/corpus_apng
+      - name: upload_crashes
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-apng-crashes
+          path: fuzz-artifacts/
+          if-no-files-found: ignore

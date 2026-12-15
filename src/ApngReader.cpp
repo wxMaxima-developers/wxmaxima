@@ -107,8 +107,13 @@ bool SplitChunks(const std::vector<unsigned char> &bytes,
     const std::size_t length = GetU32(&bytes[pos]);
     if (length > bytes.size() - pos - 12)
       return false;
+#ifndef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+    // A fuzzer's mutations would almost never get past this, so fuzz_apng
+    // skips it, as libpng's own fuzzers do; every frame handed to wxImage
+    // gets fresh CRCs anyway.
     if (wxm::PngCrc(&bytes[pos + 4], length + 4) != GetU32(&bytes[pos + 8 + length]))
       return false;
+#endif
     ChunkView chunk;
     chunk.type.assign(reinterpret_cast<const char *>(&bytes[pos + 4]), 4);
     chunk.data = &bytes[pos + 8];
@@ -292,6 +297,7 @@ std::vector<wxm::ApngFrame> ReadApngBytes(const std::vector<unsigned char> &byte
   const std::uint64_t canvasWidth = GetU32(ihdr.data());
   const std::uint64_t canvasHeight = GetU32(ihdr.data() + 4);
   if ((canvasWidth == 0) || (canvasHeight == 0) ||
+      (canvasWidth > wxm::apngMaxSide) || (canvasHeight > wxm::apngMaxSide) ||
       (canvasWidth * canvasHeight > wxm::apngMaxCanvasPixels) ||
       (canvasWidth * canvasHeight * frames.size() > wxm::apngMaxTotalPixels))
     return {};

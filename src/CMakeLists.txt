@@ -587,6 +587,16 @@ if(WXM_FUZZ)
     target_link_options(fuzz_cmdline PRIVATE ${WXM_FUZZ_ENGINE})
     target_link_libraries(fuzz_cmdline ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 
+    # The animated-PNG reader needs only wxCore's image code: no display
+    add_executable(fuzz_apng ${FUZZ_DIR}/fuzz_apng.cpp ApngReader.cpp Apng.cpp)
+    target_compile_features(fuzz_apng PUBLIC cxx_std_20)
+    target_include_directories(fuzz_apng PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(fuzz_apng PRIVATE ${WXM_FUZZ_INSTRUMENT})
+    # The reader skips its CRC check then (OSS-Fuzz defines this, too)
+    target_compile_definitions(fuzz_apng PRIVATE FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
+    target_link_options(fuzz_apng PRIVATE ${WXM_FUZZ_ENGINE})
+    target_link_libraries(fuzz_apng ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+
     # So does pasting LaTeX/MathML as Maxima code (plus wxXML)
     add_executable(fuzz_mathimport ${FUZZ_DIR}/fuzz_mathimport.cpp MathImport.cpp)
     target_compile_features(fuzz_mathimport PUBLIC cxx_std_20)

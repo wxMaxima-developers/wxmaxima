@@ -51,6 +51,13 @@ namespace wxm {
 
 //! The largest canvas ReadApng() accepts, in pixels
 constexpr std::size_t apngMaxCanvasPixels = 8192U * 8192U;
+/*! The widest and tallest canvas ReadApng() accepts, in pixels
+
+  libpng itself refuses an image wider or taller than a million pixels, so
+  without a limit like this a file could make frames that can't be saved
+  again (found by fuzz_apng: a 16 x 1048588 canvas).
+*/
+constexpr std::uint32_t apngMaxSide = 16384;
 //! The most frames ReadApng() accepts
 constexpr std::size_t apngMaxFrames = 2000;
 /*! The most pixels all decoded frames together may have
