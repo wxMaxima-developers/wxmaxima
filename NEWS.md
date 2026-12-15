@@ -1,3 +1,11 @@
+# Current development version
+
+## Fixes
+
+- LaTeX export: a line of a code cell that starts with "[", such as the
+  parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
+  number" (GH #2785).
+
 # 26.12.1
 
 This release is mostly about safety and about the LaTeX export, and again

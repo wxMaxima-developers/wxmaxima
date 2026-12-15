@@ -678,7 +678,11 @@ wxString EditorCell::ToTeX() const {
       text = MarkDown.MarkDown(text);
     }
     else {
-      text.Replace(wxS("\n"), wxS("\\\\\n"));
+      // The \relax keeps a line that starts with "[" -- a parallel
+      // assignment like "[x,y]:[1,2]" (GH #2785) -- from being read as the
+      // optional argument of the "\\" before it: "\\" skips the line break
+      // looking for one, and then failed with "Missing number".
+      text.Replace(wxS("\n"), wxS("\\\\\\relax\n"));
       text.Replace(wxS(" "), wxS("\\ "));
     }
     for (const auto &[marker, tex] : special)
