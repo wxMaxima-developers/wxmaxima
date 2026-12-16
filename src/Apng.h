@@ -19,7 +19,8 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 /*! \file
-  Writes animated PNG (APNG) files, for the manual's animated screenshots.
+  Writes animated PNG (APNG) files: the manual's animated screenshots, and
+  animations the user saves (AnimationCell::ToApng()).
 
   Why APNG rather than GIF: an APNG is an ordinary PNG with three extra
   ancillary chunks (acTL, fcTL, fdAT) that a program not knowing them has to
@@ -40,6 +41,10 @@
   fdAT chunks. Every frame after the first only covers the rectangle that
   differs from the frame before (drawn over it, dispose_op NONE), which keeps
   a typing animation small.
+
+  The file is 8-bit RGB, or RGBA if any of the images has an alpha channel
+  or a mask. Unlike GIF, which knows only 256 colours and pixels that are
+  either fully transparent or opaque, nothing is lost that way.
 */
 #ifndef WXM_APNG_H
 #define WXM_APNG_H
@@ -62,6 +67,8 @@ struct ApngFrame {
 
 /*! The smallest rectangle containing every pixel in which two images of the
     same size differ
+
+  Colour and alpha are compared; an image without alpha counts as opaque.
 
   \return an empty rectangle if they are alike (or differ in size)
 */

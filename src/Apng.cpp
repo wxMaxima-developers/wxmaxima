@@ -61,15 +61,22 @@ constexpr std::array<unsigned char, 8> pngSignature = {0x89, 'P', 'N', 'G',
 
 /*! The chunks of the PNG wxImage makes of image
 
-  Always 8-bit RGB without alpha, so that every frame has the IHDR of the
-  still: wx would otherwise pick a format per image.
+  Always 8-bit RGB, or 8-bit RGBA if withAlpha, so that every frame has the
+  IHDR of the still: wx would otherwise pick a format per image, and an
+  fdAT's data is decoded in the format the file's one IHDR names.
 */
-std::vector<PngChunk> EncodePng(const wxImage &source) {
+std::vector<PngChunk> EncodePng(const wxImage &source, bool withAlpha) {
   wxImage image = source.Copy();
-  if (image.HasAlpha())
-    image.ClearAlpha();
-  if (image.HasMask())
-    image.SetMask(false);
+  if (withAlpha) {
+    // InitAlpha() turns a mask into alpha, or makes an opaque alpha channel
+    if (!image.HasAlpha())
+      image.InitAlpha();
+  } else {
+    if (image.HasAlpha())
+      image.ClearAlpha();
+    if (image.HasMask())
+      image.SetMask(false);
+  }
   image.SetOption(wxIMAGE_OPTION_PNG_FORMAT, wxPNG_TYPE_COLOUR);
   image.SetOption(wxIMAGE_OPTION_PNG_BITDEPTH, 8);
   wxMemoryOutputStream stream;
@@ -107,6 +114,14 @@ void WriteChunk(std::vector<unsigned char> &out, const std::string &type,
   PutUint32(out, wxm::PngCrc(typeAndData.data(), typeAndData.size()));
 }
 
+//! A copy of image whose mask, if any, is turned into alpha
+wxImage WithAlpha(const wxImage &image) {
+  wxImage copy = image.Copy();
+  if (copy.HasMask())
+    copy.InitAlpha();
+  return copy;
+}
+
 } // namespace
 
 std::uint32_t wxm::PngCrc(const unsigned char *data, std::size_t length,
@@ -140,15 +155,22 @@ wxRect wxm::DifferingRect(const wxImage &a, const wxImage &b) {
   const int height = a.GetHeight();
   const unsigned char *pa = a.GetData();
   const unsigned char *pb = b.GetData();
+  // An image without alpha counts as opaque
+  const unsigned char *alphaA = a.HasAlpha() ? a.GetAlpha() : nullptr;
+  const unsigned char *alphaB = b.HasAlpha() ? b.GetAlpha() : nullptr;
   int left = width;
   int right = -1;
   int top = height;
   int bottom = -1;
   for (int y = 0; y < height; ++y) {
-    const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(width) * 3;
+    const std::size_t pixelRow = static_cast<std::size_t>(y) * static_cast<std::size_t>(width);
     for (int x = 0; x < width; ++x) {
-      const std::size_t i = row + static_cast<std::size_t>(x) * 3;
-      if ((pa[i] != pb[i]) || (pa[i + 1] != pb[i + 1]) || (pa[i + 2] != pb[i + 2])) {
+      const std::size_t pixel = pixelRow + static_cast<std::size_t>(x);
+      const std::size_t i = pixel * 3;
+      const unsigned char opacityA = alphaA ? alphaA[pixel] : 255;
+      const unsigned char opacityB = alphaB ? alphaB[pixel] : 255;
+      if ((pa[i] != pb[i]) || (pa[i + 1] != pb[i + 1]) || (pa[i + 2] != pb[i + 2]) ||
+          (opacityA != opacityB)) {
         left = std::min(left, x);
         right = std::max(right, x);
         top = std::min(top, y);
@@ -166,9 +188,13 @@ bool wxm::WriteApng(const std::vector<ApngFrame> &frames, const wxImage &still,
   if (frames.empty() || !still.IsOk())
     return false;
   const wxSize size = still.GetSize();
-  for (const auto &frame : frames)
+  // If anything is transparent, every image is written with alpha
+  bool withAlpha = still.HasAlpha() || still.HasMask();
+  for (const auto &frame : frames) {
     if (!frame.image.IsOk() || (frame.image.GetSize() != size))
       return false;
+    withAlpha = withAlpha || frame.image.HasAlpha() || frame.image.HasMask();
+  }
 
   // What each frame of the file draws: the part that changed, and where.
   struct Part {
@@ -179,7 +205,12 @@ bool wxm::WriteApng(const std::vector<ApngFrame> &frames, const wxImage &still,
   parts.push_back({wxRect(wxPoint(0, 0), size), frames.front().delayMs});
   std::vector<std::size_t> sources = {0};
   for (std::size_t i = 1; i < frames.size(); ++i) {
-    const wxRect changed = DifferingRect(frames[i - 1].image, frames[i].image);
+    // A mask isn't seen by DifferingRect(), alpha is
+    const wxImage &before = frames[i - 1].image;
+    const wxImage &now = frames[i].image;
+    const wxRect changed = (before.HasMask() || now.HasMask())
+      ? DifferingRect(WithAlpha(before), WithAlpha(now))
+      : DifferingRect(before, now);
     if (changed.IsEmpty())
       parts.back().delayMs += frames[i].delayMs;
     else {
@@ -188,7 +219,7 @@ bool wxm::WriteApng(const std::vector<ApngFrame> &frames, const wxImage &still,
     }
   }
 
-  const auto stillChunks = EncodePng(still);
+  const auto stillChunks = EncodePng(still, withAlpha);
   if (stillChunks.empty() || (stillChunks.front().type != "IHDR"))
     return false;
 
@@ -207,7 +238,7 @@ bool wxm::WriteApng(const std::vector<ApngFrame> &frames, const wxImage &still,
   std::uint32_t sequence = 0;
   for (std::size_t p = 0; p < parts.size(); ++p) {
     const Part &part = parts[p];
-    const auto chunks = EncodePng(frames[sources[p]].image.GetSubImage(part.rect));
+    const auto chunks = EncodePng(frames[sources[p]].image.GetSubImage(part.rect), withAlpha);
     if (chunks.empty())
       return false;
     std::vector<unsigned char> fctl;

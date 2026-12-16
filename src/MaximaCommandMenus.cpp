@@ -2746,9 +2746,16 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       m_wxMaxima.UpdateToolBar();
     }
   else if(event.GetId() == EventIDs::popid_animation_save){
+      // Animated PNG comes first, and is the default: it keeps every colour
+      // and partial transparency, where GIF has 256 colours. The first
+      // filter is also the one wxGTK takes the extension from.
+      wxString wildcard = _("Animated PNG (*.png)|*.png");
+#if wxUSE_GIF
+      wildcard += wxS("|") + _("GIF image (*.gif)|*.gif");
+#endif
       wxString file = wxFileSelector(_("Save animation to file"), m_wxMaxima.m_lastPath,
-                                     wxS("animation.gif"), wxS("gif"),
-                                     _("GIF image (*.gif)|*.gif"),
+                                     wxS("animation.png"), wxS("png"),
+                                     wildcard,
                                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
       if (file.Length()) {
         auto *animation =
@@ -2756,7 +2763,13 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
         if (animation != nullptr)
           {
             wxBusyCursor crs;
-            animation->ToGif(file);
+            const bool gif = wxFileName(file).GetExt().Lower() == wxS("gif");
+            const wxSize written = gif ? animation->ToGif(file)
+                                       : animation->ToApng(file);
+            if (written == wxDefaultSize)
+              LoggingMessageBox(wxString::Format(_("Could not save the animation to %s."),
+                                                 file),
+                                _("Error"), wxOK | wxICON_ERROR, &m_wxMaxima);
           }
       }
     }

@@ -37,6 +37,7 @@
 #include "BackgroundQueue.cpp"
 #include "ImgCell.cpp"
 #include "AnimationCell.cpp"
+#include "Apng.cpp"
 #include "ImgCellBase.cpp"
 #include "DigitGrouping.cpp"
 #include "StringUtils.cpp"
@@ -121,6 +122,50 @@ SCENARIO("RTF Output of an animation represents its current frame") {
         REQUIRE(decoded.GetSize() == original.GetSize());
       }
     }
+  }
+}
+
+SCENARIO("An animation can be saved as an animated PNG") {
+  wxMemoryBuffer image;
+  image.AppendData(wxmaxima_art_wxmac_doc_png, wxmaxima_art_wxmac_doc_png_size);
+  Configuration config;
+  GroupCell group(&config, GC_TYPE_IMAGE, wxString());
+  GIVEN("An animation with one frame of test data") {
+    AnimationCell cell(&group, &config, image, "png");
+    REQUIRE(cell.IsOk());
+    const wxString file = wxFileName::CreateTempFileName(wxS("wxmapng"));
+    REQUIRE(!file.IsEmpty());
+    WHEN("it is saved as APNG") {
+      const wxSize written = cell.ToApng(file);
+      wxMemoryInputStream originalStream(wxmaxima_art_wxmac_doc_png,
+                                         wxmaxima_art_wxmac_doc_png_size);
+      wxImage original;
+      REQUIRE(original.LoadFile(originalStream, wxBITMAP_TYPE_PNG));
+      THEN("it reports the frame's size") {
+        CHECK(written == original.GetSize());
+      }
+      THEN("the file is a PNG of that size, with an animation control chunk") {
+        wxImage decoded;
+        REQUIRE(decoded.LoadFile(file, wxBITMAP_TYPE_PNG));
+        CHECK(decoded.GetSize() == original.GetSize());
+        // A transparent original stays transparent: no GIF-style mask
+        CHECK(decoded.HasAlpha() == original.HasAlpha());
+        wxFile in(file);
+        std::vector<char> bytes(static_cast<std::size_t>(in.Length()));
+        auto read = in.Read(bytes.data(), bytes.size());
+        REQUIRE(read == static_cast<decltype(read)>(bytes.size()));
+        const std::string content(bytes.begin(), bytes.end());
+        CHECK(content.find("acTL") != std::string::npos);
+        CHECK(content.find("fdAT") != std::string::npos);
+      }
+    }
+    WHEN("the file can't be written") {
+      THEN("it says so") {
+        wxLogNull quiet;
+        CHECK(cell.ToApng(wxS("/nonexistent-dir/x/animation.png")) == wxDefaultSize);
+      }
+    }
+    wxRemoveFile(file);
   }
 }
 

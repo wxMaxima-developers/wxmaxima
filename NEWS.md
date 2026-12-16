@@ -7,6 +7,11 @@
   number" (GH #2785).
 ## New
 
+- "Save Animation..." in an animation's right-click menu can save it as an
+  animated PNG (APNG), which is now the default. Unlike a GIF it keeps every
+  colour and partial transparency; every current browser plays it, and a
+  program that doesn't know APNG shows the frame that was displayed. GIF is
+  still offered.
 - A sidebar "Attachments and Plots" (View → Sidebars) lists the files
   attached to the worksheet and shows thumbnails of its plots and images.
   Clicking an entry jumps to it (unfolding a folded section if needed),

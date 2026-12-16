@@ -81,11 +81,9 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                          _("Shows the image in a window of its own, as large as "
                            "the screen allows (double-click it)"));
       if (worksheet.IsSelected(MC_TYPE_SLIDE)) {
-#ifdef wxUSE_GIF
-  // can only save to animated gif if gif is supported
+        // Always offered: animated PNG needs nothing but PNG support
         popupMenu.Append(EventIDs::popid_animation_save, _("Save Animation..."),
                          wxEmptyString, wxITEM_NORMAL);
-#endif
         popupMenu.Append(EventIDs::popid_copy_animation, _("Copy Animation"),
                          wxEmptyString, wxITEM_NORMAL);
         popupMenu.Append(EventIDs::popid_animation_start, _("Start Animation"),
