@@ -2670,6 +2670,7 @@ are attributes, as the tag used to always look like that."
   (wx-print-variable '$debugmode)
   (wx-print-variable '$engineering_format_floats)
   (wx-print-variable '$wxanimate_autoplay)
+  (wx-print-variable '$wxplot_usesvg)
   (wx-print-variable '$display2d_unicode)
   (wx-print-display2d)
   (wx-print-variable '*alt-display2d*)

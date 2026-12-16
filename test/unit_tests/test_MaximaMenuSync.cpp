@@ -39,6 +39,8 @@
 #include "MaximaMenuSync.h"
 
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
 #include <set>
 #ifndef _WIN32
 #include <unistd.h>
@@ -109,6 +111,38 @@ SCENARIO("The table is internally consistent") {
         REQUIRE(ids.insert(entry.m_menuId).second);
       }
     }
+  }
+}
+
+SCENARIO("Maxima reports every variable the table watches") {
+  // A row whose variable wxMathML.lisp never prints leaves its menu item's
+  // check mark stuck at whatever it was created with.
+  std::ifstream lisp(WXM_MATHML_LISP);
+  REQUIRE(lisp.good());
+  std::stringstream buffer;
+  buffer << lisp.rdbuf();
+  const std::string source = buffer.str();
+  for (const MaximaMenuSyncRow &row : MaximaMenuSyncRows()) {
+    const std::string call =
+      "(wx-print-variable '$" + std::string(row.m_variable.utf8_str()) + ")";
+    INFO(call);
+    REQUIRE(source.find(call) != std::string::npos);
+  }
+}
+
+SCENARIO("wxplot_usesvg toggles the Scalable plots item") {
+  const int id = IdForValue(wxS("wxplot_usesvg"), wxS("true"));
+  WHEN("wxplot_usesvg becomes true") {
+    REQUIRE(SyncMenusToMaximaVariable(g_menubar, wxS("wxplot_usesvg"),
+                                      wxS("true")));
+    THEN("the item is checked")
+      REQUIRE(g_menubar->IsChecked(id));
+  }
+  WHEN("wxplot_usesvg becomes false") {
+    REQUIRE(SyncMenusToMaximaVariable(g_menubar, wxS("wxplot_usesvg"),
+                                      wxS("false")));
+    THEN("the item is unchecked")
+      REQUIRE(!g_menubar->IsChecked(id));
   }
 }
 

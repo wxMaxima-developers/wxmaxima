@@ -40,6 +40,8 @@ const std::vector<MaximaMenuSyncRow> &MaximaMenuSyncRows()
      {{wxS("true"), EventIDs::menu_stringdisp}}},
     {wxS("wxanimate_autoplay"), Kind::CheckedIfEqual,
      {{wxS("true"), EventIDs::menu_animationautostart}}},
+    {wxS("wxplot_usesvg"), Kind::CheckedIfEqual,
+     {{wxS("true"), EventIDs::menu_scalablePlots}}},
     {wxS("engineering_format_floats"), Kind::CheckedIfEqual,
      {{wxS("true"), EventIDs::menu_engineeringFormat}}},
     {wxS("domain"), Kind::CheckedIfEqual,

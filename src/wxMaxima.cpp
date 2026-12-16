@@ -279,6 +279,8 @@ void wxMaxima::ConfigChanged() {
   // The first call renders text, which makes LunaSVG read the name of every
   // font installed on the system.
   wxm::startup::Mark(wxS("checked whether SVG plots can show text"));
+  if (m_MenuBar)
+    m_MenuBar->Enable(EventIDs::menu_scalablePlots, svgRendersText);
   if (svgRendersText && m_configuration.UseSVG())
     m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg t)\n");
   else
@@ -688,6 +690,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::PlotMenu, &m_menuCommands, EventIDs::gp_plot3);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PlotMenu, &m_menuCommands, EventIDs::menu_animationautostart);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PlotMenu, &m_menuCommands, EventIDs::menu_animationframerate);
+  Bind(wxEVT_MENU, &MaximaCommandMenus::PlotMenu, &m_menuCommands, EventIDs::menu_scalablePlots);
   Bind(wxEVT_MENU, &MaximaCommandMenus::PlotMenu, &m_menuCommands, EventIDs::menu_plot_format);
   Bind(wxEVT_MENU, &MaximaCommandMenus::MaximaMenu, &m_menuCommands, EventIDs::menu_soft_restart);
   Bind(wxEVT_MENU, &MaximaCommandMenus::MaximaMenu, &m_menuCommands, EventIDs::menu_kill_dependencies);

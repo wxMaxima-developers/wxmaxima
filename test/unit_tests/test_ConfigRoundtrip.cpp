@@ -361,6 +361,46 @@ static bool ReadMaximaHelpInConsole(const std::vector<std::pair<wxString, long>>
   return cfgRead.MaximaHelpInConsole();
 }
 
+//! Whether scalable plots are on after reading a config holding these entries
+static bool ReadUseSVG(const std::vector<std::pair<wxString, long>> &entries) {
+  const wxString file = wxFileName::CreateTempFileName(wxS("wxm_configtest"));
+  REQUIRE(!file.IsEmpty());
+  {
+    wxFileConfig fileConfig(wxS("wxMaxima"), wxEmptyString, file);
+    for (const auto &entry : entries)
+      fileConfig.Write(entry.first, entry.second);
+    fileConfig.Flush();
+  }
+  wxConfigBase *oldConfig = wxConfig::Get(false);
+  wxConfigBase *fileConfig = new wxFileConfig(wxS("wxMaxima"), wxEmptyString, file);
+  wxConfig::Set(fileConfig);
+  Configuration cfgRead(nullptr, Configuration::temporary);
+  cfgRead.ReadConfig();
+  wxConfig::Set(oldConfig);
+  delete fileConfig;
+  wxRemoveFile(file);
+  return cfgRead.UseSVG();
+}
+
+SCENARIO("Scalable plots are opt-in") {
+  // The SVG renderer refuses to draw some plots at all.
+  GIVEN("a fresh config") {
+    THEN("plots are bitmaps") {
+      CHECK(!ReadUseSVG({}));
+    }
+  }
+  GIVEN("a config written while SVG plots were the default (26.10-26.12)") {
+    THEN("its useSVGPlots=1 is that default, not a choice, and is ignored") {
+      CHECK(!ReadUseSVG({{wxS("useSVGPlots"), 1}}));
+    }
+  }
+  GIVEN("a config in which scalable plots were switched on") {
+    THEN("they stay on") {
+      CHECK(ReadUseSVG({{wxS("scalablePlots"), 1}}));
+    }
+  }
+}
+
 SCENARIO("Old configs keep Maxima's help on the console if they had it there") {
   // Before there was one setting for where help is shown, maximaHelpFormat
   // said where Maxima showed its own help: 0 = console, 1 = sidebar,

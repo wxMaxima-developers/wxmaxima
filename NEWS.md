@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- Scalable (SVG) plots are off by default again: the SVG renderer refuses
+  to draw some plots at all. They can be switched on in the configuration
+  dialog ("Create scalable plots") or for the current session by the new
+  check box "Plot → Scalable plots", which sets `wxplot_usesvg`. The
+  setting is stored under a new name, so the default that 26.10 to 26.12
+  wrote into every configuration doesn't count as a choice.
 - LaTeX export: a line of a code cell that starts with "[", such as the
   parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
   number" (GH #2785).
