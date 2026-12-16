@@ -410,6 +410,7 @@ const wxWindowIDRef EventIDs::gp_plot2(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::gp_plot3(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_animationautostart(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_animationframerate(wxWindow::NewControlId());
+const wxWindowIDRef EventIDs::menu_scalablePlots(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_display(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_soft_restart(wxWindow::NewControlId());
 const wxWindowIDRef EventIDs::menu_kill_dependencies(wxWindow::NewControlId());

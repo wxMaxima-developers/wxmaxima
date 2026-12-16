@@ -1607,6 +1607,10 @@ if(TARGET wxmTestApp)
         test_MaximaMenuSync.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
         $<TARGET_OBJECTS:wxmTestApp>)
     target_compile_features(test_MaximaMenuSync PUBLIC cxx_std_20)
+    # Checked against the table: Maxima only reports the variables
+    # wxMathML.lisp prints.
+    target_compile_definitions(test_MaximaMenuSync PRIVATE
+        WXM_MATHML_LISP="${CMAKE_SOURCE_DIR}/src/wxMathML.lisp")
     target_link_libraries(test_MaximaMenuSync PRIVATE
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME MaximaMenuSync

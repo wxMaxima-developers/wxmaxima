@@ -105,6 +105,11 @@ void MaximaCommandMenus::PlotMenu(wxCommandEvent &event) {
       m_wxMaxima.MenuCommand(wxS("wxanimate_autoplay:true$"));
     else
       m_wxMaxima.MenuCommand(wxS("wxanimate_autoplay:false$"));
+  } else if (event.GetId() == EventIDs::menu_scalablePlots) {
+    if (event.IsChecked())
+      m_wxMaxima.MenuCommand(wxS("wxplot_usesvg:true$"));
+    else
+      m_wxMaxima.MenuCommand(wxS("wxplot_usesvg:false$"));
   } else if (event.GetId() == EventIDs::menu_animationframerate) {
     m_wxMaxima.CommandWiz(_("Enter new animation frame rate [Hz, integer]:"),
                           wxEmptyString, wxEmptyString,

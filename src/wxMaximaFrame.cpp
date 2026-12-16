@@ -2047,6 +2047,13 @@ void wxMaximaFrame::SetupPlotMenu() {
                                 "started or only by clicking on it."));
   m_PlotMenu->Append(EventIDs::menu_animationframerate, _("Animation framerate..."),
                      _("Set the frame rate for animations."));
+  // Sets wxplot_usesvg; the check mark follows that variable
+  // (MaximaMenuSync). wxMaxima::ConfigChanged() disables it where the SVG
+  // renderer can't draw text, as a plot would lose its labels there.
+  m_PlotMenu->AppendCheckItem(EventIDs::menu_scalablePlots, _("Scalable plots"),
+                              _("Create new plots as SVG, which stays sharp "
+                                "at any size. Some plots the SVG renderer "
+                                "cannot draw at all."));
   m_MenuBar->Append(m_PlotMenu, _("&Plot"));
 }
 

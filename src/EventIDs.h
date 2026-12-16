@@ -452,6 +452,8 @@ public:
   static const wxWindowIDRef gp_plot3;
   static const wxWindowIDRef menu_animationautostart;
   static const wxWindowIDRef menu_animationframerate;
+  //! Plot menu: switches wxplot_usesvg (scalable plots)
+  static const wxWindowIDRef menu_scalablePlots;
   static const wxWindowIDRef menu_display;
   static const wxWindowIDRef menu_soft_restart;
   static const wxWindowIDRef menu_kill_dependencies;
