@@ -438,7 +438,7 @@ jobs:
         # label (already a required step) and "needs_posix" label (the sh/xmllint/
         # unzip tests, which cannot run on Windows) are excluded; timeout-minutes
         # is a hard ceiling.
-        timeout-minutes: 35
+        timeout-minutes: 60
         # WXM_STDIO_DEBUG_LOG: diagnostic tracing for the still-unexplained
         # wxmaxima_version_string flake (see the wxmaxima-packaging skill's
         # long investigation -- this env var is the only thing that turns it
@@ -461,7 +461,7 @@ jobs:
                 Start-Sleep -Seconds 20
                 $now = Get-Date
                 $all = Get-CimInstance Win32_Process
-                $old = $all | Where-Object { $_.Name -eq 'wxmaxima.exe' -and ($now - $_.CreationDate).TotalSeconds -gt 90 }
+                $old = $all | Where-Object { $_.Name -eq 'wxmaxima.exe' -and ($now - $_.CreationDate).TotalSeconds -gt 200 }
                 if ($old) {
                   $lines = @("[watchdog $($now.ToString('HH:mm:ss.fff'))] long-running wxmaxima.exe; snapshot:")
                   $lines += $all | Where-Object { $_.Name -match 'wxmaxima|maxima|sbcl|gnuplot|cmd|ctest|cmake|conhost' } |
@@ -484,8 +484,9 @@ jobs:
                 }
               }
             } -ArgumentList "$env:GITHUB_WORKSPACE\wxm_watchdog.log"
-            # DIAGNOSTIC ONLY: repeat the two tests that hang intermittently.
-            ctest -R "^(tex_export_all-celltypes|tutorial_displaying3DCurves)$" -j 2 --repeat until-fail:10 --timeout 200 --output-on-failure
+            # DIAGNOSTIC ONLY: the whole suite twice, so that one of the
+            # batch runs that hang intermittently gets caught by the watchdog.
+            ctest -LE "unittest|needs_posix" -E "multithreadtest" -j 2 --repeat until-fail:2 --timeout 300 --output-on-failure
             Stop-Job $watch
             cd ..
             cd ..
