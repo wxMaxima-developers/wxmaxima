@@ -1312,6 +1312,23 @@ bool ContainsScrollingMatrix(const Cell *list,
   return false;
 }
 
+/*! Write an animation for the HTML export and add its <img> tag to output.
+
+  The animation is written as an animated PNG (APNG): unlike a GIF it keeps
+  every colour and the alpha channel, and every current browser plays it. A
+  browser too old for APNG still shows the PNG's default image, which
+  AnimationCell::ToApng() makes the frame the worksheet displays.
+ */
+void ExportAnimation(wxString &output, AnimationCell &animation,
+                     const wxString &imgDir, const wxString &filename,
+                     const wxString &filename_encoded, int count) {
+  animation.ToApng(imgDir + wxS("/") + filename +
+                   wxString::Format(wxS("_%d.png"), count));
+  output << HtmlImageTag(filename_encoded, count, wxS(".png"),
+                         /*widthPx=*/-1, _("Animated Diagram"),
+                         /*withBreak=*/false);
+}
+
 /*! Render one output chunk (equation, image, animation or plain text).
 
   Writes any image file into imgDir and appends the matching <img> tag, an
@@ -1326,11 +1343,8 @@ void ExportOutputChunk(wxString &output, std::unique_ptr<Cell> chunk,
   auto *const animation = dynamic_cast<AnimationCell *>(chunk.get());
   auto *const image = dynamic_cast<ImgCellBase *>(chunk.get());
   if (animation != nullptr) {
-    animation->ToGif(imgDir + wxS("/") + filename +
-                     wxString::Format(wxS("_%d.gif"), count));
-    output << HtmlImageTag(filename_encoded, count, wxS(".gif"),
-                           /*widthPx=*/-1, _("Animated Diagram"),
-                           /*withBreak=*/false);
+    ExportAnimation(output, *animation, imgDir, filename, filename_encoded,
+                    count);
   } else if (image == nullptr) {
     // Split off a leading output label (e.g. "(%o1)") so it can be shown
     // beside the content rather than fed to the math renderer.
@@ -1659,11 +1673,8 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                << wxS("\n");
         output << wxS("<br>\n");
         if (auto *animation = dynamic_cast<AnimationCell *>(tmp.GetOutput())) {
-          animation->ToGif(imgDir + wxS("/") + filename +
-                           wxString::Format(wxS("_%d.gif"), count));
-          output << HtmlImageTag(filename_encoded, count, wxS(".gif"),
-                                 /*widthPx=*/-1, _("Animated Diagram"),
-                                 /*withBreak=*/false);
+          ExportAnimation(output, *animation, imgDir, filename,
+                          filename_encoded, count);
         } else {
           ImgCellBase *imgCell = dynamic_cast<ImgCellBase *>(out);
           wxASSERT(imgCell);
@@ -1811,7 +1822,7 @@ const wxStringCharType *ImageMimeType(const wxString &ext) {
   HtmlImageTag() always names a file `<prefix>_htmlimg/<prefix>_<N><ext>` in
   the HTML text, while ExportCodeCell()/ExportOtherCell() always write the
   real file (via Svgout, CopyToFile, ImgCellBase::ToImageFile or
-  AnimationCell::ToGif) as `<imgDir>/<prefix>_<N><ext>` -- flat, without the
+  AnimationCell::ToApng) as `<imgDir>/<prefix>_<N><ext>` -- flat, without the
   "_htmlimg" component, which only matters for the on-disk exporter's
   relative HTML path. The two share the same basename, so no knowledge of
   the exact prefix is needed here: take whatever comes after the last "/" in
