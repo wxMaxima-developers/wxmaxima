@@ -117,6 +117,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab8ca0598a393ff19b96a40aacdadc2b3"><td class="memItemLeft" align="right" valign="top"><a id="ab8ca0598a393ff19b96a40aacdadc2b3" name="ab8ca0598a393ff19b96a40aacdadc2b3"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, <a class="el" href="classConfiguration.html">Configuration</a> *config, const wxString &amp;image, bool remove)</td></tr>
 <tr class="separator:ab8ca0598a393ff19b96a40aacdadc2b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0eb44fdbe3bb8e76e58e69a3c5f49887"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#a0eb44fdbe3bb8e76e58e69a3c5f49887">AnimationCell</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, <a class="el" href="classConfiguration.html">Configuration</a> *config, const std::vector&lt; wxImage &gt; &amp;frames, double framerate)</td></tr>
+<tr class="memdesc:a0eb44fdbe3bb8e76e58e69a3c5f49887"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> constructor that takes the frames as images.  <br /></td></tr>
+<tr class="separator:a0eb44fdbe3bb8e76e58e69a3c5f49887"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a733d437da5b1d2a40b5cf2b4029bd6c1"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#a733d437da5b1d2a40b5cf2b4029bd6c1">Copy</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>) const override</td></tr>
 <tr class="memdesc:a733d437da5b1d2a40b5cf2b4029bd6c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a copy of this cell.  <br /></td></tr>
 <tr class="separator:a733d437da5b1d2a40b5cf2b4029bd6c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -937,7 +940,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac5181b74de13fef5b1a148fd512fbd25" name="ac5181b74de13fef5b1a148fd512fbd25"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac5181b74de13fef5b1a148fd512fbd25">&#9670;&#160;</a></span>AnimationCell()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5181b74de13fef5b1a148fd512fbd25">&#9670;&#160;</a></span>AnimationCell() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -981,6 +984,54 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
     <tr><td class="paramname">config</td><td><a class="el" href="classA.html">A</a> pointer to the pointer to the configuration storage of the worksheet this cell belongs to. </td></tr>
     <tr><td class="paramname">attachments</td><td>Where the images of this animation can be found: a .wxmx file, the attachments of a self-contained XML document, or empty for the file system. </td></tr>
     <tr><td class="paramname">group</td><td>The parent <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a> this cell belongs to. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0eb44fdbe3bb8e76e58e69a3c5f49887" name="a0eb44fdbe3bb8e76e58e69a3c5f49887"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eb44fdbe3bb8e76e58e69a3c5f49887">&#9670;&#160;</a></span>AnimationCell() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">AnimationCell::AnimationCell </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>group</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>config</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; wxImage &gt; &amp;&#160;</td>
+          <td class="paramname"><em>frames</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>framerate</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> constructor that takes the frames as images. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">framerate</td><td>the frame rate in Hz, as the variable wxanimate_framerate would set it </td></tr>
   </table>
   </dd>
 </dl>
