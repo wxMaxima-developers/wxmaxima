@@ -399,6 +399,19 @@ target_link_libraries(test_Apng PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME Apng
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Apng>")
 
+# The animated-PNG reader: round trip through the writer, and hand-made files
+# for blending, disposal and the size limits. GUI-free.
+add_executable(test_ApngReader
+    test_ApngReader.cpp ${CMAKE_SOURCE_DIR}/src/ApngReader.cpp
+    ${CMAKE_SOURCE_DIR}/src/Apng.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_ApngReader PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_ApngReader PRIVATE ${wxWidgets_LIBRARIES})
+target_compile_definitions(test_ApngReader PRIVATE
+    WXM_APNG_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/apng_palette_pillow.png")
+add_test(NAME ApngReader
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ApngReader>")
+
 # --language has to be found before the command line is parsed, since the
 # parser's own messages need the language; that look at the arguments is a
 # pure string function. GUI-free.
@@ -900,7 +913,8 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     # The .wxm the wxm_loads_in_maxima test loads into Maxima (GH #1907)
     target_compile_definitions(test_WXMRoundtrip PRIVATE
-        WXM_INJECTION_SAMPLE="${CMAKE_SOURCE_DIR}/test/wxm_comment_injection.wxm")
+        WXM_INJECTION_SAMPLE="${CMAKE_SOURCE_DIR}/test/wxm_comment_injection.wxm"
+        WXM_APNG_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/apng_palette_pillow.png")
     add_test(NAME WXMRoundtrip
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WXMRoundtrip>")
 

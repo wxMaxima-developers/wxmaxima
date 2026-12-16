@@ -82,6 +82,15 @@ AnimationCell::AnimationCell(GroupCell *group, Configuration *config,
     wxRemoveFile(image);
 }
 
+AnimationCell::AnimationCell(GroupCell *group, Configuration *config,
+                             const std::vector<wxImage> &frames,
+                             double framerate)
+  : AnimationCell(group, config, framerate) {
+  m_images.reserve(frames.size());
+  for (const auto &frame : frames)
+    m_images.push_back(std::make_shared<Image>(m_configuration, wxBitmap(frame)));
+}
+
 AnimationCell::AnimationCell(GroupCell *group, const AnimationCell &cell)
   : AnimationCell(group, cell.m_configuration) {
   CopyCommonData(cell);

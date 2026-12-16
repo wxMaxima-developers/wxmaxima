@@ -64,6 +64,13 @@ public:
   //! A constructor that loads the compressed file from a wxMemoryBuffer
   AnimationCell(GroupCell *group, Configuration *config, const wxMemoryBuffer &image, const wxString &type);
   AnimationCell(GroupCell *group, Configuration *config, const wxString &image, bool remove);
+  /*! A constructor that takes the frames as images
+
+    \param framerate the frame rate in Hz, as the variable wxanimate_framerate
+           would set it
+  */
+  AnimationCell(GroupCell *group, Configuration *config,
+                const std::vector<wxImage> &frames, double framerate);
   std::unique_ptr<Cell> Copy(GroupCell *group) const override;
   void operator=(const AnimationCell&) = delete;
   AnimationCell(const AnimationCell&) = delete;
