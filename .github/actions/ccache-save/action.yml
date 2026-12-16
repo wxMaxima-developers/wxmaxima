@@ -44,3 +44,46 @@ runs:
       with:
         path: ${{ env.CCACHE_DIR }}
         key: ${{ env.WXM_CCACHE_KEY }}
+    - name: delete the ccache this one replaces
+      # Every save on main is under a new key (the run id is part of it), so
+      # without this each push to main left one more generation of every
+      # job's cache behind: about 5 GB a push, against a 10 GB quota for the
+      # whole repository. GitHub then evicts the least recently used caches,
+      # and those were as often the prebuilt wxWidgets of the Windows jobs
+      # (a 35 to 45 minute rebuild for minGW, every branch, until main
+      # rebuilt it) as the stale ccache generations (2026-12-16: 20 minGW
+      # wxWidgets rebuilds in a week). Only main's caches are touched, and
+      # only once this run's own cache is known to be saved.
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+      run: |
+        if [ -z "${WXM_CCACHE_PREFIX:-}" ]; then
+          echo "::warning::No WXM_CCACHE_PREFIX; was ./.github/actions/ccache run?"
+          exit 0
+        fi
+        if ! command -v gh > /dev/null; then
+          echo "::warning::gh not found; the previous ccache stays until GitHub evicts it."
+          exit 0
+        fi
+        # "key" matches by prefix here.
+        if ! keys=$(gh api -X GET "repos/$REPO/actions/caches" \
+              -f key="$WXM_CCACHE_PREFIX" -f ref=refs/heads/main -F per_page=100 \
+              --jq '.actions_caches[].key'); then
+          echo "::warning::Could not list the caches (does the job have actions: write?)."
+          exit 0
+        fi
+        if ! printf '%s\n' "$keys" | grep -qxF "$WXM_CCACHE_KEY"; then
+          # The save failed or has not shown up yet: keep the old cache
+          # rather than leaving the next run nothing to start from.
+          echo "::warning::$WXM_CCACHE_KEY is not listed; keeping the older caches."
+          exit 0
+        fi
+        for key in $keys; do
+          [ "$key" = "$WXM_CCACHE_KEY" ] && continue
+          echo "Deleting $key"
+          gh api -X DELETE "repos/$REPO/actions/caches?key=$key&ref=refs/heads/main" > /dev/null \
+            || echo "::warning::Could not delete $key."
+        done

@@ -16,6 +16,9 @@ permissions:
 
 jobs:
   setup_cygwin:
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: windows-latest
     steps:
       # Runs before setup_cygwin on purpose: cygwin-install-action puts its own

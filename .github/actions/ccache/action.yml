@@ -15,7 +15,9 @@ description: >
 #
 # Only runs on main save a cache (see ccache-save); a pull request restores
 # main's, which is what it differs least from. That keeps branches from
-# filling the repository's 10 GB cache quota.
+# filling the repository's 10 GB cache quota. ccache-save also deletes the
+# cache it replaces, so each job keeps exactly one: the job needs
+# `actions: write` for that.
 #
 # The ccache must be installed by the job itself (apt-install, brew, port,
 # MSYS2, Cygwin or choco), since each toolchain needs its own build of it,
@@ -65,6 +67,9 @@ runs:
         prefix="ccache-v1-${RUNNER_OS}-${RUNNER_ARCH}-${KEY}-"
         echo "dir=$dir" >> "$GITHUB_OUTPUT"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+        # For ccache-save, which deletes every other cache with this prefix
+        # once it has saved this run's.
+        echo "WXM_CCACHE_PREFIX=$prefix" >> "$GITHUB_ENV"
         # A key no other run uses, so that every run on main can save. The
         # newest one is found by prefix.
         echo "key=${prefix}${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"

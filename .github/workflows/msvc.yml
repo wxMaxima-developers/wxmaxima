@@ -53,7 +53,12 @@ jobs:
           # ${{ env.WXVERSION }}, not PowerShell's ${env:WXVERSION}: a key is not
           # run by a shell, so the latter stayed literal text and a version bump
           # restored the previous version's build from this version-less path.
-          key: ${{ runner.os }}-build-msvc-${{ env.cache-name }}-${{ env.WXVERSION }}-0
+          # The same key as compile_windows.yml's MSVC job, which builds
+          # wxWidgets with exactly the same commands: two copies of a 640 MB
+          # build used to count twice against the repository's 10 GB cache
+          # quota. Keep the two build steps identical, or give them
+          # different keys again.
+          key: ${{ runner.os }}-build-msvc-${{ env.cache-name }}-${{ env.WXVERSION }}-1
       - name: wxWidgets
         run: |
              if (Test-Path wxwidgets-source) { echo "wxWidgets already present"} else {

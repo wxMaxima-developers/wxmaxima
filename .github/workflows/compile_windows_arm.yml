@@ -40,6 +40,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write  # for softprops/action-gh-release to attach the ARM64 ZIP
+      actions: write  # ccache-save deletes the cache it replaces
     # MSYS2 shells emit a normal (non-fatal) message on first login; make bash
     # strict so a real error still fails the step.
     defaults:

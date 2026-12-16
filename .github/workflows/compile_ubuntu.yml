@@ -54,6 +54,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write  # for softprops/action-gh-release to attach the .deb to a release
+      actions: write  # ccache-save deletes the cache it replaces
 
     steps:
       - name: Checkout_git
@@ -212,6 +213,9 @@ jobs:
     # affected test and turn the job red; undefined-behavior findings are
     # printed to the log and reported as a warning annotation, but do not
     # fail the job (yet).
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: ubuntu-latest
     timeout-minutes: 180
 
@@ -278,6 +282,9 @@ jobs:
     # prevent. A race in a unit test turns the job red; the integration tests,
     # which start a real Maxima, are only reported for now (as a warning
     # annotation), until they have been seen to run clean.
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -342,6 +349,9 @@ jobs:
              fi
 
   compile_with_non_default_options:
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -399,6 +409,9 @@ jobs:
     # change uses one it doesn't (std::format being the notable example).
     # Every other job uses a newer compiler, so without it such a change
     # would only break for the people building on Debian 12.
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: ubuntu-24.04
     timeout-minutes: 30
 
@@ -436,6 +449,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write  # for softprops/action-gh-release to attach the .deb to a release
+      actions: write  # ccache-save deletes the cache it replaces
 
     steps:
       - name: Checkout_git

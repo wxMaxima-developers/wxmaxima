@@ -63,6 +63,9 @@ env:
 
 jobs:
   export:
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
