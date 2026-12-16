@@ -339,13 +339,14 @@ var searchData=
   ['menu_5fpane_5fxmlinspector_336',['menu_pane_xmlInspector',['../classEventIDs.html#a6a7c0f2fd3d79548e0838db7a081293c',1,'EventIDs']]],
   ['menu_5fpaste_5fmath_5fas_5fmaxima_337',['menu_paste_math_as_maxima',['../classEventIDs.html#a58784bbbfbb742725511faac6a998ae9',1,'EventIDs']]],
   ['menu_5fregister_5fwxmx_5fdifftool_338',['menu_register_wxmx_difftool',['../classEventIDs.html#a97e33ce1978bb91ab9a9e76cb1b0a854',1,'EventIDs']]],
-  ['menu_5fsymbolshortcut_339',['menu_symbolShortcut',['../classEventIDs.html#ade2d826aec2e35e5cd70490a751f54de',1,'EventIDs']]],
-  ['menu_5ftroubleshooting_340',['menu_troubleshooting',['../classEventIDs.html#ac1c7fd37b043d22be142315cbeb9d29d',1,'EventIDs']]],
-  ['minpaperscale_341',['MinPaperScale',['../classMatrCell.html#a79a707cd6ad81427f96507217a69e780',1,'MatrCell']]],
-  ['missingwidth_342',['missingWidth',['../struct__wxPdfCjkFontDesc.html#abff4e849f5f11fa26e60a19200d8fd79',1,'_wxPdfCjkFontDesc::missingWidth()'],['../struct__wxPdfCoreFontDesc.html#ad4cf155a74a423cfc2b1e23627ff58ce',1,'_wxPdfCoreFontDesc::missingWidth()']]],
-  ['modifiers_343',['modifiers',['../structwxm_1_1AnimationStep.html#a56118a75156698e406db47045f61f90d',1,'wxm::AnimationStep']]],
-  ['ms_344',['ms',['../structwxm_1_1AnimationStep.html#af7be35d551ffbf56417c0e577f590097',1,'wxm::AnimationStep']]],
-  ['ms_5ffilesystem_345',['ms_fileSystem',['../classwxPdfImage.html#a0d7f0b79cfd21cd65fdd895b935ba585',1,'wxPdfImage']]],
-  ['ms_5fwinencoding_346',['ms_winEncoding',['../classwxPdfFontData.html#ac03dbb4bca42a431e60ebc95a69e8a1f',1,'wxPdfFontData']]],
-  ['mux_5fout_347',['mux_out',['../classmux__using__with.html#a6258515f40573285292fdb0b9663c422',1,'mux_using_with']]]
+  ['menu_5fscalableplots_339',['menu_scalablePlots',['../classEventIDs.html#aae76b8bbfc532f87c8ad68a3b62244dd',1,'EventIDs']]],
+  ['menu_5fsymbolshortcut_340',['menu_symbolShortcut',['../classEventIDs.html#ade2d826aec2e35e5cd70490a751f54de',1,'EventIDs']]],
+  ['menu_5ftroubleshooting_341',['menu_troubleshooting',['../classEventIDs.html#ac1c7fd37b043d22be142315cbeb9d29d',1,'EventIDs']]],
+  ['minpaperscale_342',['MinPaperScale',['../classMatrCell.html#a79a707cd6ad81427f96507217a69e780',1,'MatrCell']]],
+  ['missingwidth_343',['missingWidth',['../struct__wxPdfCjkFontDesc.html#abff4e849f5f11fa26e60a19200d8fd79',1,'_wxPdfCjkFontDesc::missingWidth()'],['../struct__wxPdfCoreFontDesc.html#ad4cf155a74a423cfc2b1e23627ff58ce',1,'_wxPdfCoreFontDesc::missingWidth()']]],
+  ['modifiers_344',['modifiers',['../structwxm_1_1AnimationStep.html#a56118a75156698e406db47045f61f90d',1,'wxm::AnimationStep']]],
+  ['ms_345',['ms',['../structwxm_1_1AnimationStep.html#af7be35d551ffbf56417c0e577f590097',1,'wxm::AnimationStep']]],
+  ['ms_5ffilesystem_346',['ms_fileSystem',['../classwxPdfImage.html#a0d7f0b79cfd21cd65fdd895b935ba585',1,'wxPdfImage']]],
+  ['ms_5fwinencoding_347',['ms_winEncoding',['../classwxPdfFontData.html#ac03dbb4bca42a431e60ebc95a69e8a1f',1,'wxPdfFontData']]],
+  ['mux_5fout_348',['mux_out',['../classmux__using__with.html#a6258515f40573285292fdb0b9663c422',1,'mux_using_with']]]
 ];
