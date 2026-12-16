@@ -45,7 +45,9 @@ jobs:
     name: Compile using minGW
     permissions:
       contents: write  # for actions/create-release to create a release
-      actions: read    # SignPath's connector reads the job details + artifact
+      # SignPath's connector reads the job details + artifact (read), and
+      # ccache-save deletes the cache it replaces (write).
+      actions: write
     runs-on: windows-latest
     outputs:
       # Consumed by the sign_windows job below: SignPath does not receive the
@@ -651,6 +653,8 @@ jobs:
           # ${{ env.WXVERSION }}, not PowerShell's ${env:WXVERSION}: a key is not
           # run by a shell, so the latter stayed literal text and a version bump
           # restored the previous version's build from this version-less path.
+          # Shared with msvc.yml, which builds wxWidgets the same way; keep
+          # the two build steps identical, or give them different keys.
           key: ${{ runner.os }}-build-msvc-${{ env.cache-name }}-${{ env.WXVERSION }}-1
       - name: wxWidgets
         run: |

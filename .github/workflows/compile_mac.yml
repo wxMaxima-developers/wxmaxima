@@ -25,6 +25,7 @@ jobs:
     runs-on: macos-latest
     permissions:
       contents: write  # for softprops/action-gh-release to attach the dmg to a release
+      actions: write  # ccache-save deletes the cache it replaces
 
     steps:
       - name: Checkout wxMaxima from git
@@ -140,6 +141,9 @@ jobs:
              cpack -G DragNDrop||cpack -G DragNDrop||cpack -G DragNDrop||cpack -G DragNDrop
 
   compile_macports:
+    permissions:
+      contents: read
+      actions: write  # ccache-save deletes the cache it replaces
     runs-on: macos-latest
 
     steps:
