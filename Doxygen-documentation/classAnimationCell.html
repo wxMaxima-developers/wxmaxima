@@ -190,6 +190,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetDisplayedIndex</b>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>ToGif</b> (const wxString &amp;file)</td></tr>
 <tr class="memdesc:af49cb231c9d88997b57b1df514b26c2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the whole animation as animated gif. <br /></td></tr>
 <tr class="separator:af49cb231c9d88997b57b1df514b26c2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a819269b756840867cdc74ec0ce4ae20d"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#a819269b756840867cdc74ec0ce4ae20d">ToApng</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:a819269b756840867cdc74ec0ce4ae20d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the whole animation as animated PNG (APNG)  <br /></td></tr>
+<tr class="separator:a819269b756840867cdc74ec0ce4ae20d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1a0b185116abc1e95122be992c30d849"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAnimationCell.html#a1a0b185116abc1e95122be992c30d849">CopyToClipboard</a> () const override</td></tr>
 <tr class="memdesc:a1a0b185116abc1e95122be992c30d849"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the cell to the system's clipboard.  <br /></td></tr>
 <tr class="separator:a1a0b185116abc1e95122be992c30d849"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -4462,6 +4465,28 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 <p>Whether delimiters around this LaTeX need to grow with their contents. </p>
 <p>True if tex contains something taller than a line of text: a fraction, a big operator, a root, a matrix or growing delimiters of its own. Only then are \left( ... \right) worth their extra markup; around a plain x+1 they only add noise. </p>
+
+</div>
+</div>
+<a id="a819269b756840867cdc74ec0ce4ae20d" name="a819269b756840867cdc74ec0ce4ae20d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a819269b756840867cdc74ec0ce4ae20d">&#9670;&#160;</a></span>ToApng()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxSize AnimationCell::ToApng </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exports the whole animation as animated PNG (APNG) </p>
+<p>Unlike <a class="el" href="classAnimationCell.html#af49cb231c9d88997b57b1df514b26c2d" title="Exports the whole animation as animated gif.">ToGif()</a> this keeps every colour and partial transparency. <a class="el" href="classA.html">A</a> program that doesn't know APNG shows the frame the animation currently displays.</p>
+<dl class="section return"><dt>Returns</dt><dd>the size of that frame, or wxDefaultSize if writing failed </dd></dl>
 
 </div>
 </div>

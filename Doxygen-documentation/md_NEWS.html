@@ -81,6 +81,7 @@ Fixes</h1>
 <h1><a class="anchor" id="autotoc_md1200"></a>
 New</h1>
 <ul>
+<li>"Save Animation..." in an animation's right-click menu can save it as an animated PNG (APNG), which is now the default. Unlike a GIF it keeps every colour and partial transparency; every current browser plays it, and a program that doesn't know APNG shows the frame that was displayed. GIF is still offered.</li>
 <li><a class="el" href="classA.html">A</a> sidebar "Attachments and Plots" (View → Sidebars) lists the files attached to the worksheet and shows thumbnails of its plots and images. Clicking an entry jumps to it (unfolding a folded section if needed), double-clicking opens the file or shows the plot enlarged. It costs nothing while it is closed: it then doesn't even look at the worksheet.</li>
 <li>The Windows builds speak the user's language again: their build machine lacked gettext, so 26.12.1 and earlier Windows releases contained no translations at all (GH discussion #2784).</li>
 <li>The window a double-click on a plot opens can fit the plot to its width or its height instead of showing all of it, so a plot much wider than high can be read by scrolling sideways (the mouse wheel then scrolls sideways, too). Its status bar says how much the plot is enlarged and, if that is a lot, why it may not show more detail: a bitmap plot only gets blurrier, and an SVG plot's curves still consist of the points <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> computed (<code>nticks</code>, <code>adapt_depth</code>).</li>

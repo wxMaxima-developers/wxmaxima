@@ -11,9 +11,9 @@
 <!-- Node1 -->
 <g id="node1" class="node">
 <title>Node1</title>
-<g id="a_node1"><a xlink:title="Writes animated PNG (APNG) files, for the manual&#39;s animated screenshots.">
-<polygon fill="#999999" stroke="#666666" points="925,-250 857,-250 857,-231 925,-231 925,-250"/>
-<text text-anchor="middle" x="891" y="-238" font-family="Helvetica,sans-Serif" font-size="10.00">src/Apng.h</text>
+<g id="a_node1"><a xlink:title="Writes animated PNG (APNG) files: the manual&#39;s animated screenshots, and animations the user saves (A...">
+<polygon fill="#999999" stroke="#666666" points="1006,-250 938,-250 938,-231 1006,-231 1006,-250"/>
+<text text-anchor="middle" x="972" y="-238" font-family="Helvetica,sans-Serif" font-size="10.00">src/Apng.h</text>
 </a>
 </g>
 </g>
@@ -29,8 +29,8 @@
 <!-- Node1&#45;&gt;Node2 -->
 <g id="edge1" class="edge">
 <title>Node1&#45;&gt;Node2</title>
-<path fill="none" stroke="#63b8ff" d="M863.17,-226.78C838.47,-215.49 803.07,-199.31 781.63,-189.52"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="861.84,-230.02 872.39,-230.99 864.75,-223.65 861.84,-230.02"/>
+<path fill="none" stroke="#63b8ff" d="M931.02,-228.19C898.69,-219.24 852.44,-206.4 812,-195 805.78,-193.25 799.13,-191.36 792.79,-189.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="930.44,-231.66 941.01,-230.95 932.3,-224.91 930.44,-231.66"/>
 </g>
 <!-- Node3 -->
 <g id="node3" class="node">
@@ -44,24 +44,39 @@
 <!-- Node1&#45;&gt;Node3 -->
 <g id="edge2" class="edge">
 <title>Node1&#45;&gt;Node3</title>
-<path fill="none" stroke="#63b8ff" d="M891,-220.66C891,-210.24 891,-197.8 891,-189.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="887.5,-220.87 891,-230.87 894.5,-220.87 887.5,-220.87"/>
+<path fill="none" stroke="#63b8ff" d="M951.71,-224.85C936.37,-213.77 915.82,-198.93 903,-189.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="949.89,-227.85 960.05,-230.87 953.99,-222.18 949.89,-227.85"/>
 </g>
 <!-- Node18 -->
 <g id="node18" class="node">
 <title>Node18</title>
-<g id="a_node18"><a xlink:href="test__Apng_8cpp.html" target="_top" xlink:title="Tests for the animated&#45;PNG writer (Apng.h).">
-<polygon fill="white" stroke="#666666" points="1087,-195 979,-195 979,-165 1087,-165 1087,-195"/>
-<text text-anchor="start" x="987" y="-183" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="1033" y="-172" font-family="Helvetica,sans-Serif" font-size="10.00">_Apng.cpp</text>
+<g id="a_node18"><a xlink:href="AnimationCell_8cpp.html" target="_top" xlink:title="This file defines the class AnimationCell.">
+<polygon fill="white" stroke="#666666" points="1128.5,-189.5 979.5,-189.5 979.5,-170.5 1128.5,-170.5 1128.5,-189.5"/>
+<text text-anchor="middle" x="1054" y="-177.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/cells/AnimationCell.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node18 -->
 <g id="edge19" class="edge">
 <title>Node1&#45;&gt;Node18</title>
-<path fill="none" stroke="#63b8ff" d="M921.15,-227.08C943.91,-217.7 975.17,-204.82 998.86,-195.06"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="919.56,-223.95 911.65,-230.99 922.23,-230.42 919.56,-223.95"/>
+<path fill="none" stroke="#63b8ff" d="M992.54,-224.85C1008.07,-213.77 1028.87,-198.93 1041.85,-189.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="990.21,-222.21 984.1,-230.87 994.27,-227.91 990.21,-222.21"/>
+</g>
+<!-- Node19 -->
+<g id="node19" class="node">
+<title>Node19</title>
+<g id="a_node19"><a xlink:href="test__Apng_8cpp.html" target="_top" xlink:title="Tests for the animated&#45;PNG writer (Apng.h).">
+<polygon fill="white" stroke="#666666" points="1255,-195 1147,-195 1147,-165 1255,-165 1255,-195"/>
+<text text-anchor="start" x="1155" y="-183" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="1201" y="-172" font-family="Helvetica,sans-Serif" font-size="10.00">_Apng.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node19 -->
+<g id="edge20" class="edge">
+<title>Node1&#45;&gt;Node19</title>
+<path fill="none" stroke="#63b8ff" d="M1015.35,-228.42C1052.67,-218.89 1106.68,-205.1 1146.83,-194.84"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1014.12,-225.13 1005.3,-230.99 1015.85,-231.91 1014.12,-225.13"/>
 </g>
 <!-- Node4 -->
 <g id="node4" class="node">
