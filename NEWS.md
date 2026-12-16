@@ -12,6 +12,8 @@
   colour and partial transparency; every current browser plays it, and a
   program that doesn't know APNG shows the frame that was displayed. GIF is
   still offered.
+- The HTML export and "Copy as HTML" write animations as animated PNGs
+  instead of GIFs, so they keep their colours and transparency.
 - A sidebar "Attachments and Plots" (View → Sidebars) lists the files
   attached to the worksheet and shows thumbnails of its plots and images.
   Clicking an entry jumps to it (unfolding a folded section if needed),

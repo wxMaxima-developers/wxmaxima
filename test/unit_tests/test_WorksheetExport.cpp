@@ -66,8 +66,10 @@
 #include "WXMXformat.h"
 #include "AttachmentSource.h"
 #include "worksheet/Worksheet.h"
+#include "worksheet/WorksheetExport.h"
 #include "cells/GroupCell.h"
 #include "cells/AnimationCell.h"
+#include <wx/base64.h>
 #include "cells/ImgCell.h"
 
 #include <algorithm>
@@ -1148,6 +1150,42 @@ SCENARIO("An animation exports to LaTeX as \\animategraphics and compiles") {
                     wxConvUTF8));
     f.Close();
     RequireTexCompiles(docTex, wxS("pdflatex"));
+  }
+}
+
+SCENARIO("An animation exports to HTML as an animated PNG") {
+  // Same fixture as above. The HTML export used to write animations as GIF,
+  // which drops colours and the alpha channel; every current browser plays
+  // APNG, and an older one still shows its default image.
+  const wxString gif =
+    wxFileName(wxString(wxS(WXM_TESTFILES_DIR)), wxS("anim3frames.gif"))
+      .GetFullPath();
+  REQUIRE(wxFileExists(gif));
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+  AnimationCell anim(group.get(), g_cfg, gif, /*remove=*/false);
+  REQUIRE(anim.Length() == 3);
+
+  const wxString html = WorksheetExport::OutputToSelfContainedHTML(&anim, g_cfg);
+
+  THEN("it is embedded as an image/png, not as a gif") {
+    REQUIRE(html.Contains(wxS("src=\"data:image/png;base64,")));
+    REQUIRE_FALSE(html.Contains(wxS("image/gif")));
+  }
+  THEN("the embedded PNG is animated") {
+    const wxString marker = wxS("src=\"data:image/png;base64,");
+    const int start = html.Find(marker);
+    REQUIRE(start != wxNOT_FOUND);
+    const wxString rest = html.Mid(start + marker.Length());
+    const wxString b64 = rest.Left(rest.Find(wxS('"')));
+    const wxMemoryBuffer png = wxBase64Decode(b64);
+    const std::string bytes(static_cast<const char *>(png.GetData()),
+                            png.GetDataLen());
+    REQUIRE(bytes.size() > 8);
+    REQUIRE(bytes.compare(0, 8, "\x89PNG\r\n\x1a\n") == 0);
+    // acTL must come before the image data for a browser to animate it.
+    const auto actl = bytes.find("acTL");
+    REQUIRE(actl != std::string::npos);
+    REQUIRE(actl < bytes.find("IDAT"));
   }
 }
 
