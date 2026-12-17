@@ -11,6 +11,10 @@
 - LaTeX export: a line of a code cell that starts with "[", such as the
   parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
   number" (GH #2785).
+- A `.mac` export (File → Save As, or `--export=file.mac`) writes the
+  Unicode operators wxMaxima accepts in code (≥, ≤, ≠, ·, −, ², ½, ...) the
+  way plain Maxima reads them (>=, <=, #, \*, -, ^2, (1/2)), so that
+  `batch()` can run the file. Strings and comments are left alone.
 ## New
 
 - "Save Animation..." in an animation's right-click menu can save it as an
