@@ -77,7 +77,8 @@ Fixes</h1>
 <ul>
 <li>Scalable (SVG) plots are off by default again: the SVG renderer refuses to draw some plots at all. They can be switched on in the configuration dialog ("Create scalable plots") or for the current session by the new check box "Plot → Scalable plots", which sets <code>wxplot_usesvg</code>. The setting is stored under a new name, so the default that 26.10 to 26.12 wrote into every configuration doesn't count as a choice.</li>
 <li>LaTeX export: a line of a code cell that starts with "[", such as the parallel assignment <code>[x,y]:[0,1]</code>, no longer stops LaTeX with "Missing
-  number" (GH #2785). </li>
+  number" (GH #2785).</li>
+<li>Windows: closing <a class="el" href="classwxMaxima.html">wxMaxima</a> shortly after it showed a desktop notification ("Maxima has finished calculating.") could leave an invisible wxmaxima.exe running until the notification timed out, which on an unattended machine is never. That also hung about every second Windows CI run of the batch tests. <code>--batch</code> runs no longer show notifications at all.</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md1200"></a>
 New</h1>
