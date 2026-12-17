@@ -127,9 +127,15 @@ public:
   wxString GetOrigImageFile() const
     { return m_origImageFile; }
 
-  //! Sets the name of the file the image was originally created from
-  void SetOrigImageFile(const wxString &file)
-    { m_origImageFile = file; }
+  /*! Sets the name of the file the image was originally created from
+
+    Also sets GetFileName() to its name without the directory.
+  */
+  void SetOrigImageFile(const wxString &file);
+
+  wxString GetFileName() const override { return m_fileName; }
+  //! Sets the file name GetFileName() returns, when its directory isn't known
+  void SetFileName(const wxString &name) { m_fileName = name; }
 
   //! Returns the original compressed version of the image.
   //! Goes through Image::GetCompressedImage() (rather than reading
@@ -183,6 +189,13 @@ private:
   static int s_counter;
 
   wxString m_origImageFile;
+  /*! The file name, without directory, the image was made from (GetFileName())
+
+    Saved in a .wxmx even where m_origImageFile isn't (SaveImgFileName()),
+    since without its directory it says no more than the command that made
+    the image, which is in the worksheet anyway.
+  */
+  wxString m_fileName;
 };
 
 #endif // IMGCELL_H
