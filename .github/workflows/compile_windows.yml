@@ -457,6 +457,7 @@ jobs:
               param($log)
               $gdb = Get-Command gdb -ErrorAction SilentlyContinue
               $dumped = @{}
+              $logged = @{}
               while ($true) {
                 Start-Sleep -Seconds 20
                 $now = Get-Date
@@ -478,6 +479,15 @@ jobs:
                       $cmds = "$env:TEMP\gdbcmds.txt"
                       Set-Content -Path $cmds -Value @("set pagination off", "info threads", "thread apply all bt 60", "detach", "quit")
                       $lines += (& $gdb.Source -p $p.ProcessId -batch -x $cmds 2>&1 | ForEach-Object { "    $_" })
+                    }
+                  }
+                  # The wxLog mirror's last lines of each hung wxMaxima.
+                  $dbg = "$env:GITHUB_WORKSPACE\wxm_stdio_debug.log"
+                  foreach ($p in $old) {
+                    if ((Test-Path $dbg) -and -not $logged.ContainsKey($p.ProcessId)) {
+                      $logged[$p.ProcessId] = $true
+                      $lines += "  last log lines of pid $($p.ProcessId):"
+                      $lines += (Select-String -Path $dbg -SimpleMatch "[pid $($p.ProcessId)]" | Select-Object -Last 80 | ForEach-Object { "    $($_.Line)" })
                     }
                   }
                   Add-Content -Path $log -Value $lines
@@ -505,7 +515,7 @@ jobs:
         run: |
             if (Test-Path wxm_stdio_debug.log) {
               Write-Output "----- wxm_stdio_debug.log -----"
-              Get-Content wxm_stdio_debug.log
+              Write-Output "$((Get-Item wxm_stdio_debug.log).Length) bytes; see the watchdog log for hung processes' lines"
               Write-Output "----- end wxm_stdio_debug.log -----"
             } else {
               Write-Output "wxm_stdio_debug.log was not produced."

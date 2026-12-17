@@ -1309,6 +1309,25 @@ wxMaxima::~wxMaxima() {
   // wxMaxima window.
   wxLogMessage("Window count (before closing the current window): %zu",
                wxMaximaFrame::CountWindows());
+#ifdef __WXMSW__
+  {
+    // DIAGNOSTIC ONLY: self-contained (the unit tests link this file without main.cpp)
+    auto WxmDiagTrace = [](const wxString &msg) {
+      wxString path;
+      if (!wxGetEnv(wxS("WXM_STDIO_DEBUG_LOG"), &path) || path.IsEmpty())
+        return;
+      wxFile f;
+      if (f.Open(path, wxFile::write_append))
+        f.Write(wxString::Format(wxS("[pid %lu] %s\r\n"), wxGetProcessId(), msg));
+    };
+    for (auto node = wxTopLevelWindows.GetFirst(); node; node = node->GetNext()) {
+      wxWindow *win = node->GetData();
+      WxmDiagTrace(wxString::Format(wxS("TLW at close: %s \"%s\" shown=%d deleting=%d"),
+                                    win->GetClassInfo()->GetClassName(), win->GetLabel(),
+                                    win->IsShown(), win->IsBeingDeleted()));
+    }
+  }
+#endif
   if (wxMaximaFrame::CountWindows() == 1) {
     // Save the current state of the log window (shown/hidden) and, since the
     // last wxMaxima window is going away, dispose of the log window itself.
@@ -2295,6 +2314,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         RunCommandLineExports();
 
       m_fileIO.SaveFile(false);
+      wxLogMessage(wxS("DIAG batch done, closing"));
       CallAfter([this]{Close();});
     }
   // --export without --batch: once the document is loaded (and, with --eval,
@@ -3565,7 +3585,9 @@ bool wxMaxima::SaveOnClose() {
 }
 
 void wxMaxima::OnClose(wxCloseEvent &event) {
+  wxLogMessage(wxS("DIAG OnClose, canVeto=%d"), event.CanVeto());
   if ((!SaveOnClose() && (event.CanVeto()))) {
+    wxLogMessage(wxS("DIAG OnClose vetoed"));
     event.Veto();
     return;
   }

@@ -72,6 +72,9 @@
 #include <cstdio>    // freopen(), _fdopen(), stdout/stderr/stdin
 #include <cstdint>   // intptr_t
 #include <string>    // std::string, used by the diagnostic StdioDebugLog() only
+#include <cstdlib>   // atexit(), diagnostic only
+#include <wx/log.h>
+#include <wx/time.h>
 #endif
 
 #include "dialogs/ConfigDialogue.h"
@@ -456,6 +459,26 @@ void MyApp::RestoreConsoleMode() {
   CloseHandle(conIn);
 }
 
+
+// DIAGNOSTIC ONLY (Windows batch-hang investigation): mirrors every wxLog
+// message into the WXM_STDIO_DEBUG_LOG file, with a millisecond timestamp,
+// so the last thing a hung CI process did can be read afterwards.
+class StdioDebugLogMirror : public wxLog {
+protected:
+  void DoLogTextAtLevel(wxLogLevel level, const wxString &msg) override {
+    StdioDebugLog(wxString::Format(wxS("%lld log%lu: %s"),
+                                   static_cast<long long>(wxGetUTCTimeMillis().GetValue()),
+                                   static_cast<unsigned long>(level), msg));
+  }
+};
+[[maybe_unused]] static void WxmDiagTrace(const wxString &msg) {
+  StdioDebugLog(wxString::Format(wxS("%lld %s"),
+                                 static_cast<long long>(wxGetUTCTimeMillis().GetValue()), msg));
+}
+void StdioDebugLogAtExit() {
+  StdioDebugLog(wxString::Format(wxS("%lld atexit reached"),
+                                 static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+}
 #endif
 
 namespace {
@@ -747,6 +770,9 @@ bool MyApp::OnInit() {
       DescribeStream(stdout)));
 #endif
   const wxm::cmdline::Settings cmdLine = wxm::cmdline::Interpret(cmdLineParser);
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint after Interpret"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 
   if (cmdLine.singleProcess)
     m_allWindowsInOneProcess = true;
@@ -774,6 +800,9 @@ bool MyApp::OnInit() {
                                    Configuration::m_configfileLocation_override));
   } else
     wxConfig::Set(new wxConfig(wxS("wxMaxima")));
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint after wxConfig::Set"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 
   // Pull the light/dark appearance lever now -- before the first top-level
   // window is created further down -- so the native chrome (menus, toolbars,
@@ -799,6 +828,9 @@ bool MyApp::OnInit() {
   // defers that logging; the message itself is logged below, once
   // m_logWindow exists.
   wxString appearanceLogMsg;
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint before appearance"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
   {
     long appearance = static_cast<long>(Configuration::Appearance::followSystem);
     wxConfig::Get()->Read(wxS("appearance"), &appearance);
@@ -809,13 +841,27 @@ bool MyApp::OnInit() {
         static_cast<Configuration::Appearance>(appearance),
         /*logImmediately=*/false);
   }
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint after appearance"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 
   // if DEBUG=1 show the logwindow at start, else hide it.
   // in wxMaxima.cpp we later read a configuration variable (LogWindow) and show/hide it, according to the previous state (issue #2033).
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld checkpoint before log window"), static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
 #if (DEBUG==1)
   m_logWindow = new wxLogWindow(nullptr, wxS("wxMaxima log window"), true, false);
 #else
   m_logWindow = new wxLogWindow(nullptr, wxS("wxMaxima log window"), false, false);
+#endif
+#ifdef __WXMSW__
+  if (!StdioDebugLogPath().IsEmpty()) {
+    new wxLogChain(new StdioDebugLogMirror);
+    wxLog::SetVerbose(true);
+    atexit(StdioDebugLogAtExit);
+    wxLogMessage(wxS("Debug log mirror active, command line: %s"), wxString(GetCommandLineW()));
+  }
 #endif
   if (!appearanceLogMsg.empty())
     wxLogMessage("%s", appearanceLogMsg);
@@ -1016,6 +1062,10 @@ bool MyApp::OnInit() {
 }
 
 int MyApp::OnExit() {
+#ifdef __WXMSW__
+  StdioDebugLog(wxString::Format(wxS("%lld MyApp::OnExit"),
+                                 static_cast<long long>(wxGetUTCTimeMillis().GetValue())));
+#endif
   Configuration::g_stats.Report();
   for(auto i:m_wxMaximaProcesses)
     i->Detach();
