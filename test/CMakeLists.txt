@@ -1138,6 +1138,20 @@ add_test(
             -P ${CMAKE_CURRENT_SOURCE_DIR}/check_exit_code.cmake)
 set_tests_properties(wxmaxima_exit_code_unsupported_file PROPERTIES TIMEOUT 60)
 
+# A Maxima error in a --batch --exit-on-error run exits with 90 and tells the
+# caller on stderr which cell failed and what Maxima said, as a script sees
+# nothing of the log window.
+add_test(
+    NAME wxmaxima_exit_code_maxima_error
+    COMMAND ${CMAKE_COMMAND}
+            -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+            "-DARGS=--batch;--exit-on-error;batch_error.wxm"
+            -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
+            -DEXPECTED_EXIT_CODE=90
+            "-DEXPECTED_STDERR=evaluating .error.+deliberate.+--exit-on-error"
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_exit_code.cmake)
+set_tests_properties(wxmaxima_exit_code_maxima_error PROPERTIES TIMEOUT 120)
+
 # Without a display wxGTK can't initialize, and wxMaxima must say so and exit
 # with 1 instead of crashing on the wxTheApp that was never made. Seen in CI
 # when Xvfb wasn't ready yet (a segfault in CommonMain()). GTK only: wxQt

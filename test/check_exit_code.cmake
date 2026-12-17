@@ -40,4 +40,18 @@ if(NOT "${run_rc}" STREQUAL "${EXPECTED_EXIT_CODE}")
     "stderr:\n${run_stderr}")
 endif()
 
+# EXPECTED_STDERR: a regular expression what wxMaxima wrote to stderr has to
+# match. Not checked on Windows: there a GUI-subsystem program's stderr
+# doesn't reliably reach whoever captures it (see the wxmaxima-packaging
+# skill), which is what wxmaxima-cli.exe is for.
+if(DEFINED EXPECTED_STDERR AND NOT CMAKE_HOST_WIN32)
+  file(READ "${WORKDIR}/check_exit_code_run.err" run_stderr)
+  if(NOT run_stderr MATCHES "${EXPECTED_STDERR}")
+    message(FATAL_ERROR
+      "wxMaxima's stderr doesn't match \"${EXPECTED_STDERR}\". "
+      "Command: ${WXMAXIMA} ${ARGS}\n"
+      "stderr:\n${run_stderr}")
+  endif()
+endif()
+
 message(STATUS "OK: wxMaxima exited with the expected code ${EXPECTED_EXIT_CODE}.")
