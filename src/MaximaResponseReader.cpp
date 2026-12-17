@@ -39,6 +39,7 @@
 #include "cells/GroupCell.h"
 #include "cells/LabelCell.h"
 #include <wx/sstream.h>
+#include "StderrReport.h"
 #include <functional>
 
 void MaximaResponseReader::ReadStatusBar(const wxXmlDocument &xmldoc) {
@@ -696,6 +697,10 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
                      "--batch (exit code %d)."),
                    label, static_cast<int>(wxMaxima::EXIT_UNANSWERED_QUESTION));
       wxMaxima::m_exitCode = wxMaxima::EXIT_UNANSWERED_QUESTION;
+      wxm::ReportOnStderr(wxString::Format(
+        _("Maxima asked a question nobody can answer in a --batch run: "
+          "\"%s\". Exiting with status %d."),
+        label, static_cast<int>(wxMaxima::EXIT_UNANSWERED_QUESTION)));
       // Maxima repeats an unanswered question's prompt on its own timer (see
       // #2183) -- kill it now, rather than waiting for Close()'s eventual
       // Destroy(), so those repeats can't re-enter this branch and spam the
