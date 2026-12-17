@@ -84,6 +84,13 @@ ImgCell::ImgCell(GroupCell *group, const ImgCell &cell)
   CopyCommonData(cell);
   m_image = std::make_shared<Image>(cell.m_configuration, *cell.m_image);
   m_drawBoundingBox = cell.m_drawBoundingBox;
+  m_origImageFile = cell.m_origImageFile;
+  m_fileName = cell.m_fileName;
+}
+
+void ImgCell::SetOrigImageFile(const wxString &file) {
+  m_origImageFile = file;
+  m_fileName = wxFileName(file).GetFullName();
 }
 
 DEFINE_CELL(ImgCell)
@@ -268,6 +275,9 @@ wxString ImgCell::ToXML() const {
           wxString::Format(wxS(" maxHeight=\"%f\""), m_image->GetHeightList());
       flags += UserScaleXMLFlags(m_image->GetUserScale(), m_image->GetFitToWindow());
     }
+
+  if (!m_fileName.IsEmpty())
+    flags += wxS(" fileName=\"") + XMLescape(m_fileName) + wxS("\"");
 
   if (m_origImageFile != wxEmptyString) {
     if (m_configuration->SaveImgFileName()) {

@@ -610,6 +610,12 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       .BestSize(m_helpPane->PreferredSize())
       .FloatingSize(m_helpPane->PreferredSize());
 #endif
+  // Same for the attachments sidebar: its minimum height is small so that it
+  // can be docked below the worksheet as a strip of thumbnails.
+  if(m_attachmentsSidebar != nullptr)
+    m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_attachments])
+      .BestSize(m_attachmentsSidebar->PreferredSize())
+      .FloatingSize(m_attachmentsSidebar->PreferredSize());
 
   // We still have no wizard we can show => hide the wizard until it is invoked.
   m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_wizard]).Show(false);

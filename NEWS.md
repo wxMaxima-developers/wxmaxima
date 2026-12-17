@@ -7,6 +7,13 @@
   number" (GH #2785).
 ## New
 
+- The "Attachments and Plots" sidebar labels a plot with the name of the
+  file it was drawn into, when draw()'s `file_name` named one (and an image
+  shown with show_image() or inserted from a file with its file name). The
+  thumbnails now fill the sidebar's width, in several columns if it is wide;
+  docked above or below the worksheet it shows the attachments beside a row
+  of thumbnails as tall as fits. Such a plot can now also be reloaded from
+  its file with "Reload Image".
 - "Save Animation..." in an animation's right-click menu can save it as an
   animated PNG (APNG), which is now the default. Unlike a GIF it keeps every
   colour and partial transparency; every current browser plays it, and a

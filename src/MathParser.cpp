@@ -30,6 +30,7 @@
 #include <functional>
 #include <utility>
 #include <memory>
+#include <wx/filename.h>
 #include <wx/config.h>
 #include <wx/intl.h>
 #include <wx/sstream.h>
@@ -175,6 +176,7 @@ MathParser::MathParser(Configuration *cfg, AttachmentSource attachments)
       wxS("running"),
       wxS("ppi"),
       wxS("origImageFile"),
+      wxS("fileName"),
       wxS("del"),
       wxS("rect"),
       wxS("maxWidth"),
@@ -480,6 +482,10 @@ std::unique_ptr<Cell> MathParser::ParseImageTag(wxXmlNode *node, int WXUNUSED(de
       if (!origImageFile.empty()) {
         imageCell->SetOrigImageFile(origImageFile);
       }
+      // Saved even when origImageFile isn't (the directory left out)
+      const wxString fileName = node->GetAttribute(wxS("fileName"), wxEmptyString);
+      if (!fileName.empty())
+        imageCell->SetFileName(fileName);
     } else {
     if (node->GetAttribute(wxS("del"), wxS("yes")) != wxS("no")) {
       if ((!wxFileExists(filename)) || (wxImage::GetImageCount(filename) < 2))
@@ -495,10 +501,16 @@ std::unique_ptr<Cell> MathParser::ParseImageTag(wxXmlNode *node, int WXUNUSED(de
           (wxFileExists(m_configuration->GetWorkingDirectory() + wxS("/") +
                         filename)))
         filename = m_configuration->GetWorkingDirectory() + wxS("/") + filename;
-      if (wxImage::GetImageCount(filename) < 2)
+      if (wxImage::GetImageCount(filename) < 2) {
         imageCell = std::make_unique<ImgCell>(m_group, m_configuration,
                                               filename, AttachmentSource(), false);
-      else
+        // A file the user named (draw()'s file_name, show_image()): it stays
+        // where it is, so "Reload Image" can read it again, and its name is
+        // what the attachments sidebar shows.
+        wxFileName file(filename);
+        file.MakeAbsolute();
+        imageCell->SetOrigImageFile(file.GetFullPath());
+      } else
         return std::make_unique<AnimationCell>(m_group, m_configuration,
                                                filename, false);
     }

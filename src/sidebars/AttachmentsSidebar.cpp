@@ -41,7 +41,9 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/stopwatch.h>
-#include <wx/vlbox.h>
+#include <wx/dcbuffer.h>
+#include <wx/image.h>
+#include <wx/vscroll.h>
 #include <algorithm>
 #include <cmath>
 
@@ -80,35 +82,128 @@ void CollectInto(GroupCell *tree, std::vector<AttachmentsSidebar::Item> &items) 
 }
 } // namespace
 
-/*! The list of thumbnails: each one centred, with its label below it
+/*! The plots' thumbnails, in rows of AttachmentsSidebar::m_columns, each
+    with its label below it
 
-  A wxVListBox, which only draws the rows that are visible. wxListCtrl's icon
-  view was tried first, but the generic one lays its icons out in rows that
-  run off to the right of a narrow sidebar, and left a gap of several lines
-  between an icon and its label.
+  A wxVScrolledWindow whose rows are rows of thumbnails: only the rows that
+  are visible are drawn. It used to be a wxVListBox, one thumbnail per row,
+  which can't show several side by side; and before that wxListCtrl's icon
+  view, which the generic implementation lays out in rows running off to the
+  right of a narrow sidebar, with a gap of several lines between an icon and
+  its label.
+
+  Like a list box it sends wxEVT_LISTBOX when a thumbnail is clicked or
+  chosen with the keyboard, and wxEVT_LISTBOX_DCLICK on a double-click or
+  Enter, with the thumbnail's number as the event's selection.
 */
-class ThumbnailList : public wxVListBox
+class ThumbnailGrid : public wxVScrolledWindow
 {
 public:
-  explicit ThumbnailList(AttachmentsSidebar *sidebar)
-    : wxVListBox(sidebar, wxID_ANY), m_sidebar(sidebar) {}
+  explicit ThumbnailGrid(AttachmentsSidebar *sidebar)
+    : wxVScrolledWindow(sidebar, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                        wxBORDER_THEME | wxWANTS_CHARS),
+      m_sidebar(sidebar) {
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_LISTBOX));
+    Bind(wxEVT_PAINT, &ThumbnailGrid::OnPaint, this);
+    Bind(wxEVT_LEFT_DOWN, &ThumbnailGrid::OnLeftDown, this);
+    Bind(wxEVT_LEFT_DCLICK, &ThumbnailGrid::OnLeftDClick, this);
+    Bind(wxEVT_KEY_DOWN, &ThumbnailGrid::OnKeyDown, this);
+  }
+
+  //! The space around a thumbnail
+  int Margin() const { return FromDIP(4); }
+  //! The height of a thumbnail's label
+  int LabelHeight() const { return GetCharHeight(); }
+
+  //! Call after the number of thumbnails or of columns changed
+  void ItemsChanged() {
+    const std::size_t columns = Columns();
+    SetRowCount((m_sidebar->m_images.size() + columns - 1) / columns);
+    if ((m_selection != wxNOT_FOUND) &&
+        (static_cast<std::size_t>(m_selection) >= m_sidebar->m_images.size()))
+      m_selection = wxNOT_FOUND;
+    RefreshAll();
+  }
+
+  int GetSelection() const { return m_selection; }
+  void SetSelection(int n) {
+    if (n == m_selection)
+      return;
+    m_selection = n;
+    Refresh();
+  }
+
+  //! Redraw thumbnail number n
+  void RefreshItem(std::size_t n) { RefreshRow(n / Columns()); }
+
+  //! The number of the thumbnail at a point, or wxNOT_FOUND
+  int HitTest(wxPoint point) const {
+    const int row = VirtualHitTest(point.y);
+    if (row == wxNOT_FOUND)
+      return wxNOT_FOUND;
+    const int cellWidth = CellWidth();
+    if (cellWidth <= 0)
+      return wxNOT_FOUND;
+    const int column = point.x / cellWidth;
+    if (column >= static_cast<int>(Columns()))
+      return wxNOT_FOUND;
+    const std::size_t n = static_cast<std::size_t>(row) * Columns() +
+      static_cast<std::size_t>(column);
+    return (n < m_sidebar->m_images.size()) ? static_cast<int>(n) : wxNOT_FOUND;
+  }
 
 protected:
-  void OnDrawItem(wxDC &dc, const wxRect &rect, size_t n) const override {
-    if (n >= m_sidebar->m_images.size())
-      return;
+  wxCoord OnGetRowHeight(size_t WXUNUSED(row)) const override {
+    return m_sidebar->m_thumbSize.y + LabelHeight() + 3 * Margin();
+  }
+
+private:
+  std::size_t Columns() const {
+    return static_cast<std::size_t>(std::max(1, m_sidebar->m_columns));
+  }
+  //! The width of one column; the columns share the whole width
+  int CellWidth() const {
+    return GetClientSize().x / static_cast<int>(Columns());
+  }
+
+  //! Draws a thumbnail rendered for another size scaled to the current one
+  static wxBitmap Scaled(const wxBitmap &bitmap, wxSize size, double scale) {
+    wxImage image = bitmap.ConvertToImage();
+    image.Rescale(std::max(1, static_cast<int>(std::lround(size.x * scale))),
+                  std::max(1, static_cast<int>(std::lround(size.y * scale))),
+                  wxIMAGE_QUALITY_NORMAL);
+    wxBitmap scaled(image);
+    scaled.SetScaleFactor(scale);
+    return scaled;
+  }
+
+  void DrawItem(wxDC &dc, const wxRect &rect, std::size_t n) const {
     const AttachmentsSidebar::Entry &entry = m_sidebar->m_images[n];
     const wxSize thumb = m_sidebar->m_thumbSize;
-    const int margin = FromDIP(4);
+    const int margin = Margin();
+    const bool selected = (static_cast<int>(n) == m_selection);
+    if (selected) {
+      dc.SetPen(*wxTRANSPARENT_PEN);
+      dc.SetBrush(wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT));
+      dc.DrawRectangle(rect);
+    }
     const wxRect thumbRect(rect.x + (rect.width - thumb.x) / 2, rect.y + margin,
                            thumb.x, thumb.y);
     if (entry.thumbnail.IsOk()) {
       // The thumbnail is drawn at its logical size (its scale factor says
       // how many of its pixels make one), centred where it is narrower.
-      const wxSize size(static_cast<int>(entry.thumbnail.GetLogicalWidth()),
-                        static_cast<int>(entry.thumbnail.GetLogicalHeight()));
-      dc.DrawBitmap(entry.thumbnail,
-                    thumbRect.x + (thumb.x - size.x) / 2,
+      wxSize size(static_cast<int>(entry.thumbnail.GetLogicalWidth()),
+                  static_cast<int>(entry.thumbnail.GetLogicalHeight()));
+      wxBitmap bitmap = entry.thumbnail;
+      if (entry.renderedFor != thumb) {
+        // Rendered for another size: shown scaled until it is rendered again
+        size = PlotViewer::FitInto(size, thumb).GetSize();
+        if (!size.IsFullySpecified() || (size.x <= 0) || (size.y <= 0))
+          return;
+        bitmap = Scaled(bitmap, size, GetContentScaleFactor());
+      }
+      dc.DrawBitmap(bitmap, thumbRect.x + (thumb.x - size.x) / 2,
                     thumbRect.y + (thumb.y - size.y) / 2, true);
     } else {
       // Not rendered yet: an empty frame where it will be
@@ -117,22 +212,89 @@ protected:
       dc.DrawRectangle(thumbRect);
     }
     dc.SetFont(GetFont());
-    dc.SetTextForeground(IsSelected(n) ?
-                         wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHTTEXT) :
-                         GetForegroundColour());
+    dc.SetTextForeground(wxSystemSettings::GetColour(
+                           selected ? wxSYS_COLOUR_HIGHLIGHTTEXT : wxSYS_COLOUR_LISTBOXTEXT));
     const wxRect textRect(rect.x + margin, thumbRect.GetBottom() + margin,
-                          rect.width - 2 * margin, dc.GetCharHeight());
+                          rect.width - 2 * margin, LabelHeight());
     dc.DrawLabel(wxControl::Ellipsize(entry.label, dc, wxELLIPSIZE_END,
                                       textRect.width),
                  textRect, wxALIGN_CENTER_HORIZONTAL | wxALIGN_TOP);
   }
 
-  wxCoord OnMeasureItem(size_t WXUNUSED(n)) const override {
-    return m_sidebar->m_thumbSize.y + GetCharHeight() + FromDIP(12);
+  void OnPaint(wxPaintEvent &WXUNUSED(event)) {
+    wxAutoBufferedPaintDC dc(this);
+    dc.SetBackground(wxBrush(GetBackgroundColour()));
+    dc.Clear();
+    const wxSize client = GetClientSize();
+    const int cellWidth = CellWidth();
+    const std::size_t columns = Columns();
+    int y = 0;
+    for (std::size_t row = GetVisibleRowsBegin();
+         (row < GetVisibleRowsEnd()) && (y < client.y); row++) {
+      const int height = OnGetRowHeight(row);
+      for (std::size_t column = 0; column < columns; column++) {
+        const std::size_t n = row * columns + column;
+        if (n >= m_sidebar->m_images.size())
+          break;
+        DrawItem(dc, wxRect(static_cast<int>(column) * cellWidth, y,
+                            cellWidth, height), n);
+      }
+      y += height;
+    }
   }
 
-private:
+  //! Select thumbnail n, scroll it into view and tell the sidebar
+  void Choose(int n, wxEventType type) {
+    if (n == wxNOT_FOUND)
+      return;
+    SetSelection(n);
+    const std::size_t row = static_cast<std::size_t>(n) / Columns();
+    if (!IsRowVisible(row))
+      ScrollToRow(row);
+    wxCommandEvent event(type, GetId());
+    event.SetEventObject(this);
+    event.SetInt(n);
+    ProcessWindowEvent(event);
+  }
+
+  void OnLeftDown(wxMouseEvent &event) {
+    SetFocus();
+    Choose(HitTest(event.GetPosition()), wxEVT_LISTBOX);
+  }
+
+  void OnLeftDClick(wxMouseEvent &event) {
+    Choose(HitTest(event.GetPosition()), wxEVT_LISTBOX_DCLICK);
+  }
+
+  void OnKeyDown(wxKeyEvent &event) {
+    const int count = static_cast<int>(m_sidebar->m_images.size());
+    if (count == 0) {
+      event.Skip();
+      return;
+    }
+    const int columns = static_cast<int>(Columns());
+    int n = m_selection;
+    switch (event.GetKeyCode()) {
+    case WXK_LEFT: n = (n == wxNOT_FOUND) ? 0 : n - 1; break;
+    case WXK_RIGHT: n = (n == wxNOT_FOUND) ? 0 : n + 1; break;
+    case WXK_UP: n = (n == wxNOT_FOUND) ? 0 : n - columns; break;
+    case WXK_DOWN: n = (n == wxNOT_FOUND) ? 0 : n + columns; break;
+    case WXK_HOME: n = 0; break;
+    case WXK_END: n = count - 1; break;
+    case WXK_RETURN:
+    case WXK_NUMPAD_ENTER:
+      Choose(m_selection, wxEVT_LISTBOX_DCLICK);
+      return;
+    default:
+      event.Skip();
+      return;
+    }
+    if ((n >= 0) && (n < count) && (n != m_selection))
+      Choose(n, wxEVT_LISTBOX);
+  }
+
   AttachmentsSidebar *m_sidebar;
+  int m_selection = wxNOT_FOUND;
 };
 
 AttachmentsSidebar::AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet,
@@ -144,33 +306,47 @@ AttachmentsSidebar::AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet,
   // Shown instead of both sections while the worksheet has neither
   m_emptyHint = new wxStaticText(this, wxID_ANY, EmptyHintText());
   sizer->Add(m_emptyHint, wxSizerFlags().Expand().Border(wxALL));
-  sizer->Add(m_attachmentHeading = new wxStaticText(this, wxID_ANY, _("Attached files")),
-             wxSizerFlags().Border(wxLEFT | wxRIGHT | wxTOP));
+
+  // The two sections: one above the other, or beside each other in a pane
+  // much wider than tall (UpdateOrientation())
+  m_sectionsSizer = new wxBoxSizer(wxVERTICAL);
+  auto *attachmentSizer = new wxBoxSizer(wxVERTICAL);
+  attachmentSizer->Add(m_attachmentHeading = new wxStaticText(this, wxID_ANY, _("Attached files")),
+                       wxSizerFlags().Border(wxLEFT | wxRIGHT | wxTOP));
   m_attachmentList = new wxListCtrl(this, wxID_ANY, wxDefaultPosition,
-                                    FromDIP(wxSize(200, 80)),
+                                    FromDIP(wxSize(150, 60)),
                                     wxLC_REPORT | wxLC_NO_HEADER | wxLC_SINGLE_SEL);
   m_attachmentList->AppendColumn(wxEmptyString);
-  sizer->Add(m_attachmentList, wxSizerFlags(1).Expand().Border(wxALL));
+  attachmentSizer->Add(m_attachmentList, wxSizerFlags(1).Expand().Border(wxALL));
+  m_sectionsSizer->Add(attachmentSizer, wxSizerFlags(1).Expand());
 
-  sizer->Add(m_imageHeading = new wxStaticText(this, wxID_ANY, _("Plots and images")),
-             wxSizerFlags().Border(wxLEFT | wxRIGHT));
-  m_imageList = new ThumbnailList(this);
-  sizer->Add(m_imageList, wxSizerFlags(3).Expand().Border(wxALL));
+  auto *imageSizer = new wxBoxSizer(wxVERTICAL);
+  imageSizer->Add(m_imageHeading = new wxStaticText(this, wxID_ANY, _("Plots and images")),
+                  wxSizerFlags().Border(wxLEFT | wxRIGHT | wxTOP));
+  m_imageList = new ThumbnailGrid(this);
+  imageSizer->Add(m_imageList, wxSizerFlags(1).Expand().Border(wxALL));
+  m_sectionsSizer->Add(imageSizer, wxSizerFlags(3).Expand());
+  sizer->Add(m_sectionsSizer, wxSizerFlags(1).Expand());
   SetSizer(sizer);
   ShowSections();
-  // A static text doesn't wrap by itself; the sidebar is narrow.
   Bind(wxEVT_SIZE, [this](wxSizeEvent &event) {
+    // A static text doesn't wrap by itself; the sidebar is narrow.
     const int width = GetClientSize().x - FromDIP(10);
     if ((width > 0) && (width != m_emptyHintWidth)) {
       m_emptyHintWidth = width;
       m_emptyHint->SetLabel(EmptyHintText());
       m_emptyHint->Wrap(width);
     }
+    UpdateOrientation();
     event.Skip();
   });
-  // Room for one thumbnail and its label beside the scrollbar: the frame
-  // makes a sidebar's minimum size its default size, too.
-  SetMinClientSize(wxSize(m_thumbSize.x + FromDIP(60), FromDIP(400)));
+  m_imageList->Bind(wxEVT_SIZE, [this](wxSizeEvent &event) {
+    UpdateThumbnailLayout();
+    event.Skip();
+  });
+  // Small, so that the pane can be docked as a strip below the worksheet.
+  // It opens at PreferredSize() instead (wxMaximaFrame).
+  SetMinClientSize(FromDIP(wxSize(140, 140)));
 
   m_pollTimer.SetOwner(this);
   m_thumbnailTimer.SetOwner(this);
@@ -286,6 +462,7 @@ void AttachmentsSidebar::Rebuild(const std::vector<Item> &items) {
       for (const Entry &old : m_images)
         if (old.cell.get() == item.cell) {
           entry.thumbnail = old.thumbnail;
+          entry.renderedFor = old.renderedFor;
           break;
         }
       images.push_back(std::move(entry));
@@ -305,8 +482,7 @@ void AttachmentsSidebar::Rebuild(const std::vector<Item> &items) {
   m_images = std::move(images);
   m_nextThumbnail = 0;
   m_imageList->SetSelection(wxNOT_FOUND);
-  m_imageList->SetItemCount(m_images.size());
-  m_imageList->RefreshAll();
+  m_imageList->ItemsChanged();
   m_ignoreSelection = false;
   ShowSections();
 }
@@ -330,12 +506,17 @@ bool AttachmentsSidebar::RenderPendingThumbnails(long budgetMs) {
   wxStopWatch watch;
   while (m_nextThumbnail < m_images.size()) {
     Entry &entry = m_images[m_nextThumbnail];
-    if (!entry.thumbnail.IsOk() && entry.cell) {
+    if ((!entry.thumbnail.IsOk() || (entry.renderedFor != m_thumbSize)) && entry.cell) {
       if (watch.Time() >= budgetMs)
         break;
-      entry.thumbnail = RenderThumbnail(entry.cell.get());
-      if (entry.thumbnail.IsOk())
-        m_imageList->RefreshRow(m_nextThumbnail);
+      const wxBitmap thumbnail = RenderThumbnail(entry.cell.get());
+      // A failed rendering keeps the old one, if any, rather than none.
+      if (thumbnail.IsOk()) {
+        entry.thumbnail = thumbnail;
+        entry.renderedFor = m_thumbSize;
+        m_imageList->RefreshItem(m_nextThumbnail);
+      } else if (!entry.thumbnail.IsOk())
+        entry.renderedFor = m_thumbSize;
     }
     m_nextThumbnail++;
   }
@@ -373,6 +554,11 @@ wxString AttachmentsSidebar::AttachmentText(const Cell *cell) {
 }
 
 wxString AttachmentsSidebar::ImageLabel(const GroupCell *group, const Cell *image) {
+  if (const auto *imgCell = dynamic_cast<const ImgCellBase *>(image)) {
+    const wxString fileName = imgCell->GetFileName();
+    if (!fileName.IsEmpty())
+      return fileName;
+  }
   if (!group)
     return _("Image");
   // The label of the output line the image is on: the last label before it.
@@ -412,7 +598,8 @@ wxString AttachmentsSidebar::GetAttachmentText(long n) const {
 
 bool AttachmentsSidebar::HasThumbnail(long n) const {
   return (n >= 0) && (static_cast<std::size_t>(n) < m_images.size()) &&
-    m_images[static_cast<std::size_t>(n)].thumbnail.IsOk();
+    m_images[static_cast<std::size_t>(n)].thumbnail.IsOk() &&
+    (m_images[static_cast<std::size_t>(n)].renderedFor == m_thumbSize);
 }
 
 void AttachmentsSidebar::GoTo(Kind kind, long n) {
@@ -482,6 +669,72 @@ void AttachmentsSidebar::OnImageActivated(wxCommandEvent &event) {
   if (const auto *image = dynamic_cast<const ImgCellBase *>(
         m_images[static_cast<std::size_t>(n)].cell.get()))
     m_worksheet->OpenPlotViewer(*image);
+}
+
+AttachmentsSidebar::ThumbnailLayout
+AttachmentsSidebar::FitThumbnails(wxSize area, int labelHeight, int margin,
+                                  int maxWidth, int minWidth) {
+  // Thumbnails 4:3, each with margin around it and its label below it
+  const auto heightOf = [](int width) { return width * 3 / 4; };
+  const auto widthOf = [](int height) { return height * 4 / 3; };
+  const int extraWidth = 2 * margin;
+  const int extraHeight = labelHeight + 3 * margin;
+  const int width = std::max(1, area.x);
+  // Columns at most maxWidth wide, sharing the width
+  int columns = std::max(1, (width + maxWidth + extraWidth - 1) / (maxWidth + extraWidth));
+  int thumbWidth = width / columns - extraWidth;
+  // A pane too low for a row of those: as tall as fits, as many as fit.
+  // Not below minWidth, though: then it's better to scroll.
+  const int fitHeight = area.y - extraHeight;
+  if ((heightOf(thumbWidth) > fitHeight) && (widthOf(fitHeight) >= minWidth)) {
+    thumbWidth = widthOf(fitHeight);
+    columns = std::max(1, width / (thumbWidth + extraWidth));
+  }
+  // A narrow sidebar: one column as wide as there is, but not absurdly small
+  thumbWidth = std::max(thumbWidth, 16);
+  return {wxSize(thumbWidth, heightOf(thumbWidth)), columns};
+}
+
+void AttachmentsSidebar::UpdateThumbnailLayout() {
+  const wxSize area = m_imageList->GetClientSize();
+  if ((area.x <= 0) || (area.y <= 0))
+    return;
+  const ThumbnailLayout layout =
+    FitThumbnails(area, m_imageList->LabelHeight(), m_imageList->Margin(),
+                  FromDIP(maxThumbnailWidth), FromDIP(minThumbnailWidth));
+  if ((layout.thumbnail == m_thumbSize) && (layout.columns == m_columns))
+    return;
+  m_columns = layout.columns;
+  if (layout.thumbnail != m_thumbSize) {
+    m_thumbSize = layout.thumbnail;
+    // Every thumbnail is out of date now. They are shown scaled until the
+    // sash stops moving and they are rendered again.
+    m_nextThumbnail = 0;
+    if (m_active)
+      m_thumbnailTimer.StartOnce(resizeDelayMs);
+  }
+  m_imageList->ItemsChanged();
+}
+
+bool AttachmentsSidebar::IsHorizontal() const {
+  return m_sectionsSizer->GetOrientation() == wxHORIZONTAL;
+}
+
+void AttachmentsSidebar::UpdateOrientation() {
+  const wxSize size = GetClientSize();
+  if ((size.x <= 0) || (size.y <= 0))
+    return;
+  // Docked above or below the worksheet. Some hysteresis, so that a pane
+  // about as wide as the threshold doesn't flip back and forth.
+  bool horizontal = IsHorizontal();
+  if (size.x > 2 * size.y)
+    horizontal = true;
+  else if (size.x < 3 * size.y / 2)
+    horizontal = false;
+  if (horizontal == IsHorizontal())
+    return;
+  m_sectionsSizer->SetOrientation(horizontal ? wxHORIZONTAL : wxVERTICAL);
+  Layout();
 }
 
 bool AttachmentsSidebar::AttachmentSectionShown() const {
