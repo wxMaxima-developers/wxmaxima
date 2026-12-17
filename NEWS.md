@@ -11,6 +11,13 @@
 - LaTeX export: a line of a code cell that starts with "[", such as the
   parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
   number" (GH #2785).
+- Windows: closing wxMaxima shortly after it showed a desktop notification
+  ("Maxima has finished calculating.") could leave an invisible
+  wxmaxima.exe running until the notification timed out, which on an
+  unattended machine is never. That also hung about every second Windows
+  CI run of the batch tests. `--batch` runs no longer show notifications
+  at all.
+
 ## New
 
 - "Save Animation..." in an animation's right-click menu can save it as an
