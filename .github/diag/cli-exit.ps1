@@ -72,21 +72,22 @@ function Run-Wx([string]$label, [string]$file, [string]$arguments, [int]$timeout
 }
 
 Run-Wx 'version' $cli '--version' 30 0
-Run-Wx 'batch, no poke' $cli "--batch ok.wxm" 60 0
-Run-Wx 'batch, poke at 20s' $cli "--batch ok.wxm" 60 20
-Run-Wx 'export only, poke at 20s' $cli "--export=out1.mac ok.wxm" 60 20
-Run-Wx 'exit-on-error, poke at 20s' $cli "--batch --exit-on-error error.wxm" 60 20
-Run-Wx 'exe direct batch, poke at 20s' $exe "--batch ok.wxm" 60 20
-
+Run-Wx 'batch, no notification' $cli "--batch ok.wxm" 60 0
+$env:WXM_DIAG_FORCE_NOTIFY = '1'
+Run-Wx 'batch, forced notification, no poke' $cli "--batch ok.wxm" 40 0
+Run-Wx 'batch, forced notification, poke at 10s' $cli "--batch ok.wxm" 60 10
+Run-Wx 'export only, forced notification, poke at 10s' $cli "--export=out1.mac ok.wxm" 60 10
+Run-Wx 'exit-on-error, forced notification, poke at 10s' $cli "--batch --exit-on-error error.wxm" 60 10
+Run-Wx 'exe direct batch, forced notification, poke at 10s' $exe "--batch ok.wxm" 60 10
 # The same under gdb, for a backtrace of whatever goes wrong.
 $gdb = Get-Command gdb -ErrorAction SilentlyContinue
 if ($gdb) {
   $cmds = Join-Path $work 'gdbcmds.txt'
-  Set-Content -Path $cmds -Value @('set pagination off', 'set print thread-events off', 'run', 'echo ==== first stop\n', 'info threads', 'bt 80', 'continue', 'echo ==== second stop\n', 'bt 80', 'continue', 'echo ==== third stop\n', 'bt 80', 'kill', 'quit')
+  Set-Content -Path $cmds -Value @('set pagination off', 'set print thread-events off', 'define hook-stop', 'echo ==== stopped\n', 'bt 60', 'end', 'run', 'continue', 'continue', 'continue', 'quit')
   $gdbOut = Join-Path $work 'gdb.txt'
   $gp = Start-Process -FilePath $gdb.Source -ArgumentList @('-batch', '-x', $cmds, '--args', $exe, '--batch', 'ok.wxm') -WorkingDirectory $work -RedirectStandardOutput $gdbOut -RedirectStandardError (Join-Path $work 'gdberr.txt') -PassThru
-  Start-Sleep -Seconds 25
-  $wx = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'wxmaxima.exe' -and $_.ParentProcessId -eq $gp.Id } | Select-Object -First 1
+  Start-Sleep -Seconds 12
+  $wx = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'wxmaxima.exe' } | Select-Object -First 1
   if ($wx) {
     "=== gdb run: windows of pid $($wx.ProcessId):"; Show-Windows $wx.ProcessId
     foreach ($h in [W]::Of([uint32]$wx.ProcessId)) { [void][W]::SendNotifyMessage($h, $taskbarMsg, [IntPtr]99, [IntPtr]0x404) }

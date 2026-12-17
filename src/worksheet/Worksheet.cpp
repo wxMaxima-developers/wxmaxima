@@ -4504,8 +4504,12 @@ void Worksheet::ClearNotification() {
 }
 
 void Worksheet::SetNotification(const wxString &message, int flags) {
-  if (m_windowActive)
+  // DIAGNOSTIC ONLY: WXM_DIAG_FORCE_NOTIFY shows the notification even while
+  // the window is active, as on a desktop where the batch window never gets
+  // the focus.
+  if (m_windowActive && !wxGetEnv(wxS("WXM_DIAG_FORCE_NOTIFY"), nullptr))
     return;
+  wxLogMessage(wxS("DIAG: showing notification \"%s\""), message);
 
   m_notificationMessage.emplace(wxS("wxMaxima"), message, GetParent(), flags);
   m_notificationMessage->Show();
