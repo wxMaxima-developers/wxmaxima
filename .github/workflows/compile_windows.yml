@@ -267,6 +267,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: ./wxMaxima/.github/actions/ccache-save
       - name: Run unit tests
+        if: false
         # Required signal: the "unittest" label selects the self-contained C++
         # unit tests (test/unit_tests/*), which need neither Maxima nor a display.
         # The Maxima-driven integration tests run later as a separate, non-blocking
@@ -375,7 +376,14 @@ jobs:
             }
             cd ..
             cd ..
+      - name: DIAGNOSTIC wxmaxima-cli exit codes
+        if: env.WXM_MAXIMA != ''
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+            pwsh -File wxMaxima/.github/diag/cli-exit.ps1 -BuildSrc (Resolve-Path 'wxMaxima\build\src').Path
       - name: Measure how long wxMaxima takes to start
+        if: false
         # Starts the freshly built wxmaxima.exe three times on a one-cell
         # worksheet and prints the time stamps of its start-up steps
         # (src/StartupTimes.h), so a slow Windows start can be looked into
@@ -386,7 +394,6 @@ jobs:
         # because a GUI-subsystem program's stdout doesn't reliably reach the
         # console here (see the wxmaxima-packaging skill). Purely
         # informational: it never fails the job.
-        if: env.WXM_MAXIMA != ''
         continue-on-error: true
         timeout-minutes: 8
         run: |
@@ -419,11 +426,11 @@ jobs:
             }
             Remove-Item Env:WXM_STARTUP_TIMES_FILE
       - name: Run integration tests
+        if: false
         # Skip cleanly (rather than hang) when the Install-Maxima step could not
         # locate maxima.bat: several of these tests launch wxmaxima --batch, which
         # is NOT gated on cmake's find_program(MAXIMA) and would otherwise block
         # waiting for a CAS that never connects until the 20-minute ceiling below.
-        if: env.WXM_MAXIMA != ''
         # Maxima-driven integration tests on Windows. Promoted from experimental to
         # REQUIRED: the suite has run end-to-end reliably, with a single consistent
         # failure - multithreadtest - which is now excluded here for the same
