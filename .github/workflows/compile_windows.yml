@@ -451,9 +451,43 @@ jobs:
         run: |
             cd wxMaxima
             cd build
+            # DIAGNOSTIC ONLY: snapshot the process tree (and gdb backtraces)
+            # whenever a wxmaxima.exe has been running for more than 90 s.
+            $watch = Start-Job -ScriptBlock {
+              param($log)
+              $gdb = Get-Command gdb -ErrorAction SilentlyContinue
+              $dumped = @{}
+              while ($true) {
+                Start-Sleep -Seconds 20
+                $now = Get-Date
+                $all = Get-CimInstance Win32_Process
+                $old = $all | Where-Object { $_.Name -eq 'wxmaxima.exe' -and ($now - $_.CreationDate).TotalSeconds -gt 200 }
+                if ($old) {
+                  $lines = @("[watchdog $($now.ToString('HH:mm:ss.fff'))] long-running wxmaxima.exe; snapshot:")
+                  $lines += $all | Where-Object { $_.Name -match 'wxmaxima|maxima|sbcl|gnuplot|cmd|ctest|cmake|conhost' } |
+                    ForEach-Object { "  pid=$($_.ProcessId) ppid=$($_.ParentProcessId) start=$($_.CreationDate.ToString('HH:mm:ss.fff')) $($_.Name) $($_.CommandLine)" }
+                  $kids = @()
+                  foreach ($p in $old) {
+                    $kids += $p
+                    $kids += $all | Where-Object { $_.ParentProcessId -eq $p.ProcessId }
+                  }
+                  foreach ($p in $kids) {
+                    if ($gdb -and -not $dumped.ContainsKey($p.ProcessId)) {
+                      $dumped[$p.ProcessId] = $true
+                      $lines += "  gdb backtrace of pid $($p.ProcessId) ($($p.Name)):"
+                      $cmds = "$env:TEMP\gdbcmds.txt"
+                      Set-Content -Path $cmds -Value @("set pagination off", "info threads", "thread apply all bt 60", "detach", "quit")
+                      $lines += (& $gdb.Source -p $p.ProcessId -batch -x $cmds 2>&1 | ForEach-Object { "    $_" })
+                    }
+                  }
+                  Add-Content -Path $log -Value $lines
+                }
+              }
+            } -ArgumentList "$env:GITHUB_WORKSPACE\wxm_watchdog.log"
             # DIAGNOSTIC ONLY: the whole suite twice, so that one of the
             # batch runs that hang intermittently gets caught by the watchdog.
             ctest -LE "unittest|needs_posix" -E "multithreadtest" -j 2 --repeat until-fail:2 --timeout 300 --output-on-failure
+            Stop-Job $watch
             cd ..
             cd ..
       - name: Print watchdog log
