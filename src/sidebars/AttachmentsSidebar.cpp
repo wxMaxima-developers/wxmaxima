@@ -343,10 +343,14 @@ bool AttachmentsSidebar::RenderPendingThumbnails(long budgetMs) {
 }
 
 wxBitmap AttachmentsSidebar::RenderThumbnail(const Cell *cell) const {
-  const std::shared_ptr<Image> image = ShownImage(cell);
+  // ShownImage() already returns nullptr for anything but an ImgCellBase, but
+  // Coverity can't see that (CID 514482): check the cast here, too.
+  const auto *imgCell = dynamic_cast<const ImgCellBase *>(cell);
+  if (!imgCell)
+    return wxBitmap();
+  const std::shared_ptr<Image> image = ShownImage(imgCell);
   if (!image)
     return wxBitmap();
-  const auto *imgCell = dynamic_cast<const ImgCellBase *>(cell);
   const wxRect area = PlotViewer::FitInto(
     wxSize(static_cast<int>(imgCell->GetOriginalWidth()),
            static_cast<int>(imgCell->GetOriginalHeight())),
