@@ -146,6 +146,9 @@ virtual size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetOriginal
 <tr class="memitem:a16936002f8db7006c2425f8832a7b646"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCellBase.html#a16936002f8db7006c2425f8832a7b646">GetExtension</a> () const =0</td></tr>
 <tr class="memdesc:a16936002f8db7006c2425f8832a7b646"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the file name extension that matches the image type.  <br /></td></tr>
 <tr class="separator:a16936002f8db7006c2425f8832a7b646"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30ba8e9257730f85e6c7c88e04cc746d"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCellBase.html#a30ba8e9257730f85e6c7c88e04cc746d">GetFileName</a> () const</td></tr>
+<tr class="memdesc:a30ba8e9257730f85e6c7c88e04cc746d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file the image was written to or loaded from, without directory.  <br /></td></tr>
+<tr class="separator:a30ba8e9257730f85e6c7c88e04cc746d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a41e9fa1d15f4861b4ae6ee3e2d6ae750"><td class="memItemLeft" align="right" valign="top"><a id="a41e9fa1d15f4861b4ae6ee3e2d6ae750" name="a41e9fa1d15f4861b4ae6ee3e2d6ae750"></a>
 virtual wxCoord&#160;</td><td class="memItemRight" valign="bottom"><b>GetMaxWidth</b> () const =0</td></tr>
 <tr class="separator:a41e9fa1d15f4861b4ae6ee3e2d6ae750"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2225,6 +2228,36 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 <p>Returns the file name extension that matches the image type. </p>
 
 <p>Implemented in <a class="el" href="classAnimationCell.html#a150098cfbc66142915f4ee022e5d073d">AnimationCell</a>, and <a class="el" href="classImgCell.html#a01b8efd30a74f343dcb1385f108817f3">ImgCell</a>.</p>
+
+</div>
+</div>
+<a id="a30ba8e9257730f85e6c7c88e04cc746d" name="a30ba8e9257730f85e6c7c88e04cc746d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30ba8e9257730f85e6c7c88e04cc746d">&#9670;&#160;</a></span>GetFileName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual wxString ImgCellBase::GetFileName </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The name of the file the image was written to or loaded from, without directory. </p>
+<p>Known only where the user chose that file: draw()'s file_name option, show_image(), or an image inserted from a file. Empty for a plot that gnuplot drew into one of <a class="el" href="classwxMaxima.html">wxMaxima</a>'s temporary files. </p>
+
+<p>Reimplemented in <a class="el" href="classImgCell.html#a1b22c431cdf7f7c087935772b575a675">ImgCell</a>.</p>
 
 </div>
 </div>

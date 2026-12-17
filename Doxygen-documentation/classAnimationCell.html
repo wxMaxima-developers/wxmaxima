@@ -245,6 +245,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>CompressedGnuplotSour
 <tr class="memitem:a4a0978c286a88d6ab0199789ef7fd40b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a4a0978c286a88d6ab0199789ef7fd40b">TallyImageLoadFailures</a> (int &amp;WXUNUSED(dataUnavailable), int &amp;WXUNUSED(decodeFailed)) const</td></tr>
 <tr class="memdesc:a4a0978c286a88d6ab0199789ef7fd40b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Blocks until this cell's own image (if any) has finished loading, then adds 1 to <em>dataUnavailable</em> or <em>decodeFailed</em> if it ended up invalid (see <a class="el" href="classImage.html#aa66fcc260d334a93ab2186636f78fc5b" title="Why the most recent load attempt left this image invalid, if it did.">Image::LoadFailureKind</a>) &ndash; neither if it loaded fine or has no image at all.  <br /></td></tr>
 <tr class="separator:a4a0978c286a88d6ab0199789ef7fd40b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30ba8e9257730f85e6c7c88e04cc746d"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCellBase.html#a30ba8e9257730f85e6c7c88e04cc746d">GetFileName</a> () const</td></tr>
+<tr class="memdesc:a30ba8e9257730f85e6c7c88e04cc746d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file the image was written to or loaded from, without directory.  <br /></td></tr>
+<tr class="separator:a30ba8e9257730f85e6c7c88e04cc746d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a47609f0f35aa58b174a6d137f7e082b6"><td class="memItemLeft" align="right" valign="top">wxCoord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a47609f0f35aa58b174a6d137f7e082b6">Scale_Px</a> (double px) const</td></tr>
 <tr class="memdesc:a47609f0f35aa58b174a6d137f7e082b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale font sizes and line widths according to the zoom factor.  <br /></td></tr>
 <tr class="separator:a47609f0f35aa58b174a6d137f7e082b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2290,6 +2293,36 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <p>Returns the file name extension that matches the image type. </p>
 
 <p>Implements <a class="el" href="classImgCellBase.html#a16936002f8db7006c2425f8832a7b646">ImgCellBase</a>.</p>
+
+</div>
+</div>
+<a id="a30ba8e9257730f85e6c7c88e04cc746d" name="a30ba8e9257730f85e6c7c88e04cc746d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30ba8e9257730f85e6c7c88e04cc746d">&#9670;&#160;</a></span>GetFileName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual wxString ImgCellBase::GetFileName </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The name of the file the image was written to or loaded from, without directory. </p>
+<p>Known only where the user chose that file: draw()'s file_name option, show_image(), or an image inserted from a file. Empty for a plot that gnuplot drew into one of <a class="el" href="classwxMaxima.html">wxMaxima</a>'s temporary files. </p>
+
+<p>Reimplemented in <a class="el" href="classImgCell.html#a1b22c431cdf7f7c087935772b575a675">ImgCell</a>.</p>
 
 </div>
 </div>

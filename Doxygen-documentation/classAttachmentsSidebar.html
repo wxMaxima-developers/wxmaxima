@@ -101,6 +101,9 @@ Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structAttachmentsSidebar_1_1Item.html">Item</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One attachment or image of the worksheet, as <a class="el" href="classAttachmentsSidebar.html#a30d65f1c44726e62ad504077d2bb5774" title="Every attachment and image of a worksheet, in document order.">Collect()</a> finds it.  <a href="structAttachmentsSidebar_1_1Item.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structAttachmentsSidebar_1_1ThumbnailLayout.html">ThumbnailLayout</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many thumbnails fit beside each other, and how big they are.  <a href="structAttachmentsSidebar_1_1ThumbnailLayout.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
@@ -167,6 +170,18 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>EmptyHintShown</b> ()
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailSize</b> () const</td></tr>
 <tr class="memdesc:a696ef4911472c08b0785abdc741e64f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of a thumbnail, in pixels. <br /></td></tr>
 <tr class="separator:a696ef4911472c08b0785abdc741e64f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6998363e492bd3c29799b3be1b6b9834"><td class="memItemLeft" align="right" valign="top"><a id="a6998363e492bd3c29799b3be1b6b9834" name="a6998363e492bd3c29799b3be1b6b9834"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>GetColumns</b> () const</td></tr>
+<tr class="memdesc:a6998363e492bd3c29799b3be1b6b9834"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many thumbnails are shown side by side. <br /></td></tr>
+<tr class="separator:a6998363e492bd3c29799b3be1b6b9834"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66608bc98fc473b198495e8201ed64e0"><td class="memItemLeft" align="right" valign="top"><a id="a66608bc98fc473b198495e8201ed64e0" name="a66608bc98fc473b198495e8201ed64e0"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsHorizontal</b> () const</td></tr>
+<tr class="memdesc:a66608bc98fc473b198495e8201ed64e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Are the attachments shown beside the plots, rather than above them? <br /></td></tr>
+<tr class="separator:a66608bc98fc473b198495e8201ed64e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8acda937b82ebb6104c8180bc7daf6ad"><td class="memItemLeft" align="right" valign="top"><a id="a8acda937b82ebb6104c8180bc7daf6ad" name="a8acda937b82ebb6104c8180bc7daf6ad"></a>
+wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>PreferredSize</b> () const</td></tr>
+<tr class="memdesc:a8acda937b82ebb6104c8180bc7daf6ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size the sidebar opens at; its minimum size is smaller. <br /></td></tr>
+<tr class="separator:a8acda937b82ebb6104c8180bc7daf6ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:accf6b0a08a955a85f617a9a4655c46ec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#accf6b0a08a955a85f617a9a4655c46ec">GoTo</a> (<a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a> kind, long n)</td></tr>
 <tr class="memdesc:accf6b0a08a955a85f617a9a4655c46ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select the cell of an entry in the worksheet and scroll to it.  <br /></td></tr>
 <tr class="separator:accf6b0a08a955a85f617a9a4655c46ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -176,6 +191,9 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a30d65f1c44726e62ad504077d2bb5774"><td class="memItemLeft" align="right" valign="top">static std::vector&lt; <a class="el" href="structAttachmentsSidebar_1_1Item.html">Item</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a30d65f1c44726e62ad504077d2bb5774">Collect</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree)</td></tr>
 <tr class="memdesc:a30d65f1c44726e62ad504077d2bb5774"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every attachment and image of a worksheet, in document order.  <br /></td></tr>
 <tr class="separator:a30d65f1c44726e62ad504077d2bb5774"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac666da3865138a39fcd5387e66189cc1"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structAttachmentsSidebar_1_1ThumbnailLayout.html">ThumbnailLayout</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#ac666da3865138a39fcd5387e66189cc1">FitThumbnails</a> (wxSize area, int labelHeight, int margin, int maxWidth, int minWidth)</td></tr>
+<tr class="memdesc:ac666da3865138a39fcd5387e66189cc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fits thumbnails into an area.  <br /></td></tr>
+<tr class="separator:ac666da3865138a39fcd5387e66189cc1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4c29d4b76cdcb618eb751eece041e808"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a4c29d4b76cdcb618eb751eece041e808">AttachmentText</a> (const <a class="el" href="classCell.html">Cell</a> *attachment)</td></tr>
 <tr class="memdesc:a4c29d4b76cdcb618eb751eece041e808"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text a list shows for an attachment: its name and size.  <br /></td></tr>
 <tr class="separator:a4c29d4b76cdcb618eb751eece041e808"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -185,16 +203,17 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
-<tr class="memitem:ac645d4be379cfe7581fbf133713b8191"><td class="memItemLeft" align="right" valign="top"><a id="ac645d4be379cfe7581fbf133713b8191" name="ac645d4be379cfe7581fbf133713b8191"></a>
-class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailList</b></td></tr>
-<tr class="separator:ac645d4be379cfe7581fbf133713b8191"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad1e5886e0632c8f83d35bde0f4d43008"><td class="memItemLeft" align="right" valign="top"><a id="ad1e5886e0632c8f83d35bde0f4d43008" name="ad1e5886e0632c8f83d35bde0f4d43008"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailGrid</b></td></tr>
+<tr class="separator:ad1e5886e0632c8f83d35bde0f4d43008"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classA.html">A</a> sidebar listing the worksheet's attached files, with thumbnails of its plots and images below them. </p>
 <p><a class="el" href="classA.html">A</a> click on an entry selects that cell in the worksheet and scrolls to it (unfolding it if it was folded away), a double-click opens the attached file or shows the plot in the plot viewer, and a right-click on an attachment offers "Open" and "Save As...".</p>
 <p>It costs nothing while it is hidden**, which is a requirement, not a nicety: it hooks into nothing the worksheet does. Instead, while it is active (<a class="el" href="classAttachmentsSidebar.html#adac91c8e038a5e74128c2fc1d6820955" title="Start or stop watching the worksheet.">SetActive()</a>, which <a class="el" href="classwxMaximaFrame.html#a91211d6dffcde03034f085f1d64abbef" title="Updates the AUI manager and re-asserts the menu bar on GTK to prevent it from disappearing.">wxMaximaFrame::AuiManagerUpdate()</a> calls whenever the sidebar layout changes, and a wxEVT_SHOW the pane gets) a timer compares the worksheet's attachments and images with what it shows, about once a second. <a class="el" href="classA.html">A</a> hidden sidebar has no timer running, so it does no work at all &ndash; no scanning, no thumbnail rendering, no event handling. test_AttachmentsSidebar checks that with <a class="el" href="classAttachmentsSidebar.html#a5d8903ab5add7d62424a8368a84e434e" title="How often the worksheet was scanned for attachments and images.">GetScanCount()</a>.</p>
 <p>Change detection doesn't trust addresses: each entry is held by a <a class="el" href="classCellPtr.html" title="A weak non-owning pointer that becomes null whenever the observed object is destroyed.">CellPtr</a>, which becomes null when its cell is deleted, so a new cell that happens to be allocated where a deleted one was is still seen as new.</p>
-<p>Thumbnails are rendered a few at a time (<a class="el" href="classImage.html#aec89599aad0ec10696e2a25e426b44b7" title="The image rendered at exactly this size, in pixels.">Image::BitmapAt()</a>, which renders an SVG plot at the thumbnail's size), with a time budget per step, so a worksheet with hundreds of plots doesn't freeze the program when the sidebar is opened. <a class="el" href="classA.html">A</a> thumbnail that is still there after a rescan is kept, not rendered again. </p>
+<p>Thumbnails are rendered a few at a time (<a class="el" href="classImage.html#aec89599aad0ec10696e2a25e426b44b7" title="The image rendered at exactly this size, in pixels.">Image::BitmapAt()</a>, which renders an SVG plot at the thumbnail's size), with a time budget per step, so a worksheet with hundreds of plots doesn't freeze the program when the sidebar is opened. <a class="el" href="classA.html">A</a> thumbnail that is still there after a rescan is kept, not rendered again.</p>
+<p>The thumbnails fill the sidebar's width, in as many columns as it takes to keep each of them at most maxThumbnailWidth wide (<a class="el" href="classAttachmentsSidebar.html#ac666da3865138a39fcd5387e66189cc1" title="Fits thumbnails into an area.">FitThumbnails()</a>); after a resize the old ones are shown scaled until new ones are rendered. <a class="el" href="classA.html">A</a> pane much wider than tall &ndash; docked above or below the worksheet &ndash; puts the two sections side by side, and its thumbnails are as tall as fits, so it needs no layout setting of its own. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a4c29d4b76cdcb618eb751eece041e808" name="a4c29d4b76cdcb618eb751eece041e808"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4c29d4b76cdcb618eb751eece041e808">&#9670;&#160;</a></span>AttachmentText()</h2>
@@ -251,6 +270,73 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailList</b></t
 
 <p>Every attachment and image of a worksheet, in document order. </p>
 <p>Includes the contents of folded sections. An image is any <a class="el" href="classImgCellBase.html">ImgCellBase</a> in a group's output (plots, animations, inserted images) that has an image to show. </p>
+
+</div>
+</div>
+<a id="ac666da3865138a39fcd5387e66189cc1" name="ac666da3865138a39fcd5387e66189cc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac666da3865138a39fcd5387e66189cc1">&#9670;&#160;</a></span>FitThumbnails()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structAttachmentsSidebar_1_1ThumbnailLayout.html">AttachmentsSidebar::ThumbnailLayout</a> AttachmentsSidebar::FitThumbnails </td>
+          <td>(</td>
+          <td class="paramtype">wxSize&#160;</td>
+          <td class="paramname"><em>area</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>labelHeight</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>margin</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>maxWidth</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>minWidth</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Fits thumbnails into an area. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">area</td><td>The space the thumbnails are shown in </td></tr>
+    <tr><td class="paramname">labelHeight</td><td>The height of the label below each thumbnail </td></tr>
+    <tr><td class="paramname">margin</td><td>The space around each thumbnail </td></tr>
+    <tr><td class="paramname">maxWidth</td><td>The widest a thumbnail may be: wider areas get more columns </td></tr>
+    <tr><td class="paramname">minWidth</td><td>The narrowest a thumbnail should be, if the area is wide enough</td></tr>
+  </table>
+  </dd>
+</dl>
+<p><a class="el" href="classA.html">A</a> thumbnail is 4:3. It fills its column, unless the area is too low for that, which happens when the sidebar is docked above or below the worksheet: then one row of thumbnails is as tall as fits, and as many of them are shown side by side as fit. </p>
 
 </div>
 </div>
@@ -320,7 +406,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailList</b></t
 </div><div class="memdoc">
 
 <p>The label below an image's thumbnail. </p>
-<p>The output label ("%o5", or a user-defined one) of the image's group, or else the first line of its input, shortened. "Image" if neither exists. </p>
+<p>The name of the file it was made from, if that is known (draw()'s file_name, show_image(), an image inserted from a file). Else the output label ("%o5", or a user-defined one) of the image's group, or else the first line of its input, shortened. "Image" if neither exists. </p>
 
 </div>
 </div>

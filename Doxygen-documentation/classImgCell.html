@@ -186,10 +186,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>DrawRectangle</b> (bo
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GetOrigImageFile</b> () const</td></tr>
 <tr class="memdesc:a9be2d15900ade83c21dfb0a4b28bc422"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the name of the file the image was originally created from. <br /></td></tr>
 <tr class="separator:a9be2d15900ade83c21dfb0a4b28bc422"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0048540cbb959fea49be83359beed7fe"><td class="memItemLeft" align="right" valign="top"><a id="a0048540cbb959fea49be83359beed7fe" name="a0048540cbb959fea49be83359beed7fe"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>SetOrigImageFile</b> (const wxString &amp;file)</td></tr>
-<tr class="memdesc:a0048540cbb959fea49be83359beed7fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the name of the file the image was originally created from. <br /></td></tr>
+<tr class="memitem:a0048540cbb959fea49be83359beed7fe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a0048540cbb959fea49be83359beed7fe">SetOrigImageFile</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:a0048540cbb959fea49be83359beed7fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the name of the file the image was originally created from.  <br /></td></tr>
 <tr class="separator:a0048540cbb959fea49be83359beed7fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1b22c431cdf7f7c087935772b575a675"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImgCell.html#a1b22c431cdf7f7c087935772b575a675">GetFileName</a> () const override</td></tr>
+<tr class="memdesc:a1b22c431cdf7f7c087935772b575a675"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file the image was written to or loaded from, without directory.  <br /></td></tr>
+<tr class="separator:a1b22c431cdf7f7c087935772b575a675"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acfebb97cbcf789f124e90e2f9f4f936a"><td class="memItemLeft" align="right" valign="top"><a id="acfebb97cbcf789f124e90e2f9f4f936a" name="acfebb97cbcf789f124e90e2f9f4f936a"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetFileName</b> (const wxString &amp;name)</td></tr>
+<tr class="memdesc:acfebb97cbcf789f124e90e2f9f4f936a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the file name <a class="el" href="classImgCell.html#a1b22c431cdf7f7c087935772b575a675" title="The name of the file the image was written to or loaded from, without directory.">GetFileName()</a> returns, when its directory isn't known. <br /></td></tr>
+<tr class="separator:acfebb97cbcf789f124e90e2f9f4f936a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a497dbf3abbda6f12cf5d0d5336bc3e98"><td class="memItemLeft" align="right" valign="top"><a id="a497dbf3abbda6f12cf5d0d5336bc3e98" name="a497dbf3abbda6f12cf5d0d5336bc3e98"></a>
 wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>GetCompressedImage</b> () const</td></tr>
 <tr class="memdesc:a497dbf3abbda6f12cf5d0d5336bc3e98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the original compressed version of the image. Goes through <a class="el" href="classImage.html#a87a485daca6a2b4e9ab1566bce8ce9d1" title="Returns the original image in its compressed form.">Image::GetCompressedImage()</a> (rather than reading m_compressedImage directly) so it waits for a still-running background image load first: reading the raw member could return empty bytes for a freshly drag-dropped image whose load has not finished, which turned e.g. a copy-to-clipboard (.wxm) of it into a zero-length "cannot render" image. <br /></td></tr>
@@ -2253,6 +2259,36 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 
 </div>
 </div>
+<a id="a1b22c431cdf7f7c087935772b575a675" name="a1b22c431cdf7f7c087935772b575a675"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b22c431cdf7f7c087935772b575a675">&#9670;&#160;</a></span>GetFileName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString ImgCell::GetFileName </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The name of the file the image was written to or loaded from, without directory. </p>
+<p>Known only where the user chose that file: draw()'s file_name option, show_image(), or an image inserted from a file. Empty for a plot that gnuplot drew into one of <a class="el" href="classwxMaxima.html">wxMaxima</a>'s temporary files. </p>
+
+<p>Reimplemented from <a class="el" href="classImgCellBase.html#a30ba8e9257730f85e6c7c88e04cc746d">ImgCellBase</a>.</p>
+
+</div>
+</div>
 <a id="a45d2ce5ef33bf02cb30c36eea382eb82" name="a45d2ce5ef33bf02cb30c36eea382eb82"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a45d2ce5ef33bf02cb30c36eea382eb82">&#9670;&#160;</a></span>GetFitToWindow()</h2>
 
@@ -4250,6 +4286,27 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>AnimationCell</b></t
 </div><div class="memdoc">
 
 <p>Implements <a class="el" href="classImgCellBase.html">ImgCellBase</a>.</p>
+
+</div>
+</div>
+<a id="a0048540cbb959fea49be83359beed7fe" name="a0048540cbb959fea49be83359beed7fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0048540cbb959fea49be83359beed7fe">&#9670;&#160;</a></span>SetOrigImageFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ImgCell::SetOrigImageFile </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the name of the file the image was originally created from. </p>
+<p>Also sets <a class="el" href="classImgCell.html#a1b22c431cdf7f7c087935772b575a675" title="The name of the file the image was written to or loaded from, without directory.">GetFileName()</a> to its name without the directory. </p>
 
 </div>
 </div>
