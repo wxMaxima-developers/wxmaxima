@@ -251,6 +251,7 @@ set(SOURCE_FILES
     MaximaInterruptChannel.cpp
     MenuHelpString.cpp
     FloatingPaneHeight.cpp
+    LastWindowExit.cpp
     wxMathml.cpp
     wxMaxima.cpp
     wxMaximaFrame.cpp
