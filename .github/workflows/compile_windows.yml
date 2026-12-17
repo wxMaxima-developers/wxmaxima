@@ -233,6 +233,8 @@ jobs:
         uses: ./wxMaxima/.github/actions/ccache
         with:
           key: windows_mingw
+      - name: DIAGNOSTIC - compile without ccache hits
+        run: echo "CCACHE_DISABLE=1" >> $env:GITHUB_ENV
       - name: Configure wxMaxima
         run: |
             cd wxMaxima
