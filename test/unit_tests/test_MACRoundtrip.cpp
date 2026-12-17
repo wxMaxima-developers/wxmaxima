@@ -107,6 +107,31 @@ SCENARIO("A tab inside a code cell survives the .mac round-trip byte-for-byte") 
   }
 }
 
+SCENARIO("A .mac export spells Unicode operators the way plain Maxima reads them") {
+  GIVEN("code using operators wxMaxima translates before sending a cell") {
+    THEN("they are written in ASCII, so that plain Maxima can batch() the file") {
+      CHECK(ExportedMAC(GC_TYPE_CODE, wxS("is(3 \u2265 2);")) ==
+            wxS("is(3 >= 2);\n"));
+      CHECK(ExportedMAC(GC_TYPE_CODE, wxS("is(a \u2264 b \u2260 c);")) ==
+            wxS("is(a <= b # c);\n"));
+      CHECK(ExportedMAC(GC_TYPE_CODE, wxS("a\u00B7b\u2212x\u00B2;")) ==
+            wxS("a*b-x^2;\n"));
+    }
+  }
+  GIVEN("the same characters inside a string and a comment") {
+    const wxString code = wxS("print(\"3 \u2265 2\") /* x \u2265 y */;");
+    THEN("those stay as the user wrote them") {
+      CHECK(ExportedMAC(GC_TYPE_CODE, code) == code + wxS("\n"));
+    }
+  }
+  GIVEN("an exported cell") {
+    const wxString once = ExportedMAC(GC_TYPE_CODE, wxS("is(3 \u2265 2);"));
+    THEN("exporting what was read back changes nothing more") {
+      CHECK(ExportedMAC(GC_TYPE_CODE, OnlyCellText(once, GC_TYPE_CODE)) == once);
+    }
+  }
+}
+
 SCENARIO("A hand-written .mac comes back as it was read (GH #2353)") {
   GIVEN("comments that nest, or contain \"&\" and entities") {
     // Maxima reads each of these lines as one comment.

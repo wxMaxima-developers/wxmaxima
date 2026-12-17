@@ -195,6 +195,7 @@ set(SOURCE_FILES
     MaximaProtocol.cpp
     MaximaMenuSync.cpp
     MaximaTokenizer.cpp
+    UnicodeOperators.cpp
     MaximaManual.cpp
     MaximaVariableUpdates.cpp
     Notification.cpp
