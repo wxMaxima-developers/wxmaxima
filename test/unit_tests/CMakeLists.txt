@@ -275,6 +275,17 @@ target_link_libraries(test_EarlyLog PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME EarlyLog
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EarlyLog>")
 
+# Closing the last wxMaxima window ends the program even if hidden top-level
+# windows remain: on Windows a desktop notification's hidden window kept
+# --batch runs alive until ctest's timeout.
+add_executable(test_LastWindowExit
+    test_LastWindowExit.cpp ${CMAKE_SOURCE_DIR}/src/LastWindowExit.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_LastWindowExit PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_LastWindowExit PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME LastWindowExit
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_LastWindowExit>")
+
 # The "Save As" dialog has to propose a file name whose extension agrees with
 # the file type it shows: wxGTK appends the first type's extension to a name
 # that has none, and a .wxm document got saved as .wxmx (GH #2440).

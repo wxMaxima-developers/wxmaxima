@@ -4504,7 +4504,10 @@ void Worksheet::ClearNotification() {
 }
 
 void Worksheet::SetNotification(const wxString &message, int flags) {
-  if (m_windowActive)
+  // In a --batch run nobody is there to be told, and on Windows a desktop
+  // notification leaves a hidden window behind that outlives the worksheet
+  // (see LastWindowExit.h).
+  if (m_windowActive || LoggingMessageDialog::IsNonInteractive())
     return;
 
   m_notificationMessage.emplace(wxS("wxMaxima"), message, GetParent(), flags);
