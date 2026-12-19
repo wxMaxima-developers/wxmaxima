@@ -342,23 +342,23 @@ Stöd för Markdown</h3>
 </div><!-- fragment --><p><em>WxMaximas</em> TeX- och HTML-export känner också igen <code>=&gt;</code> och ersätter det med motsvarande Unicode-tecken:</p>
 <div class="fragment"><div class="line">cogito =&gt; sum.</div>
 </div><!-- fragment --><p>Andra symboler som HTML- och TeX-exporten känner igen är <code>&lt;=</code> och <code>&gt;=</code> för jämförelser, en dubbelriktad dubbelpil (<code>&lt;=&gt;</code>), enkla pilar (<code>&lt;-&gt;</code>, <code>-&gt;</code> och <code>&lt;-</code>) samt <code>+/-</code> för plus/minus-tecknet. Vid TeX-export känns även <code>&lt;&lt;</code> och <code>&gt;&gt;</code> igen.</p>
-<h3><a class="anchor" id="autotoc_md768"></a>
+<h3><a class="anchor" id="autotoc_md769"></a>
 Länkar i textceller</h3>
 <p>En webbadress i en textcell som börjar med <code><a href="http://">http://</a></code>, <code><a href="https://">https://</a></code> eller <code>mailto:</code> visas som en länk. Eftersom ett klick i en textcell placerar markören där, öppnar du en länk genom att <code>CTRL</code>+klicka på den (<code>CMD</code>+klicka på macOS) eller genom att högerklicka och välja ”Öppna länk”. När du håller pekaren över länken visas vart den leder. Vid HTML-export skapas en länk och vid TeX-export en <code>\url{}</code>. Länkar känns alltid igen utifrån själva texten, så ingen information om dem sparas i filen.</p>
 <p>Länkar i kommentarer i en kodcell (<code>/* ... */</code>) fungerar på samma sätt. På andra ställen i koden, till exempel i en sträng, är en adress Maxima-syntax och ingen länk.</p>
 <p>Detsamma gäller webbadresser i <em>Maximas</em> utdata, till exempel i en sträng som skrivs ut med <code>print("See https://wxmaxima-developers.github.io/wxmaxima/")</code>: <code>CTRL</code>+klicka på adressen eller välj ”Öppna länk” i dess snabbmeny för att öppna den. Ett vanligt klick markerar fortfarande utdata.</p>
-<h3><a class="anchor" id="autotoc_md769"></a>
+<h3><a class="anchor" id="autotoc_md770"></a>
 Fet, kursiv, understruken och genomstruken text</h3>
 <p>Text i en textcell, en titel eller en avsnittsrubrik kan göras fet, kursiv, understruken eller genomstruken. Markera texten och tryck på motsvarande knapp i verktygsfältet. Tryck på knappen igen för att ta bort formateringen från markeringen. Om inget är markerat aktiverar eller inaktiverar knappen formateringen för den text som skrivs härnäst. Knapparna kan döljas genom att högerklicka på verktygsfältet och avmarkera ”Knappar för textformatering”. Kodceller kan inte formateras: deras färger visar redan kodens syntax.</p>
 <p>Knapparna för upphöjd och nedsänkt text fungerar på samma sätt: de gör texten mindre och höjer eller sänker den i förhållande till baslinjen, som i <a class="el" href="classE.html">E</a> = mc² eller H₂O. Ett tecken kan inte vara både upphöjt och nedsänkt, så när det ena aktiveras inaktiveras det andra. En rad som innehåller upphöjd eller nedsänkt text, eller ett tecken som är högre än typsnittets vanliga tecken, till exempel en emoji, får så mycket extra utrymme som behövs.</p>
 <p>Formateringen sparas i <code>.wxmx</code>-filer. Äldre versioner av <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> öppnar sådana filer utan formateringen men behåller all text. <code>.wxm</code>-filer, exporter och urklipp innehåller texten utan formatering.</p>
-<h3><a class="anchor" id="autotoc_md770"></a>
+<h3><a class="anchor" id="autotoc_md771"></a>
 Attached files</h3>
 <p><b><a class="el" href="classCell.html" title="The base class all cell types the worksheet can consist of are derived from.">Cell</a> → Attach File...</b> attaches a file of any kind &ndash; a PDF, a spreadsheet, measured data &ndash; to the worksheet, as a cell of its own after the cursor. The file is saved inside the <code>.wxmx</code> file, so it travels with the worksheet. Double-clicking the attachment opens it with the program your system uses for its type; right-clicking it offers "Open Attachment" and "Save Attachment As...". Files that might be programs or scripts (<code>.exe</code>, <code>.sh</code>, <code>.js</code>, macro-enabled Office files, disk images, files without an extension, ...) are not opened, only saved, as a worksheet can come from anybody. On Windows, a file opened or saved from a downloaded worksheet keeps the mark that it came from the internet, so e.g. Office still opens it in Protected View. Text typed into the line below the attachment is its caption.</p>
 <p>Dropping a file onto the worksheet attaches it, too, at the place it was dropped. Worksheets (<code>.wxm</code>, <code>.wxmx</code>, <code>.mac</code>) dropped there are opened instead, and images (<code>.png</code>, <code>.jpg</code>, <code>.gif</code>, <code>.svg</code>, ...) become image cells. Holding <code>Ctrl</code> (<code>Cmd</code> on macOS) while dropping attaches every file, those included; holding <code>Shift</code> inserts the file's name as text, which is also what dropping a <code>.txt</code> file does.</p>
 <p>Dragging files with the right mouse button instead shows a menu when they are dropped, which asks whether to attach them, insert their names, or &ndash; if they all are worksheets or all images &ndash; open them or insert them as images. Whether this works depends on the program the files are dragged from and on the system: Windows' Explorer drags with the right button, but on macOS and under Wayland the keys above are the way to choose.</p>
 <p>Older versions of <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> (26.12 and before) open such a worksheet and show a text cell instead of the attachment, which names the file and says that it cannot be opened there. If such a version saves the worksheet, the file is lost and only that text remains; to warn about this, they say the worksheet "was saved using a newer version of wxMaxima" when opening it. <code>.wxm</code> and <code>.mac</code> files cannot contain the file at all: they get the same text, as a comment. The HTML export contains the file as a link that downloads it; the other exports only name it.</p>
-<h3><a class="anchor" id="autotoc_md771"></a>
+<h3><a class="anchor" id="autotoc_md772"></a>
 Kortkommandon</h3>
 <p>De flesta kortkommandon visas i respektive meny. Eftersom de hämtas från menytexten kan de anpassas i översättningen av <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> efter det lokala tangentbordet. Därför dokumenterar vi dem inte här. Några kortkommandon eller alternativa kortkommandon visas dock inte i menyerna:</p>
 <ul>
@@ -366,7 +366,7 @@ Kortkommandon</h3>
 <li><code>CTRL</code>+<code>TAB</code> eller <code>CTRL</code>+<code>SHIFT</code>+<code>TAB</code> aktiverar automatisk komplettering.</li>
 <li><code>SHIFT</code>+<code>SPACE</code> infogar ett fast blanksteg.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md772"></a>
+<h3><a class="anchor" id="autotoc_md773"></a>
 Utforska utdata med tangentbordet</h3>
 <p>En cells utdata kan markeras och utforskas del för del utan mus:</p>
 <ul>
@@ -377,28 +377,28 @@ Utforska utdata med tangentbordet</h3>
 <li><code>SHIFT</code>+<code>LEFT</code> och <code>SHIFT</code>+<code>RIGHT</code> utökar eller minskar markeringen över angränsande delar. I en matris utökar <code>SHIFT</code> tillsammans med valfri piltangent det markerade elementet till ett block av element.</li>
 <li>Snabbmenytangenten eller <code>SHIFT</code>+<code>F10</code> öppnar högerklicksmenyn för markeringen så att den kan kopieras i valfritt format.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md773"></a>
+<h3><a class="anchor" id="autotoc_md774"></a>
 Obehandlad TeX vid TeX-export</h3>
 <p>Om en textcell börjar med <code>TeX:</code> innehåller TeX-exporten texten efter markören <code>TeX:</code> ordagrant. Med den funktionen kan du använda TeX-kod i <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>-arbetsboken.</p>
-<h3><a class="anchor" id="autotoc_md774"></a>
+<h3><a class="anchor" id="autotoc_md775"></a>
 Typst export</h3>
 <p><a href="https://typst.app">Typst</a> is a typesetting system whose formula syntax is similar to LaTeX's, but shorter. <b>File → Export</b> can write a worksheet as a Typst (<code>.typ</code>) file, and <b>Edit → Copy as Typst</b> (also in the right-click menu) copies the selection: part of an output becomes a formula between <code>$ … $</code>, whole cells become what the export makes of them. The exported document defines two small functions, <code>wxinput</code> and <code>wxoutput</code>, that put the prompts and labels beside the input and the output; changing them changes the look of every cell. Plots and images are written into a folder named after the document, with <code>_img</code> appended; an animation shows its first frame.</p>
 <p>Typst reads a name of several letters as one variable, so names like <code>abc</code> are exported as strings (<code>"abc"</code>), which Typst sets upright, and functions it doesn't know as <code>op("asinh")</code>.</p>
-<h2><a class="anchor" id="autotoc_md775"></a>
+<h2><a class="anchor" id="autotoc_md776"></a>
 Filformat</h2>
 <p>Material som skapas under en <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>-session kan sparas för senare användning på tre sätt:</p>
-<h3><a class="anchor" id="autotoc_md776"></a>
+<h3><a class="anchor" id="autotoc_md777"></a>
 .mac</h3>
 <p><code>.mac</code>-filer är vanliga textfiler med <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>-kommandon. De kan läsas med <em>Maximas</em> kommandon <code>batch()</code> eller <code>load()</code> eller med menyvalet Arkiv/Kommandofil i <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
 <p>Ett exempel visas nedan. <code>Quadratic.mac</code> definierar en funktion och skapar sedan ett diagram med <code>wxdraw2d()</code>. Därefter skrivs innehållet i filen <code>Quadratic.mac</code> ut och den nydefinierade funktionen <code>f()</code> beräknas.</p>
 <p><img src="./BatchImage.png" alt="Läsa in en fil med `batch()`" class="inline"/></p>
 <p>Observera: Filen <code>Quadratic.mac</code> har en vanlig <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>-filändelse (<code>.mac</code>), men kan ändå bara användas som avsett i <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, eftersom <code>wxdraw2d()</code> är ett wxMaxima-tillägg till <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> på kommandoraden ignorerar det okända kommandot <code>wxdraw2d()</code> och skriver ut det oförändrat som resultat.</p>
 <p>Du kan använda <code>.mac</code>-filer för att skapa ett eget makrobibliotek. De innehåller dock inte tillräckligt med strukturinformation för att kunna läsas tillbaka som en <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>-session.</p>
-<h3><a class="anchor" id="autotoc_md777"></a>
+<h3><a class="anchor" id="autotoc_md778"></a>
 .wxm</h3>
 <p><code>.wxm</code>-filer innehåller arbetsbladet utan <em>Maximas</em> utdata. I Maxima-versioner &gt;5.38 kan de läsas med funktionen <code>load()</code>, precis som .mac-filer. Nästan, åtminstone: frågor som <code>asksign(x)</code> är problematiska eftersom svaret skrivs i <code>.wxm</code>-filen för att kunna föreslås efter inläsning, men <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> kan inte beräkna det. Du kan förhindra att <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> ställer frågor genom att använda <code>assume()</code> för att ange de egenskaper som <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> behöver känna till.</p>
 <p>Med detta textformat är det ibland oundvikligt att arbetsblad som använder nya funktioner inte är bakåtkompatibla med äldre versioner av <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
-<h4><a class="anchor" id="autotoc_md778"></a>
+<h4><a class="anchor" id="autotoc_md779"></a>
 Filformatet för wxm-filer</h4>
 <p>Det är en vanlig textfil, som kan öppnas i en textredigerare, där cellinnehållet avgränsas av särskilda Maxima-kommentarer.</p>
 <p>Filen börjar med följande kommentar:</p>
@@ -424,10 +424,10 @@ Filformatet för wxm-filer</h4>
 <div class="fragment"><div class="line">/* [wxMaxima: fold    start ] */</div>
 <div class="line">...</div>
 <div class="line">/* [wxMaxima: fold    end   ] */</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md779"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md780"></a>
 .wxmx</h3>
 <p>Detta XML-baserade filformat sparar hela arbetsbladet, inklusive zoomfaktor och bevakningslista. Det är det rekommenderade filformatet.</p>
-<h4><a class="anchor" id="autotoc_md780"></a>
+<h4><a class="anchor" id="autotoc_md781"></a>
 Filformatet för wxmx-filer</h4>
 <p>En <code>wxmx</code>-fil ser ut att ha ett binärt format, men kan hanteras med verktyg som finns i operativsystemet. Det är en zip-fil som kan packas upp med <code>unzip</code>. Du kan behöva byta namn på filen först så att operativsystemets uppackningsprogram känner igen den. Vi använder inte komprimeringsfunktionen, utan bara möjligheten att samla flera filer i en. Bilderna är redan komprimerade och resten är vanlig text, som oftast tar betydligt mindre plats än stora infogade bilder.</p>
 <p>Filen innehåller följande:</p>
@@ -439,7 +439,7 @@ Filformatet för wxmx-filer</h4>
 <li><code>content.xml</code>: ett XML-dokument som innehåller dokumentets olika celler i XML-format.</li>
 </ul>
 <p>Om något går fel kan du alltså packa upp ett wxMaxima-dokument, vid behov efter att ha bytt filändelse till <code>zip</code>, redigera <code>content.xml</code> med en textredigerare eller ersätta en skadad bild, packa ihop filerna igen och byta filändelsen från <code>zip</code> tillbaka till <code>wxmx</code>. Då får du en ändrad <code>wxmx</code>-fil.</p>
-<h2><a class="anchor" id="autotoc_md781"></a>
+<h2><a class="anchor" id="autotoc_md782"></a>
 Inställningsalternativ</h2>
 <p>För vissa vanliga inställningsvariabler erbjuder <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> två sätt att ändra värden:</p>
 <ul>
@@ -447,7 +447,7 @@ Inställningsalternativ</h2>
 <li>Värdena för de flesta inställningsvariabler kan också ändras enbart för den aktuella sessionen genom att skriva över dem från arbetsbladet, som nedan.</li>
 </ul>
 <p><img src="./wxMaxima_configuration_001.png" alt="Inställningar för wxMaxima 1" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md782"></a>
+<h3><a class="anchor" id="autotoc_md783"></a>
 Show labels</h3>
 <p>The <b>Show labels</b> option in <b>Edit → Configure → <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a></b> controls the labels shown beside input and output lines. <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s automatic labels look like <code>(i1)</code> and <code>(o1)</code>. If a command starts with a descriptive name followed by <code>:</code>, for example <code>expr: a*x^2+b*x+c;</code>, <a class="el" href="classwxMaxima.html">wxMaxima</a> can show that name as a user-defined label instead.</p>
 <p>The available choices are:</p>
@@ -458,10 +458,10 @@ Show labels</h3>
 <li><b>Never:</b> hide input and output labels.</li>
 </ul>
 <p>To restore the standard <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> worksheet prompts after using user-defined labels, select <b>Automatic labels (i1, o1,...)</b>.</p>
-<h3><a class="anchor" id="autotoc_md783"></a>
+<h3><a class="anchor" id="autotoc_md784"></a>
 Standardbildfrekvens för animeringar</h3>
 <p>Bildfrekvensen för nya animeringar lagras i variabeln <code>wxanimate_framerate</code>. Det ursprungliga värdet på variabeln i ett nytt arbetsblad kan ändras i inställningsdialogrutan.</p>
-<h3><a class="anchor" id="autotoc_md784"></a>
+<h3><a class="anchor" id="autotoc_md785"></a>
 Standardstorlek på diagram i nya &lt;em&gt;Maxima&lt;/em&gt;-sessioner</h3>
 <p>Efter nästa start skapas diagram som bäddas in i arbetsbladet med denna storlek, om inte <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> ändrar värdet på <code>wxplot_size</code>.</p>
 <p>För att ange storleken på bara ett enskilt diagram kan du använda följande notation, som ändrar en variabels värde endast för ett kommando:</p>
@@ -471,7 +471,7 @@ Standardstorlek på diagram i nya &lt;em&gt;Maxima&lt;/em&gt;-sessioner</h3>
 <div class="line">       x,-5,5</div>
 <div class="line">   )</div>
 <div class="line">), wxplot_size=[480,480]$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md785"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md786"></a>
 Matcha parenteser i textfält</h3>
 <p>Alternativet aktiverar två funktioner:</p>
 <ul>
@@ -479,7 +479,7 @@ Matcha parenteser i textfält</h3>
 <li>I en kodcell avslutas en kommentar som inleds med <code>/*</code> av ett automatiskt infogat <code>*/</code>. Om du skriver <code>*/</code> framför det flyttas markören i stället förbi det.</li>
 <li>Om text är markerad när du trycker på någon av dessa tangenter omsluts den markerade texten av de matchande tecknen.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md786"></a>
+<h3><a class="anchor" id="autotoc_md787"></a>
 Spara inte arbetsbladet automatiskt</h3>
 <p>Om detta alternativ är valt skrivs arbetsbladets fil över bara på användarens begäran. Vid en krasch, ett strömavbrott eller liknande finns ändå en aktuell säkerhetskopia i den temporära katalogen.</p>
 <p>Om alternativet inte är valt fungerar <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> mer som en modern mobilapp:</p>
@@ -487,22 +487,22 @@ Spara inte arbetsbladet automatiskt</h3>
 <li>Filer sparas automatiskt när programmet avslutas.</li>
 <li>Dessutom sparas filen automatiskt var tredje minut.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md787"></a>
+<h3><a class="anchor" id="autotoc_md788"></a>
 Ordna verktygsfältet</h3>
 <p>Verktygsfältet består av avsnitt, till exempel knapparna ”Öppna” och ”Spara”, beräkningsknapparna och listrutan för celltyp. Fliken ”Verktygsfält” i inställningsdialogen visar dem i samma ordning som verktygsfältet: dra ett avsnitt till en annan plats eller markera det och tryck på ”Upp” eller ”Ned” för att flytta det. Avmarkera det för att dölja det. Det flexibla mellanrummet skjuter alla efterföljande avsnitt till fönstrets högra kant. ”Standardordning” återställer den ursprungliga ordningen. Avsnitt kan också visas eller döljas genom att högerklicka på verktygsfältet.</p>
-<h3><a class="anchor" id="autotoc_md788"></a>
+<h3><a class="anchor" id="autotoc_md789"></a>
 Page settings and the page view</h3>
 <p>The "Page settings" tab of the configuration dialog sets the paper the worksheet is printed and exported to PDF on: its size and orientation, the margins (in millimetres) and the print scale, which makes everything on paper bigger or smaller. Its "Default" tab is what every document is printed with; its "This document" tab, which <b>Edit → Page Settings...</b> opens on its own, can give the current document settings of its own instead. These are saved in the document's <code>.wxmx</code> file, so the document is printed on the same paper wherever it is opened (a <code>.wxm</code> file doesn't keep them).</p>
 <p><b>View → Page View</b> shows the worksheet the way it will be printed: it becomes as wide as the printable part of the page, so lines break where they will on paper, a matrix too large for the page is shrunk or split as it will be when printed, images get the size they will have on paper, and a dashed line marks where each page ends. The page view can be switched on and off at any time; it stays on for the next window opened.</p>
-<h3><a class="anchor" id="autotoc_md789"></a>
+<h3><a class="anchor" id="autotoc_md790"></a>
 Var sparas inställningarna?</h3>
 <p>På Unix/Linux sparas inställningarna i filen <code>.<a class="el" href="classwxMaxima.html">wxMaxima</a></code> i hemkatalogen om du använder wxWidgets &lt; 3.1.1, eller i <code>.config/wxMaxima.conf</code> enligt XDG-standarden om wxWidgets &gt;= 3.1.1 används. Du kan se wxWidgets-versionen med kommandot <code>wxbuild_info();</code> eller menyvalet Hjälp-&gt;Om. <a href="https://www.wxwidgets.org/">wxWidgets</a> är det plattformsoberoende bibliotek för grafiska gränssnitt som <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> bygger på, därav <code>wx</code> i namnet. Eftersom namnet börjar med en punkt är <code>.<a class="el" href="classwxMaxima.html">wxMaxima</a></code> respektive <code>.config</code> dolt.</p>
 <p>På Windows sparas inställningarna i registret. Posterna för <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> finns under <code>HKEY_CURRENT_USER\Software\<a class="el" href="classwxMaxima.html">wxMaxima</a></code>.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md790"></a>
+<h1><a class="anchor" id="autotoc_md791"></a>
 Utökningar av &lt;em&gt;Maxima&lt;/em&gt;</h1>
 <p><em>WxMaxima</em> är i första hand ett grafiskt gränssnitt för <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Huvuduppgiften är därför att vidarebefordra kommandon till <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> och visa resultaten. I vissa fall utökar dock <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> funktionaliteten i <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Möjligheten att skapa rapporter genom att exportera arbetsbokens innehåll till HTML- och LaTeX-filer har redan nämnts. Detta avsnitt beskriver några sätt som <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> förbättrar stödet för grafik i en session.</p>
-<h2><a class="anchor" id="autotoc_md791"></a>
+<h2><a class="anchor" id="autotoc_md792"></a>
 Variabler med nedsänkta index</h2>
 <div id="wxsubscripts"></div><p><code>wxsubscripts</code> anger om och hur <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> automatiskt ska visa delar av variabelnamn som nedsänkta index:</p>
 <p>Om värdet är <code>false</code> är funktionen avstängd och <a class="el" href="classwxMaxima.html">wxMaxima</a> sänker inte automatiskt ned den del av ett variabelnamn som följer efter ett understreck.</p>
@@ -517,7 +517,7 @@ wxsubscripts" class="inline"/></p>
 <div id="wxdeclare_subscripted"></div><p>En variabel som inte omfattas av reglerna ovan kan ändå anges som ”ska ha nedsänkta tecken” med kommandot <code>wxdeclare_subscripted(variable_name);</code> eller <code>wxdeclare_subscripted([variable_name1,variable_name2,...]);</code> Detta kan återställas med följande kommando: <code>wxdeclare_subscripted(variable_name,false);</code>, som också förhindrar nedsänkning för en variabel som omfattas av reglerna ovan.</p>
 <div id="wxdeclare_subscript"></div><p><code>wxdeclare_subscript(text_snippet);</code> eller <code>wxdeclare_subscript([text_snippet1,text_snippet2,...]);</code> anger i stället ett textfragment: varje variabel vars namn slutar med ett understreck följt av detta fragment visas med nedsänkt text, oavsett hur långa de två delarna är.</p>
 <p>Du kan ange dessa värden via menyn "Visa-&gt;Automatisk nedsänkning".</p>
-<h2><a class="anchor" id="autotoc_md792"></a>
+<h2><a class="anchor" id="autotoc_md793"></a>
 Återkoppling i statusfältet</h2>
 <div id="wxstatusbar"></div><p>Kommandon som tar lång tid kan ge användaren återkoppling i statusfältet. Ny återkoppling ersätter den tidigare, så att fältet kan användas som förloppsindikator. Meddelandet tas bort så snart det aktuella kommandot till <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> är klart. Det är säkert att använda <code>wxstatusbar()</code> även i bibliotek som kan komma att användas i vanligt <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> utan <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>. Om <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> saknas lämnas kommandot <code>wxstatusbar()</code> helt enkelt oberäknat.</p>
 <div class="fragment"><div class="line">for i:1 thru 10 do (</div>
@@ -528,7 +528,7 @@ wxsubscripts" class="inline"/></p>
 <div class="line">    /* program execution (here: for 3 seconds) */</div>
 <div class="line">    ?sleep(3)</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md793"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md794"></a>
 Exportera arbetsbladet från Maxima</h2>
 <div id="wxworksheettohtml"></div><p>Kommandot <code>wxworksheettohtml()</code> exporterar det aktuella arbetsbladet till en HTML-fil inifrån en pågående <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>-session. Det är praktiskt vid skriptstyrd export eller satsvis export. Liksom <code>wxstatusbar()</code> kan det användas säkert i kod som även kan köras i <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> på konsolen. Om <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> saknas lämnas kommandot helt enkelt oberäknat.</p>
 <div class="fragment"><div class="line">wxworksheettohtml(&quot;report.html&quot;)$</div>
@@ -572,10 +572,10 @@ Exportera arbetsbladet från Maxima</h2>
 </table>
 <p>The PDF looks like a printout, on the paper, with the margins and the print scale, of the document's page settings (see "Page settings and the page
 view"). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also <em>tagged</em>: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the <code>language</code> option is for.</p>
-<h2><a class="anchor" id="autotoc_md794"></a>
+<h2><a class="anchor" id="autotoc_md795"></a>
 Diagramritning</h2>
 <p>Diagramritning är till sin natur grafisk, och därför är det ett område där ett grafiskt användargränssnitt behöver utöka det ursprungliga programmet.</p>
-<h3><a class="anchor" id="autotoc_md795"></a>
+<h3><a class="anchor" id="autotoc_md796"></a>
 Bädda in ett diagram i arbetsbladet</h3>
 <div id="wxplot2d"></div> <div id="wxplot3d"></div> <div id="wximplicit_plot"></div> <div id="wxcontour_plot"></div><p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> instruerar normalt det externa programmet <em>Gnuplot</em> att öppna ett separat fönster för varje diagram. Ofta är det mer praktiskt att bädda in diagrammen i arbetsbladet. Därför erbjuder <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> egna diagramfunktioner som bara skiljer sig från motsvarande funktioner i <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> genom namnet: de börjar alla med ”wx”.</p>
 <p>Följande diagramfunktioner har wx-motsvarigheter:</p>
@@ -607,7 +607,7 @@ Bädda in ett diagram i arbetsbladet</h3>
 </table>
 <p>Om en <code>wxm</code>-fil läses av <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> på konsolen ignoreras dessa funktioner och skrivs ut som resultat, precis som andra okända funktioner i <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>.</p>
 <p>Om du får problem med någon av funktionerna bör du kontrollera om problemet också finns i motsvarande Maxima-funktion. Om <code>wxplot2d()</code> ger ett fel kan du till exempel prova samma diagram med Maxima-kommandot <code>plot2d()</code>, som öppnar det i ett separat fönster. Om problemet kvarstår är det troligen ett fel i <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> som bör rapporteras i <a href="https://sourceforge.net/p/maxima/bugs/">Maximas felrapporteringssystem</a>. Det kan också vara ett fel i Gnuplot.</p>
-<h3><a class="anchor" id="autotoc_md796"></a>
+<h3><a class="anchor" id="autotoc_md797"></a>
 Ändra storlek på inbäddade diagram</h3>
 <div id="wxplot_size"></div><p>Som nämnts ovan kan du ändra standardstorleken för diagram i inställningsdialogrutan. Det anger startvärdet för <code>wxplot_size</code>. <em>WxMaximas</em> diagramrutiner använder denna variabel för diagramstorleken i bildpunkter. Du kan när som helst läsa dess värde eller ändra det för kommande diagram:</p>
 <div class="fragment"><div class="line">wxplot_size:[1200,800]$</div>
@@ -640,16 +640,16 @@ Bädda in ett diagram i arbetsbladet</h3>
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">),wxplot_size=[1600,300],wxplot_scale=&#39;native$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md797"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md798"></a>
 Looking at a plot at full screen size</h3>
 <p>Double-clicking a plot &ndash; or any other image, or an animation &ndash; opens it in a window of its own that shows nothing but the plot, as large as the window allows, without the worksheet, its sidebars or toolbars; right-clicking it offers the same as "Show Enlarged". Resizing the window resizes the plot, keeping its proportions. <em>F11</em> or a double-click into that window switch it to full screen and back; <em>Escape</em> leaves full screen, and pressed again closes the window. If <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> shows plots as scalable vector graphics (see "Create scalable plots" in the configuration dialog) the plot is drawn anew at every size, so it stays sharp even at full screen; a bitmap plot is enlarged, which gets blurry. The window shows a copy of the plot &ndash; for an animation, of the frame that was shown when it was opened &ndash;, so it is unaffected when the plot is re-evaluated or deleted, and several such windows can be open at once.</p>
-<h3><a class="anchor" id="autotoc_md798"></a>
+<h3><a class="anchor" id="autotoc_md799"></a>
 Diagram med bättre kvalitet</h3>
 <p><em>Gnuplot</em> verkar sakna ett plattformsoberoende sätt att avgöra om det stöder den högkvalitativa bitmappsutdata som Cairo-biblioteket erbjuder. På system där <em>Gnuplot</em> har byggts med detta bibliotek aktiverar alternativet pngCairo i inställningsmenyn stöd för kantutjämning och ytterligare linjestilar. Alternativet kan åsidosättas med variabeln <code>wxplot_pngcairo</code>. Om <code>wxplot_pngCairo</code> är aktiverat utan stöd i <em>Gnuplot</em> blir resultatet felmeddelanden i stället för grafik.</p>
-<h3><a class="anchor" id="autotoc_md799"></a>
+<h3><a class="anchor" id="autotoc_md800"></a>
 Öppna inbäddade diagram i interaktiva &lt;em&gt;Gnuplot&lt;/em&gt;-fönster</h3>
 <p>Om ett diagram skapats med kommandon av typen <code>wxdraw</code> och det underliggande <em>Gnuplot</em>-projektet inte är för stort kan du via <em>wxMaximas</em> högerklicksmeny öppna diagrammet i ett interaktivt <em>Gnuplot</em>-fönster. Funktionen stöder inte <code>wxplot2d</code> och <code>wxplot3d</code>.</p>
-<h3><a class="anchor" id="autotoc_md800"></a>
+<h3><a class="anchor" id="autotoc_md801"></a>
 Öppna Gnuplots kommandokonsol i &lt;tt&gt;plot&lt;/tt&gt;-fönster</h3>
 <p>På Microsoft Windows finns två Gnuplot-program: <code>gnuplot.exe</code> och <code>wgnuplot.exe</code>. Du kan välja vilket kommando som ska användas i inställningsmenyn. <code>wgnuplot.exe</code> kan öppna ett konsolfönster där du kan ange <em>gnuplot</em>-kommandon, vilket <code>gnuplot.exe</code> inte kan. Tyvärr gör <code>wgnuplot.exe</code> också att <em>Gnuplot</em> kortvarigt tar tangentbordsfokus varje gång ett diagram förbereds.</p>
 <h3><a class="anchor" id="embedding-animations-into-the-spreadsheet"></a>
@@ -734,7 +734,7 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md801"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md802"></a>
 Öppna flera diagram i samtidiga fönster</h3>
 <p>Denna funktion kommer från <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> snarare än <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> och kan ibland vara användbar på system som stöder den. Följande exempel kommer från ett inlägg av Mario Rodriguez på <em>Maximas</em> sändlista:</p>
 <div class="fragment"><div class="line">load(draw);</div>
@@ -756,29 +756,29 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <div class="line">    key=&quot;cos (x)&quot;,grid=[2,2],</div>
 <div class="line">    explicit(cos(x),x,0,2*%pi))</div>
 <div class="line">);</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md802"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md803"></a>
 Sidopanelen "Rita med draw"</h3>
 <p>Sidopanelen "Rita med draw" innehåller en enkel kodgenerator som låter dig skapa scener med en del av flexibiliteten i paketet <em>draw</em>, som följer med <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>.</p>
-<h4><a class="anchor" id="autotoc_md803"></a>
+<h4><a class="anchor" id="autotoc_md804"></a>
 2D</h4>
 <p>Skapar stommen till ett <code>draw()</code>-kommando som ritar en 2D-scen. Scenen måste sedan fyllas med kommandon som skapar innehållet, exempelvis med knapparna under knappen "2D".</p>
 <p>En användbar egenskap hos 2D-knappen är att den kan skapa scenen som en animering där en variabel, normalt <em>t</em>, har olika värde i varje bildruta. Ett rörligt 2D-diagram är ofta lättare att tolka än ett stillastående 3D-diagram med samma data.</p>
-<h4><a class="anchor" id="autotoc_md804"></a>
+<h4><a class="anchor" id="autotoc_md805"></a>
 3D</h4>
 <p>Skapar stommen till ett <code>draw()</code>-kommando som ritar en 3D-scen. Om ingen 2D- eller 3D-scen har skapats skapar övriga knappar en 2D-scen med det kommando som knappen genererar.</p>
-<h4><a class="anchor" id="autotoc_md805"></a>
+<h4><a class="anchor" id="autotoc_md806"></a>
 Uttryck</h4>
 <p>Lägger till ett vanligt diagram för ett uttryck som <code>sin(x)</code>, <code>x*sin(x)</code> eller <code>x^2+2*x-4</code> i det <code>draw()</code>-kommando där markören står. Om det inte finns något draw-kommando skapas en 2D-scen med diagrammet. Varje scen kan innehålla valfritt antal diagram.</p>
-<h4><a class="anchor" id="autotoc_md806"></a>
+<h4><a class="anchor" id="autotoc_md807"></a>
 Implicit diagram</h4>
 <p>Försöker hitta alla punkter där ett uttryck som <code>y=sin(x)</code>, <code>y*sin(x)=3</code> eller <code>x^2+y^2=4</code> är sant och ritar den resulterande kurvan i det <code>draw()</code>-kommando där markören står. Om det inte finns något draw-kommando skapas en 2D-scen med diagrammet.</p>
-<h4><a class="anchor" id="autotoc_md807"></a>
+<h4><a class="anchor" id="autotoc_md808"></a>
 Parameterkurva</h4>
 <p>Stegar en variabel från en undre till en övre gräns och använder uttryck som <code>t*sin(t)</code> och <code>t*cos(t)</code> för att skapa x- och y-koordinater, samt z-koordinater i 3D-diagram, för en kurva i det aktuella draw-kommandot.</p>
-<h4><a class="anchor" id="autotoc_md808"></a>
+<h4><a class="anchor" id="autotoc_md809"></a>
 Punkter</h4>
 <p>Ritar många punkter som också kan förbindas. Punktkoordinaterna hämtas från en lista med listor, en tvådimensionell array eller en separat lista eller array för varje axel.</p>
-<h4><a class="anchor" id="autotoc_md809"></a>
+<h4><a class="anchor" id="autotoc_md810"></a>
 Diagramtitel</h4>
 <p>Ritar en titel högst upp i diagrammet.</p>
 <h4><a class="anchor" id="autotoc_md811"></a>

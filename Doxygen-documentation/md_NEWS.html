@@ -72,7 +72,7 @@ $(function() {
   <div class="headertitle"><div class="title">Current development version </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md1211"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md1208"></a>
 Fixes</h1>
 <ul>
 <li>Scalable (SVG) plots are off by default again: the SVG renderer refuses to draw some plots at all. They can be switched on in the configuration dialog ("Create scalable plots") or for the current session by the new check box "Plot → Scalable plots", which sets <code>wxplot_usesvg</code>. The setting is stored under a new name, so the default that 26.10 to 26.12 wrote into every configuration doesn't count as a choice.</li>
@@ -81,7 +81,7 @@ Fixes</h1>
 <li><a class="el" href="classA.html">A</a> <code>.mac</code> export (File → Save As, or <code>--export=file.mac</code>) writes the Unicode operators <a class="el" href="classwxMaxima.html">wxMaxima</a> accepts in code (≥, ≤, ≠, ·, −, ², ½, ...) the way plain <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> reads them (&gt;=, &lt;=, #, *, -, ^2, (1/2)), so that <code>batch()</code> can run the file. Strings and comments are left alone.</li>
 <li>Windows: closing <a class="el" href="classwxMaxima.html">wxMaxima</a> shortly after it showed a desktop notification ("Maxima has finished calculating.") could leave an invisible wxmaxima.exe running until the notification timed out, which on an unattended machine is never. That also hung about every second Windows CI run of the batch tests. <code>--batch</code> runs no longer show notifications at all.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md1212"></a>
+<h1><a class="anchor" id="autotoc_md1209"></a>
 New</h1>
 <ul>
 <li>The "Attachments and Plots" sidebar labels a plot with the name of the file it was drawn into, when draw()'s <code>file_name</code> named one (and an image shown with show_image() or inserted from a file with its file name). The thumbnails now fill the sidebar's width, in several columns if it is wide; docked above or below the worksheet it shows the attachments beside a row of thumbnails as tall as fits. Such a plot can now also be reloaded from its file with "Reload Image".</li>
