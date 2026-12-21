@@ -2,6 +2,10 @@
 
 ## Fixes
 
+- With the appearance set to "Follow system", the worksheet now switches
+  between its light and dark colours when the system's appearance changes
+  while wxMaxima is running. Only the menus and dialogs used to follow
+  until wxMaxima was restarted (GH #2826).
 - The weekly screenshot workflow no longer proposes copies of an English
   animation as translated ones, compares animations frame by frame instead
   of by their last frame only, and keeps what it made as an artifact. While

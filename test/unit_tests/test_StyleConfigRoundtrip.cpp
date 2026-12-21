@@ -171,6 +171,56 @@ SCENARIO("Both style sets keep the shared fonts consistent") {
   }
 }
 
+SCENARIO("A worksheet following the system follows a change of the system's "
+         "appearance (GH #2826)") {
+  GIVEN("the appearance \"follow system\" and a light system") {
+    Configuration cfg;
+    cfg.SetAppearance(Configuration::Appearance::followSystem);
+    // Whatever the test machine's desktop says: start from the light set.
+    cfg.FollowSystemAppearance(false);
+    const wxColour lightBackground =
+      cfg.GetStyle(TS_DOCUMENT_BACKGROUND)->GetColor();
+
+    WHEN("the system turns dark") {
+      const bool switched = cfg.FollowSystemAppearance(true);
+      THEN("the dark style set is active and the background follows it") {
+        CHECK(switched);
+        CHECK(cfg.GetStyle(TS_DOCUMENT_BACKGROUND)->GetColor() !=
+              lightBackground);
+        CHECK(cfg.GetBackgroundBrush().GetColour() ==
+              cfg.GetStyle(TS_DOCUMENT_BACKGROUND)->GetColor());
+      }
+      AND_WHEN("it reports dark again") {
+        THEN("nothing needs redrawing") {
+          CHECK(!cfg.FollowSystemAppearance(true));
+        }
+      }
+      AND_WHEN("it turns light again") {
+        THEN("the light set is back") {
+          CHECK(cfg.FollowSystemAppearance(false));
+          CHECK(cfg.GetStyle(TS_DOCUMENT_BACKGROUND)->GetColor() ==
+                lightBackground);
+          CHECK(cfg.GetBackgroundBrush().GetColour() == lightBackground);
+        }
+      }
+    }
+  }
+  for (const auto appearance :
+       {Configuration::Appearance::light, Configuration::Appearance::dark}) {
+    GIVEN(std::string("the appearance fixed to ") +
+          (appearance == Configuration::Appearance::dark ? "dark" : "light")) {
+      Configuration cfg;
+      cfg.SetAppearance(appearance);
+      const bool dark = cfg.UseDarkMode();
+      THEN("a change of the system's appearance changes nothing") {
+        CHECK(!cfg.FollowSystemAppearance(!dark));
+        CHECK(!cfg.FollowSystemAppearance(dark));
+        CHECK(cfg.UseDarkMode() == dark);
+      }
+    }
+  }
+}
+
 SCENARIO("TS_ASCIIMATHS defaults to a genuinely fixed-pitch font") {
   GIVEN("a fresh Configuration with nothing persisted for it") {
     // Configuration's constructor reads the live wxConfig::Get() -- wipe it

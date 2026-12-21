@@ -539,6 +539,18 @@ bool Configuration::SystemIsDark() {
   return wxSystemSettings::GetAppearance().IsDark();
 }
 
+bool Configuration::FollowSystemAppearance(bool systemIsDark) {
+  if (m_appearance != Appearance::followSystem)
+    return false;
+  if (m_styleStore.UsingDark() == systemIsDark)
+    return false;
+  m_styleStore.SetUseDark(systemIsDark);
+  UpdateBackgroundBrush();
+  // The two sets may use different fonts, not just different colours.
+  RecalculateForce();
+  return true;
+}
+
 const wxString &Configuration::GetEscCode(const wxString &key) {
   auto &escCodes = EscCodes();
   auto it = escCodes.find(key);

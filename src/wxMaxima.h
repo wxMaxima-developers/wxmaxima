@@ -145,6 +145,9 @@ public:
 #ifdef wxHAS_POWER_EVENTS
   void OnPowerEvent(wxPowerEvent &event);
 #endif
+  //! The OS switched between light and dark: let a worksheet that follows it
+  //! follow (GH #2826).
+  void OnSysColourChanged(wxSysColourChangedEvent &event);
 
   //! Is triggered when a timer this class is responsible for requires
   void OnTimerEvent(wxTimerEvent &event);

@@ -1367,6 +1367,21 @@ public:
   }
   //! Whether the OS reports a dark appearance (false where wx cannot tell).
   static bool SystemIsDark();
+  /*! Follow a change of the OS appearance (GH #2826).
+
+    The active style set is chosen when the configuration is read or the
+    appearance setting changes; nothing re-asks the OS later. wxWidgets
+    re-themes the native controls on wxEVT_SYS_COLOUR_CHANGED, but the
+    worksheet is drawn by wxMaxima in its own style set's colours, so the
+    frame passes that event on to here.
+
+    \param systemIsDark What the OS reports now (normally SystemIsDark();
+                         a parameter so that tests need no dark desktop).
+    \return true if the active style set switched, i.e. the worksheet has to
+            be laid out and drawn again. Always false unless the appearance
+            is "follow system".
+  */
+  bool FollowSystemAppearance(bool systemIsDark);
 
   long RecentItems(){return std::max(m_recentItems, static_cast<long>(0));}
   void RecentItems(long items){ m_recentItems = items; }
