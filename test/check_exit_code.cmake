@@ -25,15 +25,23 @@ if(NOT DEFINED EXPECTED_EXIT_CODE)
   message(FATAL_ERROR "check_exit_code: EXPECTED_EXIT_CODE must be set")
 endif()
 
+# One pair of output files per command line: ctest runs these tests in
+# parallel in the same WORKDIR, and with shared file names one test read the
+# stderr of another (wxmaxima_exit_code_no_display's "Unable to initialize
+# GTK+").
+string(MD5 run_tag "${ARGS}")
+set(run_out "${WORKDIR}/check_exit_code_${run_tag}.out")
+set(run_err "${WORKDIR}/check_exit_code_${run_tag}.err")
+
 execute_process(
   COMMAND "${WXMAXIMA}" ${ARGS}
   WORKING_DIRECTORY "${WORKDIR}"
-  OUTPUT_FILE "${WORKDIR}/check_exit_code_run.out"
-  ERROR_FILE  "${WORKDIR}/check_exit_code_run.err"
+  OUTPUT_FILE "${run_out}"
+  ERROR_FILE  "${run_err}"
   RESULT_VARIABLE run_rc)
 
 if(NOT "${run_rc}" STREQUAL "${EXPECTED_EXIT_CODE}")
-  file(READ "${WORKDIR}/check_exit_code_run.err" run_stderr)
+  file(READ "${run_err}" run_stderr)
   message(FATAL_ERROR
     "wxMaxima exited with code ${run_rc}, expected ${EXPECTED_EXIT_CODE}. "
     "Command: ${WXMAXIMA} ${ARGS}\n"
@@ -45,7 +53,7 @@ endif()
 # doesn't reliably reach whoever captures it (see the wxmaxima-packaging
 # skill), which is what wxmaxima-cli.exe is for.
 if(DEFINED EXPECTED_STDERR AND NOT CMAKE_HOST_WIN32)
-  file(READ "${WORKDIR}/check_exit_code_run.err" run_stderr)
+  file(READ "${run_err}" run_stderr)
   if(NOT run_stderr MATCHES "${EXPECTED_STDERR}")
     message(FATAL_ERROR
       "wxMaxima's stderr doesn't match \"${EXPECTED_STDERR}\". "
