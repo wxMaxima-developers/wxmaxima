@@ -101,7 +101,8 @@ struct ChunkView {
 bool SplitChunks(const std::vector<unsigned char> &bytes,
                  std::vector<ChunkView> &chunks) {
   if ((bytes.size() < apngSignature.size()) ||
-      !std::equal(apngSignature.begin(), apngSignature.end(), bytes.begin()))
+      !std::equal(apngSignature.begin(), apngSignature.end(), bytes.begin(),
+                  bytes.begin() + apngSignature.size()))
     return false;
   std::size_t pos = apngSignature.size();
   while (pos + 12 <= bytes.size()) {

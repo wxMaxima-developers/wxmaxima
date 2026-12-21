@@ -152,8 +152,8 @@ SCENARIO("An animation can be saved as an animated PNG") {
         CHECK(decoded.HasAlpha() == original.HasAlpha());
         wxFile in(file);
         std::vector<char> bytes(static_cast<std::size_t>(in.Length()));
-        auto read = in.Read(bytes.data(), bytes.size());
-        REQUIRE(read == static_cast<decltype(read)>(bytes.size()));
+        auto got = in.Read(bytes.data(), bytes.size());
+        REQUIRE(got == static_cast<decltype(got)>(bytes.size()));
         const std::string content(bytes.begin(), bytes.end());
         CHECK(content.find("acTL") != std::string::npos);
         CHECK(content.find("fdAT") != std::string::npos);
