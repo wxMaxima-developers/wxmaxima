@@ -95,6 +95,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>FirstOutput</b> ()</t
 <tr class="memitem:ae7d88149ef2885e4a4879c07ad9a03b6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaximaEvaluator.html#ae7d88149ef2885e4a4879c07ad9a03b6">AbortOnError</a> ()</td></tr>
 <tr class="memdesc:ae7d88149ef2885e4a4879c07ad9a03b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reacts to a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> error: decides whether to keep evaluating the queue.  <br /></td></tr>
 <tr class="separator:ae7d88149ef2885e4a4879c07ad9a03b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aade768fdca059cc06e929c08f022d1a2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaximaEvaluator.html#aade768fdca059cc06e929c08f022d1a2">ReportErrorOnStderr</a> (bool batchRun)</td></tr>
+<tr class="memdesc:aade768fdca059cc06e929c08f022d1a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells a command-line run's caller on stderr which cell failed and why.  <br /></td></tr>
+<tr class="separator:aade768fdca059cc06e929c08f022d1a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a41ccad6c1e7be81c163f3b68f1dfdcfc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaximaEvaluator.html#a41ccad6c1e7be81c163f3b68f1dfdcfc">QueryVariableValue</a> ()</td></tr>
 <tr class="memdesc:a41ccad6c1e7be81c163f3b68f1dfdcfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queries the value of the next variable <a class="el" href="classwxMaxima.html">wxMaxima</a> wants to know about.  <br /></td></tr>
 <tr class="separator:a41ccad6c1e7be81c163f3b68f1dfdcfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -225,6 +228,32 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>TriggerEvaluation</b>
 
 <p>Queries the value of the next variable <a class="el" href="classwxMaxima.html">wxMaxima</a> wants to know about. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if a query was sent. </dd></dl>
+
+</div>
+</div>
+<a id="aade768fdca059cc06e929c08f022d1a2" name="aade768fdca059cc06e929c08f022d1a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aade768fdca059cc06e929c08f022d1a2">&#9670;&#160;</a></span>ReportErrorOnStderr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MaximaEvaluator::ReportErrorOnStderr </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>batchRun</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Tells a command-line run's caller on stderr which cell failed and why. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">batchRun</td><td>true in a &ndash;batch run, which then says whether it exits (&ndash;exit-on-error) or stays open for the user. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
