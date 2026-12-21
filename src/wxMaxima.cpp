@@ -102,6 +102,7 @@
 #include "wxMathml.h"
 #include "wxMaxima.h"
 #include "StderrReport.h"
+#include "LastWindowExit.h"
 #include "SvgBitmap.h"
 #include <wx/app.h>
 #include <wx/apptrait.h>
@@ -1326,6 +1327,18 @@ wxMaxima::~wxMaxima() {
        This means we have no log window and therefore cannot log anything without
        creating pop-ups. */
     wxLog::EnableLogging(false);
+
+    // wxWidgets ends the main loop only once every top-level window is gone,
+    // hidden ones included -- and a hidden helper window can outlive this
+    // one: on Windows that of a desktop notification, which stays until the
+    // notification times out, which on an unattended machine is never. That
+    // kept --batch runs alive after their work was done. If nothing the user
+    // could still see is left, end the program here. Not where closing the
+    // last window isn't meant to end it (macOS: GetExitOnFrameDelete() is
+    // false there).
+    if (wxTheApp && wxTheApp->GetExitOnFrameDelete() &&
+        wxm::OnlyHiddenWindowsRemain(this))
+      wxTheApp->ExitMainLoop();
   }
 }
 

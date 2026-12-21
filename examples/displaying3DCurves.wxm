@@ -127,9 +127,9 @@ As can easily be seen if one pops out the above images interactively and moves t
 
 /* [wxMaxima: input   start ] */
 wxanimate_autoplay:true$
-wxanimate_framerate:10$
+wxanimate_framerate:5$
 with_slider_draw3d(
-    α,makelist(10*sin(2*π*t/20),t,0,40),
+    α,makelist(10*sin(2*π*t/20),t,0,19),
     view=[60,30+α],
     surface_hide=true,
     key="curve_1",
@@ -183,7 +183,7 @@ A weird filled areas example
 
 /* [wxMaxima: input   start ] */
 wxdraw2d(
-    nticks=200,x_voxel=200,y_voxel=200,fill_density=1,
+    nticks=100,x_voxel=50,y_voxel=50,fill_density=1,
     proportional_axes='xy,
     fill_color='yellow,
     region(

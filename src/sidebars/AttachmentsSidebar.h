@@ -30,6 +30,7 @@
 #include "cells/CellPtr.h"
 #include <wx/listctrl.h>
 #include <wx/panel.h>
+#include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/timer.h>
 #include <cstddef>
@@ -38,7 +39,7 @@
 class Cell;
 class GroupCell;
 class Worksheet;
-class ThumbnailList;
+class ThumbnailGrid;
 
 /*! A sidebar listing the worksheet's attached files, with thumbnails of its
     plots and images below them
@@ -66,6 +67,13 @@ class ThumbnailList;
   worksheet with hundreds of plots doesn't freeze the program when the
   sidebar is opened. A thumbnail that is still there after a rescan is kept,
   not rendered again.
+
+  The thumbnails fill the sidebar's width, in as many columns as it takes to
+  keep each of them at most maxThumbnailWidth wide (FitThumbnails()); after a
+  resize the old ones are shown scaled until new ones are rendered. A pane
+  much wider than tall -- docked above or below the worksheet -- puts the
+  two sections side by side, and its thumbnails are as tall as fits, so it
+  needs no layout setting of its own.
 */
 class AttachmentsSidebar : public wxPanel
 {
@@ -134,6 +142,34 @@ public:
 
   //! The size of a thumbnail, in pixels
   wxSize ThumbnailSize() const { return m_thumbSize; }
+  //! How many thumbnails are shown side by side
+  int GetColumns() const { return m_columns; }
+  //! Are the attachments shown beside the plots, rather than above them?
+  bool IsHorizontal() const;
+  //! The size the sidebar opens at; its minimum size is smaller
+  wxSize PreferredSize() const { return FromDIP(wxSize(200, 400)); }
+
+  //! How many thumbnails fit beside each other, and how big they are
+  struct ThumbnailLayout
+  {
+    wxSize thumbnail;
+    int columns;
+  };
+  /*! Fits thumbnails into an area
+
+    \param area        The space the thumbnails are shown in
+    \param labelHeight The height of the label below each thumbnail
+    \param margin      The space around each thumbnail
+    \param maxWidth    The widest a thumbnail may be: wider areas get more columns
+    \param minWidth    The narrowest a thumbnail should be, if the area is wide enough
+
+    A thumbnail is 4:3. It fills its column, unless the area is too low for
+    that, which happens when the sidebar is docked above or below the
+    worksheet: then one row of thumbnails is as tall as fits, and as many
+    of them are shown side by side as fit.
+  */
+  static ThumbnailLayout FitThumbnails(wxSize area, int labelHeight, int margin,
+                                       int maxWidth, int minWidth);
 
   /*! Select the cell of an entry in the worksheet and scroll to it
 
@@ -149,7 +185,8 @@ public:
   static wxString AttachmentText(const Cell *attachment);
   /*! The label below an image's thumbnail
 
-    The output label ("%o5", or a user-defined one) of the image's group, or
+    The name of the file it was made from, if that is known (draw()'s
+    file_name, show_image(), an image inserted from a file). Else the output label ("%o5", or a user-defined one) of the image's group, or
     else the first line of its input, shortened. "Image" if neither exists.
   */
   static wxString ImageLabel(const GroupCell *group, const Cell *image);
@@ -164,10 +201,16 @@ private:
     wxBitmap thumbnail;
     //! The label below the thumbnail (images only)
     wxString label;
+    //! The thumbnail size the thumbnail was rendered for
+    wxSize renderedFor;
   };
 
   //! Shows only the sections that have entries, or the hint if none has
   void ShowSections();
+  //! Recompute the thumbnails' size and columns from the list's size
+  void UpdateThumbnailLayout();
+  //! Put the sections beside each other, or one above the other
+  void UpdateOrientation();
   //! Have any of the cells we show been deleted, or are there others now?
   bool Differs(const std::vector<Item> &items) const;
   //! Rebuild both lists from items, keeping thumbnails that are still valid
@@ -189,7 +232,7 @@ private:
   void OnImageSelected(wxCommandEvent &event);
   void OnImageActivated(wxCommandEvent &event);
 
-  friend class ThumbnailList;
+  friend class ThumbnailGrid;
 
   Worksheet *m_worksheet;
   wxListCtrl *m_attachmentList = nullptr;
@@ -200,10 +243,14 @@ private:
   static wxString EmptyHintText();
   wxStaticText *m_attachmentHeading = nullptr;
   wxStaticText *m_imageHeading = nullptr;
-  //! The plots' thumbnails, one below the other, each with its label
-  ThumbnailList *m_imageList = nullptr;
+  //! The plots' thumbnails, each with its label
+  ThumbnailGrid *m_imageList = nullptr;
+  //! Holds the two sections, one above the other or side by side
+  wxBoxSizer *m_sectionsSizer = nullptr;
   //! The size of a thumbnail, in logical pixels
   wxSize m_thumbSize;
+  //! How many thumbnails are shown side by side
+  int m_columns = 1;
   std::vector<Entry> m_attachments;
   std::vector<Entry> m_images;
   //! The first image whose thumbnail may still be missing
@@ -221,6 +268,16 @@ private:
   static constexpr int pollIntervalMs = 1000;
   //! How long one step of thumbnail rendering may take
   static constexpr long thumbnailBudgetMs = 40;
+  /*! How long after a resize thumbnails are rendered again at the new size
+
+    Dragging a sash resizes the sidebar many times a second; until it stops,
+    the old thumbnails are shown scaled.
+  */
+  static constexpr int resizeDelayMs = 250;
+  //! The widest a thumbnail gets, in DIPs: a wider sidebar gets more columns
+  static constexpr int maxThumbnailWidth = 256;
+  //! The narrowest a thumbnail gets, in DIPs, if there is room for it
+  static constexpr int minThumbnailWidth = 96;
 };
 
 #endif // ATTACHMENTSSIDEBAR_H

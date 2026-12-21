@@ -1288,6 +1288,17 @@ a local TCP socket.
     flushes to nowhere, and is replayed into the log window. The
     `logImmediately=false` deferral above predates it and is now merely
     harmless. `test_EarlyLog` replays the sequence.
+  - **Fourth (2026-12): a hidden top-level window kept finished --batch runs
+    alive.** After EarlyLog, minGW still hung a batch run in ~60% of jobs
+    (hidden by `--repeat after-timeout:2`). Backtrace: idle main loop, no
+    Maxima child; wxMaxima's own log (mirrored into `WXM_STDIO_DEBUG_LOG`)
+    showed the frame destroyed normally, with a desktop notification just
+    shown. On MSW `wxNotificationMessage` uses a static `wxTaskBarIcon` whose
+    hidden `wxTaskBarIconWindow` lives until the balloon times out -- never on
+    an unattended runner -- and wx only exits once *every* TLW is gone.
+    `~wxMaxima` now calls `ExitMainLoop()` when `wxm::OnlyHiddenWindowsRemain()`
+    (`src/LastWindowExit.h`), and `--batch` shows no notifications. Builds
+    with `-g` never hung in ~2000 runs (timing), so diagnose with main's flags.
   - **Second follow-up (2026-10): with wxWidgets 3.3.4 the startup-only
     restriction above is gone** -- `SetAppearance()` no longer checks
     `wxTopLevelWindows` and can switch at runtime. But it re-themes only by

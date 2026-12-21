@@ -18,8 +18,26 @@
   `wxmaxima-cli.exe`. `--help` and the manual now say that after an error a
   `--batch` run stays open unless `--exit-on-error` is given, and that a
   relative `--export` file name is relative to the current directory.
+- A `.mac` export (File → Save As, or `--export=file.mac`) writes the
+  Unicode operators wxMaxima accepts in code (≥, ≤, ≠, ·, −, ², ½, ...) the
+  way plain Maxima reads them (>=, <=, #, \*, -, ^2, (1/2)), so that
+  `batch()` can run the file. Strings and comments are left alone.
+- Windows: closing wxMaxima shortly after it showed a desktop notification
+  ("Maxima has finished calculating.") could leave an invisible
+  wxmaxima.exe running until the notification timed out, which on an
+  unattended machine is never. That also hung about every second Windows
+  CI run of the batch tests. `--batch` runs no longer show notifications
+  at all.
+
 ## New
 
+- The "Attachments and Plots" sidebar labels a plot with the name of the
+  file it was drawn into, when draw()'s `file_name` named one (and an image
+  shown with show_image() or inserted from a file with its file name). The
+  thumbnails now fill the sidebar's width, in several columns if it is wide;
+  docked above or below the worksheet it shows the attachments beside a row
+  of thumbnails as tall as fits. Such a plot can now also be reloaded from
+  its file with "Reload Image".
 - "Save Animation..." in an animation's right-click menu can save it as an
   animated PNG (APNG), which is now the default. Unlike a GIF it keeps every
   colour and partial transparency; every current browser plays it, and a

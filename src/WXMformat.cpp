@@ -31,6 +31,7 @@
 #include <optional>
 #include <cstdlib>
 #include <vector>
+#include "UnicodeOperators.h"
 #include "WXMformat.h"
 #include "Version.h"
 #include "cells/CellList.h"
@@ -337,7 +338,11 @@ namespace Format {
                << EscapeWXMContent(cell->GetEditable()->ToString(true)) << '\n'
                << Headers.GetEnd(groupType) << '\n';
       else {
-        retval << cell->GetEditable()->ToString(true) << '\n';
+        // A .mac is for plain Maxima, which doesn't know the Unicode
+        // operators wxMaxima translates before sending a cell.
+        retval << wxm::UnicodeOperatorsToAscii(cell->GetEditable()->ToString(true),
+                                               cell->GetConfiguration())
+               << '\n';
       }
 
       // Export the list of known answers

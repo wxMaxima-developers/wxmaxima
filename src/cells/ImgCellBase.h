@@ -107,6 +107,14 @@ public:
   //! Returns the file name extension that matches the image type
   virtual wxString GetExtension() const = 0;
 
+  /*! The name of the file the image was written to or loaded from, without directory
+
+    Known only where the user chose that file: draw()'s file_name option,
+    show_image(), or an image inserted from a file. Empty for a plot that
+    gnuplot drew into one of wxMaxima's temporary files.
+  */
+  virtual wxString GetFileName() const { return {}; }
+
   virtual wxCoord GetMaxWidth() const = 0;
   wxCoord GetHeightList() const override = 0;
   virtual void SetMaxWidth(wxCoord width) = 0;

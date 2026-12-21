@@ -90,7 +90,7 @@ msgstr "      -l <name>"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1765
 msgid "      -u <versionnumber>"
-msgstr ""
+msgstr "      -u <номер версии>"
 
 #: ../../src/Configuration.cpp:1874
 #, c-format
@@ -269,7 +269,7 @@ msgid ""
 "support for advanced features like drag-and-drop or accessibility. Also they "
 "have problems aligning and scaling with the rest of the text and might use "
 "fonts that don't match the rest of the document."
-msgstr ""
+msgstr "«MathML (отображается браузером)» — рекомендуемый вариант: все современные браузеры отображают MathML сами и мгновенно, а экспортированной странице не нужен JavaScript и она не обращается ни к каким внешним серверам.\n«MathML с запасным вариантом MathJaX для старых браузеров» в современных браузерах работает так же, но дополнительно загружает MathJaX с внешнего сервера (CDN) на случай браузеров, слишком старых для поддержки MathML. Выбирайте этот вариант, только если нужно поддерживать такие браузеры и вы согласны с внешней зависимостью.\nРастровые изображения обычно требуют большей пропускной способности, чем другие варианты. Они не поддерживают такие возможности, как перетаскивание или специальные возможности. Кроме того, их трудно выровнять и масштабировать вместе с остальным текстом, и в них могут использоваться шрифты, не совпадающие с остальным документом."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1064
 msgid "\"Numpad Enter\" always evaluates cells"
@@ -281,7 +281,7 @@ msgid ""
 "(OpenRouter, Groq, a local Ollama server, ...) -- pick Anthropic's or "
 "Google's own style only for an endpoint that actually speaks that provider's "
 "specific request/response format (e.g. a proxy in front of one of them)."
-msgstr ""
+msgstr "«Совместимый с OpenAI» подходит для большинства сторонних и собственных API (OpenRouter, Groq, локальный сервер Ollama, ...). Собственный стиль Anthropic или Google выбирайте только для точки доступа, которая действительно использует формат запросов и ответов этого поставщика (например, прокси перед одним из них)."
 
 #: ../../src/sidebars/SymbolsSidebar.cpp:83
 msgid "\"implies\" symbol"
@@ -324,7 +324,7 @@ msgstr ""
 #: ../../src/ai/AiProvider.cpp:773 ../../src/dialogs/ConfigDialogue.cpp:2601
 #, c-format
 msgid "%s does not offer a list of models."
-msgstr ""
+msgstr "%s не предоставляет список моделей."
 
 #: ../../src/dialogs/TroubleshootingDialog.cpp:216
 #, c-format
@@ -656,7 +656,7 @@ msgstr "(В конфигурации указано подавление выв�
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2724
 msgid "(Custom)"
-msgstr ""
+msgstr "(Свой)"
 
 #: ../../src/cells/ImgCell.cpp:242
 msgid "(Image)"
@@ -788,11 +788,11 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:848
 msgid "2D if it fits on the page width"
-msgstr ""
+msgstr "2D, если помещается по ширине страницы"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:847
 msgid "2D, whenever possible"
-msgstr ""
+msgstr "2D, когда это возможно"
 
 #: ../../src/sidebars/DrawSidebar.cpp:49
 msgid "3D"
@@ -971,7 +971,7 @@ msgid ""
 "with its middle rows and columns left out.\n"
 "This affects only what is shown on screen and printed: copying, saving and "
 "exporting the matrix always include all of it."
-msgstr ""
+msgstr "Матрицу нельзя разбить на строки, как длинную сумму.\n«Показывать полностью» выводит все элементы, поэтому широкая матрица заставляет весь лист прокручиваться в сторону.\n«Пропускать средние строки и столбцы» (по умолчанию) оставляет первую и последнюю строки и столбцы и отмечает пропуск точками, как матрицу пишут от руки. При наведении указателя на такую матрицу показывается, какие строки и столбцы не отображаются.\n«Показывать в области размером с окно с полосами прокрутки» показывает ту часть матрицы, которая помещается, и даёт ей собственные полосы прокрутки. Колесо мыши по-прежнему прокручивает лист. Поскольку бумагу нельзя прокрутить, такая матрица печатается без средних строк и столбцов.\nЭто влияет только на то, что показывается на экране и печатается: при копировании, сохранении и экспорте матрица всегда включается целиком."
 
 #: ../../src/wizards/WizardCatalog.cpp:1077
 msgid "A matrix in which each row is a set of variables"
@@ -1119,7 +1119,7 @@ msgstr "Значение в &точке..."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:227
 msgid "AI"
-msgstr ""
+msgstr "ИИ"
 
 #: ../../src/wxMaximaFrame.cpp:378 ../../src/wxMaximaFrame.cpp:953
 msgid "AI Chat"
@@ -1132,12 +1132,12 @@ msgstr ""
 #: ../../src/dialogs/ConfigDialogue.cpp:2330
 #: ../../src/dialogs/ConfigDialogue.cpp:2480
 msgid "API key:"
-msgstr ""
+msgstr "Ключ API:"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2289
 #: ../../src/dialogs/ConfigDialogue.cpp:2742
 msgid "API style:"
-msgstr ""
+msgstr "Стиль API:"
 
 #: ../../src/Styles.cpp:176
 msgid "ASCII maths"
@@ -1179,7 +1179,7 @@ msgstr "Принимает одну переменную или список в 
 
 #: ../../src/dialogs/ConfigDialogue.cpp:233
 msgid "Accessibility"
-msgstr ""
+msgstr "Специальные возможности"
 
 #: ../../src/sidebars/DrawSidebar.cpp:103
 msgid "Accuracy"
@@ -1187,7 +1187,7 @@ msgstr "Точность"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2254
 msgid "Active provider:"
-msgstr ""
+msgstr "Активный поставщик:"
 
 #: ../../src/wizards/WizardCatalog.cpp:801 ../../src/wxMaximaFrame.cpp:1612
 msgid "Ad&joint Matrix"
@@ -1199,7 +1199,7 @@ msgstr "Добавить &алгебраическое равенство..."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2708
 msgid "Add Custom AI Provider"
-msgstr ""
+msgstr "Добавить своего поставщика ИИ"
 
 #: ../../src/wxMaximaFrame.cpp:1256
 msgid "Add a directory to search path"
@@ -1226,7 +1226,7 @@ msgstr "Добавить элемент в начало списка"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2416
 msgid "Add custom provider..."
-msgstr ""
+msgstr "Добавить своего поставщика..."
 
 #: ../../src/MaximaCommandMenus.cpp:3535
 msgid "Add dir to path:"
@@ -1285,7 +1285,7 @@ msgstr "Дополнительные параметры команды Maxima (�
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1751
 msgid "Additional parameters for Maxima (restart Maxima after changes)"
-msgstr ""
+msgstr "Дополнительные параметры для Maxima (после изменения перезапустите Maxima)"
 
 #: ../../src/wxMaximaFrame.cpp:1806
 msgid "Additionally: log(a*b)=log(a)+log(b)"
@@ -1416,7 +1416,7 @@ msgstr "Всегда после подчёркивания"
 msgid ""
 "An AI tool needs this password (token) to connect. It changes every time "
 "wxMaxima starts. Paste the following into the AI tool's MCP configuration:"
-msgstr ""
+msgstr "Инструменту ИИ нужен этот пароль (токен) для подключения. Он меняется при каждом запуске wxMaxima. Вставьте следующее в настройки MCP инструмента ИИ:"
 
 #: ../../src/MathImport.cpp:800
 msgid "An \\end has no matching \\begin."
@@ -1489,7 +1489,7 @@ msgstr "Частота кадров анимации..."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2079
 msgid "Announce Maxima's output as MathML"
-msgstr ""
+msgstr "Озвучивать вывод Maxima как MathML"
 
 #: ../../src/worksheet/Worksheet.cpp:7157 ../../src/wxMaximaFrame.cpp:2198
 msgid "Anonymize Code for Bug Report"
@@ -1505,7 +1505,7 @@ msgstr "Антисимметричная функция: f(x)=-f(-x)"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2911
 msgid "Appearance:"
-msgstr ""
+msgstr "Оформление:"
 
 #: ../../src/wxMaximaFrame.cpp:1983
 msgid "Append"
@@ -1627,7 +1627,7 @@ msgstr "Код ASCII в символ..."
 msgid ""
 "Ask the provider which models it currently offers. This contacts the "
 "provider over the network, using the API key entered above."
-msgstr ""
+msgstr "Запросить у поставщика список моделей, которые он сейчас предлагает. Для этого выполняется обращение к поставщику по сети с использованием ключа API, введённого выше."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1592
 msgid "Ask to save untitled documents"
@@ -1781,7 +1781,7 @@ msgstr "BC2"
 
 #: ../../src/Styles.cpp:193
 msgid "Backdrop of transparent images"
-msgstr ""
+msgstr "Подложка прозрачных изображений"
 
 #: ../../src/MaximaManual.cpp:573
 msgid "Background task that compiles the Manual anchors scheduled."
@@ -1829,7 +1829,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:901
 msgid "Behind transparent parts of images"
-msgstr ""
+msgstr "За прозрачными частями изображений"
 
 #: ../../src/cells/TextCell.cpp:327
 msgid ""
@@ -2073,7 +2073,7 @@ msgstr ""
 msgid ""
 "By default \"Find and Replace\" (Ctrl+F) opens as a floating window. Enable "
 "this to make it a sidebar you can dock, like the other sidebars, instead."
-msgstr ""
+msgstr "По умолчанию «Найти и заменить» (Ctrl+F) открывается в плавающем окне. Включите этот параметр, чтобы вместо этого сделать его боковой панелью, которую можно закрепить, как другие боковые панели."
 
 #: ../../src/dialogs/TipOfTheDay.cpp:55
 msgid ""
@@ -2630,11 +2630,11 @@ msgstr "Китайский (традиционный)"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1762
 msgid "Choose a Lisp Maxima was compiled with"
-msgstr ""
+msgstr "Выберите Lisp, которым скомпилирована Maxima"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1768
 msgid "Choose between installed Maxima versions"
-msgstr ""
+msgstr "Выберите одну из установленных версий Maxima"
 
 #: ../../src/sidebars/HelpBrowser.cpp:213
 msgid "Choose between the following help topics:"
@@ -2653,7 +2653,7 @@ msgid ""
 "\"2D if it fits on the page width\" (default) switches wide objects to "
 "linear notation.\n"
 "\"Prefer 1D\" always uses linear notation."
-msgstr ""
+msgstr "Выберите, как оформляется математический вывод:\n«2D, когда это возможно» сохраняет все выражения в двумерном виде (дроби друг над другом, матрицы в виде таблиц), даже если они выходят за ширину страницы.\n«2D, если помещается по ширине страницы» (по умолчанию) переводит широкие объекты в линейную запись.\n«Предпочитать 1D» всегда использует линейную запись."
 
 #: ../../src/wizards/PlotFormatWiz.cpp:31
 msgid "Choose new plot format:"
@@ -3179,7 +3179,7 @@ msgstr "Построить дробь..."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2111
 msgid "Contacting AIs"
-msgstr ""
+msgstr "Связь с ИИ"
 
 #: ../../src/MathImport.cpp:1039
 msgid "Content MathML isn't supported, only presentation MathML."
@@ -3623,7 +3623,7 @@ msgstr ""
 #: ../../src/dialogs/ConfigDialogue.cpp:2623
 #, c-format
 msgid "Could not fetch the model list: %s"
-msgstr ""
+msgstr "Не удалось получить список моделей: %s"
 
 #: ../../src/MaximaResponseReader.cpp:448
 msgid ""
@@ -3828,7 +3828,7 @@ msgstr "Датский"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2916
 msgid "Dark"
-msgstr ""
+msgstr "Тёмная"
 
 #: ../../src/MaximaCommandMenus.cpp:811
 #: ../../src/wizards/WizardCatalog.cpp:1076
@@ -4240,7 +4240,7 @@ msgid ""
 "Displays 2111230496 as 2 111 230 496 in the output and in code cells, which "
 "makes long numbers easier to read. Only the display changes: copying, "
 "saving, exporting and what is sent to Maxima never contain these gaps."
-msgstr ""
+msgstr "Показывает 2111230496 как 2 111 230 496 в выводе и в полях кода, чтобы длинные числа было легче читать. Меняется только отображение: при копировании, сохранении, экспорте и отправке в Maxima этих пробелов нет."
 
 #: ../../src/wxMaximaFrame.cpp:1706
 msgid "Dito, and evaluate the result..."
@@ -4529,7 +4529,7 @@ msgstr "Исключить переменную из системы уравне
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1466
 msgid "Embed images into the .html file"
-msgstr ""
+msgstr "Встраивать изображения в файл .html"
 
 #: ../../src/MaximaEvaluator.cpp:598
 msgid "Empty command => re-triggering evaluation"
@@ -4930,7 +4930,7 @@ msgstr "Примеры:"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1712
 msgid "Except ?, ?? and describe(): print their answer into the worksheet"
-msgstr ""
+msgstr "Кроме ?, ?? и describe(): выводить их ответ на лист"
 
 #: ../../src/wxMaximaFrame.cpp:1947
 msgid "Execute a command for each element of the list"
@@ -5362,7 +5362,7 @@ msgstr "Фатальная ошибка"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2362
 msgid "Fetch models"
-msgstr ""
+msgstr "Получить модели"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2605
 #, fuzzy
@@ -5644,7 +5644,7 @@ msgstr "Следовать"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2917
 msgid "Follow system"
-msgstr ""
+msgstr "Как в системе"
 
 #: ../../src/wizards/DrawWiz.cpp:342
 msgid "Following plots use secondary x axis"
@@ -5721,7 +5721,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2338
 msgid "Forget the stored key"
-msgstr ""
+msgstr "Забыть сохранённый ключ"
 
 #: ../../src/wizards/Plot2dWiz.cpp:69 ../../src/wizards/Plot3dWiz.cpp:60
 msgid "Format:"
@@ -5957,7 +5957,7 @@ msgstr "&Вещественная часть"
 #: ../../src/dialogs/ConfigDialogue.cpp:2537
 #, c-format
 msgid "Get an API key for %s..."
-msgstr ""
+msgstr "Получить ключ API для %s..."
 
 #: ../../src/wxMaximaFrame.cpp:1442
 msgid "Get current directory"
@@ -5990,7 +5990,7 @@ msgstr "Gnuplot (командная строка) найден по адресу
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1837
 msgid "Gnuplot flavour"
-msgstr ""
+msgstr "Вариант gnuplot"
 
 #: ../../src/MaximaProcessManager.cpp:1445
 #, c-format
@@ -6487,7 +6487,7 @@ msgid ""
 "next cell, as in older versions of wxMaxima. If it isn't set, Down selects "
 "the cell's output one result at a time, so it can be copied without using "
 "the mouse."
-msgstr ""
+msgstr "Если этот флажок установлен, клавиша «Вниз» в конце ввода поля переходит к следующему полю, как в старых версиях wxMaxima. Если нет, «Вниз» выделяет вывод поля по одному результату, чтобы его можно было скопировать без мыши."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:372
 msgid ""
@@ -6516,7 +6516,7 @@ msgid ""
 "\n"
 "Note: Storing the filenames for the reload functionality is independent of "
 "the automatically generated image captions."
-msgstr ""
+msgstr "Если этот параметр включён, имя файла и путь изображений, вставленных через «Поле» -> «Вставить изображение...», сохраняются в файле листа при сохранении. Это позволяет заново загрузить файл изображения из контекстного меню после повторного открытия листа, но сохранение имён файлов и путей может стать нежелательной утечкой данных. Если этот параметр выключен, повторная загрузка работает, пока лист не закрыт.\n\nПримечание: сохранение имён файлов для повторной загрузки не зависит от автоматически создаваемых подписей к изображениям."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:439
 msgid ""
@@ -6532,14 +6532,14 @@ msgid ""
 "contains its images (and, if requested, the .wxmx source) instead of placing "
 "them in a separate folder next to it. Such a file can be mailed or uploaded "
 "on its own, but is larger."
-msgstr ""
+msgstr "Если этот параметр включён, экспорт в HTML создаёт один файл .html, содержащий его изображения (и, если запрошено, исходный файл .wxmx), вместо того чтобы помещать их в отдельную папку рядом с ним. Такой файл можно отправить по почте или загрузить отдельно, но он больше по размеру."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2081
 msgid ""
 "If unset, Maxima's output is announced to the screen reader as maths in a "
 "linear text form. Set this option if your screen reader can speak MathML "
 "properly."
-msgstr ""
+msgstr "Если параметр не включён, вывод Maxima передаётся программе чтения с экрана как математика в виде линейного текста. Включите этот параметр, если ваша программа чтения с экрана правильно озвучивает MathML."
 
 #: ../../src/dialogs/TipOfTheDay.cpp:248
 msgid ""
@@ -7524,20 +7524,18 @@ msgstr "Прив. методом наименьших квадратов..."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2439
 msgid "Leave empty to keep the stored key"
-msgstr ""
+msgstr "Оставьте пустым, чтобы сохранить текущий ключ"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2321
 msgid ""
 "Leave empty unless this endpoint sits behind an HTTP Basic authentication "
 "proxy. Filling it in sends the credential below as the Basic password "
 "instead of as an API key."
-msgstr ""
+msgstr "Оставьте пустым, если эта точка доступа не находится за прокси с HTTP Basic-аутентификацией. Если заполнить поле, указанные ниже учётные данные отправляются как пароль Basic, а не как ключ API."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:871
-#, fuzzy
-#| msgid "Remove rows and/or columns"
 msgid "Leave out middle rows and columns"
-msgstr "Удалить строки и/или столбцы"
+msgstr "Пропускать средние строки и столбцы"
 
 #: ../../src/wizards/WizardCatalog.cpp:676
 msgid "Left Matrix:"
@@ -7571,7 +7569,7 @@ msgstr "Длина:"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2154
 msgid "Let external tools read this worksheet (MCP server)"
-msgstr ""
+msgstr "Разрешить внешним инструментам читать этот лист (сервер MCP)"
 
 #: ../../src/wxMaximaFrame.cpp:1273
 msgid "Letrules"
@@ -7594,7 +7592,7 @@ msgstr "Лицензия"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2915
 msgid "Light"
-msgstr ""
+msgstr "Светлая"
 
 #: ../../src/worksheet/WorksheetContextMenu.cpp:830
 msgid "Likely to be the main variable"
@@ -7861,11 +7859,11 @@ msgid ""
 "cannot insert, edit or evaluate anything. It only accepts connections from "
 "this computer (localhost), and refuses requests from web pages served by "
 "other sites."
-msgstr ""
+msgstr "MCP (Model Context Protocol) — это способ, которым инструменты ИИ (например, настольное приложение ИИ или помощник программиста) запрашивают у программы контекст. Пока этот сервер работает, любая программа на этом компьютере, у которой есть пароль, показанный ниже, может читать поля листа, его оглавление и отслеживаемые переменные. Она не может ничего вставлять, редактировать или вычислять. Сервер принимает подключения только с этого компьютера (localhost) и отклоняет запросы от веб-страниц, загруженных с других сайтов."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2160
 msgid "MCP server port:"
-msgstr ""
+msgstr "Порт сервера MCP:"
 
 #: ../../src/mcp/McpServer.cpp:80
 #, c-format
@@ -7876,7 +7874,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2138
 msgid "MCP server: letting external AI tools read the worksheet"
-msgstr ""
+msgstr "Сервер MCP: разрешить внешним инструментам ИИ читать лист"
 
 #: ../../src/mcp/McpServer.cpp:90
 #, c-format
@@ -7958,7 +7956,7 @@ msgstr "Значения по умолчанию для математики"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:851
 msgid "Math layout strategy"
-msgstr ""
+msgstr "Стратегия вёрстки формул"
 
 #: ../../src/cells/Cell.cpp:1794
 msgid "Math output"
@@ -7966,11 +7964,11 @@ msgstr "Вывод формул"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1419
 msgid "MathML (rendered by the browser)"
-msgstr ""
+msgstr "MathML (отображается браузером)"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1420
 msgid "MathML + MathJaX fall-back for old browsers"
-msgstr ""
+msgstr "MathML с запасным вариантом MathJaX для старых браузеров"
 
 #: ../../src/wxMaximaFrame.cpp:396
 msgid "Mathematical Symbols"
@@ -7982,7 +7980,7 @@ msgstr "Расчёты"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:875
 msgid "Matrices too large for the window"
-msgstr ""
+msgstr "Матрицы, слишком большие для окна"
 
 #: ../../src/MaximaCommandMenus.cpp:539 ../../src/MaximaCommandMenus.cpp:569
 #: ../../src/wizards/WizardCatalog.cpp:675
@@ -8046,7 +8044,7 @@ msgstr "Матрица:"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1563
 msgid "Max. layout time [s] (0=no limit)"
-msgstr ""
+msgstr "Макс. время вёрстки [с] (0 = без ограничения)"
 
 #: ../../src/TroubleshootingChecks.cpp:182
 #: ../../src/dialogs/ConfigDialogue.cpp:217
@@ -8117,7 +8115,7 @@ msgid ""
 "automatic labels are suppressed extra vertical space is added between "
 "equations in order to ease discerning which line starts a new equation and "
 "which one only continues the one from the last line."
-msgstr ""
+msgstr "Maxima присваивает каждой команде/уравнению автоматическую метку (вида %i1 или %o1). Если команда начинается с описательного имени, за которым следует :, wxMaxima называет это имя «пользовательской меткой». Этот выбор позволяет указать wxMaxima, показывать ли только автоматические метки, автоматические метки при отсутствии пользовательских или не показывать метки вовсе, пока эвристика wxMaxima не найдёт пользовательскую метку. Если автоматические метки скрыты, между уравнениями добавляется дополнительный вертикальный отступ, чтобы было легче различать, какая строка начинает новое уравнение, а какая лишь продолжает уравнение из предыдущей строки."
 
 #: ../../src/MaximaCommandMenus.cpp:3027
 msgid ""
@@ -8854,7 +8852,7 @@ msgstr ""
 #: ../../src/dialogs/ConfigDialogue.cpp:2341
 #: ../../src/dialogs/ConfigDialogue.cpp:2765
 msgid "Model:"
-msgstr ""
+msgstr "Модель:"
 
 #: ../../src/wizards/WizardCatalog.cpp:490
 msgid "Modulus"
@@ -8868,7 +8866,7 @@ msgid ""
 "images\".\n"
 "This affects only what is shown on screen and printed, not the images "
 "themselves."
-msgstr ""
+msgstr "Большинство изображений рассчитано на белый фон: чёрный штриховой рисунок на прозрачном фоне не виден на тёмном листе.\nЦвет подложки задаётся на вкладке «Стиль» как «Подложка прозрачных изображений».\nЭто влияет только на то, что показывается на экране и печатается, а не на сами изображения."
 
 #: ../../src/cells/TextCell.cpp:267
 msgid ""
@@ -9157,13 +9155,13 @@ msgstr ""
 
 #: ../../src/ai/AiProvider.cpp:767 ../../src/dialogs/ConfigDialogue.cpp:2597
 msgid "No provider to ask."
-msgstr ""
+msgstr "Нет поставщика для запроса."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2123
 msgid ""
 "No secret store (key ring) is available on this system, so there is nowhere "
 "safe to keep an API key: the AI Chat sidebar is unavailable."
-msgstr ""
+msgstr "В этой системе нет хранилища секретов (связки ключей), поэтому ключ API негде хранить безопасно: боковая панель чата с ИИ недоступна."
 
 #: ../../src/dialogs/SymbolShortcutDialog.cpp:62
 msgid "No shortcut"
@@ -9206,7 +9204,7 @@ msgstr "Нет"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2413
 msgid "None (disabled)"
-msgstr ""
+msgstr "Нет (отключено)"
 
 #: ../../src/sidebars/StatSidebar.cpp:73
 msgid "Normality Test..."
@@ -9314,7 +9312,7 @@ msgid ""
 "Claude Pro/Max, ChatGPT Plus or Gemini Advanced plan does not include API "
 "usage, and a provider's site may ask you to add a small amount of prepaid "
 "credit before it lets you create a key."
-msgstr ""
+msgstr "Примечание: ключ API оплачивается отдельно от потребительской подписки на чат. Тарифы Claude Pro/Max, ChatGPT Plus или Gemini Advanced не включают использование API, а сайт поставщика может попросить вас внести небольшую предоплату, прежде чем позволит создать ключ."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:897
 #, fuzzy
@@ -9613,7 +9611,7 @@ msgstr "Открыть последние"
 
 #: ../../src/ai/AiProvider.cpp:368
 msgid "OpenAI-compatible (most third-party/self-hosted APIs)"
-msgstr ""
+msgstr "Совместимый с OpenAI (большинство сторонних и собственных API)"
 
 #: ../../src/MaximaFileIO.cpp:234
 msgid "Opening a wxmx file"
@@ -9707,7 +9705,7 @@ msgstr "Вывод: имена переменных"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:964
 msgid "Overlay scrollbars (slow: repaints the worksheet while they fade)"
-msgstr ""
+msgstr "Накладные полосы прокрутки (медленно: лист перерисовывается, пока они исчезают)"
 
 #: ../../src/wxMaximaFrame.cpp:1721
 #, fuzzy
@@ -9834,7 +9832,7 @@ msgstr "Простые дроби"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2481
 msgid "Password:"
-msgstr ""
+msgstr "Пароль:"
 
 #: ../../src/ToolBar.cpp:396 ../../src/worksheet/WorksheetContextMenu.cpp:499
 #: ../../src/worksheet/WorksheetContextMenu.cpp:544
@@ -10123,7 +10121,7 @@ msgstr "Точность"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:849
 msgid "Prefer 1D"
-msgstr ""
+msgstr "Предпочитать 1D"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1719
 msgid "Prefer the all-in-one-file >1000 page manual"
@@ -10317,7 +10315,7 @@ msgstr "Запрос к Gnuplot о поддерживаемых графичес
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2731
 msgid "Quick fill:"
-msgstr ""
+msgstr "Быстрое заполнение:"
 
 #: ../../src/wxMaximaFrame.cpp:838
 msgid "Quit wxMaxima"
@@ -10735,7 +10733,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2401
 msgid "Remove this custom provider"
-msgstr ""
+msgstr "Удалить этого своего поставщика"
 
 #: ../../src/MaximaCommandMenus.cpp:3492
 msgid "Rename file"
@@ -10803,7 +10801,7 @@ msgstr "Сообщить об ошибке"
 #: ../../src/dialogs/ConfigDialogue.cpp:2304
 #: ../../src/dialogs/ConfigDialogue.cpp:2758
 msgid "Request URL:"
-msgstr ""
+msgstr "URL запроса:"
 
 #: ../../src/ai/AiProvider.cpp:950 ../../src/ai/AiProvider.cpp:951
 #: ../../src/ai/AiProvider.cpp:1070 ../../src/ai/AiProvider.cpp:1071
@@ -11140,11 +11138,11 @@ msgstr "Русский"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1786
 msgid "SBCL: use <int>Mbytes of heap"
-msgstr ""
+msgstr "SBCL: использовать <int> МБ кучи"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1793
 msgid "SBCL: use <int>Mbytes of stack for function calls"
-msgstr ""
+msgstr "SBCL: использовать <int> МБ стека для вызовов функций"
 
 #: ../../src/sidebars/XmlInspector.cpp:78
 msgid "SENT TO MAXIMA:"
@@ -11159,7 +11157,7 @@ msgid ""
 "SVG plots stay sharp at any zoom factor and when printed. Older wxMaxima "
 "versions, and builds whose SVG renderer can't draw text, show them without "
 "their labels."
-msgstr ""
+msgstr "Графики SVG остаются чёткими при любом масштабе и при печати. Старые версии wxMaxima и сборки, в которых модуль отрисовки SVG не умеет выводить текст, показывают их без подписей."
 
 #: ../../src/wizards/WizardCatalog.cpp:1060
 msgid "Sample 1:"
@@ -11338,7 +11336,7 @@ msgstr "Планирование фоновой задачи по поиску �
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2075
 msgid "Screen reader"
-msgstr ""
+msgstr "Программа чтения с экрана"
 
 #: ../../src/main.cpp:478
 #, c-format
@@ -11391,7 +11389,7 @@ msgstr "См. также кнопку «скорость <-> точность."
 #: ../../src/dialogs/ConfigDialogue.cpp:2543
 #, c-format
 msgid "See current models for %s..."
-msgstr ""
+msgstr "Посмотреть актуальные модели %s..."
 
 #: ../../src/MaximaCommandMenus.cpp:3127
 msgid "Seek to position"
@@ -11508,7 +11506,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:944
 msgid "Separate digit groups of numbers with at least this many digits:"
-msgstr ""
+msgstr "Разделять на группы цифры чисел, в которых не меньше стольких цифр:"
 
 #: ../../src/wxMaximaFrame.cpp:1777
 msgid "Sequential Comparative Simplification"
@@ -11711,7 +11709,7 @@ msgstr "Показывать «%» в специальных константа�
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1611
 msgid "Show \"Find and Replace\" as a dockable sidebar"
-msgstr ""
+msgstr "Показывать «Найти и заменить» как закрепляемую боковую панель"
 
 #: ../../src/wxMaximaFrame.cpp:2133
 msgid "Show &Tips..."
@@ -11875,11 +11873,11 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:873
 msgid "Show them in a window-sized box with scrollbars"
-msgstr ""
+msgstr "Показывать в области размером с окно с полосами прокрутки"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:867
 msgid "Show them in full (the worksheet scrolls sideways)"
-msgstr ""
+msgstr "Показывать полностью (лист прокручивается в сторону)"
 
 #: ../../src/dialogs/TipOfTheDay.cpp:289
 msgid "Show tips at Startup"
@@ -12674,7 +12672,7 @@ msgstr "Символы\tAlt+Shift+Y"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1626
 msgid "Symbols for the sidebars and their keyboard shortcuts"
-msgstr ""
+msgstr "Символы для боковых панелей и их сочетания клавиш"
 
 #: ../../src/dialogs/SymbolShortcutsPanel.cpp:76
 msgid "Symbols sidebar (extra symbols)"
@@ -12792,7 +12790,7 @@ msgstr "Текст"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:801
 msgid "Text & Code"
-msgstr ""
+msgstr "Текст и код"
 
 #: ../../src/MathImport.cpp:1583
 #, c-format
@@ -12870,7 +12868,7 @@ msgid ""
 "from that provider, and nothing is sent unless you actually use the sidebar. "
 "Storing or retrieving API keys might trigger unlocking the system's key "
 "ring; Querying Model lists might require an API key."
-msgstr ""
+msgstr "Боковая панель чата с ИИ отправляет содержимое текущего листа (только для чтения: ИИ не может ничего вставлять, редактировать или вычислять) и ваши сообщения выбранному ниже поставщику. Для этого нужны подключение к Интернету и ключ API этого поставщика, и ничего не отправляется, пока вы действительно не используете боковую панель. Сохранение или получение ключей API может потребовать разблокировки системной связки ключей; запрос списков моделей может потребовать ключ API."
 
 #: ../../src/MathImport.cpp:368
 #, fuzzy
@@ -12948,7 +12946,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:898
 msgid "The backdrop color, if the worksheet background is dark"
-msgstr ""
+msgstr "Цвет подложки, если фон листа тёмный"
 
 #: ../../src/MathImport.cpp:2026
 #, c-format
@@ -13379,7 +13377,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2638
 msgid "The provider reported no models."
-msgstr ""
+msgstr "Поставщик не сообщил ни одной модели."
 
 #: ../../src/ai/AiProvider.cpp:403
 msgid ""
@@ -13509,7 +13507,7 @@ msgstr ""
 
 #: ../../src/dialogs/ConfigDialogue.cpp:2438
 msgid "The stored key will be deleted on OK"
-msgstr ""
+msgstr "Сохранённый ключ будет удалён при нажатии OK"
 
 #: ../../src/dialogs/TroubleshootingDialog.cpp:275
 msgid "The system's secret store, which keeps the API keys, is reachable."
@@ -13679,7 +13677,7 @@ msgstr ""
 
 #: ../../src/ai/AiProvider.cpp:857 ../../src/dialogs/ConfigDialogue.cpp:2582
 msgid "This build of wxMaxima has no network support compiled in."
-msgstr ""
+msgstr "Эта сборка wxMaxima собрана без поддержки сети."
 
 #: ../../src/ai/AiProvider.cpp:1094
 msgid ""
@@ -13963,7 +13961,7 @@ msgstr "Расчёты допусков с помощью Maxima"
 
 #: ../../src/ToolBar.cpp:148 ../../src/dialogs/ConfigDialogue.cpp:226
 msgid "Toolbar"
-msgstr ""
+msgstr "Панель инструментов"
 
 #: ../../src/wizards/WizardCatalog.cpp:824
 msgid "Top end"
@@ -14191,7 +14189,7 @@ msgstr "URL-адрес"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1429
 msgid "URL MathJaX.js is located at:"
-msgstr ""
+msgstr "URL, по которому находится MathJaX.js:"
 
 #: ../../src/MaximaCommandMenus.cpp:3281
 #, fuzzy
@@ -14386,7 +14384,7 @@ msgstr "Вверх"
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1030
 msgid "Up/Down keys skip over output"
-msgstr ""
+msgstr "Клавиши «Вверх»/«Вниз» пропускают вывод"
 
 #: ../../src/MaximaEvaluator.cpp:789
 msgid "Updating maxima's configuration"
@@ -14421,7 +14419,7 @@ msgid ""
 "when unused. Looks modern, but GTK repaints the whole worksheet on every "
 "frame of the fade animation - which runs after every mouse movement - so "
 "classic scrollbars are much faster."
-msgstr ""
+msgstr "Использовать накладные полосы прокрутки GTK, которые появляются поверх листа и исчезают, когда не используются. Выглядит современно, но GTK перерисовывает весь лист в каждом кадре анимации исчезновения (которая запускается после каждого движения мыши), поэтому классические полосы прокрутки работают намного быстрее."
 
 #: ../../src/wizards/SumWiz.cpp:69
 msgid "Use Gosper algorithm"
@@ -15209,7 +15207,7 @@ msgid ""
 "true=Automatically convert underscores to subscript markers if the would-be "
 "subscript is a number or a single letter\n"
 "all=_ marks subscripts."
-msgstr ""
+msgstr "false=Не создавать нижние индексы\ntrue=Автоматически превращать подчёркивания в маркеры нижнего индекса, если предполагаемый индекс — число или одна буква\nall=_ обозначает нижние индексы."
 
 #: ../../src/MaximaCommandMenus.cpp:3113 ../../src/MaximaCommandMenus.cpp:3118
 msgid "filename:"
@@ -15266,7 +15264,7 @@ msgstr "Работа Gnuplot прекращена."
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1838
 msgid "gnuplot: Without command console"
-msgstr ""
+msgstr "gnuplot: без командной консоли"
 
 #: ../../src/sidebars/SymbolsSidebar.cpp:111
 msgid "greater than or equal"
@@ -15690,7 +15688,7 @@ msgstr "Использовать сохранённые фактические �
 
 #: ../../src/dialogs/ConfigDialogue.cpp:1841
 msgid "wgnuplot: Steals the mouse focus during plotting"
-msgstr ""
+msgstr "wgnuplot: перехватывает фокус мыши во время построения графика"
 
 #: ../../src/wxMaximaFrame.cpp:1353
 msgid "writebyte..."

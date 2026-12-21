@@ -43,6 +43,7 @@
 #include "cells/CellList.h"
 #include "cells/GroupCell.h"
 #include "cells/ImgCell.h"
+#include "cells/ImgCellBase.h"
 #include "cells/LabelCell.h"
 #include "cells/TextCell.h"
 #include "sidebars/AttachmentsSidebar.h"
@@ -185,6 +186,114 @@ SCENARIO("Entries are labelled") {
     CHECK(AttachmentsSidebar::ImageLabel(items[2].group, items[2].cell) ==
           wxS("wxdraw2d(explicit(x^2,x") + wxString(wxUniChar(0x2026)));
   }
+}
+
+SCENARIO("A plot made into a file the user named is labelled with that file's name") {
+  auto group = PlotGroup(wxS("wxdraw2d(file_name=\"parabola\", explicit(x^2,x,0,1))$"),
+                         wxS("(%t7)"));
+  const auto items = AttachmentsSidebar::Collect(group.get());
+  REQUIRE(items.size() == 1);
+  auto *image = dynamic_cast<ImgCell *>(items[0].cell);
+  REQUIRE(image);
+  THEN("without a file name it is the output label") {
+    CHECK(AttachmentsSidebar::ImageLabel(items[0].group, image) == wxS("%t7"));
+  }
+  WHEN("the file it was loaded from is known") {
+    image->SetOrigImageFile(wxS("/home/someone/plots/parabola.png"));
+    THEN("the label is its name, without the directory") {
+      CHECK(image->GetFileName() == wxS("parabola.png"));
+      CHECK(AttachmentsSidebar::ImageLabel(items[0].group, image) == wxS("parabola.png"));
+    }
+    THEN("a copy keeps it") {
+      const auto copy = image->Copy(items[0].group);
+      CHECK(dynamic_cast<const ImgCellBase &>(*copy).GetFileName() == wxS("parabola.png"));
+    }
+    THEN("a .wxmx keeps the name, but the directory only if asked to") {
+      g_cfg->SaveImgFileName(false);
+      const wxString xml = image->ToXML();
+      CHECK(xml.Contains(wxS("fileName=\"parabola.png\"")));
+      CHECK(!xml.Contains(wxS("/home/someone")));
+    }
+  }
+}
+
+SCENARIO("Thumbnails fill the space they get") {
+  constexpr int label = 15;
+  constexpr int margin = 4;
+  constexpr int maxWidth = 256;
+  constexpr int minWidth = 96;
+  WHEN("the sidebar is narrow") {
+    const auto layout = AttachmentsSidebar::FitThumbnails(wxSize(200, 800), label,
+                                                          margin, maxWidth, minWidth);
+    THEN("there is one column, as wide as the sidebar") {
+      CHECK(layout.columns == 1);
+      CHECK(layout.thumbnail.x == 192);
+      CHECK(layout.thumbnail.y == 144);
+    }
+  }
+  WHEN("the sidebar is wide") {
+    const auto layout = AttachmentsSidebar::FitThumbnails(wxSize(600, 800), label,
+                                                          margin, maxWidth, minWidth);
+    THEN("the thumbnails share it in columns no wider than the maximum") {
+      CHECK(layout.columns == 3);
+      CHECK(layout.thumbnail.x <= maxWidth);
+      CHECK(layout.columns * (layout.thumbnail.x + 2 * margin) <= 600);
+    }
+  }
+  WHEN("the sidebar is a strip below the worksheet") {
+    const auto layout = AttachmentsSidebar::FitThumbnails(wxSize(1000, 160), label,
+                                                          margin, maxWidth, minWidth);
+    THEN("a row of thumbnails fits its height, and as many as fit are shown") {
+      CHECK(layout.thumbnail.y + label + 3 * margin <= 160);
+      CHECK(layout.columns * (layout.thumbnail.x + 2 * margin) <= 1000);
+      CHECK(layout.columns >= 5);
+    }
+  }
+  WHEN("the strip is too low for a useful thumbnail") {
+    const auto layout = AttachmentsSidebar::FitThumbnails(wxSize(1000, 60), label,
+                                                          margin, maxWidth, minWidth);
+    THEN("they keep a usable size, and the list scrolls") {
+      CHECK(layout.thumbnail.x >= minWidth);
+    }
+  }
+}
+
+SCENARIO("Resizing the sidebar resizes its thumbnails and can put the sections side by side") {
+  BuildDocument();
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  g_frame->Show();
+  sidebar->SetSize(wxSize(250, 700));
+  sidebar->Layout();
+  sidebar->SetActive(true);
+  REQUIRE(sidebar->GetImageCount() == 2);
+  CHECK(!sidebar->IsHorizontal());
+  CHECK(sidebar->GetColumns() == 1);
+  CHECK(!sidebar->RenderPendingThumbnails(10000));
+  REQUIRE(sidebar->HasThumbnail(0));
+  const wxSize narrow = sidebar->ThumbnailSize();
+  WHEN("it is made wider") {
+    sidebar->SetSize(wxSize(500, 700));
+    sidebar->Layout();
+    RunEventLoopFor(100);
+    THEN("the thumbnails grow or get more columns, and are rendered again") {
+      CHECK(((sidebar->ThumbnailSize().x > narrow.x) || (sidebar->GetColumns() > 1)));
+      CHECK(!sidebar->HasThumbnail(0));
+      CHECK(!sidebar->RenderPendingThumbnails(10000));
+      CHECK(sidebar->HasThumbnail(0));
+      CHECK(sidebar->HasThumbnail(1));
+    }
+  }
+  WHEN("it is docked below the worksheet") {
+    sidebar->SetSize(wxSize(1000, 200));
+    sidebar->Layout();
+    RunEventLoopFor(100);
+    THEN("attachments and plots are side by side, the thumbnails in a row") {
+      CHECK(sidebar->IsHorizontal());
+      CHECK(sidebar->GetColumns() > 1);
+    }
+  }
+  sidebar->SetActive(false);
+  sidebar->Destroy();
 }
 
 SCENARIO("A hidden sidebar does no work at all") {

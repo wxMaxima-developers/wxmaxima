@@ -195,6 +195,7 @@ set(SOURCE_FILES
     MaximaProtocol.cpp
     MaximaMenuSync.cpp
     MaximaTokenizer.cpp
+    UnicodeOperators.cpp
     MaximaManual.cpp
     MaximaVariableUpdates.cpp
     Notification.cpp
@@ -250,6 +251,7 @@ set(SOURCE_FILES
     MaximaInterruptChannel.cpp
     MenuHelpString.cpp
     FloatingPaneHeight.cpp
+    LastWindowExit.cpp
     wxMathml.cpp
     wxMaxima.cpp
     wxMaximaFrame.cpp
