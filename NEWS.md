@@ -36,6 +36,12 @@
 
 ## New
 
+- A right-click on an entry of the "Attachments and Plots" sidebar (or the
+  menu key) opens a context menu: a plot or image can be copied, saved or
+  shown enlarged, an animation copied as an animation, and for every entry
+  its file name (when known), the full path of the file an image was loaded
+  from (only if the worksheet is set to save image file names) and its
+  position in the worksheet (UUID) can be copied.
 - The "Attachments and Plots" sidebar labels a plot with the name of the
   file it was drawn into, when draw()'s `file_name` named one (and an image
   shown with show_image() or inserted from a file with its file name). The

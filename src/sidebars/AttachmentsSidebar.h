@@ -37,6 +37,7 @@
 #include <vector>
 
 class Cell;
+class Configuration;
 class GroupCell;
 class Worksheet;
 class ThumbnailGrid;
@@ -46,8 +47,8 @@ class ThumbnailGrid;
 
   A click on an entry selects that cell in the worksheet and scrolls to it
   (unfolding it if it was folded away), a double-click opens the attached
-  file or shows the plot in the plot viewer, and a right-click on an
-  attachment offers "Open" and "Save As...".
+  file or shows the plot in the plot viewer, and a right-click on an entry
+  (or the menu key) opens a context menu: see ContextMenuActions().
 
   **It costs nothing while it is hidden**, which is a requirement, not a
   nicety: it hooks into nothing the worksheet does. Instead, while it is
@@ -178,6 +179,71 @@ public:
   */
   void GoTo(Kind kind, long n);
 
+  //! What an entry of the context menu does
+  enum class Action {
+    //! Open an attachment with the program the system uses for its type
+    Open,
+    //! Save an attachment under a name the user picks
+    SaveAs,
+    //! Copy an image (or the displayed frame of an animation)
+    CopyImage,
+    //! Copy an animation as an animation
+    CopyAnimation,
+    //! Save an image to a file, as the worksheet's "Save Image..." does
+    SaveImage,
+    //! Show an image in the plot viewer
+    ShowEnlarged,
+    //! Copy the name of the file the entry came from (FileNameOf())
+    CopyFileName,
+    //! Copy the full path of the file the entry came from (PathOf())
+    CopyPath,
+    //! Copy the UUID that names the entry's position in the worksheet
+    CopyUuid
+  };
+
+  /*! The entries of the context menu of entry n, in menu order
+
+    Attachments get Open, Save As; images Copy, Copy Animation (animations
+    only), Save Image, Show Enlarged. Then, for both, Copy File Name if the
+    file name is known, Copy File Path if the path is known and may be saved
+    with the worksheet, and Copy position (UUID). Empty if there is no such
+    entry or its cell has been deleted.
+
+    No "Copy Label": the label of a plot is a variable that usually holds
+    an empty string, which is of no use on the clipboard.
+  */
+  std::vector<Action> ContextMenuActions(Kind kind, long n) const;
+
+  /*! Does what a context menu entry does, for entry n
+
+    eturn false if it couldn't, for example because the entry's cell has
+            been deleted since the menu was opened.
+  */
+  bool DoAction(Kind kind, long n, Action action);
+
+  /*! The text the Copy File Name, Copy File Path and Copy position (UUID)
+      entries put on the clipboard; empty for other actions
+
+    Asking for the UUID of a cell that has none yet gives it one, which marks
+    the worksheet as changed: the UUID is only of use if it is saved.
+  */
+  wxString TextToCopy(Kind kind, long n, Action action);
+
+  /*! The name, without a directory, of the file an attachment or image came from
+
+    An attachment's file name, or the image's (ImgCellBase::GetFileName());
+    empty if it isn't known (a plot made into a temporary file).
+  */
+  static wxString FileNameOf(const Cell *cell);
+  /*! The full path of the file an image was loaded from
+
+    Only if the worksheet saves it (Configuration::SaveImgFileName()): with
+    that option off, the user doesn't want the worksheet to reveal where on
+    their disk an image was, so we don't offer it either. Empty for
+    attachments, which carry their file, not a path.
+  */
+  static wxString PathOf(const Cell *cell, const Configuration &config);
+
   /*! The text a list shows for an attachment: its name and size
 
     Static so that it can be tested without a sidebar.
@@ -231,6 +297,10 @@ private:
   void OnAttachmentRightClick(wxListEvent &event);
   void OnImageSelected(wxCommandEvent &event);
   void OnImageActivated(wxCommandEvent &event);
+  //! Shows the context menu of entry n where the mouse is
+  void ShowContextMenu(Kind kind, long n);
+  //! The cell of entry n, or nullptr if there is none or it was deleted
+  Cell *EntryCell(Kind kind, long n) const;
 
   friend class ThumbnailGrid;
 
