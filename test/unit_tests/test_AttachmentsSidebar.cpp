@@ -273,6 +273,13 @@ SCENARIO("Resizing the sidebar resizes its thumbnails and can put the sections s
   REQUIRE(sidebar->HasThumbnail(0));
   const wxSize narrow = sidebar->ThumbnailSize();
   WHEN("it is made wider") {
+    // Inactive while the size event arrives: an active sidebar starts
+    // rendering the new thumbnails resizeDelayMs after the resize, and on a
+    // slow or loaded machine (seen on the Windows ARM CI job) the event loop
+    // below can take that long, so the check that the old thumbnail no
+    // longer counts would race the renderer. The layout follows the size
+    // either way; RenderPendingThumbnails() below does the rendering.
+    sidebar->SetActive(false);
     sidebar->SetSize(wxSize(500, 700));
     sidebar->Layout();
     RunEventLoopFor(100);
