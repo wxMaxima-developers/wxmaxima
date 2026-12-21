@@ -219,9 +219,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>AppendOutput</b> (std
 <tr class="memitem:a483b0a3031bd1839530729e4b330238d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a483b0a3031bd1839530729e4b330238d">RemoveOutput</a> ()</td></tr>
 <tr class="memdesc:a483b0a3031bd1839530729e4b330238d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove all output cells attached to this one.  <br /></td></tr>
 <tr class="separator:a483b0a3031bd1839530729e4b330238d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5ed56e2cd600866ef7122bcf7b7ddd5f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a5ed56e2cd600866ef7122bcf7b7ddd5f">RemoveMathOutput</a> ()</td></tr>
-<tr class="memdesc:a5ed56e2cd600866ef7122bcf7b7ddd5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drop a code cell's output, except for its images and animations.  <br /></td></tr>
-<tr class="separator:a5ed56e2cd600866ef7122bcf7b7ddd5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2155b75999e25742ed01f0c1b68c9463"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classGroupCell.html#a2155b75999e25742ed01f0c1b68c9463">RemoveCodeOutput</a> ()</td></tr>
+<tr class="memdesc:a2155b75999e25742ed01f0c1b68c9463"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drop a code cell's output, plots and animations included.  <br /></td></tr>
+<tr class="separator:a2155b75999e25742ed01f0c1b68c9463"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fe57ab65787788fb202c33b01dc7f34"><td class="memItemLeft" align="right" valign="top"><a id="a5fe57ab65787788fb202c33b01dc7f34" name="a5fe57ab65787788fb202c33b01dc7f34"></a>
 <a class="el" href="classAFontSize.html">AFontSize</a>&#160;</td><td class="memItemRight" valign="bottom"><b>EditorFontSize</b> () const</td></tr>
 <tr class="separator:a5fe57ab65787788fb202c33b01dc7f34"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -4372,14 +4372,14 @@ The y position used here must be in sync with the one calculated by <a class="el
 
 </div>
 </div>
-<a id="a5ed56e2cd600866ef7122bcf7b7ddd5f" name="a5ed56e2cd600866ef7122bcf7b7ddd5f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5ed56e2cd600866ef7122bcf7b7ddd5f">&#9670;&#160;</a></span>RemoveMathOutput()</h2>
+<a id="a2155b75999e25742ed01f0c1b68c9463" name="a2155b75999e25742ed01f0c1b68c9463"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2155b75999e25742ed01f0c1b68c9463">&#9670;&#160;</a></span>RemoveCodeOutput()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void GroupCell::RemoveMathOutput </td>
+          <td class="memname">void GroupCell::RemoveCodeOutput </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td></td>
@@ -4387,8 +4387,8 @@ The y position used here must be in sync with the one calculated by <a class="el
       </table>
 </div><div class="memdoc">
 
-<p>Drop a code cell's output, except for its images and animations. </p>
-<p>Used for the copy of cells that goes onto the clipboard: a mathematical result only says what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answered where the cell was evaluated, and pasted elsewhere it might not be what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answers there. <a class="el" href="classA.html">A</a> plot or an animation is kept, together with the label in front of it, since it is expensive to make and doesn't mislead about what the input means. Other cell types are left alone: an image cell's image is its content. </p>
+<p>Drop a code cell's output, plots and animations included. </p>
+<p>Used for the copy of cells that goes onto the clipboard for <a class="el" href="classwxMaxima.html">wxMaxima</a> to paste back. <a class="el" href="classA.html">A</a> code cell's output only says what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answered where the cell was evaluated, and pasted elsewhere it might not be what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answers there; that holds for a plot as much as for a formula, and evaluating the pasted cell draws its plot anew. Other cell types are left alone: an image cell's image is its content, not a result. </p>
 
 </div>
 </div>
