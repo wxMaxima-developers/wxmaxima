@@ -1283,6 +1283,15 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME PasteScroll
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PasteScroll>")
+    # A selection in the output is visible on screen (was not on Windows).
+    add_executable(test_OutputSelectionPaint
+        test_OutputSelectionPaint.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_OutputSelectionPaint PUBLIC cxx_std_20)
+    target_link_libraries(test_OutputSelectionPaint PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME OutputSelectionPaint
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_OutputSelectionPaint>")
 
     # The sample worksheet in the configuration dialog's Worksheet tab.
     add_executable(test_WorksheetPreview
