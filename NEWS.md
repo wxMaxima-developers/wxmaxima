@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- Test suite: the tests that load Maxima's draw package and the lualatex
+  tests no longer fail at random on a parallel `ctest -j` run, such as a
+  Debian package build (GH #2806, #2807, #2808). Each draw test compiled
+  draw anew (up to 300 s on GCL 2.7), and every lualatex test built
+  LuaTeX's font database at the same time as the others. Both are now
+  built once, before the tests that need them.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new
