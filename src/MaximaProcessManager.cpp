@@ -724,7 +724,15 @@ void MaximaProcessManager::ReportSkippedOutput() {
   m_skippedOutputItems = 0;
 }
 
+void MaximaProcessManager::HoldItems(bool hold) {
+  m_holdItems = hold;
+  if (!hold && !m_itemTimer.IsRunning())
+    m_itemTimer.StartOnce(1);
+}
+
 void MaximaProcessManager::ProcessItems() {
+  if (m_holdItems)
+    return;
   // Output Maxima sends in a row is laid out once, when the row ends (or the
   // time is up), instead of once per line.
   std::unique_ptr<Worksheet::OutputBatch> outputBatch;

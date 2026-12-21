@@ -13,9 +13,13 @@ name: screenshots
 # A week in which nothing changed opens nothing: the scenes come out pixel for
 # pixel the same on the same runner image (checked: two runs give
 # byte-identical files), and an image whose pixels didn't change is not
-# proposed even if its file did (another zlib, say). The weekly run always
-# uses the one branch screenshots/weekly and force-pushes it, so an unmerged
-# proposal is updated, not joined by another pull request every Monday.
+# proposed even if its file did (another zlib, say). "Pixels" means those of
+# every frame of an animation (info/screenshots/same-pixels.py): ImageMagick's
+# compare, used before 2026-12, only reads an animated PNG's last frame.
+# The weekly run always uses the one branch screenshots/weekly and
+# force-pushes it, so an unmerged proposal is updated, not joined by another
+# pull request every Monday. What a run made, before any of it is dropped,
+# is kept as the artifact "screenshots" for 30 days.
 #
 # Why a runner and not a developer's machine: the localised sets need the
 # system locale of every language (wxWidgets loads a translation only if its
@@ -55,7 +59,7 @@ jobs:
       - name: install_packages
         uses: ./.github/actions/apt-install
         with:
-          packages: cmake gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libfribidi-dev locales maxima maxima-share maxima-doc ninja-build xvfb at-spi2-core dbus fonts-dejavu-core imagemagick
+          packages: cmake gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libfribidi-dev locales maxima maxima-share maxima-doc ninja-build xvfb at-spi2-core dbus fonts-dejavu-core python3-pil
 
       # The locales of every language a set is made for. wxWidgets only loads
       # a translation whose locale the system has, so a language missing here
@@ -66,6 +70,11 @@ jobs:
                sudo locale-gen "$l.UTF-8"
              done
              locale -a
+
+      # The script that decides which images are proposed, tested before a
+      # run depends on it.
+      - name: test_same_pixels
+        run: python3 -m unittest info/screenshots/test_same_pixels.py
 
       - name: configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -89,6 +98,18 @@ jobs:
              # from being made; the step still fails, and says which.
              ninja -C build -k 0 $targets
 
+      # Everything this run made, before anything is put back or dropped: if
+      # an image changes for no visible reason, this is where to look.
+      - name: upload_screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: |
+            info/*.png
+            info/*/*.png
+          retention-days: 30
+
       # An image whose pixels are what main has is put back, so that a file
       # that only differs in how it was compressed isn't proposed.
       - name: drop_unchanged
@@ -96,12 +117,29 @@ jobs:
         run: |
              git diff --name-only -- 'info/*.png' 'info/*/*.png' | while read -r f; do
                git show "HEAD:$f" > /tmp/committed.png || continue
-               # compare prints the number of differing pixels; for images
-               # of different sizes it prints an error instead, which counts
-               # as changed.
-               if [ "$(compare -metric AE "$f" /tmp/committed.png null: 2>&1)" = 0 ]; then
+               if python3 -I info/screenshots/same-pixels.py "$f" /tmp/committed.png; then
                  echo "$f: same pixels as on main"
                  git checkout -- "$f"
+               fi
+             done
+
+      # A translated image showing what the English one shows isn't kept
+      # (see --english in make-screenshots.sh). The make_screenshots step
+      # already compared them, but byte for byte and against the English
+      # image as it was then; drop_unchanged may since have put an English
+      # image back to the one on main, whose bytes can differ from the one
+      # just made. That left eight copies of an animation in the proposal
+      # of 2026-12-21. So compare again, by pixels, against the English
+      # images that will be proposed.
+      - name: drop_english_copies
+        if: ${{ !cancelled() }}
+        run: |
+             for f in info/*/*.png; do
+               english="info/$(basename "$f")"
+               [ -f "$english" ] || continue
+               if python3 -I info/screenshots/same-pixels.py "$f" "$english"; then
+                 echo "$f: same as the English image; not kept"
+                 rm -f "$f"
                fi
              done
 

@@ -40,7 +40,9 @@ namespace wxm {
   simulated keystrokes, evaluates and redraws between two frames just as it
   would for a user: a frame is only taken once the event loop has run for a
   while (typingMs, or 300 ms after a key), and a "wait" step polls until the
-  program says it is idle.
+  program says it is idle. Between a key and its frame Maxima's answers are
+  held back (see Hold), so that a frame never depends on how fast Maxima
+  was.
 
   The keystrokes are real X11 (or Windows/macOS) input from
   wxUIActionSimulator, not wxKeyEvents sent to a window: menu shortcuts such
@@ -53,11 +55,20 @@ public:
   using Capture = std::function<wxImage()>;
   //! Says whether the program has finished what the last step started
   using IsIdle = std::function<bool()>;
+  /*! Holds back (true) or lets through (false) what Maxima sends
+
+    Held from a key until its frame is taken: Maxima's answer to a key that
+    started a calculation arrives some time later, and whether it was there
+    when the frame was taken depended on how fast the machine was. Held, the
+    frame always shows the calculation running, and the result appears in
+    the frame of the "wait" step that follows.
+  */
+  using Hold = std::function<void(bool hold)>;
   //! Gets the frames once the last step is done; empty if recording failed
   using Done = std::function<void(std::vector<ApngFrame> frames)>;
 
   ScreenshotRecorder(ScreenshotAnimation animation, Capture capture,
-                     IsIdle isIdle, Done done);
+                     IsIdle isIdle, Hold hold, Done done);
   //! Takes the first frame and starts the steps
   void Start();
 
@@ -74,6 +85,7 @@ private:
   ScreenshotAnimation m_animation;
   Capture m_capture;
   IsIdle m_isIdle;
+  Hold m_hold;
   Done m_done;
   wxTimer m_timer;
   std::vector<ApngFrame> m_frames;

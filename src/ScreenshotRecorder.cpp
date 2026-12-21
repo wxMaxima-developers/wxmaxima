@@ -39,9 +39,10 @@ constexpr int maxPolls = 1200;
 
 wxm::ScreenshotRecorder::ScreenshotRecorder(ScreenshotAnimation animation,
                                             Capture capture, IsIdle isIdle,
-                                            Done done)
+                                            Hold hold, Done done)
   : m_animation(std::move(animation)), m_capture(std::move(capture)),
-    m_isIdle(std::move(isIdle)), m_done(std::move(done)), m_timer(this) {
+    m_isIdle(std::move(isIdle)), m_hold(std::move(hold)),
+    m_done(std::move(done)), m_timer(this) {
   Bind(wxEVT_TIMER, &ScreenshotRecorder::OnTimer, this);
 }
 
@@ -77,6 +78,9 @@ void wxm::ScreenshotRecorder::NextStep() {
     m_timer.StartOnce(1);
     return;
   case AnimationStep::Kind::Key:
+    // Released once the key's frame is taken.
+    if (m_hold)
+      m_hold(true);
     input.Char(step.keyCode, step.modifiers);
     m_next = Next::KeyFrame;
     m_timer.StartOnce(keySettleMs);
@@ -127,6 +131,8 @@ void wxm::ScreenshotRecorder::OnTimer(wxTimerEvent &) {
   }
   case Next::KeyFrame:
     TakeFrame(m_animation.stepMs);
+    if (m_hold)
+      m_hold(false);
     if (m_frames.empty())
       return;
     ++m_step;
@@ -149,6 +155,8 @@ void wxm::ScreenshotRecorder::OnTimer(wxTimerEvent &) {
 
 void wxm::ScreenshotRecorder::Finish() {
   m_timer.Stop();
+  if (m_hold)
+    m_hold(false);
   if (!m_frames.empty())
     m_frames.back().delayMs += m_animation.lastMs;
   if (m_done) {

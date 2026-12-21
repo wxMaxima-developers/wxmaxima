@@ -2559,6 +2559,7 @@ void wxMaxima::RecordAnimation(wxWindow *window) {
     m_screenshotScene.animation.value(),
     [this, window] { return CaptureScreenshot(window); },
     [this] { return ScreenshotSceneIdle(); },
+    [this](bool hold) { m_processManager.HoldItems(hold); },
     [this](std::vector<wxm::ApngFrame> frames) {
       // Not from inside the recorder's own timer event: it is destroyed here.
       CallAfter([this, frames = std::move(frames)]() mutable {

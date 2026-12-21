@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- The weekly screenshot workflow no longer proposes copies of an English
+  animation as translated ones, compares animations frame by frame instead
+  of by their last frame only, and keeps what it made as an artifact. While
+  an animation is recorded, Maxima's answer to a key is held back until that
+  key's frame is taken, so the frame no longer depends on Maxima's speed.
 - Test suite: the tests that load Maxima's draw package and the lualatex
   tests no longer fail at random on a parallel `ctest -j` run, such as a
   Debian package build (GH #2806, #2807, #2808). Each draw test compiled

@@ -153,7 +153,12 @@ is moved into a corner of the worksheet, since without a window manager
 the X server sends keystrokes to the window under it.
 
 Like the stills, an animation comes out byte for byte the same every time
-(checked with three runs), which the weekly workflow relies on.
+(checked with three runs), which the weekly workflow relies on. A frame is
+taken a fixed time after a key, so Maxima's answers are held back from a
+key until its frame is taken: otherwise the frame after Shift+Return would
+show the result on a fast machine and the running calculation on a slow
+one. The workflow compares images with `same-pixels.py`, which looks at
+every frame; ImageMagick's `compare` only reads an animation's last one.
 
 ## Still made by hand
 
