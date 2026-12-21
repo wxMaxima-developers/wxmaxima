@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- Pasting cells while the cursor is in a code cell no longer scrolls the
+  pasted cells out of sight, showing only the end of the output above them.
+  Bringing a cursor below the window into view now scrolls it to the
+  window's bottom edge instead of its top, which also makes moving the
+  horizontal cursor down past the window scroll a line, not a screenful.
 - 32-bit builds no longer freeze as soon as something is selected while a
   code cell is on screen: the search for text equal to the selection, which
   gets a pale highlight, never ended there.

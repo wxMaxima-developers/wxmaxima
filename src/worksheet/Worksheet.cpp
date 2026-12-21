@@ -5707,42 +5707,22 @@ void Worksheet::ScrollToCellIfNeeded() {
   if (cellY < 0)
     return;
 
-  int cellDrop = cell->GetDrop();
-  int cellCenter = cell->GetCenter();
+  const int cellTop = cellY - cell->GetCenter();
+  const int cellBottom = cellY + cell->GetDrop();
 
   int view_x, view_y;
-  int height, width;
-
   GetViewStart(&view_x, &view_y);
-  GetSize(&width, &height);
-
+  // The client size: the window's size would count a horizontal scrollbar as
+  // room to show the cell in.
+  int width, height;
+  GetClientSize(&width, &height);
   const int scrollUnit = m_layout.GetScrollUnit();
-  view_y *= scrollUnit;
 
-  int cellTop = cellY - cellCenter;
-  int cellBottom = cellY + cellDrop;
-
-  if (m_scrollToTopOfCell) {
-    // Scroll upwards if the top of the thing we want to scroll to is less than
-    // 1/2 scroll unit away from the top of the page
-    if (cellTop - scrollUnit < view_y)
-      Scroll(-1, std::max(cellTop / scrollUnit - 1, 0));
-
-    // Scroll downwards if the top of the thing we want to scroll to is less
-    // than 1/2 scroll unit away from the bottom of the page
-    if (cellTop + scrollUnit > view_y + height)
-      Scroll(-1, std::max(cellTop / scrollUnit - 1, 0));
-  } else {
-    // Scroll downwards if the bottom of the thing we want to scroll to is less
-    // than 1/2 scroll unit away from the bottom of the page
-    if (cellBottom + scrollUnit > view_y + height)
-      Scroll(-1, std::max(cellBottom / scrollUnit - 1, 0));
-
-    // Scroll upwards if the bottom of the thing we want to scroll to is less
-    // than 1/2 scroll unit away from the top of the page
-    if (cellBottom - scrollUnit < view_y)
-      Scroll(-1, std::max(cellBottom / scrollUnit - 1, 0));
-  }
+  const int scrollTo = ScrollUnitsToShowCell(
+    cellTop, cellBottom, m_scrollToTopOfCell, view_y * scrollUnit, height,
+    scrollUnit);
+  if (scrollTo >= 0)
+    Scroll(-1, scrollTo);
   RequestRedraw();
 }
 
