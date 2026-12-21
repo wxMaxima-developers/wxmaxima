@@ -150,6 +150,34 @@ SCENARIO("Selected characters of a text output are highlighted") {
   g_ws->ClearDocument();
 }
 
+// Text printed by printf() or format() arrives outside Maxima's XML and is
+// shown in the monospace ASCII maths style. On Windows, at 150 % display
+// scaling, a selection in it wasn't visible, while one in warnings, errors or
+// maths was.
+SCENARIO("Selected characters of printed text are highlighted") {
+  for (const double zoom : {1.0, 1.5}) {
+    g_cfg->SetZoomFactor(zoom);
+    GroupCell *group = ShowOutput(
+      wxS("<t type=\"ASCII-Art\">hello world, this is printed text</t>"));
+    auto *text = dynamic_cast<TextCell *>(OutputCell(group, 0));
+    REQUIRE(text != nullptr);
+    REQUIRE(text->GetTextStyle() == TS_ASCIIMATHS);
+    REQUIRE(text->AllowsCharacterSelection());
+    const wxRect selected = text->CharacterRect(0, 11);
+    REQUIRE(selected.GetWidth() > 0);
+    const wxCoord middle = selected.GetTop() + selected.GetHeight() / 2;
+    INFO("zoom " << zoom << ", selected " << selected.GetX() << ","
+         << selected.GetY() << " " << selected.GetWidth() << "x"
+         << selected.GetHeight());
+    g_ws->SelectOutputRect(group, wxPoint(text->CharacterX(0) + 1, middle),
+                           wxPoint(text->CharacterX(11) + 1, middle));
+    REQUIRE(g_ws->GetDocumentCellPointers().GetSelectedText().has_value());
+    CHECK(SelectionColouredShare(PaintedWorksheet(), selected) > 0.3);
+    g_ws->ClearDocument();
+  }
+  g_cfg->SetZoomFactor(1.0);
+}
+
 SCENARIO("A selected maths output cell is highlighted") {
   GroupCell *group = ShowOutput(wxS("<mi>xyzzy</mi>"));
   Cell *cell = OutputCell(group, 1);
