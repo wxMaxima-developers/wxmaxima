@@ -130,15 +130,16 @@ elseif(MODE STREQUAL "compile")
   if(NOT result EQUAL 0 OR errors)
     if(errors)
       message("${ENGINE} reported for ${texName}:\n\n${errors}")
-    else()
-      # No "! " line: show the end of what the engine printed instead.
-      string(LENGTH "${output}" outputLength)
-      if(outputLength GREATER 3000)
-        math(EXPR start "${outputLength} - 3000")
-        string(SUBSTRING "${output}" ${start} -1 output)
-      endif()
-      message("${output}")
     endif()
+    # Also show the end of what the engine printed: an error from a Lua
+    # module (luaotfload's font database, say) reaches the log only as "!  ==>
+    # Fatal error occurred", which on its own says nothing (GH #2806).
+    string(LENGTH "${output}" outputLength)
+    if(outputLength GREATER 3000)
+      math(EXPR start "${outputLength} - 3000")
+      string(SUBSTRING "${output}" ${start} -1 output)
+    endif()
+    message("${ENGINE}'s output ends with:\n${output}")
     message(FATAL_ERROR
       "${ENGINE} could not compile ${TEX} (exit status ${result}); "
       "the whole log is ${logFile}")

@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- Test suite: the tests that load Maxima's draw package and the lualatex
+  tests no longer fail at random on a parallel `ctest -j` run, such as a
+  Debian package build (GH #2806, #2807, #2808). Each draw test compiled
+  draw anew (up to 300 s on GCL 2.7), and every lualatex test built
+  LuaTeX's font database at the same time as the others. Both are now
+  built once, before the tests that need them.
 - Pasting cells while the cursor is in a code cell no longer scrolls the
   pasted cells out of sight, showing only the end of the output above them.
   Bringing a cursor below the window into view now scrolls it to the

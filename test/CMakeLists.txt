@@ -1068,6 +1068,20 @@ set(WXM_TEX_ENGINES pdflatex lualatex xelatex latex)
 # to a font that has them, can typeset these. Keep this list in step with the
 # "unicode_only" one in .github/workflows/tex_export.yml.
 set(WXM_TEX_UNICODE_ONLY testbench_simple)
+# LuaTeX's luaotfload builds a database of every installed font the first
+# time it runs, and a cache file per font it loads; until then a single
+# lualatex run takes minutes. With an empty cache and ctest -j, every lualatex
+# test built that database at once in the same directory: the first ones took
+# 150-270 s, and others started while it was being written failed within half
+# a second with nothing but "Fatal error occurred" (Debian sid, GH #2806).
+# So one lualatex test, WXM_TEX_CACHE_WARMUP, fills the cache first and the
+# others wait for it (the fixture tex_luaotfload_cache). The export's preamble
+# is the same for every worksheet, so after it the others find every font
+# they load already cached. The cache lives in the build directory
+# (TEXMFCACHE), so that the tests neither write to the user's home nor depend
+# on whether it is writable (a package build's often isn't).
+set(WXM_TEX_CACHE_WARMUP texExportSample)
+set(wxm_tex_cache "${CMAKE_CURRENT_BINARY_DIR}/tex_export/texmf-cache")
 set(wxm_tex_export_files)
 foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
   list(APPEND wxm_tex_export_files automatic_test_files/${wxm_sheet}.wxm)
@@ -1104,6 +1118,17 @@ foreach(wxm_file IN LISTS wxm_tex_export_files)
         FIXTURES_REQUIRED tex_${wxm_sheet}
         SKIP_REGULAR_EXPRESSION "TeX engine [a-z]+ is not installed"
         LABELS tex_export)
+    if(wxm_engine STREQUAL "lualatex")
+      set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
+          ENVIRONMENT "TEXMFCACHE=${wxm_tex_cache}")
+      if(wxm_sheet STREQUAL WXM_TEX_CACHE_WARMUP)
+        set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
+            FIXTURES_SETUP tex_luaotfload_cache)
+      else()
+        set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
+            FIXTURES_REQUIRED tex_luaotfload_cache)
+      endif()
+    endif()
   endforeach()
 endforeach()
 
@@ -1995,12 +2020,60 @@ endforeach()
 # can genuinely overlap.
 set(WXM_SHARED_USERDIR_TESTS absCells atCells)
 
+# ...and one for speed: the tests whose Maxima loads the draw package and
+# nothing else that is compiled share one compiled-package cache, which
+# maxima_draw_package_cache fills before any of them starts. With a cache of
+# its own every one of them compiled draw anew: ~16 s on GCL 2.6, ~90 s on
+# GCL 2.7 (Ubuntu 26.04), and on a Debian sid package build running ctest -j
+# 270-300 s, so that they failed at check-wxMathML.cmake's 300 s limit about
+# every other build (GH #2807, #2808). Once compiled, loading draw takes a
+# fraction of a second. Only the fixture writes the cache, so the race above
+# cannot happen: the others only read it. A test that loads another compiled
+# package as well must not go here, or it would write to the shared cache.
+set(WXM_DRAW_CACHE_TESTS
+  maxima_draw_package_cache
+  with_slider_draw_bare
+  with_slider_draw_file_name_kept
+  with_slider_draw_bare_file_name
+  wxplot_scale_animation
+  maxima_contract_draw_default_options)
+if(MAXIMA)
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/wxmathml_tests/maxima_draw_package_cache.mac"
+    "load(draw)$\nprint(\"draw-loaded\")$\n")
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/wxmathml_tests/maxima_draw_package_cache.regex"
+    "draw-loaded")
+  add_test(
+    NAME maxima_draw_package_cache
+    COMMAND "${CMAKE_COMMAND}"
+            "-DMAXIMA=${MAXIMA}"
+            -DRAW_MAXIMA=ON
+            -DMAXIMA_TIMEOUT=880
+            "-DINPUT_FILE=${CMAKE_CURRENT_BINARY_DIR}/wxmathml_tests/maxima_draw_package_cache.mac"
+            "-DREGEX_FILE=${CMAKE_CURRENT_BINARY_DIR}/wxmathml_tests/maxima_draw_package_cache.regex"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check-wxMathML.cmake")
+  # Compiling draw is the one slow step left, and it happens here, once; a
+  # watchdog long enough for a loaded package build (see above).
+  set_tests_properties(maxima_draw_package_cache PROPERTIES
+    FIXTURES_SETUP maxima_draw_cache
+    TIMEOUT 900)
+  foreach(wxm_t IN LISTS WXM_DRAW_CACHE_TESTS)
+    if(TEST "${wxm_t}" AND NOT wxm_t STREQUAL "maxima_draw_package_cache")
+      set_property(TEST "${wxm_t}" APPEND PROPERTY FIXTURES_REQUIRED maxima_draw_cache)
+    endif()
+  endforeach()
+endif()
+
 get_property(wxm_all_tests DIRECTORY PROPERTY TESTS)
 foreach(wxm_t IN LISTS wxm_all_tests)
   if("${wxm_t}" IN_LIST WXM_SHARED_USERDIR_TESTS)
     set(wxm_envdir "${CMAKE_CURRENT_BINARY_DIR}/test_envdirs/shared_typical_use")
   else()
     set(wxm_envdir "${CMAKE_CURRENT_BINARY_DIR}/test_envdirs/${wxm_t}")
+  endif()
+  set(wxm_objdir "${wxm_envdir}/MAXIMA_OBJDIR")
+  if("${wxm_t}" IN_LIST WXM_DRAW_CACHE_TESTS)
+    set(wxm_objdir "${CMAKE_CURRENT_BINARY_DIR}/test_envdirs/shared_draw_cache")
+    file(MAKE_DIRECTORY "${wxm_objdir}")
   endif()
   # Create every directory the environment below points at: nothing creates
   # them on demand. Maxima in particular writes its plot data and gnuplot
@@ -2013,7 +2086,7 @@ foreach(wxm_t IN LISTS wxm_all_tests)
     "TMPDIR=${wxm_envdir}/TMPDIR"
     #"TEMPDIR=${wxm_envdir}/TMPDIR"
     "MAXIMA_USERDIR=${wxm_envdir}/MAXIMA_USERDIR"
-    "MAXIMA_OBJDIR=${wxm_envdir}/MAXIMA_OBJDIR"
+    "MAXIMA_OBJDIR=${wxm_objdir}"
     "MAXIMA_TEMPDIR=${wxm_envdir}/MAXIMA_TEMPDIR"
     "XDG_CONFIG_HOME=${wxm_envdir}/XDG_CONFIG_HOME"
     )
