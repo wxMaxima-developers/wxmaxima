@@ -75,6 +75,7 @@ $(function() {
 <div class="textblock"><h1><a class="anchor" id="autotoc_md1199"></a>
 Fixes</h1>
 <ul>
+<li>32-bit builds no longer freeze as soon as something is selected while a code cell is on screen: the search for text equal to the selection, which gets a pale highlight, never ended there.</li>
 <li>Dismissing word completion (Ctrl+Tab, Ctrl+Space, Ctrl+K) with Escape, or asking for it where nothing matches, left the word selected, so the next key replaced the whole word: Backspace deleted it instead of its last letter. <code><a class="el" href="classEditorCell.html#acd7965cc9edbc70624433e1c0a398958" title="Drop the selection, leaving the cursor where the selection ended.">EditorCell::ClearSelection()</a></code> never cleared anything.</li>
 <li>Scalable (SVG) plots are off by default again: the SVG renderer refuses to draw some plots at all. They can be switched on in the configuration dialog ("Create scalable plots") or for the current session by the new check box "Plot → Scalable plots", which sets <code>wxplot_usesvg</code>. The setting is stored under a new name, so the default that 26.10 to 26.12 wrote into every configuration doesn't count as a choice.</li>
 <li>LaTeX export: a line of a code cell that starts with "[", such as the parallel assignment <code>[x,y]:[0,1]</code>, no longer stops LaTeX with "Missing
