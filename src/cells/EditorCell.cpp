@@ -3322,7 +3322,9 @@ bool EditorCell::ActivateCursor() {
   m_hasFocus = true;
   m_documentCellPointers->SetActiveCell(this);
 
-  ClearSelection();
+  // Activating keeps a selection made just before. This used to call
+  // ClearSelection(), which until 2026-12 did nothing, so that is what every
+  // caller has been relying on.
   m_paren1 = m_paren2 = -1;
 
   // upon activation unhide the parent groupcell

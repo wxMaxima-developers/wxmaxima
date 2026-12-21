@@ -2,6 +2,10 @@
 
 ## Fixes
 
+- Dismissing word completion (Ctrl+Tab, Ctrl+Space, Ctrl+K) with Escape,
+  or asking for it where nothing matches, left the word selected, so the
+  next key replaced the whole word: Backspace deleted it instead of its
+  last letter. `EditorCell::ClearSelection()` never cleared anything.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new
