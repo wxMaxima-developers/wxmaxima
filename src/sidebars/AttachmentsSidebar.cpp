@@ -24,15 +24,20 @@
 */
 
 #include "AttachmentsSidebar.h"
+#include "ClipboardText.h"
+#include "Configuration.h"
+#include "EventIDs.h"
 #include "Image.h"
 #include "cells/AttachmentCell.h"
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
+#include "cells/ImgCell.h"
 #include "cells/ImgCellBase.h"
 #include "cells/LabelCell.h"
 #include "dialogs/PlotViewer.h"
 #include "worksheet/Worksheet.h"
+#include <wx/clipbrd.h>
 #include <wx/control.h>
 #include <wx/dc.h>
 #include <wx/filename.h>
@@ -48,8 +53,31 @@
 #include <cmath>
 
 namespace {
-//! Menu ids of the attachment list's context menu; used only while it is open
-enum { id_open = wxID_HIGHEST + 1, id_saveAs };
+//! The text of a context menu entry
+wxString ActionLabel(AttachmentsSidebar::Action action) {
+  using Action = AttachmentsSidebar::Action;
+  // Most of these are the worksheet's own context menu entries, word for
+  // word, so that they need no new translations.
+  switch (action) {
+  case Action::Open: return _("Open Attachment");
+  case Action::SaveAs: return _("Save Attachment As...");
+  case Action::CopyImage: return _("Copy");
+  case Action::CopyAnimation: return _("Copy Animation");
+  case Action::SaveImage: return _("Save Image...");
+  case Action::ShowEnlarged: return _("Show Enlarged");
+  case Action::CopyFileName: return _("Copy File Name");
+  case Action::CopyPath: return _("Copy File Path");
+  case Action::CopyUuid: return _("Copy position (UUID)");
+  }
+  return {};
+}
+
+//! Is this one of the entries that copy a text?
+bool CopiesText(AttachmentsSidebar::Action action) {
+  using Action = AttachmentsSidebar::Action;
+  return (action == Action::CopyFileName) || (action == Action::CopyPath) ||
+    (action == Action::CopyUuid);
+}
 
 //! The image an ImgCellBase shows, if it has one with a size
 std::shared_ptr<Image> ShownImage(const Cell *cell) {
@@ -109,6 +137,7 @@ public:
     Bind(wxEVT_LEFT_DOWN, &ThumbnailGrid::OnLeftDown, this);
     Bind(wxEVT_LEFT_DCLICK, &ThumbnailGrid::OnLeftDClick, this);
     Bind(wxEVT_KEY_DOWN, &ThumbnailGrid::OnKeyDown, this);
+    Bind(wxEVT_CONTEXT_MENU, &ThumbnailGrid::OnContextMenu, this);
   }
 
   //! The space around a thumbnail
@@ -264,6 +293,19 @@ private:
 
   void OnLeftDClick(wxMouseEvent &event) {
     Choose(HitTest(event.GetPosition()), wxEVT_LISTBOX_DCLICK);
+  }
+
+  //! A right-click, or the menu key: selects the thumbnail and shows its menu
+  void OnContextMenu(wxContextMenuEvent &event) {
+    int n = m_selection;
+    // wxDefaultPosition: the menu key, which means the selected thumbnail
+    if (event.GetPosition() != wxDefaultPosition)
+      n = HitTest(ScreenToClient(event.GetPosition()));
+    if (n == wxNOT_FOUND)
+      return;
+    SetFocus();
+    Choose(n, wxEVT_LISTBOX);
+    m_sidebar->ShowContextMenu(AttachmentsSidebar::Kind::Image, n);
   }
 
   void OnKeyDown(wxKeyEvent &event) {
@@ -648,22 +690,167 @@ void AttachmentsSidebar::OnAttachmentActivated(wxListEvent &event) {
 }
 
 void AttachmentsSidebar::OnAttachmentRightClick(wxListEvent &event) {
-  const long n = event.GetIndex();
-  if ((n < 0) || (static_cast<std::size_t>(n) >= m_attachments.size()) || !m_worksheet)
+  ShowContextMenu(Kind::Attachment, event.GetIndex());
+}
+
+Cell *AttachmentsSidebar::EntryCell(Kind kind, long n) const {
+  const std::vector<Entry> &list = (kind == Kind::Attachment) ? m_attachments : m_images;
+  if ((n < 0) || (static_cast<std::size_t>(n) >= list.size()))
+    return nullptr;
+  const Entry &entry = list[static_cast<std::size_t>(n)];
+  if (!entry.group)
+    return nullptr;
+  return entry.cell.get();
+}
+
+wxString AttachmentsSidebar::FileNameOf(const Cell *cell) {
+  if (const auto *attachment = dynamic_cast<const AttachmentCell *>(cell))
+    return attachment->GetFileName();
+  if (const auto *image = dynamic_cast<const ImgCellBase *>(cell))
+    return image->GetFileName();
+  return {};
+}
+
+wxString AttachmentsSidebar::PathOf(const Cell *cell, const Configuration &config) {
+  if (!config.SaveImgFileName())
+    return {};
+  if (const auto *image = dynamic_cast<const ImgCell *>(cell))
+    return image->GetOrigImageFile();
+  return {};
+}
+
+std::vector<AttachmentsSidebar::Action>
+AttachmentsSidebar::ContextMenuActions(Kind kind, long n) const {
+  std::vector<Action> actions;
+  const Cell *cell = EntryCell(kind, n);
+  if (!cell || !m_worksheet)
+    return actions;
+  if (kind == Kind::Attachment) {
+    actions.push_back(Action::Open);
+    actions.push_back(Action::SaveAs);
+  } else {
+    actions.push_back(Action::CopyImage);
+    if (cell->GetType() == MC_TYPE_SLIDE)
+      actions.push_back(Action::CopyAnimation);
+    actions.push_back(Action::SaveImage);
+    actions.push_back(Action::ShowEnlarged);
+  }
+  if (!FileNameOf(cell).IsEmpty())
+    actions.push_back(Action::CopyFileName);
+  if (!PathOf(cell, *m_worksheet->GetConfig()).IsEmpty())
+    actions.push_back(Action::CopyPath);
+  actions.push_back(Action::CopyUuid);
+  return actions;
+}
+
+wxString AttachmentsSidebar::TextToCopy(Kind kind, long n, Action action) {
+  Cell *cell = EntryCell(kind, n);
+  if (!cell || !m_worksheet)
+    return {};
+  switch (action) {
+  case Action::CopyFileName:
+    return FileNameOf(cell);
+  case Action::CopyPath:
+    return PathOf(cell, *m_worksheet->GetConfig());
+  case Action::CopyUuid: {
+    // An attachment is saved by its group (AttachmentCell::ToXML() writes
+    // nothing), so the group's UUID is the one that survives a save. An
+    // image saves its own, which is what the worksheet's context menu
+    // copies, too. Either is found by Worksheet::FindCellByUUID().
+    Cell *named = cell;
+    if (kind == Kind::Attachment)
+      named = cell->GetGroup();
+    if (!named)
+      return {};
+    if (named->GetUUID().IsEmpty()) {
+      named->GenerateUUID();
+      m_worksheet->SetSaved(false);
+    }
+    return named->GetUUID();
+  }
+  default:
+    return {};
+  }
+}
+
+bool AttachmentsSidebar::DoAction(Kind kind, long n, Action action) {
+  Cell *cell = EntryCell(kind, n);
+  if (!cell || !m_worksheet)
+    return false;
+  if (CopiesText(action)) {
+    const wxString text = TextToCopy(kind, n, action);
+    if (text.IsEmpty() || !wxTheClipboard->Open())
+      return false;
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(text));
+    wxTheClipboard->Close();
+    return true;
+  }
+  switch (action) {
+  case Action::Open:
+    if (const auto *attachment = dynamic_cast<const AttachmentCell *>(cell))
+      return attachment->Open(m_worksheet->GetCurrentFile());
+    return false;
+  case Action::SaveAs:
+    if (const auto *attachment = dynamic_cast<const AttachmentCell *>(cell))
+      return attachment->SaveAs(this, m_worksheet->GetCurrentFile());
+    return false;
+  case Action::CopyImage:
+    return cell->CopyToClipboard();
+  case Action::ShowEnlarged:
+    if (const auto *image = dynamic_cast<const ImgCellBase *>(cell)) {
+      m_worksheet->OpenPlotViewer(*image);
+      return true;
+    }
+    return false;
+  case Action::CopyAnimation:
+  case Action::SaveImage: {
+    // Both work on the worksheet's selection, and saving an image is a
+    // dialog the main window's menu handler owns: select the image, then
+    // ask the main window to do what its own context menu would.
+    GoTo(kind, n);
+    if ((m_worksheet->GetSelectionStart() != cell) ||
+        (m_worksheet->GetSelectionEnd() != cell))
+      return false;
+    if (action == Action::CopyAnimation)
+      return m_worksheet->CopyAnimation();
+    wxWindow *frame = wxGetTopLevelParent(m_worksheet);
+    if (!frame)
+      return false;
+    wxCommandEvent save(wxEVT_MENU, EventIDs::popid_image);
+    save.SetEventObject(this);
+    return frame->GetEventHandler()->ProcessEvent(save);
+  }
+  default:
+    return false;
+  }
+}
+
+void AttachmentsSidebar::ShowContextMenu(Kind kind, long n) {
+  const std::vector<Action> actions = ContextMenuActions(kind, n);
+  if (actions.empty())
     return;
-  const CellPtr<Cell> cell = m_attachments[static_cast<std::size_t>(n)].cell;
+  // Remember the cell, not the number: the list may be rebuilt while the
+  // menu is open (the worksheet changes, the poll timer keeps running).
+  const CellPtr<Cell> cell(EntryCell(kind, n));
   wxMenu menu;
-  menu.Append(id_open, _("Open Attachment"));
-  menu.Append(id_saveAs, _("Save Attachment As..."));
+  // Menu ids only used while the menu is open: the action's position
+  const int firstId = wxID_HIGHEST + 1;
+  for (std::size_t i = 0; i < actions.size(); i++) {
+    if ((i > 0) && CopiesText(actions[i]) && !CopiesText(actions[i - 1]))
+      menu.AppendSeparator();
+    menu.Append(firstId + static_cast<int>(i), ActionLabel(actions[i]));
+  }
   const int choice = GetPopupMenuSelectionFromUser(menu);
-  // The worksheet may have changed while the menu was open.
-  const auto *attachment = dynamic_cast<const AttachmentCell *>(cell.get());
-  if (!attachment)
+  if ((choice < firstId) || (choice >= firstId + static_cast<int>(actions.size())))
     return;
-  if (choice == id_open)
-    attachment->Open(m_worksheet->GetCurrentFile());
-  else if (choice == id_saveAs)
-    attachment->SaveAs(this, m_worksheet->GetCurrentFile());
+  // Find the entry again; it may have moved or been deleted meanwhile.
+  const std::vector<Entry> &list = (kind == Kind::Attachment) ? m_attachments : m_images;
+  for (std::size_t i = 0; i < list.size(); i++)
+    if (cell && (list[i].cell.get() == cell.get())) {
+      DoAction(kind, static_cast<long>(i),
+               actions[static_cast<std::size_t>(choice - firstId)]);
+      return;
+    }
 }
 
 void AttachmentsSidebar::OnImageActivated(wxCommandEvent &event) {

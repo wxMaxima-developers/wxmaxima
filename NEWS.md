@@ -11,6 +11,13 @@
 - LaTeX export: a line of a code cell that starts with "[", such as the
   parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
   number" (GH #2785).
+- A command-line run (`--batch`, `--export`) tells its caller on stderr why
+  it stopped: the cell a Maxima error happened in and Maxima's message, a
+  question nobody can answer, a file that couldn't be opened or exported.
+  Before, this was only in the log window. On Windows this needs
+  `wxmaxima-cli.exe`. `--help` and the manual now say that after an error a
+  `--batch` run stays open unless `--exit-on-error` is given, and that a
+  relative `--export` file name is relative to the current directory.
 - A `.mac` export (File → Save As, or `--export=file.mac`) writes the
   Unicode operators wxMaxima accepts in code (≥, ≤, ≠, ·, −, ², ½, ...) the
   way plain Maxima reads them (>=, <=, #, \*, -, ^2, (1/2)), so that
@@ -21,6 +28,11 @@
   unattended machine is never. That also hung about every second Windows
   CI run of the batch tests. `--batch` runs no longer show notifications
   at all.
+- Copied code cells no longer bring their plots and animations along when
+  pasted back into wxMaxima: like a formula, a plot shows what Maxima
+  answered where the cell was evaluated, and evaluating the pasted cell
+  draws it anew. A copied image cell still brings its image. Other programs
+  (RTF, bitmap, SVG, ...) still get the results.
 
 ## New
 
@@ -32,6 +44,12 @@
   and HTML; colors in HTML pasted from other programs are kept, except
   black, which nearly every program marks all its text with. Older versions
   show the text in its normal color.
+- A right-click on an entry of the "Attachments and Plots" sidebar (or the
+  menu key) opens a context menu: a plot or image can be copied, saved or
+  shown enlarged, an animation copied as an animation, and for every entry
+  its file name (when known), the full path of the file an image was loaded
+  from (only if the worksheet is set to save image file names) and its
+  position in the worksheet (UUID) can be copied.
 - The "Attachments and Plots" sidebar labels a plot with the name of the
   file it was drawn into, when draw()'s `file_name` named one (and an image
   shown with show_image() or inserted from a file with its file name). The

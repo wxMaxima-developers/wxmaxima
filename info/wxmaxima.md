@@ -310,7 +310,7 @@ Dropping a file onto the worksheet attaches it, too, at the place it was dropped
 
 Dragging files with the right mouse button instead shows a menu when they are dropped, which asks whether to attach them, insert their names, or -- if they all are worksheets or all images -- open them or insert them as images. Whether this works depends on the program the files are dragged from and on the system: Windows' Explorer drags with the right button, but on macOS and under Wayland the keys above are the way to choose.
 
-The sidebar _View → Sidebars → Attachments and Plots_ lists every file attached to the worksheet, with its size, and below that thumbnails of all its plots and images, folded-away ones included. Clicking an entry selects it in the worksheet and scrolls there, unfolding its section if it was folded. Double-clicking an attached file opens it, right-clicking it offers "Open Attachment" and "Save Attachment As..."; double-clicking a thumbnail shows the plot enlarged. A section without entries is hidden. The sidebar only does any work while it is open.
+The sidebar _View → Sidebars → Attachments and Plots_ lists every file attached to the worksheet, with its size, and below that thumbnails of all its plots and images, folded-away ones included. Clicking an entry selects it in the worksheet and scrolls there, unfolding its section if it was folded. Double-clicking an attached file opens it; double-clicking a thumbnail shows the plot enlarged. Right-clicking an entry offers "Open Attachment" and "Save Attachment As..." for a file, "Copy", "Save Image...", "Show Enlarged" (and "Copy Animation" for an animation) for a plot, and for both "Copy File Name" if the file name is known, "Copy File Path" if the full path of an image's file is known and the worksheet is set to save it, and "Copy position (UUID)". A section without entries is hidden. The sidebar only does any work while it is open.
 
 Older versions of _wxMaxima_ (26.12 and before) open such a worksheet and show a text cell instead of the attachment, which names the file and says that it cannot be opened there. If such a version saves the worksheet, the file is lost and only that text remains; to warn about this, they say the worksheet "was saved using a newer version of wxMaxima" when opening it. `.wxm` and `.mac` files cannot contain the file at all: they get the same text, as a comment. The HTML export contains the file as a link that downloads it; the other exports only name it.
 
@@ -1396,14 +1396,14 @@ Usually you can start programs with a graphical user interface just by clicking 
 - `-h` or `--help`: Output a short help text
 - `-o` or `--open=<str>`: Open the filename given as an argument to this command-line switch
 - `-e` or `--eval`: Evaluate the file after opening it.
-- `-b` or `--batch`: If the command-line opens a file all cells in this file are evaluated and the file is saved afterward. This is for example useful if the session described in the file makes _Maxima_ generate output files. Batch-processing will be stopped if _wxMaxima_ detects that _Maxima_ has output an error and will exit if _Maxima_ asks a question no scripted answer exists for: Mathematics is somewhat interactive by nature so a completely interaction-free batch processing cannot always be guaranteed.
+- `-b` or `--batch`: If the command-line opens a file all cells in this file are evaluated and the file is saved afterward. This is for example useful if the session described in the file makes _Maxima_ generate output files. Batch-processing will be stopped if _wxMaxima_ detects that _Maxima_ has output an error and will exit if _Maxima_ asks a question no scripted answer exists for: Mathematics is somewhat interactive by nature so a completely interaction-free batch processing cannot always be guaranteed. After an error _wxMaxima_ stays open, so that the user can look at it; a script that runs _wxMaxima_ unattended should therefore also pass `--exit-on-error`. Both the error and the question are also written to stderr.
 - `-d` or `--diff`: Compare 2 or 3 files side-by-side using the Diff viewer.
 - `--single_process`: Open all worksheets from within the same process.
 - `--single_thread`: Run all background tasks from within the main thread.
 - `--logtostderr`:                 Log all "debug messages" sidebar messages to stderr, too.
 - `--pipe`:                        Pipe messages from Maxima to stderr.
 - `--debug`: Enable costly debug checks.
-- `--exit-on-error`:               Close the program on any maxima error.
+- `--exit-on-error`:               Close the program with exit status 90 on any maxima error.
 - `--language=<lang>`: Use this language for the user interface instead of the one configured in the settings, for example `de`, `pt_BR` or `zh_CN`. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.
 - `-f` or `--ini=<str>`: Use the init file that was given as an argument to this command-line switch
 - `-u`, `--use-version=<str>`:     Use maxima version `<str>`.
@@ -1412,7 +1412,7 @@ Usually you can start programs with a graphical user interface just by clicking 
 - `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
 - `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
 - `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
-- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
 - `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 
 Instead of a minus, some operating systems might use a dash in front of the command-line switches.
