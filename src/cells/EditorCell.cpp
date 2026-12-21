@@ -46,6 +46,9 @@
 #include "wxMaximaFrame.h"
 #include <algorithm>
 #include <array>
+#include <functional>
+#include <optional>
+#include <unordered_map>
 #include <ranges>
 #include <wx/clipbrd.h>
 #include <wx/log.h>
@@ -1323,16 +1326,22 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
     //
 
     wxRect updateRegion = m_configuration->GetUpdateRegion();
-    int lastStyle = -1;
+    std::optional<wxColour> lastColor;
     TextFormat::Format lastFontFormat = TextFormat::None;
     WalkDrawnSnippets(dc, [&](const StyledText &textSnippet, wxPoint topLeft,
                               wxCoord width, wxCoord indentX) {
-      // Grab a pen of the right color.
+      // Grab a pen of the right color: the style's, unless the user gave the
+      // text a colour of its own. A link keeps the link colour, which is
+      // what tells it is one.
       const TextStyle style =
         textSnippet.IsLink() ? TS_LINK : textSnippet.GetTextStyle();
-      if (lastStyle != style) {
-        dc->SetTextForeground(m_configuration->GetColor(style));
-        lastStyle = style;
+      const wxColour color =
+        (!textSnippet.IsLink() && TextFormat::IsColored(textSnippet.GetFormat()))
+        ? FormatColor(textSnippet.GetFormat())
+        : m_configuration->GetColor(style);
+      if (lastColor != color) {
+        dc->SetTextForeground(color);
+        lastColor = color;
       }
 
       // Draw a char that shows we continue an indentation - if this is
@@ -1370,8 +1379,7 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
           wxCoord w, h, descent;
           m_configuration->TextExtent(dc, textSnippet.GetText(), &w, &h, &descent);
           const wxCoord baseline = textY + h - descent;
-          dc->SetPen(*(wxThePenList->FindOrCreatePen(
-            m_configuration->GetColor(style), 1, wxPENSTYLE_SOLID)));
+          dc->SetPen(*(wxThePenList->FindOrCreatePen(color, 1, wxPENSTYLE_SOLID)));
           if (textSnippet.GetFormat() & TextFormat::Underline)
             dc->DrawLine(topLeft.x, baseline + 1, topLeft.x + width, baseline + 1);
           if (textSnippet.GetFormat() & TextFormat::Strikethrough) {
@@ -1719,9 +1727,21 @@ void EditorCell::InsertFormatted(const wxString &text,
 }
 
 namespace {
-//! The RTF control words that switch a format on, each followed by a blank
-wxString RTFFormatWords(TextFormat::Format format) {
+//! Which entry of an RTF document's colour table each text colour (0xRRGGBB) is
+using RTFColorTable = std::unordered_map<std::uint32_t, std::size_t>;
+
+/*! The RTF control words that switch a format on, each followed by a blank
+
+  \param colorTable Where the text colours are in the document's colour
+         table; null if the text is to be written without its colours.
+*/
+wxString RTFFormatWords(TextFormat::Format format, const RTFColorTable *colorTable) {
   wxString words;
+  if (colorTable && TextFormat::IsColored(format)) {
+    const auto entry = colorTable->find(TextFormat::ColorOf(format));
+    if (entry != colorTable->end())
+      words += wxString::Format(wxS("\\cf%lu"), static_cast<unsigned long>(entry->second));
+  }
   if (format & TextFormat::Bold)
     words += wxS("\\b");
   if (format & TextFormat::Italic)
@@ -1756,7 +1776,8 @@ std::vector<wxString> HTMLFormatTags(TextFormat::Format format) {
 }
 
 wxString FormattedRTF(const wxString &text, const TextFormat::Formats &formats,
-                      size_t start, size_t end, bool markDown) {
+                      size_t start, size_t end, bool markDown,
+                      const RTFColorTable *colorTable) {
   wxString rtf;
   for (const auto &run : TextFormat::Runs(text, formats, start, end)) {
     const wxString runText = text.SubString(run.start, run.end - 1);
@@ -1771,7 +1792,7 @@ wxString FormattedRTF(const wxString &text, const TextFormat::Formats &formats,
       rtf += Cell::RTFescape(runText, markDown);
     else
       // A group, so that whatever it switches on ends with it
-      rtf += wxS("{") + RTFFormatWords(run.format) +
+      rtf += wxS("{") + RTFFormatWords(run.format, colorTable) +
         Cell::RTFescape(runText, markDown) + wxS("}");
   }
   return rtf;
@@ -1782,11 +1803,17 @@ wxString FormattedHTML(const wxString &text, const TextFormat::Formats &formats,
   wxString html;
   for (const auto &run : TextFormat::Runs(text, formats, start, end)) {
     const std::vector<wxString> tags = HTMLFormatTags(run.format);
+    const bool colored = TextFormat::IsColored(run.format);
+    if (colored)
+      html += wxS("<span style=\"color:") +
+        TextFormat::ColorToString(TextFormat::ColorOf(run.format)) + wxS("\">");
     for (const auto &tag : tags)
       html += wxS("<") + tag + wxS(">");
     html += EditorCell::EscapeHTMLChars(text.SubString(run.start, run.end - 1));
     for (const auto &tag : std::ranges::reverse_view(tags))
       html += wxS("</") + tag + wxS(">");
+    if (colored)
+      html += wxS("</span>");
   }
   return html;
 }
@@ -1799,7 +1826,7 @@ wxString WithoutSoftBreaks(wxString text) {
 } // namespace
 
 wxString EditorCell::FormattedRTF(size_t start, size_t end, bool markDown) const {
-  return ::FormattedRTF(m_text, GetFormats(), start, end, markDown);
+  return ::FormattedRTF(m_text, GetFormats(), start, end, markDown, nullptr);
 }
 
 wxString EditorCell::FormattedHTML(size_t start, size_t end) const {
@@ -1809,10 +1836,21 @@ wxString EditorCell::FormattedHTML(size_t start, size_t end) const {
 wxString EditorCell::SelectionToRTF() const {
   const size_t start = std::min(SelectionLeft(), m_text.Length());
   const size_t end = std::min(std::max(SelectionRight(), start), m_text.Length());
+  // The text colours used, appended to the colour table RTFStart() writes
+  // for the styles: RTF names a colour by its index in that table.
+  const TextFormat::Formats &formats = GetFormats();
+  std::vector<std::uint32_t> colors;
+  RTFColorTable colorTable;
+  for (size_t i = start; (i < end) && (i < formats.size()); ++i)
+    if (TextFormat::IsColored(formats[i]) &&
+        !colorTable.contains(TextFormat::ColorOf(formats[i]))) {
+      colors.push_back(TextFormat::ColorOf(formats[i]));
+      colorTable[colors.back()] = WorksheetExport::RTFStyleColors() + colors.size();
+    }
   // RTFStart() opens a group for the body that RTFEnd() closes.
-  return WorksheetExport::RTFStart(m_configuration) + wxS("\\pard\\s0 ") +
-    ::FormattedRTF(WithoutSoftBreaks(m_text), GetFormats(), start, end,
-                   m_type == MC_TYPE_TEXT) +
+  return WorksheetExport::RTFStart(m_configuration, colors) + wxS("\\pard\\s0 ") +
+    ::FormattedRTF(WithoutSoftBreaks(m_text), formats, start, end,
+                   m_type == MC_TYPE_TEXT, &colorTable) +
     wxS("\\par") + WorksheetExport::RTFEnd();
 }
 
@@ -1855,18 +1893,60 @@ bool EditorCell::ToggleFormat(TextFormat::Format flag) {
   if (!CanFormat())
     return false;
   const bool switchOn = !HasFormat(flag);
+  return ChangeFormat([flag, switchOn](TextFormat::Format format) {
+    return switchOn ? TextFormat::WithFlag(format, flag)
+                    : static_cast<TextFormat::Format>(format & ~flag);
+  });
+}
+
+std::optional<std::uint32_t> EditorCell::GetTextColor() const {
+  if (!CanFormat() || !m_formatState)
+    return std::nullopt;
+  const TextFormat::Formats &formats = GetFormats();
+  TextFormat::Format format;
+  if (SelectionActive()) {
+    format = TextFormat::At(formats, SelectionLeft());
+    for (size_t i = SelectionLeft(); i < SelectionRight(); ++i) {
+      const TextFormat::Format f = TextFormat::At(formats, i);
+      if (!TextFormat::IsColored(f) || (TextFormat::ColorOf(f) != TextFormat::ColorOf(format)))
+        return std::nullopt;
+    }
+  } else if (m_formatState->hasPending && (m_formatState->pendingPos == CursorPosition()))
+    format = m_formatState->pendingFormat;
+  else
+    format = TextFormat::FormatForInsertionAt(m_text, formats, CursorPosition());
+  if (!TextFormat::IsColored(format))
+    return std::nullopt;
+  return TextFormat::ColorOf(format);
+}
+
+bool EditorCell::SetTextColor(std::optional<std::uint32_t> rgb) {
+  return ChangeFormat([rgb](TextFormat::Format format) {
+    return rgb ? TextFormat::WithColor(format, *rgb) : TextFormat::WithoutColor(format);
+  });
+}
+
+wxColour EditorCell::FormatColor(TextFormat::Format format) {
+  const std::uint32_t rgb = TextFormat::ColorOf(format);
+  return wxColour(static_cast<unsigned char>((rgb >> 16) & 0xFF),
+                  static_cast<unsigned char>((rgb >> 8) & 0xFF),
+                  static_cast<unsigned char>(rgb & 0xFF));
+}
+
+bool EditorCell::ChangeFormat(
+  const std::function<TextFormat::Format(TextFormat::Format)> &change) {
+  if (!CanFormat())
+    return false;
   SyncFormats();
   FormatState &formatState = GetFormatState();
 
   if (!SelectionActive()) {
     // Nothing to format yet: remember it for what is typed next.
-    TextFormat::Format format =
+    const TextFormat::Format format =
       (formatState.hasPending && (formatState.pendingPos == CursorPosition()))
       ? formatState.pendingFormat
       : TextFormat::FormatForInsertionAt(m_text, formatState.formats, CursorPosition());
-    format = switchOn ? TextFormat::WithFlag(format, flag)
-                      : static_cast<TextFormat::Format>(format & ~flag);
-    formatState.pendingFormat = format;
+    formatState.pendingFormat = change(format);
     formatState.pendingPos = CursorPosition();
     formatState.hasPending = true;
     return false;
@@ -1875,12 +1955,8 @@ bool EditorCell::ToggleFormat(TextFormat::Format flag) {
   SaveValue();
   TextFormat::Formats &formats = formatState.formats;
   formats.resize(m_text.Length(), TextFormat::None);
-  for (size_t i = SelectionLeft(); i < SelectionRight(); ++i) {
-    if (switchOn)
-      formats[i] = TextFormat::WithFlag(formats[i], flag);
-    else
-      formats[i] &= ~flag;
-  }
+  for (size_t i = SelectionLeft(); i < SelectionRight(); ++i)
+    formats[i] = change(formats[i]);
   if (TextFormat::IsPlain(formats))
     formats.clear();
   formatState.formatsText = m_text;

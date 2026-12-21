@@ -6586,6 +6586,22 @@ void Worksheet::ToggleTextFormat(TextFormat::Format flag) {
   RequestRedraw();
 }
 
+void Worksheet::SetTextColor(std::optional<std::uint32_t> rgb) {
+  EditorCell *editor = GetActiveCell();
+  if (!editor || !editor->CanFormat())
+    return;
+  if (editor->SetTextColor(rgb)) {
+    // A colour changes no size, but splits the text into more pieces.
+    if (editor->GetGroup()) {
+      editor->GetGroup()->ResetSize();
+      RequestRecalculation(editor->GetGroup());
+    }
+    SetSaved(false);
+  }
+  UpdateControlsNeeded(true);
+  RequestRedraw();
+}
+
 bool Worksheet::HasTextFormat(TextFormat::Format flag) const {
   const EditorCell *editor = GetActiveCell();
   return editor && editor->HasFormat(flag);

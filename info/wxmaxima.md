@@ -298,6 +298,8 @@ Text in a text cell, a title or a section heading can be made bold, italic, unde
 
 Superscript and subscript buttons work the same way: they make the text smaller and raise it above or lower it below the line, as in E = mc² or H₂O. A character cannot be both, so switching one of them on switches the other off. A line that contains a superscript, a subscript or a character that is taller than the font's usual ones, for example an emoji, gets as much additional room as it needs.
 
+The "Text color" button colors text the same way. Its arrow opens a menu of colors, "Other color..." for any color, and "Automatic", which gives the text the color of the cell's style back; the button itself then applies the color chosen last. Text in "Automatic" follows the switch between light and dark mode, while a chosen color stays as it is, so a dark color can be hard to read on a dark background. Older versions of wxMaxima show colored text in its normal color.
+
 The formatting is saved in `.wxmx` files. Older versions of _wxMaxima_ open such a file without the formatting but keep all of the text. `.wxm` files, the exports and the clipboard contain the text without its formatting.
 
 ### Attached files

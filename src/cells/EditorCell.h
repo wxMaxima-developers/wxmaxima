@@ -30,6 +30,8 @@
 #include "TextFormat.h"
 #include <wx/dataobj.h>
 #include <array>
+#include <cstdint>
+#include <functional>
 #include <optional>
 #include <vector>
 #include <algorithm>
@@ -273,6 +275,25 @@ public:
     \return true if the cell's content changed (and so did the undo history).
   */
   bool ToggleFormat(TextFormat::Format flag);
+  /*! The colour of the text where the user is, if the user gave it one.
+
+    With a selection: the colour all selected characters share, or nothing
+    if they don't share one or some have the style's colour. Without one:
+    the colour of what is typed next at the cursor.
+    \return the colour as 0xRRGGBB.
+  */
+  std::optional<std::uint32_t> GetTextColor() const;
+  /*! Give the text a colour of its own, as the toolbar's colour button does.
+
+    Like ToggleFormat(): with a selection the selected characters are
+    coloured, without one what is typed next at the cursor is.
+    \param rgb The colour as 0xRRGGBB; nothing gives the text the colour of
+           the cell's style back.
+    \return true if the cell's content changed (and so did the undo history).
+  */
+  bool SetTextColor(std::optional<std::uint32_t> rgb);
+  //! The colour a coloured character (TextFormat::IsColored()) is drawn in
+  static wxColour FormatColor(TextFormat::Format format);
   /*! The attributes of the \<line\> elements of a loaded file this version
     doesn't understand, each with the text of the line it was on.
 
@@ -1167,6 +1188,13 @@ private:
                            std::size_t startPos) const;
   //! Brings m_formats up to date with m_text; see GetFormats().
   void SyncFormats() const;
+  /*! Change the format of the selection, or of what is typed next.
+
+    What ToggleFormat() and SetTextColor() have in common.
+    \param change Makes a character's new format from its old one.
+    \return true if the cell's content changed.
+  */
+  bool ChangeFormat(const std::function<TextFormat::Format(TextFormat::Format)> &change);
 
   /*! \name Lines of different heights
 

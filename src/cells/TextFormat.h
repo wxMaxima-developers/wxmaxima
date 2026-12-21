@@ -47,8 +47,19 @@
   ReadLine() nevertheless understands such inline tags too, so a future
   version can switch to them: \c \<b\>/\c \<strong\>, \c \<i\>/\c \<em\>,
   \c \<u\>, \c \<s\>/\c \<strike\>/\c \<del\>, \c \<sup\> and \c \<sub\> set
-  the matching format, and any other tag is read as if it weren't there - its
-  text is kept, only the formatting it stands for is lost.
+  the matching format, a \c color or CSS \c style attribute (as in
+  <code>\<span style="color:#c00000"\></code> or
+  <code>\<font color="red"\></code>) the text colour, and any other tag is
+  read as if it weren't there - its text is kept, only the formatting it
+  stands for is lost.
+
+  <b>Text colour</b> is part of a character's Format, too: the flag HasColor
+  plus the colour itself in the upper 24 bits (see WithColor()). A character
+  without HasColor is drawn in the colour of the cell's style, which is what
+  follows the light/dark colour scheme; a chosen colour is drawn as it is.
+  It is saved as one attribute listing each range together with its colour:
+
+      <line color="0-4:#c00000,6-9:#0000ff">Red, blue and plain</line>
 
 */
 
@@ -64,8 +75,12 @@ class wxXmlNode;
 
 namespace TextFormat {
 
-//! The formatting of one character: a combination of the flags below.
-using Format = std::uint8_t;
+/*! The formatting of one character: a combination of the flags below.
+
+  The lowest byte holds the flags; the upper 24 bits hold the text colour as
+  0xRRGGBB, which only counts if HasColor is set (see WithColor()).
+*/
+using Format = std::uint32_t;
 
 enum : Format {
   None = 0,
@@ -76,8 +91,40 @@ enum : Format {
   //! Smaller, and raised above the baseline
   Superscript = 16,
   //! Smaller, and lowered below the baseline
-  Subscript = 32
+  Subscript = 32,
+  //! The character has a colour of its own, see ColorOf()
+  HasColor = 128
 };
+
+//! The bits that hold the text colour and say whether there is one
+constexpr Format ColorBits = 0xFFFFFF00u | HasColor;
+
+//! Does this character have a colour of its own?
+constexpr bool IsColored(Format format) { return (format & HasColor) != 0; }
+
+//! The colour of a character as 0xRRGGBB; only meaningful if IsColored().
+constexpr std::uint32_t ColorOf(Format format) { return format >> 8; }
+
+//! format, drawn in the colour rgb (0xRRGGBB) instead of the style's one
+constexpr Format WithColor(Format format, std::uint32_t rgb) {
+  return static_cast<Format>((format & ~ColorBits) | HasColor | ((rgb & 0xFFFFFFu) << 8));
+}
+
+//! format, drawn in the colour of the cell's style again
+constexpr Format WithoutColor(Format format) {
+  return static_cast<Format>(format & ~ColorBits);
+}
+
+//! The colour rgb (0xRRGGBB) written the way HTML, CSS and .wxmx write it: "#rrggbb"
+wxString ColorToString(std::uint32_t rgb);
+
+/*! Parse a colour the way CSS writes it.
+
+  Understands "#rgb", "#rrggbb", "rgb(r, g, b)" (also with percentages) and
+  the basic named colours of HTML 4 plus orange.
+  \return false if text is none of these.
+*/
+bool ParseColor(const wxString &text, std::uint32_t &rgb);
 
 //! The flags that change a character's width, and therefore the font it is
 //! measured and drawn with. Underline and strikethrough are lines drawn on top.
@@ -202,10 +249,13 @@ void ReadLine(const wxXmlNode *line, wxString &text, Formats &formats,
   \<!--StartFragment--\> and \<!--EndFragment--\> markers, if there are
   any. Understands the elements FlagForTag() knows and the CSS a
   \<span\> or any other element carries in its style attribute
-  (font-weight, font-style, text-decoration, vertical-align), which is how
-  Google Docs and Word mark their formatting - including switching a format
-  off again, as Google Docs wraps a whole copy in
-  \<b style="font-weight:normal"\>. Whitespace collapses as a browser
+  (font-weight, font-style, text-decoration, vertical-align, color), which
+  is how Google Docs and Word mark their formatting - including switching a
+  format off again, as Google Docs wraps a whole copy in
+  \<b style="font-weight:normal"\> - and the color attribute of a
+  \<font\>. Black text is read as text in the default colour: those
+  programs mark nearly everything as black, which would be unreadable once
+  the worksheet is shown in dark mode. Whitespace collapses as a browser
   collapses it; \<br\> and the end of a paragraph, heading, list item, table
   row or \<div\> make a line break; \<script\>, \<style\> and \<head\>
   are skipped.
@@ -219,6 +269,19 @@ void ReadHTML(const wxString &html, wxString &text, Formats &formats);
   Malformed entries are skipped. Exposed for the tests.
 */
 std::vector<std::pair<std::size_t, std::size_t>> ParseRanges(const wxString &ranges);
+
+//! A range of characters, counted in code points, and the colour it has
+struct ColorRange {
+  std::size_t start;
+  std::size_t end;
+  std::uint32_t rgb;
+};
+
+/*! Parse a colour range list like "0-4:#c00000,6-9:#0000ff".
+
+  Malformed entries are skipped. Exposed for the tests.
+*/
+std::vector<ColorRange> ParseColorRanges(const wxString &ranges);
 
 //! How many Unicode code points text[0, index) holds - which differs from
 //! index where wxString stores UTF-16 (MS Windows) and the text contains a

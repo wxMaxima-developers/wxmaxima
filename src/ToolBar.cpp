@@ -34,6 +34,10 @@
 #if wxUSE_ACCESSIBILITY
 #include <wx/access.h>
 #endif
+#include "cells/EditorCell.h"
+#include <wx/colordlg.h>
+#include <wx/config.h>
+#include <wx/dcmemory.h>
 
 #include "wxMaximaArtProvider.h"
 #include <cstdlib>
@@ -276,12 +280,19 @@ ToolBar::ToolBar(wxWindow *parent)
 {
   SetGripperVisible(false);
   SetToolBitmapSize(GetOptimalBitmapSize());
+  // The text colour button's colour, from the last session; a negative
+  // value means the style's colour. Read before AddTools() draws the button.
+  long textColor = static_cast<long>(PresetTextColors().front().first);
+  wxConfig::Get()->Read(wxS("Toolbar/textColor"), &textColor);
+  if (textColor >= 0)
+    m_textColor = static_cast<std::uint32_t>(textColor) & 0xFFFFFFu;
   AddTools();
   // Bound here, not in AddTools(), which runs again every time the user shows
   // or hides a section: binding there made the context menu pop up once more
   // for every time it had run.
   Bind(wxEVT_SIZE, &ToolBar::OnSize, this);
   Bind(wxEVT_RIGHT_DOWN, &ToolBar::OnMouseRightDown, this);
+  Bind(wxEVT_AUITOOLBAR_TOOL_DROPDOWN, &ToolBar::OnTextColorDropDown, this, tb_textcolor);
 #if wxUSE_ACCESSIBILITY
   // Expose the owner-drawn tools to screen readers (the window takes ownership).
   SetAccessible(new ToolBarAccessible(this));
@@ -447,6 +458,12 @@ void ToolBar::AddSection(ToolBarSections::Section section) {
     AddTool(tb_subscript, _("Subscript"),
             wxArtProvider::GetBitmapBundle(wxmaximaART_FORMAT_TEXT_SUBSCRIPT, wxART_TOOLBAR),
             _("Subscript: smaller text, lowered below the line"), wxITEM_CHECK);
+    AddTool(tb_textcolor, _("Text color"),
+            TextColorIcon(m_textColor,
+                          wxArtProvider::GetBitmapBundle(wxmaximaART_FORMAT_TEXT_BOLD,
+                                                         wxART_TOOLBAR).GetDefaultSize()),
+            _("Text color. The arrow next to it chooses a different one."));
+    SetToolDropDown(tb_textcolor, true);
     // Only a text cell can be formatted, and there is none active yet.
     TextFormatState(false, TextFormat::None);
     break;
@@ -692,6 +709,7 @@ void ToolBar::TextFormatState(bool value, TextFormat::Format active) {
   if (value != m_canFormatText_old) {
     for (const auto &[id, flag] : buttons)
       EnableTool(id, value);
+    EnableTool(tb_textcolor, value);
     m_canFormatText_old = value;
   }
   for (const auto &[id, flag] : buttons) {
@@ -703,6 +721,117 @@ void ToolBar::TextFormatState(bool value, TextFormat::Format active) {
       Refresh();
     }
   }
+}
+
+std::vector<std::pair<std::uint32_t, wxString>> ToolBar::PresetTextColors() {
+  // Saturated enough to stand out, but dark enough to stay readable on a
+  // white background - and light enough for a dark one. Not static, so the
+  // names follow a change of the language.
+  return {
+    {0xD00000, _("Red")},
+    {0xE07000, _("Orange")},
+    {0x009000, _("Green")},
+    {0x0060E0, _("Blue")},
+    {0x9030C0, _("Purple")},
+    {0x808080, _("Gray")}};
+}
+
+wxBitmapBundle ToolBar::TextColorIcon(std::optional<std::uint32_t> rgb, wxSize size) {
+  // The "A" in the colour all other toolbar icons use, and the bar below it
+  // in the colour - or, for the style's colour, only its outline.
+  const wxString bar = rgb
+    ? wxS("<rect x=\"2\" y=\"12\" width=\"12\" height=\"3.5\" fill=\"") +
+        TextFormat::ColorToString(*rgb) + wxS("\"/>")
+    : wxString(wxS("<rect x=\"2.5\" y=\"12.5\" width=\"11\" height=\"2.5\" "
+                   "fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/>"));
+  const wxString svg =
+    wxS("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" "
+        "fill=\"currentColor\" viewBox=\"0 0 16 16\">"
+        "<path fill-rule=\"evenodd\" d=\"M7 0.5h2l4.2 10.5h-1.7l-1.1-2.9h-4.8"
+        "l-1.1 2.9h-1.7zM8 2.6l-1.8 4.2h3.6z\"/>") + bar + wxS("</svg>");
+  return wxBitmapBundle::FromSVG(svg.utf8_str(), size);
+}
+
+void ToolBar::SetTextColor(std::optional<std::uint32_t> rgb) {
+  m_textColor = rgb;
+  wxConfig::Get()->Write(wxS("Toolbar/textColor"), rgb ? static_cast<long>(*rgb) : -1L);
+  if (FindTool(tb_textcolor)) {
+    SetToolBitmap(tb_textcolor,
+                  TextColorIcon(rgb, wxArtProvider::GetBitmapBundle(
+                                       wxmaximaART_FORMAT_TEXT_BOLD, wxART_TOOLBAR)
+                                     .GetDefaultSize()));
+    Refresh();
+  }
+}
+
+void ToolBar::OnTextColorDropDown(wxAuiToolBarEvent &event) {
+  if (!event.IsDropDownClicked()) {
+    // A click on the button itself: an ordinary tool event
+    event.Skip();
+    return;
+  }
+  // The menu lives only while it is shown, and so do the ids of its
+  // entries (see AGENTS.md on auto ids): one per preset, then "automatic"
+  // and "other".
+  std::vector<wxWindowIDRef> ids;
+  const auto presets = PresetTextColors();
+  for (std::size_t i = 0; i < presets.size() + 2; ++i)
+    ids.emplace_back(wxWindow::NewControlId());
+  wxMenu menu;
+  const wxSize swatchSize = FromDIP(wxSize(16, 16));
+  for (std::size_t i = 0; i < presets.size(); ++i) {
+    const auto &[rgb, name] = presets[i];
+    wxMenuItem *item = new wxMenuItem(&menu, ids[i], name);
+    wxBitmap swatch(swatchSize);
+    {
+      wxMemoryDC dc(swatch);
+      dc.SetBackground(*wxTheBrushList->FindOrCreateBrush(
+                         EditorCell::FormatColor(TextFormat::WithColor(TextFormat::None, rgb))));
+      dc.Clear();
+    }
+    item->SetBitmap(swatch);
+    menu.Append(item);
+  }
+  menu.AppendSeparator();
+  const std::size_t automaticIndex = presets.size();
+  menu.Append(ids[automaticIndex], _("Automatic (the color of the cell's style)"));
+  menu.Append(ids[automaticIndex + 1], _("Other color..."));
+
+  // Below the button, where a drop-down menu is expected
+  const wxRect rect = GetToolRect(tb_textcolor);
+  const int chosen = GetPopupMenuSelectionFromUser(menu, rect.GetBottomLeft());
+  if (chosen == wxID_NONE)
+    return;
+  std::optional<std::uint32_t> color;
+  bool found = false;
+  for (std::size_t i = 0; i < ids.size(); ++i) {
+    if (ids[i].GetValue() != chosen)
+      continue;
+    found = true;
+    if (i < automaticIndex)
+      color = presets[i].first;
+    else if (i == automaticIndex + 1) {
+      wxColourData data;
+      data.SetChooseFull(true);
+      if (m_textColor)
+        data.SetColour(EditorCell::FormatColor(TextFormat::WithColor(TextFormat::None,
+                                                                     *m_textColor)));
+      wxColourDialog dialog(this, &data);
+      dialog.SetTitle(_("Text color"));
+      if (dialog.ShowModal() != wxID_OK)
+        return;
+      const wxColour c = dialog.GetColourData().GetColour();
+      color = (static_cast<std::uint32_t>(c.Red()) << 16) |
+        (static_cast<std::uint32_t>(c.Green()) << 8) | c.Blue();
+    }
+  }
+  if (!found)
+    return;
+  SetTextColor(color);
+  // Apply it at once, as if the button itself had been clicked
+  wxCommandEvent apply(wxEVT_TOOL, tb_textcolor);
+  apply.SetEventObject(this);
+  ProcessWindowEvent(apply);
 }
 
 void ToolBar::AnimationButtonState(AnimationStartStopState state) {

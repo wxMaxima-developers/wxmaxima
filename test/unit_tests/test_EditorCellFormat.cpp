@@ -39,6 +39,7 @@
 #include "Configuration.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
+#include "worksheet/WorksheetExport.h"
 
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
@@ -552,6 +553,105 @@ SCENARIO("Formatted text is offered to other programs as RTF and HTML") {
     THEN("HTML escapes the text, not the tags") {
       REQUIRE(editor->FormattedHTML(0, 8) ==
               wxS("<b>a &lt;b&gt;</b><br>\n<br>\nx"));
+    }
+  }
+}
+
+SCENARIO("Giving text a colour (text colour button)") {
+  const TextFormat::Format red = TextFormat::WithColor(TextFormat::None, 0xd00000);
+  GIVEN("a text cell with a word selected") {
+    auto group = MakeCell(wxS("plain red plain"));
+    EditorCell *editor = group->GetEditable();
+    editor->SetSelection(6, 9);
+    REQUIRE_FALSE(editor->GetTextColor());
+    WHEN("it is coloured red") {
+      REQUIRE(editor->SetTextColor(0xd00000));
+      THEN("exactly the selected characters are red") {
+        REQUIRE(editor->GetTextColor() == std::optional<std::uint32_t>(0xd00000));
+        for (size_t i = 0; i < editor->GetValue().Length(); ++i)
+          REQUIRE((TextFormat::At(editor->GetFormats(), i) == red) == (i >= 6 && i < 9));
+      }
+      THEN("it is drawn in red") {
+        REQUIRE(EditorCell::FormatColor(red) == wxColour(0xd0, 0x00, 0x00));
+      }
+      THEN("it can be undone") {
+        REQUIRE(editor->CanUndo());
+        editor->Undo();
+        REQUIRE(TextFormat::IsPlain(editor->GetFormats()));
+      }
+      AND_WHEN("it is made bold as well") {
+        editor->ToggleFormat(TextFormat::Bold);
+        THEN("it stays red") {
+          REQUIRE(editor->GetTextColor() == std::optional<std::uint32_t>(0xd00000));
+          REQUIRE(editor->HasFormat(TextFormat::Bold));
+        }
+      }
+      AND_WHEN("it is given the style's colour back") {
+        REQUIRE(editor->SetTextColor(std::nullopt));
+        THEN("the cell is plain again") {
+          REQUIRE(TextFormat::IsPlain(editor->GetFormats()));
+          REQUIRE_FALSE(editor->GetTextColor());
+        }
+      }
+      AND_WHEN("a selection with two colours is asked for its colour") {
+        editor->SetSelection(4, 9);
+        THEN("there is none to show") { REQUIRE_FALSE(editor->GetTextColor()); }
+      }
+      AND_WHEN("the red word is copied into another text cell") {
+        const wxString xml = editor->SelectionToXML();
+        auto target = MakeCell(wxS("x"));
+        EditorCell *to = target->GetEditable();
+        to->CursorPosition(1);
+        REQUIRE(to->InsertXML(xml));
+        THEN("it is red there, too") {
+          REQUIRE(to->GetValue() == wxS("xred"));
+          REQUIRE(TextFormat::At(to->GetFormats(), 0) == TextFormat::None);
+          REQUIRE(TextFormat::At(to->GetFormats(), 1) == red);
+          REQUIRE(TextFormat::At(to->GetFormats(), 3) == red);
+        }
+      }
+      AND_WHEN("it is offered to other programs") {
+        THEN("its HTML says the colour in CSS") {
+          REQUIRE(editor->FormattedHTML(6, 9) ==
+                  wxS("<span style=\"color:#d00000\">red</span>"));
+        }
+        THEN("its RTF document has the colour in its colour table and uses it") {
+          const wxString rtf = editor->SelectionToRTF();
+          REQUIRE(rtf.Contains(wxS("\\red208\\green0\\blue0;\n}")));
+          const wxString cf = wxString::Format(
+            wxS("{\\cf%lu red}"),
+            static_cast<unsigned long>(WorksheetExport::RTFStyleColors() + 1));
+          REQUIRE(rtf.Contains(cf));
+          REQUIRE(rtf.Freq(wxS('{')) == rtf.Freq(wxS('}')));
+        }
+      }
+    }
+  }
+  GIVEN("a caret at the end of a plain text cell") {
+    auto group = MakeCell(wxS("ab"));
+    EditorCell *editor = group->GetEditable();
+    editor->CursorPosition(2);
+    WHEN("a colour is chosen") {
+      THEN("the text itself doesn't change") {
+        REQUIRE_FALSE(editor->SetTextColor(0xd00000));
+        REQUIRE(TextFormat::IsPlain(editor->GetFormats()));
+      }
+      THEN("what is typed next has it") {
+        editor->SetTextColor(0xd00000);
+        REQUIRE(editor->GetTextColor() == std::optional<std::uint32_t>(0xd00000));
+        editor->InsertText(wxS("cd"));
+        const TextFormat::Formats expected = {TextFormat::None, TextFormat::None, red, red};
+        REQUIRE(editor->GetFormats() == expected);
+      }
+    }
+  }
+  GIVEN("a code cell") {
+    auto group = MakeCell(wxS("a:1;"), GC_TYPE_CODE);
+    EditorCell *editor = group->GetEditable();
+    editor->SetSelection(0, 1);
+    THEN("it can't be coloured") {
+      REQUIRE_FALSE(editor->SetTextColor(0xd00000));
+      REQUIRE(TextFormat::IsPlain(editor->GetFormats()));
     }
   }
 }

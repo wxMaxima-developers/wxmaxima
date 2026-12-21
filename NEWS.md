@@ -24,6 +24,14 @@
 
 ## New
 
+- Text cells, titles and headings can have colored text: the new "Text
+  color" toolbar button colors the selection (or what is typed next); its
+  arrow chooses a preset color, any other color, or "Automatic" (the color
+  of the cell's style, which follows dark mode). The color is saved in the
+  .wxmx file and copied along with the text, also to other programs as RTF
+  and HTML; colors in HTML pasted from other programs are kept, except
+  black, which nearly every program marks all its text with. Older versions
+  show the text in its normal color.
 - The "Attachments and Plots" sidebar labels a plot with the name of the
   file it was drawn into, when draw()'s `file_name` named one (and an image
   shown with show_image() or inserted from a file with its file name). The
