@@ -107,6 +107,9 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>Capture</b> = std::f
 using&#160;</td><td class="memItemRight" valign="bottom"><b>IsIdle</b> = std::function&lt; bool()&gt;</td></tr>
 <tr class="memdesc:a59fa331c4a2462a926a45af11162bd35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Says whether the program has finished what the last step started. <br /></td></tr>
 <tr class="separator:a59fa331c4a2462a926a45af11162bd35"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3aaaa8949f4dfb26e6dd409f729aada1"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxm_1_1ScreenshotRecorder.html#a3aaaa8949f4dfb26e6dd409f729aada1">Hold</a> = std::function&lt; void(bool hold)&gt;</td></tr>
+<tr class="memdesc:a3aaaa8949f4dfb26e6dd409f729aada1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Holds back (true) or lets through (false) what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends.  <br /></td></tr>
+<tr class="separator:a3aaaa8949f4dfb26e6dd409f729aada1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4c6b1a03e1a030aff59fcf08236f8b22"><td class="memItemLeft" align="right" valign="top"><a id="a4c6b1a03e1a030aff59fcf08236f8b22" name="a4c6b1a03e1a030aff59fcf08236f8b22"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>Done</b> = std::function&lt; void(std::vector&lt; <a class="el" href="structwxm_1_1ApngFrame.html">ApngFrame</a> &gt; frames)&gt;</td></tr>
 <tr class="memdesc:a4c6b1a03e1a030aff59fcf08236f8b22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the frames once the last step is done; empty if recording failed. <br /></td></tr>
@@ -114,9 +117,9 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>Done</b> = std::func
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ab92e26f4eaeeaf1357005a0b207a1504"><td class="memItemLeft" align="right" valign="top"><a id="ab92e26f4eaeeaf1357005a0b207a1504" name="ab92e26f4eaeeaf1357005a0b207a1504"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>ScreenshotRecorder</b> (<a class="el" href="structwxm_1_1ScreenshotAnimation.html">ScreenshotAnimation</a> animation, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#aeb91ec376e9b0b382962da5c4be8033b">Capture</a> capture, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#a59fa331c4a2462a926a45af11162bd35">IsIdle</a> isIdle, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#a4c6b1a03e1a030aff59fcf08236f8b22">Done</a> done)</td></tr>
-<tr class="separator:ab92e26f4eaeeaf1357005a0b207a1504"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a332916de8f874d779c239ad54fe80c20"><td class="memItemLeft" align="right" valign="top"><a id="a332916de8f874d779c239ad54fe80c20" name="a332916de8f874d779c239ad54fe80c20"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>ScreenshotRecorder</b> (<a class="el" href="structwxm_1_1ScreenshotAnimation.html">ScreenshotAnimation</a> animation, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#aeb91ec376e9b0b382962da5c4be8033b">Capture</a> capture, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#a59fa331c4a2462a926a45af11162bd35">IsIdle</a> isIdle, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#a3aaaa8949f4dfb26e6dd409f729aada1">Hold</a> hold, <a class="el" href="classwxm_1_1ScreenshotRecorder.html#a4c6b1a03e1a030aff59fcf08236f8b22">Done</a> done)</td></tr>
+<tr class="separator:a332916de8f874d779c239ad54fe80c20"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9f4b3cd98aaf863b094cf36e09939e6e"><td class="memItemLeft" align="right" valign="top"><a id="a9f4b3cd98aaf863b094cf36e09939e6e" name="a9f4b3cd98aaf863b094cf36e09939e6e"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>Start</b> ()</td></tr>
 <tr class="memdesc:a9f4b3cd98aaf863b094cf36e09939e6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes the first frame and starts the steps. <br /></td></tr>
@@ -124,9 +127,27 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>Start</b> ()</td></tr
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Carries out an animation's steps and collects its frames. </p>
-<p>Everything is driven by a timer, so that the program handles the simulated keystrokes, evaluates and redraws between two frames just as it would for a user: a frame is only taken once the event loop has run for a while (typingMs, or 300 ms after a key), and a "wait" step polls until the program says it is idle.</p>
+<p>Everything is driven by a timer, so that the program handles the simulated keystrokes, evaluates and redraws between two frames just as it would for a user: a frame is only taken once the event loop has run for a while (typingMs, or 300 ms after a key), and a "wait" step polls until the program says it is idle. Between a key and its frame <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s answers are held back (see Hold), so that a frame never depends on how fast <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was.</p>
 <p>The keystrokes are real X11 (or Windows/macOS) input from wxUIActionSimulator, not wxKeyEvents sent to a window: menu shortcuts such as Shift+Return only work through the toolkit's own accelerator handling, which a synthetic event doesn't reach. </p>
-</div><hr/>The documentation for this class was generated from the following files:<ul>
+</div><h2 class="groupheader">Member Typedef Documentation</h2>
+<a id="a3aaaa8949f4dfb26e6dd409f729aada1" name="a3aaaa8949f4dfb26e6dd409f729aada1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3aaaa8949f4dfb26e6dd409f729aada1">&#9670;&#160;</a></span>Hold</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="classwxm_1_1ScreenshotRecorder.html#a3aaaa8949f4dfb26e6dd409f729aada1">wxm::ScreenshotRecorder::Hold</a> =  std::function&lt;void(bool hold)&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Holds back (true) or lets through (false) what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends. </p>
+<p>Held from a key until its frame is taken: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s answer to a key that started a calculation arrives some time later, and whether it was there when the frame was taken depended on how fast the machine was. Held, the frame always shows the calculation running, and the result appears in the frame of the "wait" step that follows. </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/<a class="el" href="ScreenshotRecorder_8h_source.html">ScreenshotRecorder.h</a></li>
 <li>src/<a class="el" href="ScreenshotRecorder_8cpp.html">ScreenshotRecorder.cpp</a></li>
 </ul>

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['wxpdfcjkfontdesc_0',['wxPdfCjkFontDesc',['../pdfcjkfontdata_8h.html#ad5ef18a45d7183a2936962866a6cac6a',1,'pdfcjkfontdata.h']]],
-  ['wxpdfcorefontdesc_1',['wxPdfCoreFontDesc',['../pdfcorefontdata_8h.html#aefc30dfb171de1292b79320036d3edca',1,'pdfcorefontdata.h']]]
+  ['value_5ftype_0',['value_type',['../classdetail_1_1iter__impl.html#ab6c453d3fea1df38fa45fd4f97ea42df',1,'detail::iter_impl::value_type()'],['../classbasic__json.html#a0d9e6a7acee2992e310ea21a7b59c67a',1,'basic_json::value_type()']]],
+  ['vehicle_1',['Vehicle',['../manual_8c.html#abe36c46f351fd80b9dd6401e7cce0b5d',1,'manual.c']]]
 ];

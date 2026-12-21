@@ -86,6 +86,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2e7ae4c04c620683d24984a41da96ac0"><td class="memItemLeft" align="right" valign="top"><a id="a2e7ae4c04c620683d24984a41da96ac0" name="a2e7ae4c04c620683d24984a41da96ac0"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MaximaProcessManager</b> (<a class="el" href="classwxMaxima.html">wxMaxima</a> &amp;wxm)</td></tr>
 <tr class="separator:a2e7ae4c04c620683d24984a41da96ac0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a77bdca3f8fb456078a20710ed958f0d5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaximaProcessManager.html#a77bdca3f8fb456078a20710ed958f0d5">HoldItems</a> (bool hold)</td></tr>
+<tr class="memdesc:a77bdca3f8fb456078a20710ed958f0d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Holds back what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends, or lets it through again.  <br /></td></tr>
+<tr class="separator:a77bdca3f8fb456078a20710ed958f0d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a066c134ea41dff0fbd94d1bc397708bd"><td class="memItemLeft" align="right" valign="top"><a id="a066c134ea41dff0fbd94d1bc397708bd" name="a066c134ea41dff0fbd94d1bc397708bd"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>StartServer</b> ()</td></tr>
 <tr class="memdesc:a066c134ea41dff0fbd94d1bc397708bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens the local socket server <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> connects back to. Returns false if no server could be created. <br /></td></tr>
@@ -164,6 +167,27 @@ static void&#160;</td><td class="memItemRight" valign="bottom"><b>UnregisterChil
 <div class="textblock"><p>The <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process/socket lifecycle extracted from the <a class="el" href="classwxMaxima.html">wxMaxima</a> god class. </p>
 <p>Owned by value by the <a class="el" href="classwxMaxima.html">wxMaxima</a> frame. Holds a reference back to that frame for the services the lifecycle handlers need. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a77bdca3f8fb456078a20710ed958f0d5" name="a77bdca3f8fb456078a20710ed958f0d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77bdca3f8fb456078a20710ed958f0d5">&#9670;&#160;</a></span>HoldItems()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MaximaProcessManager::HoldItems </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>hold</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Holds back what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends, or lets it through again. </p>
+<p>While held, everything <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends waits in the queue; releasing it handles the queue as soon as the event loop gets to it. Only used to record an animated screenshot (ScreenshotRecorder): a frame taken a fixed time after a key that started a calculation would otherwise show the result on a fast machine and the cell still being evaluated on a slow one, so the same scene gave a different picture from run to run. </p>
+
+</div>
+</div>
 <a id="a65f3dea0993f8ef1caa647f2a02a6072" name="a65f3dea0993f8ef1caa647f2a02a6072"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a65f3dea0993f8ef1caa647f2a02a6072">&#9670;&#160;</a></span>KillAllChildMaximas()</h2>
 
