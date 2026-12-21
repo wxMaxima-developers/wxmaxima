@@ -33,8 +33,8 @@ var searchData=
   ['vehiclestart_30',['vehicleStart',['../structVehicle.html#a6891d3d28853bc3fdd075596dc6de9f8',1,'Vehicle']]],
   ['vehiclestop_31',['vehicleStop',['../structVehicle.html#a4dcbcba43792dcd673a552b14479ab77',1,'Vehicle']]],
   ['vendored_20copy_20of_20wxpdfdocument_32',['Vendored copy of wxPdfDocument',['../md_thirdparty_wxpdfdoc_VENDORED.html',1,'']]],
-  ['version_33',['version',['../structwxm_1_1cmdline_1_1Settings.html#a505c84bc1dd2d2e8af950228c57f283c',1,'wxm::cmdline::Settings']]],
-  ['version_34',['Version',['../classBidi.html#a75e4e4935602dc3b1210b8cb7eef6e80',1,'Bidi']]],
+  ['version_33',['Version',['../classBidi.html#a75e4e4935602dc3b1210b8cb7eef6e80',1,'Bidi']]],
+  ['version_34',['version',['../structwxm_1_1cmdline_1_1Settings.html#a505c84bc1dd2d2e8af950228c57f283c',1,'wxm::cmdline::Settings']]],
   ['version_20history_35',['Version history',['../history.html',1,'']]],
   ['versionnumber_36',['VersionNumber',['../classwxMaxima_1_1VersionNumber.html',1,'wxMaxima']]],
   ['verticalposition_37',['VerticalPosition',['../TextFormat_8h.html#a38ccbeda98269c9a9dc54e6ecf2ae111',1,'TextFormat']]],
@@ -46,8 +46,9 @@ var searchData=
   ['visibilityconfigkey_43',['VisibilityConfigKey',['../ToolBarSections_8cpp.html#ad5f1032e1da421b58bf7bde94a85ef21',1,'ToolBarSections']]],
   ['visibilitykey_44',['visibilityKey',['../ToolBarSections_8cpp.html#adeb150bb889497984f92101e5c73ceab',1,'ToolBarSections.cpp']]],
   ['visible_45',['visible',['../structMcpSidebarInfo.html#aff3b46795e217e1f1dce36e11c699d74',1,'McpSidebarInfo']]],
-  ['visiblescrollbars_46',['VisibleScrollbars',['../classMatrixScrollbars.html#a2390729c3ee186489129a073fe607ec7',1,'MatrixScrollbars']]],
-  ['visiblyinvalidcell_47',['VisiblyInvalidCell',['../classVisiblyInvalidCell.html#ac5a17667589fa2a237647f3d0b2ae941',1,'VisiblyInvalidCell::VisiblyInvalidCell()'],['../classVisiblyInvalidCell.html',1,'VisiblyInvalidCell'],['../classVisiblyInvalidCell.html#ab87f908b177ea4b2b4a148445c750cf1',1,'VisiblyInvalidCell::VisiblyInvalidCell()']]],
-  ['visiblyinvalidcell_2ecpp_48',['VisiblyInvalidCell.cpp',['../VisiblyInvalidCell_8cpp.html',1,'']]],
-  ['void_5ftype_49',['void_type',['../structCatch_1_1detail_1_1void__type.html',1,'Catch::detail']]]
+  ['visiblerows_46',['VisibleRows',['../classMenuShortcutsPanel.html#a6d1321906e7a61a8ff0d280a81d71d35',1,'MenuShortcutsPanel']]],
+  ['visiblescrollbars_47',['VisibleScrollbars',['../classMatrixScrollbars.html#a2390729c3ee186489129a073fe607ec7',1,'MatrixScrollbars']]],
+  ['visiblyinvalidcell_48',['VisiblyInvalidCell',['../classVisiblyInvalidCell.html#ac5a17667589fa2a237647f3d0b2ae941',1,'VisiblyInvalidCell::VisiblyInvalidCell()'],['../classVisiblyInvalidCell.html',1,'VisiblyInvalidCell'],['../classVisiblyInvalidCell.html#ab87f908b177ea4b2b4a148445c750cf1',1,'VisiblyInvalidCell::VisiblyInvalidCell()']]],
+  ['visiblyinvalidcell_2ecpp_49',['VisiblyInvalidCell.cpp',['../VisiblyInvalidCell_8cpp.html',1,'']]],
+  ['void_5ftype_50',['void_type',['../structCatch_1_1detail_1_1void__type.html',1,'Catch::detail']]]
 ];

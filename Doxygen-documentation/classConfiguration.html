@@ -722,6 +722,12 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ShortcutForSymbol
 <tr class="memitem:ae94c9dbc1ea4b0b7afbfe323f3c307a1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#ae94c9dbc1ea4b0b7afbfe323f3c307a1">WriteSymbolShortcuts</a> () const</td></tr>
 <tr class="memdesc:ae94c9dbc1ea4b0b7afbfe323f3c307a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the symbol shortcuts to the config file right away.  <br /></td></tr>
 <tr class="separator:ae94c9dbc1ea4b0b7afbfe323f3c307a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad6316271a97e14840b39cecf1efb978f"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structwxm_1_1MenuShortcut.html">wxm::MenuShortcut</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#ad6316271a97e14840b39cecf1efb978f">MenuShortcuts</a> () const</td></tr>
+<tr class="memdesc:ad6316271a97e14840b39cecf1efb978f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The keyboard shortcuts the user gave menu entries (GH #490).  <br /></td></tr>
+<tr class="separator:ad6316271a97e14840b39cecf1efb978f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb0e671ea8e83fa3ce8c9c58ff45852c"><td class="memItemLeft" align="right" valign="top"><a id="afb0e671ea8e83fa3ce8c9c58ff45852c" name="afb0e671ea8e83fa3ce8c9c58ff45852c"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>MenuShortcuts</b> (const std::vector&lt; <a class="el" href="structwxm_1_1MenuShortcut.html">wxm::MenuShortcut</a> &gt; &amp;shortcuts)</td></tr>
+<tr class="separator:afb0e671ea8e83fa3ce8c9c58ff45852c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a35914468c50b5421c93c802f72b5ce9e"><td class="memItemLeft" align="right" valign="top"><a id="a35914468c50b5421c93c802f72b5ce9e" name="a35914468c50b5421c93c802f72b5ce9e"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>NotifyIfIdle</b> () const</td></tr>
 <tr class="memdesc:a35914468c50b5421c93c802f72b5ce9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Notify the user if maxima is idle? <br /></td></tr>
@@ -2689,6 +2695,34 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Run the MCP (Model Context Protocol) server, exposing the current worksheet's contents (cells, table of contents, watched variables) as read-only context an external AI tool can query over a local HTTP connection? Off by default &ndash; this is an opt-in feature, and the server only ever answers requests, it can never make <a class="el" href="classwxMaxima.html">wxMaxima</a> insert, edit or evaluate anything itself. </p>
 <p>See <a class="el" href="McpServer_8h_source.html">src/mcp/McpServer.h</a>. </p>
+
+</div>
+</div>
+<a id="ad6316271a97e14840b39cecf1efb978f" name="ad6316271a97e14840b39cecf1efb978f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6316271a97e14840b39cecf1efb978f">&#9670;&#160;</a></span>MenuShortcuts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structwxm_1_1MenuShortcut.html">wxm::MenuShortcut</a> &gt; Configuration::MenuShortcuts </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The keyboard shortcuts the user gave menu entries (GH #490). </p>
+<p>Stored as one string ("command&lt;TAB&gt;shortcut" per line, see <a class="el" href="MenuShortcuts_8cpp.html#af83b7bf2cdc0f95b2c655a3df366b379" title="The inverse of ParseMenuShortcuts()">wxm::SerializeMenuShortcuts()</a>), like <a class="el" href="classConfiguration.html#ad9b9bc8868fcdba1670332c3fd576e52" title="The keyboard shortcuts that type a symbol into the worksheet (GH #2578).">SymbolShortcuts()</a>. </p>
 
 </div>
 </div>

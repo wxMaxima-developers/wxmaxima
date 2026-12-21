@@ -20,7 +20,7 @@ var searchData=
   ['retryconfig_17',['RetryConfig',['../structllm_1_1RetryConfig.html',1,'llm']]],
   ['retryresult_18',['RetryResult',['../structllm_1_1RetryResult.html',1,'llm']]],
   ['reusablestringstream_19',['ReusableStringStream',['../classCatch_1_1ReusableStringStream.html',1,'Catch']]],
-  ['row_20',['Row',['../structSymbolShortcutsPanel_1_1Row.html',1,'SymbolShortcutsPanel']]],
+  ['row_20',['Row',['../structMenuShortcutsPanel_1_1Row.html',1,'MenuShortcutsPanel::Row'],['../structSymbolShortcutsPanel_1_1Row.html',1,'SymbolShortcutsPanel::Row']]],
   ['run_21',['Run',['../structTextFormat_1_1Run.html',1,'TextFormat']]],
   ['runlocation_22',['RunLocation',['../structOutputNavigation_1_1RunLocation.html',1,'OutputNavigation']]],
   ['runtests_23',['RunTests',['../structCatch_1_1RunTests.html',1,'Catch']]]

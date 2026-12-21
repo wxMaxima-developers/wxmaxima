@@ -52,5 +52,9 @@ var searchData=
   ['memgrp_2ecpp_49',['memgrp.cpp',['../memgrp_8cpp.html',1,'']]],
   ['menuhelpstring_2ecpp_50',['MenuHelpString.cpp',['../MenuHelpString_8cpp.html',1,'']]],
   ['menuhelpstring_2eh_51',['MenuHelpString.h',['../MenuHelpString_8h.html',1,'']]],
-  ['mux_2evhdl_52',['mux.vhdl',['../mux_8vhdl.html',1,'']]]
+  ['menushortcuts_2ecpp_52',['MenuShortcuts.cpp',['../MenuShortcuts_8cpp.html',1,'']]],
+  ['menushortcuts_2eh_53',['MenuShortcuts.h',['../MenuShortcuts_8h.html',1,'']]],
+  ['menushortcutspanel_2ecpp_54',['MenuShortcutsPanel.cpp',['../MenuShortcutsPanel_8cpp.html',1,'']]],
+  ['menushortcutspanel_2eh_55',['MenuShortcutsPanel.h',['../MenuShortcutsPanel_8h.html',1,'']]],
+  ['mux_2evhdl_56',['mux.vhdl',['../mux_8vhdl.html',1,'']]]
 ];

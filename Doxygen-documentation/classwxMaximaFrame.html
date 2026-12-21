@@ -225,6 +225,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>StatusExportFailed</b
 void&#160;</td><td class="memItemRight" valign="bottom"><b>ReconcileMcpServer</b> ()</td></tr>
 <tr class="memdesc:a31a9b6291ce84e2ba5f6827cbfdab4b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts/stops the MCP server (<a class="el" href="McpServer_8h_source.html">src/mcp/McpServer.h</a>) to match the current configuration. Call after the Options dialog closes, in case McpServerEnabled()/McpServerPort() changed. <br /></td></tr>
 <tr class="separator:a31a9b6291ce84e2ba5f6827cbfdab4b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abef2a371c2a16ea6d54b5002971d7825"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#abef2a371c2a16ea6d54b5002971d7825">ApplyMenuShortcuts</a> ()</td></tr>
+<tr class="memdesc:abef2a371c2a16ea6d54b5002971d7825"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the menu entries the keyboard shortcuts the user chose (GH #490).  <br /></td></tr>
+<tr class="separator:abef2a371c2a16ea6d54b5002971d7825"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6c25723e4ec24ae703a81252b1fac9f7"><td class="memItemLeft" align="right" valign="top">const std::map&lt; wxString, wxString &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a6c25723e4ec24ae703a81252b1fac9f7">DefaultMenuShortcuts</a> () const</td></tr>
+<tr class="memdesc:a6c25723e4ec24ae703a81252b1fac9f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The shortcut each menu entry had before the user's ones were applied.  <br /></td></tr>
+<tr class="separator:a6c25723e4ec24ae703a81252b1fac9f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a155b484ddffd624048c3fe09bf78ff5a"><td class="memItemLeft" align="right" valign="top"><a id="a155b484ddffd624048c3fe09bf78ff5a" name="a155b484ddffd624048c3fe09bf78ff5a"></a>
 const std::unordered_map&lt; int, wxString &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>GetSidebarNames</b> () const</td></tr>
 <tr class="memdesc:a155b484ddffd624048c3fe09bf78ff5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the list of human-readable sidebarnames and IDs. <br /></td></tr>
@@ -247,6 +253,10 @@ static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>CountWi
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:ad39db12c84b81996418ee9944dd2263f"><td class="memItemLeft" align="right" valign="top"><a id="ad39db12c84b81996418ee9944dd2263f" name="ad39db12c84b81996418ee9944dd2263f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMenuShortcutKey</b> (wxKeyEvent &amp;event)</td></tr>
+<tr class="memdesc:ad39db12c84b81996418ee9944dd2263f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the user's menu shortcuts before anything else sees the key, see <a class="el" href="structwxm_1_1KeyAction.html" title="What the main window does with a key press, see ActionForKey()">wxm::KeyAction</a>. <br /></td></tr>
+<tr class="separator:ad39db12c84b81996418ee9944dd2263f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8718cae02e2d2238a4229c0b3719b5bb"><td class="memItemLeft" align="right" valign="top"><a id="a8718cae02e2d2238a4229c0b3719b5bb" name="a8718cae02e2d2238a4229c0b3719b5bb"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnNotificationClose</b> (wxCommandEvent WXUNUSED(&amp;event))</td></tr>
 <tr class="memdesc:a8718cae02e2d2238a4229c0b3719b5bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Issued if a notification is closed. <br /></td></tr>
@@ -307,6 +317,18 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a4e520d8380e27029f4a2af509d90a488"><td class="memItemLeft" align="right" valign="top"><a id="a4e520d8380e27029f4a2af509d90a488" name="a4e520d8380e27029f4a2af509d90a488"></a>
 <a class="el" href="classConfiguration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_configuration</b></td></tr>
 <tr class="separator:a4e520d8380e27029f4a2af509d90a488"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aee6cca3c39ab5d23614f3e8666d03a9d"><td class="memItemLeft" align="right" valign="top"><a id="aee6cca3c39ab5d23614f3e8666d03a9d" name="aee6cca3c39ab5d23614f3e8666d03a9d"></a>
+std::map&lt; wxString, wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_defaultMenuShortcuts</b></td></tr>
+<tr class="memdesc:aee6cca3c39ab5d23614f3e8666d03a9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">See <a class="el" href="classwxMaximaFrame.html#a6c25723e4ec24ae703a81252b1fac9f7" title="The shortcut each menu entry had before the user&#39;s ones were applied.">DefaultMenuShortcuts()</a> <br /></td></tr>
+<tr class="separator:aee6cca3c39ab5d23614f3e8666d03a9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad3604538fc47ef0cfc8adf4d2fe9cf1c"><td class="memItemLeft" align="right" valign="top"><a id="ad3604538fc47ef0cfc8adf4d2fe9cf1c" name="ad3604538fc47ef0cfc8adf4d2fe9cf1c"></a>
+std::vector&lt; <a class="el" href="structwxm_1_1MenuShortcut.html">wxm::MenuShortcut</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_menuShortcuts</b></td></tr>
+<tr class="memdesc:ad3604538fc47ef0cfc8adf4d2fe9cf1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user's menu shortcuts, as <a class="el" href="classwxMaximaFrame.html#abef2a371c2a16ea6d54b5002971d7825" title="Gives the menu entries the keyboard shortcuts the user chose (GH #490).">ApplyMenuShortcuts()</a> last applied them. <br /></td></tr>
+<tr class="separator:ad3604538fc47ef0cfc8adf4d2fe9cf1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aae5163d45978153cafa9a86df9908a55"><td class="memItemLeft" align="right" valign="top"><a id="aae5163d45978153cafa9a86df9908a55" name="aae5163d45978153cafa9a86df9908a55"></a>
+std::vector&lt; wxAcceleratorEntry &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_extraAccelerators</b></td></tr>
+<tr class="memdesc:aae5163d45978153cafa9a86df9908a55"><td class="mdescLeft">&#160;</td><td class="mdescRight">The shortcuts no menu entry shows (Ctrl+K, F11, ...), see <a class="el" href="classwxMaximaFrame.html#abef2a371c2a16ea6d54b5002971d7825" title="Gives the menu entries the keyboard shortcuts the user chose (GH #490).">ApplyMenuShortcuts()</a> <br /></td></tr>
+<tr class="separator:aae5163d45978153cafa9a86df9908a55"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3a36ef68fbc0fefef522f78dbdf489e1"><td class="memItemLeft" align="right" valign="top"><a id="a3a36ef68fbc0fefef522f78dbdf489e1" name="a3a36ef68fbc0fefef522f78dbdf489e1"></a>
 std::unique_ptr&lt; <a class="el" href="classMcpServer.html">McpServer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_mcpServer</b></td></tr>
 <tr class="memdesc:a3a36ef68fbc0fefef522f78dbdf489e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The (opt-in, off by default) MCP server &ndash; see <a class="el" href="classwxMaximaFrame.html#a31a9b6291ce84e2ba5f6827cbfdab4b7" title="Starts/stops the MCP server (src/mcp/McpServer.h) to match the current configuration....">ReconcileMcpServer()</a>. <br /></td></tr>
@@ -528,6 +550,54 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The frame containing the menu and the sidebars. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="abef2a371c2a16ea6d54b5002971d7825" name="abef2a371c2a16ea6d54b5002971d7825"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abef2a371c2a16ea6d54b5002971d7825">&#9670;&#160;</a></span>ApplyMenuShortcuts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::ApplyMenuShortcuts </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Gives the menu entries the keyboard shortcuts the user chose (GH #490). </p>
+<p>Also rebuilds the frame's accelerator table without the key combinations the user gave a menu entry, so a user's shortcut always wins. Call again after the configuration has changed. </p>
+
+</div>
+</div>
+<a id="a6c25723e4ec24ae703a81252b1fac9f7" name="a6c25723e4ec24ae703a81252b1fac9f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c25723e4ec24ae703a81252b1fac9f7">&#9670;&#160;</a></span>DefaultMenuShortcuts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::map&lt; wxString, wxString &gt; &amp; wxMaximaFrame::DefaultMenuShortcuts </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The shortcut each menu entry had before the user's ones were applied. </p>
+<p>Command name (see <a class="el" href="MenuShortcuts_8cpp.html#ae0c8dc66045db8f7a06741195d98e0bb" title="The name the configuration knows the menu entry with this id by, or &quot;&quot;.">wxm::CommandName()</a>) -&gt; raw shortcut, "" for none. What the configuration dialog shows as the default. </p>
+
+</div>
+</div>
 <a id="a9c781b7655fecb0a4987515342ec748d" name="a9c781b7655fecb0a4987515342ec748d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9c781b7655fecb0a4987515342ec748d">&#9670;&#160;</a></span>DockAllSidebars()</h2>
 

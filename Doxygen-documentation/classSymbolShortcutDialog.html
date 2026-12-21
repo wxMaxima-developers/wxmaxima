@@ -70,6 +70,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a>  </div>
@@ -94,6 +95,12 @@ Collaboration diagram for SymbolShortcutDialog:</div>
 </div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSymbolShortcutDialog_1_1Texts.html">Texts</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the dialog says it records a shortcut for.  <a href="structSymbolShortcutDialog_1_1Texts.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:a7e8cb7cbb2e88e7216a3b3e150febd8c"><td class="memItemLeft" align="right" valign="top"><a id="a7e8cb7cbb2e88e7216a3b3e150febd8c" name="a7e8cb7cbb2e88e7216a3b3e150febd8c"></a>
@@ -106,6 +113,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5b1c4fc763238adb1e85e93f28d0a107"><td class="memItemLeft" align="right" valign="top"><a id="a5b1c4fc763238adb1e85e93f28d0a107" name="a5b1c4fc763238adb1e85e93f28d0a107"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SymbolShortcutDialog</b> (wxWindow *parent, const wxString &amp;symbol, const wxString &amp;currentShortcut, <a class="el" href="classSymbolShortcutDialog.html#a7e8cb7cbb2e88e7216a3b3e150febd8c">UsageLookup</a> usage)</td></tr>
 <tr class="separator:a5b1c4fc763238adb1e85e93f28d0a107"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a207dd749a385cf8e7e6b7786b18f98d8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSymbolShortcutDialog.html#a207dd749a385cf8e7e6b7786b18f98d8">SymbolShortcutDialog</a> (wxWindow *parent, const <a class="el" href="structSymbolShortcutDialog_1_1Texts.html">Texts</a> &amp;texts, const wxString &amp;currentShortcut, <a class="el" href="classSymbolShortcutDialog.html#a7e8cb7cbb2e88e7216a3b3e150febd8c">UsageLookup</a> usage)</td></tr>
+<tr class="memdesc:a207dd749a385cf8e7e6b7786b18f98d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Records a shortcut for something other than a symbol, a menu entry for example (GH #490).  <br /></td></tr>
+<tr class="separator:a207dd749a385cf8e7e6b7786b18f98d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af3005cbe347c6f5852e34751eaad8058"><td class="memItemLeft" align="right" valign="top">const wxString &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSymbolShortcutDialog.html#af3005cbe347c6f5852e34751eaad8058">GetShortcut</a> () const</td></tr>
 <tr class="memdesc:af3005cbe347c6f5852e34751eaad8058"><td class="mdescLeft">&#160;</td><td class="mdescRight">The recorded shortcut, in the raw form <a class="el" href="structwxm_1_1SymbolShortcut.html" title="A symbol and the keyboard shortcut that types it.">wxm::SymbolShortcut</a> stores.  <br /></td></tr>
 <tr class="separator:af3005cbe347c6f5852e34751eaad8058"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -131,7 +141,51 @@ static <a class="el" href="classSymbolShortcutDialog.html#a7e8cb7cbb2e88e7216a3b
 <div class="textblock"><p>Asks the user to press the keys that should type a symbol. </p>
 <p>The keys are caught before any control of the dialog sees them, so a combination like Ctrl+Alt+T is recorded instead of acting on the dialog. Enter, Escape and Tab without Ctrl or Alt keep working as usual: they aren't usable as a symbol's shortcut anyway (see <a class="el" href="SymbolShortcuts_8cpp.html#a01c678520ae1fd48661bb15bcc149d73" title="Would this shortcut leave ordinary typing alone?">wxm::IsUsableShortcut()</a>).</p>
 <p>The dialog only records. What the shortcut is currently used for is asked of the function passed to the constructor, which is how the dialog can warn about a clash with a menu or another symbol without knowing where the shortcuts are kept. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a207dd749a385cf8e7e6b7786b18f98d8" name="a207dd749a385cf8e7e6b7786b18f98d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a207dd749a385cf8e7e6b7786b18f98d8">&#9670;&#160;</a></span>SymbolShortcutDialog()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">SymbolShortcutDialog::SymbolShortcutDialog </td>
+          <td>(</td>
+          <td class="paramtype">wxWindow *&#160;</td>
+          <td class="paramname"><em>parent</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structSymbolShortcutDialog_1_1Texts.html">Texts</a> &amp;&#160;</td>
+          <td class="paramname"><em>texts</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>currentShortcut</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSymbolShortcutDialog.html#a7e8cb7cbb2e88e7216a3b3e150febd8c">UsageLookup</a>&#160;</td>
+          <td class="paramname"><em>usage</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Records a shortcut for something other than a symbol, a menu entry for example (GH #490). </p>
+<p>The symbol constructor is a shorthand for this one. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="af3005cbe347c6f5852e34751eaad8058" name="af3005cbe347c6f5852e34751eaad8058"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af3005cbe347c6f5852e34751eaad8058">&#9670;&#160;</a></span>GetShortcut()</h2>
 

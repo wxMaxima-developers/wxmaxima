@@ -10,7 +10,7 @@ var searchData=
   ['setupcheckfunction_7',['setupCheckFunction',['../structTroubleshootingRunner_1_1Settings.html#a1b772bcaef17d705dd9f98c55ddac55a',1,'TroubleshootingRunner::Settings']]],
   ['setupcommand_8',['setupCommand',['../structTroubleshootingRunner_1_1Settings.html#a51120445c502504280fa702676423285',1,'TroubleshootingRunner::Settings']]],
   ['setuptimeoutms_9',['setupTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#ad7f1bb9fb30f44f6e9ce2511695181d3',1,'TroubleshootingRunner::Settings']]],
-  ['shortcut_10',['shortcut',['../structSymbolShortcutsPanel_1_1Row.html#ab4c707ab18660fc3e454777468bf5d94',1,'SymbolShortcutsPanel::Row::shortcut()'],['../structwxm_1_1SymbolShortcut.html#a4ad6a7666e5e11bbb59392d5884ead2d',1,'wxm::SymbolShortcut::shortcut()']]],
+  ['shortcut_10',['shortcut',['../structMenuShortcutsPanel_1_1Row.html#a2ff4b93a5eb92f1fbc0af2c170f78586',1,'MenuShortcutsPanel::Row::shortcut()'],['../structSymbolShortcutsPanel_1_1Row.html#ab4c707ab18660fc3e454777468bf5d94',1,'SymbolShortcutsPanel::Row::shortcut()'],['../structwxm_1_1MenuShortcut.html#aa877b39eebb281feab7851f30e5f343b',1,'wxm::MenuShortcut::shortcut()'],['../structwxm_1_1SymbolShortcut.html#a4ad6a7666e5e11bbb59392d5884ead2d',1,'wxm::SymbolShortcut::shortcut()']]],
   ['shortname_11',['shortName',['../structwxm_1_1cmdline_1_1Option.html#a930f42ba4674abde0247ac7d333ad9b2',1,'wxm::cmdline::Option']]],
   ['sidebars_12',['sidebars',['../structwxm_1_1ScreenshotScene.html#ab760629226fc84f1ce2955d1e19c30db',1,'wxm::ScreenshotScene']]],
   ['sidebarwidth_13',['sidebarWidth',['../structwxm_1_1ScreenshotScene.html#a0cb0c7993c661da6f76c8dfb2606970c',1,'wxm::ScreenshotScene']]],

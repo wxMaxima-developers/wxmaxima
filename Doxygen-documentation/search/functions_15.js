@@ -65,12 +65,14 @@ var searchData=
   ['updatevirtualsize_62',['UpdateVirtualSize',['../classGreekSidebar.html#a78837c209ec8b27f9aa3a54270f4645e',1,'GreekSidebar::UpdateVirtualSize()'],['../classSymbolsSidebar.html#a8f415c57217c749643a112404a9673b3',1,'SymbolsSidebar::UpdateVirtualSize()'],['../classStatSidebar.html#aa68fcb1c9db4297151ba5328106ba6d0',1,'StatSidebar::UpdateVirtualSize()']]],
   ['updateyposition_63',['UpdateYPosition',['../classGroupCell.html#aa3ebfa4ae13199d32925e7dc4ec828ed',1,'GroupCell']]],
   ['uppercasedefinitions_64',['UppercaseDefinitions',['../classGreekSidebar.html#a36b56e6049a6e00b393b19c5cd7dd365',1,'GreekSidebar']]],
-  ['usedarkmode_65',['UseDarkMode',['../classConfiguration.html#a5159a693ed3f4400443a33ffc482f59d',1,'Configuration']]],
-  ['userautocompletefile_66',['UserAutocompleteFile',['../classDirstructure.html#a9983e2d05056f5e55105a9d5c6cb63b9',1,'Dirstructure']]],
-  ['userconfdir_67',['UserConfDir',['../classDirstructure.html#a098445ee58c9399ff512e3ed20137f5e',1,'Dirstructure::UserConfDir(const wxString &amp;userConfDir)'],['../classDirstructure.html#a41e6178b2f12bd89cf47cb1f83e44791',1,'Dirstructure::UserConfDir()']]],
-  ['userscalexmlflags_68',['UserScaleXMLFlags',['../classImgCellBase.html#a1884f0cf7de6785ddf33b1f1f3b48197',1,'ImgCellBase']]],
-  ['usesbasicauth_69',['UsesBasicAuth',['../classAiProvider.html#a11cd01901d7392b2ef5a814f79ab3323',1,'AiProvider']]],
-  ['usesvgchanged_70',['UsesvgChanged',['../classConfigDialogue.html#ac87a1da42c1b7996d250f5959bbef56f',1,'ConfigDialogue']]],
-  ['usetemplate_71',['UseTemplate',['../classwxPdfDocument.html#a16412846dd2d8ed61d21ae45d87c8a77',1,'wxPdfDocument::UseTemplate(int templateId)'],['../classwxPdfDocument.html#a87bdbbb88e5861dd6085311a52bd98f8',1,'wxPdfDocument::UseTemplate(int templateId, double x, double y, double width=0, double height=0)']]],
-  ['useuserlabels_72',['UseUserLabels',['../classConfiguration.html#ae7cc009bfac177678abcc37e3ccc566e',1,'Configuration']]]
+  ['usageof_65',['UsageOf',['../classMenuShortcutsPanel.html#aa9d1f9d7dab28c48b2ce318855f4c630',1,'MenuShortcutsPanel']]],
+  ['usedarkmode_66',['UseDarkMode',['../classConfiguration.html#a5159a693ed3f4400443a33ffc482f59d',1,'Configuration']]],
+  ['userautocompletefile_67',['UserAutocompleteFile',['../classDirstructure.html#a9983e2d05056f5e55105a9d5c6cb63b9',1,'Dirstructure']]],
+  ['userconfdir_68',['UserConfDir',['../classDirstructure.html#a41e6178b2f12bd89cf47cb1f83e44791',1,'Dirstructure::UserConfDir()'],['../classDirstructure.html#a098445ee58c9399ff512e3ed20137f5e',1,'Dirstructure::UserConfDir(const wxString &amp;userConfDir)']]],
+  ['userscalexmlflags_69',['UserScaleXMLFlags',['../classImgCellBase.html#a1884f0cf7de6785ddf33b1f1f3b48197',1,'ImgCellBase']]],
+  ['usershortcuts_70',['UserShortcuts',['../classMenuShortcutsPanel.html#ad1239708738aeaf77dcc606274750496',1,'MenuShortcutsPanel']]],
+  ['usesbasicauth_71',['UsesBasicAuth',['../classAiProvider.html#a11cd01901d7392b2ef5a814f79ab3323',1,'AiProvider']]],
+  ['usesvgchanged_72',['UsesvgChanged',['../classConfigDialogue.html#ac87a1da42c1b7996d250f5959bbef56f',1,'ConfigDialogue']]],
+  ['usetemplate_73',['UseTemplate',['../classwxPdfDocument.html#a16412846dd2d8ed61d21ae45d87c8a77',1,'wxPdfDocument::UseTemplate(int templateId)'],['../classwxPdfDocument.html#a87bdbbb88e5861dd6085311a52bd98f8',1,'wxPdfDocument::UseTemplate(int templateId, double x, double y, double width=0, double height=0)']]],
+  ['useuserlabels_74',['UseUserLabels',['../classConfiguration.html#ae7cc009bfac177678abcc37e3ccc566e',1,'Configuration']]]
 ];

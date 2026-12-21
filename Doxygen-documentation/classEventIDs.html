@@ -86,6 +86,13 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a857b9215482c2f2484de9cd1defcec3c"><td class="memItemLeft" align="right" valign="top">static wxWindowID&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEventIDs.html#a857b9215482c2f2484de9cd1defcec3c">ReserveIdRange</a> (int count)</td></tr>
 <tr class="memdesc:a857b9215482c2f2484de9cd1defcec3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserves <code>count</code> consecutive ids for the program's whole lifetime.  <br /></td></tr>
 <tr class="separator:a857b9215482c2f2484de9cd1defcec3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a359ac36929b4bd09cbe31e395aff9ce1"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEventIDs.html#a359ac36929b4bd09cbe31e395aff9ce1">NameOf</a> (wxWindowID id)</td></tr>
+<tr class="memdesc:a359ac36929b4bd09cbe31e395aff9ce1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of an id this class holds, such as "popid_merge_cells", or "".  <br /></td></tr>
+<tr class="separator:a359ac36929b4bd09cbe31e395aff9ce1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeaf87c8c265192478788965bd587949d"><td class="memItemLeft" align="right" valign="top"><a id="aeaf87c8c265192478788965bd587949d" name="aeaf87c8c265192478788965bd587949d"></a>
+static wxWindowID&#160;</td><td class="memItemRight" valign="bottom"><b>IdForName</b> (const wxString &amp;name)</td></tr>
+<tr class="memdesc:aeaf87c8c265192478788965bd587949d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The id <a class="el" href="classEventIDs.html#a359ac36929b4bd09cbe31e395aff9ce1" title="The name of an id this class holds, such as &quot;popid_merge_cells&quot;, or &quot;&quot;.">NameOf()</a> names <code>name</code>, or wxID_NONE. <br /></td></tr>
+<tr class="separator:aeaf87c8c265192478788965bd587949d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -2267,6 +2274,36 @@ static const wxWindowIDRef&#160;</td><td class="memItemRight" valign="bottom"><b
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The class that contains all event IDs <a class="el" href="classwxMaxima.html">wxMaxima</a> needs. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a359ac36929b4bd09cbe31e395aff9ce1" name="a359ac36929b4bd09cbe31e395aff9ce1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a359ac36929b4bd09cbe31e395aff9ce1">&#9670;&#160;</a></span>NameOf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString EventIDs::NameOf </td>
+          <td>(</td>
+          <td class="paramtype">wxWindowID&#160;</td>
+          <td class="paramname"><em>id</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The name of an id this class holds, such as "popid_merge_cells", or "". </p>
+<p>The name of its member, which, unlike the id itself, is the same every time <a class="el" href="classwxMaxima.html">wxMaxima</a> runs. That makes it what the configuration can refer to a menu entry by: the user's own keyboard shortcuts (see <a class="el" href="MenuShortcuts_8h.html" title="Keyboard shortcuts the user gave menu entries (GH #490).">MenuShortcuts.h</a>) are stored that way. Ids of ranges (<a class="el" href="classEventIDs.html#a857b9215482c2f2484de9cd1defcec3c" title="Reserves count consecutive ids for the program&#39;s whole lifetime.">ReserveIdRange()</a>) have no name.</p>
+<p>So renaming a member of this class makes <a class="el" href="classwxMaxima.html">wxMaxima</a> forget the shortcuts users gave its menu entry. </p>
+
+</div>
+</div>
 <a id="a857b9215482c2f2484de9cd1defcec3c" name="a857b9215482c2f2484de9cd1defcec3c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a857b9215482c2f2484de9cd1defcec3c">&#9670;&#160;</a></span>ReserveIdRange()</h2>
 

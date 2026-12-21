@@ -16,5 +16,6 @@ var searchData=
   ['string_13',['string',['../namespacedetail.html#a917c3efabea8a20dc72d9ae2c673d632ab45cffe084dd3d20d928bee85e7b0f21',1,'detail']]],
   ['subscript_14',['Subscript',['../TextFormat_8h.html#aa25bc1375d2da63b921a892d85929c0da9809052b65b0c5d09582318dd2f264de',1,'TextFormat']]],
   ['superscript_15',['Superscript',['../TextFormat_8h.html#aa25bc1375d2da63b921a892d85929c0da5ab3660cef7e60dee3b3edf970012fc7',1,'TextFormat']]],
-  ['svgtext_16',['svgText',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea4513e512e8e4193cb510827f079b8f66',1,'wxm']]]
+  ['svgtext_16',['svgText',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea4513e512e8e4193cb510827f079b8f66',1,'wxm']]],
+  ['swallow_17',['swallow',['../structwxm_1_1KeyAction.html#a7ed29891633d1a4b6b9f1b791f0f3cfda1df06e7717adb7ecfddfa53ab209e911',1,'wxm::KeyAction']]]
 ];

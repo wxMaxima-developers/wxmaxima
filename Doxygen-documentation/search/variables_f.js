@@ -7,13 +7,14 @@ var searchData=
   ['paramdescription_4',['ParamDescription',['../CommandLineOptions_8h.html#aaa0cd9ebfa4b996fa856c159c0a22dd6',1,'wxm::cmdline']]],
   ['params_5',['params',['../structwxm_1_1cmdline_1_1Settings.html#a2b12ff8ee6fd79d9c4b3f95019e1751f',1,'wxm::cmdline::Settings']]],
   ['parent_6',['parent',['../structCell_1_1WideCell.html#af0c1b4599f661de62702c4ea9135b624',1,'Cell::WideCell']]],
-  ['path_7',['path',['../structOutputNavigation_1_1RunLocation.html#ae23e188285cbc1b53e722649da1ae8d4',1,'OutputNavigation::RunLocation']]],
+  ['path_7',['path',['../structMenuShortcutsPanel_1_1Row.html#a4b4af847a0a61a5a0194ffa491c687d5',1,'MenuShortcutsPanel::Row::path()'],['../structwxm_1_1MenuEntry.html#a95997124f14f28d57b9311eebdca0829',1,'wxm::MenuEntry::path()'],['../structOutputNavigation_1_1RunLocation.html#ae23e188285cbc1b53e722649da1ae8d4',1,'OutputNavigation::RunLocation::path()']]],
   ['pdf_8',['pdf',['../structClipboardContents.html#a41f8a1ea7d935c86e213a2cf4bdd81d9',1,'ClipboardContents']]],
   ['pipe_9',['pipe',['../structwxm_1_1cmdline_1_1Settings.html#a64ff7158e9f578514f4dcdfa3af18c92',1,'wxm::cmdline::Settings']]],
   ['popid_5fimage_5fviewer_10',['popid_image_viewer',['../classEventIDs.html#aa2f226409c2194a0a165c04259605d8b',1,'EventIDs']]],
   ['ppi_11',['ppi',['../structwxm_1_1TextExtentCache_1_1Context.html#a53c55ea0795f4e6bcfdf925d778fa2cc',1,'wxm::TextExtentCache::Context']]],
   ['primitive_5fiterator_12',['primitive_iterator',['../structdetail_1_1internal__iterator.html#a8bb8034d2d35fb129e0dd742ce024e44',1,'detail::internal_iterator']]],
   ['processagems_13',['processAgeMs',['../StartupTimes_8cpp.html#a1940c84f0f9f4faf647eef2cfee17df5',1,'StartupTimes.cpp']]],
-  ['prompttimeoutms_14',['promptTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#ae9baaf165e6750d0bfdf507115979476',1,'TroubleshootingRunner::Settings']]],
-  ['publicvar_15',['publicVar',['../classJavadoc__Test.html#a44a516fbc3a4865e2dcae34649c9df6a',1,'Javadoc_Test::publicVar()'],['../classQTstyle__Test.html#aabf7b2e9ed83ea44aca4d213baae06d3',1,'QTstyle_Test::publicVar()']]]
+  ['prompt_14',['prompt',['../structSymbolShortcutDialog_1_1Texts.html#a0613053b2a5af1ce14c891656963631d',1,'SymbolShortcutDialog::Texts']]],
+  ['prompttimeoutms_15',['promptTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#ae9baaf165e6750d0bfdf507115979476',1,'TroubleshootingRunner::Settings']]],
+  ['publicvar_16',['publicVar',['../classJavadoc__Test.html#a44a516fbc3a4865e2dcae34649c9df6a',1,'Javadoc_Test::publicVar()'],['../classQTstyle__Test.html#aabf7b2e9ed83ea44aca4d213baae06d3',1,'QTstyle_Test::publicVar()']]]
 ];

@@ -46,7 +46,7 @@ if (edges && edges.length) {
         </defs>
 
 <script type="text/javascript">
-var viewWidth = 670;
+var viewWidth = 966;
 var viewHeight = 104;
 var sectionId = 'dynsection-1';
 </script>
@@ -58,74 +58,106 @@ var sectionId = 'dynsection-1';
 <g id="node1" class="node">
 <title>Node1</title>
 <g id="a_node1"><a xlink:title="The dialog that records the keyboard shortcut for a symbol (GH #2578).">
-<polygon fill="#999999" stroke="#666666" points="405,-96 256,-96 256,-66 405,-66 405,-96"/>
-<text text-anchor="start" x="264" y="-84" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/SymbolShortcut</text>
-<text text-anchor="middle" x="330.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">Dialog.h</text>
+<polygon fill="#999999" stroke="#666666" points="568,-96 419,-96 419,-66 568,-66 568,-96"/>
+<text text-anchor="start" x="427" y="-84" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/SymbolShortcut</text>
+<text text-anchor="middle" x="493.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">Dialog.h</text>
 </a>
 </g>
 </g>
 <!-- Node2 -->
 <g id="node2" class="node">
 <title>Node2</title>
-<g id="a_node2"><a xlink:href="SymbolShortcutDialog_8cpp.html" target="_top" xlink:title="The dialog that records the keyboard shortcut for a symbol (GH #2578).">
-<polygon fill="white" stroke="#666666" points="149,-30 0,-30 0,0 149,0 149,-30"/>
-<text text-anchor="start" x="8" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/SymbolShortcut</text>
-<text text-anchor="middle" x="74.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">Dialog.cpp</text>
+<g id="a_node2"><a xlink:href="MenuShortcutsPanel_8cpp.html" target="_top" xlink:title="The configuration dialogue&#39;s &quot;Keyboard shortcuts&quot; tab (GH #490).">
+<polygon fill="white" stroke="#666666" points="145,-30 0,-30 0,0 145,0 145,-30"/>
+<text text-anchor="start" x="8" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/MenuShortcuts</text>
+<text text-anchor="middle" x="72.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">Panel.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node2 -->
 <g id="edge1" class="edge">
 <title>Node1&#45;&gt;Node2</title>
-<path fill="none" stroke="#63b8ff" d="M264.57,-63.52C223.05,-53.14 170.03,-39.88 130.55,-30.01"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="263.77,-66.92 274.32,-65.95 265.47,-60.13 263.77,-66.92"/>
+<path fill="none" stroke="#63b8ff" d="M408.87,-68.16C340.03,-58.38 240.4,-43.9 153.5,-30 150.82,-29.57 148.1,-29.13 145.34,-28.68"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="408.41,-71.63 418.8,-69.56 409.39,-64.7 408.41,-71.63"/>
 </g>
 <!-- Node3 -->
 <g id="node3" class="node">
 <title>Node3</title>
-<g id="a_node3"><a xlink:href="SymbolShortcutsPanel_8cpp.html" target="_top" xlink:title="The configuration dialogue&#39;s list of extra symbols and symbol shortcuts.">
-<polygon fill="white" stroke="#666666" points="322,-30 167,-30 167,0 322,0 322,-30"/>
-<text text-anchor="start" x="175" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/SymbolShortcuts</text>
-<text text-anchor="middle" x="244.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">Panel.cpp</text>
+<g id="a_node3"><a xlink:href="SymbolShortcutDialog_8cpp.html" target="_top" xlink:title="The dialog that records the keyboard shortcut for a symbol (GH #2578).">
+<polygon fill="white" stroke="#666666" points="312,-30 163,-30 163,0 312,0 312,-30"/>
+<text text-anchor="start" x="171" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/SymbolShortcut</text>
+<text text-anchor="middle" x="237.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">Dialog.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node3 -->
 <g id="edge2" class="edge">
 <title>Node1&#45;&gt;Node3</title>
-<path fill="none" stroke="#63b8ff" d="M303.29,-59.75C290.36,-50.13 275.21,-38.86 263.53,-30.16"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="301.3,-62.63 311.41,-65.8 305.48,-57.02 301.3,-62.63"/>
+<path fill="none" stroke="#63b8ff" d="M427.57,-63.52C386.05,-53.14 333.03,-39.88 293.55,-30.01"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="426.77,-66.92 437.32,-65.95 428.47,-60.13 426.77,-66.92"/>
 </g>
 <!-- Node4 -->
 <g id="node4" class="node">
 <title>Node4</title>
-<g id="a_node4"><a xlink:href="CharButton_8cpp.html" target="_top" xlink:title="This file defines the class CharacterButton.">
-<polygon fill="white" stroke="#666666" points="493,-24.5 340,-24.5 340,-5.5 493,-5.5 493,-24.5"/>
-<text text-anchor="middle" x="416.5" y="-12.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/sidebars/CharButton.cpp</text>
+<g id="a_node4"><a xlink:href="SymbolShortcutsPanel_8cpp.html" target="_top" xlink:title="The configuration dialogue&#39;s list of extra symbols and symbol shortcuts.">
+<polygon fill="white" stroke="#666666" points="485,-30 330,-30 330,0 485,0 485,-30"/>
+<text text-anchor="start" x="338" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">src/dialogs/SymbolShortcuts</text>
+<text text-anchor="middle" x="407.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">Panel.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node4 -->
 <g id="edge3" class="edge">
 <title>Node1&#45;&gt;Node4</title>
-<path fill="none" stroke="#63b8ff" d="M357.93,-59.58C373.67,-47.87 392.62,-33.77 404.62,-24.84"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="355.52,-57.02 349.59,-65.8 359.7,-62.63 355.52,-57.02"/>
+<path fill="none" stroke="#63b8ff" d="M466.29,-59.75C453.36,-50.13 438.21,-38.86 426.53,-30.16"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="464.3,-62.63 474.41,-65.8 468.48,-57.02 464.3,-62.63"/>
 </g>
 <!-- Node5 -->
 <g id="node5" class="node">
 <title>Node5</title>
-<g id="a_node5"><a xlink:href="test__SymbolShortcutsPanel_8cpp.html" target="_top" xlink:title="Keyboard shortcuts for sidebar symbols (GH #2578), from the configuration dialogue&#39;s table to the wor...">
-<polygon fill="white" stroke="#666666" points="662,-30 511,-30 511,0 662,0 662,-30"/>
-<text text-anchor="start" x="519" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="586.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">_SymbolShortcutsPanel.cpp</text>
+<g id="a_node5"><a xlink:href="CharButton_8cpp.html" target="_top" xlink:title="This file defines the class CharacterButton.">
+<polygon fill="white" stroke="#666666" points="656,-24.5 503,-24.5 503,-5.5 656,-5.5 656,-24.5"/>
+<text text-anchor="middle" x="579.5" y="-12.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/sidebars/CharButton.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node5 -->
 <g id="edge4" class="edge">
 <title>Node1&#45;&gt;Node5</title>
-<path fill="none" stroke="#63b8ff" d="M396.43,-63.52C437.95,-53.14 490.97,-39.88 530.45,-30.01"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="395.53,-60.13 386.68,-65.95 397.23,-66.92 395.53,-60.13"/>
+<path fill="none" stroke="#63b8ff" d="M520.93,-59.58C536.67,-47.87 555.62,-33.77 567.62,-24.84"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="518.52,-57.02 512.59,-65.8 522.7,-62.63 518.52,-57.02"/>
+</g>
+<!-- Node6 -->
+<g id="node6" class="node">
+<title>Node6</title>
+<g id="a_node6"><a xlink:href="test__MenuShortcuts_8cpp.html" target="_top" xlink:title="Keyboard shortcuts the user gives menu entries (GH #490): the stored list, the stable names of the me...">
+<polygon fill="white" stroke="#666666" points="789,-30 674,-30 674,0 789,0 789,-30"/>
+<text text-anchor="start" x="682" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="731.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">_MenuShortcuts.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node6 -->
+<g id="edge5" class="edge">
+<title>Node1&#45;&gt;Node6</title>
+<path fill="none" stroke="#63b8ff" d="M555.78,-63.25C594.23,-52.91 642.99,-39.8 679.39,-30.01"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="554.48,-59.98 545.73,-65.95 556.3,-66.74 554.48,-59.98"/>
+</g>
+<!-- Node7 -->
+<g id="node7" class="node">
+<title>Node7</title>
+<g id="a_node7"><a xlink:href="test__SymbolShortcutsPanel_8cpp.html" target="_top" xlink:title="Keyboard shortcuts for sidebar symbols (GH #2578), from the configuration dialogue&#39;s table to the wor...">
+<polygon fill="white" stroke="#666666" points="958,-30 807,-30 807,0 958,0 958,-30"/>
+<text text-anchor="start" x="815" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="882.5" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">_SymbolShortcutsPanel.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node7 -->
+<g id="edge6" class="edge">
+<title>Node1&#45;&gt;Node7</title>
+<path fill="none" stroke="#63b8ff" d="M578.09,-66.19C639.31,-56.19 724.03,-42.31 798.5,-30 801.27,-29.54 804.09,-29.07 806.95,-28.6"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="577.39,-62.76 568.09,-67.83 578.52,-69.67 577.39,-62.76"/>
 </g>
 </g>
 </svg>

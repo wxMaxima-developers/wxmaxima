@@ -138,8 +138,8 @@ var searchData=
   ['exit_5funanswered_5fquestion_135',['EXIT_UNANSWERED_QUESTION',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa79ef44494781ef42edac4a6309bf3071',1,'wxMaxima']]],
   ['exitaftereval_136',['ExitAfterEval',['../classwxMaxima.html#ae1282d42b62a5d4620e95aa7c9c054c3',1,'wxMaxima']]],
   ['exitcode_137',['ExitCode',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafa',1,'wxMaxima']]],
-  ['exitonerror_138',['ExitOnError',['../classwxMaxima.html#a4252227241877b64d96fa93249a6089c',1,'wxMaxima']]],
-  ['exitonerror_139',['exitOnError',['../structwxm_1_1cmdline_1_1Settings.html#a6479895ac26450e444837dacbf27b741',1,'wxm::cmdline::Settings']]],
+  ['exitonerror_138',['exitOnError',['../structwxm_1_1cmdline_1_1Settings.html#a6479895ac26450e444837dacbf27b741',1,'wxm::cmdline::Settings']]],
+  ['exitonerror_139',['ExitOnError',['../classwxMaxima.html#a4252227241877b64d96fa93249a6089c',1,'wxMaxima']]],
   ['exitonerrorarmed_140',['ExitOnErrorArmed',['../classwxMaxima.html#a8bbff1144191cdff9306acb101a57307',1,'wxMaxima']]],
   ['expandedbinomialxml_141',['ExpandedBinomialXml',['../structwxm_1_1WorksheetPreview.html#af27d6a848d8d16f1d1b473cecfb05b78',1,'wxm::WorksheetPreview']]],
   ['explicitwiz_142',['ExplicitWiz',['../classExplicitWiz.html',1,'']]],
@@ -177,7 +177,7 @@ var searchData=
   ['external_5fconstructor_3c_20value_5ft_3a_3astring_20_3e_174',['external_constructor&lt; value_t::string &gt;',['../structdetail_1_1external__constructor_3_01value__t_1_1string_01_4.html',1,'detail']]],
   ['externalbrowser_175',['externalBrowser',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6c95296278722e7ea1980fae9f25e55d',1,'wxm']]],
   ['extract_176',['Extract',['../classwxm_1_1EmbeddedHelp.html#a62d0fc661bff05861bc56db2ab052789',1,'wxm::EmbeddedHelp']]],
-  ['extramaximaargs_177',['ExtraMaximaArgs',['../classwxMaxima.html#a2f0f0d79dfcb0df2455c1de2fd3169b7',1,'wxMaxima::ExtraMaximaArgs()'],['../classwxMaxima.html#a3e8b0edd0117a7f64a69c0e17c82ec52',1,'wxMaxima::ExtraMaximaArgs(const wxString &amp;args)']]],
-  ['extramaximaargs_178',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]],
+  ['extramaximaargs_177',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]],
+  ['extramaximaargs_178',['ExtraMaximaArgs',['../classwxMaxima.html#a2f0f0d79dfcb0df2455c1de2fd3169b7',1,'wxMaxima::ExtraMaximaArgs()'],['../classwxMaxima.html#a3e8b0edd0117a7f64a69c0e17c82ec52',1,'wxMaxima::ExtraMaximaArgs(const wxString &amp;args)']]],
   ['extrasymbols_179',['ExtraSymbols',['../classSymbolShortcutsPanel.html#a268575b451026bb2278126558554e534',1,'SymbolShortcutsPanel']]]
 ];

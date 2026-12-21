@@ -64,9 +64,12 @@ var searchData=
   ['mcptools_61',['McpTools',['../classMcpTools.html',1,'']]],
   ['md5_5fctx_62',['MD5_CTX',['../structMD5__CTX.html',1,'']]],
   ['memgrp_5ftest_63',['Memgrp_Test',['../classMemgrp__Test.html',1,'']]],
-  ['messagebuilder_64',['MessageBuilder',['../structCatch_1_1MessageBuilder.html',1,'Catch']]],
-  ['messageinfo_65',['MessageInfo',['../structCatch_1_1MessageInfo.html',1,'Catch']]],
-  ['messagestream_66',['MessageStream',['../structCatch_1_1MessageStream.html',1,'Catch']]],
-  ['mux_5fusing_5fwith_67',['mux_using_with',['../classmux__using__with.html',1,'']]],
-  ['myapp_68',['MyApp',['../classMyApp.html',1,'']]]
+  ['menuentry_64',['MenuEntry',['../structwxm_1_1MenuEntry.html',1,'wxm']]],
+  ['menushortcut_65',['MenuShortcut',['../structwxm_1_1MenuShortcut.html',1,'wxm']]],
+  ['menushortcutspanel_66',['MenuShortcutsPanel',['../classMenuShortcutsPanel.html',1,'']]],
+  ['messagebuilder_67',['MessageBuilder',['../structCatch_1_1MessageBuilder.html',1,'Catch']]],
+  ['messageinfo_68',['MessageInfo',['../structCatch_1_1MessageInfo.html',1,'Catch']]],
+  ['messagestream_69',['MessageStream',['../structCatch_1_1MessageStream.html',1,'Catch']]],
+  ['mux_5fusing_5fwith_70',['mux_using_with',['../classmux__using__with.html',1,'']]],
+  ['myapp_71',['MyApp',['../classMyApp.html',1,'']]]
 ];
