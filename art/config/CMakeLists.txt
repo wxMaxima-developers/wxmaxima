@@ -12,6 +12,7 @@ set(IMAGE_FILES
         accessibility
         ai-chat
         toolbar
+        keyboard
         page-settings
 )
 

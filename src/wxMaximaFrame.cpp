@@ -40,6 +40,7 @@
 #include "Dirstructure.h"
 #include "EmbeddedHelp.h"
 #include "MenuHelpString.h"
+#include "MenuShortcuts.h"
 #include <string>
 #include <memory>
 #include <algorithm>
@@ -130,8 +131,9 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                                        EventIDs::menu_interrupt_id); // Standard on the Mac
   entries.emplace_back(wxACCEL_NORMAL, WXK_F1, wxID_HELP);
   entries.emplace_back(wxACCEL_NORMAL, WXK_F11, EventIDs::menu_fullscreen);
-  wxAcceleratorTable accel(entries.size(), entries.data());
-  SetAcceleratorTable(accel);
+  m_extraAccelerators = std::move(entries);
+  ApplyMenuShortcuts();
+  Bind(wxEVT_CHAR_HOOK, &wxMaximaFrame::OnMenuShortcutKey, this);
 
   wxLogMessage(_("wxMaxima version %s"), WXMAXIMA_VERSION);
 #ifdef __WXMSW__
@@ -2604,6 +2606,40 @@ void wxMaximaFrame::HideAllSidebars(wxCommandEvent &WXUNUSED(ev)) {
     m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_attachments]).Hide();
   AuiManagerUpdate();
 }
+void wxMaximaFrame::ApplyMenuShortcuts() {
+  m_menuShortcuts = m_configuration.MenuShortcuts();
+  const auto &shortcuts = m_menuShortcuts;
+  wxm::ApplyMenuShortcuts(m_MenuBar, shortcuts, m_defaultMenuShortcuts);
+  const auto accelerators = wxm::WithoutUserShortcuts(m_extraAccelerators, shortcuts);
+  SetAcceleratorTable(wxAcceleratorTable(static_cast<int>(accelerators.size()),
+                                         accelerators.data()));
+}
+
+void wxMaximaFrame::OnMenuShortcutKey(wxKeyEvent &event) {
+  event.Skip();
+  if (m_menuShortcuts.empty() || !m_MenuBar)
+    return;
+  const wxm::KeyAction action =
+    wxm::ActionForKey(m_menuShortcuts, m_defaultMenuShortcuts,
+                      wxm::ShortcutFromKeyEvent(event));
+  if (action.kind == wxm::KeyAction::pass)
+    return;
+  event.Skip(false);
+  if (action.kind == wxm::KeyAction::swallow)
+    return;
+  wxMenuItem *item = m_MenuBar->FindItem(action.id);
+  // A greyed-out entry doesn't run from its accelerator either
+  if (!item || !item->IsEnabled())
+    return;
+  wxCommandEvent menuEvent(wxEVT_MENU, action.id);
+  menuEvent.SetEventObject(this);
+  if (item->IsCheckable()) {
+    item->Check(!item->IsChecked());
+    menuEvent.SetInt(item->IsChecked() ? 1 : 0);
+  }
+  ProcessWindowEvent(menuEvent);
+}
+
 void wxMaximaFrame::AuiManagerUpdate() {
   m_manager.Update();
   // The attachments sidebar does no work at all while it is hidden; every

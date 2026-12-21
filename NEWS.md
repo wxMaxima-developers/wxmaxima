@@ -48,6 +48,11 @@
 
 ## New
 
+- Every menu entry can be given a keyboard shortcut of one's own, or have
+  its shortcut taken away, in the new "Keyboard shortcuts" tab of the
+  configuration dialog -- "Merge Cells" and "Divide Cell", for example,
+  which have none by default (GH #490). The menus show the chosen
+  shortcuts, and a shortcut the user chose wins over a default one.
 - A right-click on an entry of the "Attachments and Plots" sidebar (or the
   menu key) opens a context menu: a plot or image can be copied, saved or
   shown enlarged, an animation copied as an animation, and for every entry

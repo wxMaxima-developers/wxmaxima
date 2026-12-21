@@ -1535,6 +1535,8 @@ void Worksheet::OnMouseRightDown(wxMouseEvent &event) {
 
   PopulateWorksheetContextMenu(*this, popupMenu, downx, downy,
                                clickInSelection);
+  // Shows the shortcuts the user gave these entries (GH #490)
+  wxm::ApplyMenuShortcuts(&popupMenu, m_configuration->MenuShortcuts());
 
   // create menu if we have any items
   if (popupMenu.GetMenuItemCount() > 0) {
@@ -1568,6 +1570,7 @@ void Worksheet::OnContextMenuKey(wxContextMenuEvent &event) {
 
   wxMenu popupMenu;
   PopulateWorksheetContextMenu(*this, popupMenu, where.x, where.y, true);
+  wxm::ApplyMenuShortcuts(&popupMenu, m_configuration->MenuShortcuts());
   if (popupMenu.GetMenuItemCount() > 0) {
     m_inPopupMenu = true;
     if (HasCapture())

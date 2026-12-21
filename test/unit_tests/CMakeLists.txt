@@ -1604,6 +1604,18 @@ if(TARGET wxmTestApp)
     add_test(NAME SymbolShortcutsPanel
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SymbolShortcutsPanel>")
 
+    # Keyboard shortcuts the user gives menu entries (GH #490): the stored
+    # list, the stable names of the menu ids, a real menu bar and the
+    # configuration dialogue's "Keyboard shortcuts" tab.
+    add_executable(test_MenuShortcuts
+        test_MenuShortcuts.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_MenuShortcuts PUBLIC cxx_std_20)
+    target_link_libraries(test_MenuShortcuts PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME MenuShortcuts
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MenuShortcuts>")
+
     # Drives a real BTextCtrl to guard the last-active-text-control tracking
     # (which text control the sidebars' symbol buttons type into). It was a raw
     # pointer in Configuration that a destroyed control could not unregister

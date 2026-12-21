@@ -37,6 +37,7 @@
 #include "Styles.h"
 #include "TextExtentCache.h"
 #include "SymbolShortcuts.h"
+#include "MenuShortcuts.h"
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -1069,6 +1070,16 @@ public:
   */
   void WriteSymbolShortcuts() const;
 
+  /*! The keyboard shortcuts the user gave menu entries (GH #490).
+
+    Stored as one string ("command<TAB>shortcut" per line, see
+    wxm::SerializeMenuShortcuts()), like SymbolShortcuts().
+  */
+  std::vector<wxm::MenuShortcut> MenuShortcuts() const
+    {return wxm::ParseMenuShortcuts(m_menuShortcuts);}
+  void MenuShortcuts(const std::vector<wxm::MenuShortcut> &shortcuts)
+    {m_menuShortcuts = wxm::SerializeMenuShortcuts(shortcuts);}
+
   //! Notify the user if maxima is idle?
   bool NotifyIfIdle() const
     { return m_notifyIfIdle; }
@@ -2078,6 +2089,8 @@ private:
   wxString m_symbolPaneAdditionalChars;
   //! See SymbolShortcuts()
   wxString m_symbolShortcuts;
+  //! See MenuShortcuts()
+  wxString m_menuShortcuts;
   Appearance m_appearance = Appearance::followSystem;
   long m_recentItems;
   int m_bitmapScale;
