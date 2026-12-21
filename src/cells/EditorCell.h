@@ -113,7 +113,8 @@ public:
   // selection was set without the selection being updated.
   void SetSelection(size_t start, size_t end){m_selectionStart = ClampToText(start); m_selectionEnd = ClampToText(end); UpdateSelectionString();}
   bool SelectionActive() const {return m_selectionStart != m_selectionEnd;}
-  void ClearSelection() {SelectionEnd(SelectionEnd());}
+  //! Drop the selection, leaving the cursor where the selection ended.
+  void ClearSelection() {CursorPosition(SelectionEnd());}
   void SelectionStart(size_t start) {m_selectionStart = ClampToText(start); UpdateSelectionString();}
   void SelectionEnd(size_t end) {m_selectionEnd = ClampToText(end); UpdateSelectionString();}
   size_t SelectionStart() const {return std::min(m_selectionStart, m_text.Length());}
