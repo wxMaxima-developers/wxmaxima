@@ -59,6 +59,17 @@ public:
     m_itemTimer.Bind(wxEVT_TIMER, &MaximaProcessManager::OnItemTimer, this);
   }
 
+  /*! Holds back what Maxima sends, or lets it through again
+
+    While held, everything Maxima sends waits in the queue; releasing it
+    handles the queue as soon as the event loop gets to it. Only used to
+    record an animated screenshot (ScreenshotRecorder): a frame taken a
+    fixed time after a key that started a calculation would otherwise show
+    the result on a fast machine and the cell still being evaluated on a
+    slow one, so the same scene gave a different picture from run to run.
+  */
+  void HoldItems(bool hold);
+
   //! Remember a running child Maxima's (group-leader) PID so a
   //! signal/crash handler can kill it. Async-signal-safe; no-op on Windows.
   static void RegisterChildMaxima(long pid);
@@ -200,6 +211,8 @@ private:
     See Interrupt() for why. Plain text (error messages, the interrupt's own
     message, Maxima's questions) is still shown. */
   bool m_skipOutputUntilPrompt = false;
+  //! Set by HoldItems(): ProcessItems() leaves the queue alone
+  bool m_holdItems = false;
   //! How many items m_skipOutputUntilPrompt dropped so far
   long m_skippedOutputItems = 0;
   //! Ends m_skipOutputUntilPrompt, and tells the user what was dropped
