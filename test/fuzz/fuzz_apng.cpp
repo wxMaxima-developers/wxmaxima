@@ -85,9 +85,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   }
 
   int delayMs = 0;
-  const std::vector<wxImage> equal = wxm::EqualDelayFrames(frames, delayMs);
+  const std::vector<wxImage> evened = wxm::EqualDelayFrames(frames, delayMs);
   Check(delayMs > 0, "EqualDelayFrames() returned no delay");
-  Check(equal.size() >= frames.size() && equal.size() <= wxm::apngMaxFrames,
+  Check(evened.size() >= frames.size() && evened.size() <= wxm::apngMaxFrames,
         "EqualDelayFrames() lost frames or made too many");
 
   // What our own writer makes of the frames reads back as the same

@@ -174,7 +174,7 @@ bool SamePixels(const wxImage &a, const wxImage &b) {
   if (a.GetSize() != b.GetSize())
     return false;
   const std::size_t n = static_cast<std::size_t>(a.GetWidth()) * static_cast<std::size_t>(a.GetHeight());
-  return std::equal(a.GetData(), a.GetData() + 3 * n, b.GetData());
+  return std::equal(a.GetData(), a.GetData() + 3 * n, b.GetData(), b.GetData() + 3 * n);
 }
 
 } // namespace
