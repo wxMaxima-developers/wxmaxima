@@ -41,6 +41,7 @@
 #include <wx/gdicmn.h>
 #include <wx/string.h>
 #include <wx/textfile.h>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -110,8 +111,17 @@ void AddLineToFile(wxTextFile &output, const wxString &s);
 void CalculateReorderedCellIndices(GroupCell *tree, int &cellIndex,
                                    std::vector<int> &cellMap);
 
-//! The RTF document header: font, color and stylesheet tables.
-wxString RTFStart(Configuration *configuration);
+/*! The RTF document header: font, color and stylesheet tables.
+
+  \param extraColors Colours (0xRRGGBB) to append to the colour table after
+         the styles' ones, for text the user coloured: the k-th of them
+         (counting from 1) is colour number RTFStyleColors() + k.
+*/
+wxString RTFStart(Configuration *configuration,
+                  const std::vector<std::uint32_t> &extraColors = {});
+
+//! How many colours RTFStart() puts into the colour table for the styles
+std::size_t RTFStyleColors();
 
 //! The RTF document footer matching RTFStart().
 wxString RTFEnd();

@@ -148,6 +148,7 @@ set(DIALOG_SOURCE_FILES
     TroubleshootingDialog.cpp
     SymbolShortcutDialog.cpp
     SymbolShortcutsPanel.cpp
+    MenuShortcutsPanel.cpp
     WorksheetPreview.cpp
 )
 list(TRANSFORM DIALOG_SOURCE_FILES PREPEND dialogs/)
@@ -211,6 +212,7 @@ set(SOURCE_FILES
     SvgBitmap.cpp
     SvgSize.cpp
     SymbolShortcuts.cpp
+    MenuShortcuts.cpp
     UiLanguages.cpp
     UnicodeNames.cpp
     SvgPanel.cpp

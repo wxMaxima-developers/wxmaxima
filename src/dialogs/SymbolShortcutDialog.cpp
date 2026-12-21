@@ -35,20 +35,29 @@ SymbolShortcutDialog::SymbolShortcutDialog(wxWindow *parent,
                                            const wxString &symbol,
                                            const wxString &currentShortcut,
                                            UsageLookup usage)
+  : SymbolShortcutDialog(
+      parent,
+      Texts{symbol, 3,
+            _("Press the keys that should type this symbol into the worksheet.\n"
+              "The combination needs Ctrl or Alt, or a function key.")},
+      currentShortcut, std::move(usage)) {}
+
+SymbolShortcutDialog::SymbolShortcutDialog(wxWindow *parent, const Texts &texts,
+                                           const wxString &currentShortcut,
+                                           UsageLookup usage)
   : wxDialog(parent, wxID_ANY, _("Keyboard shortcut"), wxDefaultPosition,
              wxDefaultSize, wxDEFAULT_DIALOG_STYLE),
     m_shortcut(currentShortcut), m_usage(std::move(usage)) {
   wxBoxSizer *vbox = new wxBoxSizer(wxVERTICAL);
   const int border = 8 * GetContentScaleFactor();
 
-  wxStaticText *symbolText = new wxStaticText(this, wxID_ANY, symbol);
-  symbolText->SetFont(symbolText->GetFont().Scaled(3));
-  vbox->Add(symbolText, wxSizerFlags().Center().Border(wxALL, border));
+  // A "&" in a symbol or a menu entry is text, not a mnemonic
+  wxStaticText *headingText =
+    new wxStaticText(this, wxID_ANY, wxControl::EscapeMnemonics(texts.heading));
+  headingText->SetFont(headingText->GetFont().Scaled(texts.headingScale));
+  vbox->Add(headingText, wxSizerFlags().Center().Border(wxALL, border));
 
-  vbox->Add(new wxStaticText(
-              this, wxID_ANY,
-              _("Press the keys that should type this symbol into the worksheet.\n"
-                "The combination needs Ctrl or Alt, or a function key.")),
+  vbox->Add(new wxStaticText(this, wxID_ANY, texts.prompt),
             wxSizerFlags().Border(wxLEFT | wxRIGHT, border));
 
   m_shortcutText = new wxStaticText(this, wxID_ANY, wxEmptyString);

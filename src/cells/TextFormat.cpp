@@ -25,6 +25,7 @@
 
 #include "TextFormat.h"
 #include <algorithm>
+#include <optional>
 #include <wx/tokenzr.h>
 #include <wx/wxcrt.h>
 #include <wx/xml/xml.h>
@@ -185,6 +186,74 @@ void DiffRegion(const wxString &oldText, const Formats &oldFormats,
   }
 }
 } // namespace
+
+wxString ColorToString(std::uint32_t rgb) {
+  return wxString::Format(wxS("#%06lx"), static_cast<unsigned long>(rgb & 0xFFFFFFu));
+}
+
+bool ParseColor(const wxString &text, std::uint32_t &rgb) {
+  wxString value = text;
+  value.Trim().Trim(false);
+  value.MakeLower();
+  if (value.StartsWith(wxS("#"))) {
+    const wxString hex = value.Mid(1);
+    unsigned long number = 0;
+    if (hex.IsEmpty() || !hex.ToULong(&number, 16) ||
+        (hex.find_first_not_of(wxS("0123456789abcdef")) != wxString::npos))
+      return false;
+    if (hex.Length() == 6) {
+      rgb = static_cast<std::uint32_t>(number);
+      return true;
+    }
+    if (hex.Length() == 3) {
+      // #abc means #aabbcc
+      const std::uint32_t r = (number >> 8) & 0xF, g = (number >> 4) & 0xF, b = number & 0xF;
+      rgb = (r * 0x11 << 16) | (g * 0x11 << 8) | (b * 0x11);
+      return true;
+    }
+    return false;
+  }
+  if (value.StartsWith(wxS("rgb"))) {
+    // rgb(r, g, b) or rgba(r, g, b, a); the alpha is ignored.
+    const wxString args = value.AfterFirst(wxS('(')).BeforeLast(wxS(')'));
+    wxStringTokenizer tokens(args, wxS(", /"), wxTOKEN_STRTOK);
+    std::uint32_t result = 0;
+    for (int i = 0; i < 3; ++i) {
+      if (!tokens.HasMoreTokens())
+        return false;
+      wxString token = tokens.GetNextToken();
+      double component = 0;
+      if (token.EndsWith(wxS("%"))) {
+        token.RemoveLast();
+        if (!token.ToCDouble(&component))
+          return false;
+        component = component * 255.0 / 100.0;
+      } else if (!token.ToCDouble(&component))
+        return false;
+      component = std::clamp(component, 0.0, 255.0);
+      result = (result << 8) | static_cast<std::uint32_t>(component + 0.5);
+    }
+    rgb = result;
+    return true;
+  }
+  static const struct {
+    const wxStringCharType *name;
+    std::uint32_t rgb;
+  } names[] = {
+    {wxS("black"), 0x000000},  {wxS("silver"), 0xc0c0c0}, {wxS("gray"), 0x808080},
+    {wxS("grey"), 0x808080},   {wxS("white"), 0xffffff},  {wxS("maroon"), 0x800000},
+    {wxS("red"), 0xff0000},    {wxS("purple"), 0x800080}, {wxS("fuchsia"), 0xff00ff},
+    {wxS("magenta"), 0xff00ff}, {wxS("green"), 0x008000}, {wxS("lime"), 0x00ff00},
+    {wxS("olive"), 0x808000},  {wxS("yellow"), 0xffff00}, {wxS("navy"), 0x000080},
+    {wxS("blue"), 0x0000ff},   {wxS("teal"), 0x008080},   {wxS("aqua"), 0x00ffff},
+    {wxS("cyan"), 0x00ffff},   {wxS("orange"), 0xffa500}};
+  for (const auto &name : names)
+    if (value == name.name) {
+      rgb = name.rgb;
+      return true;
+    }
+  return false;
+}
 
 Format FormatForInsertionAt(const wxString &text, const Formats &formats,
                             std::size_t pos) {
@@ -354,6 +423,43 @@ wxString LineAttributes(const wxString &text, const Formats &formats,
     if (!ranges.IsEmpty())
       retval += wxS(" ") + wxString(f.attribute) + wxS("=\"") + ranges + wxS("\"");
   }
+
+  // The text colour: each run of equally coloured characters with its colour
+  wxString colors;
+  std::size_t pos = lineStart;
+  while (pos < lineEnd) {
+    if (!IsColored(formats[pos])) {
+      ++pos;
+      continue;
+    }
+    const std::uint32_t rgb = ColorOf(formats[pos]);
+    std::size_t end = pos;
+    while ((end < lineEnd) && IsColored(formats[end]) && (ColorOf(formats[end]) == rgb))
+      ++end;
+    if (!colors.IsEmpty())
+      colors += wxS(",");
+    colors += wxString::Format(wxS("%lu-%lu:"),
+                               static_cast<unsigned long>(CodePointsBefore(text, lineStart, pos)),
+                               static_cast<unsigned long>(CodePointsBefore(text, lineStart, end))) +
+      ColorToString(rgb);
+    pos = end;
+  }
+  if (!colors.IsEmpty())
+    retval += wxS(" color=\"") + colors + wxS("\"");
+  return retval;
+}
+
+std::vector<ColorRange> ParseColorRanges(const wxString &ranges) {
+  std::vector<ColorRange> retval;
+  wxStringTokenizer tokens(ranges, wxS(","));
+  while (tokens.HasMoreTokens()) {
+    const wxString token = tokens.GetNextToken().Trim().Trim(false);
+    std::uint32_t rgb = 0;
+    if (!ParseColor(token.AfterFirst(wxS(':')), rgb))
+      continue;
+    for (const auto &range : ParseRanges(token.BeforeFirst(wxS(':'))))
+      retval.push_back({range.first, range.second, rgb});
+  }
   return retval;
 }
 
@@ -372,77 +478,60 @@ std::vector<std::pair<std::size_t, std::size_t>> ParseRanges(const wxString &ran
 }
 
 namespace {
-void ReadChildren(const wxXmlNode *node, Format format, wxString &text,
-                  Formats &formats) {
-  for (; node != nullptr; node = node->GetNext()) {
-    switch (node->GetType()) {
-    case wxXML_TEXT_NODE:
-    case wxXML_CDATA_SECTION_NODE: {
-      const wxString& content = node->GetContent();
-      text += content;
-      formats.resize(text.Length(), format);
-      break;
-    }
-    case wxXML_ELEMENT_NODE:
-      // An unknown tag adds no format, but its text is kept.
-      ReadChildren(node->GetChildren(), WithFlag(format, FlagForTag(node->GetName())),
-                   text, formats);
-      break;
-    default:
-      break;
-    }
-  }
-}
-} // namespace
-
-void ReadLine(const wxXmlNode *line, wxString &text, Formats &formats,
-              wxString *unknownAttributes) {
-  if (!line)
-    return;
-  const std::size_t lineStart = text.Length();
-  formats.resize(lineStart, None);
-  ReadChildren(line->GetChildren(), None, text, formats);
-
-  for (const wxXmlAttribute *attr = line->GetAttributes(); attr != nullptr;
-       attr = attr->GetNext()) {
-    const Format flag = FlagForAttribute(attr->GetName());
-    if (flag == None) {
-      if (unknownAttributes)
-        *unknownAttributes += wxS(" ") + attr->GetName() + wxS("=\"") +
-          EscapeAttribute(attr->GetValue()) + wxS("\"");
-      continue;
-    }
-    for (const auto &range : ParseRanges(attr->GetValue())) {
-      const std::size_t start = IndexOfCodePoint(text, lineStart, range.first);
-      const std::size_t end = IndexOfCodePoint(text, lineStart, range.second);
-      for (std::size_t i = start; i < end; ++i)
-        formats[i] = WithFlag(formats[i], flag);
-    }
-  }
-}
-
-namespace {
 //! What an element does to the format of the text inside it
 struct FormatChange {
   wxString tag;
   Format set = None;
   Format clear = None;
+  /*! If set, the colour the text inside gets: WithColor(None, rgb) or, to
+    switch back to the style's colour, None. */
+  std::optional<Format> color;
 };
+
+//! The format text formatted as format gets inside an element that does change
+Format Apply(Format format, const FormatChange &change) {
+  format &= static_cast<Format>(~change.clear);
+  for (Format flag = 1; flag != 0 && flag <= Subscript; flag <<= 1)
+    if (change.set & flag)
+      format = WithFlag(format, flag);
+  if (change.color)
+    format = static_cast<Format>(WithoutColor(format) | *change.color);
+  return format;
+}
 
 //! The format text inside all of these elements gets
 Format FormatOf(const std::vector<FormatChange> &stack) {
   Format format = None;
-  for (const auto &change : stack) {
-    format &= static_cast<Format>(~change.clear);
-    for (Format flag = 1; flag != 0 && flag <= Subscript; flag <<= 1)
-      if (change.set & flag)
-        format = WithFlag(format, flag);
-  }
+  for (const auto &change : stack)
+    format = Apply(format, change);
   return format;
 }
 
+/*! Sets the colour a color attribute or CSS property asks for in change.
+
+  \param blackIsDefault Read black as "the default colour": Word, LibreOffice
+         and Google Docs mark nearly every run of text they put on the
+         clipboard as black, which would make pasted text unreadable once the
+         worksheet switches to dark mode.
+*/
+void ReadColor(const wxString &value, FormatChange &change, bool blackIsDefault) {
+  const wxString lower = wxString(value).Trim().Trim(false).Lower();
+  if ((lower == wxS("inherit")) || (lower == wxS("initial")) ||
+      (lower == wxS("currentcolor")) || (lower == wxS("windowtext"))) {
+    change.color = None;
+    return;
+  }
+  std::uint32_t rgb = 0;
+  if (!ParseColor(lower, rgb))
+    return;
+  if (blackIsDefault && (rgb == 0))
+    change.color = None;
+  else
+    change.color = WithColor(None, rgb);
+}
+
 //! Adds what a CSS style attribute says about our formats to change
-void ReadStyle(const wxString &style, FormatChange &change) {
+void ReadStyle(const wxString &style, FormatChange &change, bool blackIsDefault) {
   auto set = [&change](Format flag) {
     change.set |= flag;
     change.clear &= static_cast<Format>(~flag);
@@ -479,7 +568,9 @@ void ReadStyle(const wxString &style, FormatChange &change) {
         set(Underline);
       if (value.Contains(wxS("line-through")))
         set(Strikethrough);
-    } else if (property == wxS("vertical-align")) {
+    } else if (property == wxS("color"))
+      ReadColor(value, change, blackIsDefault);
+    else if (property == wxS("vertical-align")) {
       if (value == wxS("super"))
         set(Superscript);
       else if (value == wxS("sub"))
@@ -568,6 +659,43 @@ bool IsVoidElement(const wxString &tag) {
   return false;
 }
 
+/*! The value of the attribute name in the text of an HTML start tag.
+
+  \param tagText What is between "<" and ">", the tag name included.
+*/
+bool TagAttribute(const wxString &tagText, const wxString &name, wxString &result) {
+  const wxString lowerTag = tagText.Lower();
+  std::size_t pos = 0;
+  while ((pos = lowerTag.find(name, pos)) != wxString::npos) {
+    const bool startsWord = (pos > 0) && IsHTMLSpace(lowerTag[pos - 1]);
+    pos += name.Length();
+    std::size_t eq = pos;
+    while ((eq < lowerTag.Length()) && IsHTMLSpace(lowerTag[eq]))
+      ++eq;
+    if (!startsWord || (eq >= lowerTag.Length()) || (lowerTag[eq] != '='))
+      continue;
+    std::size_t valueStart = eq + 1;
+    while ((valueStart < tagText.Length()) && IsHTMLSpace(tagText[valueStart]))
+      ++valueStart;
+    if (valueStart >= tagText.Length())
+      return false;
+    std::size_t valueEnd;
+    if ((tagText[valueStart] == '"') || (tagText[valueStart] == '\'')) {
+      valueEnd = tagText.find(tagText[valueStart], valueStart + 1);
+      ++valueStart;
+    } else {
+      valueEnd = valueStart;
+      while ((valueEnd < tagText.Length()) && !IsHTMLSpace(tagText[valueEnd]))
+        ++valueEnd;
+    }
+    result = tagText.Mid(valueStart, (valueEnd == wxString::npos)
+                                       ? wxString::npos
+                                       : valueEnd - valueStart);
+    return true;
+  }
+  return false;
+}
+
 //! Elements whose start and end end the current line
 bool IsBlockElement(const wxString &tag) {
   static const wxString blocks[] = {
@@ -580,6 +708,76 @@ bool IsBlockElement(const wxString &tag) {
   return false;
 }
 } // namespace
+
+namespace {
+void ReadChildren(const wxXmlNode *node, Format format, wxString &text,
+                  Formats &formats) {
+  // The tags we understand inside a <line> (see TextFormat.h), and the colour
+  // a color or style attribute of any element asks for.
+  auto formatInside = [format](const wxXmlNode *element) {
+    FormatChange change;
+    change.set = FlagForTag(element->GetName());
+    wxString value;
+    if (element->GetAttribute(wxS("color"), &value))
+      ReadColor(value, change, false);
+    if (element->GetAttribute(wxS("style"), &value))
+      ReadStyle(value, change, false);
+    return Apply(format, change);
+  };
+  for (; node != nullptr; node = node->GetNext()) {
+    switch (node->GetType()) {
+    case wxXML_TEXT_NODE:
+    case wxXML_CDATA_SECTION_NODE: {
+      const wxString& content = node->GetContent();
+      text += content;
+      formats.resize(text.Length(), format);
+      break;
+    }
+    case wxXML_ELEMENT_NODE:
+      // An unknown tag adds no format, but its text is kept.
+      ReadChildren(node->GetChildren(), formatInside(node), text, formats);
+      break;
+    default:
+      break;
+    }
+  }
+}
+} // namespace
+
+void ReadLine(const wxXmlNode *line, wxString &text, Formats &formats,
+              wxString *unknownAttributes) {
+  if (!line)
+    return;
+  const std::size_t lineStart = text.Length();
+  formats.resize(lineStart, None);
+  ReadChildren(line->GetChildren(), None, text, formats);
+
+  for (const wxXmlAttribute *attr = line->GetAttributes(); attr != nullptr;
+       attr = attr->GetNext()) {
+    if (attr->GetName() == wxS("color")) {
+      for (const auto &range : ParseColorRanges(attr->GetValue())) {
+        const std::size_t start = IndexOfCodePoint(text, lineStart, range.start);
+        const std::size_t end = IndexOfCodePoint(text, lineStart, range.end);
+        for (std::size_t i = start; i < end; ++i)
+          formats[i] = WithColor(formats[i], range.rgb);
+      }
+      continue;
+    }
+    const Format flag = FlagForAttribute(attr->GetName());
+    if (flag == None) {
+      if (unknownAttributes)
+        *unknownAttributes += wxS(" ") + attr->GetName() + wxS("=\"") +
+          EscapeAttribute(attr->GetValue()) + wxS("\"");
+      continue;
+    }
+    for (const auto &range : ParseRanges(attr->GetValue())) {
+      const std::size_t start = IndexOfCodePoint(text, lineStart, range.first);
+      const std::size_t end = IndexOfCodePoint(text, lineStart, range.second);
+      for (std::size_t i = start; i < end; ++i)
+        formats[i] = WithFlag(formats[i], flag);
+    }
+  }
+}
 
 void ReadHTML(const wxString &html, wxString &text, Formats &formats) {
   text.clear();
@@ -698,37 +896,13 @@ void ReadHTML(const wxString &html, wxString &text, Formats &formats) {
       FormatChange change;
       change.tag = tag;
       change.set = FlagForTag(tag);
-      // The style attribute, if there is one
-      const wxString lowerTag = tagText.Lower();
-      std::size_t pos = 0;
-      while ((pos = lowerTag.find(wxS("style"), pos)) != wxString::npos) {
-        const bool startsWord = (pos > 0) && IsHTMLSpace(lowerTag[pos - 1]);
-        pos += 5;
-        std::size_t eq = pos;
-        while ((eq < lowerTag.Length()) && IsHTMLSpace(lowerTag[eq]))
-          ++eq;
-        if (!startsWord || (eq >= lowerTag.Length()) || (lowerTag[eq] != '='))
-          continue;
-        std::size_t valueStart = eq + 1;
-        while ((valueStart < tagText.Length()) && IsHTMLSpace(tagText[valueStart]))
-          ++valueStart;
-        if (valueStart >= tagText.Length())
-          break;
-        std::size_t valueEnd;
-        if ((tagText[valueStart] == '"') || (tagText[valueStart] == '\'')) {
-          valueEnd = tagText.find(tagText[valueStart], valueStart + 1);
-          ++valueStart;
-        } else {
-          valueEnd = valueStart;
-          while ((valueEnd < tagText.Length()) && !IsHTMLSpace(tagText[valueEnd]))
-            ++valueEnd;
-        }
-        wxString style = tagText.Mid(valueStart, (valueEnd == wxString::npos)
-                                                   ? wxString::npos
-                                                   : valueEnd - valueStart);
-        style.Replace(wxS("&quot;"), wxS("\""));
-        ReadStyle(style, change);
-        break;
+      // The colour of a <font color=...>, and the CSS of any element
+      wxString value;
+      if (TagAttribute(tagText, wxS("color"), value))
+        ReadColor(value, change, true);
+      if (TagAttribute(tagText, wxS("style"), value)) {
+        value.Replace(wxS("&quot;"), wxS("\""));
+        ReadStyle(value, change, true);
       }
       if (tag == wxS("pre"))
         ++preDepth;

@@ -298,6 +298,8 @@ Text in a text cell, a title or a section heading can be made bold, italic, unde
 
 Superscript and subscript buttons work the same way: they make the text smaller and raise it above or lower it below the line, as in E = mc² or H₂O. A character cannot be both, so switching one of them on switches the other off. A line that contains a superscript, a subscript or a character that is taller than the font's usual ones, for example an emoji, gets as much additional room as it needs.
 
+The "Text color" button colors text the same way. Its arrow opens a menu of colors, "Other color..." for any color, and "Automatic", which gives the text the color of the cell's style back; the button itself then applies the color chosen last. Text in "Automatic" follows the switch between light and dark mode, while a chosen color stays as it is, so a dark color can be hard to read on a dark background. Older versions of wxMaxima show colored text in its normal color.
+
 The formatting is saved in `.wxmx` files. Older versions of _wxMaxima_ open such a file without the formatting but keep all of the text. `.wxm` files, the exports and the clipboard contain the text without its formatting.
 
 ### Attached files
@@ -308,7 +310,7 @@ Dropping a file onto the worksheet attaches it, too, at the place it was dropped
 
 Dragging files with the right mouse button instead shows a menu when they are dropped, which asks whether to attach them, insert their names, or -- if they all are worksheets or all images -- open them or insert them as images. Whether this works depends on the program the files are dragged from and on the system: Windows' Explorer drags with the right button, but on macOS and under Wayland the keys above are the way to choose.
 
-The sidebar _View → Sidebars → Attachments and Plots_ lists every file attached to the worksheet, with its size, and below that thumbnails of all its plots and images, folded-away ones included. Clicking an entry selects it in the worksheet and scrolls there, unfolding its section if it was folded. Double-clicking an attached file opens it, right-clicking it offers "Open Attachment" and "Save Attachment As..."; double-clicking a thumbnail shows the plot enlarged. A section without entries is hidden. The sidebar only does any work while it is open.
+The sidebar _View → Sidebars → Attachments and Plots_ lists every file attached to the worksheet, with its size, and below that thumbnails of all its plots and images, folded-away ones included. Clicking an entry selects it in the worksheet and scrolls there, unfolding its section if it was folded. Double-clicking an attached file opens it; double-clicking a thumbnail shows the plot enlarged. Right-clicking an entry offers "Open Attachment" and "Save Attachment As..." for a file, "Copy", "Save Image...", "Show Enlarged" (and "Copy Animation" for an animation) for a plot, and for both "Copy File Name" if the file name is known, "Copy File Path" if the full path of an image's file is known and the worksheet is set to save it, and "Copy position (UUID)". A section without entries is hidden. The sidebar only does any work while it is open.
 
 Older versions of _wxMaxima_ (26.12 and before) open such a worksheet and show a text cell instead of the attachment, which names the file and says that it cannot be opened there. If such a version saves the worksheet, the file is lost and only that text remains; to warn about this, they say the worksheet "was saved using a newer version of wxMaxima" when opening it. `.wxm` and `.mac` files cannot contain the file at all: they get the same text, as a comment. The HTML export contains the file as a link that downloads it; the other exports only name it.
 
@@ -319,6 +321,8 @@ Most hotkeys can be found in the text of the respective menus. Since they are ac
 - <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>DELETE</kbd> deletes a complete cell.
 - <kbd>CTRL</kbd>+<kbd>TAB</kbd> or <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>TAB</kbd> triggers the auto-completion mechanism.
 - <kbd>SHIFT</kbd>+<kbd>SPACE</kbd> inserts a non-breaking space.
+
+Any menu entry can be given a keyboard shortcut of your own, or have its shortcut taken away, in the "Keyboard shortcuts" tab of the configuration dialog (Edit -> Configure): double-click the entry and press the keys. A shortcut has to contain <kbd>Ctrl</kbd> or <kbd>Alt</kbd> or be a function key. Your shortcut wins over one another menu entry had by default, which then loses it, and the menus show it.
 
 ### Exploring output with the keyboard
 

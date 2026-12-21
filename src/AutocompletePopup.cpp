@@ -191,6 +191,11 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
         selection = 0;
       m_editor->InsertEscCommand(m_completions.at(selection));
     }
+    // Dismissing the popup must not leave the word it would have completed
+    // selected: the next key would replace it, so Backspace deleted the whole
+    // word instead of its last letter.
+    if (m_type != AutoComplete::esccommand)
+      m_editor->ClearSelection();
     m_parent->GetParent()->Refresh();
     if (!m_editor->IsActive())
       m_editor->ActivateCursor();

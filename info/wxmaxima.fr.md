@@ -521,6 +521,14 @@ exposant, un indice ou un caractère plus haut que ceux que la police
 contient habituellement, par exemple un émoji, reçoit autant d’espace
 supplémentaire qu’il lui en faut.
 
+The "Text color" button colors text the same way. Its arrow opens a menu of
+colors, "Other color..." for any color, and "Automatic", which gives the
+text the color of the cell's style back; the button itself then applies the
+color chosen last. Text in "Automatic" follows the switch between light and
+dark mode, while a chosen color stays as it is, so a dark color can be hard
+to read on a dark background. Older versions of wxMaxima show colored text
+in its normal color.
+
 La mise en forme est enregistrée dans les fichiers `.wxmx`. Les anciennes
 versions de _wxMaxima_ ouvrent un tel fichier sans la mise en forme mais
 conservent tout le texte. Les fichiers `.wxm`, les exports et le
@@ -530,7 +538,7 @@ presse-papiers contiennent le texte sans sa mise en forme.
 
 **Cellule → Joindre un fichier...** joint un fichier de n’importe quel type -- un PDF, un tableur, des données de mesure -- à la feuille de travail, sous la forme d’une cellule à part après le curseur. Le fichier est enregistré dans le fichier `.wxmx`, il voyage donc avec la feuille de travail. Un double-clic sur la pièce jointe l’ouvre avec le programme que votre système utilise pour ce type de fichier ; un clic droit propose « Ouvrir la pièce jointe » et « Enregistrer la pièce jointe sous... ». Les fichiers qui pourraient être des programmes ou des scripts (`.exe`, `.sh`, `.js`, fichiers Office avec macros, images disque, fichiers sans extension, ...) ne sont pas ouverts, seulement enregistrés, car une feuille de travail peut provenir de n’importe qui. Sous Windows, un fichier ouvert ou enregistré depuis une feuille de travail téléchargée garde la marque indiquant qu’il provient d’Internet ; Office, par exemple, l’ouvre donc toujours en mode protégé. Le texte saisi dans la ligne sous la pièce jointe en est la légende.
 
-Déposer un fichier sur la feuille de travail le joint aussi, à l’endroit où il a été déposé. Les feuilles de travail (`.wxm`, `.wxmx`, `.mac`) déposées ainsi sont ouvertes à la place, et les images (`.png`, `.jpg`, `.gif`, `.svg`, ...) deviennent des cellules d’image. En maintenant <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> sous macOS) pendant le dépôt, tous les fichiers sont joints, y compris ceux-là ; en maintenant <kbd>Maj</kbd>, le nom du fichier est inséré sous forme de texte, ce que fait aussi le dépôt d’un fichier `.txt`.
+Dropping a file onto the worksheet attaches it, too, at the place it was dropped. Worksheets (`.wxm`, `.wxmx`, `.mac`) dropped there are opened instead, and images (`.png`, `.jpg`, `.gif`, `.svg`, ...) become image cells. An animated GIF or animated PNG (APNG) becomes an animation. An animation plays all its frames at one speed, so an APNG frame that is meant to show longer than the others is repeated. Holding <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on macOS) while dropping attaches every file, those included; holding <kbd>Shift</kbd> inserts the file's name as text, which is also what dropping a `.txt` file does.
 
 Faire glisser des fichiers avec le bouton droit de la souris affiche à la
 place un menu lors du dépôt, qui demande s’il faut les joindre, insérer
@@ -539,6 +547,19 @@ images -- les ouvrir ou les insérer comme images. Cela dépend du programme
 depuis lequel les fichiers sont glissés et du système : l’Explorateur de
 Windows glisse avec le bouton droit, mais sous macOS et Wayland ce sont les
 touches ci-dessus qui permettent de choisir.
+
+The sidebar _View → Sidebars → Attachments and Plots_ lists every file
+attached to the worksheet, with its size, and below that thumbnails of all
+its plots and images, folded-away ones included. Clicking an entry selects
+it in the worksheet and scrolls there, unfolding its section if it was
+folded. Double-clicking an attached file opens it; double-clicking a
+thumbnail shows the plot enlarged. Right-clicking an entry offers "Open
+Attachment" and "Save Attachment As..." for a file, "Copy", "Save Image...",
+"Show Enlarged" (and "Copy Animation" for an animation) for a plot, and for
+both "Copy File Name" if the file name is known, "Copy File Path" if the
+full path of an image's file is known and the worksheet is set to save it,
+and "Copy position (UUID)". A section without entries is hidden. The sidebar
+only does any work while it is open.
 
 Les anciennes versions de _wxMaxima_ (26.12 et antérieures) ouvrent une
 telle feuille de travail et affichent à la place de la pièce jointe une
@@ -566,6 +587,8 @@ raccourcis ne sont pas documentés dans les menus :
   <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>TAB</kbd> déclenche le mécanisme de
   saisie automatique.
 - <kbd>SHIFT</kbd>+<kbd>SPACE</kbd> insère un espace insécable.
+
+Any menu entry can be given a keyboard shortcut of your own, or have its shortcut taken away, in the "Keyboard shortcuts" tab of the configuration dialog (Edit -> Configure): double-click the entry and press the keys. A shortcut has to contain <kbd>Ctrl</kbd> or <kbd>Alt</kbd> or be a function key. Your shortcut wins over one another menu entry had by default, which then loses it, and the menus show it.
 
 ### Explorer la sortie au clavier
 
@@ -987,11 +1010,11 @@ travail de _Maxima_. Les options de mot-clé facultatives sont :
 | `flavor` | `mathml` (par défaut), `mathjax`, `svg`, `bitmap` | manière dont les équations sont rendues dans la page exportée |
 | `wxmx`   | `false` (par défaut), `true`                     | intégrer une copie téléchargeable `.wxmx` de la session |
 
-Les images et la copie `.wxmx` sont écrites dans un dossier portant le nom
-du fichier HTML, suivi de `_htmlimg`. Si « Intégrer les images dans le
-fichier .html » est coché dans l’onglet Export de la boîte de dialogue de
-configuration, elles sont intégrées au fichier HTML, qui peut alors être
-envoyé par courriel en un seul fichier.
+The images and the `.wxmx` copy are written into a folder named after the
+HTML file, with `_htmlimg` appended. If "Embed images into the .html file"
+is checked in the Export tab of the configuration dialog, they are embedded
+into the HTML file instead, so it can be mailed as a single file. Animations
+are written as animated PNGs, which every current web browser plays.
 
 Les valeurs de `flavor` correspondent aux formats d’équations proposés par
 la boîte de dialogue graphique **Fichier → Exporter** : `mathml` produit une
@@ -1186,21 +1209,30 @@ wxdraw2d(
 
 ### Afficher un graphique en plein écran
 
-Un double-clic sur un graphique -- ou sur toute autre image, ou sur une
-animation -- l’ouvre dans une fenêtre séparée qui ne montre que le
-graphique, aussi grande que la fenêtre le permet, sans la feuille de
-travail, ses barres latérales ni ses barres d’outils ; un clic droit propose
-la même chose que « Agrandir ». Redimensionner la fenêtre redimensionne le
-graphique en conservant ses proportions. _F11_ ou un double-clic dans cette
-fenêtre la fait passer en plein écran et inversement ; _Échap_ quitte le
-plein écran, et appuyée une seconde fois ferme la fenêtre. Si _wxMaxima_
-affiche les graphiques en images vectorielles (voir « Créer des graphiques
-vectoriels » dans la boîte de dialogue de configuration), le graphique est
-redessiné à chaque taille et reste donc net même en plein écran ; une image
-bitmap est agrandie, ce qui la rend floue. La fenêtre montre une copie du
-graphique -- pour une animation, de l’image affichée à son ouverture --,
-elle n’est donc pas affectée quand le graphique est réévalué ou supprimé, et
-plusieurs fenêtres de ce type peuvent être ouvertes en même temps.
+Double-clicking a plot -- or any other image, or an animation -- opens it in
+a window of its own that shows nothing but the plot, as large as the window
+allows, without the worksheet, its sidebars or toolbars; right-clicking it
+offers the same as "Show Enlarged". Resizing the window resizes the plot,
+keeping its proportions. The buttons above the plot choose how it fills the
+window: _Fit window_ (_F_) shows all of it, _Fit width_ (_W_) makes it as
+wide as the window, to be scrolled up and down, and _Fit height_ (_H_) as
+tall as the window, to be scrolled sideways -- which is what a plot much
+wider than high, like a long time series, needs; there the mouse wheel
+scrolls sideways, too. The status bar says how much the plot is
+enlarged. Enlarging a plot cannot show more than was computed: a curve
+consists of the points Maxima computed it at, which `nticks` and
+`adapt_depth` (for surfaces `grid`, or `xu_grid` and `yv_grid` with `draw`)
+decide, so a curve that looks jagged when enlarged needs to be plotted again
+with a larger value; the status bar says so when the plot is enlarged
+noticeably. _F11_ or a double-click into that window switch it to full
+screen and back; _Escape_ leaves full screen, and pressed again closes the
+window. If _wxMaxima_ shows plots as scalable vector graphics (see "Create
+scalable plots" in the configuration dialog) the plot is drawn anew at every
+size, so it stays sharp even at full screen; a bitmap plot is enlarged,
+which gets blurry. The window shows a copy of the plot -- for an animation,
+of the frame that was shown when it was opened --, so it is unaffected when
+the plot is re-evaluated or deleted, and several such windows can be open at
+once.
 
 ### Des graphiques de meilleur qualité
 
@@ -1241,6 +1273,13 @@ associer le 3ᵉ paramètre à la molette de la souris. La commande
 graphiques et permet de basculer entre eux à l'aide d'un curseur situé en
 haut de l'écran. _WxMaxima_ permet d'exporter cette animation au format GIF
 animé.
+
+Right-clicking an animation and choosing "Save Animation..." saves it either
+as an animated PNG (APNG) or as an animated GIF, chosen by the file type in
+the dialog. An animated PNG keeps every colour and partial transparency,
+while a GIF is limited to 256 colours; every current web browser plays
+both. A program that doesn't know animated PNGs shows the frame the
+animation currently displays.
 
 Les deux premiers arguments de `with_slider_draw` sont le nom du paramètre
 qui varie entre les graphiques et une liste des valeurs prises par ce
@@ -1592,6 +1631,13 @@ sinon). Vous pouvez connaître leur emplacement avec la commande :
 - `wxplot_pngcairo` indique si _wxMaxima_ tente d’utiliser le terminal
   pngcairo de _Gnuplot_, qui offre davantage de styles de ligne et une
   meilleure qualité graphique générale.
+- `wxplot_usesvg` tells whether new embedded plots are made as scalable
+  vector graphics (SVG) instead of bitmaps. Its start value is the "Create
+  scalable plots" option of the configuration dialog, which is off by
+  default; _Plot/Scalable plots_ switches it for the current session. SVG
+  plots stay sharp at any zoom factor, but the SVG renderer cannot draw
+  every plot, and a build whose renderer cannot draw text offers neither the
+  option nor the menu entry.
 - `wxplot_size` définit la résolution des graphiques intégrés.
 - `wxchangedir` : sur la plupart des systèmes d’exploitation, _wxMaxima_
   définit automatiquement le répertoire de travail de _Maxima_ comme étant
@@ -2236,34 +2282,37 @@ certains arguments.
 - `-o` ou `--open=<fichier>` : ouvre le fichier spécifié en argument de
   cette option de la ligne de commande
 - `-e` ou `--eval` : évalue le fichier après l'avoir ouvert.
-- `-b` ou `--batch` : si un fichier est ouvert en ligne de commande, toutes
-  ses cellules sont évaluées et le fichier est ensuite enregistré. Cela peut
-  être utile, par exemple, si la session décrite dans le fichier amène
-  _Maxima_ à générer des fichiers de sortie. Le traitement en mode batch
-  s'arrête si _wxMaxima_ détecte une erreur émise par _Maxima_, et
-  s'interrompt au cas où _Maxima_ pose une question : la nature interactive
-  des mathématiques ne permet pas toujours un traitement entièrement
-  automatisé.
+- `-b` or `--batch`: If the command-line opens a file all cells in this file
+  are evaluated and the file is saved afterward. This is for example useful
+  if the session described in the file makes _Maxima_ generate output
+  files. Batch-processing will be stopped if _wxMaxima_ detects that
+  _Maxima_ has output an error and will exit if _Maxima_ asks a question no
+  scripted answer exists for: Mathematics is somewhat interactive by nature
+  so a completely interaction-free batch processing cannot always be
+  guaranteed. After an error _wxMaxima_ stays open, so that the user can
+  look at it; a script that runs _wxMaxima_ unattended should therefore also
+  pass `--exit-on-error`. Both the error and the question are also written
+  to stderr.
 - `-d` ou `--diff` : compare 2 ou 3 fichiers côte à côte avec la visionneuse
   de différences.
 - `--single_process` : ouvre toutes les feuilles de travail dans le même
   processus.
 - `--single_thread` : exécute toutes les tâches d’arrière-plan dans le fil
   principal.
-- `--logtostderr` : écrit aussi tous les messages « de débogage » de la barre latérale sur stderr.
-- `--pipe` : redirige les messages de Maxima vers stderr.
-- `--debug` : active des vérifications de débogage coûteuses.
-- `--exit-on-error` : ferme le programme à la moindre erreur de Maxima.
-- `--language=<lang>` : utilise cette langue pour l’interface utilisateur au lieu de celle configurée dans les paramètres, par exemple `de`, `pt_BR` ou `zh_CN`. Ce réglage n’est pas enregistré. Utile pour vérifier une traduction ou pour faire des captures d’écran d’un manuel traduit.
-- `-f` ou `--ini=<str>` : utilise le fichier d’initialisation passé en argument de cette option de la ligne de commande
-- `-u`, `--use-version=<str>` : utilise la version `<str>` de Maxima.
-- `-l`, `--lisp=<str>` : utilise un Maxima compilé avec le compilateur Lisp `<str>`.
-- `-X`, `--extra-args=<str>` : permet de spécifier des arguments supplémentaires pour Maxima
-- `-m` ou `--maxima=<str>` : permet de spécifier l’emplacement du binaire _maxima_
-- `--enableipc` : permet à Maxima de contrôler wxMaxima par communication inter-processus. À utiliser avec précaution.
-- `--screenshot=<file>` : évalue le fichier ouvert, enregistre une capture d’écran dans `<file>` une fois _Maxima_ inactif, puis quitte. Ce que montre la capture est lu dans le groupe `[Screenshot]` du fichier de configuration indiqué par `--ini`. Sert à faire les captures d’écran de ce manuel ; voir `info/screenshots/README.md` dans le code source de wxMaxima.
-- `--export=<file>` : exporte le fichier ouvert vers `<file>` puis quitte sans l’enregistrer. L’extension choisit le format : `.html`, `.tex`, `.typ`, `.pdf` ou `.mac`. Peut être donné plusieurs fois, par exemple `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Avec `--batch` ou `--eval`, le fichier est évalué avant d’être exporté ; `--batch` l’enregistre aussi, comme toujours.
-- `--wxmathml-lisp=<str>` : emplacement de wxMathML.lisp (si l’on ne veut pas utiliser celui intégré, principalement pour les développeurs).
+- `--logtostderr`:                 Log all "debug messages" sidebar messages to stderr, too.
+- `--pipe`:                        Pipe messages from Maxima to stderr.
+- `--debug`: Enable costly debug checks.
+- `--exit-on-error`:               Close the program with exit status 90 on any maxima error.
+- `--language=<lang>`: Use this language for the user interface instead of the one configured in the settings, for example `de`, `pt_BR` or `zh_CN`. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.
+- `-f` or `--ini=<str>`: Use the init file that was given as an argument to this command-line switch
+- `-u`, `--use-version=<str>`:     Use maxima version `<str>`.
+- `-l`, `--lisp=<str>`:              Use a Maxima compiled with Lisp compiler `<str>`.
+- `-X`, `--extra-args=<str>`:        Allows to specify extra Maxima arguments
+- `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
+- `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
+- `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 
 Certains systèmes d'exploitation peuvent utiliser un tiret long (—) au lieu
 d'un tiret court (-) devant les options en ligne de commande.

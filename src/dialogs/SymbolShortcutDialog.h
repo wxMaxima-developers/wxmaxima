@@ -57,6 +57,22 @@ public:
   SymbolShortcutDialog(wxWindow *parent, const wxString &symbol,
                        const wxString &currentShortcut, UsageLookup usage);
 
+  //! What the dialog says it records a shortcut for
+  struct Texts
+  {
+    //! What gets the shortcut: a symbol, or a menu entry's name
+    wxString heading;
+    //! How much larger than the dialog's font the heading is shown
+    double headingScale = 1.0;
+    //! What the user is asked to do
+    wxString prompt;
+  };
+  /*! Records a shortcut for something other than a symbol, a menu entry for
+    example (GH #490). The symbol constructor is a shorthand for this one.
+  */
+  SymbolShortcutDialog(wxWindow *parent, const Texts &texts,
+                       const wxString &currentShortcut, UsageLookup usage);
+
   /*! The recorded shortcut, in the raw form wxm::SymbolShortcut stores.
 
     Empty if the user removed the shortcut.

@@ -8,6 +8,18 @@
   draw anew (up to 300 s on GCL 2.7), and every lualatex test built
   LuaTeX's font database at the same time as the others. Both are now
   built once, before the tests that need them.
+- Pasting cells while the cursor is in a code cell no longer scrolls the
+  pasted cells out of sight, showing only the end of the output above them.
+  Bringing a cursor below the window into view now scrolls it to the
+  window's bottom edge instead of its top, which also makes moving the
+  horizontal cursor down past the window scroll a line, not a screenful.
+- 32-bit builds no longer freeze as soon as something is selected while a
+  code cell is on screen: the search for text equal to the selection, which
+  gets a pale highlight, never ended there.
+- Dismissing word completion (Ctrl+Tab, Ctrl+Space, Ctrl+K) with Escape,
+  or asking for it where nothing matches, left the word selected, so the
+  next key replaced the whole word: Backspace deleted it instead of its
+  last letter. `EditorCell::ClearSelection()` never cleared anything.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new
@@ -34,9 +46,33 @@
   unattended machine is never. That also hung about every second Windows
   CI run of the batch tests. `--batch` runs no longer show notifications
   at all.
+- Copied code cells no longer bring their plots and animations along when
+  pasted back into wxMaxima: like a formula, a plot shows what Maxima
+  answered where the cell was evaluated, and evaluating the pasted cell
+  draws it anew. A copied image cell still brings its image. Other programs
+  (RTF, bitmap, SVG, ...) still get the results.
 
 ## New
 
+- Text cells, titles and headings can have colored text: the new "Text
+  color" toolbar button colors the selection (or what is typed next); its
+  arrow chooses a preset color, any other color, or "Automatic" (the color
+  of the cell's style, which follows dark mode). The color is saved in the
+  .wxmx file and copied along with the text, also to other programs as RTF
+  and HTML; colors in HTML pasted from other programs are kept, except
+  black, which nearly every program marks all its text with. Older versions
+  show the text in its normal color.
+- Every menu entry can be given a keyboard shortcut of one's own, or have
+  its shortcut taken away, in the new "Keyboard shortcuts" tab of the
+  configuration dialog -- "Merge Cells" and "Divide Cell", for example,
+  which have none by default (GH #490). The menus show the chosen
+  shortcuts, and a shortcut the user chose wins over a default one.
+- A right-click on an entry of the "Attachments and Plots" sidebar (or the
+  menu key) opens a context menu: a plot or image can be copied, saved or
+  shown enlarged, an animation copied as an animation, and for every entry
+  its file name (when known), the full path of the file an image was loaded
+  from (only if the worksheet is set to save image file names) and its
+  position in the worksheet (UUID) can be copied.
 - The "Attachments and Plots" sidebar labels a plot with the name of the
   file it was drawn into, when draw()'s `file_name` named one (and an image
   shown with show_image() or inserted from a file with its file name). The

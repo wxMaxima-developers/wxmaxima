@@ -1024,7 +1024,13 @@ bool WorksheetExport::ExportToTypst(GroupCell *tree,
   return done;
 }
 
-wxString WorksheetExport::RTFStart(Configuration *configuration) {
+std::size_t WorksheetExport::RTFStyleColors() {
+  // Entry 0 is the "auto" colour; one entry per style follows.
+  return NUMBEROFSTYLES - 1;
+}
+
+wxString WorksheetExport::RTFStart(Configuration *configuration,
+                                   const std::vector<std::uint32_t> &extraColors) {
   // The beginning of the RTF document
   wxString document = wxS("{\\rtf1\\ansi\\deff0\n\n");
 
@@ -1043,6 +1049,11 @@ wxString WorksheetExport::RTFStart(Configuration *configuration) {
     else
       document += wxString::Format(wxS("\\red%i\\green%i\\blue%i;\n"), 0, 0, 0);
   }
+  for (const auto rgb : extraColors)
+    document += wxString::Format(wxS("\\red%lu\\green%lu\\blue%lu;\n"),
+                                 static_cast<unsigned long>((rgb >> 16) & 0xFF),
+                                 static_cast<unsigned long>((rgb >> 8) & 0xFF),
+                                 static_cast<unsigned long>(rgb & 0xFF));
   document += wxS("}\n\n");
 
   /* Our style sheet:

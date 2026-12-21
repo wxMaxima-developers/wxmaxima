@@ -208,16 +208,16 @@ public:
   */
   void RemoveOutput();
 
-  /*! Drop a code cell's output, except for its images and animations
+  /*! Drop a code cell's output, plots and animations included
 
-    Used for the copy of cells that goes onto the clipboard: a mathematical
-    result only says what Maxima answered where the cell was evaluated, and
-    pasted elsewhere it might not be what Maxima answers there. A plot or an
-    animation is kept, together with the label in front of it, since it is
-    expensive to make and doesn't mislead about what the input means.
-    Other cell types are left alone: an image cell's image is its content.
+    Used for the copy of cells that goes onto the clipboard for wxMaxima to
+    paste back. A code cell's output only says what Maxima answered where the
+    cell was evaluated, and pasted elsewhere it might not be what Maxima
+    answers there; that holds for a plot as much as for a formula, and
+    evaluating the pasted cell draws its plot anew. Other cell types are
+    left alone: an image cell's image is its content, not a result.
   */
-  void RemoveMathOutput();
+  void RemoveCodeOutput();
 
   AFontSize EditorFontSize() const;
 
