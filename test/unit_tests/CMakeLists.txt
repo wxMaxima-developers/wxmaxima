@@ -1274,6 +1274,16 @@ if(TARGET wxmTestApp)
     add_test(NAME OffscreenRedraw
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_OffscreenRedraw>")
 
+    # Pasted cells aren't scrolled out of sight.
+    add_executable(test_PasteScroll
+        test_PasteScroll.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PasteScroll PUBLIC cxx_std_20)
+    target_link_libraries(test_PasteScroll PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PasteScroll
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PasteScroll>")
+
     # The sample worksheet in the configuration dialog's Worksheet tab.
     add_executable(test_WorksheetPreview
         test_WorksheetPreview.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}

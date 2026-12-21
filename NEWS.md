@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- Pasting cells while the cursor is in a code cell no longer scrolls the
+  pasted cells out of sight, showing only the end of the output above them.
+  Bringing a cursor below the window into view now scrolls it to the
+  window's bottom edge instead of its top, which also makes moving the
+  horizontal cursor down past the window scroll a line, not a screenful.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new

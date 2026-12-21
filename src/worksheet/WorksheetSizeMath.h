@@ -224,6 +224,48 @@ inline ScrollCompensation ComputeScrollCompensation(int scrollUnitsY,
   return result;
 }
 
+/*! Where to scroll to, so that the top or the bottom of a cell is in view.
+
+  Scrolls as little as it takes: a point already in view (with half a scroll
+  unit to spare) leaves the view where it is, one above it ends up near the
+  view's top edge and one below it near the bottom edge.
+
+  The bottom edge matters: this used to put a point below the view at the
+  view's *top*, which scrolled everything above it out of sight. Pasting
+  cells into a long document (the cursor goes below the pasted cells) then
+  showed only the end of the output in front of them, and moving the
+  horizontal cursor down past the window's bottom jumped a whole window
+  instead of a line.
+
+  \param cellTop      The top of the cell, in worksheet pixels.
+  \param cellBottom   The bottom of the cell, in worksheet pixels.
+  \param toTop        Bring the cell's top into view rather than its bottom.
+  \param viewTop      The current vertical scroll position, in pixels.
+  \param viewHeight   The height of the visible area, in pixels.
+  \param scrollUnit   The scroll granularity in px (> 0).
+  \return The new vertical scroll position in scroll units, or -1 to stay.
+
+  Kept GUI-free so it can be unit-tested in isolation - see test_WorksheetSizeMath.
+*/
+inline int ScrollUnitsToShowCell(int cellTop, int cellBottom, bool toTop,
+                                 int viewTop, int viewHeight, int scrollUnit) {
+  if (scrollUnit < 1)
+    scrollUnit = 1;
+  const int point = toTop ? cellTop : cellBottom;
+  if (point - scrollUnit < viewTop)
+    // Above the view: just below its top edge.
+    return std::max(point / scrollUnit - 1, 0);
+  if (point + scrollUnit > viewTop + viewHeight) {
+    if (toTop)
+      return std::max(point / scrollUnit - 1, 0);
+    // Below the view: just above its bottom edge, rounding up to a whole unit
+    // so the point isn't cut off.
+    const int target = point + scrollUnit - viewHeight;
+    return std::max((target + scrollUnit - 1) / scrollUnit, 0);
+  }
+  return -1;
+}
+
 /*! The narrow view surface the worksheet's layout pipeline needs.
 
   Worksheet's AdjustSize() historically read the window (client size, scroll
