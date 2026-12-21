@@ -24,6 +24,11 @@
 
 ## New
 
+- Every menu entry can be given a keyboard shortcut of one's own, or have
+  its shortcut taken away, in the new "Keyboard shortcuts" tab of the
+  configuration dialog -- "Merge Cells" and "Divide Cell", for example,
+  which have none by default (GH #490). The menus show the chosen
+  shortcuts, and a shortcut the user chose wins over a default one.
 - The "Attachments and Plots" sidebar labels a plot with the name of the
   file it was drawn into, when draw()'s `file_name` named one (and an image
   shown with show_image() or inserted from a file with its file name). The

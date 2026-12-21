@@ -75,6 +75,7 @@
 #include "art/config/page-settings.h"
 #include "art/config/ai-chat.h"
 #include "art/config/toolbar.h"
+#include "art/config/keyboard.h"
 
 // Used to gunzip the (gzip compressed) SVG in Memory
 wxString wxMaximaArtProvider::gunzip(unsigned char * svg_gz, size_t svg_gz_size)
@@ -174,6 +175,8 @@ wxBitmapBundle wxMaximaArtProvider::CreateBitmapBundle(const wxArtID& id,
     return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(AI_CHAT_SVG_GZ, AI_CHAT_SVG_GZ_SIZE).mb_str(), artsize);
   } else if (id == wxmaximaART_CONFIG_TOOLBAR) {
     return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(TOOLBAR_SVG_GZ, TOOLBAR_SVG_GZ_SIZE).mb_str(), artsize);
+  } else if (id == wxmaximaART_CONFIG_KEYBOARD) {
+    return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(KEYBOARD_SVG_GZ, KEYBOARD_SVG_GZ_SIZE).mb_str(), artsize);
   } else if (id == wxmaximaART_CONFIG_PAGE_SETTINGS) {
     return wxBitmapBundle::FromSVG(wxMaximaArtProvider::gunzip(PAGE_SETTINGS_SVG_GZ, PAGE_SETTINGS_SVG_GZ_SIZE).mb_str(), artsize);
   } else {

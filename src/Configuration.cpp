@@ -198,6 +198,7 @@ Configuration::Configuration(const Configuration &o) :
   m_greekSidebar_Show_mu(o.m_greekSidebar_Show_mu),
   m_symbolPaneAdditionalChars(o.m_symbolPaneAdditionalChars),
   m_symbolShortcuts(o.m_symbolShortcuts),
+  m_menuShortcuts(o.m_menuShortcuts),
   m_appearance(o.m_appearance),
   m_recentItems(o.m_recentItems),
   m_bitmapScale(o.m_bitmapScale),
@@ -300,6 +301,7 @@ void Configuration::ResetAllToDefaults() {
   m_incrementalSearch = true;
   m_symbolPaneAdditionalChars = wxS("Øü§");
   m_symbolShortcuts.clear();
+  m_menuShortcuts.clear();
   m_hidemultiplicationsign = true;
   m_autodetectHelpBrowser = true;
   m_singlePageManual = false;
@@ -1716,6 +1718,7 @@ Configuration::ScalarConfigSettings() {
     {wxS("findDialogDockable"), &Configuration::m_findDialogDockable},
     {wxS("mcpServerEnabled"), &Configuration::m_mcpServerEnabled},
     {wxS("mcpServerPort"), &Configuration::m_mcpServerPort},
+    {wxS("menuShortcuts"), &Configuration::m_menuShortcuts},
     {wxS("aiChatProvider"), &Configuration::m_aiChatProvider},
     {wxS("aiModelAnthropic"), &Configuration::m_aiModelAnthropic},
     {wxS("aiModelOpenAI"), &Configuration::m_aiModelOpenAI},
