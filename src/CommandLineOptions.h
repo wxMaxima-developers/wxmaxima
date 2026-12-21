@@ -85,14 +85,16 @@ inline constexpr std::array Options{
   Option{Kind::Switch, "", "single_thread",
          "Run all background tasks from within the main thread."},
   Option{Kind::Switch, "b", "batch",
-         "Run the file and exit afterwards. Halts on questions and stops on "
-         "errors."},
+         "Evaluate the file, save it and exit. Exits with status 91 if "
+         "Maxima asks a question no remembered answer exists for. A Maxima "
+         "error stops the run, but leaves wxMaxima open for the user to look "
+         "at it: add --exit-on-error for unattended runs."},
   Option{Kind::Switch, "", "logtostderr",
          "Log all \"debug messages\" sidebar messages to stderr, too."},
   Option{Kind::Switch, "", "debug", "Enable costly debug checks."},
   Option{Kind::Switch, "", "pipe", "Pipe messages from Maxima to stderr."},
   Option{Kind::Switch, "", "exit-on-error",
-         "Close the program on any Maxima error."},
+         "Close the program with exit status 90 on any Maxima error."},
   Option{Kind::Option, "", "language",
          "Use this language for the user interface instead of the configured "
          "one, for example de or pt_BR. The setting is not saved.",
@@ -122,7 +124,8 @@ inline constexpr std::array Options{
          "Export the opened file to <file> and exit without saving it. The "
          "extension picks the format: .html, .tex, .typ, .pdf or .mac. Can be "
          "given more than once. With --batch or --eval the file is evaluated "
-         "first.",
+         "first. A relative <file> is relative to the current directory, not "
+         "to the worksheet's.",
          "file", Complete::AnyFile},
   Option{Kind::Option, "", "wxmathml-lisp",
          "Location of wxMathML.lisp (if not the built-in should be used, "

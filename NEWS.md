@@ -11,6 +11,13 @@
 - LaTeX export: a line of a code cell that starts with "[", such as the
   parallel assignment `[x,y]:[0,1]`, no longer stops LaTeX with "Missing
   number" (GH #2785).
+- A command-line run (`--batch`, `--export`) tells its caller on stderr why
+  it stopped: the cell a Maxima error happened in and Maxima's message, a
+  question nobody can answer, a file that couldn't be opened or exported.
+  Before, this was only in the log window. On Windows this needs
+  `wxmaxima-cli.exe`. `--help` and the manual now say that after an error a
+  `--batch` run stays open unless `--exit-on-error` is given, and that a
+  relative `--export` file name is relative to the current directory.
 - A `.mac` export (File → Save As, or `--export=file.mac`) writes the
   Unicode operators wxMaxima accepts in code (≥, ≤, ≠, ·, −, ², ½, ...) the
   way plain Maxima reads them (>=, <=, #, \*, -, ^2, (1/2)), so that
