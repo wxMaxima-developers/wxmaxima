@@ -208,6 +208,50 @@ SCENARIO("Typing over a selection replaces it") {
   }
 }
 
+SCENARIO("ClearSelection() drops the selection and keeps the caret at its end") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("abcdef"));
+  WHEN("'cd' is selected and the selection is cleared") {
+    e->SetSelection(2, 4);
+    e->ClearSelection();
+    THEN("nothing is selected and the caret sits where the selection ended") {
+      REQUIRE(!e->SelectionActive());
+      REQUIRE(e->CursorPosition() == 4u);
+      AND_WHEN("Backspace is pressed") {
+        SendKey(e, WXK_BACK);
+        THEN("only one character is deleted") {
+          REQUIRE(e->GetValue() == wxS("abcef"));
+          RequireConsistent(e);
+        }
+      }
+    }
+  }
+}
+
+// Ctrl+Tab (and Ctrl+Space, Ctrl+K) select the word under the caret before
+// looking for completions. When there is none the word used to stay selected,
+// because ClearSelection() did nothing, so the next key replaced it: Backspace
+// deleted the whole word instead of its last letter.
+SCENARIO("Autocompletion without a match leaves no selection behind") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("f(x):= qxzzyq x"));
+  e->CursorPosition(13); // right after "qxzzyq"
+  WHEN("autocompletion is asked for and finds nothing") {
+    REQUIRE(!g_ws->Autocomplete());
+    THEN("the word isn't selected and the caret is back at its end") {
+      REQUIRE(!e->SelectionActive());
+      REQUIRE(e->CursorPosition() == 13u);
+      AND_WHEN("Backspace is pressed") {
+        SendKey(e, WXK_BACK);
+        THEN("only its last letter is deleted") {
+          REQUIRE(e->GetValue() == wxS("f(x):= qxzzy x"));
+          RequireConsistent(e);
+        }
+      }
+    }
+  }
+}
+
 SCENARIO("Undo reverts the last edit and Redo re-applies it") {
   std::unique_ptr<GroupCell> owner;
   EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("start"));

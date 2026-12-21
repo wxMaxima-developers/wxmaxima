@@ -5,6 +5,10 @@
 - 32-bit builds no longer freeze as soon as something is selected while a
   code cell is on screen: the search for text equal to the selection, which
   gets a pale highlight, never ended there.
+- Dismissing word completion (Ctrl+Tab, Ctrl+Space, Ctrl+K) with Escape,
+  or asking for it where nothing matches, left the word selected, so the
+  next key replaced the whole word: Backspace deleted it instead of its
+  last letter. `EditorCell::ClearSelection()` never cleared anything.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new
@@ -39,6 +43,12 @@
 
 ## New
 
+- A right-click on an entry of the "Attachments and Plots" sidebar (or the
+  menu key) opens a context menu: a plot or image can be copied, saved or
+  shown enlarged, an animation copied as an animation, and for every entry
+  its file name (when known), the full path of the file an image was loaded
+  from (only if the worksheet is set to save image file names) and its
+  position in the worksheet (UUID) can be copied.
 - The "Attachments and Plots" sidebar labels a plot with the name of the
   file it was drawn into, when draw()'s `file_name` named one (and an image
   shown with show_image() or inserted from a file with its file name). The
