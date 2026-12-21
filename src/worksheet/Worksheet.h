@@ -1859,6 +1859,10 @@ private:
   bool ActivateInput(int direction);
 
 public:
+  // DIAGNOSTIC ONLY (touchpad scroll reversal): logs every scroll to stderr,
+  // with a backtrace when it goes against the last wheel event.
+  void ScrollWindow(int dx, int dy, const wxRect *rect = nullptr) override;
+  int m_diagLastWheelSign = 0;
   //! Request to scroll to the cursor as soon as wxMaxima is idle
   void ScrollToCaret()
     {

@@ -110,6 +110,39 @@
 #include <wx/zipstrm.h>
 #include <cmath>
 #include <wx/bmpbndl.h>
+#include <wx/stackwalk.h>
+#include <wx/time.h>
+#include <cstdio>
+
+namespace {
+// DIAGNOSTIC ONLY: prints the call stack to stderr.
+class DiagStackWalker : public wxStackWalker {
+protected:
+  void OnStackFrame(const wxStackFrame &frame) override {
+    std::fprintf(stderr, "    #%zu %s %s:%zu\n", frame.GetLevel(),
+                 static_cast<const char *>(frame.GetName().utf8_str()),
+                 static_cast<const char *>(frame.GetFileName().utf8_str()),
+                 frame.GetLine());
+  }
+};
+} // namespace
+
+void Worksheet::ScrollWindow(int dx, int dy, const wxRect *rect) {
+  int vx, vy;
+  GetViewStart(&vx, &vy);
+  // dy > 0 moves the contents down, i.e. the view goes up.
+  const int viewDirection = (dy < 0) - (dy > 0);
+  std::fprintf(stderr, "[scrolldiag %lld] ScrollWindow dy=%d viewStart=%d%s\n",
+               static_cast<long long>(wxGetLocalTimeMillis().GetValue()), dy, vy,
+               (viewDirection != 0 && m_diagLastWheelSign != 0 &&
+                viewDirection != m_diagLastWheelSign) ? " AGAINST THE WHEEL" : "");
+  if (viewDirection != 0 && m_diagLastWheelSign != 0 &&
+      viewDirection != m_diagLastWheelSign) {
+    DiagStackWalker walker;
+    walker.Walk(1, 30);
+  }
+  wxScrolled<wxWindow>::ScrollWindow(dx, dy, rect);
+}
 
 //! This class represents the worksheet shown in the middle of the wxMaxima
 //! window.
@@ -1860,6 +1893,17 @@ void Worksheet::OnMouseLeftUp(wxMouseEvent &event) {
 }
 
 void Worksheet::OnMouseWheel(wxMouseEvent &event) {
+  {
+    int vx, vy;
+    GetViewStart(&vx, &vy);
+    std::fprintf(stderr, "[scrolldiag %lld] wheel rotation=%d delta=%d axis=%d viewStart=%d\n",
+                 static_cast<long long>(wxGetLocalTimeMillis().GetValue()),
+                 event.GetWheelRotation(), event.GetWheelDelta(),
+                 static_cast<int>(event.GetWheelAxis()), vy);
+    if (event.GetWheelAxis() == wxMOUSE_WHEEL_VERTICAL && event.GetWheelRotation() != 0)
+      // A positive rotation scrolls the view up.
+      m_diagLastWheelSign = (event.GetWheelRotation() > 0) ? -1 : 1;
+  }
   // Zoom and animation frames change in whole steps, but a touchpad or a
   // high-resolution wheel (wxGTK on Wayland, for one) sends a stream of events
   // worth a fraction of a notch each: count only complete notches.
@@ -6691,6 +6735,9 @@ void Worksheet::OnScrollChanged(wxScrollEvent &ev) {
 }
 
 void Worksheet::OnScrollEvent(wxScrollWinEvent &ev) {
+  std::fprintf(stderr, "[scrolldiag %lld] scrollwin type=%d pos=%d orient=%d\n",
+               static_cast<long long>(wxGetLocalTimeMillis().GetValue()),
+               static_cast<int>(ev.GetEventType()), ev.GetPosition(), ev.GetOrientation());
   m_keyboardInactiveTimer.StartOnce(10000);
   // If we don't Skip() that event we effectively veto it.
   if (!CanAnimate()) {
