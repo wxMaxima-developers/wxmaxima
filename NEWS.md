@@ -28,6 +28,11 @@
   unattended machine is never. That also hung about every second Windows
   CI run of the batch tests. `--batch` runs no longer show notifications
   at all.
+- Copied code cells no longer bring their plots and animations along when
+  pasted back into wxMaxima: like a formula, a plot shows what Maxima
+  answered where the cell was evaluated, and evaluating the pasted cell
+  draws it anew. A copied image cell still brings its image. Other programs
+  (RTF, bitmap, SVG, ...) still get the results.
 
 ## New
 
