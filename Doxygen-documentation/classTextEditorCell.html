@@ -246,7 +246,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ToString</b> (boo
 const wxFont &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>GetFont</b> () const</td></tr>
 <tr class="memdesc:a0dea17c38d6948249361f46826177afc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the font that matches this cell's formatting. <br /></td></tr>
 <tr class="separator:a0dea17c38d6948249361f46826177afc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a775453345fd9c4aef5d85462cb388f2f"><td class="memItemLeft" align="right" valign="top">const wxFont &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a775453345fd9c4aef5d85462cb388f2f">GetFont</a> (<a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a> format) const</td></tr>
+<tr class="memitem:a775453345fd9c4aef5d85462cb388f2f"><td class="memItemLeft" align="right" valign="top">const wxFont &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a775453345fd9c4aef5d85462cb388f2f">GetFont</a> (<a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> format) const</td></tr>
 <tr class="memdesc:a775453345fd9c4aef5d85462cb388f2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The font for text with the given character formatting (GH #492).  <br /></td></tr>
 <tr class="separator:a775453345fd9c4aef5d85462cb388f2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abc8468c33d43d800735a5811f0a9488c"><td class="memItemLeft" align="right" valign="top"><a id="abc8468c33d43d800735a5811f0a9488c" name="abc8468c33d43d800735a5811f0a9488c"></a>
@@ -266,6 +266,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetForeground</b> (wx
 <tr class="memitem:a7567a287678df7003b301c1a93901b03"><td class="memItemLeft" align="right" valign="top">const wxString &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a7567a287678df7003b301c1a93901b03">GetValue</a> () const override</td></tr>
 <tr class="memdesc:a7567a287678df7003b301c1a93901b03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the text contained in this cell.  <br /></td></tr>
 <tr class="separator:a7567a287678df7003b301c1a93901b03"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e33d352bc051f63e64093a2cbd3eea2"><td class="memItemLeft" align="right" valign="top"><a id="a4e33d352bc051f63e64093a2cbd3eea2" name="a4e33d352bc051f63e64093a2cbd3eea2"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetTextColor</b> (wxDC *dc)</td></tr>
+<tr class="memdesc:a4e33d352bc051f63e64093a2cbd3eea2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the text color. <br /></td></tr>
+<tr class="separator:a4e33d352bc051f63e64093a2cbd3eea2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2d47190ae16d02f709fe760e5dd6e90"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; std::size_t &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#ae2d47190ae16d02f709fe760e5dd6e90">GetSoftBreaks</a> () const</td></tr>
 <tr class="memdesc:ae2d47190ae16d02f709fe760e5dd6e90"><td class="mdescLeft">&#160;</td><td class="mdescRight">The soft (word-wrap) line-break offsets of the last styling pass.  <br /></td></tr>
 <tr class="separator:ae2d47190ae16d02f709fe760e5dd6e90"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1034,10 +1038,6 @@ virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToRTF
 <tr class="memitem:af47a8ae0e8d28096c60b54599501aca3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#af47a8ae0e8d28096c60b54599501aca3">ApproveGnuplotSource</a> ()</td></tr>
 <tr class="memdesc:af47a8ae0e8d28096c60b54599501aca3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user agreed to run <a class="el" href="classCell.html#ab174dde90689c2e00feba8ee568048a8" title="Retrieve the gnuplot source data for this image.">GnuplotSource()</a>  <br /></td></tr>
 <tr class="separator:af47a8ae0e8d28096c60b54599501aca3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4e33d352bc051f63e64093a2cbd3eea2"><td class="memItemLeft" align="right" valign="top"><a id="a4e33d352bc051f63e64093a2cbd3eea2" name="a4e33d352bc051f63e64093a2cbd3eea2"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>SetTextColor</b> (wxDC *dc)</td></tr>
-<tr class="memdesc:a4e33d352bc051f63e64093a2cbd3eea2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the text color. <br /></td></tr>
-<tr class="separator:a4e33d352bc051f63e64093a2cbd3eea2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adc34d37cd08670497ee5d0a5bb2a4925"><td class="memItemLeft" align="right" valign="top"><a id="adc34d37cd08670497ee5d0a5bb2a4925" name="adc34d37cd08670497ee5d0a5bb2a4925"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsMath</b> () const</td></tr>
 <tr class="memdesc:adc34d37cd08670497ee5d0a5bb2a4925"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this cell possibly output of maxima? <br /></td></tr>
@@ -1315,7 +1315,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <tr class="separator:a85db96d7703ebbd7bc40ddf6ef0e8c75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Character formatting (bold, italic, ...) of a text cell (GH #492)</h2></td></tr>
-<tr><td class="ititle" colspan="2"><p>One <a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952" title="The formatting of one character: a combination of the flags below.">TextFormat::Format</a> per character of <a class="el" href="classEditorCell.html#a7567a287678df7003b301c1a93901b03" title="Returns the text contained in this cell.">GetValue()</a>; see <a class="el" href="TextFormat_8h.html" title="Character formatting (bold, italic, superscript, ...) of the text in a text cell (GH #492).">TextFormat.h</a>.</p>
+<tr><td class="ititle" colspan="2"><p>One <a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd" title="The formatting of one character: a combination of the flags below.">TextFormat::Format</a> per character of <a class="el" href="classEditorCell.html#a7567a287678df7003b301c1a93901b03" title="Returns the text contained in this cell.">GetValue()</a>; see <a class="el" href="TextFormat_8h.html" title="Character formatting (bold, italic, superscript, ...) of the text in a text cell (GH #492).">TextFormat.h</a>.</p>
 <p>Code cells have syntax highlighting instead and are never formatted.</p>
 <p>The formats are not updated by each of the many places that edit the text. Instead they remember the text they were made for, and whenever they are needed and the text has changed since, <a class="el" href="TextFormat_8cpp.html#a0bde2a2b15a3b4b8f670a77fa7b477f4" title="The formatting of newText, given that it came from oldText by editing.">TextFormat::Reconcile()</a> works out which characters survived the edit (SyncFormats()). That way no edit, present or future, can leave them out of step with the text. </p>
 </td></tr>
@@ -1330,12 +1330,18 @@ const <a class="el" href="TextFormat_8h.html#a13862239022d9d562b6551674458be17">
 <tr class="memitem:ae9a60f0fd3faf1537249e49c7de662bf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#ae9a60f0fd3faf1537249e49c7de662bf">SetFormats</a> (<a class="el" href="TextFormat_8h.html#a13862239022d9d562b6551674458be17">TextFormat::Formats</a> formats)</td></tr>
 <tr class="memdesc:ae9a60f0fd3faf1537249e49c7de662bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the formats; one per character of <a class="el" href="classEditorCell.html#a7567a287678df7003b301c1a93901b03" title="Returns the text contained in this cell.">GetValue()</a>, or empty.  <br /></td></tr>
 <tr class="separator:ae9a60f0fd3faf1537249e49c7de662bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afdae731203716ebb74b4d4c68df1f9a4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#afdae731203716ebb74b4d4c68df1f9a4">HasFormat</a> (<a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a> flag) const</td></tr>
+<tr class="memitem:afdae731203716ebb74b4d4c68df1f9a4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#afdae731203716ebb74b4d4c68df1f9a4">HasFormat</a> (<a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> flag) const</td></tr>
 <tr class="memdesc:afdae731203716ebb74b4d4c68df1f9a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this format on where the user is?  <br /></td></tr>
 <tr class="separator:afdae731203716ebb74b4d4c68df1f9a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2e8006cd09a17d8dace66781ffd9fbc0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a2e8006cd09a17d8dace66781ffd9fbc0">ToggleFormat</a> (<a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a> flag)</td></tr>
+<tr class="memitem:a2e8006cd09a17d8dace66781ffd9fbc0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a2e8006cd09a17d8dace66781ffd9fbc0">ToggleFormat</a> (<a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> flag)</td></tr>
 <tr class="memdesc:a2e8006cd09a17d8dace66781ffd9fbc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Switch a format on or off, as the toolbar's buttons do.  <br /></td></tr>
 <tr class="separator:a2e8006cd09a17d8dace66781ffd9fbc0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2c18809e8693523a29c079fc92fe339c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a2c18809e8693523a29c079fc92fe339c">GetTextColor</a> () const</td></tr>
+<tr class="memdesc:a2c18809e8693523a29c079fc92fe339c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour of the text where the user is, if the user gave it one.  <br /></td></tr>
+<tr class="separator:a2c18809e8693523a29c079fc92fe339c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a805eb195e93ed49aa5c5af7f50f2d951"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a805eb195e93ed49aa5c5af7f50f2d951">SetTextColor</a> (std::optional&lt; std::uint32_t &gt; rgb)</td></tr>
+<tr class="memdesc:a805eb195e93ed49aa5c5af7f50f2d951"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give the text a colour of its own, as the toolbar's colour button does.  <br /></td></tr>
+<tr class="separator:a805eb195e93ed49aa5c5af7f50f2d951"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a47c6e9c06a496670fa8bcd7dc747bc0d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a47c6e9c06a496670fa8bcd7dc747bc0d">SetUnknownLineAttributes</a> (std::vector&lt; std::pair&lt; wxString, wxString &gt; &gt; attributes)</td></tr>
 <tr class="memdesc:a47c6e9c06a496670fa8bcd7dc747bc0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The attributes of the &lt;line&gt; elements of a loaded file this version doesn't understand, each with the text of the line it was on.  <br /></td></tr>
 <tr class="separator:a47c6e9c06a496670fa8bcd7dc747bc0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1365,6 +1371,10 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
 <tr class="memitem:a1a46fa6e9f87d98174aa5d49d7521f4e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a1a46fa6e9f87d98174aa5d49d7521f4e">InsertHTML</a> (const wxString &amp;html, wxString plainText=wxEmptyString)</td></tr>
 <tr class="memdesc:a1a46fa6e9f87d98174aa5d49d7521f4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert HTML another program put on the clipboard, formatting included.  <br /></td></tr>
 <tr class="separator:a1a46fa6e9f87d98174aa5d49d7521f4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad1c337344e6ba09e3adffb14adcb541e"><td class="memItemLeft" align="right" valign="top"><a id="ad1c337344e6ba09e3adffb14adcb541e" name="ad1c337344e6ba09e3adffb14adcb541e"></a>
+static wxColour&#160;</td><td class="memItemRight" valign="bottom"><b>FormatColor</b> (<a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> format)</td></tr>
+<tr class="memdesc:ad1c337344e6ba09e3adffb14adcb541e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour a coloured character (<a class="el" href="TextFormat_8h.html#ad0ee83e27788c9a32f5a51668b72cfb8" title="Does this character have a colour of its own?">TextFormat::IsColored()</a>) is drawn in. <br /></td></tr>
+<tr class="separator:ad1c337344e6ba09e3adffb14adcb541e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4291ef66b99c7f9359332c4201f7ba49"><td class="memItemLeft" align="right" valign="top">static wxDataFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEditorCell.html#a4291ef66b99c7f9359332c4201f7ba49">FormattedTextDataFormat</a> ()</td></tr>
 <tr class="memdesc:a4291ef66b99c7f9359332c4201f7ba49"><td class="mdescLeft">&#160;</td><td class="mdescRight">The private clipboard format <a class="el" href="classEditorCell.html#a9a27ab59bc0c35062fcef42734b7930a" title="The selected text with its formatting, for the clipboard.">SelectionToXML()</a>'s result travels in.  <br /></td></tr>
 <tr class="separator:a4291ef66b99c7f9359332c4201f7ba49"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3004,7 +3014,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
         <tr>
           <td class="memname">const wxFont &amp; EditorCell::GetFont </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a>&#160;</td>
           <td class="paramname"><em>format</em></td><td>)</td>
           <td> const</td>
         </tr>
@@ -3452,6 +3462,34 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
 
 </div>
 </div>
+<a id="a2c18809e8693523a29c079fc92fe339c" name="a2c18809e8693523a29c079fc92fe339c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c18809e8693523a29c079fc92fe339c">&#9670;&#160;</a></span>GetTextColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::uint32_t &gt; EditorCell::GetTextColor </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The colour of the text where the user is, if the user gave it one. </p>
+<p>With a selection: the colour all selected characters share, or nothing if they don't share one or some have the style's colour. Without one: the colour of what is typed next at the cursor. </p><dl class="section return"><dt>Returns</dt><dd>the colour as 0xRRGGBB. </dd></dl>
+
+</div>
+</div>
 <a id="a06ac058dd29257ca5125f8afb0c27e88" name="a06ac058dd29257ca5125f8afb0c27e88"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a06ac058dd29257ca5125f8afb0c27e88">&#9670;&#160;</a></span>GetToolTip()</h2>
 
@@ -3679,7 +3717,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
         <tr>
           <td class="memname">bool EditorCell::HasFormat </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a>&#160;</td>
           <td class="paramname"><em>flag</em></td><td>)</td>
           <td> const</td>
         </tr>
@@ -5475,6 +5513,41 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
 
 </div>
 </div>
+<a id="a805eb195e93ed49aa5c5af7f50f2d951" name="a805eb195e93ed49aa5c5af7f50f2d951"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a805eb195e93ed49aa5c5af7f50f2d951">&#9670;&#160;</a></span>SetTextColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool EditorCell::SetTextColor </td>
+          <td>(</td>
+          <td class="paramtype">std::optional&lt; std::uint32_t &gt;&#160;</td>
+          <td class="paramname"><em>rgb</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Give the text a colour of its own, as the toolbar's colour button does. </p>
+<p>Like <a class="el" href="classEditorCell.html#a2e8006cd09a17d8dace66781ffd9fbc0" title="Switch a format on or off, as the toolbar&#39;s buttons do.">ToggleFormat()</a>: with a selection the selected characters are coloured, without one what is typed next at the cursor is. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rgb</td><td>The colour as 0xRRGGBB; nothing gives the text the colour of the cell's style back. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if the cell's content changed (and so did the undo history). </dd></dl>
+
+</div>
+</div>
 <a id="afd28fdade8b3de7cdb36ddabfb34706a" name="afd28fdade8b3de7cdb36ddabfb34706a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afd28fdade8b3de7cdb36ddabfb34706a">&#9670;&#160;</a></span>SetType()</h2>
 
@@ -5930,7 +6003,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToHTML</
         <tr>
           <td class="memname">bool EditorCell::ToggleFormat </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a>&#160;</td>
           <td class="paramname"><em>flag</em></td><td>)</td>
           <td></td>
         </tr>

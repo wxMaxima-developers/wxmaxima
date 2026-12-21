@@ -84,12 +84,13 @@ $(function() {
 <div class="textblock"><code>#include &lt;wx/gdicmn.h&gt;</code><br />
 <code>#include &lt;wx/string.h&gt;</code><br />
 <code>#include &lt;wx/textfile.h&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for WorksheetExport.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="WorksheetExport_8h__incl.svg" width="551" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
+<div class="center"><iframe scrolling="no" frameborder="0" src="WorksheetExport_8h__incl.svg" width="642" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
 </div>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -130,13 +131,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::AddL
 <tr class="memitem:a0d6a8a550a6cae83afeeb5111f8bf379"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a0d6a8a550a6cae83afeeb5111f8bf379">WorksheetExport::CalculateReorderedCellIndices</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree, int &amp;cellIndex, std::vector&lt; int &gt; &amp;cellMap)</td></tr>
 <tr class="memdesc:a0d6a8a550a6cae83afeeb5111f8bf379"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine the (iN)/(oN) indices a fresh evaluation would assign.  <br /></td></tr>
 <tr class="separator:a0d6a8a550a6cae83afeeb5111f8bf379"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1ec393575f9b3d9bd877d76b1b0ae50a"><td class="memItemLeft" align="right" valign="top"><a id="a1ec393575f9b3d9bd877d76b1b0ae50a" name="a1ec393575f9b3d9bd877d76b1b0ae50a"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::RTFStart</b> (<a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
-<tr class="memdesc:a1ec393575f9b3d9bd877d76b1b0ae50a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The RTF document header: font, color and stylesheet tables. <br /></td></tr>
-<tr class="separator:a1ec393575f9b3d9bd877d76b1b0ae50a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87d165993e53b7ccf25ed8605db0f027"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027">WorksheetExport::RTFStart</a> (<a class="el" href="classConfiguration.html">Configuration</a> *configuration, const std::vector&lt; std::uint32_t &gt; &amp;extraColors={})</td></tr>
+<tr class="memdesc:a87d165993e53b7ccf25ed8605db0f027"><td class="mdescLeft">&#160;</td><td class="mdescRight">The RTF document header: font, color and stylesheet tables.  <br /></td></tr>
+<tr class="separator:a87d165993e53b7ccf25ed8605db0f027"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8d8cc26085833f1b983583305098b68d"><td class="memItemLeft" align="right" valign="top"><a id="a8d8cc26085833f1b983583305098b68d" name="a8d8cc26085833f1b983583305098b68d"></a>
+std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::RTFStyleColors</b> ()</td></tr>
+<tr class="memdesc:a8d8cc26085833f1b983583305098b68d"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many colours <a class="el" href="WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027" title="The RTF document header: font, color and stylesheet tables.">RTFStart()</a> puts into the colour table for the styles. <br /></td></tr>
+<tr class="separator:a8d8cc26085833f1b983583305098b68d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a73ebb9aeb31a0dc5ad6faa76eeb67c64"><td class="memItemLeft" align="right" valign="top"><a id="a73ebb9aeb31a0dc5ad6faa76eeb67c64" name="a73ebb9aeb31a0dc5ad6faa76eeb67c64"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::RTFEnd</b> ()</td></tr>
-<tr class="memdesc:a73ebb9aeb31a0dc5ad6faa76eeb67c64"><td class="mdescLeft">&#160;</td><td class="mdescRight">The RTF document footer matching <a class="el" href="WorksheetExport_8h.html#a1ec393575f9b3d9bd877d76b1b0ae50a" title="The RTF document header: font, color and stylesheet tables.">RTFStart()</a>. <br /></td></tr>
+<tr class="memdesc:a73ebb9aeb31a0dc5ad6faa76eeb67c64"><td class="mdescLeft">&#160;</td><td class="mdescRight">The RTF document footer matching <a class="el" href="WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027" title="The RTF document header: font, color and stylesheet tables.">RTFStart()</a>. <br /></td></tr>
 <tr class="separator:a73ebb9aeb31a0dc5ad6faa76eeb67c64"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7c35e91bfe94140ace64fdcb6fbdce3f"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a7c35e91bfe94140ace64fdcb6fbdce3f">WorksheetExport::SelectionToSelfContainedHTML</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *startGroup, <a class="el" href="classGroupCell.html">GroupCell</a> *endGroup, <a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
 <tr class="memdesc:a7c35e91bfe94140ace64fdcb6fbdce3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a range of GroupCells as one self-contained HTML document (GH #2265/#2266/#2267): the stylesheet is inlined into a &lt;style&gt; element and every image is inlined as a base64 data: URI, so the result has no external file references at all and can be dropped straight onto the clipboard for "Copy as HTML" or otherwise used outside the context of the original document's directory.  <br /></td></tr>
@@ -415,6 +419,42 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the HTML document, or an empty string if cells is null or the private scratch directory couldn't be created. </dd></dl>
+
+</div>
+</div>
+<a id="a87d165993e53b7ccf25ed8605db0f027" name="a87d165993e53b7ccf25ed8605db0f027"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87d165993e53b7ccf25ed8605db0f027">&#9670;&#160;</a></span>RTFStart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString WorksheetExport::RTFStart </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>configuration</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::uint32_t &gt; &amp;&#160;</td>
+          <td class="paramname"><em>extraColors</em> = <code>{}</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The RTF document header: font, color and stylesheet tables. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">extraColors</td><td>Colours (0xRRGGBB) to append to the colour table after the styles' ones, for text the user coloured: the k-th of them (counting from 1) is colour number RTFStyleColors() + k. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

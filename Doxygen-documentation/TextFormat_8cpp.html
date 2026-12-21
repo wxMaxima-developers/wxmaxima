@@ -83,6 +83,7 @@ $(function() {
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="TextFormat_8h_source.html">TextFormat.h</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;wx/tokenzr.h&gt;</code><br />
 <code>#include &lt;wx/wxcrt.h&gt;</code><br />
 <code>#include &lt;wx/xml/xml.h&gt;</code><br />
@@ -95,6 +96,13 @@ Include dependency graph for TextFormat.cpp:</div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aafe173e0ef858312868c9a86b2d86ff2"><td class="memItemLeft" align="right" valign="top"><a id="aafe173e0ef858312868c9a86b2d86ff2" name="aafe173e0ef858312868c9a86b2d86ff2"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::ColorToString</b> (std::uint32_t rgb)</td></tr>
+<tr class="memdesc:aafe173e0ef858312868c9a86b2d86ff2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour rgb (0xRRGGBB) written the way HTML, CSS and .wxmx write it: "#rrggbb". <br /></td></tr>
+<tr class="separator:aafe173e0ef858312868c9a86b2d86ff2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af15f93fd8e679a91572aa1a8ff759671"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#af15f93fd8e679a91572aa1a8ff759671">TextFormat::ParseColor</a> (const wxString &amp;text, std::uint32_t &amp;rgb)</td></tr>
+<tr class="memdesc:af15f93fd8e679a91572aa1a8ff759671"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a colour the way CSS writes it.  <br /></td></tr>
+<tr class="separator:af15f93fd8e679a91572aa1a8ff759671"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97acb24e4e5504b41aa0d42b602a8cc6"><td class="memItemLeft" align="right" valign="top">Format&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#a97acb24e4e5504b41aa0d42b602a8cc6">TextFormat::FormatForInsertionAt</a> (const wxString &amp;text, const Formats &amp;formats, std::size_t pos)</td></tr>
 <tr class="memdesc:a97acb24e4e5504b41aa0d42b602a8cc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The format a character typed at pos gets.  <br /></td></tr>
 <tr class="separator:a97acb24e4e5504b41aa0d42b602a8cc6"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -119,6 +127,9 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::In
 <tr class="memitem:ad85dbf447ddf2bbe9c1272b85dc9fd63"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#ad85dbf447ddf2bbe9c1272b85dc9fd63">TextFormat::LineAttributes</a> (const wxString &amp;text, const Formats &amp;formats, std::size_t lineStart, std::size_t lineEnd)</td></tr>
 <tr class="memdesc:ad85dbf447ddf2bbe9c1272b85dc9fd63"><td class="mdescLeft">&#160;</td><td class="mdescRight">The attributes that store the formatting of [lineStart, lineEnd) of text.  <br /></td></tr>
 <tr class="separator:ad85dbf447ddf2bbe9c1272b85dc9fd63"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a050563e87daadc1c24e59a777ace964e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; ColorRange &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#a050563e87daadc1c24e59a777ace964e">TextFormat::ParseColorRanges</a> (const wxString &amp;ranges)</td></tr>
+<tr class="memdesc:a050563e87daadc1c24e59a777ace964e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a colour range list like "0-4:#c00000,6-9:#0000ff".  <br /></td></tr>
+<tr class="separator:a050563e87daadc1c24e59a777ace964e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afe91507a9c907deae37903569570458d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; std::size_t, std::size_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#afe91507a9c907deae37903569570458d">TextFormat::ParseRanges</a> (const wxString &amp;ranges)</td></tr>
 <tr class="memdesc:afe91507a9c907deae37903569570458d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a range list like "0-4,10-12" (half-open, in code points).  <br /></td></tr>
 <tr class="separator:afe91507a9c907deae37903569570458d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -212,6 +223,58 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::In
 
 </div>
 </div>
+<a id="af15f93fd8e679a91572aa1a8ff759671" name="af15f93fd8e679a91572aa1a8ff759671"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af15f93fd8e679a91572aa1a8ff759671">&#9670;&#160;</a></span>ParseColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool TextFormat::ParseColor </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>rgb</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parse a colour the way CSS writes it. </p>
+<p>Understands "#rgb", "#rrggbb", "rgb(r, g, b)" (also with percentages) and the basic named colours of HTML 4 plus orange. </p><dl class="section return"><dt>Returns</dt><dd>false if text is none of these. </dd></dl>
+
+</div>
+</div>
+<a id="a050563e87daadc1c24e59a777ace964e" name="a050563e87daadc1c24e59a777ace964e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a050563e87daadc1c24e59a777ace964e">&#9670;&#160;</a></span>ParseColorRanges()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; ColorRange &gt; TextFormat::ParseColorRanges </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>ranges</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parse a colour range list like "0-4:#c00000,6-9:#0000ff". </p>
+<p>Malformed entries are skipped. Exposed for the tests. </p>
+
+</div>
+</div>
 <a id="afe91507a9c907deae37903569570458d" name="afe91507a9c907deae37903569570458d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afe91507a9c907deae37903569570458d">&#9670;&#160;</a></span>ParseRanges()</h2>
 
@@ -266,7 +329,7 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::In
 </div><div class="memdoc">
 
 <p>The text and formatting of an HTML fragment other programs put on the clipboard. </p>
-<p>Lenient, as clipboard HTML is rarely well-formed XML: unclosed &lt;br&gt;, &lt;meta&gt; or &lt;p&gt;, entities like &amp;nbsp;, a Windows CF_HTML header. Reads what is inside &lt;body&gt;, or else between the &lt;!--StartFragment&ndash;&gt; and &lt;!--EndFragment&ndash;&gt; markers, if there are any. Understands the elements FlagForTag() knows and the CSS a &lt;span&gt; or any other element carries in its style attribute (font-weight, font-style, text-decoration, vertical-align), which is how Google Docs and Word mark their formatting - including switching a format off again, as Google Docs wraps a whole copy in &lt;b style="font-weight:normal"&gt;. Whitespace collapses as a browser collapses it; &lt;br&gt; and the end of a paragraph, heading, list item, table row or &lt;div&gt; make a line break; &lt;script&gt;, &lt;style&gt; and &lt;head&gt; are skipped.</p>
+<p>Lenient, as clipboard HTML is rarely well-formed XML: unclosed &lt;br&gt;, &lt;meta&gt; or &lt;p&gt;, entities like &amp;nbsp;, a Windows CF_HTML header. Reads what is inside &lt;body&gt;, or else between the &lt;!--StartFragment&ndash;&gt; and &lt;!--EndFragment&ndash;&gt; markers, if there are any. Understands the elements FlagForTag() knows and the CSS a &lt;span&gt; or any other element carries in its style attribute (font-weight, font-style, text-decoration, vertical-align, color), which is how Google Docs and Word mark their formatting - including switching a format off again, as Google Docs wraps a whole copy in &lt;b style="font-weight:normal"&gt; - and the color attribute of a &lt;font&gt;. Black text is read as text in the default colour: those programs mark nearly everything as black, which would be unreadable once the worksheet is shown in dark mode. Whitespace collapses as a browser collapses it; &lt;br&gt; and the end of a paragraph, heading, list item, table row or &lt;div&gt; make a line break; &lt;script&gt;, &lt;style&gt; and &lt;head&gt; are skipped.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">formats</td><td>Receives one format per character of text. </td></tr>
@@ -366,7 +429,7 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::In
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">Format</a>&#160;</td>
           <td class="paramname"><em>pendingFormat</em> = <code>None</code>&#160;</td>
         </tr>
         <tr>

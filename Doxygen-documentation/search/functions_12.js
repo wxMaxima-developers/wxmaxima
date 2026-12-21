@@ -190,14 +190,15 @@ var searchData=
   ['righttoleftdocument_187',['RightToLeftDocument',['../classConfiguration.html#a8b652a7273738e04765b311e3f8cbacc',1,'Configuration']]],
   ['righttoleftlineoffset_188',['RightToLeftLineOffset',['../classEditorCell.html#aa7a25ebb0c1c6d43f452b525f6dc5b8b',1,'EditorCell']]],
   ['righttoleftlineoffsets_189',['RightToLeftLineOffsets',['../classEditorCell.html#a44950f120dee696847e234c400f3cb6e',1,'EditorCell']]],
-  ['rotate_190',['Rotate',['../classwxPdfDocument.html#ac2fbaf2c11db05c25da3a746a51c88b5',1,'wxPdfDocument::Rotate(double angle)'],['../classwxPdfDocument.html#a4b56616c7c574009c949ff820b36907f',1,'wxPdfDocument::Rotate(double angle, double x, double y)']]],
+  ['rotate_190',['Rotate',['../classwxPdfDocument.html#a4b56616c7c574009c949ff820b36907f',1,'wxPdfDocument::Rotate(double angle, double x, double y)'],['../classwxPdfDocument.html#ac2fbaf2c11db05c25da3a746a51c88b5',1,'wxPdfDocument::Rotate(double angle)']]],
   ['rotatedimage_191',['RotatedImage',['../classwxPdfDocument.html#a0a1f395e2a0a83805f1b86f0a55abf34',1,'wxPdfDocument']]],
   ['rotatedtext_192',['RotatedText',['../classwxPdfDocument.html#a3a43ec51c380011328761b746d5dd988',1,'wxPdfDocument::RotatedText(double textX, double textY, double rotationX, double rotationY, const wxString &amp;txt, double angle)'],['../classwxPdfDocument.html#a11690ae70eae6922ad5d7f4b8d4dfa02',1,'wxPdfDocument::RotatedText(double x, double y, const wxString &amp;txt, double angle)']]],
   ['roundedrect_193',['RoundedRect',['../classwxPdfDocument.html#acb33bbb4f694336d6dea546a869ca1f5',1,'wxPdfDocument']]],
   ['rowsfor_194',['RowsFor',['../classSymbolShortcutsPanel.html#a86fb2070c7a84d74d93c44223a35b97d',1,'SymbolShortcutsPanel::RowsFor()'],['../classMenuShortcutsPanel.html#a4630d60ebfd643b957356cd0eed78090',1,'MenuShortcutsPanel::RowsFor()']]],
-  ['rtfend_195',['RTFEnd',['../classWorksheet.html#a377e690362492a35b801df92ce527a40',1,'Worksheet::RTFEnd()'],['../WorksheetExport_8h.html#a73ebb9aeb31a0dc5ad6faa76eeb67c64',1,'WorksheetExport::RTFEnd()']]],
+  ['rtfend_195',['RTFEnd',['../WorksheetExport_8h.html#a73ebb9aeb31a0dc5ad6faa76eeb67c64',1,'WorksheetExport::RTFEnd()'],['../classWorksheet.html#a377e690362492a35b801df92ce527a40',1,'Worksheet::RTFEnd()']]],
   ['rtfescape_196',['RTFescape',['../classCell.html#a6ea50434cf209c0179201dfaae87cb5c',1,'Cell']]],
-  ['rtfstart_197',['RTFStart',['../classWorksheet.html#a13a5d3be1d3d582e866d8705572cc20d',1,'Worksheet::RTFStart()'],['../WorksheetExport_8h.html#a1ec393575f9b3d9bd877d76b1b0ae50a',1,'WorksheetExport::RTFStart()']]],
-  ['run_198',['Run',['../OutputNavigation_8cpp.html#a9df8ab87721d966c52e66fc1e3514cb4',1,'OutputNavigation']]],
-  ['runs_199',['Runs',['../TextFormat_8cpp.html#a356fe77251ab4139ed1c8019d089d719',1,'TextFormat']]]
+  ['rtfstart_197',['RTFStart',['../classWorksheet.html#a13a5d3be1d3d582e866d8705572cc20d',1,'Worksheet::RTFStart()'],['../WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027',1,'WorksheetExport::RTFStart(Configuration *configuration, const std::vector&lt; std::uint32_t &gt; &amp;extraColors={})']]],
+  ['rtfstylecolors_198',['RTFStyleColors',['../WorksheetExport_8h.html#a8d8cc26085833f1b983583305098b68d',1,'WorksheetExport']]],
+  ['run_199',['Run',['../OutputNavigation_8cpp.html#a9df8ab87721d966c52e66fc1e3514cb4',1,'OutputNavigation']]],
+  ['runs_200',['Runs',['../TextFormat_8cpp.html#a356fe77251ab4139ed1c8019d089d719',1,'TextFormat']]]
 ];

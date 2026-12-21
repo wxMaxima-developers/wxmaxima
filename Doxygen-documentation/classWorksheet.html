@@ -1196,13 +1196,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowHCaret</b> ()</td
 <tr class="memitem:a8f7ec1dcee944b64166cec2c0f3e7ea7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a8f7ec1dcee944b64166cec2c0f3e7ea7">CanUndoInsideCell</a> () const</td></tr>
 <tr class="memdesc:a8f7ec1dcee944b64166cec2c0f3e7ea7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is it possible to issue an undo in the currently selected cell?  <br /></td></tr>
 <tr class="separator:a8f7ec1dcee944b64166cec2c0f3e7ea7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a94dbe95c9d850f5f63bade76b078150b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a94dbe95c9d850f5f63bade76b078150b">ToggleTextFormat</a> (<a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a> flag)</td></tr>
+<tr class="memitem:a94dbe95c9d850f5f63bade76b078150b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a94dbe95c9d850f5f63bade76b078150b">ToggleTextFormat</a> (<a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> flag)</td></tr>
 <tr class="memdesc:a94dbe95c9d850f5f63bade76b078150b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Switch a character format (bold, ...) of the active text cell on or off.  <br /></td></tr>
 <tr class="separator:a94dbe95c9d850f5f63bade76b078150b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a27912e162284af2167810875b030d98e"><td class="memItemLeft" align="right" valign="top"><a id="a27912e162284af2167810875b030d98e" name="a27912e162284af2167810875b030d98e"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>HasTextFormat</b> (<a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a> flag) const</td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>HasTextFormat</b> (<a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> flag) const</td></tr>
 <tr class="memdesc:a27912e162284af2167810875b030d98e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this character format on where the cursor is? (For the toolbar.) <br /></td></tr>
 <tr class="separator:a27912e162284af2167810875b030d98e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a58acff40e19f9b981417ea7019a77a88"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a58acff40e19f9b981417ea7019a77a88">SetTextColor</a> (std::optional&lt; std::uint32_t &gt; rgb)</td></tr>
+<tr class="memdesc:a58acff40e19f9b981417ea7019a77a88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give the selected text of the active text cell (or what is typed next) a colour, or with nothing the colour of its style back.  <br /></td></tr>
+<tr class="separator:a58acff40e19f9b981417ea7019a77a88"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a062f9b211bc24be6206a82fc2b6acd"><td class="memItemLeft" align="right" valign="top"><a id="a2a062f9b211bc24be6206a82fc2b6acd" name="a2a062f9b211bc24be6206a82fc2b6acd"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>CanFormatText</b> () const</td></tr>
 <tr class="memdesc:a2a062f9b211bc24be6206a82fc2b6acd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the cursor in a cell whose text can be formatted? <br /></td></tr>
@@ -4486,6 +4489,32 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
 
 </div>
 </div>
+<a id="a58acff40e19f9b981417ea7019a77a88" name="a58acff40e19f9b981417ea7019a77a88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58acff40e19f9b981417ea7019a77a88">&#9670;&#160;</a></span>SetTextColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::SetTextColor </td>
+          <td>(</td>
+          <td class="paramtype">std::optional&lt; std::uint32_t &gt;&#160;</td>
+          <td class="paramname"><em>rgb</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Give the selected text of the active text cell (or what is typed next) a colour, or with nothing the colour of its style back. </p>
+<p>What the toolbar's text colour button does; see <a class="el" href="classEditorCell.html#a805eb195e93ed49aa5c5af7f50f2d951" title="Give the text a colour of its own, as the toolbar&#39;s colour button does.">EditorCell::SetTextColor()</a>. Does nothing outside a text cell. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rgb</td><td>The colour as 0xRRGGBB. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a121f99cdde12645efd3b35d8e5b35157" name="a121f99cdde12645efd3b35d8e5b35157"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a121f99cdde12645efd3b35d8e5b35157">&#9670;&#160;</a></span>SetViewScrollRate()</h2>
 
@@ -4670,7 +4699,7 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
         <tr>
           <td class="memname">void Worksheet::ToggleTextFormat </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a>&#160;</td>
           <td class="paramname"><em>flag</em></td><td>)</td>
           <td></td>
         </tr>

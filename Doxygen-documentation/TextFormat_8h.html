@@ -109,13 +109,15 @@ Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structTextFormat_1_1Run.html">TextFormat::Run</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> stretch of text whose characters all have the same format.  <a href="structTextFormat_1_1Run.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structTextFormat_1_1ColorRange.html">TextFormat::ColorRange</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> range of characters, counted in code points, and the colour it has.  <a href="structTextFormat_1_1ColorRange.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:a5f5bc96d42493f3c4209d77ec9ab6952"><td class="memItemLeft" align="right" valign="top"><a id="a5f5bc96d42493f3c4209d77ec9ab6952" name="a5f5bc96d42493f3c4209d77ec9ab6952"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::Format</b> = std::uint8_t</td></tr>
-<tr class="memdesc:a5f5bc96d42493f3c4209d77ec9ab6952"><td class="mdescLeft">&#160;</td><td class="mdescRight">The formatting of one character: a combination of the flags below. <br /></td></tr>
-<tr class="separator:a5f5bc96d42493f3c4209d77ec9ab6952"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab513a738abb245eb75e5e8f3e19651cd"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> = std::uint32_t</td></tr>
+<tr class="memdesc:ab513a738abb245eb75e5e8f3e19651cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The formatting of one character: a combination of the flags below.  <br /></td></tr>
+<tr class="separator:ab513a738abb245eb75e5e8f3e19651cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a13862239022d9d562b6551674458be17"><td class="memItemLeft" align="right" valign="top"><a id="a13862239022d9d562b6551674458be17" name="a13862239022d9d562b6551674458be17"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::Formats</b> = std::vector&lt; Format &gt;</td></tr>
 <tr class="memdesc:a13862239022d9d562b6551674458be17"><td class="mdescLeft">&#160;</td><td class="mdescRight">One Format per character, indexed like the text it belongs to; empty = plain. <br /></td></tr>
@@ -132,12 +134,36 @@ Enumerations</h2></td></tr>
 &#160;&#160;<b>Strikethrough</b> = 8
 , <a class="el" href="TextFormat_8h.html#aa25bc1375d2da63b921a892d85929c0da5ab3660cef7e60dee3b3edf970012fc7">TextFormat::Superscript</a> = 16
 , <a class="el" href="TextFormat_8h.html#aa25bc1375d2da63b921a892d85929c0da9809052b65b0c5d09582318dd2f264de">TextFormat::Subscript</a> = 32
+, <a class="el" href="TextFormat_8h.html#aa25bc1375d2da63b921a892d85929c0da02ec5bd7fed9aecb2ae582956974fa9d">TextFormat::HasColor</a> = 128
 <br />
  }</td></tr>
 <tr class="separator:aa25bc1375d2da63b921a892d85929c0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ad0ee83e27788c9a32f5a51668b72cfb8"><td class="memItemLeft" align="right" valign="top"><a id="ad0ee83e27788c9a32f5a51668b72cfb8" name="ad0ee83e27788c9a32f5a51668b72cfb8"></a>
+constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::IsColored</b> (Format format)</td></tr>
+<tr class="memdesc:ad0ee83e27788c9a32f5a51668b72cfb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does this character have a colour of its own? <br /></td></tr>
+<tr class="separator:ad0ee83e27788c9a32f5a51668b72cfb8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a75816f9c693e0bec9c94c91048388311"><td class="memItemLeft" align="right" valign="top"><a id="a75816f9c693e0bec9c94c91048388311" name="a75816f9c693e0bec9c94c91048388311"></a>
+constexpr std::uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::ColorOf</b> (Format format)</td></tr>
+<tr class="memdesc:a75816f9c693e0bec9c94c91048388311"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour of a character as 0xRRGGBB; only meaningful if <a class="el" href="TextFormat_8h.html#ad0ee83e27788c9a32f5a51668b72cfb8" title="Does this character have a colour of its own?">IsColored()</a>. <br /></td></tr>
+<tr class="separator:a75816f9c693e0bec9c94c91048388311"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a836354b06ae55dc0e66e96dc81b34dd7"><td class="memItemLeft" align="right" valign="top"><a id="a836354b06ae55dc0e66e96dc81b34dd7" name="a836354b06ae55dc0e66e96dc81b34dd7"></a>
+constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::WithColor</b> (Format format, std::uint32_t rgb)</td></tr>
+<tr class="memdesc:a836354b06ae55dc0e66e96dc81b34dd7"><td class="mdescLeft">&#160;</td><td class="mdescRight">format, drawn in the colour rgb (0xRRGGBB) instead of the style's one <br /></td></tr>
+<tr class="separator:a836354b06ae55dc0e66e96dc81b34dd7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbc480478740e055a8153065f5ae8af8"><td class="memItemLeft" align="right" valign="top"><a id="afbc480478740e055a8153065f5ae8af8" name="afbc480478740e055a8153065f5ae8af8"></a>
+constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::WithoutColor</b> (Format format)</td></tr>
+<tr class="memdesc:afbc480478740e055a8153065f5ae8af8"><td class="mdescLeft">&#160;</td><td class="mdescRight">format, drawn in the colour of the cell's style again <br /></td></tr>
+<tr class="separator:afbc480478740e055a8153065f5ae8af8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aafe173e0ef858312868c9a86b2d86ff2"><td class="memItemLeft" align="right" valign="top"><a id="aafe173e0ef858312868c9a86b2d86ff2" name="aafe173e0ef858312868c9a86b2d86ff2"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::ColorToString</b> (std::uint32_t rgb)</td></tr>
+<tr class="memdesc:aafe173e0ef858312868c9a86b2d86ff2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour rgb (0xRRGGBB) written the way HTML, CSS and .wxmx write it: "#rrggbb". <br /></td></tr>
+<tr class="separator:aafe173e0ef858312868c9a86b2d86ff2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af15f93fd8e679a91572aa1a8ff759671"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#af15f93fd8e679a91572aa1a8ff759671">TextFormat::ParseColor</a> (const wxString &amp;text, std::uint32_t &amp;rgb)</td></tr>
+<tr class="memdesc:af15f93fd8e679a91572aa1a8ff759671"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a colour the way CSS writes it.  <br /></td></tr>
+<tr class="separator:af15f93fd8e679a91572aa1a8ff759671"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a52bbdd1ab397bd82899eaa2f0b2e1198"><td class="memItemLeft" align="right" valign="top"><a id="a52bbdd1ab397bd82899eaa2f0b2e1198" name="a52bbdd1ab397bd82899eaa2f0b2e1198"></a>
 constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::FontIndex</b> (Format format)</td></tr>
 <tr class="memdesc:a52bbdd1ab397bd82899eaa2f0b2e1198"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> number below FontVariants that tells the fonts the WidthAffecting flags ask for apart. <br /></td></tr>
@@ -174,6 +200,9 @@ Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::At</b> 
 <tr class="memitem:afe91507a9c907deae37903569570458d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; std::size_t, std::size_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#afe91507a9c907deae37903569570458d">TextFormat::ParseRanges</a> (const wxString &amp;ranges)</td></tr>
 <tr class="memdesc:afe91507a9c907deae37903569570458d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a range list like "0-4,10-12" (half-open, in code points).  <br /></td></tr>
 <tr class="separator:afe91507a9c907deae37903569570458d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a050563e87daadc1c24e59a777ace964e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; ColorRange &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="TextFormat_8cpp.html#a050563e87daadc1c24e59a777ace964e">TextFormat::ParseColorRanges</a> (const wxString &amp;ranges)</td></tr>
+<tr class="memdesc:a050563e87daadc1c24e59a777ace964e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a colour range list like "0-4:#c00000,6-9:#0000ff".  <br /></td></tr>
+<tr class="separator:a050563e87daadc1c24e59a777ace964e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a84dc39c0173dc54a4cd67a0642cb35e7"><td class="memItemLeft" align="right" valign="top"><a id="a84dc39c0173dc54a4cd67a0642cb35e7" name="a84dc39c0173dc54a4cd67a0642cb35e7"></a>
 std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::CodePointsBefore</b> (const wxString &amp;text, std::size_t start, std::size_t index)</td></tr>
 <tr class="memdesc:a84dc39c0173dc54a4cd67a0642cb35e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many Unicode code points text[0, index) holds - which differs from index where wxString stores UTF-16 (MS Windows) and the text contains a character outside the Basic Multilingual Plane. <br /></td></tr>
@@ -185,6 +214,10 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::In
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:a6d3b3ed3cd27b58bd40c035727d88fc9"><td class="memItemLeft" align="right" valign="top"><a id="a6d3b3ed3cd27b58bd40c035727d88fc9" name="a6d3b3ed3cd27b58bd40c035727d88fc9"></a>
+constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::ColorBits</b> = 0xFFFFFF00u | HasColor</td></tr>
+<tr class="memdesc:a6d3b3ed3cd27b58bd40c035727d88fc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bits that hold the text colour and say whether there is one. <br /></td></tr>
+<tr class="separator:a6d3b3ed3cd27b58bd40c035727d88fc9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a49fc5b5c8057a887aae5b24bf9db2f63"><td class="memItemLeft" align="right" valign="top"><a id="a49fc5b5c8057a887aae5b24bf9db2f63" name="a49fc5b5c8057a887aae5b24bf9db2f63"></a>
 constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextFormat::WidthAffecting</b> = Bold | Italic | Superscript | Subscript</td></tr>
 <tr class="memdesc:a49fc5b5c8057a887aae5b24bf9db2f63"><td class="mdescLeft">&#160;</td><td class="mdescRight">The flags that change a character's width, and therefore the font it is measured and drawn with. Underline and strikethrough are lines drawn on top. <br /></td></tr>
@@ -204,8 +237,27 @@ constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextForma
 <p><b>The model</b>: one Format per character of the cell's text, stored in a vector indexed exactly like the wxString it describes. An empty vector means "no formatting at all", which is what every cell that never had any carries, so plain cells pay nothing.</p>
 <p><b>How it is saved</b>: .wxmx stores a text cell as one <code>&lt;line&gt;</code> element per line. Formatting goes into attributes of those elements, one per format, each a list of half-open ranges counted in Unicode code points from the start of the line: </p><pre class="fragment">&lt;line bold="0-4,10-12" italic="6-9"&gt;Bold, italic and bold&lt;/line&gt;
 </pre><p> This is not a pretty format, but it is the one older <a class="el" href="classwxMaxima.html">wxMaxima</a> versions can read: they take the element's text and never look at its attributes, so they show the text unformatted instead of losing any of it. Inline tags (<code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, ...) would have been nicer, but an older version reading <code>&lt;line&gt;a</code> &lt;b&gt;b&lt;/b&gt; c&lt;/line&gt; keeps only the "a ".</p>
-<p>ReadLine() nevertheless understands such inline tags too, so a future version can switch to them: <code>&lt;b&gt;/<code>&lt;strong&gt;</code>,</code> <code>&lt;i&gt;/<code>&lt;em&gt;</code>,</code> <code>&lt;u&gt;</code>, <code>&lt;s&gt;/<code>&lt;strike&gt;/<code>&lt;del&gt;</code>,</code> <code>&lt;sup&gt;</code> and</code> <code>&lt;sub&gt;</code> set the matching format, and any other tag is read as if it weren't there - its text is kept, only the formatting it stands for is lost. </p>
-</div><h2 class="groupheader">Enumeration Type Documentation</h2>
+<p>ReadLine() nevertheless understands such inline tags too, so a future version can switch to them: <code>&lt;b&gt;/<code>&lt;strong&gt;</code>,</code> <code>&lt;i&gt;/<code>&lt;em&gt;</code>,</code> <code>&lt;u&gt;</code>, <code>&lt;s&gt;/<code>&lt;strike&gt;/<code>&lt;del&gt;</code>,</code> <code>&lt;sup&gt;</code> and</code> <code>&lt;sub&gt;</code> set the matching format, a <code>color</code> or CSS <code>style</code> attribute (as in <code>&lt;span style="color:#c00000"&gt;</code> or <code>&lt;font color="red"&gt;</code>) the text colour, and any other tag is read as if it weren't there - its text is kept, only the formatting it stands for is lost.</p>
+<p><b>Text colour</b> is part of a character's Format, too: the flag HasColor plus the colour itself in the upper 24 bits (see WithColor()). <a class="el" href="classA.html">A</a> character without HasColor is drawn in the colour of the cell's style, which is what follows the light/dark colour scheme; a chosen colour is drawn as it is. It is saved as one attribute listing each range together with its colour: </p><pre class="fragment">&lt;line color="0-4:#c00000,6-9:#0000ff"&gt;Red, blue and plain&lt;/line&gt;
+</pre> </div><h2 class="groupheader">Typedef Documentation</h2>
+<a id="ab513a738abb245eb75e5e8f3e19651cd" name="ab513a738abb245eb75e5e8f3e19651cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab513a738abb245eb75e5e8f3e19651cd">&#9670;&#160;</a></span>Format</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> = typedef std::uint32_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The formatting of one character: a combination of the flags below. </p>
+<p>The lowest byte holds the flags; the upper 24 bits hold the text colour as 0xRRGGBB, which only counts if HasColor is set (see WithColor()). </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
 <a id="aa25bc1375d2da63b921a892d85929c0d" name="aa25bc1375d2da63b921a892d85929c0d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa25bc1375d2da63b921a892d85929c0d">&#9670;&#160;</a></span>anonymous enum</h2>
 
@@ -221,6 +273,8 @@ constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextForma
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aa25bc1375d2da63b921a892d85929c0da5ab3660cef7e60dee3b3edf970012fc7" name="aa25bc1375d2da63b921a892d85929c0da5ab3660cef7e60dee3b3edf970012fc7"></a>Superscript&#160;</td><td class="fielddoc"><p>Smaller, and raised above the baseline. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="aa25bc1375d2da63b921a892d85929c0da9809052b65b0c5d09582318dd2f264de" name="aa25bc1375d2da63b921a892d85929c0da9809052b65b0c5d09582318dd2f264de"></a>Subscript&#160;</td><td class="fielddoc"><p>Smaller, and lowered below the baseline. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aa25bc1375d2da63b921a892d85929c0da02ec5bd7fed9aecb2ae582956974fa9d" name="aa25bc1375d2da63b921a892d85929c0da02ec5bd7fed9aecb2ae582956974fa9d"></a>HasColor&#160;</td><td class="fielddoc"><p>The character has a colour of its own, see <a class="el" href="TextFormat_8h.html#a75816f9c693e0bec9c94c91048388311" title="The colour of a character as 0xRRGGBB; only meaningful if IsColored().">ColorOf()</a> </p>
 </td></tr>
 </table>
 
@@ -307,6 +361,58 @@ constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextForma
 
 </div>
 </div>
+<a id="af15f93fd8e679a91572aa1a8ff759671" name="af15f93fd8e679a91572aa1a8ff759671"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af15f93fd8e679a91572aa1a8ff759671">&#9670;&#160;</a></span>ParseColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool TextFormat::ParseColor </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>rgb</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parse a colour the way CSS writes it. </p>
+<p>Understands "#rgb", "#rrggbb", "rgb(r, g, b)" (also with percentages) and the basic named colours of HTML 4 plus orange. </p><dl class="section return"><dt>Returns</dt><dd>false if text is none of these. </dd></dl>
+
+</div>
+</div>
+<a id="a050563e87daadc1c24e59a777ace964e" name="a050563e87daadc1c24e59a777ace964e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a050563e87daadc1c24e59a777ace964e">&#9670;&#160;</a></span>ParseColorRanges()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; ColorRange &gt; TextFormat::ParseColorRanges </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>ranges</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parse a colour range list like "0-4:#c00000,6-9:#0000ff". </p>
+<p>Malformed entries are skipped. Exposed for the tests. </p>
+
+</div>
+</div>
 <a id="afe91507a9c907deae37903569570458d" name="afe91507a9c907deae37903569570458d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afe91507a9c907deae37903569570458d">&#9670;&#160;</a></span>ParseRanges()</h2>
 
@@ -361,7 +467,7 @@ constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextForma
 </div><div class="memdoc">
 
 <p>The text and formatting of an HTML fragment other programs put on the clipboard. </p>
-<p>Lenient, as clipboard HTML is rarely well-formed XML: unclosed &lt;br&gt;, &lt;meta&gt; or &lt;p&gt;, entities like &amp;nbsp;, a Windows CF_HTML header. Reads what is inside &lt;body&gt;, or else between the &lt;!--StartFragment&ndash;&gt; and &lt;!--EndFragment&ndash;&gt; markers, if there are any. Understands the elements FlagForTag() knows and the CSS a &lt;span&gt; or any other element carries in its style attribute (font-weight, font-style, text-decoration, vertical-align), which is how Google Docs and Word mark their formatting - including switching a format off again, as Google Docs wraps a whole copy in &lt;b style="font-weight:normal"&gt;. Whitespace collapses as a browser collapses it; &lt;br&gt; and the end of a paragraph, heading, list item, table row or &lt;div&gt; make a line break; &lt;script&gt;, &lt;style&gt; and &lt;head&gt; are skipped.</p>
+<p>Lenient, as clipboard HTML is rarely well-formed XML: unclosed &lt;br&gt;, &lt;meta&gt; or &lt;p&gt;, entities like &amp;nbsp;, a Windows CF_HTML header. Reads what is inside &lt;body&gt;, or else between the &lt;!--StartFragment&ndash;&gt; and &lt;!--EndFragment&ndash;&gt; markers, if there are any. Understands the elements FlagForTag() knows and the CSS a &lt;span&gt; or any other element carries in its style attribute (font-weight, font-style, text-decoration, vertical-align, color), which is how Google Docs and Word mark their formatting - including switching a format off again, as Google Docs wraps a whole copy in &lt;b style="font-weight:normal"&gt; - and the color attribute of a &lt;font&gt;. Black text is read as text in the default colour: those programs mark nearly everything as black, which would be unreadable once the worksheet is shown in dark mode. Whitespace collapses as a browser collapses it; &lt;br&gt; and the end of a paragraph, heading, list item, table row or &lt;div&gt; make a line break; &lt;script&gt;, &lt;style&gt; and &lt;head&gt; are skipped.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">formats</td><td>Receives one format per character of text. </td></tr>
@@ -461,7 +567,7 @@ constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextForma
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">Format</a>&#160;</td>
           <td class="paramname"><em>pendingFormat</em> = <code>None</code>&#160;</td>
         </tr>
         <tr>
@@ -541,13 +647,13 @@ constexpr Format&#160;</td><td class="memItemRight" valign="bottom"><b>TextForma
         <tr>
           <td class="memname">constexpr Format TextFormat::WithFlag </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">Format</a>&#160;</td>
           <td class="paramname"><em>format</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">Format</a>&#160;</td>
           <td class="paramname"><em>flag</em>&#160;</td>
         </tr>
         <tr>

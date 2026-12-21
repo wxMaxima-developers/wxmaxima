@@ -124,6 +124,7 @@ Public Types</h2></td></tr>
 &#160;&#160;<b>tb_strikethrough</b>
 , <b>tb_superscript</b>
 , <b>tb_subscript</b>
+, <a class="el" href="classToolBar.html#a70cc9d7a523d9d4fcb418fb7b05332c2ae7289cd40006f90fd67ab8272d3e4fdc">tb_textcolor</a>
 <br />
  }</td></tr>
 <tr class="memdesc:a70cc9d7a523d9d4fcb418fb7b05332c2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> list of all events the Toolbar can receive.  <a href="classToolBar.html#a70cc9d7a523d9d4fcb418fb7b05332c2">More...</a><br /></td></tr>
@@ -176,9 +177,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>CanEvalTillHere</b> (
 <tr class="memitem:a7a133ca56a64c29a3e4ccae5ed13d54f"><td class="memItemLeft" align="right" valign="top"><a id="a7a133ca56a64c29a3e4ccae5ed13d54f" name="a7a133ca56a64c29a3e4ccae5ed13d54f"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>CanEvalThisCell</b> (bool value)</td></tr>
 <tr class="separator:a7a133ca56a64c29a3e4ccae5ed13d54f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4fddd877c4503d937b7f26324902092d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classToolBar.html#a4fddd877c4503d937b7f26324902092d">TextFormatState</a> (bool value, <a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a> active)</td></tr>
+<tr class="memitem:a4fddd877c4503d937b7f26324902092d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classToolBar.html#a4fddd877c4503d937b7f26324902092d">TextFormatState</a> (bool value, <a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a> active)</td></tr>
 <tr class="memdesc:a4fddd877c4503d937b7f26324902092d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the character formatting buttons (only in a text cell)  <br /></td></tr>
 <tr class="separator:a4fddd877c4503d937b7f26324902092d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af580ea58619cb9eca4fab912013c029f"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classToolBar.html#af580ea58619cb9eca4fab912013c029f">TextColor</a> () const</td></tr>
+<tr class="memdesc:af580ea58619cb9eca4fab912013c029f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour the text colour button gives text, as 0xRRGGBB.  <br /></td></tr>
+<tr class="separator:af580ea58619cb9eca4fab912013c029f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8906285043576f71e5325f607d44fdf0"><td class="memItemLeft" align="right" valign="top"><a id="a8906285043576f71e5325f607d44fdf0" name="a8906285043576f71e5325f607d44fdf0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetEmpty</b> (bool value)</td></tr>
 <tr class="separator:a8906285043576f71e5325f607d44fdf0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -253,6 +257,13 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a9411ca97f1b977384d2e695a59bc31fe"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classToolBar.html#a9411ca97f1b977384d2e695a59bc31fe">SectionMenuId</a> (<a class="el" href="ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aa">ToolBarSections::Section</a> section)</td></tr>
 <tr class="memdesc:a9411ca97f1b977384d2e695a59bc31fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">The id of a section's entry in the toolbar's context menu.  <br /></td></tr>
 <tr class="separator:a9411ca97f1b977384d2e695a59bc31fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1f6b1114b0e3b88afe1a0ffa4ad42e75"><td class="memItemLeft" align="right" valign="top"><a id="a1f6b1114b0e3b88afe1a0ffa4ad42e75" name="a1f6b1114b0e3b88afe1a0ffa4ad42e75"></a>
+static std::vector&lt; std::pair&lt; std::uint32_t, wxString &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>PresetTextColors</b> ()</td></tr>
+<tr class="memdesc:a1f6b1114b0e3b88afe1a0ffa4ad42e75"><td class="mdescLeft">&#160;</td><td class="mdescRight">The preset colours the text colour button's menu offers, as 0xRRGGBB. <br /></td></tr>
+<tr class="separator:a1f6b1114b0e3b88afe1a0ffa4ad42e75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e3f88b7bda20feb44d69f2bf6c397c9"><td class="memItemLeft" align="right" valign="top">static wxBitmapBundle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classToolBar.html#a2e3f88b7bda20feb44d69f2bf6c397c9">TextColorIcon</a> (std::optional&lt; std::uint32_t &gt; rgb, wxSize size)</td></tr>
+<tr class="memdesc:a2e3f88b7bda20feb44d69f2bf6c397c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text colour button's icon: an "A" above a bar in the colour.  <br /></td></tr>
+<tr class="separator:a2e3f88b7bda20feb44d69f2bf6c397c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adcc671c429cc992a641eb41e15d4ee59"><td class="memItemLeft" align="right" valign="top"><a id="adcc671c429cc992a641eb41e15d4ee59" name="adcc671c429cc992a641eb41e15d4ee59"></a>
 static bool&#160;</td><td class="memItemRight" valign="bottom"><b>ShowSection</b> (<a class="el" href="ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aa">ToolBarSections::Section</a> section)</td></tr>
 <tr class="memdesc:adcc671c429cc992a641eb41e15d4ee59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is a toolbar section shown? See ToolBarSections. <br /></td></tr>
@@ -314,6 +325,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMouseRightDown</b> 
 <tr class="memitem:a9112832054bddc8783a6e9ee75d8302b"><td class="memItemLeft" align="right" valign="top"><a id="a9112832054bddc8783a6e9ee75d8302b" name="a9112832054bddc8783a6e9ee75d8302b"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMenu</b> (wxCommandEvent &amp;event)</td></tr>
 <tr class="separator:a9112832054bddc8783a6e9ee75d8302b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9faa053572ec5cf86e1a7ed1509a7a98"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classToolBar.html#a9faa053572ec5cf86e1a7ed1509a7a98">OnTextColorDropDown</a> (wxAuiToolBarEvent &amp;event)</td></tr>
+<tr class="memdesc:a9faa053572ec5cf86e1a7ed1509a7a98"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text colour button's drop-down arrow was clicked: choose a colour.  <br /></td></tr>
+<tr class="separator:a9faa053572ec5cf86e1a7ed1509a7a98"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5be1bce624a2af90f9e773177c6b6068"><td class="memItemLeft" align="right" valign="top"><a id="a5be1bce624a2af90f9e773177c6b6068" name="a5be1bce624a2af90f9e773177c6b6068"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetTextColor</b> (std::optional&lt; std::uint32_t &gt; rgb)</td></tr>
+<tr class="memdesc:a5be1bce624a2af90f9e773177c6b6068"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make the text colour from now on, remember it and show it on the button. <br /></td></tr>
+<tr class="separator:a5be1bce624a2af90f9e773177c6b6068"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
 Static Protected Attributes</h2></td></tr>
@@ -363,6 +381,9 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>secti
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a70cc9d7a523d9d4fcb418fb7b05332c2a3208556854dac2a943ce68d9918875a7" name="a70cc9d7a523d9d4fcb418fb7b05332c2a3208556854dac2a943ce68d9918875a7"></a>tb_bold&#160;</td><td class="fielddoc"><p>The character formatting buttons for text cells (GH #492) </p>
 </td></tr>
+<tr><td class="fieldname"><a id="a70cc9d7a523d9d4fcb418fb7b05332c2ae7289cd40006f90fd67ab8272d3e4fdc" name="a70cc9d7a523d9d4fcb418fb7b05332c2ae7289cd40006f90fd67ab8272d3e4fdc"></a>tb_textcolor&#160;</td><td class="fielddoc"><p>The text colour button: gives the text the colour <a class="el" href="classToolBar.html#af580ea58619cb9eca4fab912013c029f" title="The colour the text colour button gives text, as 0xRRGGBB.">TextColor()</a> says. </p>
+<p>Its drop-down arrow chooses that colour first. </p>
+</td></tr>
 </table>
 
 </div>
@@ -408,6 +429,35 @@ evaluated" button, which is enabled from a scroll handler while the pointer is o
 
 </div>
 </div>
+<a id="a9faa053572ec5cf86e1a7ed1509a7a98" name="a9faa053572ec5cf86e1a7ed1509a7a98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9faa053572ec5cf86e1a7ed1509a7a98">&#9670;&#160;</a></span>OnTextColorDropDown()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ToolBar::OnTextColorDropDown </td>
+          <td>(</td>
+          <td class="paramtype">wxAuiToolBarEvent &amp;&#160;</td>
+          <td class="paramname"><em>event</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The text colour button's drop-down arrow was clicked: choose a colour. </p>
+<p>Choosing one makes it the colour the button gives text (<a class="el" href="classToolBar.html#af580ea58619cb9eca4fab912013c029f" title="The colour the text colour button gives text, as 0xRRGGBB.">TextColor()</a>) and then acts as if the button was clicked, so that the chosen colour is applied right away. </p>
+
+</div>
+</div>
 <a id="a9411ca97f1b977384d2e695a59bc31fe" name="a9411ca97f1b977384d2e695a59bc31fe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9411ca97f1b977384d2e695a59bc31fe">&#9670;&#160;</a></span>SectionMenuId()</h2>
 
@@ -437,6 +487,79 @@ evaluated" button, which is enabled from a scroll handler while the pointer is o
 
 </div>
 </div>
+<a id="af580ea58619cb9eca4fab912013c029f" name="af580ea58619cb9eca4fab912013c029f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af580ea58619cb9eca4fab912013c029f">&#9670;&#160;</a></span>TextColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::uint32_t &gt; ToolBar::TextColor </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The colour the text colour button gives text, as 0xRRGGBB. </p>
+<p>Nothing means "the colour of the cell's style". The last colour chosen from the button's drop-down menu, remembered across sessions. </p>
+
+</div>
+</div>
+<a id="a2e3f88b7bda20feb44d69f2bf6c397c9" name="a2e3f88b7bda20feb44d69f2bf6c397c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e3f88b7bda20feb44d69f2bf6c397c9">&#9670;&#160;</a></span>TextColorIcon()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxBitmapBundle ToolBar::TextColorIcon </td>
+          <td>(</td>
+          <td class="paramtype">std::optional&lt; std::uint32_t &gt;&#160;</td>
+          <td class="paramname"><em>rgb</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxSize&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The text colour button's icon: an "A" above a bar in the colour. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rgb</td><td>The colour as 0xRRGGBB; nothing draws an empty bar, for the style's colour. </td></tr>
+    <tr><td class="paramname">size</td><td>The size of the icon in pixels. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a4fddd877c4503d937b7f26324902092d" name="a4fddd877c4503d937b7f26324902092d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4fddd877c4503d937b7f26324902092d">&#9670;&#160;</a></span>TextFormatState()</h2>
 
@@ -452,7 +575,7 @@ evaluated" button, which is enabled from a scroll handler while the pointer is o
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="TextFormat_8h.html#a5f5bc96d42493f3c4209d77ec9ab6952">TextFormat::Format</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="TextFormat_8h.html#ab513a738abb245eb75e5e8f3e19651cd">TextFormat::Format</a>&#160;</td>
           <td class="paramname"><em>active</em>&#160;</td>
         </tr>
         <tr>

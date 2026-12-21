@@ -13,12 +13,14 @@ var searchData=
   ['clipboard_5fmax_5fpixels_10',['CLIPBOARD_MAX_PIXELS',['../classBitmapOut.html#a4fafb6436c1aec1227744eb63d699975',1,'BitmapOut']]],
   ['cmap_11',['cmap',['../struct__wxPdfCjkFontDesc.html#aed790f54fc67aa9a19c491d7f76c2cd4',1,'_wxPdfCjkFontDesc']]],
   ['code128_5ffnc1_12',['CODE128_FNC1',['../pdfbarcode_8h.html#a19d81a4d0f3eee5945b5f9ce229f8e12',1,'pdfbarcode.h']]],
-  ['command_13',['command',['../structMenuShortcutsPanel_1_1Row.html#adb166c363ea54d09d1044fe13e391c36',1,'MenuShortcutsPanel::Row::command()'],['../structwxm_1_1MenuShortcut.html#a2d304e7701c41bcd45e45340c47a92ba',1,'wxm::MenuShortcut::command()'],['../structwxm_1_1MenuEntry.html#a3e9f305613919498594543ce019f991b',1,'wxm::MenuEntry::command()']]],
-  ['compiledversion_14',['compiledVersion',['../structSvgBitmap_1_1RendererFacts.html#ad57384043cbfaf493e6c84b60f5078a6',1,'SvgBitmap::RendererFacts']]],
-  ['complete_15',['complete',['../structwxm_1_1cmdline_1_1Option.html#ae5cdc5a7688972b9e99c69cb93862976',1,'wxm::cmdline::Option']]],
-  ['connecttimeoutms_16',['connectTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#a32f78a7900e0050c8715cca68c0efac4',1,'TroubleshootingRunner::Settings']]],
-  ['contentscale_17',['contentScale',['../structwxm_1_1TextExtentCache_1_1Context.html#a5c324aa1c2f7677dca47558aa78172f4',1,'wxm::TextExtentCache::Context']]],
-  ['copytofile_18',['copyToFile',['../StartupTimes_8cpp.html#a1a98b88dae1142a9c96545a53a341c55',1,'StartupTimes.cpp']]],
-  ['currenty_19',['currentY',['../structTrailingGroupGeometry.html#af652e704f3dcbc21a483d864db7a1ead',1,'TrailingGroupGeometry']]],
-  ['cwarray_20',['cwArray',['../struct__wxPdfCjkFontDesc.html#ad062c9f56ab6faf1f111ab2a835ed525',1,'_wxPdfCjkFontDesc::cwArray()'],['../struct__wxPdfCoreFontDesc.html#a6acb970e75cad3c388152fb3c0e76b91',1,'_wxPdfCoreFontDesc::cwArray()']]]
+  ['color_13',['color',['../TextFormat_8cpp.html#a5d19687da6289573255d60466cf59072',1,'TextFormat.cpp']]],
+  ['colorbits_14',['ColorBits',['../TextFormat_8h.html#a6d3b3ed3cd27b58bd40c035727d88fc9',1,'TextFormat']]],
+  ['command_15',['command',['../structMenuShortcutsPanel_1_1Row.html#adb166c363ea54d09d1044fe13e391c36',1,'MenuShortcutsPanel::Row::command()'],['../structwxm_1_1MenuEntry.html#a3e9f305613919498594543ce019f991b',1,'wxm::MenuEntry::command()'],['../structwxm_1_1MenuShortcut.html#a2d304e7701c41bcd45e45340c47a92ba',1,'wxm::MenuShortcut::command()']]],
+  ['compiledversion_16',['compiledVersion',['../structSvgBitmap_1_1RendererFacts.html#ad57384043cbfaf493e6c84b60f5078a6',1,'SvgBitmap::RendererFacts']]],
+  ['complete_17',['complete',['../structwxm_1_1cmdline_1_1Option.html#ae5cdc5a7688972b9e99c69cb93862976',1,'wxm::cmdline::Option']]],
+  ['connecttimeoutms_18',['connectTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#a32f78a7900e0050c8715cca68c0efac4',1,'TroubleshootingRunner::Settings']]],
+  ['contentscale_19',['contentScale',['../structwxm_1_1TextExtentCache_1_1Context.html#a5c324aa1c2f7677dca47558aa78172f4',1,'wxm::TextExtentCache::Context']]],
+  ['copytofile_20',['copyToFile',['../StartupTimes_8cpp.html#a1a98b88dae1142a9c96545a53a341c55',1,'StartupTimes.cpp']]],
+  ['currenty_21',['currentY',['../structTrailingGroupGeometry.html#af652e704f3dcbc21a483d864db7a1ead',1,'TrailingGroupGeometry']]],
+  ['cwarray_22',['cwArray',['../struct__wxPdfCjkFontDesc.html#ad062c9f56ab6faf1f111ab2a835ed525',1,'_wxPdfCjkFontDesc::cwArray()'],['../struct__wxPdfCoreFontDesc.html#a6acb970e75cad3c388152fb3c0e76b91',1,'_wxPdfCoreFontDesc::cwArray()']]]
 ];

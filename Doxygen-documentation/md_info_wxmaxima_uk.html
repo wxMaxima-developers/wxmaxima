@@ -75,26 +75,26 @@ $(function() {
 <div class="textblock"><p>WxMaxima — це графічний інтерфейс користувача (GUI) до системи комп'ютерної алгебри (СКА) <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. WxMaxima дає змогу використовувати всі функції <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Крім того, програма пропонує зручні майстри для доступу до найуживаніших можливостей. У цьому посібнику описано деякі з можливостей, завдяки яким <a class="el" href="classwxMaxima.html">wxMaxima</a> є одним із найпопулярніших графічних інтерфейсів до <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>.</p>
 <p><img src="./wxMaximaLogo.png" alt="Логотип wxMaxima" class="inline"/></p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1018"></a>
+<h1><a class="anchor" id="autotoc_md1090"></a>
 Вступ до wxMaxima</h1>
-<h2><a class="anchor" id="autotoc_md1020"></a>
+<h2><a class="anchor" id="autotoc_md1091"></a>
 &lt;em&gt;Maxima&lt;/em&gt; і wxMaxima</h2>
 <p>У світі відкритого програмного забезпечення великі системи зазвичай поділяють на менші проєкти, з якими легше впоратися невеликим групам розробників. Наприклад, програма для запису компакт-дисків складатиметься з консольного інструмента, який власне записує диск, і графічного інтерфейсу, що дає змогу користуватися ним, не вивчаючи всіх параметрів командного рядка і взагалі не працюючи з командним рядком. Однією з переваг такого підходу є те, що працю, вкладену в розробку консольної програми, можуть використовувати багато програм: та сама консольна програма запису може слугувати додатком «надіслати на диск» у файловому менеджері, функцією «записати на диск» у музичному програвачі та засобом запису в програмі резервного копіювання на DVD. Ще одна перевага полягає в тому, що поділ однієї великої задачі на менші частини дає змогу розробникам створювати кілька інтерфейсів користувача для однієї програми.</p>
 <p>Система комп'ютерної алгебри (СКА), подібна до <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, дуже добре вкладається у цю схему. СКА може надавати логіку до програми-калькулятора із довільною точністю обчислень або може виконувати автоматичні перетворення форму у фоновому режимі для більших систем (наприклад, <a href="https://www.sagemath.org/">Sage</a>). Крім того, нею можна користуватися і безпосередньо, як самостійною системою. Доступ до <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> можна отримати з командного рядка. Втім, часто інтерфейси, подібні до <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, є набагато ефективнішим способом доступу до програмного забезпечення, особливо для початківців.</p>
-<h3><a class="anchor" id="autotoc_md1025"></a>
+<h3><a class="anchor" id="autotoc_md1092"></a>
 &lt;em&gt;Maxima&lt;/em&gt;</h3>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> є повноцінною системою комп'ютерної алгебри (СКА). СКА — програма, яка може розв'язувати математичні задачі перетворенням формул і визначенням формули, яка розв'язує задачу, замість простого виведення числової форми результату. Іншими словами, <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> може слугувати калькулятором, який визначає числові значення змінних, а може давати аналітичні розв'язки. Крім того, у програмі передбачено багато обчислювальних методів для аналізу рівнянь і систем рівнянь, які не може бути розв'язано аналітично.</p>
 <p><img src="./maxima_screenshot.png" alt="Знімок вікна Maxima, командний рядок" class="inline"/></p>
 <p>Докладна документація з <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> <a href="https://maxima.sourceforge.io/documentation.html">доступна в інтернеті</a>. Частина цієї документації доступна також через меню довідки <a class="el" href="classwxMaxima.html">wxMaxima</a>. Натискання клавіші довідки (у більшості систем це клавіша <code>F1</code>) змушує контекстну довідку <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> автоматично перейти до сторінки посібника <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, що описує команду під курсором.</p>
-<h3><a class="anchor" id="autotoc_md1028"></a>
+<h3><a class="anchor" id="autotoc_md1093"></a>
 WxMaxima</h3>
 <p><em>WxMaxima</em> is a graphical user interface that provides the full functionality and flexibility of <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. WxMaxima offers users a graphical display and many features that make working with <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> easier. For example <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file, as a LaTeX file or as a Typst file. Documentation for <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, including workbooks to illustrate aspects of its use, is online at the <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help site</a>, as well as via the help menu.</p>
 <p><img src="./wxMaximaWindow.png" alt="Вікно wxMaxima" class="inline"/></p>
 <p>Обчислення, які ви наказуєте виконати <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> у фоновому режимі передаються інструментам командного рядка <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>.</p>
-<h2><a class="anchor" id="autotoc_md1029"></a>
+<h2><a class="anchor" id="autotoc_md1094"></a>
 Основи роботи з робочим аркушем</h2>
 <p>Більша частина <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> зрозуміла без пояснень, але деякі подробиці потребують уваги. <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">Цей сайт</a> містить кілька робочих аркушів, присвячених різним аспектам <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>. Опрацювання деяких із них (особливо «10-хвилинного підручника з _(wx)Maxima_») допоможе краще ознайомитися як із можливостями <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, так і з використанням <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> для роботи з <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Цей посібник зосереджується на тих аспектах <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, які навряд чи очевидні і які можуть бути не охоплені матеріалами в інтернеті.</p>
-<h3><a class="anchor" id="autotoc_md1030"></a>
+<h3><a class="anchor" id="autotoc_md1095"></a>
 Підхід робочого аркуша</h3>
 <p>Одна з небагатьох нестандартних речей у <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> полягає в тому, що програма впорядковує дані для <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> у комірки, які обчислюються (тобто надсилаються до <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>) лише тоді, коли цього просить користувач. Під час обчислення комірки всі команди в цій і лише в цій комірці обчислюються як пакет. (Попереднє твердження не зовсім точне: можна позначити кілька сусідніх комірок і обчислити їх разом. Також можна наказати <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> обчислити всі комірки робочого аркуша за один прохід.) Спосіб, у який <em>WxMaxima</em> надсилає команди на виконання, спершу може здатися незвичним. Проте він значно полегшує роботу з великими документами (де користувач не хоче, щоб кожна зміна автоматично запускала повторне обчислення всього документа). Крім того, такий підхід дуже зручний для налагодження.</p>
 <p>Якщо ви почнете вводити якийсь текст у вікні <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, програма автоматично створить нову комірку робочого аркуша. Тип цієї комірки можна вибрати за допомогою панелі інструментів. Якщо створено комірку з кодом, її вміст може бути надіслано до <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. Результат обчислень буде показано під рядком коду. Пару таких команд показано нижче.</p>
@@ -103,7 +103,7 @@ WxMaxima</h3>
 <p>Окрім комірок для вхідних даних, у <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> передбачено комірки для документації, комірки зображень, комірки заголовків, комірки глав та комірки розділів. У кожної комірки є власний буфер скасовування дій, тому дуже просто діагностувати проблеми, змінюючи значення у комірках і поступово скасовуючи внесені зміни у різних комірках. Крім того, у самого робочого аркуша також є власний буфер скасовування дій, яким може скористатися для скасовування редагувань у комірках, додавання і вилучення комірок.</p>
 <p>На рисунку нижче показано різні типи комірок (комірки заголовків, комірки розділів, комірки підрозділів, текстові комірки, комірки введення-виведення та комірки зображення).</p>
 <p><img src="./cell-example.png" alt="Приклад різних комірок wxMaxima" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1034"></a>
+<h3><a class="anchor" id="autotoc_md1096"></a>
 Комірки</h3>
 <p>Робочий аркуш складається з комірок. У <a class="el" href="classwxMaxima.html">wxMaxima</a> передбачено такі типи комірок:</p>
 <ul>
@@ -117,7 +117,7 @@ WxMaxima</h3>
 <p>Типовою поведінкою <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> при введенні тексту є автоматичне створення комірки формули. Комірки інших типів можна створити за допомогою меню «Комірка», натискання клавіатурних скорочень для пунктів з цього меню або за допомогою спадного списку на панелі інструментів. Після створення нематематичної комірки усе, що введено у файл, вважатиметься текстом.</p>
 <p><a href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">Текст коментаря</a> (у стилі <a class="el" href="classC.html">C</a>) може бути частиною математичної комірки ось так: <code>/* Цей коментар буде проігноровано <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> */</code></p>
 <p>«<code>/*</code>» позначає початок коментаря, «<code>*/</code>» — його кінець.</p>
-<h3><a class="anchor" id="autotoc_md1039"></a>
+<h3><a class="anchor" id="autotoc_md1097"></a>
 Горизонтальний і вертикальний курсори</h3>
 <p>Якщо користувач намагається позначити ціле речення, текстовий процесор намагається розширити позначений фрагмент так, щоб він автоматично завершувався на початку і наприкінці слів. Так само, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, якщо позначено декілька комірок, доповнюватиме позначений фрагмент до меж комірок.</p>
 <p>Нестандартним є те, що <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> забезпечує гнучкість перетягування, визначаючи два типи курсорів. <em>WxMaxima</em> автоматично перемикається між ними, коли потрібно:</p>
@@ -133,17 +133,17 @@ wxMaxima" class="inline"/></p>
 <p>Якщо ви переходитимете між різними комірками програма також показуватиме горизонтальний курсор, що блиматиме. На місці курсора ви можете вставити комірку до робочого аркуша (математичну комірку простим введенням формули або комірку іншого типу за допомогою меню).</p>
 <p><img src="./horizontal-cursor-between-cells.png" alt="Горизонтальний курсор між
 комірками" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1046"></a>
+<h3><a class="anchor" id="autotoc_md1098"></a>
 Надсилання комірок до Maxima</h3>
 <p>Команду в комірці коду виконують натисканням <code>CTRL</code>+<code>ENTER</code>, <code>SHIFT</code>+<code>ENTER</code> або клавіші <code>ENTER</code> на цифровому блоці клавіатури. Типово <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> надсилає команди після натискання <code>CTRL</code>+<code>ENTER</code> або <code>SHIFT</code>+<code>ENTER</code>, але <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> можна налаштувати так, щоб команди виконувалися після натискання <code>ENTER</code>.</p>
 <p><img src="./EvaluateCell.png" alt="Typing a command into a new cell and sending it to Maxima with
 SHIFT+ENTER" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1052"></a>
+<h3><a class="anchor" id="autotoc_md1099"></a>
 Автодоповнення команд</h3>
 <p><em>WxMaxima</em> має функцію автодоповнення, яку викликають через меню (Комірка/Завершити слово) або натисканням комбінації клавіш <code>CTRL</code>+<code>SPACE</code>. Автодоповнення враховує контекст. Наприклад, якщо викликати його всередині визначення одиниць для ezUnits, воно запропонує список придатних одиниць.</p>
 <p><img src="./ezUnits.png" alt="ezUnits" class="inline"/></p>
 <p>Окрім доповнення назви файла, назви одиниці або назви поточної команди чи змінної, автодоповнення може показати для більшості команд шаблон, що вказує тип (і значення) параметрів, на які очікує команда. Щоб скористатися цією можливістю, натисніть <code>SHIFT</code>+<code>CTRL</code>+<code>SPACE</code> або виберіть відповідний пункт меню (Комірка/Показати шаблон).</p>
-<h4><a class="anchor" id="autotoc_md1059"></a>
+<h4><a class="anchor" id="autotoc_md1100"></a>
 Грецькі літери</h4>
 <p>Комп'ютери традиційно зберігають символи у форматі 8-бітових значень. Це уможливлює існування наборів, що складаються лише із 256 різних символів. У такий набір може бути включено усі літери, цифри та символи керування (завершення передавання, кінець рядка, лінії та кутики для малювання меню <em>тощо</em>) майже будь-якої європейської мови.</p>
 <p>Втім, у більшості мов до вибраної кодової сторінки із 256 символів не можна включити додаткові символи, зокрема літери грецької абетки, які широко використовуються у математичних формулах. Щоб подолати обмеження подібного типу, було винайдено <a href="https://home.unicode.org/">Юнікод</a> — кодування, яке працює для латиниці, але використовує набагато більше за 256 символів.</p>
@@ -189,7 +189,7 @@ SHIFT+ENTER" class="inline"/></p>
 <td class="markdownTableBodyCenter">T   </td><td class="markdownTableBodyCenter">Тета   </td><td class="markdownTableBodyCenter">P   </td><td class="markdownTableBodyCenter">Пі   </td><td class="markdownTableBodyCenter">O   </td><td class="markdownTableBodyCenter">Омега   </td></tr>
 </table>
 <p>Грецькі літери можна вводити також за допомогою бічної панелі «Грецькі літери».</p>
-<p><a class="anchor" id="autotoc_md1064"></a> </p><h5>Увага: схожі на вигляд символи</h5>
+<p><a class="anchor" id="autotoc_md1101"></a> </p><h5>Увага: схожі на вигляд символи</h5>
 <p>Деякі латинські літери схожі на грецькі, наприклад латинська літера «A» і грецька літера «Альфа». Хоча вони виглядають однаково, це два різні символи Юнікоду, представлені різними кодовими позиціями (числами) Юнікоду.</p>
 <p>Це може спричинити проблеми, якщо присвоїти значення змінній <a class="el" href="classA.html">A</a>, а згодом використати грецьку літеру Альфа, щоб щось зробити з цією змінною, особливо в роздруківках. Для грецької літери мю (яку також використовують як префікс «мікро») теж існують дві різні кодові позиції Юнікоду.</p>
 <p>Тому бічна панель «Грецькі літери» має параметр, який приховує схожі на вигляд символи (його можна змінити через контекстне меню правої кнопки миші).</p>
@@ -302,24 +302,24 @@ SHIFT+ENTER" class="inline"/></p>
 <p>Symbols one needs often can be added to the "Symbols" sidebar in the "Options" tab of the configuration dialog (Edit -&gt; Configure), where they can also be given a keyboard shortcut. <a class="el" href="classA.html">A</a> letter with accents counts as one symbol there and gets one button. The Greek letters and the symbols the sidebars show anyway can be given a keyboard shortcut there, too, or by right-clicking their button in the sidebar. <a class="el" href="classA.html">A</a> shortcut has to contain <code>Ctrl</code> or <code>Alt</code> or be a function key, and types its symbol while the worksheet has the keyboard focus. The configuration dialog warns if a menu entry already uses the same keys.</p>
 <p>Зауважте, що більшість цих символів (помітний виняток — логічні символи) не мають особливого значення в <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> і тому сприйматимуться як звичайні символи. Якщо <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> скомпільовано за допомогою Lisp без підтримки символів Юнікоду, вони можуть спричинити повідомлення про помилку.</p>
 <p>Може статися, що, наприклад, грецьких літер або математичних символів немає у вибраному шрифті; тоді їх не вдасться показати. Щоб розв'язати цю проблему, виберіть інші шрифти (через: Зміни -&gt; Налаштувати -&gt; Стиль).</p>
-<h3><a class="anchor" id="autotoc_md1086"></a>
+<h3><a class="anchor" id="autotoc_md1102"></a>
 Заміна символів Юнікоду</h3>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> will replace several Unicode characters with their respective <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> expressions, e.g. <code>²</code> with <code>^2</code>, <code>³</code> with <code>^3</code>, <code>≠</code> with <code>#</code> or <code>≤</code> with <code>&lt;=</code>.</p>
 <p>Unicode characters that stand for a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> name are instead defined as <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> aliases of that name when <a class="el" href="classwxMaxima.html">wxMaxima</a> starts <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>: <code>π</code> for <code>pi</code>, <code>ⅈ</code> for <code>i</code>, <code>ⅇ</code> for <code>e</code>, <code>∞</code> for <code>inf</code>, the (mathematical) Sigma sign (which is not the same Unicode character as the corresponding Greek letter) for <code>sum</code>, <code>∏</code> for <code>product</code>, <code>∫</code> for <code>integrate</code>, the square root sign for <code>sqrt</code> and <code>⋀</code>, <code>⋁</code>, <code>⊻</code>, <code>⊼</code>, <code>⊽</code>, <code>⇒</code>, <code>⇔</code> and <code>¬</code> for <code>and</code>, <code>or</code>, <code>xor</code>, <code>nand</code>, <code>nor</code>, <code>implies</code>, <code>equiv</code> and <code>not</code>. This means they work in files loaded by <code>batch()</code> or <code>load()</code>, too, and <code>aliases</code> lists the names they stand for. As <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> reads these characters as letters they need to be separated from neighbouring names by spaces in such a file: <code>a⋀b</code> is a variable name, <code>a ⋀ b</code> means <code>a and b</code>. In an input cell <a class="el" href="classwxMaxima.html">wxMaxima</a> adds these spaces automatically. It also puts parenthesis around a number or a variable that directly follows the square root sign, so <code>√2</code> means <code>sqrt(2)</code>.</p>
 <p>У Юнікоді кілька «поширених» дробів закодовано однією кодовою позицією: <code>¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝, ⅞</code></p>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> замінює їх відповідниками в <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, наприклад <code>(1/4)</code>, перш ніж надіслати введене до <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. Є також <code>⅟</code>, який замінюється на <code>1/</code>, і <code>↉</code> (використовується в бейсболі), який замінюється на <code>(0/3)</code>.</p>
 <p>У комірках введення рекомендовано використовувати <b>код <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></b> (а не ці кодові позиції Юнікоду). Причини: (a) шрифт для математичного введення може їх не містити; (b) якщо зберегти документ як файл <code>wxm</code>, його зазвичай може прочитати <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (у командному рядку), де ці заміни, звісно, не працюють. Проте вони можуть з'явитися, якщо скопіювати й вставити формулу з іншого документа.</p>
-<h3><a class="anchor" id="autotoc_md1097"></a>
+<h3><a class="anchor" id="autotoc_md1103"></a>
 Бічні панелі</h3>
 <p>Доступ до найважливіших команд <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> або речей, подібних до таблиці змісту, вікон із діагностичними повідомленнями або журналу останніх виданих команд можна отримати за допомогою бічних панелей. Увімкнути бічні панелі можна за допомогою меню «Перегляд». Панелі можна пересувати як всередині вікна <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, так і ззовні. Ще однією корисною панеллю є панель введення грецьких літер за допомогою вказівника миші.</p>
 <p><img src="./SidePanes.png" alt="Приклад різних бічних панелей" class="inline"/></p>
 <p>За допомогою бічної панелі «Зміст» можна збільшити або зменшити рівень заголовка: просто клацніть на заголовку правою кнопкою миші і виберіть наступний більший або менший рівень заголовка.</p>
 <p><img src="./Sidepane-TOC-convert-headings.png" alt="Збільшення або зменшення рівня заголовка за допомогою бічної панелі
 «Зміст»" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1103"></a>
+<h3><a class="anchor" id="autotoc_md1104"></a>
 Виведення MathML</h3>
 <p>Кілька текстових процесорів і подібних програм розпізнають уведення <a href="https://www.w3.org/Math/">MathML</a> і автоматично вставляють його як редаговане двовимірне рівняння — або (як LibreOffice) мають редактор формул із функцією «імпортувати MathML з буфера обміну». Інші підтримують формули RTF. Тому <em>WxMaxima</em> пропонує кілька пунктів у контекстному меню правої кнопки миші.</p>
-<h3><a class="anchor" id="autotoc_md1104"></a>
+<h3><a class="anchor" id="autotoc_md1105"></a>
 Pasting LaTeX or MathML formulas</h3>
 <p><b>Edit → Paste LaTeX/MathML as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> Code</b> (also in the right-click menu) converts a formula from the clipboard into a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> command, for example one copied from a paper, a web page or an equation editor. LaTeX may come with or without <code>$…$</code>, <code>\(…\)</code> or <code>\[…\]</code> around it, so <code>\int_0^1 \frac{\sin x}{x}\,dx</code> becomes <code>integrate(sin(x)/x,x,0,1)</code>. The command goes where the cursor is, or into a new code cell. MathML pasted into a code cell with the ordinary <b>Paste</b> is converted the same way, since nobody wants the XML in a code cell. If MathML copied with <b>Copy as MathML</b> is pasted back, the result is the original command: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> adds it to the MathML as an annotation.</p>
 <p>LaTeX and MathML describe what a formula looks like, not what it means, so the conversion has to interpret it. Fractions, roots, powers, subscripts (<code>x_1</code> becomes the name <code>x_1</code>, <code>a_{n+1}</code> the array element <code>a[n+1]</code>), functions with or without parentheses (<code>\sin 2x</code>), <code>\frac{d}{dx}</code>, &lsquo;f&rsquo;(x)<code>, integrals ending in</code>dx<code>, sums and products with limits,</code>\lim_{x\to 0}<code>, </code>|x|<code>and matrices are understood. An</code>e<code>is Euler’s number, but an</code>i<code>is only the imaginary unit when set upright (</code>\mathrm{i}<code>), as it more often is an index. <a class="el" href="classA.html">A</a> product of a name and parentheses, like</code>x(y+1)<code>, is taken as a product unless the name is</code>f<code>,</code>g<code>,</code>h<code>or longer than one letter. Anything without a single meaning, like</code>\pm<code>,</code>\dots` or text, isn’t guessed at: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> says what it couldn’t convert instead. Check the command before evaluating it.</p>
@@ -886,16 +886,16 @@ Animationen in das Arbeitsblatt einbetten</h3>
 <li><code>wxbuild_info()</code> збирає відомості про поточну запущену версію <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em></li>
 <li><code>wxbug_report()</code> надає відомості щодо того, як і де слід повідомляти про вади</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1163"></a>
+<h2><a class="anchor" id="autotoc_md1162"></a>
 Позначення частин результату червоним кольором</h2>
 <p>Команда <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> <code>box()</code> змушує <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> виводити її аргумент червоним кольором, якщо другим аргументом команди є текст <code>highlight</code>.</p>
-<h2><a class="anchor" id="autotoc_md1164"></a>
+<h2><a class="anchor" id="autotoc_md1163"></a>
 Показ результатів.</h2>
 <p>За допомогою <code>set_display()</code> можна визначити, як <a class="el" href="classwxMaxima.html">wxMaxima</a> показуватиме результати.</p>
 <p><code>set_display('xml)</code> — типове значення. У цьому разі <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> спілкується з <a class="el" href="classwxMaxima.html">wxMaxima</a> на (придатному для машинного читання) діалекті XML (його можна побачити на бічній панелі «Монітор коду XML»), і отримані формули показуються в охайному вигляді: матриці, знаки кореня, дроби тощо.</p>
 <p><code>set_display('ascii)</code> змушує <a class="el" href="classwxMaxima.html">wxMaxima</a> виводити формули так, як це робить <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> у командному рядку, — у вигляді ASCII-графіки.</p>
 <p><code>set_display('none)</code> дає «однорядкові» результати ASCII — так само, як команда <code>display2d:false;</code> у <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> командного рядка.</p>
-<h1><a class="anchor" id="autotoc_md1165"></a>
+<h1><a class="anchor" id="autotoc_md1164"></a>
 Меню довідки</h1>
 <p>Меню довідки WxMaxima надає доступ до посібників <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> і <a class="el" href="classwxMaxima.html">wxMaxima</a>, порад, кількох прикладів робочих аркушів і демонстрацій, що входять до складу <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> командного рядка (команда <code>demo()</code>).</p>
 <p>Зауважте, що демонстрації виводять:</p>
@@ -903,22 +903,22 @@ Animationen in das Arbeitsblatt einbetten</h3>
 </div><!-- fragment --><p>Це стосується <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> командного рядка; у <a class="el" href="classwxMaxima.html">wxMaxima</a> ж типово демонстрацію слід продовжувати натисканням: <code>CTRL</code>+<code>ENTER</code></p>
 <p>(Це можна налаштувати в меню Налаштувати-&gt;Робочий аркуш-&gt;«Комбінації клавіш для надсилання команд maxima».)</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1166"></a>
+<h1><a class="anchor" id="autotoc_md1165"></a>
 Усування проблем</h1>
-<h2><a class="anchor" id="autotoc_md1167"></a>
+<h2><a class="anchor" id="autotoc_md1166"></a>
 The troubleshooting dialog</h2>
 <p><em>Help &gt; Troubleshooting</em> checks the things that most often keep <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> from working: whether it finds <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, whether <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> starts, connects to <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, sends its first prompt and proves that it is the <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> started, whether it accepts <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'s Lisp code and can load packages and <code>draw</code>, whether its temp directory is usable for plots, whether <em>gnuplot</em> can draw <code>png</code> and <code>pngcairo</code> plots, whether <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> can stop <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> again, and whether the manuals, the help sidebar, a web browser, the translations, text in SVG images and the AI sidebar are available. For that it starts a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> of its own, so the worksheet's <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> and anything it is calculating are left alone. The checks are grouped into pages (<em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, packages and plots, help and manuals, user interface), each marked with the symbol of its most important result: a green check mark if everything works, a red cross if something doesn't. Selecting a line tells what was found and, for a problem, what can be done about it; <em>Copy report</em> puts all of it on the clipboard, ready to be pasted into a bug report.</p>
-<h2><a class="anchor" id="autotoc_md1168"></a>
+<h2><a class="anchor" id="autotoc_md1167"></a>
 Не вдається з'єднатися з &lt;em&gt;Maxima&lt;/em&gt;</h2>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (програма, яка виконує власне математичні обчислення) і <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> (яка надає простий у користуванні інтерфейс) — окремі програми, що спілкуються через локальне мережеве з'єднання. Тому найімовірніша причина полягає в тому, що це з'єднання з якоїсь причини не працює. Наприклад, брандмауер може бути налаштовано так, що він не лише запобігає неуповноваженим з'єднанням з інтернету (і, можливо, перехоплює деякі з'єднання з інтернетом), а й блокує обмін даними між процесами на одному комп'ютері. Зауважте, що оскільки <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> виконується обробником Lisp, процес, обмін даними якого блокується, не обов'язково називається «maxima». Поширені назви програми, яка відкриває мережеве з'єднання, — sbcl, gcl, ccl, lisp.exe або подібні.</p>
 <p>На комп'ютерах з Unix ще однією можливою причиною може бути неправильне налаштування петльової мережі (loopback), яка забезпечує мережеві з'єднання між двома програмами на одному комп'ютері.</p>
-<h2><a class="anchor" id="autotoc_md1169"></a>
+<h2><a class="anchor" id="autotoc_md1168"></a>
 Як врятувати дані з пошкодженого файла .wxmx</h2>
 <p>Внутрішньо більшість сучасних форматів на основі XML є звичайними zip-файлами. <em>WxMaxima</em> не вмикає стиснення, тому вміст файлів <code>.wxmx</code> можна переглянути будь-яким текстовим редактором.</p>
 <p>Якщо підпис zip наприкінці файла ще цілий, після перейменування пошкодженого файла <code>.wxmx</code> на <code>.zip</code> більшість операційних систем дає змогу видобути будь-яку частину збережених у ньому даних. Так можна зробити, наприклад, коли потрібно відновити початкові файли зображень з документа текстового процесора. Якщо підпис zip пошкоджено, це ще не кінець світу: якщо під час збереження <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> виявила, що щось пішло не так, буде створено файл <code>.wxmx~</code>, вміст якого може допомогти.</p>
 <p>І навіть якщо такого файла немає: файл <code>.wxmx</code> має формат контейнера, а його частина XML зберігається без стиснення. Можна перейменувати файл <code>.wxmx</code> на <code>.txt</code> і за допомогою текстового редактора відновити частину XML його вмісту (вона починається з <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> і завершується <code>&lt;/wxMaximaDocument&gt;</code>. До і після цього тексту редактор покаже нечитабельні двійкові дані).</p>
 <p>Якщо текстовий файл, що містить ці дані (наприклад скопійовані і вставлені як текст до звичайного файла), збережено як файл із суфіксом назви .xml, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> відомий спосіб відновлення тексту документа з цього файла.</p>
-<h2><a class="anchor" id="autotoc_md1170"></a>
+<h2><a class="anchor" id="autotoc_md1169"></a>
 Я хочу бачити діагностичні дані на екрані ще до завершення моєї команди</h2>
 <p>Зазвичай, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> очікує, доки буде передано усю двовимірну формулу, перш ніж починає виводити дані. Таким чином заощаджується час, який могло б бути витрачено на постійні спроби вивести незавершену формулу. Втім, існує команда <code>disp</code>, яка може виводити діагностичні дані негайно, не очікуючи на завершення поточної команди <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>:</p>
 <div class="fragment"><div class="line">for i:1 thru 10 do (</div>
@@ -929,7 +929,7 @@ The troubleshooting dialog</h2>
 <div class="line">   ?sleep(3)</div>
 <div class="line">)$</div>
 </div><!-- fragment --><p>Інший варіант — скористатися описаною вище командою <code>wxstatusbar()</code>.</p>
-<h2><a class="anchor" id="autotoc_md1171"></a>
+<h2><a class="anchor" id="autotoc_md1170"></a>
 Замість графіка показується лише закритий порожній конверт із повідомленням про помилку</h2>
 <p>Це означає, що <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> не вдалося прочитати файл, який <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> мала доручити створити <em>Gnuplot</em>.</p>
 <p>Можливими причинами цієї помилки є такі:</p>
@@ -939,10 +939,10 @@ The troubleshooting dialog</h2>
 <li>Gnuplot отримав наказ використовувати бібліотеку pngCairo, яка забезпечує згладжування і додаткові стилі ліній, але його не скомпільовано з її підтримкою. Розв'язання: зніміть позначку з пункту «Use the Cairo terminal for the plot» у вікні налаштувань і не встановлюйте в <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> значення true для <code>wxplot_pngcairo</code>.</li>
 <li>Gnuplot не вивів коректного файла <code>.png</code>.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1172"></a>
+<h2><a class="anchor" id="autotoc_md1171"></a>
 Побудова анімації призводить до «error: undefined variable»</h2>
 <p>Значення змінної повзунка, типово, буде підставлено до виразу для креслення, лише якщо воно є видимим у цьому виразі. Використання команди <code>subst</code>, яка підставляє змінну повзунка до рівняння, яке слід накреслити, має усунути проблему. Наприкінці розділу <a class="el" href="md_info_wxmaxima_zh_CN.html#embedding-animations-into-the-spreadsheet">Вбудовування анімацій до робочого аркуша</a> наведено приклад.</p>
-<h2><a class="anchor" id="autotoc_md1173"></a>
+<h2><a class="anchor" id="autotoc_md1172"></a>
 Я втратив вміст комірки, а скасування дії його не пам'ятає</h2>
 <p>У програмі передбачено окремі функції скасовування дій для дій з комірками і для дій усередині комірок, тому така подія має бути дуже рідкісною. Якщо таке все ж сталося, існує декілька способів відновити дані:</p>
 <ul>
@@ -952,33 +952,33 @@ The troubleshooting dialog</h2>
 <li>Якщо ніщо інше не допомагає, у <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> є функція для відтворення усіх команд:</li>
 </ul>
 <div class="fragment"><div class="line">playback();</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1174"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1173"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; запускається з повідомленням «Maxima process terminated.»</h2>
 <p>Однією з можливих причин є те, що <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> не вдається знайти в місці, вказаному на вкладці «Maxima» вікна налаштувань <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, тож вона взагалі не запускається. Визначення шляху до робочого виконуваного файла <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> має усунути цю проблему.</p>
-<h2><a class="anchor" id="autotoc_md1175"></a>
+<h2><a class="anchor" id="autotoc_md1174"></a>
 Maxima обчислює без кінця і не реагує на введення</h2>
 <p>Теоретично можливо, що <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> не помічає, що <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> завершила обчислення, і тому так і не дізнається, що може надсилати до <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> нові дані. У цьому разі «Trigger evaluation» може повторно синхронізувати обидві програми.</p>
-<h2><a class="anchor" id="autotoc_md1176"></a>
+<h2><a class="anchor" id="autotoc_md1175"></a>
 Моїй &lt;em&gt;Maxima&lt;/em&gt; на основі SBCL не вистачає пам'яті</h2>
 <p>Компілятор Lisp SBCL типово позначається із обмеженням на використання пам'яті, яке надає змогу запускати його на слабких комп'ютерах. При компіляції великих пакунків програмного забезпечення, зокрема lapack, або роботі з великими списками або формулами це обмеження може заважати нормальній роботі. Щоб зняти обмеження, SBCL можна передати параметр <code>--dynamic-space-size</code>, який вказуватиме SBCL, скільки мегабайтів пам'яті слід зарезервувати. У 32-бітовому Windows-SBCL можна зарезервувати до 999 мегабайтів. У 64-бітовій версії SBCL, яку запущено у Windows, можна наказати програмі використовувати понад близько 1280 мегабайтів, чого має бути достатньо для збирання lapack.</p>
 <p>Одним зі способів передати <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (а отже й SBCL) параметри командного рядка є поле «Додаткові параметри команди Maxima» у вікні налаштувань <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
 <p><img src="./sbclMemory.png" alt="sbcl memory" class="inline"/></p>
-<h2><a class="anchor" id="autotoc_md1177"></a>
+<h2><a class="anchor" id="autotoc_md1176"></a>
 В Ubuntu введення іноді гальмує або пропускає натискання клавіш</h2>
 <p>Встановлення пакунка <code>ibus-gtk</code> має усунути проблему. Докладніше про це на сторінці (<a href="https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558">https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558</a>).</p>
-<h2><a class="anchor" id="autotoc_md1178"></a>
+<h2><a class="anchor" id="autotoc_md1177"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; зупиняється, коли &lt;em&gt;Maxima&lt;/em&gt; обробляє грецькі літери або умлаути</h2>
 <p>Якщо вашу <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> засновано на SBCL, слід додати такі рядки до вашого файла <code>.sbclrc</code>:</p>
 <div class="fragment"><div class="line">(setf sb-impl::*default-external-format* :utf-8)</div>
 </div><!-- fragment --><p>Тека, у якій має бути розташовано цей файл залежить від системи та способу встановлення. Втім, будь-яка <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> на основі SBCL, яка вже виконала обчислення у якійсь комірці протягом поточного сеансу, без проблем повідомить, де його можна знайти, у відповідь на таку команду:</p>
 <div class="fragment"><div class="line">:lisp (sb-impl::userinit-pathname)</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1179"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1178"></a>
 Зауваження щодо Wayland (сучасні дистрибутиви Linux/BSD)</h2>
 <p>Схоже, між сервером відображення Wayland і wxWidgets є проблеми. Вони можуть зачіпати й WxMaxima, наприклад бічні панелі може бути неможливо пересунути.</p>
 <p>Можна або вимкнути Wayland і використовувати натомість X11 (для всієї системи), або лише вказати <a class="el" href="classwxMaxima.html">wxMaxima</a> використовувати X Window System, встановивши: <code>GDK_BACKEND=x11</code></p>
 <p>Наприклад, запустіть <a class="el" href="classwxMaxima.html">wxMaxima</a> так:</p>
 <p><code>GDK_BACKEND=x11 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md1180"></a>
+<h2><a class="anchor" id="autotoc_md1179"></a>
 У KDE Plasma зникає смужка меню</h2>
 <p>У деяких встановленнях KDE Plasma глобальна смужка меню зникає після клацання на ній. Оскільки це вада проксі глобального меню, уникнути її можна лише, вказавши <a class="el" href="classwxMaxima.html">wxMaxima</a> використовувати власну смужку меню замість глобальної. Для цього встановіть: <code>UBUNTU_MENUPROXY=0</code></p>
 <p>Починаючи з версії 26.05.0, <a class="el" href="classwxMaxima.html">wxMaxima</a> намагається встановити цю змінну автоматично, якщо виявить уражену систему (KDE, Unity або Ubuntu зі старішими версіями wxWidgets).</p>
