@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- 32-bit builds no longer freeze as soon as something is selected while a
+  code cell is on screen: the search for text equal to the selection, which
+  gets a pale highlight, never ended there.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new
