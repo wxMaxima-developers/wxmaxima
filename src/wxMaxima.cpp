@@ -101,6 +101,7 @@
 #include "WXMXformat.h"
 #include "wxMathml.h"
 #include "wxMaxima.h"
+#include "StderrReport.h"
 #include "LastWindowExit.h"
 #include "SvgBitmap.h"
 #include <wx/app.h>
@@ -2030,6 +2031,9 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         // document to inspect that only left an idle window nobody would
         // ever close (GH #2727: the corrupt_wxmx_smoke test hung on Debian
         // Sid, whose Maxima prints such a warning).
+        if (m_openInitialFileError && (m_exitAfterEval || !m_exportFiles.empty()))
+          wxm::ReportOnStderr(wxString::Format(_("Could not open %s (exit status %d)."),
+                                               fileToOpen, static_cast<int>(EXIT_FILE_OPEN_FAILED)));
         if (m_openInitialFileError && m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           GetWorksheet()->SetSaved(true);
@@ -2354,6 +2358,7 @@ bool wxMaxima::RunCommandLineExports() {
       wxLogMessage(_("Exported the worksheet to %s"), file);
     else {
       wxLogMessage(_("Could not export the worksheet to %s"), file);
+      wxm::ReportOnStderr(wxString::Format(_("Could not export the worksheet to %s"), file));
       allOk = false;
     }
   }

@@ -65,6 +65,13 @@ public:
   */
   bool AbortOnError();
 
+  /*! Tells a command-line run's caller on stderr which cell failed and why.
+
+    \param batchRun true in a --batch run, which then says whether it exits
+    (--exit-on-error) or stays open for the user.
+  */
+  void ReportErrorOnStderr(bool batchRun);
+
   /*! Queries the value of the next variable wxMaxima wants to know about.
 
     \return true if a query was sent.

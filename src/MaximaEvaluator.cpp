@@ -34,6 +34,7 @@
 #include "SyntaxErrorLocation.h"
 #include "Version.h"
 #include "FileOpenKind.h"
+#include "StderrReport.h"
 #include <wx/tokenzr.h>
 #include <memory>
 
@@ -176,6 +177,9 @@ bool MaximaEvaluator::AbortOnError() {
   // Maxima encountered an error.
   // The question is now if we want to try to send it something new to evaluate.
   m_wxMaxima.m_maximaError = true;
+  // Whether this is a --batch run, asked before the code below leaves batch
+  // mode.
+  const bool batchRun = m_wxMaxima.m_exitAfterEval;
 
   // An error normally drops a batch session into interactive use, so we leave
   // batch mode (m_wxMaxima.ExitAfterEval(false)) to re-enable the interactive-only work
@@ -200,6 +204,9 @@ bool MaximaEvaluator::AbortOnError() {
         notification->m_errorNotificationCell = workingGroup;
     }
   }
+
+  if (batchRun || m_wxMaxima.ExitOnErrorArmed())
+    ReportErrorOnStderr(batchRun);
 
   if (m_wxMaxima.ExitOnErrorArmed()) {
     // Without this, a CI log for a --exit-on-error run that aborted here
@@ -231,6 +238,38 @@ bool MaximaEvaluator::AbortOnError() {
     return true;
   } else
     return false;
+}
+
+void MaximaEvaluator::ReportErrorOnStderr(bool batchRun) {
+  // The cell Maxima was working on, and what it said: its output starts with
+  // the label slot (an error usually has no label, so that is the message).
+  wxString input;
+  wxString message;
+  if (GroupCell *const group = m_wxMaxima.GetWorksheet()->GetWorkingGroup(true)) {
+    if (group->GetEditable())
+      input = group->GetEditable()->ToString(true);
+    if (group->GetLabel())
+      message = group->GetLabel()->ListToString();
+  }
+  input.Trim(true).Trim(false);
+  message.Trim(true).Trim(false);
+  if (input.IsEmpty())
+    // E.g. a warning Maxima printed while starting up: that counts as an
+    // error, too, see wxMaxima::OnIdle().
+    wxm::ReportOnStderr(_("Maxima reported an error."));
+  else if (message.IsEmpty())
+    wxm::ReportOnStderr(wxString::Format(_("Maxima reported an error evaluating \"%s\"."),
+                                         input));
+  else
+    wxm::ReportOnStderr(wxString::Format(_("Maxima reported an error evaluating \"%s\":\n%s"),
+                                         input, message));
+  if (m_wxMaxima.ExitOnErrorArmed())
+    wxm::ReportOnStderr(wxString::Format(_("Exiting because of --exit-on-error (exit status %d)."),
+                                         static_cast<int>(wxMaxima::EXIT_MAXIMA_ERROR)));
+  else if (batchRun)
+    wxm::ReportOnStderr(_("The --batch run stops here, and wxMaxima stays open "
+                          "so that the error can be looked at. Use "
+                          "--exit-on-error to make it exit instead."));
 }
 
 void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {

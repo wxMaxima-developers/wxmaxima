@@ -1223,20 +1223,21 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
     //
     // Mark text that coincides with the selection
     //
-    if (!m_documentCellPointers->GetSelectionString().IsEmpty()) {
-      long long start = 0;
-      const wxString &text = m_text;
-      while ((start = text.find(m_documentCellPointers->GetSelectionString(), start)) !=
-             wxNOT_FOUND) {
-        size_t end = static_cast<size_t>(start) + m_documentCellPointers->GetSelectionString().Length();
+    // wxString::find() answers wxString::npos, not wxNOT_FOUND: kept in a
+    // signed 64-bit variable, a 32-bit build's npos became 4294967295, never
+    // equal to -1, and this loop never ended -- every 32-bit build froze
+    // drawing a code cell while anything was selected.
+    const wxString &selectionString = m_documentCellPointers->GetSelectionString();
+    if (!selectionString.IsEmpty()) {
+      size_t start = 0;
+      while ((start = m_text.find(selectionString, start)) != wxString::npos) {
+        const size_t end = start + selectionString.Length();
 
         // Mark only text that won't be marked in the next step:
         // This would not only be unnecessary but also could cause
         // selections to flicker in very long texts
-        if ((!IsActive()) || (static_cast<size_t>(start) != SelectionLeft()))
-          MarkSelection(dc, static_cast<size_t>(start), end, TS_EQUALSSELECTION);
-        if (m_documentCellPointers->GetSelectionString().Length() == 0)
-          end++;
+        if ((!IsActive()) || (start != SelectionLeft()))
+          MarkSelection(dc, start, end, TS_EQUALSSELECTION);
         start = end;
       }
     }
@@ -3322,7 +3323,9 @@ bool EditorCell::ActivateCursor() {
   m_hasFocus = true;
   m_documentCellPointers->SetActiveCell(this);
 
-  ClearSelection();
+  // Activating keeps a selection made just before. This used to call
+  // ClearSelection(), which until 2026-12 did nothing, so that is what every
+  // caller has been relying on.
   m_paren1 = m_paren2 = -1;
 
   // upon activation unhide the parent groupcell

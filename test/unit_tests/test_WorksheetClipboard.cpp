@@ -904,15 +904,15 @@ static size_t CountOutputCells(const GroupCell *group, CellType type) {
   return count;
 }
 
-SCENARIO("Copied code cells lose their mathematical output, not their plots") {
+SCENARIO("Copied code cells lose all their output, image cells keep their image") {
   GIVEN("a code cell whose output is only maths") {
     auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE,
                                              wxS("integrate(x,x);"));
     AppendLabel(group.get(), wxS("(%o1)"));
     group->AppendOutput(std::make_unique<TextCell>(group.get(), g_cfg,
                                                    wxS("x^2/2"), TS_VARIABLE));
-    WHEN("its maths output is removed") {
-      group->RemoveMathOutput();
+    WHEN("its output is removed") {
+      group->RemoveCodeOutput();
       THEN("nothing is left of the output, and the input stays") {
         REQUIRE(group->GetLabel() == nullptr);
         REQUIRE(group->GetEditable()->GetValue() == wxS("integrate(x,x);"));
@@ -930,16 +930,13 @@ SCENARIO("Copied code cells lose their mathematical output, not their plots") {
     group->AppendOutput(std::make_unique<TextCell>(
                           group.get(), g_cfg, wxS("[gr2d(explicit)]"),
                           TS_VARIABLE));
-    WHEN("its maths output is removed") {
-      group->RemoveMathOutput();
-      THEN("the plot stays, with the label in front of it") {
-        REQUIRE(group->GetLabel());
-        REQUIRE(group->GetLabel()->GetType() == MC_TYPE_LABEL);
-        REQUIRE(group->GetLabel()->ToString().Contains(wxS("%t1")));
-        REQUIRE(CountOutputCells(group.get(), MC_TYPE_IMAGE) == 1);
-        REQUIRE(CountOutputCells(group.get(), MC_TYPE_LABEL) == 1);
-        REQUIRE(CountOutputCells(group.get(), MC_TYPE_DEFAULT) == 0);
-        REQUIRE(group->GetLabel()->GetNext()->GetNext() == nullptr);
+    REQUIRE(CountOutputCells(group.get(), MC_TYPE_IMAGE) == 1);
+    WHEN("its output is removed") {
+      group->RemoveCodeOutput();
+      THEN("the plot is gone too: evaluating the pasted cell redraws it") {
+        REQUIRE(group->GetLabel() == nullptr);
+        REQUIRE(group->GetEditable()->GetValue() ==
+                wxS("wxdraw2d(explicit(x,x,0,1));"));
       }
     }
   }
@@ -948,11 +945,55 @@ SCENARIO("Copied code cells lose their mathematical output, not their plots") {
     auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_IMAGE);
     group->SetOutput(
       std::make_unique<ImgCell>(group.get(), g_cfg, SmallPng(), wxS("png")));
-    WHEN("its maths output is removed") {
-      group->RemoveMathOutput();
+    WHEN("its output is removed") {
+      group->RemoveCodeOutput();
       THEN("its image is still there") {
         REQUIRE(group->GetLabel());
         REQUIRE(group->GetLabel()->GetType() == MC_TYPE_IMAGE);
+      }
+    }
+  }
+}
+
+SCENARIO("A copied plot is not carried along, a copied image cell's image is") {
+  GIVEN("a code cell with a plot, followed by an image cell") {
+    auto code = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE,
+                                            wxS("wxdraw2d(explicit(x,x,0,1));"));
+    AppendLabel(code.get(), wxS("(%t1)"));
+    code->AppendOutput(
+      std::make_unique<ImgCell>(code.get(), g_cfg, SmallPng(), wxS("png")));
+    auto image = std::make_unique<GroupCell>(g_cfg, GC_TYPE_IMAGE);
+    image->SetOutput(
+      std::make_unique<ImgCell>(image.get(), g_cfg, SmallPng(), wxS("png")));
+
+    CellListBuilder<GroupCell> tree;
+    tree.Append(std::move(code));
+    tree.Append(std::move(image));
+    std::unique_ptr<GroupCell> cells = tree.TakeHead();
+
+    WHEN("they are prepared for the clipboard as CreateCellsDataObject() does") {
+      for (Cell &cell : OnList(cells.get()))
+        if (auto *group = dynamic_cast<GroupCell *>(&cell))
+          group->RemoveCodeOutput();
+      const wxString xml = Format::CellsToXMLDocument(cells.get(), g_cfg);
+
+      THEN("only the image cell's image travels with them") {
+        size_t files = 0;
+        for (size_t pos = xml.find(wxS("<file name=\""));
+             pos != wxString::npos;
+             pos = xml.find(wxS("<file name=\""), pos + 1))
+          files++;
+        REQUIRE(files == 1);
+      }
+      THEN("pasted back, the code cell has no output and the image is there") {
+        auto copy = Format::TreeFromXMLDocument(xml, g_cfg);
+        REQUIRE(copy);
+        REQUIRE(copy->GetGroupType() == GC_TYPE_CODE);
+        REQUIRE(copy->GetLabel() == nullptr);
+        GroupCell *pastedImage = copy->GetNext();
+        REQUIRE(pastedImage);
+        REQUIRE(pastedImage->GetGroupType() == GC_TYPE_IMAGE);
+        REQUIRE(dynamic_cast<ImgCell *>(pastedImage->GetLabel()));
       }
     }
   }
