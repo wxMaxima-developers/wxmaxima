@@ -49,6 +49,7 @@
 #include "sidebars/AttachmentsSidebar.h"
 #include "worksheet/Worksheet.h"
 
+#include <algorithm>
 #include <iostream>
 
 #define CATCH_CONFIG_RUNNER
@@ -429,6 +430,92 @@ SCENARIO("A click selects the cell in the worksheet") {
     sidebar->GoTo(AttachmentsSidebar::Kind::Attachment, 0);
     THEN("it is selected, so the worksheet's attachment commands apply to it") {
       CHECK(g_ws->GetSelectedAttachment() == items[0].cell);
+    }
+  }
+  sidebar->SetActive(false);
+  sidebar->Destroy();
+}
+
+SCENARIO("The context menu offers what is known about an entry") {
+  using Action = AttachmentsSidebar::Action;
+  using Kind = AttachmentsSidebar::Kind;
+  const auto has = [](const std::vector<Action> &actions, Action action) {
+    return std::find(actions.begin(), actions.end(), action) != actions.end();
+  };
+  BuildDocument();
+  auto *sidebar = new AttachmentsSidebar(g_frame, g_ws);
+  sidebar->SetActive(true);
+  const auto items = AttachmentsSidebar::Collect(g_ws->GetTree());
+  REQUIRE(items.size() == 4);
+  auto *image = dynamic_cast<ImgCell *>(items[1].cell);
+  REQUIRE(image);
+
+  THEN("an attachment can be opened, saved, and its name copied") {
+    const auto actions = sidebar->ContextMenuActions(Kind::Attachment, 0);
+    CHECK(actions == std::vector<Action>{Action::Open, Action::SaveAs,
+                                         Action::CopyFileName, Action::CopyUuid});
+    CHECK(sidebar->TextToCopy(Kind::Attachment, 0, Action::CopyFileName) ==
+          wxS("data.csv"));
+  }
+  THEN("a plot made into a temporary file offers no file name or path") {
+    const auto actions = sidebar->ContextMenuActions(Kind::Image, 0);
+    CHECK(actions == std::vector<Action>{Action::CopyImage, Action::SaveImage,
+                                         Action::ShowEnlarged, Action::CopyUuid});
+  }
+  WHEN("the image was loaded from a file") {
+    image->SetOrigImageFile(wxS("/home/someone/plots/parabola.png"));
+    AND_WHEN("the worksheet saves image file names") {
+      g_cfg->SaveImgFileName(true);
+      THEN("its name and path can be copied") {
+        const auto actions = sidebar->ContextMenuActions(Kind::Image, 0);
+        CHECK(has(actions, Action::CopyFileName));
+        CHECK(has(actions, Action::CopyPath));
+        CHECK(sidebar->TextToCopy(Kind::Image, 0, Action::CopyFileName) ==
+              wxS("parabola.png"));
+        CHECK(sidebar->TextToCopy(Kind::Image, 0, Action::CopyPath) ==
+              wxS("/home/someone/plots/parabola.png"));
+      }
+    }
+    AND_WHEN("the worksheet doesn't save where images came from") {
+      g_cfg->SaveImgFileName(false);
+      THEN("its name can be copied, but not its path") {
+        const auto actions = sidebar->ContextMenuActions(Kind::Image, 0);
+        CHECK(has(actions, Action::CopyFileName));
+        CHECK(!has(actions, Action::CopyPath));
+        CHECK(sidebar->TextToCopy(Kind::Image, 0, Action::CopyPath).IsEmpty());
+      }
+    }
+  }
+  WHEN("the UUID of an image is asked for") {
+    g_ws->SetSaved(true);
+    const wxString uuid = sidebar->TextToCopy(Kind::Image, 0, Action::CopyUuid);
+    THEN("the image gets one that finds it again, and the worksheet must be saved") {
+      CHECK(!uuid.IsEmpty());
+      CHECK(g_ws->FindCellByUUID(uuid) == items[1].cell);
+      CHECK(!g_ws->IsSaved());
+      CHECK(sidebar->TextToCopy(Kind::Image, 0, Action::CopyUuid) == uuid);
+    }
+  }
+  WHEN("the UUID of an attachment is asked for") {
+    const wxString uuid = sidebar->TextToCopy(Kind::Attachment, 0, Action::CopyUuid);
+    THEN("it is the one of its group, which is what a .wxmx saves") {
+      CHECK(!uuid.IsEmpty());
+      CHECK(uuid == items[0].group->GetUUID());
+    }
+  }
+  WHEN("an entry's cell is deleted") {
+    // No undo buffer: the cells are destroyed, not kept for undo
+    g_ws->DeleteRegion(items[0].group, items[0].group, nullptr);
+    THEN("its menu is empty and its actions do nothing") {
+      CHECK(sidebar->ContextMenuActions(Kind::Attachment, 0).empty());
+      CHECK(!sidebar->DoAction(Kind::Attachment, 0, Action::CopyFileName));
+      CHECK(sidebar->TextToCopy(Kind::Attachment, 0, Action::CopyUuid).IsEmpty());
+    }
+  }
+  WHEN("a number is out of range") {
+    THEN("there is no menu") {
+      CHECK(sidebar->ContextMenuActions(Kind::Image, 99).empty());
+      CHECK(sidebar->ContextMenuActions(Kind::Attachment, -1).empty());
     }
   }
   sidebar->SetActive(false);
