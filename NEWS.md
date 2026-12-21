@@ -2,6 +2,10 @@
 
 ## Fixes
 
+- The LaTeX export keeps the indentation of code cells (GH #2817). TeX
+  dropped the spaces at the start of every line but the first, and tabs
+  were dropped altogether; tabs now indent to the next tab stop, as on
+  screen.
 - The weekly screenshot workflow no longer proposes copies of an English
   animation as translated ones, compares animations frame by frame instead
   of by their last frame only, and keeps what it made as an artifact. While

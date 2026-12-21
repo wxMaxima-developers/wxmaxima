@@ -532,8 +532,39 @@ wxString EditorCell::ToRTF() const {
   return retval;
 }
 
+namespace {
+/*! Replace each tab of a code cell by spaces up to the next tab stop
+
+  On screen a tab reaches the next stop 4 space widths further on (see
+  EditorCell::NextTabStop()). LaTeX would read it as one ordinary space, and
+  drop it entirely at the start of a line, so indentation made of tabs
+  vanished from the export (GH #2817). Counting characters instead of pixels
+  is exact for indentation, which is all whitespace.
+ */
+wxString ExpandTabsForTeX(const wxString &text) {
+  if (text.Find(wxS('\t')) == wxNOT_FOUND)
+    return text;
+  constexpr std::size_t tabWidth = 4;
+  wxString result;
+  std::size_t column = 0;
+  for (const wxUniChar ch : text) {
+    if (ch == wxS('\t')) {
+      const std::size_t spaces = tabWidth - (column % tabWidth);
+      result.Append(wxS(' '), spaces);
+      column += spaces;
+      continue;
+    }
+    result += ch;
+    column = (ch == wxS('\n')) ? 0 : column + 1;
+  }
+  return result;
+}
+} // namespace
+
 wxString EditorCell::ToTeX() const {
   wxString text = m_text;
+  if (m_type == MC_TYPE_INPUT)
+    text = ExpandTabsForTeX(text);
   if (!text.StartsWith(wxS("TeX:"))) {
     // A text cell's links (GH #2396) become \url{}s. They are taken out
     // before the character escaping below and put back at the end, since
@@ -681,11 +712,19 @@ wxString EditorCell::ToTeX() const {
       text = MarkDown.MarkDown(text);
     }
     else {
-      // The \relax keeps a line that starts with "[" -- a parallel
-      // assignment like "[x,y]:[1,2]" (GH #2785) -- from being read as the
-      // optional argument of the "\\" before it: "\\" skips the line break
-      // looking for one, and then failed with "Missing number".
-      text.Replace(wxS("\n"), wxS("\\\\\\relax\n"));
+      // Each line after the first starts with an empty \mbox{}, for two
+      // reasons:
+      //  - TeX throws away the glue at the start of a line that follows a
+      //    line break, so without a box in front of it the
+      //    indentation ("\ "s) of every line but the first vanished
+      //    (GH #2817).
+      //  - It keeps a line that starts with "[" -- a parallel assignment like
+      //    "[x,y]:[1,2]" (GH #2785) -- from being read as the optional
+      //    argument of the "\\" before it: "\\" skips the line break looking
+      //    for one, and then failed with "Missing number".
+      // It goes after the newline: a "}" at the end of a line would turn that
+      // newline into a space at the start of the next one.
+      text.Replace(wxS("\n"), wxS("\\\\\n\\mbox{}"));
       text.Replace(wxS(" "), wxS("\\ "));
     }
     for (const auto &[marker, tex] : special)
