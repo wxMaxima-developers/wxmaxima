@@ -30,23 +30,23 @@
 <area shape="rect" id="node28" href="$test__McpTools_8cpp.html" title="Pins McpTools (the MCP server&#39;s read&#45;only &quot;worksheet context&quot; tools, src/mcp/McpTools...." alt="" coords="4769,299,4913,339"/>
 <area shape="rect" id="node29" href="$test__OffscreenRedraw_8cpp.html" title="Output that changes outside the window doesn&#39;t show a wrong frame." alt="" coords="4938,299,5105,339"/>
 <area shape="rect" id="node30" href="$test__OutputKeyboardNavigation_8cpp.html" title="Reaching a cell&#39;s output with the keyboard (GH #2382)." alt="" coords="5129,299,5361,339"/>
-<area shape="rect" id="node31" href="$test__OutputTextSelection_8cpp.html" title="Selecting some of the characters of a text output with the mouse (GH #825)." alt="" coords="5385,299,5572,339"/>
-<area shape="rect" id="node32" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="5596,299,5740,339"/>
-<area shape="rect" id="node33" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5764,299,5908,339"/>
-<area shape="rect" id="node34" href="$test__PlotViewer_8cpp.html" title="The viewer a double&#45;click on a plot or image opens." alt="" coords="5932,299,6076,339"/>
-<area shape="rect" id="node35" href="$test__PrimarySelectionPaste_8cpp.html" title="GH #794: a middle&#45;click pastes the primary selection, not the Ctrl+C clipboard." alt="" coords="6100,299,6303,339"/>
-<area shape="rect" id="node36" href="$test__SymbolShortcutsPanel_8cpp.html" title="Keyboard shortcuts for sidebar symbols (GH #2578), from the configuration dialogue&#39;s table to the wor..." alt="" coords="6327,299,6529,339"/>
-<area shape="rect" id="node37" href="$test__TableOfContentsDnD_8cpp.html" title="Regression tests for the table of contents sidebar&#39;s drag&#45;and&#45;drop reorder (GH #1524)." alt="" coords="6553,299,6743,339"/>
-<area shape="rect" id="node38" href="$test__TextExtentCache_8cpp.html" title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent())." alt="" coords="6768,299,6933,339"/>
-<area shape="rect" id="node39" href="$test__TreeUndo_8cpp.html" title="Regression tests for the worksheet&#39;s cell&#45;tree undo/redo (the TreeUndo_* subsystem of Worksheet)." alt="" coords="6957,299,7101,339"/>
-<area shape="rect" id="node40" href="$test__WXMRoundtrip_8cpp.html" title="Regression tests for images surviving the .wxm serialization round&#45;trip." alt="" coords="7126,299,7279,339"/>
-<area shape="rect" id="node41" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="7304,299,7467,339"/>
-<area shape="rect" id="node42" href="$test__WorksheetAttention_8cpp.html" title="Tests that the worksheet tells its owner when something needs the user&#39;s attention,..." alt="" coords="7491,299,7677,339"/>
-<area shape="rect" id="node43" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="7701,299,7888,339"/>
-<area shape="rect" id="node44" href="$test__WorksheetContextMenu_8cpp.html" title="Regression tests for the worksheet&#39;s right&#45;click context menu." alt="" coords="7913,299,8125,339"/>
-<area shape="rect" id="node45" href="$test__WorksheetCursor_8cpp.html" title="Pins the worksheet&#39;s cursor model before it is gathered into a cursor class." alt="" coords="8149,299,8315,339"/>
-<area shape="rect" id="node46" href="$test__WorksheetEvalQueue_8cpp.html" title="Pins the worksheet&#39;s &quot;add cells to the evaluation queue&quot; behavior before the Add*ToEvaluationQueue fa..." alt="" coords="8340,299,8535,339"/>
-<area shape="rect" id="node47" href="$test__WorksheetExport_8cpp.html" title="Safety net for the export/serialization cluster of Worksheet." alt="" coords="8559,299,8726,339"/>
-<area shape="rect" id="node48" href="$test__WorksheetFind_8cpp.html" title="Pins the worksheet&#39;s find/replace behavior before the search engine is extracted into WorksheetSearch..." alt="" coords="8751,299,8903,339"/>
-<area shape="rect" id="node49" href="$test__WorksheetPreview_8cpp.html" title="The sample worksheet the configuration dialog&#39;s &quot;Worksheet&quot; tab shows to preview what its display set..." alt="" coords="8927,299,9103,339"/>
+<area shape="rect" id="node31" href="$test__OutputSelectionPaint_8cpp.html" title="A selection in a cell&#39;s output is visible on screen." alt="" coords="5385,299,5577,339"/>
+<area shape="rect" id="node32" href="$test__OutputTextSelection_8cpp.html" title="Selecting some of the characters of a text output with the mouse (GH #825)." alt="" coords="5601,299,5788,339"/>
+<area shape="rect" id="node33" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="5812,299,5956,339"/>
+<area shape="rect" id="node34" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5980,299,6124,339"/>
+<area shape="rect" id="node35" href="$test__PlotViewer_8cpp.html" title="The viewer a double&#45;click on a plot or image opens." alt="" coords="6148,299,6292,339"/>
+<area shape="rect" id="node36" href="$test__PrimarySelectionPaste_8cpp.html" title="GH #794: a middle&#45;click pastes the primary selection, not the Ctrl+C clipboard." alt="" coords="6316,299,6519,339"/>
+<area shape="rect" id="node37" href="$test__SymbolShortcutsPanel_8cpp.html" title="Keyboard shortcuts for sidebar symbols (GH #2578), from the configuration dialogue&#39;s table to the wor..." alt="" coords="6543,299,6745,339"/>
+<area shape="rect" id="node38" href="$test__TableOfContentsDnD_8cpp.html" title="Regression tests for the table of contents sidebar&#39;s drag&#45;and&#45;drop reorder (GH #1524)." alt="" coords="6769,299,6959,339"/>
+<area shape="rect" id="node39" href="$test__TextExtentCache_8cpp.html" title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent())." alt="" coords="6984,299,7149,339"/>
+<area shape="rect" id="node40" href="$test__TreeUndo_8cpp.html" title="Regression tests for the worksheet&#39;s cell&#45;tree undo/redo (the TreeUndo_* subsystem of Worksheet)." alt="" coords="7173,299,7317,339"/>
+<area shape="rect" id="node41" href="$test__WXMRoundtrip_8cpp.html" title="Regression tests for images surviving the .wxm serialization round&#45;trip." alt="" coords="7342,299,7495,339"/>
+<area shape="rect" id="node42" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="7520,299,7683,339"/>
+<area shape="rect" id="node43" href="$test__WorksheetAttention_8cpp.html" title="Tests that the worksheet tells its owner when something needs the user&#39;s attention,..." alt="" coords="7707,299,7893,339"/>
+<area shape="rect" id="node44" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="7917,299,8104,339"/>
+<area shape="rect" id="node45" href="$test__WorksheetContextMenu_8cpp.html" title="Regression tests for the worksheet&#39;s right&#45;click context menu." alt="" coords="8129,299,8341,339"/>
+<area shape="rect" id="node46" href="$test__WorksheetCursor_8cpp.html" title="Pins the worksheet&#39;s cursor model before it is gathered into a cursor class." alt="" coords="8365,299,8531,339"/>
+<area shape="rect" id="node47" href="$test__WorksheetEvalQueue_8cpp.html" title="Pins the worksheet&#39;s &quot;add cells to the evaluation queue&quot; behavior before the Add*ToEvaluationQueue fa..." alt="" coords="8556,299,8751,339"/>
+<area shape="rect" id="node48" href="$test__WorksheetExport_8cpp.html" title="Safety net for the export/serialization cluster of Worksheet." alt="" coords="8775,299,8942,339"/>
+<area shape="rect" id="node49" href="$test__WorksheetFind_8cpp.html" title="Pins the worksheet&#39;s find/replace behavior before the search engine is extracted into WorksheetSearch..." alt="" coords="8967,299,9119,339"/>
 </map>
