@@ -112,6 +112,22 @@ Public Types</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:ac2f7fdd0ea385713cc35a361b7f9925c"><td class="mdescLeft">&#160;</td><td class="mdescRight">What one entry of the sidebar shows. <br /></td></tr>
 <tr class="separator:ac2f7fdd0ea385713cc35a361b7f9925c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad28d858a9bf00a3f06a0df37ee513712"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">Action</a> { <br />
+&#160;&#160;<a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712ac3bf447eabe632720a3aa1a7ce401274">Open</a>
+, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712a3b9b4779908311c49e2126ca7e8ac8b3">SaveAs</a>
+, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712aa5f0a7ca56ff1581731aa481e45f96d5">CopyImage</a>
+, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712a683a496460beccb871fcd179a0828fe3">CopyAnimation</a>
+, <br />
+&#160;&#160;<a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712a42216eaf172838e9921cb6404174cca3">SaveImage</a>
+, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712a638a2ab2094454411e740d2e15021013">ShowEnlarged</a>
+, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712a41db70cdca135be7993f4f46ab30506b">CopyFileName</a>
+, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712a2e4cfec1f5d88cce38a62b9679d3f236">CopyPath</a>
+, <br />
+&#160;&#160;<a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712ac3c02a00967dfe6fbf17e636fd0be2e9">CopyUuid</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:ad28d858a9bf00a3f06a0df37ee513712"><td class="mdescLeft">&#160;</td><td class="mdescRight">What an entry of the context menu does.  <a href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">More...</a><br /></td></tr>
+<tr class="separator:ad28d858a9bf00a3f06a0df37ee513712"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -185,6 +201,15 @@ wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>PreferredSize</b> (
 <tr class="memitem:accf6b0a08a955a85f617a9a4655c46ec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#accf6b0a08a955a85f617a9a4655c46ec">GoTo</a> (<a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a> kind, long n)</td></tr>
 <tr class="memdesc:accf6b0a08a955a85f617a9a4655c46ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select the cell of an entry in the worksheet and scroll to it.  <br /></td></tr>
 <tr class="separator:accf6b0a08a955a85f617a9a4655c46ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5a6f8b4149153c4e99ce4439988734d3"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">Action</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a5a6f8b4149153c4e99ce4439988734d3">ContextMenuActions</a> (<a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a> kind, long n) const</td></tr>
+<tr class="memdesc:a5a6f8b4149153c4e99ce4439988734d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The entries of the context menu of entry n, in menu order.  <br /></td></tr>
+<tr class="separator:a5a6f8b4149153c4e99ce4439988734d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c8adfc2b345ae463d8196531a7e97e0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a8c8adfc2b345ae463d8196531a7e97e0">DoAction</a> (<a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a> kind, long n, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">Action</a> action)</td></tr>
+<tr class="memdesc:a8c8adfc2b345ae463d8196531a7e97e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does what a context menu entry does, for entry n.  <br /></td></tr>
+<tr class="separator:a8c8adfc2b345ae463d8196531a7e97e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6cdde77144143c4bfdb2bf8c300422f8"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a6cdde77144143c4bfdb2bf8c300422f8">TextToCopy</a> (<a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a> kind, long n, <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">Action</a> action)</td></tr>
+<tr class="memdesc:a6cdde77144143c4bfdb2bf8c300422f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text the Copy File Name, Copy File Path and Copy position (UUID) entries put on the clipboard; empty for other actions.  <br /></td></tr>
+<tr class="separator:a6cdde77144143c4bfdb2bf8c300422f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -194,6 +219,12 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ac666da3865138a39fcd5387e66189cc1"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structAttachmentsSidebar_1_1ThumbnailLayout.html">ThumbnailLayout</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#ac666da3865138a39fcd5387e66189cc1">FitThumbnails</a> (wxSize area, int labelHeight, int margin, int maxWidth, int minWidth)</td></tr>
 <tr class="memdesc:ac666da3865138a39fcd5387e66189cc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fits thumbnails into an area.  <br /></td></tr>
 <tr class="separator:ac666da3865138a39fcd5387e66189cc1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a44529cc121ab228b4b1bb84c36b920d2"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a44529cc121ab228b4b1bb84c36b920d2">FileNameOf</a> (const <a class="el" href="classCell.html">Cell</a> *cell)</td></tr>
+<tr class="memdesc:a44529cc121ab228b4b1bb84c36b920d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name, without a directory, of the file an attachment or image came from.  <br /></td></tr>
+<tr class="separator:a44529cc121ab228b4b1bb84c36b920d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4bedb042133cc96b45fd5db80650be1e"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a4bedb042133cc96b45fd5db80650be1e">PathOf</a> (const <a class="el" href="classCell.html">Cell</a> *cell, const <a class="el" href="classConfiguration.html">Configuration</a> &amp;config)</td></tr>
+<tr class="memdesc:a4bedb042133cc96b45fd5db80650be1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The full path of the file an image was loaded from.  <br /></td></tr>
+<tr class="separator:a4bedb042133cc96b45fd5db80650be1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4c29d4b76cdcb618eb751eece041e808"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classAttachmentsSidebar.html#a4c29d4b76cdcb618eb751eece041e808">AttachmentText</a> (const <a class="el" href="classCell.html">Cell</a> *attachment)</td></tr>
 <tr class="memdesc:a4c29d4b76cdcb618eb751eece041e808"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text a list shows for an attachment: its name and size.  <br /></td></tr>
 <tr class="separator:a4c29d4b76cdcb618eb751eece041e808"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -209,12 +240,57 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailGrid</b></t
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classA.html">A</a> sidebar listing the worksheet's attached files, with thumbnails of its plots and images below them. </p>
-<p><a class="el" href="classA.html">A</a> click on an entry selects that cell in the worksheet and scrolls to it (unfolding it if it was folded away), a double-click opens the attached file or shows the plot in the plot viewer, and a right-click on an attachment offers "Open" and "Save As...".</p>
+<p><a class="el" href="classA.html">A</a> click on an entry selects that cell in the worksheet and scrolls to it (unfolding it if it was folded away), a double-click opens the attached file or shows the plot in the plot viewer, and a right-click on an entry (or the menu key) opens a context menu: see <a class="el" href="classAttachmentsSidebar.html#a5a6f8b4149153c4e99ce4439988734d3" title="The entries of the context menu of entry n, in menu order.">ContextMenuActions()</a>.</p>
 <p>It costs nothing while it is hidden**, which is a requirement, not a nicety: it hooks into nothing the worksheet does. Instead, while it is active (<a class="el" href="classAttachmentsSidebar.html#adac91c8e038a5e74128c2fc1d6820955" title="Start or stop watching the worksheet.">SetActive()</a>, which <a class="el" href="classwxMaximaFrame.html#a91211d6dffcde03034f085f1d64abbef" title="Updates the AUI manager and re-asserts the menu bar on GTK to prevent it from disappearing.">wxMaximaFrame::AuiManagerUpdate()</a> calls whenever the sidebar layout changes, and a wxEVT_SHOW the pane gets) a timer compares the worksheet's attachments and images with what it shows, about once a second. <a class="el" href="classA.html">A</a> hidden sidebar has no timer running, so it does no work at all &ndash; no scanning, no thumbnail rendering, no event handling. test_AttachmentsSidebar checks that with <a class="el" href="classAttachmentsSidebar.html#a5d8903ab5add7d62424a8368a84e434e" title="How often the worksheet was scanned for attachments and images.">GetScanCount()</a>.</p>
 <p>Change detection doesn't trust addresses: each entry is held by a <a class="el" href="classCellPtr.html" title="A weak non-owning pointer that becomes null whenever the observed object is destroyed.">CellPtr</a>, which becomes null when its cell is deleted, so a new cell that happens to be allocated where a deleted one was is still seen as new.</p>
 <p>Thumbnails are rendered a few at a time (<a class="el" href="classImage.html#aec89599aad0ec10696e2a25e426b44b7" title="The image rendered at exactly this size, in pixels.">Image::BitmapAt()</a>, which renders an SVG plot at the thumbnail's size), with a time budget per step, so a worksheet with hundreds of plots doesn't freeze the program when the sidebar is opened. <a class="el" href="classA.html">A</a> thumbnail that is still there after a rescan is kept, not rendered again.</p>
 <p>The thumbnails fill the sidebar's width, in as many columns as it takes to keep each of them at most maxThumbnailWidth wide (<a class="el" href="classAttachmentsSidebar.html#ac666da3865138a39fcd5387e66189cc1" title="Fits thumbnails into an area.">FitThumbnails()</a>); after a resize the old ones are shown scaled until new ones are rendered. <a class="el" href="classA.html">A</a> pane much wider than tall &ndash; docked above or below the worksheet &ndash; puts the two sections side by side, and its thumbnails are as tall as fits, so it needs no layout setting of its own. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="ad28d858a9bf00a3f06a0df37ee513712" name="ad28d858a9bf00a3f06a0df37ee513712"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad28d858a9bf00a3f06a0df37ee513712">&#9670;&#160;</a></span>Action</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">AttachmentsSidebar::Action</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>What an entry of the context menu does. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712ac3bf447eabe632720a3aa1a7ce401274" name="ad28d858a9bf00a3f06a0df37ee513712ac3bf447eabe632720a3aa1a7ce401274"></a>Open&#160;</td><td class="fielddoc"><p>Open an attachment with the program the system uses for its type. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712a3b9b4779908311c49e2126ca7e8ac8b3" name="ad28d858a9bf00a3f06a0df37ee513712a3b9b4779908311c49e2126ca7e8ac8b3"></a>SaveAs&#160;</td><td class="fielddoc"><p>Save an attachment under a name the user picks. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712aa5f0a7ca56ff1581731aa481e45f96d5" name="ad28d858a9bf00a3f06a0df37ee513712aa5f0a7ca56ff1581731aa481e45f96d5"></a>CopyImage&#160;</td><td class="fielddoc"><p>Copy an image (or the displayed frame of an animation) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712a683a496460beccb871fcd179a0828fe3" name="ad28d858a9bf00a3f06a0df37ee513712a683a496460beccb871fcd179a0828fe3"></a>CopyAnimation&#160;</td><td class="fielddoc"><p>Copy an animation as an animation. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712a42216eaf172838e9921cb6404174cca3" name="ad28d858a9bf00a3f06a0df37ee513712a42216eaf172838e9921cb6404174cca3"></a>SaveImage&#160;</td><td class="fielddoc"><p>Save an image to a file, as the worksheet's "Save Image..." does. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712a638a2ab2094454411e740d2e15021013" name="ad28d858a9bf00a3f06a0df37ee513712a638a2ab2094454411e740d2e15021013"></a>ShowEnlarged&#160;</td><td class="fielddoc"><p>Show an image in the plot viewer. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712a41db70cdca135be7993f4f46ab30506b" name="ad28d858a9bf00a3f06a0df37ee513712a41db70cdca135be7993f4f46ab30506b"></a>CopyFileName&#160;</td><td class="fielddoc"><p>Copy the name of the file the entry came from (<a class="el" href="classAttachmentsSidebar.html#a44529cc121ab228b4b1bb84c36b920d2" title="The name, without a directory, of the file an attachment or image came from.">FileNameOf()</a>) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712a2e4cfec1f5d88cce38a62b9679d3f236" name="ad28d858a9bf00a3f06a0df37ee513712a2e4cfec1f5d88cce38a62b9679d3f236"></a>CopyPath&#160;</td><td class="fielddoc"><p>Copy the full path of the file the entry came from (<a class="el" href="classAttachmentsSidebar.html#a4bedb042133cc96b45fd5db80650be1e" title="The full path of the file an image was loaded from.">PathOf()</a>) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad28d858a9bf00a3f06a0df37ee513712ac3c02a00967dfe6fbf17e636fd0be2e9" name="ad28d858a9bf00a3f06a0df37ee513712ac3c02a00967dfe6fbf17e636fd0be2e9"></a>CopyUuid&#160;</td><td class="fielddoc"><p>Copy the UUID that names the entry's position in the worksheet. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="a4c29d4b76cdcb618eb751eece041e808" name="a4c29d4b76cdcb618eb751eece041e808"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4c29d4b76cdcb618eb751eece041e808">&#9670;&#160;</a></span>AttachmentText()</h2>
 
@@ -270,6 +346,104 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailGrid</b></t
 
 <p>Every attachment and image of a worksheet, in document order. </p>
 <p>Includes the contents of folded sections. An image is any <a class="el" href="classImgCellBase.html">ImgCellBase</a> in a group's output (plots, animations, inserted images) that has an image to show. </p>
+
+</div>
+</div>
+<a id="a5a6f8b4149153c4e99ce4439988734d3" name="a5a6f8b4149153c4e99ce4439988734d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a6f8b4149153c4e99ce4439988734d3">&#9670;&#160;</a></span>ContextMenuActions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">AttachmentsSidebar::Action</a> &gt; AttachmentsSidebar::ContextMenuActions </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a>&#160;</td>
+          <td class="paramname"><em>kind</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long&#160;</td>
+          <td class="paramname"><em>n</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The entries of the context menu of entry n, in menu order. </p>
+<p>Attachments get Open, Save As; images Copy, Copy Animation (animations only), Save <a class="el" href="classImage.html" title="Manages an auto-scaling image.">Image</a>, Show Enlarged. Then, for both, Copy File Name if the file name is known, Copy File Path if the path is known and may be saved with the worksheet, and Copy position (UUID). Empty if there is no such entry or its cell has been deleted.</p>
+<p>No "Copy Label": the label of a plot is a variable that usually holds an empty string, which is of no use on the clipboard. </p>
+
+</div>
+</div>
+<a id="a8c8adfc2b345ae463d8196531a7e97e0" name="a8c8adfc2b345ae463d8196531a7e97e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c8adfc2b345ae463d8196531a7e97e0">&#9670;&#160;</a></span>DoAction()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AttachmentsSidebar::DoAction </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a>&#160;</td>
+          <td class="paramname"><em>kind</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long&#160;</td>
+          <td class="paramname"><em>n</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">Action</a>&#160;</td>
+          <td class="paramname"><em>action</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Does what a context menu entry does, for entry n. </p>
+<p>eturn false if it couldn't, for example because the entry's cell has been deleted since the menu was opened. </p>
+
+</div>
+</div>
+<a id="a44529cc121ab228b4b1bb84c36b920d2" name="a44529cc121ab228b4b1bb84c36b920d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44529cc121ab228b4b1bb84c36b920d2">&#9670;&#160;</a></span>FileNameOf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString AttachmentsSidebar::FileNameOf </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>cell</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The name, without a directory, of the file an attachment or image came from. </p>
+<p>An attachment's file name, or the image's (<a class="el" href="classImgCellBase.html#a30ba8e9257730f85e6c7c88e04cc746d" title="The name of the file the image was written to or loaded from, without directory.">ImgCellBase::GetFileName()</a>); empty if it isn't known (a plot made into a temporary file). </p>
 
 </div>
 </div>
@@ -410,6 +584,45 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailGrid</b></t
 
 </div>
 </div>
+<a id="a4bedb042133cc96b45fd5db80650be1e" name="a4bedb042133cc96b45fd5db80650be1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4bedb042133cc96b45fd5db80650be1e">&#9670;&#160;</a></span>PathOf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString AttachmentsSidebar::PathOf </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>cell</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classConfiguration.html">Configuration</a> &amp;&#160;</td>
+          <td class="paramname"><em>config</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The full path of the file an image was loaded from. </p>
+<p>Only if the worksheet saves it (Configuration::SaveImgFileName()): with that option off, the user doesn't want the worksheet to reveal where on their disk an image was, so we don't offer it either. Empty for attachments, which carry their file, not a path. </p>
+
+</div>
+</div>
 <a id="a1d32c216d06d683fe7f1d0121760e72b" name="a1d32c216d06d683fe7f1d0121760e72b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1d32c216d06d683fe7f1d0121760e72b">&#9670;&#160;</a></span>RenderPendingThumbnails()</h2>
 
@@ -449,6 +662,43 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThumbnailGrid</b></t
 
 <p>Start or stop watching the worksheet. </p>
 <p>Activating rescans at once; deactivating stops every timer, so that a hidden sidebar does no work at all. </p>
+
+</div>
+</div>
+<a id="a6cdde77144143c4bfdb2bf8c300422f8" name="a6cdde77144143c4bfdb2bf8c300422f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6cdde77144143c4bfdb2bf8c300422f8">&#9670;&#160;</a></span>TextToCopy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString AttachmentsSidebar::TextToCopy </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classAttachmentsSidebar.html#ac2f7fdd0ea385713cc35a361b7f9925c">Kind</a>&#160;</td>
+          <td class="paramname"><em>kind</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long&#160;</td>
+          <td class="paramname"><em>n</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712">Action</a>&#160;</td>
+          <td class="paramname"><em>action</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The text the Copy File Name, Copy File Path and Copy position (UUID) entries put on the clipboard; empty for other actions. </p>
+<p>Asking for the UUID of a cell that has none yet gives it one, which marks the worksheet as changed: the UUID is only of use if it is saved. </p>
 
 </div>
 </div>
