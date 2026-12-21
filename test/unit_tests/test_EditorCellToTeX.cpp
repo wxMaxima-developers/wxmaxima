@@ -167,6 +167,31 @@ SCENARIO("A code line starting with \"[\" isn't the argument of a line break") {
   }
 }
 
+SCENARIO("A code cell's indentation survives the line breaks") {
+  // TeX discards the glue at the start of a line that follows a line break,
+  // so the "\\ "s that indented every line but the first vanished from the
+  // export (GH #2817). Each line has to start with a box the spaces follow.
+  const wxString tex =
+    TeX(GC_TYPE_CODE, wxS("f(x):=block(\n    [a],\n        a:x)$"));
+  INFO(tex.ToStdString());
+  REQUIRE(tex.Contains(wxS("\\\\\n\\mbox{}\\ \\ \\ \\ [a],")));
+  REQUIRE(tex.Contains(wxS("\\mbox{}\\ \\ \\ \\ \\ \\ \\ \\ a:x")));
+  THEN("no line ends in a \"}\" that would turn its newline into a space") {
+    REQUIRE(!tex.Contains(wxS("}\n")));
+  }
+}
+
+SCENARIO("Tabs in a code cell indent to the next tab stop") {
+  // TeX reads a tab as one ordinary space, and drops it at the start of a
+  // line. On screen it reaches the next stop, 4 spaces apart.
+  const wxString tex = TeX(GC_TYPE_CODE, wxS("a:1$\n\tb:2$\nab\tc:3$"));
+  INFO(tex.ToStdString());
+  REQUIRE(!tex.Contains(wxS("\t")));
+  REQUIRE(tex.Contains(wxS("\\mbox{}\\ \\ \\ \\ b:2")));
+  // "ab" takes two of the four columns.
+  REQUIRE(tex.Contains(wxS("\\mbox{}ab\\ \\ c:3")));
+}
+
 SCENARIO("A heading of more than one line stays one argument") {
   // An empty line inside \section{} is an error.
   const wxString tex = TeX(GC_TYPE_SECTION, wxS("first\nsecond"));

@@ -160,6 +160,15 @@ a:1$
 /* [wxMaxima: input   end   ] */
 
 
+/* [wxMaxima: input   start ] */
+/* Indented lines, by spaces and by a tab (GH #2817) */
+f(x):=block(
+    [a],
+    a:x,
+	a)$
+/* [wxMaxima: input   end   ] */
+
+
 /* [wxMaxima: heading5 start ]
 A heading five
    [wxMaxima: heading5 end   ] */
