@@ -1,5 +1,5 @@
 <map id="src/MathParser.h" name="src/MathParser.h">
-<area shape="rect" id="node1" title="The header file for the xml cell parser." alt="" coords="3651,5,3780,31"/>
+<area shape="rect" id="node1" title="The header file for the xml cell parser." alt="" coords="3747,5,3876,31"/>
 <area shape="rect" id="node2" href="$MathParser_8cpp.html" title="This file defines the class MathParser that reads wxmx data and math from Maxima." alt="" coords="933,86,1077,111"/>
 <area shape="rect" id="node3" href="$MaximaOutputAppender_8cpp.html" title="Implements the worksheet output appenders extracted from the wxMaxima god class." alt="" coords="5,167,236,192"/>
 <area shape="rect" id="node4" href="$MatrixViewer_8cpp.html" title="The viewer a double&#45;click on a partially shown matrix opens (GH #2344)." alt="" coords="1357,86,1567,111"/>
@@ -24,15 +24,16 @@
 <area shape="rect" id="node33" href="$test__OutputSelectionPaint_8cpp.html" title="A selection in a cell&#39;s output is visible on screen." alt="" coords="4621,79,4813,119"/>
 <area shape="rect" id="node34" href="$test__OutputTextSelection_8cpp.html" title="Selecting some of the characters of a text output with the mouse (GH #825)." alt="" coords="4837,79,5023,119"/>
 <area shape="rect" id="node35" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="5047,79,5191,119"/>
-<area shape="rect" id="node36" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5215,79,5359,119"/>
-<area shape="rect" id="node37" href="$test__RTFExport_8cpp.html" title="Regression coverage for RTF/OMML/MathML export (Cell::ToRTF()/ToOMML()/ ToMathML(),..." alt="" coords="5383,79,5527,119"/>
-<area shape="rect" id="node38" href="$test__TeXRedundancy_8cpp.html" title="Pins the LaTeX export to the markup an expression actually needs." alt="" coords="5551,79,5709,119"/>
-<area shape="rect" id="node39" href="$test__TextContinuation_8cpp.html" title="Tests for TextCell::SetTextContinuation(): a long line of plain text Maxima sends (a warning,..." alt="" coords="5733,79,5900,119"/>
-<area shape="rect" id="node40" href="$test__TextExtentCache_8cpp.html" title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent())." alt="" coords="5925,79,6090,119"/>
-<area shape="rect" id="node41" href="$test__TypstExport_8cpp.html" title="Pins what the cells&#39; ToTypst() make of Maxima&#39;s output (GH #2687)." alt="" coords="6114,79,6258,119"/>
-<area shape="rect" id="node42" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="6282,79,6445,119"/>
-<area shape="rect" id="node43" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="6469,79,6655,119"/>
-<area shape="rect" id="node44" href="$test__WorksheetExport_8cpp.html" title="Safety net for the export/serialization cluster of Worksheet." alt="" coords="6680,79,6847,119"/>
+<area shape="rect" id="node36" href="$test__PasteScroll_8cpp.html" title="Pasting cells doesn&#39;t scroll what was pasted out of sight." alt="" coords="5215,79,5359,119"/>
+<area shape="rect" id="node37" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5383,79,5527,119"/>
+<area shape="rect" id="node38" href="$test__RTFExport_8cpp.html" title="Regression coverage for RTF/OMML/MathML export (Cell::ToRTF()/ToOMML()/ ToMathML(),..." alt="" coords="5551,79,5695,119"/>
+<area shape="rect" id="node39" href="$test__TeXRedundancy_8cpp.html" title="Pins the LaTeX export to the markup an expression actually needs." alt="" coords="5719,79,5877,119"/>
+<area shape="rect" id="node40" href="$test__TextContinuation_8cpp.html" title="Tests for TextCell::SetTextContinuation(): a long line of plain text Maxima sends (a warning,..." alt="" coords="5901,79,6068,119"/>
+<area shape="rect" id="node41" href="$test__TextExtentCache_8cpp.html" title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent())." alt="" coords="6093,79,6258,119"/>
+<area shape="rect" id="node42" href="$test__TypstExport_8cpp.html" title="Pins what the cells&#39; ToTypst() make of Maxima&#39;s output (GH #2687)." alt="" coords="6282,79,6426,119"/>
+<area shape="rect" id="node43" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="6450,79,6613,119"/>
+<area shape="rect" id="node44" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="6637,79,6823,119"/>
+<area shape="rect" id="node45" href="$test__WorksheetExport_8cpp.html" title="Safety net for the export/serialization cluster of Worksheet." alt="" coords="6848,79,7015,119"/>
 <area shape="rect" id="node7" href="$MaximaManual_8cpp.html" title="This file defines the class MaximaManual." alt="" coords="2001,240,2174,265"/>
 <area shape="rect" id="node8" href="$main_8cpp.html" title="The file that defines the starting point of the program." alt="" coords="1871,240,1976,265"/>
 <area shape="rect" id="node9" href="$wxMaxima_8cpp.html" title="This file defines the contents of the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="1423,240,1567,265"/>

@@ -131,6 +131,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a1d9718491ad63b3def0ba9ed538f068b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structScrollCompensation.html">ScrollCompensation</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetSizeMath_8h.html#a1d9718491ad63b3def0ba9ed538f068b">ComputeScrollCompensation</a> (int scrollUnitsY, int scrollUnit, int topOffset, int shift)</td></tr>
 <tr class="memdesc:a1d9718491ad63b3def0ba9ed538f068b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the scroll position that keeps a point of the worksheet still on screen.  <br /></td></tr>
 <tr class="separator:a1d9718491ad63b3def0ba9ed538f068b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ca47a43e0cc4449a9d8196ca55fc6c0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetSizeMath_8h.html#a0ca47a43e0cc4449a9d8196ca55fc6c0">ScrollUnitsToShowCell</a> (int cellTop, int cellBottom, bool toTop, int viewTop, int viewHeight, int scrollUnit)</td></tr>
+<tr class="memdesc:a0ca47a43e0cc4449a9d8196ca55fc6c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where to scroll to, so that the top or the bottom of a cell is in view.  <br /></td></tr>
+<tr class="separator:a0ca47a43e0cc4449a9d8196ca55fc6c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3135e36f1ed4540555dbd66a89f12354"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetSizeMath_8h.html#a3135e36f1ed4540555dbd66a89f12354">ApplyWorksheetVirtualSize</a> (<a class="el" href="classWorksheetView.html">WorksheetView</a> &amp;view, bool hasTree, int maxWidth, int maxHeight, int groupSkip, <a class="el" href="structWorksheetVirtualSizeCache.html">WorksheetVirtualSizeCache</a> &amp;cache, int &amp;scrollUnit)</td></tr>
 <tr class="memdesc:a3135e36f1ed4540555dbd66a89f12354"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measure the view, compute the virtual size and apply it, skipping no-ops.  <br /></td></tr>
 <tr class="separator:a3135e36f1ed4540555dbd66a89f12354"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -460,6 +463,83 @@ Functions</h2></td></tr>
 <li>the scroll unit is at least 10 px, so scrolling never feels sluggish on hi-res screens nor degenerates on tiny ones.</li>
 </ul>
 <p>The scroll-position clamp deliberately has no "+ 10" margin of its own: with one, every AdjustSize() while the view was scrolled to the very bottom grew the virtual height by another 10 px, so editing at the end of a worksheet slowly ratcheted the over-scroll back up. </p>
+
+</div>
+</div>
+<a id="a0ca47a43e0cc4449a9d8196ca55fc6c0" name="a0ca47a43e0cc4449a9d8196ca55fc6c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ca47a43e0cc4449a9d8196ca55fc6c0">&#9670;&#160;</a></span>ScrollUnitsToShowCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ScrollUnitsToShowCell </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>cellTop</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>cellBottom</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>toTop</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>viewTop</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>viewHeight</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>scrollUnit</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Where to scroll to, so that the top or the bottom of a cell is in view. </p>
+<p>Scrolls as little as it takes: a point already in view (with half a scroll unit to spare) leaves the view where it is, one above it ends up near the view's top edge and one below it near the bottom edge.</p>
+<p>The bottom edge matters: this used to put a point below the view at the view's <em>top</em>, which scrolled everything above it out of sight. Pasting cells into a long document (the cursor goes below the pasted cells) then showed only the end of the output in front of them, and moving the horizontal cursor down past the window's bottom jumped a whole window instead of a line.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cellTop</td><td>The top of the cell, in worksheet pixels. </td></tr>
+    <tr><td class="paramname">cellBottom</td><td>The bottom of the cell, in worksheet pixels. </td></tr>
+    <tr><td class="paramname">toTop</td><td>Bring the cell's top into view rather than its bottom. </td></tr>
+    <tr><td class="paramname">viewTop</td><td>The current vertical scroll position, in pixels. </td></tr>
+    <tr><td class="paramname">viewHeight</td><td>The height of the visible area, in pixels. </td></tr>
+    <tr><td class="paramname">scrollUnit</td><td>The scroll granularity in px (&gt; 0). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new vertical scroll position in scroll units, or -1 to stay.</dd></dl>
+<p>Kept GUI-free so it can be unit-tested in isolation - see test_WorksheetSizeMath. </p>
 
 </div>
 </div>

@@ -46,7 +46,7 @@ if (edges && edges.length) {
         </defs>
 
 <script type="text/javascript">
-var viewWidth = 6843;
+var viewWidth = 6837;
 var viewHeight = 214;
 var sectionId = 'dynsection-1';
 </script>
@@ -78,24 +78,24 @@ var sectionId = 'dynsection-1';
 <path fill="none" stroke="#63b8ff" d="M3574.73,-183.96C3538.17,-172.65 3483.28,-155.66 3450.52,-145.52"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3573.93,-187.38 3584.52,-186.99 3576,-180.69 3573.93,-187.38"/>
 </g>
-<!-- Node68 -->
+<!-- Node69 -->
 <g id="node49" class="node">
-<title>Node68</title>
+<title>Node69</title>
 <g id="a_node49"><a xlink:href="WorksheetLayout_8cpp.html" target="_top" xlink:title="Implementation of WorksheetLayout, the worksheet&#39;s layout engine.">
 <polygon fill="white" stroke="#666666" points="3708.5,-145.5 3515.5,-145.5 3515.5,-126.5 3708.5,-126.5 3708.5,-145.5"/>
 <text text-anchor="middle" x="3612" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/worksheet/WorksheetLayout.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node68 -->
+<!-- Node1&#45;&gt;Node69 -->
 <g id="edge49" class="edge">
-<title>Node1&#45;&gt;Node68</title>
+<title>Node1&#45;&gt;Node69</title>
 <path fill="none" stroke="#63b8ff" d="M3612,-176.66C3612,-166.24 3612,-153.8 3612,-145.67"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3608.5,-176.87 3612,-186.87 3615.5,-176.87 3608.5,-176.87"/>
 </g>
-<!-- Node69 -->
+<!-- Node70 -->
 <g id="node50" class="node">
-<title>Node69</title>
+<title>Node70</title>
 <g id="a_node50"><a xlink:href="test__WorksheetLayout_8cpp.html" target="_top" xlink:title="Headless tests for the full WorksheetLayout pipeline.">
 <polygon fill="white" stroke="#666666" points="3853.5,-151 3726.5,-151 3726.5,-121 3853.5,-121 3853.5,-151"/>
 <text text-anchor="start" x="3734.5" y="-139" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
@@ -103,9 +103,9 @@ var sectionId = 'dynsection-1';
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node69 -->
+<!-- Node1&#45;&gt;Node70 -->
 <g id="edge50" class="edge">
-<title>Node1&#45;&gt;Node69</title>
+<title>Node1&#45;&gt;Node70</title>
 <path fill="none" stroke="#63b8ff" d="M3647.51,-183.83C3676.21,-174.4 3716.71,-161.09 3747.21,-151.06"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3646.29,-180.55 3637.88,-186.99 3648.48,-187.2 3646.29,-180.55"/>
 </g>
@@ -584,10 +584,10 @@ var sectionId = 'dynsection-1';
 <!-- Node50 -->
 <g id="node33" class="node">
 <title>Node50</title>
-<g id="a_node33"><a xlink:href="test__PdfExport_8cpp.html" target="_top" xlink:title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:">
+<g id="a_node33"><a xlink:href="test__PasteScroll_8cpp.html" target="_top" xlink:title="Pasting cells doesn&#39;t scroll what was pasted out of sight.">
 <polygon fill="white" stroke="#666666" points="4589,-85 4481,-85 4481,-55 4589,-55 4589,-85"/>
 <text text-anchor="start" x="4489" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="4535" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PdfExport.cpp</text>
+<text text-anchor="middle" x="4535" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PasteScroll.cpp</text>
 </a>
 </g>
 </g>
@@ -600,10 +600,10 @@ var sectionId = 'dynsection-1';
 <!-- Node51 -->
 <g id="node34" class="node">
 <title>Node51</title>
-<g id="a_node34"><a xlink:href="test__PlotViewer_8cpp.html" target="_top" xlink:title="The viewer a double&#45;click on a plot or image opens.">
+<g id="a_node34"><a xlink:href="test__PdfExport_8cpp.html" target="_top" xlink:title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:">
 <polygon fill="white" stroke="#666666" points="4715,-85 4607,-85 4607,-55 4715,-55 4715,-85"/>
 <text text-anchor="start" x="4615" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="4661" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PlotViewer.cpp</text>
+<text text-anchor="middle" x="4661" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PdfExport.cpp</text>
 </a>
 </g>
 </g>
@@ -616,226 +616,226 @@ var sectionId = 'dynsection-1';
 <!-- Node52 -->
 <g id="node35" class="node">
 <title>Node52</title>
-<g id="a_node35"><a xlink:href="test__PrimarySelectionPaste_8cpp.html" target="_top" xlink:title="GH #794: a middle&#45;click pastes the primary selection, not the Ctrl+C clipboard.">
-<polygon fill="white" stroke="#666666" points="4885,-85 4733,-85 4733,-55 4885,-55 4885,-85"/>
+<g id="a_node35"><a xlink:href="test__PlotViewer_8cpp.html" target="_top" xlink:title="The viewer a double&#45;click on a plot or image opens.">
+<polygon fill="white" stroke="#666666" points="4841,-85 4733,-85 4733,-55 4841,-55 4841,-85"/>
 <text text-anchor="start" x="4741" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="4809" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PrimarySelectionPaste.cpp</text>
+<text text-anchor="middle" x="4787" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PlotViewer.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node52 -->
 <g id="edge35" class="edge">
 <title>Node2&#45;&gt;Node52</title>
-<path fill="none" stroke="#63b8ff" d="M3477.39,-124.83C3487.22,-123.31 3497.39,-121.94 3507,-121 4045.56,-68.4 4185.39,-137.09 4724,-85 4726.83,-84.73 4729.71,-84.42 4732.61,-84.08"/>
+<path fill="none" stroke="#63b8ff" d="M3477.39,-124.83C3487.22,-123.31 3497.39,-121.94 3507,-121 4045.56,-68.4 4187.04,-151.99 4724,-85 4726.89,-84.64 4729.84,-84.21 4732.82,-83.72"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3476.63,-121.41 3467.32,-126.46 3477.75,-128.32 3476.63,-121.41"/>
 </g>
 <!-- Node53 -->
 <g id="node36" class="node">
 <title>Node53</title>
-<g id="a_node36"><a xlink:href="test__SymbolShortcutsPanel_8cpp.html" target="_top" xlink:title="Keyboard shortcuts for sidebar symbols (GH #2578), from the configuration dialogue&#39;s table to the wor...">
-<polygon fill="white" stroke="#666666" points="5054.5,-85 4903.5,-85 4903.5,-55 5054.5,-55 5054.5,-85"/>
-<text text-anchor="start" x="4911.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="4979" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_SymbolShortcutsPanel.cpp</text>
+<g id="a_node36"><a xlink:href="test__PrimarySelectionPaste_8cpp.html" target="_top" xlink:title="GH #794: a middle&#45;click pastes the primary selection, not the Ctrl+C clipboard.">
+<polygon fill="white" stroke="#666666" points="5011,-85 4859,-85 4859,-55 5011,-55 5011,-85"/>
+<text text-anchor="start" x="4867" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="4935" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_PrimarySelectionPaste.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node53 -->
 <g id="edge36" class="edge">
 <title>Node2&#45;&gt;Node53</title>
-<path fill="none" stroke="#63b8ff" d="M3477.39,-124.8C3487.21,-123.28 3497.39,-121.92 3507,-121 4120.84,-62.17 4280.1,-143.25 4894,-85 4896.98,-84.72 4900.01,-84.39 4903.07,-84.04"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3476.63,-121.38 3467.31,-126.43 3477.74,-128.29 3476.63,-121.38"/>
+<path fill="none" stroke="#63b8ff" d="M3477.39,-124.81C3487.21,-123.29 3497.39,-121.93 3507,-121 4101.36,-63.78 4255.59,-141.65 4850,-85 4852.83,-84.73 4855.71,-84.42 4858.61,-84.09"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3476.63,-121.39 3467.31,-126.44 3477.74,-128.3 3476.63,-121.39"/>
 </g>
 <!-- Node54 -->
 <g id="node37" class="node">
 <title>Node54</title>
-<g id="a_node37"><a xlink:href="test__TableOfContentsDnD_8cpp.html" target="_top" xlink:title="Regression tests for the table of contents sidebar&#39;s drag&#45;and&#45;drop reorder (GH #1524).">
-<polygon fill="white" stroke="#666666" points="5215.5,-85 5072.5,-85 5072.5,-55 5215.5,-55 5215.5,-85"/>
-<text text-anchor="start" x="5080.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="5144" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_TableOfContentsDnD.cpp</text>
+<g id="a_node37"><a xlink:href="test__SymbolShortcutsPanel_8cpp.html" target="_top" xlink:title="Keyboard shortcuts for sidebar symbols (GH #2578), from the configuration dialogue&#39;s table to the wor...">
+<polygon fill="white" stroke="#666666" points="5180.5,-85 5029.5,-85 5029.5,-55 5180.5,-55 5180.5,-85"/>
+<text text-anchor="start" x="5037.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5105" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_SymbolShortcutsPanel.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node54 -->
 <g id="edge37" class="edge">
 <title>Node2&#45;&gt;Node54</title>
-<path fill="none" stroke="#63b8ff" d="M3477.05,-124.83C3486.98,-123.29 3497.28,-121.92 3507,-121 4196.12,-55.94 4375.15,-152.85 5064,-85 5066.67,-84.74 5069.38,-84.44 5072.11,-84.1"/>
+<path fill="none" stroke="#63b8ff" d="M3477.05,-124.84C3486.98,-123.3 3497.28,-121.92 3507,-121 4176.64,-57.55 4350.3,-147.81 5020,-85 5022.98,-84.72 5026.01,-84.4 5029.07,-84.04"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3476.19,-121.43 3466.88,-126.48 3477.31,-128.34 3476.19,-121.43"/>
 </g>
 <!-- Node55 -->
 <g id="node38" class="node">
 <title>Node55</title>
-<g id="a_node38"><a xlink:href="test__TextExtentCache_8cpp.html" target="_top" xlink:title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent()).">
-<polygon fill="white" stroke="#666666" points="5358,-85 5234,-85 5234,-55 5358,-55 5358,-85"/>
-<text text-anchor="start" x="5242" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="5296" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_TextExtentCache.cpp</text>
+<g id="a_node38"><a xlink:href="test__TableOfContentsDnD_8cpp.html" target="_top" xlink:title="Regression tests for the table of contents sidebar&#39;s drag&#45;and&#45;drop reorder (GH #1524).">
+<polygon fill="white" stroke="#666666" points="5341.5,-85 5198.5,-85 5198.5,-55 5341.5,-55 5341.5,-85"/>
+<text text-anchor="start" x="5206.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5270" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_TableOfContentsDnD.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node55 -->
 <g id="edge38" class="edge">
 <title>Node2&#45;&gt;Node55</title>
-<path fill="none" stroke="#63b8ff" d="M3477.05,-124.81C3486.98,-123.28 3497.28,-121.91 3507,-121 4267.42,-50.04 4465.71,-167.18 5225,-85 5227.87,-84.69 5230.8,-84.32 5233.76,-83.91"/>
+<path fill="none" stroke="#63b8ff" d="M3477.05,-124.82C3486.98,-123.28 3497.28,-121.91 3507,-121 4251.92,-51.32 4445.37,-157.69 5190,-85 5192.67,-84.74 5195.38,-84.44 5198.11,-84.11"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3476.19,-121.41 3466.88,-126.46 3477.31,-128.32 3476.19,-121.41"/>
 </g>
 <!-- Node56 -->
 <g id="node39" class="node">
 <title>Node56</title>
-<g id="a_node39"><a xlink:href="test__TreeUndo_8cpp.html" target="_top" xlink:title="Regression tests for the worksheet&#39;s cell&#45;tree undo/redo (the TreeUndo_* subsystem of Worksheet).">
-<polygon fill="white" stroke="#666666" points="5484,-85 5376,-85 5376,-55 5484,-55 5484,-85"/>
-<text text-anchor="start" x="5384" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="5430" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_TreeUndo.cpp</text>
+<g id="a_node39"><a xlink:href="test__TextExtentCache_8cpp.html" target="_top" xlink:title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent()).">
+<polygon fill="white" stroke="#666666" points="5484,-85 5360,-85 5360,-55 5484,-55 5484,-85"/>
+<text text-anchor="start" x="5368" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5422" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_TextExtentCache.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node56 -->
 <g id="edge39" class="edge">
 <title>Node2&#45;&gt;Node56</title>
-<path fill="none" stroke="#63b8ff" d="M3477.05,-124.8C3486.98,-123.27 3497.28,-121.9 3507,-121 3918.65,-82.92 4956.51,-134.08 5367,-85 5369.89,-84.65 5372.85,-84.23 5375.82,-83.76"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3476.19,-121.39 3466.87,-126.45 3477.3,-128.3 3476.19,-121.39"/>
+<path fill="none" stroke="#63b8ff" d="M3477.05,-124.8C3486.98,-123.27 3497.28,-121.9 3507,-121 4323.22,-45.42 4535.99,-172.63 5351,-85 5353.87,-84.69 5356.8,-84.32 5359.76,-83.91"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3476.19,-121.4 3466.87,-126.45 3477.31,-128.31 3476.19,-121.4"/>
 </g>
 <!-- Node57 -->
 <g id="node40" class="node">
 <title>Node57</title>
-<g id="a_node40"><a xlink:href="test__WXMRoundtrip_8cpp.html" target="_top" xlink:title="Regression tests for images surviving the .wxm serialization round&#45;trip.">
-<polygon fill="white" stroke="#666666" points="5617.5,-85 5502.5,-85 5502.5,-55 5617.5,-55 5617.5,-85"/>
-<text text-anchor="start" x="5510.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="5560" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WXMRoundtrip.cpp</text>
+<g id="a_node40"><a xlink:href="test__TreeUndo_8cpp.html" target="_top" xlink:title="Regression tests for the worksheet&#39;s cell&#45;tree undo/redo (the TreeUndo_* subsystem of Worksheet).">
+<polygon fill="white" stroke="#666666" points="5610,-85 5502,-85 5502,-55 5610,-55 5610,-85"/>
+<text text-anchor="start" x="5510" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5556" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_TreeUndo.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node57 -->
 <g id="edge40" class="edge">
 <title>Node2&#45;&gt;Node57</title>
-<path fill="none" stroke="#63b8ff" d="M3477.05,-124.79C3486.98,-123.26 3497.28,-121.89 3507,-121 3946.55,-80.61 5054.36,-134.36 5493,-85 5496.07,-84.65 5499.21,-84.23 5502.37,-83.76"/>
+<path fill="none" stroke="#63b8ff" d="M3477.05,-124.79C3486.98,-123.26 3497.28,-121.89 3507,-121 3946.55,-80.61 5054.68,-137.14 5493,-85 5495.89,-84.66 5498.85,-84.24 5501.82,-83.76"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3476.19,-121.38 3466.87,-126.44 3477.3,-128.3 3476.19,-121.38"/>
 </g>
 <!-- Node58 -->
 <g id="node41" class="node">
 <title>Node58</title>
-<g id="a_node41"><a xlink:href="test__WXMXRoundtrip_8cpp.html" target="_top" xlink:title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format).">
-<polygon fill="white" stroke="#666666" points="5758,-85 5636,-85 5636,-55 5758,-55 5758,-85"/>
-<text text-anchor="start" x="5644" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="5697" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WXMXRoundtrip.cpp</text>
+<g id="a_node41"><a xlink:href="test__WXMRoundtrip_8cpp.html" target="_top" xlink:title="Regression tests for images surviving the .wxm serialization round&#45;trip.">
+<polygon fill="white" stroke="#666666" points="5743.5,-85 5628.5,-85 5628.5,-55 5743.5,-55 5743.5,-85"/>
+<text text-anchor="start" x="5636.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5686" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WXMRoundtrip.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node58 -->
 <g id="edge41" class="edge">
 <title>Node2&#45;&gt;Node58</title>
-<path fill="none" stroke="#63b8ff" d="M3477.05,-124.78C3486.98,-123.25 3497.27,-121.89 3507,-121 3976.23,-78.15 5158.53,-135.41 5627,-85 5629.83,-84.7 5632.72,-84.33 5635.64,-83.92"/>
+<path fill="none" stroke="#63b8ff" d="M3477.05,-124.78C3486.98,-123.25 3497.27,-121.89 3507,-121 3974.46,-78.3 5152.51,-137.24 5619,-85 5622.07,-84.66 5625.21,-84.24 5628.37,-83.76"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3476.19,-121.38 3466.87,-126.43 3477.3,-128.29 3476.19,-121.38"/>
 </g>
 <!-- Node59 -->
 <g id="node42" class="node">
 <title>Node59</title>
-<g id="a_node42"><a xlink:href="test__WorksheetAttention_8cpp.html" target="_top" xlink:title="Tests that the worksheet tells its owner when something needs the user&#39;s attention,...">
-<polygon fill="white" stroke="#666666" points="5915.5,-85 5776.5,-85 5776.5,-55 5915.5,-55 5915.5,-85"/>
-<text text-anchor="start" x="5784.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="5846" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetAttention.cpp</text>
+<g id="a_node42"><a xlink:href="test__WXMXRoundtrip_8cpp.html" target="_top" xlink:title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format).">
+<polygon fill="white" stroke="#666666" points="5884,-85 5762,-85 5762,-55 5884,-55 5884,-85"/>
+<text text-anchor="start" x="5770" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5823" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WXMXRoundtrip.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node59 -->
 <g id="edge42" class="edge">
 <title>Node2&#45;&gt;Node59</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.87C3486.52,-123.3 3497.06,-121.9 3507,-121 4507.46,-30.17 4767.02,-180.95 5767,-85 5770.05,-84.71 5773.16,-84.36 5776.3,-83.97"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.88C3486.52,-123.3 3497.06,-121.9 3507,-121 4004.13,-75.84 5256.66,-138.17 5753,-85 5755.83,-84.7 5758.72,-84.33 5761.64,-83.93"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.43 3466.44,-126.49 3476.87,-128.34 3475.75,-121.43"/>
 </g>
 <!-- Node60 -->
 <g id="node43" class="node">
 <title>Node60</title>
-<g id="a_node43"><a xlink:href="test__WorksheetClipboard_8cpp.html" target="_top" xlink:title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet.">
-<polygon fill="white" stroke="#666666" points="6074,-85 5934,-85 5934,-55 6074,-55 6074,-85"/>
-<text text-anchor="start" x="5942" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="6004" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetClipboard.cpp</text>
+<g id="a_node43"><a xlink:href="test__WorksheetAttention_8cpp.html" target="_top" xlink:title="Tests that the worksheet tells its owner when something needs the user&#39;s attention,...">
+<polygon fill="white" stroke="#666666" points="6041.5,-85 5902.5,-85 5902.5,-55 6041.5,-55 6041.5,-85"/>
+<text text-anchor="start" x="5910.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="5972" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetAttention.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node60 -->
 <g id="edge43" class="edge">
 <title>Node2&#45;&gt;Node60</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.87C3486.52,-123.29 3497.06,-121.9 3507,-121 4577.43,-24.38 4855.07,-187.1 5925,-85 5927.91,-84.72 5930.88,-84.4 5933.87,-84.03"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.43 3466.44,-126.48 3476.87,-128.33 3475.75,-121.43"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.87C3486.52,-123.3 3497.06,-121.9 3507,-121 4563.26,-25.55 4837.24,-185.86 5893,-85 5896.05,-84.71 5899.16,-84.36 5902.3,-83.98"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.43 3466.44,-126.48 3476.87,-128.34 3475.75,-121.43"/>
 </g>
 <!-- Node61 -->
 <g id="node44" class="node">
 <title>Node61</title>
-<g id="a_node44"><a xlink:href="test__WorksheetContextMenu_8cpp.html" target="_top" xlink:title="Regression tests for the worksheet&#39;s right&#45;click context menu.">
-<polygon fill="white" stroke="#666666" points="6251.5,-85 6092.5,-85 6092.5,-55 6251.5,-55 6251.5,-85"/>
-<text text-anchor="start" x="6100.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="6172" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetContextMenu.cpp</text>
+<g id="a_node44"><a xlink:href="test__WorksheetClipboard_8cpp.html" target="_top" xlink:title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet.">
+<polygon fill="white" stroke="#666666" points="6200,-85 6060,-85 6060,-55 6200,-55 6200,-85"/>
+<text text-anchor="start" x="6068" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="6130" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetClipboard.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node61 -->
 <g id="edge44" class="edge">
 <title>Node2&#45;&gt;Node61</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.86C3486.52,-123.29 3497.06,-121.89 3507,-121 4647.41,-18.59 4942.13,-182.21 6083,-85 6086.12,-84.73 6089.29,-84.42 6092.49,-84.08"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.86C3486.52,-123.29 3497.06,-121.89 3507,-121 4070.12,-70.38 5488.15,-138.5 6051,-85 6053.91,-84.72 6056.88,-84.4 6059.87,-84.03"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.42 3466.44,-126.48 3476.87,-128.33 3475.75,-121.42"/>
 </g>
 <!-- Node62 -->
 <g id="node45" class="node">
 <title>Node62</title>
-<g id="a_node45"><a xlink:href="test__WorksheetCursor_8cpp.html" target="_top" xlink:title="Pins the worksheet&#39;s cursor model before it is gathered into a cursor class.">
-<polygon fill="white" stroke="#666666" points="6394.5,-85 6269.5,-85 6269.5,-55 6394.5,-55 6394.5,-85"/>
-<text text-anchor="start" x="6277.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="6332" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetCursor.cpp</text>
+<g id="a_node45"><a xlink:href="test__WorksheetContextMenu_8cpp.html" target="_top" xlink:title="Regression tests for the worksheet&#39;s right&#45;click context menu.">
+<polygon fill="white" stroke="#666666" points="6377.5,-85 6218.5,-85 6218.5,-55 6377.5,-55 6377.5,-85"/>
+<text text-anchor="start" x="6226.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="6298" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetContextMenu.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node62 -->
 <g id="edge45" class="edge">
 <title>Node2&#45;&gt;Node62</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.85C3486.52,-123.28 3497.06,-121.89 3507,-121 4116.62,-66.53 5652.25,-148.46 6261,-85 6263.75,-84.71 6266.55,-84.37 6269.37,-83.99"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.85C3486.52,-123.28 3497.06,-121.89 3507,-121 4105.11,-67.49 5610.65,-135.79 6209,-85 6212.12,-84.74 6215.29,-84.43 6218.49,-84.08"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.41 3466.44,-126.47 3476.87,-128.32 3475.75,-121.41"/>
 </g>
 <!-- Node63 -->
 <g id="node46" class="node">
 <title>Node63</title>
-<g id="a_node46"><a xlink:href="test__WorksheetEvalQueue_8cpp.html" target="_top" xlink:title="Pins the worksheet&#39;s &quot;add cells to the evaluation queue&quot; behavior before the Add*ToEvaluationQueue fa...">
-<polygon fill="white" stroke="#666666" points="6559,-85 6413,-85 6413,-55 6559,-55 6559,-85"/>
-<text text-anchor="start" x="6421" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="6486" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetEvalQueue.cpp</text>
+<g id="a_node46"><a xlink:href="test__WorksheetCursor_8cpp.html" target="_top" xlink:title="Pins the worksheet&#39;s cursor model before it is gathered into a cursor class.">
+<polygon fill="white" stroke="#666666" points="6520.5,-85 6395.5,-85 6395.5,-55 6520.5,-55 6520.5,-85"/>
+<text text-anchor="start" x="6403.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="6458" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetCursor.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node63 -->
 <g id="edge46" class="edge">
 <title>Node2&#45;&gt;Node63</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.85C3486.52,-123.28 3497.06,-121.88 3507,-121 4148.29,-63.91 5762.82,-143.36 6404,-85 6406.88,-84.74 6409.8,-84.43 6412.76,-84.09"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.41 3466.44,-126.46 3476.87,-128.31 3475.75,-121.41"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.85C3486.52,-123.28 3497.06,-121.89 3507,-121 4144.53,-64.22 5750.38,-151.19 6387,-85 6389.75,-84.71 6392.55,-84.37 6395.37,-83.99"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3475.75,-121.41 3466.44,-126.46 3476.87,-128.32 3475.75,-121.41"/>
 </g>
 <!-- Node64 -->
 <g id="node47" class="node">
 <title>Node64</title>
-<g id="a_node47"><a xlink:href="test__WorksheetExport_8cpp.html" target="_top" xlink:title="Safety net for the export/serialization cluster of Worksheet.">
-<polygon fill="white" stroke="#666666" points="6702.5,-85 6577.5,-85 6577.5,-55 6702.5,-55 6702.5,-85"/>
-<text text-anchor="start" x="6585.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="6640" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetExport.cpp</text>
+<g id="a_node47"><a xlink:href="test__WorksheetEvalQueue_8cpp.html" target="_top" xlink:title="Pins the worksheet&#39;s &quot;add cells to the evaluation queue&quot; behavior before the Add*ToEvaluationQueue fa...">
+<polygon fill="white" stroke="#666666" points="6685,-85 6539,-85 6539,-55 6685,-55 6685,-85"/>
+<text text-anchor="start" x="6547" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="6612" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetEvalQueue.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node64 -->
 <g id="edge47" class="edge">
 <title>Node2&#45;&gt;Node64</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.84C3486.52,-123.27 3497.06,-121.88 3507,-121 4184.61,-60.91 5891.26,-154.2 6568,-85 6571.04,-84.69 6574.14,-84.31 6577.27,-83.89"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.84C3486.52,-123.27 3497.06,-121.88 3507,-121 4176.19,-61.6 5860.92,-145.72 6530,-85 6532.88,-84.74 6535.8,-84.43 6538.76,-84.09"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3475.74,-121.4 3466.43,-126.46 3476.87,-128.31 3475.74,-121.4"/>
 </g>
 <!-- Node65 -->
 <g id="node48" class="node">
 <title>Node65</title>
-<g id="a_node48"><a xlink:href="test__WorksheetFind_8cpp.html" target="_top" xlink:title="Pins the worksheet&#39;s find/replace behavior before the search engine is extracted into WorksheetSearch...">
-<polygon fill="white" stroke="#666666" points="6835,-85 6721,-85 6721,-55 6835,-55 6835,-85"/>
-<text text-anchor="start" x="6729" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
-<text text-anchor="middle" x="6778" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetFind.cpp</text>
+<g id="a_node48"><a xlink:href="test__WorksheetExport_8cpp.html" target="_top" xlink:title="Safety net for the export/serialization cluster of Worksheet.">
+<polygon fill="white" stroke="#666666" points="6828.5,-85 6703.5,-85 6703.5,-55 6828.5,-55 6828.5,-85"/>
+<text text-anchor="start" x="6711.5" y="-73" font-family="Helvetica,sans-Serif" font-size="10.00">test/unit_tests/test</text>
+<text text-anchor="middle" x="6766" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">_WorksheetExport.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node65 -->
 <g id="edge48" class="edge">
 <title>Node2&#45;&gt;Node65</title>
-<path fill="none" stroke="#63b8ff" d="M3476.39,-124.84C3486.52,-123.27 3497.06,-121.88 3507,-121 4216.5,-58.27 6004.05,-163.28 6712,-85 6714.91,-84.68 6717.88,-84.29 6720.87,-83.84"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3475.74,-121.4 3466.43,-126.45 3476.87,-128.3 3475.74,-121.4"/>
+<path fill="none" stroke="#63b8ff" d="M3476.39,-124.84C3486.52,-123.27 3497.06,-121.88 3507,-121 4212.51,-58.6 5989.39,-156.89 6694,-85 6697.04,-84.69 6700.14,-84.31 6703.27,-83.89"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3475.74,-121.4 3466.43,-126.45 3476.87,-128.31 3475.74,-121.4"/>
 </g>
 <!-- Node19&#45;&gt;Node17 -->
 <g id="edge12" class="edge">
