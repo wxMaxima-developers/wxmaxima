@@ -75,6 +75,7 @@
 #define wxmaximaART_CONFIG_PAGE_SETTINGS          wxART_MAKE_ART_ID(wxmaximaART_CONFIG_PAGE_SETTINGS)
 #define wxmaximaART_CONFIG_AI_CHAT                wxART_MAKE_ART_ID(wxmaximaART_CONFIG_AI_CHAT)
 #define wxmaximaART_CONFIG_TOOLBAR                wxART_MAKE_ART_ID(wxmaximaART_CONFIG_TOOLBAR)
+#define wxmaximaART_CONFIG_KEYBOARD               wxART_MAKE_ART_ID(wxmaximaART_CONFIG_KEYBOARD)
 
 
 class wxMaximaArtProvider : public wxArtProvider

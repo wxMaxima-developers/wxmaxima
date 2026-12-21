@@ -322,6 +322,8 @@ Most hotkeys can be found in the text of the respective menus. Since they are ac
 - <kbd>CTRL</kbd>+<kbd>TAB</kbd> or <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>TAB</kbd> triggers the auto-completion mechanism.
 - <kbd>SHIFT</kbd>+<kbd>SPACE</kbd> inserts a non-breaking space.
 
+Any menu entry can be given a keyboard shortcut of your own, or have its shortcut taken away, in the "Keyboard shortcuts" tab of the configuration dialog (Edit -> Configure): double-click the entry and press the keys. A shortcut has to contain <kbd>Ctrl</kbd> or <kbd>Alt</kbd> or be a function key. Your shortcut wins over one another menu entry had by default, which then loses it, and the menus show it.
+
 ### Exploring output with the keyboard
 
 A cell's output can be selected, and explored part by part, without a mouse:

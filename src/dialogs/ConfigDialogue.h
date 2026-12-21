@@ -64,6 +64,7 @@ extern unsigned char view_refresh_svg_gz[];
 #include "../Configuration.h"
 #include "ToolBarSectionsPanel.h"
 #include "SymbolShortcutsPanel.h"
+#include "MenuShortcutsPanel.h"
 #include "UiLanguages.h"
 #include "WorksheetPreview.h"
 #ifdef WXM_USE_AI_TOOLS
@@ -363,6 +364,8 @@ protected:
   wxChoice *m_language;
   //! The extra symbols and every symbol's keyboard shortcut
   SymbolShortcutsPanel *m_symbolShortcuts = nullptr;
+  //! The menu entries' keyboard shortcuts; nullptr without a main window
+  MenuShortcutsPanel *m_menuShortcuts = nullptr;
   wxCheckBox *m_abortOnError;
   wxCheckBox *m_offerKnownAnswers;
   wxCheckBox *m_restartOnReEvaluation;

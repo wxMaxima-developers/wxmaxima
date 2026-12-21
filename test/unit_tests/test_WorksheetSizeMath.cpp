@@ -357,6 +357,47 @@ SCENARIO("Scrolling past the end of the document is limited") {
   }
 }
 
+// ScrollUnitsToShowCell(): the view moves as little as it takes.
+SCENARIO("A cell's bottom below the view is brought in at the bottom edge") {
+  const int unit = 20;
+  const int viewHeight = 400;
+  GIVEN("a view at 1000 px and a cell ending at 1600 px") {
+    const int scrollTo =
+      ScrollUnitsToShowCell(1500, 1600, false, 1000, viewHeight, unit);
+    REQUIRE(scrollTo >= 0);
+    const int newTop = scrollTo * unit;
+    THEN("the bottom is in view, near the view's bottom edge") {
+      CHECK(1600 + unit <= newTop + viewHeight);
+      CHECK(1600 + 2 * unit > newTop + viewHeight);
+    }
+    THEN("what lies just above the bottom stays in view, too") {
+      // It used to land at the view's top edge, which hid all of it.
+      CHECK(newTop < 1500);
+    }
+  }
+}
+
+SCENARIO("A cell's bottom above the view is brought in at the top edge") {
+  const int scrollTo = ScrollUnitsToShowCell(300, 500, false, 1000, 400, 20);
+  CHECK(scrollTo * 20 <= 500 - 20);
+  CHECK(scrollTo * 20 > 500 - 3 * 20);
+}
+
+SCENARIO("A cell's top is brought in at the top edge either way") {
+  CHECK(ScrollUnitsToShowCell(2000, 2100, true, 1000, 400, 20) == 99);
+  CHECK(ScrollUnitsToShowCell(300, 400, true, 1000, 400, 20) == 14);
+}
+
+SCENARIO("A cell already in view doesn't scroll") {
+  CHECK(ScrollUnitsToShowCell(1100, 1200, false, 1000, 400, 20) == -1);
+  CHECK(ScrollUnitsToShowCell(1100, 1200, true, 1000, 400, 20) == -1);
+}
+
+SCENARIO("Showing a cell never scrolls above the document's start") {
+  CHECK(ScrollUnitsToShowCell(0, 5, true, 100, 400, 20) == 0);
+  CHECK(ScrollUnitsToShowCell(0, 5, false, 100, 400, 20) == 0);
+}
+
 int main(int argc, char *argv[]) {
   return Catch::Session().run(argc, argv);
 }

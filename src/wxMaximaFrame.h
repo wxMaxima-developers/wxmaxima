@@ -35,6 +35,7 @@
 #include <memory>
 #include <wx/wx.h>
 #include "EventIDs.h"
+#include "MenuShortcuts.h"
 #include <wx/dirctrl.h>
 #include <wx/filehistory.h>
 #include <wx/listbox.h>
@@ -68,6 +69,8 @@
 #endif
 #include <list>
 #include <memory>
+#include <map>
+#include <vector>
 
 
 /*! The frame containing the menu and the sidebars
@@ -227,6 +230,21 @@ public:
       m_mcpServer->ReconcileWithConfig(m_configuration);
   }
 
+  /*! Gives the menu entries the keyboard shortcuts the user chose (GH #490).
+
+    Also rebuilds the frame's accelerator table without the key combinations
+    the user gave a menu entry, so a user's shortcut always wins. Call again
+    after the configuration has changed.
+  */
+  void ApplyMenuShortcuts();
+  /*! The shortcut each menu entry had before the user's ones were applied
+
+    Command name (see wxm::CommandName()) -> raw shortcut, "" for none. What
+    the configuration dialog shows as the default.
+  */
+  const std::map<wxString, wxString> &DefaultMenuShortcuts() const
+    {return m_defaultMenuShortcuts;}
+
 #ifdef WXM_USE_AI_TOOLS
   //! Re-reads the configured AI provider/API key/model for the AI chat
   //! sidebar. Call after the Options dialog closes, in case they changed.
@@ -249,6 +267,14 @@ protected:
   //! The table of contents pane
   TableOfContents *m_tableOfContents = nullptr;
   Configuration m_configuration;
+  //! See DefaultMenuShortcuts()
+  std::map<wxString, wxString> m_defaultMenuShortcuts;
+  //! The user's menu shortcuts, as ApplyMenuShortcuts() last applied them
+  std::vector<wxm::MenuShortcut> m_menuShortcuts;
+  //! Runs the user's menu shortcuts before anything else sees the key, see wxm::KeyAction
+  void OnMenuShortcutKey(wxKeyEvent &event);
+  //! The shortcuts no menu entry shows (Ctrl+K, F11, ...), see ApplyMenuShortcuts()
+  std::vector<wxAcceleratorEntry> m_extraAccelerators;
   //! The (opt-in, off by default) MCP server -- see ReconcileMcpServer().
   std::unique_ptr<McpServer> m_mcpServer;
   //! How many bytes did maxima send us until now?

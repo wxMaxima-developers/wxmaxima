@@ -2,6 +2,18 @@
 
 ## Fixes
 
+- Pasting cells while the cursor is in a code cell no longer scrolls the
+  pasted cells out of sight, showing only the end of the output above them.
+  Bringing a cursor below the window into view now scrolls it to the
+  window's bottom edge instead of its top, which also makes moving the
+  horizontal cursor down past the window scroll a line, not a screenful.
+- 32-bit builds no longer freeze as soon as something is selected while a
+  code cell is on screen: the search for text equal to the selection, which
+  gets a pale highlight, never ended there.
+- Dismissing word completion (Ctrl+Tab, Ctrl+Space, Ctrl+K) with Escape,
+  or asking for it where nothing matches, left the word selected, so the
+  next key replaced the whole word: Backspace deleted it instead of its
+  last letter. `EditorCell::ClearSelection()` never cleared anything.
 - Scalable (SVG) plots are off by default again: the SVG renderer refuses
   to draw some plots at all. They can be switched on in the configuration
   dialog ("Create scalable plots") or for the current session by the new
@@ -44,6 +56,11 @@
   and HTML; colors in HTML pasted from other programs are kept, except
   black, which nearly every program marks all its text with. Older versions
   show the text in its normal color.
+- Every menu entry can be given a keyboard shortcut of one's own, or have
+  its shortcut taken away, in the new "Keyboard shortcuts" tab of the
+  configuration dialog -- "Merge Cells" and "Divide Cell", for example,
+  which have none by default (GH #490). The menus show the chosen
+  shortcuts, and a shortcut the user chose wins over a default one.
 - A right-click on an entry of the "Attachments and Plots" sidebar (or the
   menu key) opens a context menu: a plot or image can be copied, saved or
   shown enlarged, an animation copied as an animation, and for every entry

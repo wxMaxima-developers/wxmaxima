@@ -66,6 +66,19 @@ public:
     menu can use them again (GH #2660). Use it for every range of ids.
   */
   static wxWindowID ReserveIdRange(int count);
+  /*! The name of an id this class holds, such as "popid_merge_cells", or ""
+
+    The name of its member, which, unlike the id itself, is the same every
+    time wxMaxima runs. That makes it what the configuration can refer to a
+    menu entry by: the user's own keyboard shortcuts (see MenuShortcuts.h)
+    are stored that way. Ids of ranges (ReserveIdRange()) have no name.
+
+    So renaming a member of this class makes wxMaxima forget the shortcuts
+    users gave its menu entry.
+  */
+  static wxString NameOf(wxWindowID id);
+  //! The id NameOf() names \p name, or wxID_NONE
+  static wxWindowID IdForName(const wxString &name);
 /*! @{
   This list serves several purposes:
   - wxwidgets uses this list to tell us what kind of events it has to inform us about.
@@ -829,9 +842,11 @@ public:
   static const wxWindowIDRef popid_var_addAll;
   static const wxWindowIDRef popid_addToSymbols;
 
-private:
 /*! @}
  */
+private:
+  //! Reserves a new id and remembers its name for NameOf()
+  static wxWindowID NewNamedId(const char *name);
 };
 
 #endif // EVENTIDS_H

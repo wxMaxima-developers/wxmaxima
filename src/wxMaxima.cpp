@@ -240,6 +240,8 @@ void wxMaxima::ConfigChanged() {
 
   ApplyAppearanceToApp(GetConfiguration().GetAppearance());
   ReconcileMcpServer();
+  // The keyboard shortcuts the user gave menu entries (GH #490)
+  ApplyMenuShortcuts();
 #ifdef WXM_USE_AI_TOOLS
   ReloadAiChatProvider();
 #endif

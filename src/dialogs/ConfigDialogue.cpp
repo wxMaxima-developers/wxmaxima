@@ -48,6 +48,7 @@
 #include "WrappingStaticText.h"
 #include "wxMaximaArtProvider.h"
 #include "PageSettingsPanel.h"
+#include "wxMaximaFrame.h"
 #include <wx/notebook.h>
 
 
@@ -211,6 +212,7 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent, const Configuration *worksheetC
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_AI_CHAT, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_ACCESSIBILITY, wxART_OTHER, wxSize(imgSize, imgSize)));
   imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_TOOLBAR, wxART_OTHER, wxSize(imgSize, imgSize)));
+  imageList.push_back(wxArtProvider::GetBitmapBundle(wxmaximaART_CONFIG_KEYBOARD, wxART_OTHER, wxSize(imgSize, imgSize)));
   m_notebook->SetImages(imageList);
 #endif
   m_notebook->AddPage(CreateWorksheetPanel(), _("Worksheet"), true, 0);
@@ -224,6 +226,18 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent, const Configuration *worksheetC
   m_toolBarSections->SetMinSize(wxSize(GetContentScaleFactor() * mMinPanelWidth,
                                        GetContentScaleFactor() * mMinPanelHeight));
   m_notebook->AddPage(m_toolBarSections, _("Toolbar"), false, 10);
+  // The menu entries' keyboard shortcuts (GH #490). Only the main window
+  // knows its menus and their default shortcuts.
+  if (const auto *frame = dynamic_cast<wxMaximaFrame *>(parent)) {
+    const auto entries = wxm::CollectMenuEntries(frame->GetMenuBar(),
+                                                 frame->DefaultMenuShortcuts());
+    if (!entries.empty()) {
+      m_menuShortcuts = new MenuShortcutsPanel(m_notebook, entries, m_configuration.get());
+      m_menuShortcuts->SetMinSize(wxSize(GetContentScaleFactor() * mMinPanelWidth,
+                                         GetContentScaleFactor() * mMinPanelHeight));
+      m_notebook->AddPage(m_menuShortcuts, _("Keyboard shortcuts"), false, 11);
+    }
+  }
   m_notebook->AddPage(CreateAiPanel(), _("AI"), false, 8);
 
 #if wxUSE_ACCESSIBILITY
@@ -3287,6 +3301,8 @@ void ConfigDialogue::WriteSettings() {
       configuration->SetLanguage(m_languages[selection].id);
   }
   m_symbolShortcuts->Write(configuration);
+  if (m_menuShortcuts)
+    m_menuShortcuts->Write(configuration);
 
   // Persist through WriteSettings(), NOT WriteStyles(): the code above copied
   // every dialog field into the Configuration, but WriteStyles() only writes

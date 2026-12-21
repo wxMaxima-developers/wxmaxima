@@ -223,6 +223,34 @@ SCENARIO("The statement Maxima is evaluating is highlighted") {
   }
 }
 
+SCENARIO("Text equal to the selection is marked, and drawing it ends") {
+  // On 32-bit builds the search for the selected text never ended (it
+  // compared wxString::npos to wxNOT_FOUND), so Draw() never returned.
+  const wxString code = wxS("abc: 1$\nx: abc + abc;");
+  const size_t secondLine = code.Find(wxS("x"));
+  auto group = MakeCodeCell(code);
+  EditorCell *editor = group->GetEditable();
+  REQUIRE(editor != nullptr);
+  const wxColour colour = g_cfg->GetColor(TS_EQUALSSELECTION);
+
+  GIVEN("text elsewhere that occurs in both lines is selected") {
+    g_documentPointers->SetSelectionString(wxS("abc"));
+    THEN("every occurrence is marked") {
+      const auto count = CountColour(editor, secondLine, colour);
+      CHECK(count.firstLine > 0);
+      CHECK(count.secondLine > 0);
+    }
+  }
+  GIVEN("text elsewhere that doesn't occur in this cell is selected") {
+    g_documentPointers->SetSelectionString(wxS("division"));
+    THEN("nothing is marked") {
+      const auto count = CountColour(editor, secondLine, colour);
+      CHECK(count.firstLine + count.secondLine == 0);
+    }
+  }
+  g_documentPointers->ClearSelectionString();
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }
