@@ -26,7 +26,9 @@
   This file declares the class ToolBar that represents wxMaxima's main tool bar.
 */
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <wx/wx.h>
 #include <wx/aui/aui.h>
 #include <wx/choice.h>
@@ -136,7 +138,10 @@ public:
     tb_underline,
     tb_strikethrough,
     tb_superscript,
-    tb_subscript
+    tb_subscript,
+    /*! The text colour button: gives the text the colour TextColor() says.
+      Its drop-down arrow chooses that colour first. */
+    tb_textcolor
   };
 
   //! The slider for animations
@@ -231,6 +236,22 @@ public:
   */
   void TextFormatState(bool value, TextFormat::Format active);
 
+  /*! The colour the text colour button gives text, as 0xRRGGBB.
+
+    Nothing means "the colour of the cell's style". The last colour chosen
+    from the button's drop-down menu, remembered across sessions.
+  */
+  std::optional<std::uint32_t> TextColor() const { return m_textColor; }
+  //! The preset colours the text colour button's menu offers, as 0xRRGGBB
+  static std::vector<std::pair<std::uint32_t, wxString>> PresetTextColors();
+  /*! The text colour button's icon: an "A" above a bar in the colour.
+
+    \param rgb The colour as 0xRRGGBB; nothing draws an empty bar, for the
+           style's colour.
+    \param size The size of the icon in pixels.
+  */
+  static wxBitmapBundle TextColorIcon(std::optional<std::uint32_t> rgb, wxSize size);
+
   void WorksheetEmpty(bool value)
     {
       if (value != m_worksheetEmpty_old)
@@ -293,7 +314,18 @@ protected:
   void OnSize(wxSizeEvent &event);
   void OnMouseRightDown(wxMouseEvent &event);
   void OnMenu(wxCommandEvent &event);
+  /*! The text colour button's drop-down arrow was clicked: choose a colour.
+
+    Choosing one makes it the colour the button gives text (TextColor())
+    and then acts as if the button was clicked, so that the chosen colour
+    is applied right away.
+  */
+  void OnTextColorDropDown(wxAuiToolBarEvent &event);
+  //! Make the text colour from now on, remember it and show it on the button
+  void SetTextColor(std::optional<std::uint32_t> rgb);
 private:
+  //! See TextColor()
+  std::optional<std::uint32_t> m_textColor;
   //! The ppi rate.
   wxSize m_ppi;
   //! The default style for new cells.

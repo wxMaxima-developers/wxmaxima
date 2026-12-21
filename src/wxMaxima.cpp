@@ -896,7 +896,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_rtf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_to_file);
   Bind(wxEVT_TOOL, &MaximaProcessManager::Interrupt, &m_processManager, ToolBar::tb_interrupt);
-  Bind(wxEVT_TOOL, &wxMaxima::OnTextFormat, this, ToolBar::tb_bold, ToolBar::tb_subscript);
+  Bind(wxEVT_TOOL, &wxMaxima::OnTextFormat, this, ToolBar::tb_bold, ToolBar::tb_textcolor);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_startStop);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_start);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_stop);
@@ -4260,6 +4260,10 @@ void wxMaxima::OnTextFormat(wxCommandEvent &event) {
     break;
   case ToolBar::tb_subscript:
     GetWorksheet()->ToggleTextFormat(TextFormat::Subscript);
+    break;
+  case ToolBar::tb_textcolor:
+    if (GetWorksheet()->m_mainToolBar)
+      GetWorksheet()->SetTextColor(GetWorksheet()->m_mainToolBar->TextColor());
     break;
   default:
     break;

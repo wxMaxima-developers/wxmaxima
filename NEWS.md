@@ -48,6 +48,14 @@
 
 ## New
 
+- Text cells, titles and headings can have colored text: the new "Text
+  color" toolbar button colors the selection (or what is typed next); its
+  arrow chooses a preset color, any other color, or "Automatic" (the color
+  of the cell's style, which follows dark mode). The color is saved in the
+  .wxmx file and copied along with the text, also to other programs as RTF
+  and HTML; colors in HTML pasted from other programs are kept, except
+  black, which nearly every program marks all its text with. Older versions
+  show the text in its normal color.
 - Every menu entry can be given a keyboard shortcut of one's own, or have
   its shortcut taken away, in the new "Keyboard shortcuts" tab of the
   configuration dialog -- "Merge Cells" and "Divide Cell", for example,

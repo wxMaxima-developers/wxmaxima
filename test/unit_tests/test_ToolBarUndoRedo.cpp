@@ -129,6 +129,44 @@ SCENARIO("The Select All button selects all instead of hiding the code") {
   toolbar->Destroy();
 }
 
+SCENARIO("The text color button") {
+  GIVEN("a colour chosen in an earlier session") {
+    wxConfig::Get()->Write(wxS("Toolbar/textColor"), 0x0060e0L);
+    auto *toolbar = new TestToolBar(g_frame);
+    THEN("the button gives text that colour") {
+      REQUIRE(toolbar->TextColor() == std::optional<std::uint32_t>(0x0060e0));
+    }
+    THEN("it has a drop-down arrow to choose another one") {
+      REQUIRE(toolbar->FindTool(ToolBar::tb_textcolor) != nullptr);
+      REQUIRE(toolbar->FindTool(ToolBar::tb_textcolor)->HasDropDown());
+    }
+    THEN("it is only active in a text cell, like the other formatting buttons") {
+      toolbar->TextFormatState(false, TextFormat::None);
+      REQUIRE_FALSE(toolbar->GetToolEnabled(ToolBar::tb_textcolor));
+      toolbar->TextFormatState(true, TextFormat::None);
+      REQUIRE(toolbar->GetToolEnabled(ToolBar::tb_textcolor));
+    }
+    toolbar->Destroy();
+  }
+  GIVEN("the style's colour chosen in an earlier session") {
+    wxConfig::Get()->Write(wxS("Toolbar/textColor"), -1L);
+    auto *toolbar = new TestToolBar(g_frame);
+    THEN("the button gives text the style's colour back") {
+      REQUIRE_FALSE(toolbar->TextColor());
+    }
+    toolbar->Destroy();
+  }
+  THEN("its icon can be drawn for a colour and for the style's colour") {
+    REQUIRE(ToolBar::TextColorIcon(0xd00000, wxSize(24, 24)).GetBitmap(wxSize(24, 24)).IsOk());
+    REQUIRE(ToolBar::TextColorIcon(std::nullopt, wxSize(24, 24)).GetBitmap(wxSize(24, 24)).IsOk());
+  }
+  THEN("every preset colour has a name") {
+    REQUIRE_FALSE(ToolBar::PresetTextColors().empty());
+    for (const auto &[rgb, name] : ToolBar::PresetTextColors())
+      REQUIRE_FALSE(name.IsEmpty());
+  }
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

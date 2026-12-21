@@ -384,17 +384,17 @@ int main(int argc, char *argv[]) {
 namespace {
 /*! The format of every character of word in text, if they all share one.
 
-  Returns 255 if word isn't in text or its characters are formatted
+  Returns 0xFFFFFFFF if word isn't in text or its characters are formatted
   differently, which no format test expects.
 */
 Format FormatOfWord(const wxString &text, const Formats &formats, const wxString &word) {
   const auto pos = text.find(word);
   if (pos == wxString::npos)
-    return 255;
+    return 0xFFFFFFFFu;
   const Format format = At(formats, pos);
   for (std::size_t i = pos; i < pos + word.Length(); ++i)
     if (At(formats, i) != format)
-      return 255;
+      return 0xFFFFFFFFu;
   return format;
 }
 } // namespace
@@ -489,6 +489,168 @@ SCENARIO("Formatted HTML from other programs is read (GH #2475)") {
         REQUIRE(text.IsEmpty());
         REQUIRE(formats.empty());
       }
+    }
+  }
+}
+
+SCENARIO("A text colour is part of a character's format") {
+  GIVEN("a bold character") {
+    const Format format = WithColor(Bold, 0xc00000);
+    THEN("giving it a colour keeps it bold") {
+      REQUIRE(IsColored(format));
+      REQUIRE(ColorOf(format) == 0xc00000);
+      REQUIRE(format & Bold);
+    }
+    THEN("a colour doesn't make it need another font") {
+      REQUIRE(FontIndex(format) == FontIndex(Bold));
+    }
+    THEN("taking the colour away leaves it bold, and plain otherwise") {
+      REQUIRE(WithoutColor(format) == Bold);
+    }
+    THEN("black is a colour, too, and not the style's colour") {
+      REQUIRE(IsColored(WithColor(None, 0)));
+      REQUIRE_FALSE(IsPlain(Formats({WithColor(None, 0)})));
+    }
+    THEN("switching on superscript keeps the colour") {
+      REQUIRE(ColorOf(WithFlag(format, Superscript)) == 0xc00000);
+      REQUIRE(IsColored(WithFlag(format, Superscript)));
+    }
+  }
+}
+
+SCENARIO("Colours are written and read the way CSS writes them") {
+  std::uint32_t rgb = 1;
+  THEN("they are written as #rrggbb") {
+    REQUIRE(ColorToString(0x0a0b0c) == wxS("#0a0b0c"));
+  }
+  THEN("CSS's ways of writing them are read") {
+    REQUIRE(ParseColor(wxS("#C00000"), rgb));
+    REQUIRE(rgb == 0xc00000);
+    REQUIRE(ParseColor(wxS(" #abc "), rgb));
+    REQUIRE(rgb == 0xaabbcc);
+    REQUIRE(ParseColor(wxS("rgb(255, 0, 128)"), rgb));
+    REQUIRE(rgb == 0xff0080);
+    REQUIRE(ParseColor(wxS("rgba(0,0,255,0.5)"), rgb));
+    REQUIRE(rgb == 0x0000ff);
+    REQUIRE(ParseColor(wxS("rgb(100%, 0%, 0%)"), rgb));
+    REQUIRE(rgb == 0xff0000);
+    REQUIRE(ParseColor(wxS("Red"), rgb));
+    REQUIRE(rgb == 0xff0000);
+  }
+  THEN("what isn't a colour is refused") {
+    REQUIRE_FALSE(ParseColor(wxS("#12345"), rgb));
+    REQUIRE_FALSE(ParseColor(wxS("#ggg"), rgb));
+    REQUIRE_FALSE(ParseColor(wxS("rgb(1,2)"), rgb));
+    REQUIRE_FALSE(ParseColor(wxS("nocolor"), rgb));
+    REQUIRE_FALSE(ParseColor(wxS(""), rgb));
+  }
+}
+
+SCENARIO("Text colours are saved as a <line> attribute") {
+  GIVEN("a line with a red word, a blue word and a bold red one") {
+    const wxString text = wxS("red blue bold");
+    Formats formats(text.Length(), None);
+    for (size_t i = 0; i < 3; ++i)
+      formats[i] = WithColor(None, 0xd00000);
+    for (size_t i = 4; i < 8; ++i)
+      formats[i] = WithColor(None, 0x0060e0);
+    for (size_t i = 9; i < 13; ++i)
+      formats[i] = WithColor(Bold, 0xd00000);
+    THEN("each run of one colour is a range with that colour") {
+      REQUIRE(LineAttributes(text, formats, 0, text.Length()) ==
+              wxS(" bold=\"9-13\" color=\"0-3:#d00000,4-8:#0060e0,9-13:#d00000\""));
+    }
+    THEN("reading them back gives the same text and formats") {
+      const auto parsed = ReadXmlLine(wxS("<line") +
+                                    LineAttributes(text, formats, 0, text.Length()) +
+                                    wxS(">") + text + wxS("</line>"));
+      REQUIRE(parsed.first == text);
+      REQUIRE(parsed.second == formats);
+    }
+    THEN("the colour attribute is not one this version doesn't know") {
+      wxString unknown;
+      ReadXmlLine(wxS("<line") + LineAttributes(text, formats, 0, text.Length()) +
+                  wxS(">") + text + wxS("</line>"), &unknown);
+      REQUIRE(unknown.IsEmpty());
+    }
+  }
+  GIVEN("a malformed colour list") {
+    const auto ranges = ParseColorRanges(wxS("0-2:#ff0000,x-3:#00ff00,3-4:nocolor,4-5,5-6:#00f"));
+    THEN("only the good entries are read") {
+      REQUIRE(ranges.size() == 2);
+      REQUIRE(ranges[0].start == 0);
+      REQUIRE(ranges[0].end == 2);
+      REQUIRE(ranges[0].rgb == 0xff0000);
+      REQUIRE(ranges[1].start == 5);
+      REQUIRE(ranges[1].rgb == 0x0000ff);
+    }
+  }
+}
+
+SCENARIO("Coloured inline tags are read, for a future file format") {
+  GIVEN("a span with a CSS colour and a font tag with a colour") {
+    const auto parsed = ReadXmlLine(
+      wxS("<line>a<span style=\"color:#00ff00\">b<b>c</b></span><font color=\"blue\">d</font></line>"));
+    THEN("their text is coloured") {
+      REQUIRE(parsed.first == wxS("abcd"));
+      REQUIRE(parsed.second == Formats({None, WithColor(None, 0x00ff00),
+                                        WithColor(Bold, 0x00ff00), WithColor(None, 0x0000ff)}));
+    }
+  }
+  GIVEN("a black span") {
+    const auto parsed = ReadXmlLine(wxS("<line><span style=\"color:black\">x</span></line>"));
+    THEN("our own file's black stays black") {
+      REQUIRE(parsed.second == Formats({WithColor(None, 0)}));
+    }
+  }
+}
+
+SCENARIO("Colours follow edits like the other formats") {
+  GIVEN("a red word") {
+    const wxString oldText = wxS("red");
+    const Formats oldFormats(3, WithColor(None, 0xd00000));
+    WHEN("a letter is typed at its end") {
+      const Formats formats = Reconcile(oldText, oldFormats, wxS("redd"));
+      THEN("it is red, too") {
+        REQUIRE(formats == Formats(4, WithColor(None, 0xd00000)));
+      }
+    }
+  }
+  GIVEN("a red and a blue character") {
+    const wxString text = wxS("ab");
+    const Formats formats = {WithColor(None, 0xd00000), WithColor(None, 0x0000ff)};
+    THEN("they are separate runs") {
+      REQUIRE(Runs(text, formats, 0, 2).size() == 2);
+    }
+  }
+}
+
+SCENARIO("Colours in HTML from other programs are read") {
+  wxString text;
+  Formats formats;
+  GIVEN("a span with a CSS colour inside a font tag") {
+    ReadHTML(wxS("<font color=\"#0000ff\">blue <span style=\"font-weight:bold; color: rgb(255,0,0)\">red</span></font> plain"),
+             text, formats);
+    THEN("each word gets its colour") {
+      REQUIRE(text == wxS("blue red plain"));
+      REQUIRE(FormatOfWord(text, formats, wxS("blue")) == WithColor(None, 0x0000ff));
+      REQUIRE(FormatOfWord(text, formats, wxS("red")) == WithColor(Bold, 0xff0000));
+      REQUIRE(FormatOfWord(text, formats, wxS("plain")) == None);
+    }
+  }
+  GIVEN("what Google Docs and Word copy: everything marked black") {
+    ReadHTML(wxS("<span style=\"color:#000000\">black</span> "
+                 "<span style=\"color:#000000;font-style:italic\">it</span>"),
+             text, formats);
+    THEN("it stays in the style's colour, so that dark mode can show it") {
+      REQUIRE(FormatOfWord(text, formats, wxS("black")) == None);
+      REQUIRE(FormatOfWord(text, formats, wxS("it")) == Italic);
+    }
+  }
+  GIVEN("a background colour") {
+    ReadHTML(wxS("<span style=\"background-color:#ffff00\">x</span>"), text, formats);
+    THEN("it isn't mistaken for the text's colour") {
+      REQUIRE(IsPlain(formats));
     }
   }
 }

@@ -273,6 +273,27 @@ SCENARIO("The character formatting of a text cell survives the content.xml round
       REQUIRE(!tree->ToXML().Contains(wxS("overline")));
     }
   }
+  GIVEN("a text cell with coloured text") {
+    const wxString colored =
+      wxS("<cell type=\"text\">\n<editor type=\"text\">\n")
+      wxS("<line bold=\"4-8\" color=\"0-3:#d00000,4-8:#0060e0\">red blue</line>\n")
+      wxS("</editor>\n</cell>");
+    std::unique_ptr<GroupCell> tree = ParseDocument(WrapDocument(colored));
+    THEN("the colours arrive on the right characters") {
+      const TextFormat::Formats &formats = tree->GetEditable()->GetFormats();
+      REQUIRE(formats.size() == 8);
+      REQUIRE(formats[0] == TextFormat::WithColor(TextFormat::None, 0xd00000));
+      REQUIRE(formats[3] == TextFormat::None);
+      REQUIRE(formats[4] == TextFormat::WithColor(TextFormat::Bold, 0x0060e0));
+    }
+    THEN("saving it again writes the same attributes") {
+      REQUIRE(tree->ToXML().Contains(
+        wxS("<line bold=\"4-8\" color=\"0-3:#d00000,4-8:#0060e0\">red blue</line>")));
+    }
+    THEN("the round-trip is a fixed point") {
+      RequireIdempotent(WrapDocument(colored));
+    }
+  }
   GIVEN("a text cell with a superscript and a subscript") {
     const wxString formatted =
       wxS("<cell type=\"text\">\n<editor type=\"text\">\n")

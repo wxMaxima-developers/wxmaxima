@@ -1980,6 +1980,14 @@ public:
   void ToggleTextFormat(TextFormat::Format flag);
   //! Is this character format on where the cursor is? (For the toolbar.)
   bool HasTextFormat(TextFormat::Format flag) const;
+  /*! Give the selected text of the active text cell (or what is typed next)
+    a colour, or with nothing the colour of its style back.
+
+    What the toolbar's text colour button does; see
+    EditorCell::SetTextColor(). Does nothing outside a text cell.
+    \param rgb The colour as 0xRRGGBB.
+  */
+  void SetTextColor(std::optional<std::uint32_t> rgb);
   //! Is the cursor in a cell whose text can be formatted?
   bool CanFormatText() const;
 
