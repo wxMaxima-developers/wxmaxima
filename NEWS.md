@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- 32-bit builds no longer freeze as soon as something is selected while a
+  code cell is on screen: the search for text equal to the selection, which
+  gets a pale highlight, never ended there.
 - Dismissing word completion (Ctrl+Tab, Ctrl+Space, Ctrl+K) with Escape,
   or asking for it where nothing matches, left the word selected, so the
   next key replaced the whole word: Backspace deleted it instead of its
