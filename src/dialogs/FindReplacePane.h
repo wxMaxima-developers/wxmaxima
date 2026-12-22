@@ -46,7 +46,6 @@
 class FindReplacePane : public wxPanel
 {
 public:
-  ~FindReplacePane() override;
   class FindReplaceData: public wxFindReplaceData
   {
   public:
@@ -88,6 +87,8 @@ private:
   wxStaticText *m_replaceLabel;
   //! Where the search events go; nullptr = the outermost window, see QueueSearchEvent()
   wxEvtHandler *m_eventTarget = nullptr;
+  //! Shows the search text in orange if it is meant to be a regex, but isn't a valid one
+  void MarkInvalidRegex();
   //! Sends a search or replace event to whoever carries out the search
   void QueueSearchEvent(wxFindDialogEvent *event) const;
 public:

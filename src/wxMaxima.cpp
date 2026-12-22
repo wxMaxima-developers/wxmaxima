@@ -253,11 +253,7 @@ void wxMaxima::ConfigChanged() {
     GetWorksheet()->GetTree()->FontsChangedList();
 
   wxConfigBase *config = wxConfig::Get();
-  int showLength = 0;
-
-  config->Read(wxS("showLength"), &showLength);
-
-  switch (showLength) {
+  switch (m_configuration.ShowLength()) {
   case 0:
     m_maxOutputCellsPerCommand = 600;
     break;
@@ -1316,15 +1312,13 @@ wxMaxima::~wxMaxima() {
   if (m_fileSaved)
     RemoveTempAutosavefile();
 
-  // If the floating Find and Replace dialog is still open, its destructor
-  // (via the FindReplacePane it wraps) writes m_findData's flags back to
-  // wxConfig -- and m_findData is a member of this class, about to be
-  // destroyed along with the rest of wxMaxima's members right after this
-  // destructor body finishes. Left to the wxWindow base class, the dialog
-  // (a child window) wouldn't be destroyed until far later, after m_findData
-  // is already gone (see wxMaximaFrame::~wxMaximaFrame()'s identical
-  // reasoning for the dockable find pane, GH #2249). Destroy it here,
-  // deterministically, while m_findData is still alive.
+  // If the floating Find and Replace dialog is still open, the pane in it uses
+  // m_findData -- a member of this class, about to be destroyed along with the
+  // rest of wxMaxima's members right after this destructor body finishes. Left
+  // to the wxWindow base class, the dialog (a child window) wouldn't be
+  // destroyed until far later, after m_findData is already gone (see
+  // wxMaximaFrame::~wxMaximaFrame()'s identical reasoning for the dockable
+  // find pane, GH #2249). Destroy it here, while m_findData is still alive.
   if (GetWorksheet() && GetWorksheet()->m_findDialog) {
     GetWorksheet()->m_findDialog->Destroy();
     GetWorksheet()->m_findDialog = nullptr;
