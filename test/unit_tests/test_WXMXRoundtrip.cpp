@@ -46,6 +46,7 @@
 
 #include "Configuration.h"
 #include "MathParser.h"
+#include "StringUtils.h"
 #include "worksheet/Worksheet.h"
 #include "cells/CellList.h"
 #include "cells/GroupCell.h"
@@ -223,6 +224,40 @@ static std::unique_ptr<GroupCell> ParseDocument(const wxString &documentXml) {
   std::unique_ptr<GroupCell> tree = mp.CreateTreeFromXMLNode(doc.GetRoot());
   REQUIRE(tree != nullptr);
   return tree;
+}
+
+SCENARIO("Control characters in a cell don't make the worksheet unsaveable") {
+  // Colour codes as copied from a terminal, the last C0 control character
+  // (which used to pass unescaped), and what XML allows and has to be kept.
+  const wxString bad = wxString(wxUniChar(0x1B)) + wxS("[31mred") +
+                       wxString(wxUniChar(0x1F)) + wxString(wxUniChar(0x01));
+  const wxString kept = wxS("\ttab\nline ") + wxString(wxUniChar(0x7F)) +
+                        wxString(wxUniChar(0x85));
+  for (const GroupType type : {GC_TYPE_CODE, GC_TYPE_TEXT}) {
+    const auto cell = std::make_unique<GroupCell>(g_cfg, type, wxS("x"));
+    cell->GetEditable()->SetValue(bad + kept);
+    // ParseDocument() fails if the XML can't be read.
+    const auto parsed = ParseDocument(WrapDocument(cell->ToXML()));
+    const wxString replacement(wxUniChar(0xFFFD));
+    CHECK(parsed->GetEditable()->GetValue() ==
+          replacement + wxS("[31mred") + replacement + replacement + kept);
+  }
+}
+
+SCENARIO("A cell id with characters that are special in XML survives") {
+  const wxString id = wxS("a\"b<c>&d");
+  const auto cell = std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("x"));
+  cell->SetUUID(id);
+  CHECK(ParseDocument(WrapDocument(cell->ToXML()))->GetUUID() == id);
+}
+
+SCENARIO("Only the characters XML can't express are replaced") {
+  wxString text = wxS("a\tb\n") + wxString(wxUniChar(0x20AC));
+  const wxString before = text;
+  wxm::ReplaceNonXmlCharacters(text);
+  CHECK(text == before);
+  for (const unsigned int code : {0x01U, 0x08U, 0x0BU, 0x0CU, 0x1FU, 0xFFFEU, 0xFFFFU})
+    CHECK(wxm::XmlCharacter(wxUniChar(code)) == wxUniChar(0xFFFD));
 }
 
 SCENARIO("The character formatting of a text cell survives the content.xml round-trip (GH #492)") {

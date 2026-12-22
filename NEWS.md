@@ -26,6 +26,11 @@
 - The LaTeX export writes plots as vector PDFs again. For plots that were
   loaded with a worksheet it asks first, as this runs their gnuplot commands.
 
+- A worksheet containing a control character, for example in text copied
+  from a terminal, could not be saved as .wxmx: wxMaxima only reported
+  "Produced invalid XML". Output containing one, such as that of
+  `ascii(1)`, was replaced by an error message. Such characters now appear
+  as "�", since a .wxmx file has no way to store them.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

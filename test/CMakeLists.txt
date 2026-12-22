@@ -1366,6 +1366,13 @@ add_test(
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
     COMMAND ${MAXIMA} --batch --exit-on-error absCells.wxm)
 
+# Output containing characters XML can't express, which used to be rejected as
+# "an error in the XML maxima has generated".
+add_test(
+    NAME controlCharacters
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
+    COMMAND wxmaxima --debug --logtostderr --pipe --batch --exit-on-error controlCharacters.wxm)
+
 add_test(
     NAME absCells
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
