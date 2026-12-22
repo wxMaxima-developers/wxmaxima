@@ -985,6 +985,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateBackgroundBrush
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>UseDarkMode</b> () const</td></tr>
 <tr class="memdesc:a5159a693ed3f4400443a33ffc482f59d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the dark style set is currently active. <br /></td></tr>
 <tr class="separator:a5159a693ed3f4400443a33ffc482f59d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4a644fa001089e93fbcd57a163c1aee5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a4a644fa001089e93fbcd57a163c1aee5">FollowSystemAppearance</a> (bool systemIsDark)</td></tr>
+<tr class="memdesc:a4a644fa001089e93fbcd57a163c1aee5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Follow a change of the OS appearance (GH #2826).  <br /></td></tr>
+<tr class="separator:a4a644fa001089e93fbcd57a163c1aee5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa85610428d30d093571398bf7cde017d"><td class="memItemLeft" align="right" valign="top"><a id="aa85610428d30d093571398bf7cde017d" name="aa85610428d30d093571398bf7cde017d"></a>
 long&#160;</td><td class="memItemRight" valign="bottom"><b>RecentItems</b> ()</td></tr>
 <tr class="separator:aa85610428d30d093571398bf7cde017d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2088,6 +2091,34 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The program's path, or an empty string if it wasn't found. </dd></dl>
+
+</div>
+</div>
+<a id="a4a644fa001089e93fbcd57a163c1aee5" name="a4a644fa001089e93fbcd57a163c1aee5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a644fa001089e93fbcd57a163c1aee5">&#9670;&#160;</a></span>FollowSystemAppearance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Configuration::FollowSystemAppearance </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>systemIsDark</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Follow a change of the OS appearance (GH #2826). </p>
+<p>The active style set is chosen when the configuration is read or the appearance setting changes; nothing re-asks the OS later. wxWidgets re-themes the native controls on wxEVT_SYS_COLOUR_CHANGED, but the worksheet is drawn by <a class="el" href="classwxMaxima.html">wxMaxima</a> in its own style set's colours, so the frame passes that event on to here.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">systemIsDark</td><td>What the OS reports now (normally <a class="el" href="classConfiguration.html#a2514c55628afd01670a63f6205a5db1c" title="Whether the OS reports a dark appearance (false where wx cannot tell).">SystemIsDark()</a>; a parameter so that tests need no dark desktop). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if the active style set switched, i.e. the worksheet has to be laid out and drawn again. Always false unless the appearance is "follow system". </dd></dl>
 
 </div>
 </div>
