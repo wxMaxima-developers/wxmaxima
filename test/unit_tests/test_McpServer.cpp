@@ -132,6 +132,7 @@ SCENARIO("A long answer arrives in full at a client that is slow to read it") {
     wxm::mcp::SessionToken() + "\r\nContent-Length: " + std::to_string(body.size()) +
     "\r\n\r\n" + body;
 
+  REQUIRE(wxEventLoopBase::GetActive() != nullptr);
   wxSocketClient client(wxSOCKET_NOWAIT);
   // Little room for the answer, so the server can't hand it over in one go
   client.SetInitialSocketBuffers(4096, -1);
@@ -159,7 +160,7 @@ SCENARIO("A long answer arrives in full at a client that is slow to read it") {
       wxMilliSleep(1);
     }
   }
-  INFO("Got " << answer.size() << " bytes");
+  INFO("Sent " << sent << " of " << request.size() << " bytes, got " << answer.size());
   const std::size_t bodyStart = answer.find("\r\n\r\n");
   REQUIRE(bodyStart != std::string::npos);
   CHECK(answer.find("HTTP/1.1 200") == 0);
@@ -196,7 +197,14 @@ int main(int argc, char **argv) {
   g_cfg->SetWorkSheet(g_ws);
   g_vars = new Variablespane(g_frame, wxID_ANY);
 
-  const int result = Catch::Session().run(argc, argv);
+  int result;
+  {
+    // Without an active event loop wxYield() delivers no socket event on MS
+    // Windows: see test_InterruptChannel's main().
+    wxEventLoop loop;
+    const wxEventLoopActivator activate(&loop);
+    result = Catch::Session().run(argc, argv);
+  }
 
   wxEntryCleanup();
   return result;
