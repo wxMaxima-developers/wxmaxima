@@ -7,6 +7,10 @@
   to Maxima without their quotes being escaped, and so did the name of the
   file and its folder.
 
+- A selection in text Maxima printed (for example the progress messages of
+  `lsquares_estimates_approximate()`) is highlighted again. Such text named
+  the worksheet's first cell as the cell it belonged to, so its highlight
+  was only drawn while that cell was on screen; copying it always worked.
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command

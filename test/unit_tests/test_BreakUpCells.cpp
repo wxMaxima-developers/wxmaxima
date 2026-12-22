@@ -52,6 +52,8 @@ Configuration *g_cfg = nullptr;
 std::unique_ptr<GroupCell> MakeOutput(const wxString &xml) {
   auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("x;"));
   MathParser parser(g_cfg);
+  // As in the application: the output's cells know their group.
+  parser.SetGroup(group.get());
   auto output = parser.ParseLine(wxS("<mth><lbl>(%o1) </lbl>") + xml + wxS("</mth>"));
   REQUIRE(output != nullptr);
   group->AppendOutput(std::move(output));
@@ -125,7 +127,9 @@ SCENARIO("A cell makes its linear-form cells only when it is broken into lines")
 
   WHEN("it is broken into lines") {
     REQUIRE(cell->BreakUp());
-    group->Recalculate();
+    // Only the cell is laid out: the group would break its output into lines
+    // afresh, which unbreaks a cell that fits.
+    cell->RecalculateList(g_cfg->GetMathFontSize());
     THEN("the cells of the linear form exist now") {
       CHECK(InnerCellCount(*cell) > innerBefore);
     }
@@ -168,7 +172,7 @@ SCENARIO("A matrix power keeps its ^^ and brackets with the cells made late") {
   }
   THEN("broken into lines, it reads A^^(n+1)") {
     REQUIRE(power->BreakUp());
-    group->Recalculate();
+    power->RecalculateList(g_cfg->GetMathFontSize());
     CHECK(DrawnText(power) == wxS("A^^(n+1)"));
   }
   THEN("marked as a matrix power after the break, it says ^^ too") {
@@ -178,7 +182,7 @@ SCENARIO("A matrix power keeps its ^^ and brackets with the cells made late") {
     REQUIRE(expt != nullptr);
     REQUIRE(expt->BreakUp());
     expt->IsMatrix(true);
-    plain->Recalculate();
+    expt->RecalculateList(g_cfg->GetMathFontSize());
     CHECK(DrawnText(expt) == wxS("A^^(n+1)"));
   }
 }
