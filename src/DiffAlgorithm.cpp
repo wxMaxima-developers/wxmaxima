@@ -107,13 +107,29 @@ std::vector<std::pair<int, int>> Align2(const std::vector<CellMatchData>& s1,
         return (int)(100 * dist / maxLen) <= threshold;
     };
 
+    // How much a pair is worth: 0=can't be paired, else the more the better.
+    // Without a difference between a pair of equal cells and one of merely
+    // similar cells a changed cell can take the partner of an unchanged one,
+    // and both are then shown as different. Two similar pairs still beat one
+    // equal pair.
+    auto weight = [&](int i, int j) {
+        if (!is_match(i, j)) return 0;
+        const bool equal = (useUuids && !s1[i].uuid.IsEmpty() &&
+                            s1[i].uuid == s2[j].uuid) ||
+            s1[i].content == s2[j].content;
+        return equal ? 3 : 2;
+    };
+
+    // Comparing texts is expensive, so remember the results for backtracking.
+    std::vector<std::vector<unsigned char>> weights(n, std::vector<unsigned char>(m, 0));
     std::vector<std::vector<int>> dp(n + 1, std::vector<int>(m + 1, 0));
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            if (is_match(i - 1, j - 1))
-                dp[i][j] = dp[i - 1][j - 1] + 1;
-            else
-                dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);
+            const int w = weight(i - 1, j - 1);
+            weights[i - 1][j - 1] = static_cast<unsigned char>(w);
+            dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);
+            if (w > 0)
+                dp[i][j] = std::max(dp[i][j], dp[i - 1][j - 1] + w);
         }
     }
 
@@ -121,7 +137,8 @@ std::vector<std::pair<int, int>> Align2(const std::vector<CellMatchData>& s1,
     std::vector<std::pair<int, int>> alignment;
     int i = n, j = m;
     while (i > 0 || j > 0) {
-        if (i > 0 && j > 0 && is_match(i - 1, j - 1)) {
+        if (i > 0 && j > 0 && weights[i - 1][j - 1] > 0 &&
+            dp[i][j] == dp[i - 1][j - 1] + weights[i - 1][j - 1]) {
             alignment.emplace_back(i - 1, j - 1);
             i--; j--;
         } else if (j > 0 && (i == 0 || dp[i][j - 1] >= dp[i - 1][j])) {
