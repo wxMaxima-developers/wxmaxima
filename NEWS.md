@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- Converting a folded heading into another cell type, moving it in or out in
+  the table of contents or merging it with other cells no longer deletes the
+  cells folded away below it, and the headings among them move along.
 - Undo no longer skips a step, or crashes, after an action that has changed
   nothing, and Redo no longer crashes after typing something in between.
 - Deleting or inserting cells ends what can be redone. Redoing an older step

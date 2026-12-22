@@ -42,6 +42,7 @@
 #include "cells/GroupCell.h"
 #include "cells/EditorCell.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <vector>
 #ifndef _WIN32
@@ -367,6 +368,79 @@ SCENARIO("Ctrl+Z after converting the active cell's type restores it") {
       }
     }
   }
+}
+
+namespace {
+//! Two sections with a subsection and a code cell each, the first one folded
+GroupCell *BuildFoldedSection() {
+  g_ws->ClearDocument();
+  GroupCell *section = AppendCell(GC_TYPE_SECTION, wxS("One"));
+  AppendCell(GC_TYPE_SUBSECTION, wxS("Sub"));
+  AppendCell(GC_TYPE_CODE, wxS("a:1$"));
+  AppendCell(GC_TYPE_SECTION, wxS("Two"));
+  AppendCell(GC_TYPE_CODE, wxS("b:2$"));
+  section->Fold();
+  g_ws->TreeUndo_ClearBuffers();
+  return section;
+}
+} // namespace
+
+SCENARIO("Converting a folded heading keeps the cells folded away below it") {
+  GroupCell *section = BuildFoldedSection();
+  const int folded = CellCount();
+  g_ws->SetCellStyle(section, GC_TYPE_TITLE);
+  CHECK(CellCount() == folded + 2);
+  const auto texts = CellTexts();
+  CHECK(std::count(texts.begin(), texts.end(), wxString(wxS("Sub"))) == 1);
+  CHECK(std::count(texts.begin(), texts.end(), wxString(wxS("a:1$"))) == 1);
+}
+
+SCENARIO("Moving a folded section in moves the headings folded away in it, too") {
+  GroupCell *section = BuildFoldedSection();
+  REQUIRE(g_ws->SectioningMoveIn(section));
+  std::vector<GroupType> headings;
+  for (GroupCell *g = g_ws->GetTree(); g; g = g->GetNext())
+    if (g->IsHeading())
+      headings.push_back(g->GetGroupType());
+  CHECK(headings == std::vector<GroupType>{GC_TYPE_SUBSECTION, GC_TYPE_SUBSUBSECTION,
+                                           GC_TYPE_SECTION});
+}
+
+SCENARIO("Merging cells doesn't delete what is folded away below them") {
+  GroupCell *first = BuildFoldedSection();
+  GroupCell *second = first->GetNext();
+  WHEN("the first of the cells is a folded heading") {
+    const auto before = CellTexts();
+    g_ws->SetSelection(first, second);
+    g_ws->MergeCells();
+    THEN("they aren't merged") {
+      CHECK(CellTexts() == before);
+      CHECK(first->GetHiddenTree());
+    }
+  }
+  WHEN("the last of the cells is a folded heading") {
+    first->Unfold();
+    second = g_ws->GetTree();
+    while (second->GetEditable()->GetValue() != wxS("Two"))
+      second = second->GetNext();
+    second->Fold();
+    g_ws->SetSelection(second->GetPrevious(), second);
+    g_ws->MergeCells();
+    THEN("its cells follow the merged cell") {
+      const auto texts = CellTexts();
+      REQUIRE(!texts.empty());
+      CHECK(texts.back() == wxS("b:2$"));
+    }
+  }
+}
+
+SCENARIO("Converting a cell Maxima is working on doesn't duplicate it") {
+  BuildTree({wxS("a:1$"), wxS("b:2$")});
+  const auto before = CellTexts();
+  g_ws->SetWorkingGroup(NthCell(CellCount() - 1));
+  g_ws->SetCellStyle(NthCell(CellCount() - 1), GC_TYPE_TEXT);
+  g_ws->SetWorkingGroup(nullptr);
+  CHECK(CellTexts() == before);
 }
 
 SCENARIO("SetCellStyle refuses to convert an image cell") {

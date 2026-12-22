@@ -3383,6 +3383,19 @@ void Worksheet::SetCellStyle(GroupCell *group, GroupType style) {
   if (group->OutputIsContent())
     return;
 
+  // Maxima is working on this cell, so it can't be replaced. Going on would
+  // leave the old one where it is and add a copy.
+  if (!m_document.CanRemoveCells(group, group))
+    return;
+
+  // The cells folded away below a heading belong to the cell object that is
+  // about to be replaced: bring them back into the worksheet, or they would
+  // vanish with it.
+  if (group->GetHiddenTree()) {
+    group->Unfold();
+    FoldOccurred();
+  }
+
   wxString cellContents;
   if (group->GetEditable())
     cellContents = group->GetEditable()->GetValue();
@@ -6414,8 +6427,17 @@ void Worksheet::MergeCells() {
          OnList(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>())) {
     if ((&tmp != GetDocumentCellPointers().GetSelectionStart()) && tmp.OutputIsContent())
       return;
-    if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
+    if (&tmp == GetDocumentCellPointers().GetSelectionEnd()) {
+      // What is folded away below the last heading stays below the merged one
+      if (tmp.GetHiddenTree()) {
+        tmp.Unfold();
+        FoldOccurred();
+      }
       break;
+    }
+    // Between the cells to merge there are others that merging would delete
+    if (tmp.GetHiddenTree())
+      return;
   }
 
   wxString newcell;
@@ -7560,6 +7582,11 @@ bool Worksheet::SectioningMoveIn(GroupCell *parent) {
     if ((&tmp != parent) &&
         (!tmp.IsLesserGCType(type)))
       break;
+    // The headings folded away in here have to move along
+    if (tmp.GetHiddenTree()) {
+      tmp.Unfold();
+      FoldOccurred();
+    }
     if (tmp.IsHeading())
       sections.push_back(&tmp);
   }
@@ -7606,6 +7633,11 @@ bool Worksheet::SectioningMoveOut(GroupCell *parent) {
     if ((&tmp != parent) &&
         (!tmp.IsLesserGCType(type)))
       break;
+    // The headings folded away in here have to move along
+    if (tmp.GetHiddenTree()) {
+      tmp.Unfold();
+      FoldOccurred();
+    }
     if (tmp.IsHeading())
       sections.push_back(&tmp);
   }
