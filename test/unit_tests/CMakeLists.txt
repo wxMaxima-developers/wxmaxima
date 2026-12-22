@@ -578,6 +578,15 @@ target_link_libraries(test_wxMathMLCmd PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME wxMathMLCmd
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_wxMathMLCmd>")
 
+# The indentation of wrapped code, which is asked for line by line
+add_executable(test_CodeIndentation
+    test_CodeIndentation.cpp ${CMAKE_SOURCE_DIR}/src/CodeIndentation.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_CodeIndentation PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_CodeIndentation PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME CodeIndentation
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_CodeIndentation>")
+
 # Link detection in text cells (GH #2396) is a pure string function shared by
 # the display and the HTML/LaTeX exporters, so it is tested directly.
 add_executable(test_UrlDetection

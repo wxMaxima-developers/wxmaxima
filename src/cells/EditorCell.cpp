@@ -2317,153 +2317,11 @@ void EditorCell::ProcessEvent(wxKeyEvent &event) {
   m_displayCaret = true;
 }
 
-size_t EditorCell::GetIndentDepth(wxString text, size_t positionOfCaret) const {
+size_t EditorCell::GetIndentDepth(const wxString &text, size_t positionOfCaret) const {
   // Don't indent parenthesis that aren't part of code cells.
   if (m_type != MC_TYPE_INPUT)
     return 0;
-
-  // A list of by how many chars we need to indent the current line.
-  std::vector<size_t> indentChars;
-  indentChars.push_back(0);
-
-  wxString::const_iterator it = text.begin();
-
-  // Determine how many parenthesis this cell opens or closes before the point
-  size_t pos = 0;
-  while ((pos < positionOfCaret) && (it < text.end())) {
-    wxChar ch = *it;
-    if (ch == wxS('\\')) {
-      ++pos;
-      ++it;
-      continue;
-    }
-
-    if (ch == wxS('\"')) {
-      ++pos;
-      ++it;
-      while ((it < text.end()) && (pos < positionOfCaret) &&
-             (*it != wxS('\"'))) {
-        ++pos;
-        ++it;
-      }
-    }
-
-    if ((ch == wxS('(')) || (ch == wxS('[')) || (ch == wxS('{'))) {
-      if (indentChars.empty())
-        indentChars.push_back(4);
-      else
-        indentChars.push_back(indentChars.back() + 4);
-    }
-
-    if ((ch == wxS(')')) || (ch == wxS(']')) || (ch == wxS('}'))) {
-      if (!indentChars.empty())
-        indentChars.pop_back();
-    }
-
-    // A comma removes all extra indentation from a "do" or an "if".
-    if (ch == wxS(',')) {
-      // Discard any extra indentation from a "then" or a "do" from the last
-      // item of indentChars.
-      if (!indentChars.empty()) {
-        size_t lst;
-        indentChars.pop_back();
-        if (!indentChars.empty())
-          lst = indentChars.back() + 4;
-        else
-          lst = 0;
-        indentChars.push_back(lst);
-      }
-    }
-
-    // A semicolon or a dollar sign restarts indentation completely.
-    if ((ch == wxS(';')) || (ch == wxS('$'))) {
-      // Discard any indentation data
-      while (!indentChars.empty())
-        indentChars.pop_back();
-
-      // Start fresh with zero indentation.
-      indentChars.push_back(0);
-    }
-
-    // A "do" or an "if" increases the current indentation level by a tab.
-    if ((!wxIsalnum(ch)) || (pos == 0)) {
-      // Concatenate the current with the following two characters
-      wxString::const_iterator it2(it);
-      wxString rest(*it2);
-      ++it2;
-      if (it2 < text.end()) {
-        rest += wxString(*it2);
-        ++it2;
-        if (it2 < text.end())
-          rest += wxString(*it2);
-      }
-      // Handle a "do"
-      if (rest.StartsWith(wxS("do")) &&
-          ((rest.Length() < 3) || (!wxIsalnum(rest.at(2))))) {
-        size_t lst = 0;
-        if (!indentChars.empty()) {
-          lst = indentChars.back();
-          indentChars.pop_back();
-        }
-        indentChars.push_back(lst + 4);
-      }
-
-      // Handle a "if"
-      if (rest.StartsWith(wxS("if")) &&
-          ((rest.Length() < 3) || (!wxIsalnum(rest.at(2))))) {
-        size_t lst = 0;
-        if (!indentChars.empty()) {
-          lst = indentChars.back();
-          indentChars.pop_back();
-        }
-        indentChars.push_back(lst + 4);
-      }
-    }
-
-    if (it < text.end()) {
-      ++pos;
-      ++it;
-    }
-  }
-
-  if (it < text.end()) {
-    if ((text.at(positionOfCaret) == wxS(')')) ||
-        (text.at(positionOfCaret) == wxS(']')) ||
-        (text.at(positionOfCaret) == wxS('}'))) {
-      if (!indentChars.empty())
-        indentChars.pop_back();
-    }
-  }
-
-  size_t retval;
-  if (indentChars.empty())
-    retval = 0;
-  else
-    retval = indentChars.back();
-
-  // A fast way to get the next 5 characters
-  wxString rightOfCursor;
-  for (int i = 0; i < 5; i++) {
-    if (it >= text.end())
-      break;
-
-    rightOfCursor += *it;
-    ++it;
-  }
-
-  rightOfCursor.Trim();
-  rightOfCursor.Trim(false);
-  if (((rightOfCursor.StartsWith(wxS("else"))) ||
-       (rightOfCursor.StartsWith(wxS("then")))) &&
-      (rightOfCursor.Length() > 4) && (!(wxIsalnum(rightOfCursor.at(4)))))
-    {
-      if(retval >= 4)
-        retval -= 4;
-      else
-        retval = 0;
-    }
-
-  return retval;
+  return wxm::CodeIndentation(text).DepthAt(positionOfCaret);
 }
 
 void EditorCell::ProcessNewline(bool keepCursorAtStartOfLine) {
@@ -4581,7 +4439,8 @@ bool EditorCell::BreakAfterOperator(const wxString &token,
 void EditorCell::HandleSoftLineBreaks_Code(SoftBreakCandidate &candidate,
                                            wxCoord &lineWidth,
                                            wxCoord tokenWidth,
-                                           wxCoord &indentationPixels) const {
+                                           wxCoord &indentationPixels,
+                                           wxm::CodeIndentation &indentation) const {
   // If we don't want to autowrap code we don't do nothing here.
   if (!m_configuration->GetAutoWrapCode())
     return;
@@ -4603,8 +4462,9 @@ void EditorCell::HandleSoftLineBreaks_Code(SoftBreakCandidate &candidate,
     return;
 
   wxCoord charWidth = GetTextSize(" ").GetWidth();
-  wxCoord newIndent =
-    charWidth * static_cast<wxCoord>(GetIndentDepth(m_text, candidate.textPos));
+  const size_t indentDepth =
+    (m_type == MC_TYPE_INPUT) ? indentation.DepthAt(candidate.textPos) : 0;
+  wxCoord newIndent = charWidth * static_cast<wxCoord>(indentDepth);
   // Progress guarantee: every continuation line keeps at least half the
   // worksheet width for content. Unclamped, a deeply nested line's
   // continuation indentation could reach or exceed the line width, making the
@@ -4680,6 +4540,10 @@ void EditorCell::StyleTextCode() const {
       tokens, static_cast<size_t>(m_configuration->DigitGroupingMinDigits()),
       static_cast<size_t>(wxm::LocaleDigitGroupSize()));
   }
+
+  // Kept for the whole cell, so the soft line breaks together read the code
+  // only once.
+  wxm::CodeIndentation indentation(m_text);
 
   // Now handle the text pieces one by one
   size_t pos = 0;
@@ -4776,7 +4640,7 @@ void EditorCell::StyleTextCode() const {
         lineWidth += GetTextSize(line).GetWidth();
     } else {
       HandleSoftLineBreaks_Code(candidate, lineWidth, lineRemnantWidth,
-                                indentationPixels);
+                                indentationPixels, indentation);
       // Having weighed this token (and possibly broken before it), a breakable
       // operator now becomes the candidate spot for the following tokens: a
       // zero-width break inserted just after the operator's render snippet.

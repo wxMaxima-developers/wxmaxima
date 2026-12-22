@@ -31,6 +31,9 @@
   "Produced invalid XML". Output containing one, such as that of
   `ascii(1)`, was replaced by an error message. Such characters now appear
   as "�", since a .wxmx file has no way to store them.
+- With automatic line breaks switched on for code, very long code cells, like
+  a pasted matrix with 100000 characters, no longer freeze wxMaxima for
+  seconds each time they are opened or edited.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
