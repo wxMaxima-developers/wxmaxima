@@ -165,6 +165,12 @@ public:
   //! @}
 
 protected:
+  /*! The text the exporters start from
+
+    Unlike ToString() never empty just because the cell is shown as other cells:
+    the exporters don't follow the screen's line breaks.
+  */
+  virtual wxString TextForExport() const { return ToString(); }
   mutable wxString m_altCopyText;
   //! Returns the XML flags this cell needs in wxMathML
   wxString GetXMLFlags() const override;

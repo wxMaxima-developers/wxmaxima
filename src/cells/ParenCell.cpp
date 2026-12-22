@@ -50,6 +50,7 @@ ParenCell::ParenCell(GroupCell *group, Configuration *config,
 ParenCell::ParenCell(GroupCell *group, const ParenCell &cell)
   : ParenCell(group, cell.m_configuration,
               CopyList(group, cell.m_innerCell.get())) {
+  m_print = cell.m_print;
   CopyCommonData(cell);
 }
 
@@ -318,14 +319,14 @@ wxString ParenCell::ToOMML() const {
 }
 
 wxString ParenCell::ToMathML() const {
-  if (!m_print)
-    return m_innerCell->ListToMathML();
-
-  wxString open = m_open->ToString();
-  wxString close = m_close->ToString();
   wxString innerCellContents;
   if(m_innerCell)
     innerCellContents = m_innerCell->ListToMathML();
+  if (!m_print)
+    return innerCellContents;
+
+  wxString open = m_open->ToString();
+  wxString close = m_close->ToString();
 
   return (wxS("<mrow><mo>") + XMLescape(std::move(open)) + wxS("</mo>") + // flawfinder: ignore -- "open" is a bracket-glyph string, not a file open
           innerCellContents + wxS("<mo>") + XMLescape(std::move(close)) +

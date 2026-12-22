@@ -102,19 +102,17 @@ public:
 
   /*! ORDER MATTERS, and this is a runtime-conditional SUBSET of
     GetInnerCellCount()/GetInnerCell() above, not the same fixed 9 slots:
-    when HasLimits(), the linear form omits the lower/upper limit entirely
-    (just "integrate(base,var)"); otherwise it includes them (see BreakUp()
-    for the exact rationale -- this mirrors it precisely, don't derive it
-    independently). Also: if the integration variable cell m_var itself
+    without limits the linear form is just "integrate(base,var)", with them it
+    is "integrate(base,var,from,to)". Also: if the integration variable cell m_var itself
     starts with a leading "d" sibling (the usual case), that leading piece
     is skipped and the chain starts at m_var->GetNext() instead -- returning
     that as the "head" is enough, since GetNext() from there still reaches
     the same tail.
   */
-  size_t GetBrokenCellCount() const override { return HasLimits() ? 5 : 9; }
+  size_t GetBrokenCellCount() const override { return HasLimits() ? 9 : 5; }
   Cell *GetBrokenCell(size_t index) const override {
     Cell *const varHead = m_var->GetNext() ? m_var->GetNext() : m_var.get();
-    if (HasLimits()) {
+    if (!HasLimits()) {
       switch (index) {
       case 0:
         return m_open.get();

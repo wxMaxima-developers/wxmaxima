@@ -1342,10 +1342,16 @@ wxString MatrCell::ToTeX() const {
       s = wxS("\\begin{pmatrix}");
       break;
     case paren_brackets:
-    case paren_angled:
-    case paren_straight:
-    case paren_none:
       s = wxS("\\begin{bmatrix}");
+      break;
+    case paren_straight:
+      s = wxS("\\begin{vmatrix}");
+      break;
+    case paren_angled:
+      s = wxS("\\left\\langle \\begin{matrix}");
+      break;
+    case paren_none:
+      s = wxS("\\begin{matrix}");
       break;
     }
   } else {
@@ -1369,10 +1375,16 @@ wxString MatrCell::ToTeX() const {
       s += wxS("\\end{pmatrix}");
       break;
     case paren_brackets:
-    case paren_angled:
-    case paren_straight:
-    case paren_none:
       s += wxS("\\end{bmatrix}");
+      break;
+    case paren_straight:
+      s += wxS("\\end{vmatrix}");
+      break;
+    case paren_angled:
+      s += wxS("\\end{matrix}\\right\\rangle ");
+      break;
+    case paren_none:
+      s += wxS("\\end{matrix}");
       break;
     }
   } else
@@ -1469,8 +1481,9 @@ wxString MatrCell::ToMathML() const {
 wxString MatrCell::ToOMML() const {
   wxString retval;
 
-  retval = wxS("<m:d>");
+  // A <m:d> without any properties would be a pair of parentheses.
   if (!m_specialMatrix) {
+    retval = wxS("<m:d>");
     // Same m:begChr="..." m:endChr="..." m:grow="1" attribute form
     // ParenCell/ListCell/IntervalCell::ToOMML() already use -- not the
     // <m:begChr>...</m:begChr><m:grow>"1"</m:grow> child-element form this
@@ -1498,9 +1511,10 @@ wxString MatrCell::ToOMML() const {
       retval += wxS("<m:dPr m:begChr=\" \" m:endChr=\" \" m:grow=\"1\"></m:dPr>");
       break;
     }
+    retval += wxS("<m:e>");
   }
 
-  retval += wxS("<m:e><m:m>");
+  retval += wxS("<m:m>");
 
   for (size_t i = 0; i < m_matHeight; i++) {
     retval += wxS("<m:mr>");
@@ -1510,7 +1524,9 @@ wxString MatrCell::ToOMML() const {
     retval += wxS("</m:mr>");
   }
 
-  retval += wxS("</m:m></m:e></m:d>");
+  retval += wxS("</m:m>");
+  if (!m_specialMatrix)
+    retval += wxS("</m:e></m:d>");
   return retval;
 }
 

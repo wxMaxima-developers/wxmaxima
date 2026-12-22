@@ -139,6 +139,24 @@
 - An invalid label setting in the configuration file is corrected, and on
   Windows and macOS wxMaxima no longer crashes on resetting the configuration
   if no program is registered for HTML files.
+- Limits (`'limit(f(x),x,0)`) are drawn again: since 26.06 there was only an
+  empty space in their place.
+- A definite integral that is too wide for the window shows its limits again
+  when it is written in one line, and an indefinite one no longer shows two
+  empty ones.
+- Copying output that is broken into lines as text or for Octave/Matlab gives
+  each part once. Some parts were missing (fractions, roots, lists, ...),
+  others were there twice (sums, integrals, limits). Sums without an upper
+  limit are copied as `lsum`, not `llsum`, one-sided limits with their
+  direction, and "Copy for Octave/Matlab" no longer crashes on functions
+  that bring a text of their own.
+- Better formula export: limits have their "lim" in Word, sums keep the
+  parentheses around the summand and binomials have no fraction bar, but
+  parentheses, in Word and MathML; matrices keep their kind of brackets in
+  LaTeX, intervals with an infinite end their outward bracket, and
+  derivatives use the partial d in LaTeX if that is configured.
+- Copied and printed output looks like the original: sums and binomials got
+  parentheses they didn't have, and tensors lost the order of their indices.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

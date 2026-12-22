@@ -253,6 +253,9 @@ wxString FracCell::ToString() const {
           break;
         tmp = tmp->GetNext();
       }
+      // Each part starts with the comma that separates it from the one before
+      if (s.StartsWith(wxS(",")))
+        s = s.Mid(1);
     }
   }
   return s;
@@ -286,6 +289,8 @@ wxString FracCell::ToMatlab() const {
         if (!tmp)
           break;
       }
+      if (s.StartsWith(wxS(",")))
+        s = s.Mid(1);
     }
   }
   return s;
@@ -374,12 +379,22 @@ wxString FracCell::ToMathML() const {
     flags = wxS(" linethickness=\"0\"");
   if (m_inExponent)
     flags += wxS(" bevelled=\"true\"");
-  return wxS("<mfrac") + flags + wxS(">") + Num()->ListToMathML() +
+  const wxString frac = wxS("<mfrac") + flags + wxS(">") + Num()->ListToMathML() +
     Denom()->ListToMathML() + wxS("</mfrac>\n");
+  // The parentheses around a binomial are a ParenCell that isn't exported
+  // (print="no"), as the text and LaTeX forms bring their own.
+  if (m_fracStyle == FC_CHOOSE)
+    return wxS("<mrow><mo>(</mo>") + frac + wxS("<mo>)</mo></mrow>\n");
+  return frac;
 }
 
 wxString FracCell::ToOMML() const {
-  return wxS("<m:f><m:num>") + Num()->ListToOMML() + wxS("</m:num><m:den>") +
+  // A binomial has no line between its parts. Its parentheses are the
+  // ParenCell's around it, which ParenCell::ToOMML() always writes.
+  const wxString properties = (m_fracStyle == FC_CHOOSE)
+    ? wxString(wxS("<m:fPr><m:type m:val=\"noBar\"></m:type></m:fPr>"))
+    : wxString();
+  return wxS("<m:f>") + properties + wxS("<m:num>") + Num()->ListToOMML() + wxS("</m:num><m:den>") +
     Denom()->ListToOMML() + wxS("</m:den></m:f>\n");
 }
 

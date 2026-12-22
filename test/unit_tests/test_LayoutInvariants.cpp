@@ -622,6 +622,55 @@ SCENARIO("A SetCell's LaTeX export escapes its braces (GH #2282)") {
 static const char *const productMathXml =
   R"(<mth><lbl altCopy="%o1">(%o1) </lbl><sm type="prod" needsparen="true"><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></sm></mth>)";
 
+SCENARIO("A limit places its name, its variable and its function") {
+  // LimitCell::SetCurrentPoint() only positioned the cell itself and Draw()
+  // computed the parts' places without using them, so a limit was a blank
+  // space of the right size -- as SetCell (GH #2270) and ProductCell once were.
+  g_cfg->SetCanvasSize(wxSize(900, 600));
+  g_cfg->SetZoomFactor(1.0);
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE,
+                                           wxS("'limit(f,x,0);"));
+  MathParser parser(g_cfg);
+  auto output = parser.ParseLine(
+    wxS("<mth><lbl>(%o1) </lbl><lm><r><fnm>lim</fnm></r><r><v>x</v><fnm>-></fnm><n>0</n></r>"
+        "<r><v>f</v></r></lm></mth>"));
+  REQUIRE(output != nullptr);
+  group->AppendOutput(std::move(output));
+  group->Recalculate();
+  group->SetCurrentPoint(wxPoint(50, 50));
+  const Cell *limit = group->GetOutput();
+  REQUIRE(limit != nullptr);
+  REQUIRE(!limit->IsBrokenIntoLines());
+
+  const Cell *base = nullptr, *under = nullptr, *name = nullptr;
+  for (const Cell &inner : OnInner(limit)) {
+    const wxString text = inner.ListToString();
+    if (text == wxS("f"))
+      base = &inner;
+    else if (text == wxS("x->0"))
+      under = &inner;
+    else if (text == wxS("lim"))
+      name = &inner;
+  }
+  REQUIRE(base != nullptr);
+  REQUIRE(under != nullptr);
+  REQUIRE(name != nullptr);
+
+  const wxRect area = limit->GetRect();
+  for (const Cell *part : {base, under, name}) {
+    INFO(part->ListToString());
+    for (const Cell &cell : OnList(part)) {
+      const wxRect rect = cell.GetRect();
+      CHECK(rect.GetLeft() >= area.GetLeft());
+      CHECK(rect.GetRight() <= area.GetRight());
+      CHECK(rect.GetTop() >= area.GetTop());
+      CHECK(rect.GetBottom() <= area.GetBottom());
+    }
+  }
+  CHECK(under->GetCurrentPoint().y > name->GetCurrentPoint().y);
+  CHECK(base->GetCurrentPoint().x > name->GetCurrentPoint().x);
+}
+
 SCENARIO("A ProductCell positions its symbol/limits/base and breaks up with the right command name") {
   // Two independent bugs, both from calling a virtual function where it
   // can't reach ProductCell's override:
