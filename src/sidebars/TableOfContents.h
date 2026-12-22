@@ -134,6 +134,9 @@ private:
   //! The last selected item
   long m_lastSelection;
 
+  //! Remove the image that follows the mouse during a drag, if there is one
+  void EndDragImage();
+
   //! Update the displayed contents.
   void UpdateDisplay();
 
@@ -141,6 +144,8 @@ private:
   RegexCtrl *m_regex;
   //! The items we displayed the last time update() was called
   wxArrayString m_items_old;
+  //! Which of these items were shown as folded
+  std::vector<bool> m_folded_old;
   Configuration *m_configuration;
 
   // CellPtrs for the same reason as m_displayedGroupCells above.

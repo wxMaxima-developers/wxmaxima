@@ -2415,7 +2415,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       m_wxMaxima.m_configuration.TocShowsSectionNumbers(false);
       m_wxMaxima.GetWorksheet()->UpdateTableOfContents();
   }
-  else if((event.GetId() >= EventIDs::popid_tocLevel1) && (event.GetId() < EventIDs::popid_tocLevel1 + EventIDs::NumberOfTocLevels - 2)) {
+  else if((event.GetId() >= EventIDs::popid_tocLevel1) && (event.GetId() < EventIDs::popid_tocLevel1 + EventIDs::NumberOfTocLevels - 1)) {
     m_wxMaxima.m_configuration.TocDepth(event.GetId() - EventIDs::popid_tocLevel1 + 1 );
     m_wxMaxima.GetWorksheet()->UpdateTableOfContents();
   }

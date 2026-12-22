@@ -1592,6 +1592,16 @@ if(TARGET wxmTestApp)
     add_test(NAME GreekSidebar
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_GreekSidebar>")
 
+    # What the history and the variables sidebar and their filter field do
+    add_executable(test_Sidebars
+        test_Sidebars.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_Sidebars PUBLIC cxx_std_20)
+    target_link_libraries(test_Sidebars PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME Sidebars
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Sidebars>")
+
     # Keyboard shortcuts for sidebar symbols (GH #2578): the configuration
     # dialogue's table, the shortcut dialog and the worksheet typing a
     # symbol when its shortcut is pressed.

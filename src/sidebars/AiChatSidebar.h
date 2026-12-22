@@ -155,6 +155,11 @@ private:
     written into the transcript as an error and light up the status bar's
     AI icon red, for something the user asked for. */
   bool m_interruptRequested = false;
+  /*! Counts the conversations: incremented whenever "Clear" starts a new one.
+
+    The answer to a question asked before must not end up in the new one: a
+    conversation that starts with an answer is refused by some providers. */
+  std::size_t m_conversation = 0;
   //! Whether the most recently completed request failed -- feeds
   //! UpdateAiStatusIcon()'s AiStatus::Error/Active choice once a request
   //! isn't in flight any more. Never true before the first request.

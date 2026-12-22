@@ -47,14 +47,6 @@ RegexCtrl::RegexCtrl(wxWindow *parent, wxWindowID id, Configuration *cfg,
     SetToolTip(RegexTooltip_textsearch);
 }
 
-RegexCtrl::RegexInputState RegexCtrl::GetNewRegexInputState() const {
-  if (GetValue().empty())
-    return RegexInputState::empty;
-  if (m_isRegex || m_regex.IsValid())
-    return RegexInputState::valid;
-  return RegexInputState::invalid;
-}
-
 bool RegexCtrl::Matches(const wxString& text) {
   if (GetValue().IsEmpty())
     return true;
@@ -74,56 +66,46 @@ void RegexCtrl::OnTextChange(wxCommandEvent &WXUNUSED(ev)) {
   OnChange();
 }
 
-void RegexCtrl::OnChange() {
-  if (GetValue() != m_oldRegex) {
-    if(m_isRegex)
-      {
-        if (!GetValue().empty()) {
-          m_oldRegex = GetValue();
-          wxRegEx regex;
-          wxString errMsg;
-          {
-            wxLog *logOld = wxLog::GetActiveTarget();
-            wxLogBuffer_noStdErrFlush errOut;
-            wxLog::SetActiveTarget(&errOut);
-            m_regex.Compile(GetValue());
-            errMsg = errOut.GetBuffer();
-            errMsg.Trim(true);
-            int colonPos = errMsg.Find(": ");
-            if (colonPos > 2)
-              errMsg = errMsg.Right(errMsg.Length() - colonPos - 2);
-            wxLog::SetActiveTarget(logOld);
-          }
-          // Update UI feedback if the state of the regex input control has changed
-          auto const newInputState = GetNewRegexInputState();
-          if (m_regexInputState != newInputState) {
-            m_regexInputState = newInputState;
-            const wxColor colors[3] = {
-              wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT), /* empty regexx field  */
-              {255, 165, 0}, /* invalid is orange. Red seems too 'dangerous'.
-                              */
-              {0, 255, 0}    /* valid is green: Input okay. */
-            };
-            if (errMsg.IsEmpty())
-              errMsg = RegexTooltip_error;
-            else
-              wxLogMessage("%s", errMsg.mb_str());
-            const wxString tooltips[3] = {/* empty */ RegexTooltip_norm,
-                                          /* invalid */ std::move(errMsg),
-                                          /* valid */ RegexTooltip_norm};
-            // One could also set the background color, with
-            // SetBackgroundColour(...); Be careful, not only set the foreground
-            // color to black or white the background color may be the same (or have
-            // not enough contrast) if dark mode is used. Choose always colors with
-            // some contrast. Green and orange (as above for valid/invalid input)
-            // works with normal and dark mode.
-            SetForegroundColour(colors[static_cast<int>(m_regexInputState)]);
-            SetToolTip(tooltips[static_cast<int>(m_regexInputState)]);
-            Refresh();
-          }
-        }
-      }
+void RegexCtrl::UpdateRegex() {
+  // By default the text color, and no complaint
+  wxColour color = wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT);
+  wxString toolTip = m_isRegex ? RegexTooltip_norm : RegexTooltip_textsearch;
+  if (m_isRegex && !GetValue().IsEmpty()) {
+    wxString errMsg;
+    {
+      wxLog *logOld = wxLog::GetActiveTarget();
+      wxLogBuffer_noStdErrFlush errOut;
+      wxLog::SetActiveTarget(&errOut);
+      m_regex.Compile(GetValue());
+      errMsg = errOut.GetBuffer();
+      errMsg.Trim(true);
+      int colonPos = errMsg.Find(": ");
+      if (colonPos > 2)
+        errMsg = errMsg.Right(errMsg.Length() - colonPos - 2);
+      wxLog::SetActiveTarget(logOld);
+    }
+    // Only the foreground color says if the regex is valid: a background
+    // color could lack contrast in dark mode. Green and orange are readable
+    // on both.
+    if (m_regex.IsValid())
+      color = wxColour(0, 255, 0);
+    else {
+      // Orange, as red seems too 'dangerous'.
+      color = wxColour(255, 165, 0);
+      toolTip = errMsg.IsEmpty() ? RegexTooltip_error : errMsg;
+      wxLogMessage(wxS("%s"), toolTip);
+    }
   }
+  if (GetForegroundColour() != color) {
+    SetForegroundColour(color);
+    Refresh();
+  }
+  if (GetToolTipText() != toolTip)
+    SetToolTip(toolTip);
+}
+
+void RegexCtrl::OnChange() {
+  UpdateRegex();
   wxCommandEvent event(REGEX_EVENT);
   wxPostEvent(this, event);
 }
@@ -135,19 +117,21 @@ void RegexCtrl::OnMouseRightDown(wxMouseEvent &WXUNUSED(event)) {
   if(m_isRegex)
     popupMenu.Check(EventIDs::menu_regex_isRegex, true);
   else
-    {
-      popupMenu.Check(EventIDs::menu_regex_isTextSearch, true);
-      SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT));
-    }
+    popupMenu.Check(EventIDs::menu_regex_isTextSearch, true);
   PopupMenu(&popupMenu);
 }
 
 void RegexCtrl::OnMenu(wxCommandEvent &event) {
   if (event.GetId() == EventIDs::menu_regex_isRegex)
     m_isRegex = true;
-
-  if (event.GetId() == EventIDs::menu_regex_isTextSearch)
+  else if (event.GetId() == EventIDs::menu_regex_isTextSearch)
     m_isRegex = false;
+  else {
+    event.Skip();
+    return;
+  }
+  // What is already typed means something else now
+  OnChange();
 }
 
 RegexCtrl::~RegexCtrl() {
