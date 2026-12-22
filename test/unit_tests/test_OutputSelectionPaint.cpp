@@ -178,6 +178,59 @@ SCENARIO("Selected characters of printed text are highlighted") {
   g_cfg->SetZoomFactor(1.0);
 }
 
+// Maxima's printed text used to be made into cells that named the worksheet's
+// first cell as their group, whichever cell they were output of. The
+// selection's highlight is drawn while the selection's group is drawn -- so
+// once the worksheet's first cell was scrolled out of view, a selection in
+// such text showed no highlight, though copying it worked (the "fitting
+// equations" tutorial showed it on every platform).
+SCENARIO("Output appended to a cell belongs to that cell") {
+  g_ws->ClearDocument();
+  // A first cell that is taller than the window, so it can be scrolled away.
+  wxString tall;
+  for (int i = 0; i < 60; i++)
+    tall += wxString::Format(wxS("<t type=\"ASCII-Art\">line %i</t>"), i);
+  GroupCell *first = ShowOutput(tall);
+  auto second = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("b;"));
+  GroupCell *group = second.get();
+  // Made for the wrong group, as the printed text used to be.
+  auto printed = std::make_unique<TextCell>(first, g_cfg,
+                                            wxS("THE MINIMIZATION TERMINATED"));
+  printed->SetType(MC_TYPE_ASCIIMATHS);
+  auto *text = printed.get();
+  group->AppendOutput(std::move(printed));
+  THEN("the output knows which cell it belongs to") {
+    CHECK(text->GetGroup() == group);
+  }
+  g_ws->InsertGroupCells(std::move(second), first, nullptr);
+  // ...and room below it, so it can be scrolled to the top of the window.
+  auto below = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("c;"));
+  MathParser parser(g_cfg);
+  parser.SetGroup(below.get());
+  below->AppendOutput(parser.ParseLine(wxS("<mth>") + tall + wxS("</mth>")));
+  g_ws->InsertGroupCells(std::move(below), group, nullptr);
+  g_ws->RequestRecalculation();
+  g_ws->RecalculateIfNeeded();
+  ProcessEvents();
+
+  WHEN("its text is selected while the first cell is scrolled out of view") {
+    int unit = 1;
+    g_ws->GetScrollPixelsPerUnit(nullptr, &unit);
+    g_ws->Scroll(0, (text->GetRect().GetTop() - 10) / std::max(unit, 1));
+    PaintedWorksheet();
+    REQUIRE(!first->GetRect().Intersects(g_cfg->GetVisibleRegion()));
+    const wxRect selected = text->CharacterRect(0, 3);
+    const wxCoord middle = selected.GetTop() + selected.GetHeight() / 2;
+    g_ws->SelectOutputRect(group, wxPoint(text->CharacterX(0) + 1, middle),
+                           wxPoint(text->CharacterX(3) + 1, middle));
+    REQUIRE(g_ws->GetDocumentCellPointers().GetSelectedText().has_value());
+    THEN("the selection is highlighted") {
+      CHECK(SelectionColouredShare(PaintedWorksheet(), selected) > 0.3);
+    }
+  }
+  g_ws->ClearDocument();
+}
+
 SCENARIO("A selected maths output cell is highlighted") {
   GroupCell *group = ShowOutput(wxS("<mi>xyzzy</mi>"));
   Cell *cell = OutputCell(group, 1);

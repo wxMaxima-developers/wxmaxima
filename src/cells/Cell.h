@@ -843,6 +843,16 @@ public:
   //! Returns the group cell this cell belongs to
   GroupCell *GetGroup() const;
 
+  /*! Makes this cell, the cells after it and their inner cells belong to group
+
+    For a list of cells that is handed to a GroupCell other than the one it was
+    created for. Much relies on a cell knowing its own GroupCell: the worksheet,
+    for example, draws a selection's highlight while drawing the selection's
+    group -- which isn't drawn when it is scrolled out of view -- and a cell
+    whose size changes tells its group to lay itself out again.
+  */
+  void SetGroupList(GroupCell *group);
+
   //! For the bitmap export we sometimes want to know how big the result will be...
   struct SizeInMillimeters
   {

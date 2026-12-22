@@ -144,6 +144,33 @@ wxString MaximaStringLiteral(const wxString &str) {
   return wxS("\"") + escaped + wxS("\"");
 }
 
+wxString LispStringExpression(const wxString &str) {
+  const auto isControl = [](wxUniChar ch) {
+    return (ch.GetValue() < 0x20) || (ch.GetValue() == 0x7f);
+  };
+  // Lisp's string syntax needs the same two escapes as Maxima's.
+  if (std::none_of(str.begin(), str.end(), isControl))
+    return MaximaStringLiteral(str);
+
+  wxString result = wxS("(concatenate 'string");
+  wxString printable;
+  const auto flush = [&result, &printable]() {
+    if (!printable.empty())
+      result += wxS(" ") + MaximaStringLiteral(printable);
+    printable.clear();
+  };
+  for (const wxUniChar ch : str) {
+    if (isControl(ch)) {
+      flush();
+      result += wxString::Format(wxS(" (string (code-char %u))"),
+                                 static_cast<unsigned int>(ch.GetValue()));
+    } else
+      printable += ch;
+  }
+  flush();
+  return result + wxS(")");
+}
+
 wxString WriteDataCommand(const wxString &data, const wxString &file,
                           const wxString &separator) {
   return wxS("write_data(") + data + wxS(", ") + MaximaStringLiteral(file) +
