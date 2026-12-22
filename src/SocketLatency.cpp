@@ -66,11 +66,13 @@ bool ReduceSocketLatency(NativeSocket socket) {
   return ok;
 }
 
-void AcknowledgePromptly([[maybe_unused]] NativeSocket socket) {
+bool AcknowledgePromptly([[maybe_unused]] NativeSocket socket) {
 #if !defined(_WIN32) && defined(TCP_QUICKACK)
   int quickAck = 1;
-  setsockopt(static_cast<int>(socket), IPPROTO_TCP, TCP_QUICKACK, &quickAck,
-             sizeof(quickAck));
+  return setsockopt(static_cast<int>(socket), IPPROTO_TCP, TCP_QUICKACK,
+                    &quickAck, sizeof(quickAck)) == 0;
+#else
+  return true;
 #endif
 }
 

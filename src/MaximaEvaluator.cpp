@@ -261,10 +261,10 @@ void MaximaEvaluator::ReportErrorOnStderr(bool batchRun) {
     wxm::ReportOnStderr(_("Maxima reported an error."));
   else if (message.IsEmpty())
     wxm::ReportOnStderr(wxString::Format(_("Maxima reported an error evaluating \"%s\"."),
-                                         input));
+                                         std::move(input)));
   else
     wxm::ReportOnStderr(wxString::Format(_("Maxima reported an error evaluating \"%s\":\n%s"),
-                                         input, message));
+                                         std::move(input), std::move(message)));
   if (m_wxMaxima.ExitOnErrorArmed())
     wxm::ReportOnStderr(wxString::Format(_("Exiting because of --exit-on-error (exit status %d)."),
                                          static_cast<int>(wxMaxima::EXIT_MAXIMA_ERROR)));

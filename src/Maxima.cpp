@@ -165,6 +165,8 @@ void Maxima::WorkerThread(const stop_token& stopToken) {
   wxMilliClock_t lastProcessTime = wxGetLocalTimeMillis();
   // When data last went to or came from Maxima. See busyPeriodMs.
   wxMilliClock_t lastTrafficTime = lastProcessTime;
+  // Cleared once the operating system refuses wxm::AcknowledgePromptly().
+  bool quickAckWorks = true;
   while (!stopToken.stop_requested()) {
     bool activity = false;
 
@@ -213,8 +215,10 @@ void Maxima::WorkerThread(const stop_token& stopToken) {
     const bool recentTraffic =
       wxGetLocalTimeMillis() - lastTrafficTime < busyPeriodMs;
     const bool backPressure = m_items.BackPressure();
-    wxm::AcknowledgePromptly(
-      static_cast<wxm::NativeSocket>(m_socket->GetSocket()));
+    // A socket that refuses TCP_QUICKACK once refuses it every time.
+    if (quickAckWorks)
+      quickAckWorks = wxm::AcknowledgePromptly(
+        static_cast<wxm::NativeSocket>(m_socket->GetSocket()));
     if (!backPressure &&
         m_socket->WaitForRead(0, recentTraffic ? busyWaitMs : idleWaitMs)) {
         activity = true;

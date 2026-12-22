@@ -701,7 +701,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       wxm::ReportOnStderr(wxString::Format(
         _("Maxima asked a question nobody can answer in a --batch run: "
           "\"%s\". Exiting with status %d."),
-        label, static_cast<int>(wxMaxima::EXIT_UNANSWERED_QUESTION)));
+        std::move(label), static_cast<int>(wxMaxima::EXIT_UNANSWERED_QUESTION)));
       // Maxima repeats an unanswered question's prompt on its own timer (see
       // #2183) -- kill it now, rather than waiting for Close()'s eventual
       // Destroy(), so those repeats can't re-enter this branch and spam the
