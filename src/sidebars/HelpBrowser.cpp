@@ -81,6 +81,9 @@ HelpBrowser::HelpBrowser(wxWindow *parent, Configuration *configuration,
   vbox->Add(m_topicPanel, wxSizerFlags(1).Expand());
 
   Bind(wxEVT_ACTIVATE, &HelpBrowser::OnActivate, this);
+  // Not in CreateIfNeeded(): the first thing the sidebar shows may be a list
+  // of topics to choose from, which comes before there is a browser.
+  Bind(wxEVT_BUTTON, &HelpBrowser::OnTopicButton, this);
   SetSizer(vbox);
   FitInside();
   // Only a small minimum: wxMaximaFrame hands it to wxAUI as the pane's
@@ -98,7 +101,7 @@ wxString HelpBrowser::GetKeyword(wxWindowID id) const {
   if (id < m_topicButtonID0)
     return wxEmptyString;
   id -= m_topicButtonID0;
-  if (static_cast<unsigned>(id) > m_keywords.size())
+  if (static_cast<unsigned>(id) >= m_keywords.size())
     return wxEmptyString;
   return m_keywords.at(id);
 }
@@ -142,11 +145,10 @@ void HelpBrowser::CreateIfNeeded() {
       new wxTextCtrl(m_browserPanel, wxID_ANY, wxEmptyString,
                      wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
     searchbox->Add(m_searchText, wxSizerFlags(1).Expand());
-    m_webView->Bind(wxEVT_KEY_DOWN, &HelpBrowser::OnSearchboxKeyDown, this);
+    m_searchText->Bind(wxEVT_KEY_DOWN, &HelpBrowser::OnSearchboxKeyDown, this);
 
     m_searchText->Bind(wxEVT_TEXT_ENTER, &HelpBrowser::OnTextEnter, this);
     Bind(wxEVT_MENU, &HelpBrowser::OnTextEnter, this, wxID_FIND);
-    Bind(wxEVT_BUTTON, &HelpBrowser::OnTopicButton, this);
     m_webView->Bind(wxEVT_MENU, &HelpBrowser::OnTextEnter, this, wxID_FIND);
 
     wxButton *upbutton = new wxButton(m_browserPanel, wxID_UP);

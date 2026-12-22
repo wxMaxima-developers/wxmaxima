@@ -2,6 +2,15 @@
 
 ## Fixes
 
+- Clicking on a topic of a list of help topics did nothing if that list was the
+  first thing the help sidebar showed, and Ctrl+F in the help page didn't put
+  the cursor into the search field.
+- Adding a character to the symbols sidebar from the Unicode sidebar's context
+  menu added it several times after several right-clicks, and the Unicode
+  sidebar's search only found names typed in lower case. Characters beyond
+  U+FFFF (many mathematical letters, for example) now work there on Windows, too.
+- The draw sidebar's "Contour" button stayed greyed out after the cursor had
+  been in a 2D plot command.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

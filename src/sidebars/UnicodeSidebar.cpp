@@ -103,9 +103,10 @@ void UnicodeSidebar::OnRightClick(wxGridEvent &event) {
   if (number.ToLong(&m_charRightClickedOn, 16)) {
     std::unique_ptr<wxMenu> popupMenu(new wxMenu());
     popupMenu->Append(EventIDs::popid_addToSymbols, _("Add to symbols Sidebar"));
-    Bind(wxEVT_MENU, &UnicodeSidebar::OnMenu, this, EventIDs::popid_addToSymbols);
-    if(wxWindow::FindFocus())
-      wxWindow::FindFocus()->PopupMenu(&*popupMenu);
+    // Bound to the menu: bound to the sidebar every right-click would add
+    // another handler, and each of them would add the symbol once more.
+    popupMenu->Bind(wxEVT_MENU, &UnicodeSidebar::OnMenu, this, EventIDs::popid_addToSymbols);
+    PopupMenu(&*popupMenu);
   }
 }
 
@@ -118,7 +119,6 @@ void UnicodeSidebar::OnMenu(wxCommandEvent &event) {
       new wxCommandEvent(SYMBOLADDEVENT, m_charRightClickedOn);
     toplevel->GetEventHandler()->QueueEvent(ev);
   }
-  event.Skip();
 }
 
 void UnicodeSidebar::OnChangeAttempt(wxGridEvent &event) { event.Veto(); }
@@ -126,12 +126,14 @@ void UnicodeSidebar::OnChangeAttempt(wxGridEvent &event) { event.Veto(); }
 void UnicodeSidebar::UpdateDisplay() {
   wxGridUpdateLocker speedUp(m_grid);
   int rows = m_grid->GetNumberRows();
+  const wxString searched = m_regex->GetValue().Lower();
   for (int i = 0; i < rows; i++) {
     wxString name = m_grid->GetCellValue(i, 2).Lower();
     wxString unicodenumberLower = m_grid->GetCellValue(i, 0).Lower();
     wxString unicodenumberUpper = m_grid->GetCellValue(i, 0).Upper();
     // Match either the name of the unicode character or the hex code of the unicode char
-    if (m_regex->Matches(name) || m_regex->Matches(unicodenumberLower) || m_regex->Matches(unicodenumberUpper))
+    // The names are shown in upper case, but nobody should have to type them so.
+    if (name.Contains(searched) || m_regex->Matches(name) || m_regex->Matches(unicodenumberLower) || m_regex->Matches(unicodenumberUpper))
       m_grid->ShowRow(i);
     else
       m_grid->HideRow(i);
@@ -160,7 +162,7 @@ void UnicodeSidebar::OnPaint(wxPaintEvent &event) {
       m_grid->AppendRows();
       int row = m_grid->GetNumberRows() - 1;
       m_grid->SetCellValue(row, 0, wxString::Format(wxS("%04lX"), numVal));
-      m_grid->SetCellValue(row, 1, wxString(wxChar(numVal)));
+      m_grid->SetCellValue(row, 1, wxString(wxUniChar(numVal)));
       m_grid->SetCellValue(row, 2, name);
       m_grid->EnableEditing(false);
       return true;

@@ -306,7 +306,7 @@ void Worksheet::OnSidebarKey(wxCommandEvent &event) {
   // than one character (t̄ = t + combining macron); the Unicode sidebar only
   // sends the character code as the event's id.
   const wxString symbol = event.GetString().IsEmpty() ?
-    wxString(wxChar(event.GetId())) : event.GetString();
+    wxString(wxUniChar(event.GetId())) : event.GetString();
   if (BTextCtrl::LastActive() == nullptr)
     InsertSymbol(symbol);
   else {

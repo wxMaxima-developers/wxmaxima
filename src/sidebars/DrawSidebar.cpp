@@ -150,6 +150,7 @@ void DrawSidebar::SetDimensions(int dimensions) {
     m_draw_setup3d->Enable(true);
     m_draw_grid->Enable(true);
     m_draw_axis->Enable(true);
+    m_draw_contour->Enable(true);
   }
   m_dimensions = dimensions;
 }

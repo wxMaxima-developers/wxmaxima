@@ -3358,7 +3358,7 @@ void wxMaxima::OnSymbolAdd(wxCommandEvent &event) {
     return;
   event.Skip();
   auto symbols = wxm::SplitIntoSymbols(m_configuration.SymbolPaneAdditionalChars());
-  symbols.emplace_back(wxChar(event.GetId()));
+  symbols.emplace_back(wxUniChar(event.GetId()));
   m_configuration.SymbolPaneAdditionalChars(wxm::JoinSymbols(symbols));
   m_symbolsSidebar->UpdateUserSymbols();
 }
