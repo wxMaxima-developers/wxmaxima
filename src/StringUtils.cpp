@@ -60,6 +60,32 @@ namespace wxm {
 
   const wxString emptyString;
 
+  wxUniChar XmlCharacter(wxUniChar ch) {
+    const auto value = ch.GetValue();
+    const bool allowed = (value >= 0x20)
+                           ? ((value != 0xFFFE) && (value != 0xFFFF))
+                           : ((value == '\t') || (value == '\n') || (value == '\r'));
+    return allowed ? ch : wxUniChar(0xFFFD);
+  }
+
+  void ReplaceNonXmlCharacters(wxString &str) {
+    // Nearly every text is fine as it is: don't copy it then.
+    bool needed = false;
+    for (const wxUniChar ch : std::as_const(str))
+      if (XmlCharacter(ch) != ch) {
+        needed = true;
+        break;
+      }
+    if (!needed)
+      return;
+
+    wxString replaced;
+    replaced.reserve(str.length());
+    for (const wxUniChar ch : std::as_const(str))
+      replaced += XmlCharacter(ch);
+    str = std::move(replaced);
+  }
+
   // String normalization
 
   void NormalizeEOLsRemoveNULs(wxString *str) {

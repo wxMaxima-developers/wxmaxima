@@ -107,6 +107,21 @@ inline wxString FromUtf8(const std::string &s) {
   return wxString::FromUTF8(s.c_str());
 }
 
+// Characters XML cannot contain
+
+/*! This character, or U+FFFD if XML 1.0 has no way to express it.
+
+  That concerns all control characters except tab, newline and carriage
+  return, and the non-characters U+FFFE and U+FFFF. They may not even be
+  written as "&#x1B;": one of them makes the whole document unreadable. Yet
+  they do turn up, e.g. in text copied from a terminal, or in what Maxima
+  prints for ascii(1).
+*/
+  wxUniChar XmlCharacter(wxUniChar ch);
+
+//! Applies XmlCharacter() to each character of the string.
+  void ReplaceNonXmlCharacters(wxString &str);
+
 // String normalization
 
 //! Removes all NULs from the string, converts "\r\n" to "\n", and lone "\r" to "\n".

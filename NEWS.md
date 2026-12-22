@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- A worksheet containing a control character, for example in text copied
+  from a terminal, could not be saved as .wxmx: wxMaxima only reported
+  "Produced invalid XML". Output containing one, such as that of
+  `ascii(1)`, was replaced by an error message. Such characters now appear
+  as "�", since a .wxmx file has no way to store them.
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command

@@ -41,6 +41,7 @@
 #include <sys/socket.h>
 #endif
 #include "SocketLatency.h"
+#include "StringUtils.h"
 
 wxDEFINE_EVENT(EVT_MAXIMA, wxThreadEvent);
 
@@ -227,6 +228,9 @@ void Maxima::WorkerThread(const stop_token& stopToken) {
             wxUniChar ch = m_textInput.GetChar();
             if (ch == wxS('\0')) break;
             if (ch == wxS('\r')) continue;
+            // Maxima prints control characters as they are, e.g. for ascii(1).
+            // The XML parser would reject the whole output for one of them.
+            ch = wxm::XmlCharacter(ch);
             m_processingBuffer += ch;
             if (m_xmlInspector) incomingData += ch;
         }

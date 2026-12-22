@@ -1,0 +1,13 @@
+/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/
+/* [ Created with wxMaxima version 26.12.0 ] */
+/* [wxMaxima: comment start ]
+Maxima prints control characters as they are, but XML has no way to express them.
+   [wxMaxima: comment end   ] */
+
+/* [wxMaxima: input   start ] */
+ascii(1);
+/* [wxMaxima: input   end   ] */
+
+/* [wxMaxima: input   start ] */
+print("a", ascii(27), "b", ascii(31));
+/* [wxMaxima: input   end   ] */

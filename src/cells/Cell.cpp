@@ -55,6 +55,7 @@
 #include "GroupCell.h"
 #include "TextCell.h"
 #include "VisiblyInvalidCell.h"
+#include "StringUtils.h"
 #include "TypstMarkup.h"
 #include <algorithm>
 #include <random>
@@ -1352,11 +1353,13 @@ wxString Cell::XMLescape(wxString input) {
   input.Replace(wxS("\""), wxS("&quot;"));
   wxString output;
   output.reserve(input.Length());
-  for (const auto &i: input)
+  for (const wxUniChar ch : std::as_const(input))
     {
-      if((i < wxS('\u001F')) ||
-         ((i >= wxS('\u007F')) && (i <= wxUniChar(0x009F))))
-        output += wxString::Format("&#x%02X;", static_cast<int>(i));
+      // Characters XML can't express would make the worksheet unsaveable.
+      const wxUniChar i = wxm::XmlCharacter(ch);
+      if((i < wxUniChar(0x0020)) ||
+         ((i >= wxUniChar(0x007F)) && (i <= wxUniChar(0x009F))))
+        output += wxString::Format("&#x%02X;", static_cast<int>(i.GetValue()));
       else
         output += i;
     }
