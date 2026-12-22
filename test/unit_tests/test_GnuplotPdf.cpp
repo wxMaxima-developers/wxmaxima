@@ -21,10 +21,14 @@
 
 /*! \file
   Pins how a plot's gnuplot script is turned into one that writes a PDF
-  (GnuplotPdf.h), for the LaTeX export's vector plots. Needs no gnuplot.
+  (GnuplotPdf.h), for the LaTeX export's vector plots, and how gnuplot is run.
+  Needs no gnuplot: a shell script plays it.
 */
 
 #include "GnuplotPdf.h"
+
+#include <wx/ffile.h>
+#include <wx/filename.h>
 
 // Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp
 #define CATCH_CONFIG_RUNNER
@@ -103,5 +107,47 @@ SCENARIO("A file name is quoted for gnuplot") {
   CHECK(wxm::GnuplotPdfScript(wxS(""), wxS("C:\\a b\\it's.pdf"))
           .Contains(wxS("set output 'C:/a b/it''s.pdf'\n")));
 }
+
+#ifndef _WIN32
+//! Runs a shell script in place of gnuplot; returns what RenderGnuplotPdf() does
+static bool RenderWith(const wxString &shellCommands, const wxString &pdf) {
+  const wxString program = wxFileName::CreateTempFileName(wxS("wxmfakegnuplot"));
+  const wxString plot = wxFileName::CreateTempFileName(wxS("wxmplot"));
+  REQUIRE(wxFFile(program, wxS("w")).Write(wxS("#!/bin/sh\n") + shellCommands));
+  REQUIRE(wxFFile(plot, wxS("w")).Write(wxS("plot x\n")));
+  REQUIRE(wxFileName(program).SetPermissions(wxPOSIX_USER_READ | wxPOSIX_USER_WRITE |
+                                             wxPOSIX_USER_EXECUTE));
+  const bool result = wxm::RenderGnuplotPdf(program, plot, pdf, 1);
+  wxRemoveFile(program);
+  wxRemoveFile(plot);
+  return result;
+}
+
+SCENARIO("Running gnuplot") {
+  const wxString pdf = wxFileName::CreateTempFileName(wxS("wxmpdf"));
+  const wxString writePdf =
+    wxS("echo PDF > \"$(sed -n \"s/^set output '\\(.*\\)'/\\1/p\" \"$1\")\"\n");
+  THEN("its PDF is kept if it succeeds") {
+    CHECK(RenderWith(writePdf, pdf));
+    CHECK(wxFileExists(pdf));
+  }
+  THEN("nothing is left behind if it fails") {
+    CHECK_FALSE(RenderWith(writePdf + wxS("exit 1\n"), pdf));
+    CHECK_FALSE(wxFileExists(pdf));
+  }
+  THEN("a script that waits for a key gets none, and goes on") {
+    CHECK(RenderWith(wxS("read key\n") + writePdf, pdf));
+  }
+  THEN("one that never ends is stopped") {
+    CHECK_FALSE(RenderWith(writePdf + wxS("exec sleep 1000\n"), pdf));
+    CHECK_FALSE(wxFileExists(pdf));
+  }
+  THEN("a missing program is no problem") {
+    CHECK_FALSE(wxm::RenderGnuplotPdf(wxS("/nonexistent/gnuplot"), pdf, pdf));
+  }
+  if (wxFileExists(pdf))
+    wxRemoveFile(pdf);
+}
+#endif
 
 int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }

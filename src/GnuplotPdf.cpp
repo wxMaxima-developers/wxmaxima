@@ -34,6 +34,19 @@
 #include <wx/utils.h>
 #include <wx/wfstream.h>
 #include <wx/txtstrm.h>
+#ifndef __WXMSW__
+#include <cerrno>
+#include <csignal>
+#include <fcntl.h>
+#include <spawn.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <wx/stopwatch.h>
+
+// POSIX leaves declaring this to the program.
+extern char **environ;
+#endif
 
 namespace {
 //! Splits a line of gnuplot commands at the semicolons outside quotes
@@ -91,6 +104,54 @@ wxString GnuplotFileName(wxString file) {
   file.Replace(wxS("\\"), wxS("/"));
   file.Replace(wxS("'"), wxS("''"));
   return wxS("'") + file + wxS("'");
+}
+
+/*! Runs gnuplot on this script and waits for it, without processing events
+
+  No events are processed so that the worksheet being exported can't change
+  under the export. Returns true if gnuplot has succeeded.
+*/
+bool RunGnuplot(const wxString &gnuplot, const wxString &script, int timeoutSeconds) {
+  const wxCharBuffer commandBuffer = gnuplot.mb_str();
+  const wxCharBuffer scriptBuffer = script.mb_str();
+  std::vector<char *> argv{const_cast<char *>(commandBuffer.data()),
+                           const_cast<char *>(scriptBuffer.data()), nullptr};
+#ifdef __WXMSW__
+  wxUnusedVar(timeoutSeconds);
+  return wxExecute(argv.data(), wxEXEC_BLOCK | wxEXEC_HIDE_CONSOLE) == 0;
+#else
+  // Not wxExecute(): with wxEXEC_BLOCK it waits forever for a script that
+  // doesn't end. It also never returns under ThreadSanitizer, which holds back
+  // the signal wxWidgets waits for.
+  posix_spawn_file_actions_t actions;
+  if (posix_spawn_file_actions_init(&actions) != 0)
+    return false;
+  // A "pause -1" waits for a key otherwise.
+  posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+  pid_t pid = 0;
+  const int error =
+    posix_spawnp(&pid, argv.front(), &actions, nullptr, argv.data(), environ);
+  posix_spawn_file_actions_destroy(&actions);
+  if (error != 0)
+    return false;
+
+  const wxStopWatch elapsed;
+  int status = 0;
+  while (true) {
+    const pid_t ended = waitpid(pid, &status, WNOHANG);
+    if (ended == pid)
+      return WIFEXITED(status) && (WEXITSTATUS(status) == 0);
+    if ((ended < 0) && (errno != EINTR))
+      return false;
+    if (elapsed.Time() > timeoutSeconds * 1000L) {
+      kill(pid, SIGKILL);
+      while ((waitpid(pid, &status, 0) < 0) && (errno == EINTR)) {
+      }
+      return false;
+    }
+    wxMilliSleep(5);
+  }
+#endif
 }
 } // namespace
 
@@ -159,7 +220,7 @@ wxString wxm::GnuplotPdfScript(const wxString &script, const wxString &pdfFile) 
 }
 
 bool wxm::RenderGnuplotPdf(const wxString &gnuplot, const wxString &scriptFile,
-                           const wxString &pdfFile) {
+                           const wxString &pdfFile, int timeoutSeconds) {
   wxString command = gnuplot;
   // The command may be quoted for a shell, which wxExecute's argv isn't.
   if ((command.Length() > 1) &&
@@ -190,16 +251,10 @@ bool wxm::RenderGnuplotPdf(const wxString &gnuplot, const wxString &scriptFile,
     textOut.Flush();
   }
 
-  const wxCharBuffer commandBuffer = command.mb_str();
-  const wxCharBuffer scriptBuffer = pdfScript.mb_str();
-  std::vector<char *> argv{const_cast<char *>(commandBuffer.data()),
-                           const_cast<char *>(scriptBuffer.data()), nullptr};
-  // wxEXEC_BLOCK: no events are processed while gnuplot runs, so the
-  // worksheet being exported can't change under the export.
-  const long result = wxExecute(argv.data(), wxEXEC_BLOCK | wxEXEC_HIDE_CONSOLE);
+  const bool succeeded = RunGnuplot(command, pdfScript, timeoutSeconds);
   wxRemoveFile(pdfScript);
 
-  if ((result != 0) || !wxFileExists(pdfFile) ||
+  if (!succeeded || !wxFileExists(pdfFile) ||
       (wxFileName::GetSize(pdfFile) == 0)) {
     if (wxFileExists(pdfFile))
       wxRemoveFile(pdfFile);
