@@ -395,7 +395,7 @@ void WriteHtmlStyleSheet(wxTextOutputStream &css, wxConfigBase *config) {
   // SECTION STYLE
   css << wxS(".section {\n");
   if (fontSection.Length()) {
-    css << wxS("  font-family: ") + fontSection + wxS(";\\");
+    css << wxS("  font-family: ") + fontSection + wxS(";\n");
   }
   if (colorSection.Length()) {
     wxColour color(colorSection);
@@ -1236,7 +1236,7 @@ void WriteHTMLHead(wxString &output, Configuration *configuration,
   output << wxS("<html>\n"); // We do not know the language of the
   // exported document.
   output << wxS(" <head>\n");
-  output << wxS("  <title>") + filename + wxS("</title>\n");
+  output << wxS("  <title>") + EditorCell::EscapeHTMLChars(filename) + wxS("</title>\n");
   output << wxS("  <meta name=\"generator\" content=\"wxMaxima\">\n");
   output << wxS("  <meta http-equiv=\"Content-Type\" content=\"text/html; "
                 "charset=utf-8\">\n");
@@ -1523,7 +1523,7 @@ void ExportCodeCell(wxString &output, GroupCell &tmp,
     const Cell *prompt = tmp.GetPrompt();
     output << wxS("<table><tr><td>\n");
     output << wxS("  <span class=\"prompt\">\n");
-    output << prompt->ToString();
+    output << EditorCell::EscapeHTMLChars(prompt->ToString());
     output << wxS("\n  </span></td>\n");
 
     const EditorCell *input = tmp.GetEditable();

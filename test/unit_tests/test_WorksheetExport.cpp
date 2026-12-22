@@ -724,6 +724,64 @@ SCENARIO("HTML export succeeds, is deterministic and contains the document") {
   g_cfg->HTMLExportSelfContained(oldSelfContained);
 }
 
+SCENARIO("Nothing in a worksheet becomes HTML code when it is exported") {
+  const wxString hostile = wxS("a<script>alert(\"x\")</script>");
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+
+  // Names of variables and functions can contain any character, too.
+  for (const auto style : {TS_VARIABLE, TS_FUNCTION, TS_GREEK_CONSTANT, TS_SPECIAL_CONSTANT,
+                           TS_NUMBER, TS_STRING, TS_LABEL, TS_USERLABEL, TS_TEXT}) {
+    INFO("Style " << static_cast<int>(style));
+    const TextCell cell(group.get(), g_cfg, hostile, style);
+    CHECK_FALSE(cell.ToMathML().Contains(wxS("<script")));
+    CHECK(cell.ToMathML().Contains(wxS("&lt;script&gt;")));
+  }
+
+  GIVEN("an image whose type, which a .wxm file states as text, is no file extension") {
+    wxMemoryBuffer data;
+    data.AppendData("no image", 8);
+    for (const auto *type : {"png\" onerror=\"alert(1)", "x/../../../evil.png", "x\\..\\evil.png",
+                             "png:stream"}) {
+      INFO(type);
+      ImgCell image(group.get(), g_cfg, data, wxString(type));
+      for (const wxUniChar c : image.GetExtension())
+        CHECK((c.IsAscii() && wxIsalnum(c)));
+      const wxString html = WorksheetExport::OutputToSelfContainedHTML(&image, g_cfg);
+      CHECK_FALSE(html.Contains(wxS("onerror")));
+      CHECK_FALSE(html.Contains(wxS("..")));
+    }
+    CHECK(ImgCell(group.get(), g_cfg, data, wxS("jpeg")).GetExtension() == wxS("jpeg"));
+  }
+
+  GIVEN("a file name with characters special to HTML") {
+#ifndef __WXMSW__ // where file names can't contain them
+    BuildDocumentOnce();
+    const wxString dir = MakeExportDir(wxS("html_special_name"));
+    REQUIRE(g_ws->ExportToHTML(dir + wxS("/a<b>&c.html")));
+    CHECK(ReadTextFile(dir + wxS("/a<b>&c.html"))
+            .Contains(wxS("<title>a&lt;b&gt;&amp;c</title>")));
+#endif
+  }
+}
+
+SCENARIO("Every rule of the exported stylesheet ends in a semicolon and a line break") {
+  BuildDocumentOnce();
+  const wxString dir = MakeExportDir(wxS("html_stylesheet"));
+  const wxString fontKey = wxS("Style/Section/fontname");
+  const wxString oldFont = wxConfig::Get()->Read(fontKey, wxEmptyString);
+  wxConfig::Get()->Write(fontKey, wxString(wxS("ExportNetFont")));
+  REQUIRE(g_ws->ExportToHTML(dir + wxS("/doc.html")));
+  if (oldFont.IsEmpty())
+    wxConfig::Get()->DeleteEntry(fontKey, false);
+  else
+    wxConfig::Get()->Write(fontKey, oldFont);
+  const wxString css = ReadTextFile(dir + wxS("/doc.html"));
+  REQUIRE(css.Contains(wxS(".section {")));
+  // A stray backslash used to swallow the rule after the section's font.
+  CHECK_FALSE(css.Contains(wxS(";\\")));
+  CHECK(css.Contains(wxS("font-family: ExportNetFont;\n")));
+}
+
 SCENARIO("A self-contained HTML export is a single file (GH #2266)") {
   BuildDocumentOnce();
   const Configuration::htmlExportFormat oldFormat =

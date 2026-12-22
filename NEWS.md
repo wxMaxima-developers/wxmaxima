@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- Exporting a worksheet to HTML no longer lets names and image types from the
+  worksheet's file end up as code in the web page.
+
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command
