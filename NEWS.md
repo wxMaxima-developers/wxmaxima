@@ -210,6 +210,11 @@
   the "Value" column, and changing the language says that a restart is needed.
 - AI settings: "Fetch models" sends the user name of a provider that needs one,
   and its answer no longer ends up in another provider's settings.
+- Pasting LaTeX and MathML: products and powers of matrices use Maxima's "."
+  and "^^" instead of working element by element, `\alpha(x+1)` is a product and
+  not a function call, `f^{(4)}(x)` is a derivative and not a power, and
+  `\mathrm{sin}\,x` is understood. A decimal comma written as `3{,}14` is refused
+  instead of becoming a list.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
