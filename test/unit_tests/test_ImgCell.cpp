@@ -342,6 +342,11 @@ static std::string ClipboardBytes(const wxDataObject &data,
   return bytes;
 }
 
+//! The format a bitmap goes onto the clipboard as: wxDF_BITMAP, but a DIB on MSW
+static wxDataFormat BitmapFormat() {
+  return wxBitmapDataObject().GetPreferredFormat();
+}
+
 SCENARIO("Copying a scalable plot offers the original SVG next to the bitmap") {
   Configuration config;
   config.SetCanvasSize(wxSize(2000, 2000));
@@ -351,8 +356,8 @@ SCENARIO("Copying a scalable plot offers the original SVG next to the bitmap") {
       std::unique_ptr<wxDataObject> data = ImgCellBase::ClipboardDataObject(image);
       REQUIRE(data);
       THEN("a bitmap is offered, and preferred, as before") {
-        CHECK(data->IsSupported(wxDF_BITMAP));
-        CHECK(data->GetPreferredFormat() == wxDataFormat(wxDF_BITMAP));
+        CHECK(data->IsSupported(BitmapFormat()));
+        CHECK(data->GetPreferredFormat() == BitmapFormat());
       }
       THEN("the SVG is offered unchanged, uncompressed") {
         CHECK(ClipboardBytes(*data, Svgout::GetDataFormat()) ==
@@ -372,7 +377,7 @@ SCENARIO("Copying a scalable plot offers the original SVG next to the bitmap") {
       std::unique_ptr<wxDataObject> data = ImgCellBase::ClipboardDataObject(image);
       REQUIRE(data);
       THEN("only the bitmap is offered, no SVG") {
-        CHECK(data->IsSupported(wxDF_BITMAP));
+        CHECK(data->IsSupported(BitmapFormat()));
         CHECK(!data->IsSupported(Svgout::GetDataFormat()));
       }
     }
