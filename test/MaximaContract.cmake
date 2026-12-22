@@ -77,6 +77,12 @@ wxm_add_maxima_contract_test(lisp_functions RAW
   ":lisp (format t \"~&CONTRACT-MISSING-FUNCTIONS:[~{~(~a~)~^ ~}]~%\" (remove-if #'fboundp '(displa retrieve mread meval mfuncall merror mtell mstring nformat fpformat exploden implode stripdollar maybe-invert-string-case mredef-check $load $file_search mmminusp mplusp simplifya checkrat lbp getpid print-directories extract-indices define-symbol get-plot-option-string plot-temp-file maxima-substitute margs mapatom safe-mget safe-$get mget putprop maxima-getenv #+sbcl ensure-readably-printable-string defmfun defmspec defmvar defprop declare-top)))"
   "CONTRACT-MISSING-FUNCTIONS:\\[\\]")
 
+# wxm::LispStringExpression() writes a line break in a string this way, since
+# Maxima ends a :lisp command at the end of the line.
+wxm_add_maxima_contract_test(lisp_string_with_line_break RAW
+  ":lisp (format t \"length:~a~%\" (length (concatenate 'string \"a\\\"\" (string (code-char 10)) \"b\")))"
+  "length:4")
+
 # Maxima's variables wxMathML.lisp sets, binds or reports to wxMaxima (the
 # directories end up in the configuration and the Troubleshooting dialog;
 # *maxima-htmldir* is where wxMaxima looks for the manual).

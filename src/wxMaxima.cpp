@@ -302,10 +302,10 @@ void wxMaxima::ConfigChanged() {
   UpdateHelpMenuChecks();
 
   // A few variables for additional debug info in wxbuild_info();
-  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxUserConfDir \"%s\")\n"),
-                                       EscapeForLisp(Dirstructure::Get()->UserConfDir()));
-  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxHelpDir \"%s\")\n"),
-                                       EscapeForLisp(Dirstructure::Get()->HelpDir()));
+  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxUserConfDir %s)\n"),
+                                       wxm::LispStringExpression(Dirstructure::Get()->UserConfDir()));
+  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxHelpDir %s)\n"),
+                                       wxm::LispStringExpression(Dirstructure::Get()->HelpDir()));
 
   // The same paths, but as an actual Maxima struct (wxdirs@userconfdir, ...)
   // instead of a Lisp variable only wxbuild_info() above can see: wxMaxima
@@ -332,27 +332,27 @@ void wxMaxima::ConfigChanged() {
   // read and evaluated from Lisp via mread/meval inside a :lisp-quiet form,
   // exactly like every other m_configCommands entry: :lisp-quiet forms are
   // answered inline, with no separate prompt of their own. The whole
-  // statement text is run through EscapeForLisp() a second time (each
+  // statement text is run through LispStringExpression() (each
   // individual value was already escaped once, for the Maxima string literal
   // it sits in) since it is itself now the content of a Lisp string literal.
   wxString wxdirsStatement =
     wxS("block(defstruct(wxdirs(userconfdir, datadir, helpdir, "
         "localedir, maximalocation)), wxdirs: new(wxdirs)");
-  wxdirsStatement += wxString::Format(wxS(", wxdirs@userconfdir: \"%s\""),
-                                      EscapeForLisp(Dirstructure::Get()->UserConfDir()));
-  wxdirsStatement += wxString::Format(wxS(", wxdirs@datadir: \"%s\""),
-                                      EscapeForLisp(Dirstructure::Get()->DataDir()));
-  wxdirsStatement += wxString::Format(wxS(", wxdirs@helpdir: \"%s\""),
-                                      EscapeForLisp(Dirstructure::Get()->HelpDir()));
-  wxdirsStatement += wxString::Format(wxS(", wxdirs@localedir: \"%s\""),
-                                      EscapeForLisp(Dirstructure::Get()->LocaleDir()));
-  wxdirsStatement += wxString::Format(wxS(", wxdirs@maximalocation: \"%s\""),
-                                      EscapeForLisp(Dirstructure::Get()->MaximaDefaultLocation()));
+  wxdirsStatement += wxString::Format(wxS(", wxdirs@userconfdir: %s"),
+                                      wxm::MaximaStringLiteral(Dirstructure::Get()->UserConfDir()));
+  wxdirsStatement += wxString::Format(wxS(", wxdirs@datadir: %s"),
+                                      wxm::MaximaStringLiteral(Dirstructure::Get()->DataDir()));
+  wxdirsStatement += wxString::Format(wxS(", wxdirs@helpdir: %s"),
+                                      wxm::MaximaStringLiteral(Dirstructure::Get()->HelpDir()));
+  wxdirsStatement += wxString::Format(wxS(", wxdirs@localedir: %s"),
+                                      wxm::MaximaStringLiteral(Dirstructure::Get()->LocaleDir()));
+  wxdirsStatement += wxString::Format(wxS(", wxdirs@maximalocation: %s"),
+                                      wxm::MaximaStringLiteral(Dirstructure::Get()->MaximaDefaultLocation()));
   wxdirsStatement += wxS(")$");
   m_configCommands += wxString::Format(
-    wxS(":lisp-quiet (with-input-from-string (wxst \"%s\") ")
+    wxS(":lisp-quiet (with-input-from-string (wxst %s) ")
     wxS("(meval (caddr (mread wxst 0))))\n"),
-    EscapeForLisp(std::move(wxdirsStatement)));
+    wxm::LispStringExpression(wxdirsStatement));
 
   m_configCommands += wxString::Format(wxS(":lisp-quiet (setq $wxplot_size '((mlist simp) %i %i))\n"),
                                        m_configuration.DefaultPlotWidth(),
@@ -1581,7 +1581,6 @@ void wxMaxima::SetCWD(wxString file) {
   if (filename.GetPath().IsEmpty())
     filename.AssignDir(wxGetCwd());
 
-  // Escape all backslashes in the filename if needed by the OS.
   wxString filenamestring = filename.GetFullPath();
   wxString dirname = filename.GetPath();
 
@@ -1596,12 +1595,12 @@ void wxMaxima::SetCWD(wxString file) {
   if (workingDirectory != GetCWD()) {
     wxLogMessage(_("Telling maxima about the new working directory."));
     m_configCommands +=
-      wxS(":lisp-quiet (setf $wxfilename \"") + filenamestring + wxS("\")\n");
+      wxS(":lisp-quiet (setf $wxfilename ") + wxm::LispStringExpression(filenamestring) + wxS(")\n");
     m_configCommands +=
-      wxS(":lisp-quiet (setf $wxdirname \"") + dirname + wxS("\")\n");
+      wxS(":lisp-quiet (setf $wxdirname ") + wxm::LispStringExpression(dirname) + wxS(")\n");
 
     m_configCommands +=
-      wxS(":lisp-quiet (wx-cd \"") + filenamestring + wxS("\")\n");
+      wxS(":lisp-quiet (wx-cd ") + wxm::LispStringExpression(filenamestring) + wxS(")\n");
     if (m_ready) {
       if (GetWorksheet() && (GetWorksheet()->GetEvaluationQueue().Empty()))
         StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
@@ -1630,12 +1629,6 @@ wxMaxima::CreateTreeFromXMLNode(wxXmlNode *xmlcells,
 
   MathParser mp(&m_configuration, wxmxfilename);
   return mp.CreateTreeFromXMLNode(xmlcells);
-}
-
-wxString wxMaxima::EscapeForLisp(wxString str) {
-  str.Replace(wxS("\\"), wxS("\\\\"));
-  str.Replace(wxS("\""), wxS("\\\""));
-  return (str);
 }
 
 void wxMaxima::ExitAfterEval(bool exitaftereval) {
