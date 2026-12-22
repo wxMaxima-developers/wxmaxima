@@ -33,6 +33,7 @@
 
 #include <wx/app.h>
 #include <wx/config.h>
+#include <wx/dcmemory.h>
 #include <wx/frame.h>
 #include <wx/log.h>
 #include <wx/sizer.h>
@@ -211,8 +212,11 @@ int main(int argc, char **argv) {
 
   g_frame = new wxFrame(nullptr, wxID_ANY, wxS("test"), wxDefaultPosition,
                         wxSize(600, 400));
-  wxClientDC dc(g_frame);
-  g_cfg = new Configuration(&dc);
+  // Not a wxClientDC: wxEntryCleanup() deletes the frame, and on MS Windows a
+  // window's DC reads the window when it is destroyed, here at the end of main().
+  // Never deleted, as the worksheet may use it until the cleanup.
+  auto *dc = new wxMemoryDC(*new wxBitmap(800, 600));
+  g_cfg = new Configuration(dc);
   g_cfg->SetZoomFactor(1.0);
   g_ws = new Worksheet(g_frame, wxID_ANY, g_cfg, wxDefaultPosition,
                        wxDefaultSize, /*reactToEvents=*/false);
