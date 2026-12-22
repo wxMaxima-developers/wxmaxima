@@ -137,6 +137,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a2e55b65129a6525a468b5a965eae30b5"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8cpp.html#a2e55b65129a6525a468b5a965eae30b5">wxm::MaximaStringLiteral</a> (const wxString &amp;str)</td></tr>
 <tr class="memdesc:a2e55b65129a6525a468b5a965eae30b5"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> file name as a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> string literal, quotes included.  <br /></td></tr>
 <tr class="separator:a2e55b65129a6525a468b5a965eae30b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad29524526db344f77ce7f485b3c891d1"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8cpp.html#ad29524526db344f77ce7f485b3c891d1">wxm::LispStringExpression</a> (const wxString &amp;str)</td></tr>
+<tr class="memdesc:ad29524526db344f77ce7f485b3c891d1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> Lisp expression that evaluates to str, for use in a <code>:lisp-quiet</code> command.  <br /></td></tr>
+<tr class="separator:ad29524526db344f77ce7f485b3c891d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abdcfd3e72912eeef52103ba754efc760"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="FileOpenKind_8cpp.html#abdcfd3e72912eeef52103ba754efc760">wxm::WriteDataCommand</a> (const wxString &amp;data, const wxString &amp;file, const wxString &amp;separator)</td></tr>
 <tr class="memdesc:abdcfd3e72912eeef52103ba754efc760"><td class="mdescLeft">&#160;</td><td class="mdescRight">The write_data() command the "Export Matrix/List to CSV" wizards send.  <br /></td></tr>
 <tr class="separator:abdcfd3e72912eeef52103ba754efc760"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -314,6 +317,28 @@ package" menu, which the user picks a file for explicitly, is unaffected.</p>
 
 <p>True if the start of the file looks like binary data rather than text. </p>
 <p>Looks at the first few kilobytes: a NUL byte, or the signature of a Windows, Linux or macOS executable, counts as binary. <a class="el" href="classA.html">A</a> file that can't be read counts as not binary; opening it will report that properly. </p>
+
+</div>
+</div>
+<a id="ad29524526db344f77ce7f485b3c891d1" name="ad29524526db344f77ce7f485b3c891d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad29524526db344f77ce7f485b3c891d1">&#9670;&#160;</a></span>LispStringExpression()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString wxm::LispStringExpression </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>str</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> Lisp expression that evaluates to str, for use in a <code>:lisp-quiet</code> command. </p>
+<p>Everything that isn't a constant and goes into a <code>:lisp</code> command has to pass through this: file names, and whatever was read from a worksheet. <a class="el" href="classA.html">A</a> variable name from a .wxmx once was pasted between plain quotes, so a name containing a quote ended the string and the rest of it ran as Lisp code as soon as the worksheet was opened.</p>
+<p>Escaping the quotes and backslashes isn't enough: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> reads a <code>:lisp</code> command up to the end of the line, string or not, and takes what follows for ordinary <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> input. Lisp strings know no escape sequence for a line break, so a text containing control characters becomes a <code>(concatenate 'string ...)</code> that adds them by their code. Everything else is a plain string literal. </p>
 
 </div>
 </div>
