@@ -267,6 +267,22 @@ target_link_libraries(test_WheelSteps PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME WheelSteps
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WheelSteps>")
 
+# The CPU time of the Maxima process, from the text in /proc/<pid>/stat
+add_executable(test_ProcStat
+    test_ProcStat.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_ProcStat PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_ProcStat PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME ProcStat
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ProcStat>")
+
+# What Maxima's process writes to its stdout and stderr
+add_executable(test_MaximaConsole
+    test_MaximaConsole.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_MaximaConsole PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_MaximaConsole PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME MaximaConsole
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MaximaConsole>")
+
 # What wxMaxima logs before its log window exists is held by wxm::EarlyLog
 # instead of wxWidgets' default wxLogGui, which showed it in a modal message
 # box when the log window was created and hung the first --batch run of every
@@ -1705,6 +1721,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME CsvWiz
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_CsvWiz>")
+
+    # Quotes in the strings of a plot command survive the plot wizards.
+    add_executable(test_PlotWiz
+        test_PlotWiz.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PlotWiz PUBLIC cxx_std_20)
+    target_link_libraries(test_PlotWiz PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PlotWiz
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PlotWiz>")
 
     # Guards the declarative variable-to-menu-items table (MaximaMenuSync) that
     # keeps menu check marks in sync with the option variables Maxima reports -

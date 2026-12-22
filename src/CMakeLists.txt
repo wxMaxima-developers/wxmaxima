@@ -65,6 +65,7 @@ set(WIZARD_SOURCE_FILES
     LimitWiz.cpp
     ListSortWiz.cpp
     MatWiz.cpp
+    MaximaArguments.cpp
     Plot2dWiz.cpp
     Plot3dWiz.cpp
     PlotFormatWiz.cpp

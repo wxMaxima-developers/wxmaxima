@@ -5669,16 +5669,16 @@ Cell *Worksheet::FindCellByUUID(const wxString &uuid) {
     return nullptr;
 
   struct FindUUID {
-    Cell *operator()(Cell *cell, const wxString &uuid) {
-      if (cell->GetUUID() == uuid)
-        return cell;
-      for (Cell &inner : OnInner(cell)) {
-        Cell *found = (*this)(&inner, uuid);
-        if (found)
-          return found;
+    // Recurses into cells, but not along the list: a long worksheet would need
+    // a stack frame for every cell.
+    Cell *operator()(Cell *list, const wxString &uuid) {
+      for (Cell *cell = list; cell; cell = cell->GetNext()) {
+        if (cell->GetUUID() == uuid)
+          return cell;
+        for (Cell &inner : OnInner(cell))
+          if (Cell *found = (*this)(&inner, uuid))
+            return found;
       }
-      if (cell->GetNext())
-        return (*this)(cell->GetNext(), uuid);
       return nullptr;
     }
   } finder;

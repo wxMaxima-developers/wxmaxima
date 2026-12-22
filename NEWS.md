@@ -157,6 +157,28 @@
   derivatives use the partial d in LaTeX if that is configured.
 - Copied and printed output looks like the original: sums and binomials got
   parentheses they didn't have, and tensors lost the order of their indices.
+- The plot wizards, opened on an existing command, only read the first letter of
+  the function in "plot2d(sin(x),[x,-5,5])" and cut functions of more than one
+  argument, like "plot3d(f(x,y),...)", off at the comma. "Plot 3D" also turned
+  such a function into a list, and adding a parametric curve to other
+  functions gave a command Maxima rejects.
+- The environment variables for Maxima in the configuration dialog take
+  effect even if a variable of the same name already was set when wxMaxima
+  was started; its old value used to win.
+- Appending cells to a worksheet whose last section is folded no longer hides
+  them in that section.
+- The entries of the last submenu of Help > Demos work.
+- Text cells in the built-in tutorials, and headings in a .mac file, keep
+  their blank lines.
+- Messages gnuplot or Maxima write to stderr no longer lose their last
+  character, and several harmless ones in a row aren't taken for an error
+  that stops the evaluation.
+- The plot wizards accept quotes and backslashes in axis labels, file names
+  and gnuplot commands.
+- The status bar's tool tip shows how much of the CPU Maxima uses on Linux
+  again, and MS Windows' value takes the number of CPUs into account.
+- "Check for Updates" no longer shows its answer several times when it is
+  used repeatedly.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

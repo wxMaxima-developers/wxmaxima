@@ -189,8 +189,6 @@ public:
   */
   bool IsInteractive() const { return !m_exitAfterEval; }
 
-  void StripLispComments(wxString &s);
-
   //! Launches the help browser on the uri passed as an argument.
   void LaunchHelpBrowser(const wxString& uri);
 

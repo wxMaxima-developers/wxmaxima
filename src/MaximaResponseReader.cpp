@@ -39,6 +39,7 @@
 #include "cells/GroupCell.h"
 #include "cells/LabelCell.h"
 #include <wx/sstream.h>
+#include "MaximaConsole.h"
 #include "StderrReport.h"
 #include <functional>
 
@@ -805,10 +806,7 @@ void MaximaResponseReader::ReadStdErr() {
       return;
     wxTextInputStream istrm(*m_wxMaxima.m_maximaStdout, wxS('\t'),
                             wxConvAuto(wxFONTENCODING_UTF8));
-    wxString o;
-    wxChar ch;
-    while (((ch = istrm.GetChar()) != wxS('\0')) && (m_wxMaxima.m_maximaStdout->CanRead()))
-      o += ch;
+    wxString o = wxm::ReadWhatIsThere(istrm, *m_wxMaxima.m_maximaStdout);
 
     wxString o_trimmed = o;
     o_trimmed.Trim();
@@ -837,10 +835,7 @@ void MaximaResponseReader::ReadStdErr() {
       return;
     wxTextInputStream istrm(*m_wxMaxima.m_maximaStderr, wxS('\t'),
                             wxConvAuto(wxFONTENCODING_UTF8));
-    wxString o;
-    wxChar ch;
-    while (((ch = istrm.GetChar()) != wxS('\0')) && (m_wxMaxima.m_maximaStderr->CanRead()))
-      o += ch;
+    wxString o = wxm::ReadWhatIsThere(istrm, *m_wxMaxima.m_maximaStderr);
 
     wxString o_trimmed = o;
     o_trimmed.Trim();
@@ -875,13 +870,10 @@ void MaximaResponseReader::ReadStdErr() {
       return;
     }
 
+    const bool isError = wxm::ContainsErrorMessage(o);
     o = wxS("Message from maxima's stderr stream: ") + o;
 
-    if ((o != wxS("Message from maxima's stderr stream: End of animation sequence")) &&
-        (o != wxS("Message from maxima's stderr stream: Fontconfig warning: using without calling FcInit()")) &&  // harmless warning, which may occur with Gnuplot 6 and fontconfig
-        (o != wxS("Message from maxima's stderr stream: QSocketNotifier: Can only be used with threads started with QThread")) &&  // Maybe related to Gnuplot / Wayland?
-        !o.Contains("frames in animation sequence") &&
-        (o_trimmed != wxEmptyString) && (o.Length() > 1)) {
+    if (isError) {
       m_wxMaxima.m_outputAppender.DoRawConsoleAppend(o, MC_TYPE_ERROR);
       m_wxMaxima.m_evaluator.AbortOnError();
       m_wxMaxima.m_evaluator.TriggerEvaluation();
@@ -964,7 +956,8 @@ void MaximaResponseReader::VariableActionDisplay2d_Unicode(const wxString &value
    m_wxMaxima.m_configuration.Display2d_Unicode(true);
  if (value == wxS("false"))
    m_wxMaxima.m_configuration.Display2d_Unicode(false);
- }
+ UpdateDisplayMode();
+}
 
 void MaximaResponseReader::VariableActionTempDir(const wxString &value) {
   m_wxMaxima.m_maximaTempDir = value;
@@ -1079,13 +1072,14 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
 void MaximaResponseReader::StartGnuplotTerminalQuery() {
   wxLogMessage(_("Querying gnuplot which graphics drivers it supports."));
   wxEnvVariableHashMap environment;
+  // First, as it overwrites what already is in the map
+  wxGetEnvMap(&environment);
   // gnuplot uses the PAGER variable only on un*x - and on un*x there is cat.
   environment["PAGER"] = "cat";
   environment["LINES"] = "10000";
   environment["LESS_LINES"] = "10000";
   if(!Configuration::GetMaximaLang().IsEmpty())
     environment["LANG"] = Configuration::GetMaximaLang();
-  wxGetEnvMap(&environment);
 
   // A Maxima restart re-sends gnuplot_command, so a previous terminal query
   // may still be in flight. Detach it (it then deletes itself when its child

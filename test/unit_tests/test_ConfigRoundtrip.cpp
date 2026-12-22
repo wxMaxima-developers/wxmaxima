@@ -577,6 +577,16 @@ SCENARIO("Where help is shown survives a round-trip where the sidebar is offered
   }
 }
 
+SCENARIO("The user's environment variables win over wxMaxima's own ones") {
+  Configuration cfg(nullptr, Configuration::temporary);
+  wxSetEnv(wxS("WXM_TEST_VARIABLE"), wxS("inherited"));
+  wxSetEnv(wxS("WXM_TEST_OTHER"), wxS("kept"));
+  cfg.SetMaximaEnvVar(wxS("WXM_TEST_VARIABLE"), wxS("configured"));
+  wxEnvVariableHashMap environment = cfg.MaximaEnvironment();
+  CHECK(environment[wxS("WXM_TEST_VARIABLE")] == wxS("configured"));
+  CHECK(environment[wxS("WXM_TEST_OTHER")] == wxS("kept"));
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

@@ -607,6 +607,20 @@ SCENARIO("Folding a section is undoable and redoable (GH #266)") {
   }
 }
 
+SCENARIO("The last cell is the last visible one after folding and unfolding") {
+  g_ws->ClearDocument();
+  AppendCell(GC_TYPE_CODE, wxS("top:1$"));
+  GroupCell *section = AppendCell(GC_TYPE_SECTION, wxS("A section"));
+  GroupCell *child = AppendCell(GC_TYPE_CODE, wxS("child:2$"));
+  REQUIRE(g_ws->GetLastCellInWorksheet() == child);
+  g_ws->ToggleFold(section);
+  // It used to stay the hidden cell, so cells appended to the worksheet were
+  // hidden, too.
+  CHECK(g_ws->GetLastCellInWorksheet() == section);
+  g_ws->ToggleFold(section);
+  CHECK(g_ws->GetLastCellInWorksheet() == child);
+}
+
 SCENARIO("Unfolding a section is undoable and redoable (GH #266)") {
   GIVEN("a worksheet [code, section] with the section folded over a child") {
     g_ws->ClearDocument();

@@ -21,6 +21,8 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Plot2dWiz.h"
+#include "FileOpenKind.h"
+#include "MaximaArguments.h"
 #include "../EventIDs.h"
 
 #include <wx/artprov.h>
@@ -202,136 +204,52 @@ void Plot2DWiz::SetValue(const wxString& s) {
   text_ctrl_1->SetSelection(-1, -1);
 }
 
-void Plot2DWiz::Parse(wxString s) {
-  int depth = 0;
-  unsigned int i = 0;
-  wxString curr;
-
+void Plot2DWiz::Parse(const wxString &s) {
   check_box_1->SetValue(false);
   check_box_2->SetValue(false);
+  combo_box_1->SetValue(_("default"));
 
-  s = s.SubString(7, s.Length());
-  // Function to plot
-  wxString::const_iterator it = s.begin() + i;
-  do {
-    if (it == s.end()) break;
-    if (*it == '[') {
-      depth++;
-      if (depth > 1)
-        curr += *it;
-    } else if (*it == ']') {
-      depth--;
-      if (depth > 0)
-        curr += *it;
-    } else
-      curr += *it;
-    ++it;
-  } while (depth > 0);
-  text_ctrl_1->SetValue(curr);
-  // Independent variable
-  while (it != s.end() && *it != '[')
-    ++it;
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ',') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_2->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ',') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_3->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ']') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_4->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  // Optional parameters
-  while (it != s.end()) {
-    if (*it == '[') {
-      ++it;
-      curr.Clear();
-      while (it != s.end() && *it != ',' && *it != ']') {
-        curr += *it;
-        ++it;
-      }
-      curr.Trim();
-      curr.Trim(false);
-      if (curr == wxS("y")) {
-        curr.Clear();
-        if (it != s.end())
-          ++it;
-        while (it != s.end() && *it != ',') {
-          curr += *it;
-          ++it;
-        }
-        text_ctrl_6->SetValue(curr);
-        if (it != s.end())
-          ++it;
-        curr.Clear();
-        while (it != s.end() && *it != ']') {
-          curr += *it;
-          ++it;
-        }
-        text_ctrl_7->SetValue(curr);
-        if (it != s.end())
-          ++it;
-      } else if (curr == wxS("gnuplot_postamble")) {
-        while (it != s.end() && *it != '"')
-          ++it;
-        if (it != s.end())
-          ++it;
-        curr.Clear();
-        while (it != s.end() && *it != '"') {
-          curr += *it;
-          ++it;
-        }
-        combo_box_2->SetValue(curr);
-      } else if (curr == wxS("gnuplot_out_file")) {
-        while (it != s.end() && *it != '"')
-          ++it;
-        if (it != s.end())
-          ++it;
-        curr.Clear();
-        while (it != s.end() && *it != '"') {
-          curr += *it;
-          ++it;
-        }
-        text_ctrl_9->SetValue(curr);
-      } else if (curr == wxS("nticks")) {
-        curr.Clear();
-        while (it != s.end() && *it != ',')
-          ++it;
-        if (it != s.end())
-          ++it;
-        while (it != s.end() && *it != ']') {
-          curr += *it;
-          ++it;
-        }
-        text_ctrl_8->SetValue(curr);
-      } else if (curr == wxS("logx")) {
-        check_box_1->SetValue(true);
-        while (it != s.end() && *it != ']')
-          ++it;
-      } else if (curr == wxS("logy")) {
-        check_box_2->SetValue(true);
-        while (it != s.end() && *it != ']')
-          ++it;
+  const std::vector<wxString> arguments = wxm::CallArguments(s);
+  if (arguments.empty())
+    return;
+  // What to plot: GetValue() puts the brackets of the list back.
+  const wxString &functions = arguments.front();
+  text_ctrl_1->SetValue(wxm::IsMaximaList(functions)
+                          ? functions.Mid(1, functions.Length() - 2)
+                          : functions);
+
+  bool hasXRange = false;
+  for (size_t i = 1; i < arguments.size(); ++i) {
+    const std::vector<wxString> option = wxm::ListElements(arguments[i]);
+    if (option.empty())
+      continue;
+    const wxString &name = option[0];
+    if (name == wxS("logx"))
+      check_box_1->SetValue(true);
+    else if (name == wxS("logy"))
+      check_box_2->SetValue(true);
+    else if (option.size() == 2) {
+      if (name == wxS("gnuplot_postamble"))
+        combo_box_2->SetValue(wxm::UnquoteMaximaString(option[1]));
+      else if (name == wxS("gnuplot_out_file"))
+        text_ctrl_9->SetValue(wxm::UnquoteMaximaString(option[1]));
+      else if (name == wxS("nticks"))
+        text_ctrl_8->SetValue(option[1]);
+      else if (name == wxS("plot_format"))
+        combo_box_1->SetValue(option[1]);
+    } else if (option.size() == 3) {
+      // The first range is the one of the independent variable, whatever its
+      // name is, the second one can only be the one of the y axis.
+      if (!hasXRange) {
+        text_ctrl_2->SetValue(name);
+        text_ctrl_3->SetValue(option[1]);
+        text_ctrl_4->SetValue(option[2]);
+        hasXRange = true;
+      } else if (name == wxS("y")) {
+        text_ctrl_6->SetValue(option[1]);
+        text_ctrl_7->SetValue(option[2]);
       }
     }
-    if (it != s.end())
-      ++it;
   }
 }
 
@@ -374,7 +292,7 @@ wxString Plot2DWiz::GetValue() {
 
   // gnuplot_postamble
   if (p.Length() > 0)
-    s += wxS(",\n [gnuplot_postamble, \"") + p + wxS("\"]");
+    s += wxS(",\n [gnuplot_postamble, ") + wxm::MaximaStringLiteral(p) + wxS("]");
   if (t != 10) {
     s += wxS(",\n [nticks,");
     s += wxString::Format(wxS("%d"), t);
@@ -396,7 +314,7 @@ wxString Plot2DWiz::GetValue() {
 
     if (file.Right(4) != wxS(".eps") && file.Right(3) != wxS(".ps"))
       file = file + wxS(".eps");
-    s += wxS(",\n [gnuplot_out_file, \"") + file + wxS("\"]");
+    s += wxS(",\n [gnuplot_out_file, ") + wxm::MaximaStringLiteral(file) + wxS("]");
   }
   // inline?
   else if (f == _("inline"))
@@ -412,15 +330,30 @@ wxString Plot2DWiz::GetValue() {
 }
 
 void Plot2DWiz::OnButton(wxCommandEvent &WXUNUSED(event)) {
-  wxMenu *popupMenu = new wxMenu();
+  wxMenu popupMenu;
 
-  popupMenu->Append(EventIDs::wizard_parametric_plot, _("Parametric plot"));
-  popupMenu->Append(EventIDs::wizard_discrete_plot, _("Discrete plot"));
+  popupMenu.Append(EventIDs::wizard_parametric_plot, _("Parametric plot"));
+  popupMenu.Append(EventIDs::wizard_discrete_plot, _("Discrete plot"));
 
   wxPoint pos = button_3->GetPosition();
   pos.y += button_3->GetRect().height;
 
-  PopupMenu(popupMenu, pos);
+  PopupMenu(&popupMenu, pos);
+}
+
+void Plot2DWiz::AddPlot(const wxString &plot) {
+  if (text_ctrl_1->GetValue() == wxS("%"))
+    text_ctrl_1->SetValue(wxEmptyString);
+  if (!text_ctrl_1->GetValue().Strip(wxString::both).IsEmpty())
+    text_ctrl_1->AppendText(wxS(", "));
+  text_ctrl_1->AppendText(plot);
+}
+
+void Plot2DWiz::AddParametricPlot(const Plot2DPar &wizard) {
+  AddPlot(wizard.GetValue());
+  // The number of points can't be set for a single curve, only for the whole
+  // plot.
+  text_ctrl_8->SetValue(wizard.GetTicks());
 }
 
 void Plot2DWiz::OnPopupMenu(wxCommandEvent &event) {
@@ -428,26 +361,16 @@ void Plot2DWiz::OnPopupMenu(wxCommandEvent &event) {
     wxWindowPtr<Plot2DPar> wiz(new Plot2DPar(this, -1, m_configuration, _("Plot 2D")));
     wiz->Centre(wxBOTH);
     wiz->ShowWindowModalThenDo([this,wiz](int retcode) {
-      if (retcode == wxID_OK) {
-        if (text_ctrl_1->GetValue() == wxS("%"))
-          text_ctrl_1->SetValue(wxEmptyString);
-        if (((text_ctrl_1->GetValue()).Strip()).Length())
-          text_ctrl_1->AppendText(wxS(", "));
-        text_ctrl_1->AppendText(wiz->GetValue());
-      }
+      if (retcode == wxID_OK)
+        AddParametricPlot(*wiz);
     });
   } //-V773
   if(event.GetId() == EventIDs::wizard_discrete_plot) {
     wxWindowPtr<Plot2DDiscrete> wiz(new Plot2DDiscrete(this, -1, m_configuration, _("Plot 2D")));
     wiz->Centre(wxBOTH);
     wiz->ShowWindowModalThenDo([this,wiz](int retcode) {
-      if (retcode == wxID_OK) {
-        if (text_ctrl_1->GetValue() == wxS("%"))
-          text_ctrl_1->SetValue(wxEmptyString);
-        if (((text_ctrl_1->GetValue()).Strip()).Length())
-          text_ctrl_1->AppendText(wxS(", "));
-        text_ctrl_1->AppendText(wiz->GetValue());
-      }
+      if (retcode == wxID_OK)
+        AddPlot(wiz->GetValue());
     });
   }
 }
@@ -567,9 +490,9 @@ void Plot2DPar::do_layout() {
   Layout();
 }
 
-wxString Plot2DPar::GetValue() {
+wxString Plot2DPar::GetValue() const {
   wxString s;
-  s = wxS("'parametric, ");
+  s = wxS("['parametric, ");
   s += text_ctrl_1->GetValue();
   s += wxS(", ");
   s += text_ctrl_2->GetValue();
@@ -579,8 +502,7 @@ wxString Plot2DPar::GetValue() {
   s += text_ctrl_4->GetValue();
   s += wxS(", ");
   s += text_ctrl_5->GetValue();
-  s += wxS("]], ");
-  s += wxString::Format(wxS("[nticks, %d"), spin_ctrl_1->GetValue());
+  s += wxS("]]");
 
   return s;
 }

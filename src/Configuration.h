@@ -197,6 +197,12 @@ public:
   const wxEnvVariableHashMap& MaximaEnvVars() const {return m_maximaEnvVars;}
   //! Forget all custom environment variables for the maxima process.
   void ClearMaximaEnvVars(){m_maximaEnvVars.clear();}
+  /*! The environment to start Maxima with
+
+    wxMaxima's own one, with the language Maxima shall use and, on top of both,
+    the variables the user has set in the configuration dialog.
+  */
+  wxEnvVariableHashMap MaximaEnvironment() const;
   //! Set a custom environment variable for the maxima process.
   void SetMaximaEnvVar(const wxString &name, const wxString &value){m_maximaEnvVars[name] = value;}
 
