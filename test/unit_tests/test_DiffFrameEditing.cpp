@@ -262,12 +262,13 @@ SCENARIO("The diff viewer marks cells that differ in more than their text") {
                                "<editor type=\"section\"><line>Title</line></editor></cell>");
   const wxString text = wxS("<cell type=\"text\" uuid=\"h\">"
                             "<editor type=\"text\"><line>Title</line></editor></cell>");
-  const wxString svg = wxS("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" "
-                           "height=\"10\"><rect width=\"%d\" height=\"5\"/></svg>");
-  auto entries = [&svg](const wxString &csv, int width) {
+  auto entries = [](const wxString &csv, int width) {
     return std::vector<std::pair<wxString, wxString>>{
       {wxS("attachments/1/data.csv"), csv},
-      {wxS("image1.svg"), wxString::Format(svg, width)}};
+      {wxS("image1.svg"),
+       wxString::Format(wxS("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" "
+                            "height=\"10\"><rect width=\"%d\" height=\"5\"/></svg>"),
+                        width)}};
   };
   wxArrayString files;
   WHEN("the attached file, the image and a cell's type differ") {
