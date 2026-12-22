@@ -56,8 +56,14 @@ public:
   };
   explicit RegexSearch(const wxString &regex);
   virtual ~RegexSearch();
+  //! The first match that begins at or after start
   Match FindNext(const wxString &string, std::size_t start);
+  //! The last match in the text before start
   Match FindNext_Reverse(const wxString &string, std::size_t start);
+  /*! Replaces the match that begins at start. There has to be one right there.
+
+    \return Where the replacement is now
+  */
   Match Replace(wxString *string, std::size_t start, const wxString &replacement);
   Match Replace_Reverse(wxString *string, std::size_t start, const wxString &replacement);
 };
