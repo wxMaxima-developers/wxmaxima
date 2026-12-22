@@ -34,6 +34,9 @@
 - With automatic line breaks switched on for code, very long code cells, like
   a pasted matrix with 100000 characters, no longer freeze wxMaxima for
   seconds each time they are opened or edited.
+- Cells with many different names are displayed faster: looking for names that
+  differ only in lookalike characters, like a Latin and a Greek "K", took a
+  second for 1000 names, each time the cell had changed.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
