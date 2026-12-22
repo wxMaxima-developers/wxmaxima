@@ -48,6 +48,8 @@ public:
   //! display code reads the right palette without knowing which is in use.
   Style &operator[](int textStyle) { return active()[textStyle]; }
   const Style &operator[](int textStyle) const { return active()[textStyle]; }
+  //! A style of the light set, whichever set is active.
+  const Style &Light(TextStyle textStyle) const { return m_styles[textStyle]; }
   Style *begin() { return active(); }
   Style *end() { return active() + NUMBEROFSTYLES; }
   const Style *begin() const { return active(); }

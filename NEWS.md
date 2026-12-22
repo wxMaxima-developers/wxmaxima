@@ -4,6 +4,11 @@
 
 - Exporting a worksheet to HTML no longer lets names and image types from the
   worksheet's file end up as code in the web page.
+- The HTML export and "Copy as HTML" use the fonts, font sizes and colors
+  the worksheet's styles have in the configuration (GH #2840). The export
+  looked for the fonts in the wrong place, so every page came out in the
+  browser's own font. On computers that don't have a font the page falls
+  back to a similar kind.
 
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went

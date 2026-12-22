@@ -1519,6 +1519,11 @@ public:
     \param textStyle The text style to resolve the style for.
   */
   const Style *GetStyle(TextStyle textStyle) const { return &m_styleStore[textStyle]; }
+  /*! Like GetStyle(), but always from the light set, even in dark mode.
+
+    For output that ends up on a light background, like the HTML export.
+  */
+  const Style &GetLightStyle(TextStyle textStyle) const { return m_styleStore.Light(textStyle); }
   /*! Get the text Style for a given text style identifier.
 
     Theoretically GetStyle and GetWritableStyle wouldn't collide if they had the
