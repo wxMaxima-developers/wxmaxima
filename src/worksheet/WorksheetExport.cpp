@@ -42,12 +42,12 @@
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
+#include "cells/ImgCell.h"
 #include "cells/ImgCellBase.h"
 #include "cells/MatrCell.h"
 #include "graphical_io/BitmapOut.h"
 #include "graphical_io/SVGout.h"
 #include <wx/base64.h>
-#include <wx/config.h>
 #include <wx/dcmemory.h>
 #include <wx/file.h>
 #include <wx/filefn.h>
@@ -61,6 +61,7 @@
 #include <wx/wfstream.h>
 #include <wx/xml/xml.h>
 #include <functional>
+#include <utility>
 
 namespace {
 
@@ -125,412 +126,137 @@ private:
   }
 };
 
-/*! Reads the document's style settings from the config and writes the
-  HTML stylesheet (fonts, colours, per-style bold/italic, and the
-  layout rules for equations, code cells, headings, ...).
+/*! A string as CSS text between double quotes.
 
-  Split out of ExportToHTML: it only reads the configuration and writes to
-  the css stream, and is by far the largest self-contained chunk of the
-  exporter. versionString is passed in because ExportToHTML also
-  stamps them into the document body.
- */
-void WriteHtmlStyleSheet(wxTextOutputStream &css, wxConfigBase *config) {
-  wxString font, fontTitle, fontSection, fontSubsection, fontSubsubsection,
-    fontHeading5, fontHeading6, fontText;
-  wxString colorInput(wxS("blue"));
-  wxString colorPrompt(wxS("red"));
-  wxString colorText(wxS("black")), colorTitle(wxS("black")),
-    colorSection(wxS("black")), colorSubSec(wxS("black")),
-    colorSubsubSec(wxS("black")), colorHeading5(wxS("black")),
-    colorHeading6(wxS("black"));
-  wxString colorCodeVariable = wxS("rgb(0,128,0)");
-  wxString colorCodeFunction = wxS("rgb(128,0,0)");
-  wxString colorCodeComment = wxS("rgb(64,64,64)");
-  wxString colorCodeNumber = wxS("rgb(128,64,0)");
-  wxString colorCodeString = wxS("rgb(0,0,128)");
-  wxString colorCodeOperator = wxS("rgb(0,0,128)");
-  wxString colorCodeLisp = wxS("rgb(255,0,128)");
-  wxString colorCodeEndOfLine = wxS("rgb(192,192,192)");
-
-  wxString colorTextBg(wxS("white"));
-  wxString colorBg(wxS("white"));
-
-  // bold and italic
-  bool boldInput = false;
-  bool italicInput = false;
-  bool boldPrompt = false;
-  bool italicPrompt = false;
-  bool boldString = false;
-  bool italicString = false;
-
-  bool boldTitle = false;
-  bool italicTitle = false;
-  bool underTitle = false;
-  bool boldSection = false;
-  bool italicSection = false;
-  bool underSection = false;
-  bool boldSubsection = false;
-  bool boldSubsubsection = false;
-  bool boldHeading5 = false;
-  bool boldHeading6 = false;
-  bool italicSubsection = false;
-  bool italicSubsubsection = false;
-  bool italicHeading5 = false;
-  bool italicHeading6 = false;
-  bool underSubsection = false;
-  bool underSubsubsection = false;
-  bool underHeading5 = false;
-  bool underHeading6 = false;
-
-  int fontSize = 12;
-  // main fontsize
-  config->Read(wxS("fontSize"), &fontSize);
-
-  // read fonts
-  config->Read(wxS("Style/fontname"), &font);
-  config->Read(wxS("Style/Title/fontname"), &fontTitle);
-  config->Read(wxS("Style/Section/fontname"), &fontSection);
-  config->Read(wxS("Style/Subsection/fontname"), &fontSubsection);
-  config->Read(wxS("Style/Subsubsection/fontname"), &fontSubsubsection);
-  config->Read(wxS("Style/Heading5/fontname"), &fontHeading5);
-  config->Read(wxS("Style/Heading6/fontname"), &fontHeading6);
-  config->Read(wxS("Style/Text/fontname"), &fontText);
-
-  // read colors
-  config->Read(wxS("Style/Input/color"), &colorInput);
-  config->Read(wxS("Style/MainPrompt/color"), &colorPrompt);
-  config->Read(wxS("Style/Text/color"), &colorText);
-  config->Read(wxS("Style/Section/color"), &colorSection);
-  config->Read(wxS("Style/Subsection/color"), &colorSubSec);
-  config->Read(wxS("Style/Subsubsection/color"), &colorSubsubSec);
-  config->Read(wxS("Style/Heading5/color"), &colorHeading5);
-  config->Read(wxS("Style/Heading6/color"), &colorHeading6);
-  config->Read(wxS("Style/Title/color"), &colorTitle);
-  config->Read(wxS("Style/TextBackground/color"), &colorBg);
-  config->Read(wxS("Style/Background/color"), &colorTextBg);
-
-  config->Read(wxS("Style/CodeHighlighting/Variable/color"),
-               &colorCodeVariable);
-  config->Read(wxS("Style/CodeHighlighting/Function/color"),
-               &colorCodeFunction);
-  config->Read(wxS("Style/CodeHighlighting/Comment/color"), &colorCodeComment);
-  config->Read(wxS("Style/CodeHighlighting/Number/color"), &colorCodeNumber);
-  config->Read(wxS("Style/CodeHighlighting/String/color"), &colorCodeString);
-  config->Read(wxS("Style/CodeHighlighting/Operator/color"),
-               &colorCodeOperator);
-  config->Read(wxS("Style/CodeHighlighting/Lisp/color"), &colorCodeLisp);
-
-  // read bold and italic
-  config->Read(wxS("Style/Input/bold"), &boldInput);
-  config->Read(wxS("Style/String/bold"), &boldString);
-  config->Read(wxS("Style/Input/italic"), &italicInput);
-  config->Read(wxS("Style/String/italic"), &italicString);
-  config->Read(wxS("Style/MainPrompt/bold"), &boldPrompt);
-  config->Read(wxS("Style/MainPrompt/italic"), &italicPrompt);
-
-  config->Read(wxS("Style/Title/bold"), &boldTitle);
-  config->Read(wxS("Style/Title/italic"), &italicTitle);
-  config->Read(wxS("Style/Title/underlined"), &underTitle);
-  config->Read(wxS("Style/Section/bold"), &boldSection);
-  config->Read(wxS("Style/Section/italic"), &italicSection);
-  config->Read(wxS("Style/Section/underlined"), &underSection);
-  config->Read(wxS("Style/Subsection/bold"), &boldSubsection);
-  config->Read(wxS("Style/Subsection/italic"), &italicSubsection);
-  config->Read(wxS("Style/Subsection/underlined"), &underSubsection);
-  config->Read(wxS("Style/Subsubsection/bold"), &boldSubsubsection);
-  config->Read(wxS("Style/Subsubsection/italic"), &italicSubsubsection);
-  config->Read(wxS("Style/Subsubsection/underlined"), &underSubsubsection);
-  config->Read(wxS("Style/Heading5/bold"), &boldHeading5);
-  config->Read(wxS("Style/Heading5/italic"), &italicHeading5);
-  config->Read(wxS("Style/Heading5/underlined"), &underHeading5);
-  config->Read(wxS("Style/Heading6/bold"), &boldHeading6);
-  config->Read(wxS("Style/Heading6/italic"), &italicHeading6);
-  config->Read(wxS("Style/Heading6/underlined"), &underHeading6);
-
-  // BODY STYLE
-  css << wxS("body {\n");
-  if (font.Length()) {
-    css << wxS("  font-family: ") + font + wxS(";\n");
+  Font names are free text, so everything that could end the string, the rule
+  or the \<style> element is written as a CSS escape sequence.
+*/
+wxString CssString(const wxString &text) {
+  wxString result = wxS("\"");
+  for (const wxUniChar c : text) {
+    if ((c < 32) || (c == 127) || (c == '"') || (c == '\\') || (c == '<') ||
+        (c == '>') || (c == '&'))
+      result += wxString::Format(wxS("\\%x "), static_cast<unsigned int>(c.GetValue()));
+    else
+      result += c;
   }
-  if (colorBg.Length()) {
-    wxColour color(colorBg);
-    css << wxS("  background-color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
+  return result + wxS("\"");
+}
+
+/*! The CSS font-family of a style: its font, then a generic family.
+
+  The page may be read on a computer that doesn't have the font.
+*/
+wxString CssFontFamily(const Style &style) {
+  wxString generic = wxS("sans-serif");
+  const wxFont &font = style.GetFont();
+  if (font.IsOk()) {
+    if (font.IsFixedWidth())
+      generic = wxS("monospace");
+    else if (font.GetFamily() == wxFONTFAMILY_ROMAN)
+      generic = wxS("serif");
+  }
+  const wxString name = style.GetFontName();
+  return name.IsEmpty() ? generic : CssString(name) + wxS(", ") + generic;
+}
+
+//! The CSS declaration of a style's text color
+wxString CssColor(const Style &style) {
+  return wxS("  color: ") + style.GetColor().GetAsString(wxC2S_CSS_SYNTAX) +
+    wxS(";\n");
+}
+
+/*! The CSS declarations for a style's font.
+
+  The size is relative to the one of the worksheet's text (\p text), which the
+  page shows in whatever size the reader has chosen in the browser.
+*/
+wxString CssFont(const Style &style, const Style &text) {
+  wxString css = wxS("  font-family: ") + CssFontFamily(style) + wxS(";\n");
+  css += wxS("  font-size: ") +
+    wxString::FromCDouble(style.GetFontSize().Get() / text.GetFontSize().Get(), 2) +
+    wxS("em;\n");
+  if (style.IsBold())
+    css += wxS("  font-weight: bold;\n");
+  else if (style.IsLight())
+    css += wxS("  font-weight: lighter;\n");
+  if (style.IsItalic() || style.IsSlant())
+    css += wxS("  font-style: italic;\n");
+  if (style.IsUnderlined() || style.IsStrikethrough()) {
+    css += wxS("  text-decoration:");
+    if (style.IsUnderlined())
+      css += wxS(" underline");
+    if (style.IsStrikethrough())
+      css += wxS(" line-through");
+    css += wxS(";\n");
+  }
+  return css;
+}
+
+/*! Write the stylesheet the HTML export and "Copy as HTML" use.
+
+  It gives the page the worksheet's fonts and colors (GH #2840): the light
+  ones, as for printing, even if the worksheet is shown in dark mode.
+*/
+void WriteHtmlStyleSheet(wxTextOutputStream &css, const Configuration &configuration) {
+  const Style &text = configuration.GetLightStyle(TS_TEXT);
+  const auto background = [&configuration](TextStyle style) {
+    return wxS("  background-color: ") +
+      configuration.GetLightStyle(style).GetColor().GetAsString(wxC2S_CSS_SYNTAX) +
       wxS(";\n");
-  }
-  css << wxS("}\n");
+  };
 
-  // INPUT STYLE
-  css << wxS(".input {\n");
-  if (colorInput.Length()) {
-    wxColour color(colorInput);
-    css << wxS("  color: \n") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldInput)
-    css << wxS("  font-weight: bold;\n");
-  if (italicInput)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("}\n");
-
-  // COMMENT STYLE
-  css << wxS(".comment {\n");
-  if (fontText.Length()) {
-    css << wxS("  font-family: ") + fontText + wxS(";\n");
-  }
-
-  if (colorText.Length()) {
-    wxColour color(colorText);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (colorTextBg.Length()) {
-    wxColour color(colorTextBg);
-    css << wxS("  background-color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // Colors for code highlighting
-  if (colorCodeVariable.Length()) {
-    wxColour color(colorCodeVariable);
-    css << wxS(".code_variable {\n");
-    css << wxS("  color: \n") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
+  css << wxS("body {\n  font-family: ") + CssFontFamily(text) + wxS(";\n") +
+    CssColor(text) + background(TS_DOCUMENT_BACKGROUND) + wxS("}\n");
 
   css << wxS("p {\n");
   css << wxS("  margin-top: 0em;\n");
   css << wxS("  margin-bottom: 0em;\n");
   css << wxS("}\n");
 
-  if (colorCodeFunction.Length()) {
-    wxColour color(colorCodeFunction);
-    css << wxS(".code_function {\n\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
-
-  if (colorCodeComment.Length()) {
-    wxColour color(colorCodeComment);
-    css << wxS(".code_comment {\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
-
-  if (colorCodeNumber.Length()) {
-    wxColour color(colorCodeNumber);
-    css << wxS(".code_number {\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
-
-  if (colorCodeString.Length()) {
-    wxColour color(colorCodeString);
-    css << wxS(".code_string {\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
-
-  if (colorCodeOperator.Length()) {
-    wxColour color(colorCodeOperator);
-    css << wxS(".code_operator {\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
-
-  if (colorCodeLisp.Length()) {
-    wxColour color(colorCodeLisp);
-    css << wxS(".code_lisp {\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-    css << wxS("}\n");
-  }
-
-  if (colorCodeEndOfLine.Length()) {
-    wxColour color(colorCodeEndOfLine);
-    css << wxS(".code_endofline {\n");
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";");
-    css << wxS("}\n");
-  }
+  // Code cells. The code highlighting only differs in color: its font always is
+  // the one of the code (see Styles::MakeConsistent()).
+  const Style &code = configuration.GetLightStyle(TS_CODE_DEFAULT);
+  css << wxS(".input {\n") + CssColor(code) + CssFont(code, text) + wxS("}\n");
+  const std::pair<const wxStringCharType *, TextStyle> highlighting[] = {
+    {wxS("code_variable"), TS_CODE_VARIABLE},
+    {wxS("code_function"), TS_CODE_FUNCTION},
+    {wxS("code_comment"), TS_CODE_COMMENT},
+    {wxS("code_number"), TS_CODE_NUMBER},
+    {wxS("code_string"), TS_CODE_STRING},
+    {wxS("code_operator"), TS_CODE_OPERATOR},
+    {wxS("code_lisp"), TS_CODE_LISP},
+    {wxS("code_endofline"), TS_CODE_ENDOFLINE}};
+  for (const auto &[name, style] : highlighting)
+    css << wxS(".") + wxString(name) + wxS(" {\n") +
+      CssColor(configuration.GetLightStyle(style)) + wxS("}\n");
 
   // SMOOTHER IMAGE SCALING FOR THE IE
-  css << "img {\n";
+  css << wxS("img {\n");
   css << wxS("  -ms-interpolation-mode: bicubic;\n");
   css << wxS("}\n");
 
-  // IMAGE STYLE
-  css << wxS(".image {\n");
-  if (fontText.Length()) {
-    css << wxS("  font-family: ") + fontText + wxS(";\n");
+  // Text cells, the captions of images, and headings
+  const std::pair<const wxStringCharType *, TextStyle> cells[] = {
+    {wxS("comment"), TS_TEXT},
+    {wxS("image"), TS_TEXT},
+    {wxS("title"), TS_TITLE},
+    {wxS("section"), TS_SECTION},
+    {wxS("subsect"), TS_SUBSECTION},
+    {wxS("subsubsect"), TS_SUBSUBSECTION},
+    {wxS("heading5"), TS_HEADING5},
+    {wxS("heading6"), TS_HEADING6}};
+  for (const auto &[name, textStyle] : cells) {
+    const Style &style = configuration.GetLightStyle(textStyle);
+    css << wxS(".") + wxString(name) + wxS(" {\n") + CssColor(style) + CssFont(style, text);
+    if (wxString(name) == wxS("comment"))
+      css << background(TS_TEXT_BACKGROUND);
+    css << wxS("  padding: 2mm;\n");
+    css << wxS("}\n");
   }
-  if (colorText.Length()) {
-    wxColour color(colorText);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
 
-  // SECTION STYLE
-  css << wxS(".section {\n");
-  if (fontSection.Length()) {
-    css << wxS("  font-family: ") + fontSection + wxS(";\n");
-  }
-  if (colorSection.Length()) {
-    wxColour color(colorSection);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldSection)
-    css << wxS("  font-weight: bold;\n");
-  if (underSection)
-    css << wxS("  text-decoration: underline;\n");
-  if (italicSection)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("  font-size: 1.5em;\n");
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // SUBSECTION STYLE
-  css << wxS(".subsect {\n");
-  if (fontSubsection.Length()) {
-    css << wxS("  font-family: ") + fontSubsection + wxS(";\n");
-  }
-  if (colorSubSec.Length()) {
-    wxColour color(colorSubSec);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldSubsection)
-    css << wxS("  font-weight: bold;\n");
-  if (underSubsection)
-    css << wxS("  text-decoration: underline;\n");
-  if (italicSubsection)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("  font-size: 1.2em;\n");
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // SUBSUBSECTION STYLE
-  css << wxS(".subsubsect {\n");
-  if (fontSubsubsection.Length()) {
-    css << wxS("  font-family: ") + fontSubsubsection + wxS(";\n");
-  }
-  if (colorSubsubSec.Length()) {
-    wxColour color(colorSubsubSec);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldSubsubsection)
-    css << wxS("  font-weight: bold;\n");
-  if (underSubsubsection)
-    css << wxS("  text-decoration: underline;\n");
-  if (italicSubsubsection)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("  font-size: 1.2em;\n");
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // HEADING5 STYLE
-  css << wxS(".heading5 {\n");
-  if (fontHeading5.Length()) {
-    css << wxS("  font-family: ") + fontHeading5 + wxS(";\n");
-  }
-  if (colorHeading5.Length()) {
-    wxColour color(colorHeading5);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldHeading5)
-    css << wxS("  font-weight: bold;\n");
-  if (underHeading5)
-    css << wxS("  text-decoration: underline;\n");
-  if (italicHeading5)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("  font-size: 1.2em;\n");
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // HEADING6 STYLE
-  css << wxS(".heading6 {\n");
-  if (fontHeading6.Length()) {
-    css << wxS("  font-family: ") + fontHeading6 + wxS(";\n");
-  }
-  if (colorHeading6.Length()) {
-    wxColour color(colorHeading6);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldHeading6)
-    css << wxS("  font-weight: bold;\n");
-  if (underHeading6)
-    css << wxS("  text-decoration: underline;\n");
-  if (italicHeading6)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("  font-size: 1.2em;\n");
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // TITLE STYLE
-  css << wxS(".title {\n");
-  if (fontTitle.Length()) {
-    css << wxS("  font-family: ") + fontTitle + wxS(";\n");
-  }
-  if (colorTitle.Length()) {
-    wxColour color(colorTitle);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldTitle)
-    css << wxS("  font-weight: bold;\n");
-  if (underTitle)
-    css << wxS("  text-decoration: underline;\n");
-  if (italicTitle)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("  font-size: 2em;\n");
-  css << wxS("  padding: 2mm;\n");
-  css << wxS("}\n");
-
-  // PROMPT STYLE
-  css << wxS(".prompt {\n");
-  if (colorPrompt.Length()) {
-    wxColour color(colorPrompt);
-    css << wxS("  color: ") +
-      color.GetAsString(wxC2S_CSS_SYNTAX) +
-      wxS(";\n");
-  }
-  if (boldPrompt)
-    css << wxS("  font-weight: bold;\n");
-  if (italicPrompt)
-    css << wxS("  font-style: italic;\n");
-  css << wxS("}\n");
+  const Style &prompt = configuration.GetLightStyle(TS_MAIN_PROMPT);
+  css << wxS(".prompt {\n") + CssColor(prompt) + CssFont(prompt, text) + wxS("}\n");
 
   // EQUATION + LABEL (MathML export)
   // The equation label ("(%o1)") is laid out beside the <math> as HTML so it
@@ -547,10 +273,7 @@ void WriteHtmlStyleSheet(wxTextOutputStream &css, wxConfigBase *config) {
   css << wxS("}\n");
   css << wxS(".eqlabel {\n");
   css << wxS("  grid-column: 1;\n");
-  if (colorPrompt.Length()) {
-    wxColour color(colorPrompt);
-    css << wxS("  color: ") + color.GetAsString(wxC2S_CSS_SYNTAX) + wxS(";\n");
-  }
+  css << CssColor(prompt) + CssFont(configuration.GetLightStyle(TS_LABEL), text);
   css << wxS("}\n");
   css << wxS(".equation > math {\n");
   css << wxS("  grid-column: 2;\n");
@@ -565,6 +288,7 @@ void WriteHtmlStyleSheet(wxTextOutputStream &css, wxConfigBase *config) {
   css << wxS(".equation > .outputtext {\n");
   css << wxS("  grid-column: 2;\n");
   css << wxS("  justify-self: left;\n");
+  css << CssFont(configuration.GetLightStyle(TS_STRING), text);
   css << wxS("  white-space: pre-wrap;\n");
   css << wxS("}\n");
   // An equation holding a matrix the worksheet shows in a scrolling viewport
@@ -945,6 +669,15 @@ private:
   std::unique_ptr<GroupCell> m_tree;
 };
 } // namespace
+
+std::vector<Cell *> WorksheetExport::PlotsNeedingApproval(GroupCell *tree) {
+  std::vector<Cell *> plots;
+  for (GroupCell &group : OnList(tree))
+    for (Cell &cell : OnList(group.GetLabel()))
+      if ((dynamic_cast<ImgCell *>(&cell) != nullptr) && cell.GnuplotSourceNeedsApproval())
+        plots.push_back(&cell);
+  return plots;
+}
 
 bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
                                   const wxString &file,
@@ -1688,7 +1421,7 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                           filename_encoded, count);
         } else {
           ImgCellBase *imgCell = dynamic_cast<ImgCellBase *>(out);
-          wxASSERT(imgCell);
+          // In a damaged worksheet this can be something else than an image.
           if(imgCell)
             {
               imgCell->ToImageFile(imgDir + wxS("/") + filename +
@@ -1924,7 +1657,6 @@ bool WorksheetExport::ExportToHTML(GroupCell *tree, Configuration *configuration
   wxString imgDir;
   // What happens if we split the filename into several parts.
   wxString path, filename, ext;
-  wxConfigBase *config = wxConfig::Get();
 
   wxFileName::SplitPath(file, &path, &filename, &ext);
 
@@ -1980,7 +1712,7 @@ bool WorksheetExport::ExportToHTML(GroupCell *tree, Configuration *configuration
   // Plain line feeds: writing the page to a file turns them into the platform's
   // line ends, and on MS Windows "\r\n" would become "\r\r\n" there.
   wxTextOutputStream css(cssStream, wxEOL_UNIX);
-  WriteHtmlStyleSheet(css, config);
+  WriteHtmlStyleSheet(css, *configuration);
   output = output + wxS("  <style>\n") << cssStream.GetString() << wxS("\n  </style>\n");
   output = output + "</head>\n<body>";
   //////////////////////////////////////////////
@@ -2079,7 +1811,7 @@ wxString SelfContainedHTML(
   // inlined into a <style> element instead of linked from a separate file.
   wxStringOutputStream cssStream;
   wxTextOutputStream css(cssStream, wxEOL_UNIX);
-  WriteHtmlStyleSheet(css, wxConfig::Get());
+  WriteHtmlStyleSheet(css, *configuration);
 
   wxString body;
   renderBody(body, imgDir);

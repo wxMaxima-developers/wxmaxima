@@ -49,6 +49,7 @@ ProductCell::ProductCell(GroupCell *group, const ProductCell &cell)
                 CopyList(group, cell.Base())) {
   CopyCommonData(cell);
   SetAltCopyText(cell.GetAltCopyText());
+  CopyParens(cell);
 }
 
 DEFINE_CELL(ProductCell)
@@ -57,7 +58,7 @@ const wxString ProductCell::GetMaximaCommandName() const {
   wxString s;
   s = wxS("product(");
   if (Over()->ListToString() == wxEmptyString) 
-    s = wxS("lprod(");
+    s = wxS("lproduct(");
   return s;
 }
 

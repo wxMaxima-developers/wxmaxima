@@ -42,6 +42,7 @@
 #include "cells/GroupCell.h"
 #include "cells/EditorCell.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <vector>
 #ifndef _WIN32
@@ -145,6 +146,153 @@ SCENARIO("Deleting a cell is undoable and redoable") {
   }
 }
 
+SCENARIO("An undo action that does nothing doesn't cost another one") {
+  BuildTree({wxS("a:1$"), wxS("b:2$"), wxS("c:3$")});
+  UndoActions undo, redo;
+  // Oldest first: a real change, a cell added, and two that change nothing
+  undo.emplace_front(NthCell(0), wxS("old"));
+  undo.emplace_front(NthCell(2), NthCell(2));
+  undo.emplace_front(NthCell(1), wxS("b:2$"));
+  undo.emplace_front(NthCell(1), wxS("b:2$"));
+
+  REQUIRE(g_ws->TreeUndo(&undo, &redo));
+  CHECK(CellTexts() == std::vector<wxString>{wxS("a:1$"), wxS("b:2$")});
+  REQUIRE(undo.size() == 1);
+  REQUIRE(g_ws->TreeUndo(&undo, &redo));
+  CHECK(CellTexts() == std::vector<wxString>{wxS("old"), wxS("b:2$")});
+
+  WHEN("nothing but such an action is left") {
+    undo.emplace_front(NthCell(1), wxS("b:2$"));
+    THEN("undoing it is harmless") {
+      g_ws->TreeUndo(&undo, &redo);
+      CHECK(undo.empty());
+      CHECK(CellCount() == 2);
+    }
+  }
+}
+
+SCENARIO("A change to the worksheet ends what can be redone") {
+  BuildTree({wxS("a:1$"), wxS("b:2$")});
+  GroupCell *b = NthCell(1);
+  g_ws->DeleteRegion(b, b);
+  REQUIRE(g_ws->TreeUndo());
+  REQUIRE(g_ws->CanTreeRedo());
+
+  WHEN("a cell is deleted") {
+    g_ws->DeleteRegion(NthCell(0), NthCell(0));
+    CHECK_FALSE(g_ws->CanTreeRedo());
+  }
+  WHEN("a cell is inserted") {
+    g_ws->InsertGroupCells(
+      std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("c:3$")), nullptr);
+    CHECK_FALSE(g_ws->CanTreeRedo());
+  }
+  WHEN("text is changed without leaving the cell") {
+    g_ws->SetActiveCell(NthCell(0)->GetEditable());
+    NthCell(0)->GetEditable()->SetValue(wxS("changed"));
+    THEN("a redo leaves the worksheet alone") {
+      CHECK_FALSE(g_ws->TreeRedo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("changed"), wxS("b:2$")});
+    }
+    g_ws->SetActiveCell(nullptr);
+  }
+}
+
+SCENARIO("Merging cells is one step that can be undone and redone") {
+  const std::vector<wxString> before =
+    {wxS("a:1$"), wxS("b:2$"), wxS("c:3$"), wxS("d:4$")};
+  BuildTree(before);
+  g_ws->SetSelection(NthCell(1), NthCell(2));
+  g_ws->MergeCells();
+  const std::vector<wxString> merged =
+    {wxS("a:1$"), wxS("b:2$\nc:3$"), wxS("d:4$")};
+  REQUIRE(CellTexts() == merged);
+  g_ws->SetActiveCell(nullptr);
+  REQUIRE(g_ws->TreeUndo());
+  CHECK(CellTexts() == before);
+  REQUIRE(g_ws->TreeRedo());
+  CHECK(CellTexts() == merged);
+}
+
+SCENARIO("Merging leaves alone what it can't merge") {
+  const std::vector<wxString> before = {wxS("a:1$"), wxS("b:2$"), wxS("c:3$")};
+  BuildTree(before);
+  WHEN("only one cell is selected") {
+    g_ws->SetSelection(NthCell(0), NthCell(0));
+    g_ws->MergeCells();
+    CHECK(CellTexts() == before);
+  }
+  WHEN("Maxima works on one of the cells") {
+    g_ws->SetWorkingGroup(NthCell(1));
+    g_ws->SetSelection(NthCell(0), NthCell(1));
+    g_ws->MergeCells();
+    CHECK(CellTexts() == before);
+    g_ws->SetWorkingGroup(nullptr);
+  }
+}
+
+SCENARIO("Pasting cells replaces the selected ones and can be undone") {
+  auto copyLast = [] {
+    g_ws->SetSelection(NthCell(CellCount() - 1), NthCell(CellCount() - 1));
+    REQUIRE(g_ws->CopyCells());
+  };
+  const std::vector<wxString> before =
+    {wxS("a:1$"), wxS("b:2$"), wxS("c:3$"), wxS("new")};
+  BuildTree(before);
+  copyLast();
+
+  WHEN("cells in the middle are selected") {
+    g_ws->SetSelection(NthCell(1), NthCell(2));
+    g_ws->PasteFromClipboard();
+    CHECK(CellTexts() ==
+          std::vector<wxString>{wxS("a:1$"), wxS("new"), wxS("new")});
+    REQUIRE(g_ws->TreeUndo());
+    CHECK(CellTexts() == before);
+  }
+  WHEN("the first cell is selected") {
+    g_ws->SetSelection(NthCell(0), NthCell(0));
+    g_ws->PasteFromClipboard();
+    CHECK(CellTexts() == std::vector<wxString>{wxS("new"), wxS("b:2$"),
+                                               wxS("c:3$"), wxS("new")});
+  }
+  WHEN("everything is selected") {
+    g_ws->SetSelection(NthCell(0), NthCell(3));
+    g_ws->PasteFromClipboard();
+    CHECK(CellTexts() == std::vector<wxString>{wxS("new")});
+    REQUIRE(g_ws->TreeUndo());
+    CHECK(CellTexts() == before);
+  }
+  WHEN("the worksheet is empty") {
+    g_ws->DeleteRegion(NthCell(0), NthCell(3));
+    g_ws->TreeUndo_ClearBuffers();
+    g_ws->SetSaved(true);
+    REQUIRE(CellCount() == 0);
+    g_ws->PasteFromClipboard();
+    CHECK(CellTexts() == std::vector<wxString>{wxS("new")});
+    CHECK_FALSE(g_ws->IsSaved());
+    REQUIRE(g_ws->TreeUndo());
+    CHECK(CellCount() == 0);
+  }
+}
+
+SCENARIO("A section can't be moved while that isn't possible") {
+  BuildTree({});
+  AppendCell(GC_TYPE_SECTION, wxS("section"));
+  AppendCell(GC_TYPE_CODE, wxS("a:1$"));
+  AppendCell(GC_TYPE_SECTION, wxS("section 2"));
+  const auto before = CellTexts();
+  WHEN("it would be moved into itself") {
+    g_ws->TOCdnd(NthCell(0), NthCell(1));
+    CHECK(CellTexts() == before);
+  }
+  WHEN("Maxima works on a cell in it") {
+    g_ws->SetWorkingGroup(NthCell(1));
+    g_ws->TOCdnd(NthCell(0), NthCell(2));
+    g_ws->SetWorkingGroup(nullptr);
+    CHECK(CellTexts() == before);
+  }
+}
+
 SCENARIO("Changing a cell's text is undoable") {
   GIVEN("a worksheet with one cell") {
     BuildTree({wxS("orig$")});
@@ -220,6 +368,79 @@ SCENARIO("Ctrl+Z after converting the active cell's type restores it") {
       }
     }
   }
+}
+
+namespace {
+//! Two sections with a subsection and a code cell each, the first one folded
+GroupCell *BuildFoldedSection() {
+  g_ws->ClearDocument();
+  GroupCell *section = AppendCell(GC_TYPE_SECTION, wxS("One"));
+  AppendCell(GC_TYPE_SUBSECTION, wxS("Sub"));
+  AppendCell(GC_TYPE_CODE, wxS("a:1$"));
+  AppendCell(GC_TYPE_SECTION, wxS("Two"));
+  AppendCell(GC_TYPE_CODE, wxS("b:2$"));
+  section->Fold();
+  g_ws->TreeUndo_ClearBuffers();
+  return section;
+}
+} // namespace
+
+SCENARIO("Converting a folded heading keeps the cells folded away below it") {
+  GroupCell *section = BuildFoldedSection();
+  const int folded = CellCount();
+  g_ws->SetCellStyle(section, GC_TYPE_TITLE);
+  CHECK(CellCount() == folded + 2);
+  const auto texts = CellTexts();
+  CHECK(std::count(texts.begin(), texts.end(), wxString(wxS("Sub"))) == 1);
+  CHECK(std::count(texts.begin(), texts.end(), wxString(wxS("a:1$"))) == 1);
+}
+
+SCENARIO("Moving a folded section in moves the headings folded away in it, too") {
+  GroupCell *section = BuildFoldedSection();
+  REQUIRE(g_ws->SectioningMoveIn(section));
+  std::vector<GroupType> headings;
+  for (GroupCell *g = g_ws->GetTree(); g; g = g->GetNext())
+    if (g->IsHeading())
+      headings.push_back(g->GetGroupType());
+  CHECK(headings == std::vector<GroupType>{GC_TYPE_SUBSECTION, GC_TYPE_SUBSUBSECTION,
+                                           GC_TYPE_SECTION});
+}
+
+SCENARIO("Merging cells doesn't delete what is folded away below them") {
+  GroupCell *first = BuildFoldedSection();
+  GroupCell *second = first->GetNext();
+  WHEN("the first of the cells is a folded heading") {
+    const auto before = CellTexts();
+    g_ws->SetSelection(first, second);
+    g_ws->MergeCells();
+    THEN("they aren't merged") {
+      CHECK(CellTexts() == before);
+      CHECK(first->GetHiddenTree());
+    }
+  }
+  WHEN("the last of the cells is a folded heading") {
+    first->Unfold();
+    second = g_ws->GetTree();
+    while (second->GetEditable()->GetValue() != wxS("Two"))
+      second = second->GetNext();
+    second->Fold();
+    g_ws->SetSelection(second->GetPrevious(), second);
+    g_ws->MergeCells();
+    THEN("its cells follow the merged cell") {
+      const auto texts = CellTexts();
+      REQUIRE(!texts.empty());
+      CHECK(texts.back() == wxS("b:2$"));
+    }
+  }
+}
+
+SCENARIO("Converting a cell Maxima is working on doesn't duplicate it") {
+  BuildTree({wxS("a:1$"), wxS("b:2$")});
+  const auto before = CellTexts();
+  g_ws->SetWorkingGroup(NthCell(CellCount() - 1));
+  g_ws->SetCellStyle(NthCell(CellCount() - 1), GC_TYPE_TEXT);
+  g_ws->SetWorkingGroup(nullptr);
+  CHECK(CellTexts() == before);
 }
 
 SCENARIO("SetCellStyle refuses to convert an image cell") {
@@ -384,6 +605,20 @@ SCENARIO("Folding a section is undoable and redoable (GH #266)") {
       }
     }
   }
+}
+
+SCENARIO("The last cell is the last visible one after folding and unfolding") {
+  g_ws->ClearDocument();
+  AppendCell(GC_TYPE_CODE, wxS("top:1$"));
+  GroupCell *section = AppendCell(GC_TYPE_SECTION, wxS("A section"));
+  GroupCell *child = AppendCell(GC_TYPE_CODE, wxS("child:2$"));
+  REQUIRE(g_ws->GetLastCellInWorksheet() == child);
+  g_ws->ToggleFold(section);
+  // It used to stay the hidden cell, so cells appended to the worksheet were
+  // hidden, too.
+  CHECK(g_ws->GetLastCellInWorksheet() == section);
+  g_ws->ToggleFold(section);
+  CHECK(g_ws->GetLastCellInWorksheet() == child);
 }
 
 SCENARIO("Unfolding a section is undoable and redoable (GH #266)") {
@@ -570,6 +805,7 @@ int main(int argc, char **argv) {
   g_bmp = new wxBitmap(400, 400);
   g_dc = new wxMemoryDC();
   g_dc->SelectObject(*g_bmp);
+  wxInitAllImageHandlers(); // for the PNG on the clipboard
   g_cfg = new Configuration(g_dc);
   g_cfg->SetZoomFactor(1.0);
   auto *frame = new wxFrame(nullptr, wxID_ANY, wxS("test"));

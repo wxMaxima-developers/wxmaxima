@@ -42,6 +42,7 @@ DigitCell::DigitCell(GroupCell *group, const DigitCell &cell)
   : DigitCell(group, cell.m_configuration, cell.m_text, cell.GetTextStyle()) {
   m_displayedText = cell.m_text;
   m_numberDigits = cell.m_numberDigits;
+  CopyCommonData(cell);
 }
 
 DEFINE_CELL(DigitCell)

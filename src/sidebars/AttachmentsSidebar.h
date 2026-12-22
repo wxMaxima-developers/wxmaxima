@@ -34,11 +34,13 @@
 #include <wx/stattext.h>
 #include <wx/timer.h>
 #include <cstddef>
+#include <memory>
 #include <vector>
 
 class Cell;
 class Configuration;
 class GroupCell;
+class Image;
 class Worksheet;
 class ThumbnailGrid;
 
@@ -216,7 +218,7 @@ public:
 
   /*! Does what a context menu entry does, for entry n
 
-    eturn false if it couldn't, for example because the entry's cell has
+    \return false if it couldn't, for example because the entry's cell has
             been deleted since the menu was opened.
   */
   bool DoAction(Kind kind, long n, Action action);
@@ -263,6 +265,10 @@ private:
   {
     CellPtr<GroupCell> group;
     CellPtr<Cell> cell;
+    /*! What the cell showed when it was listed (still images only)
+
+      "Reload Image" and "Change Image" give the same cell another image. */
+    std::weak_ptr<Image> image;
     //! The thumbnail, if rendered (images only)
     wxBitmap thumbnail;
     //! The label below the thumbnail (images only)

@@ -37,6 +37,7 @@
 #include <wx/log.h>
 
 #include "Configuration.h"
+#include "RegexSearch.h"
 #include "worksheet/Worksheet.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
@@ -264,13 +265,102 @@ SCENARIO("Repeated searches cycle through the matches inside one editor") {
     REQUIRE(g_ws->GetActiveCell() == first->GetEditable());
     REQUIRE(g_ws->GetActiveCell()->GetCaretPosition() > firstMatchPos);
 
-    // Quirk, pinned as-is: after the last occurrence the search does NOT
-    // wrap back to the part of the start group that lies before the cursor -
-    // the wrap-around loop stops when it reaches the start group again.
-    THEN("past the last occurrence the search reports no further match") {
-      REQUIRE_FALSE(g_ws->FindNext(wxS("alpha_"), true, true, true, true, false));
+    // This used to be reported as "No matches found!": the search stopped
+    // when it came round to the group it had started in, without looking at
+    // the part of it that lies before the cursor.
+    THEN("past the last occurrence the search wraps to the first one") {
+      REQUIRE(g_ws->FindNext(wxS("alpha_"), true, true, true, true, false));
+      REQUIRE(g_ws->GetActiveCell() == first->GetEditable());
+      REQUIRE(g_ws->GetActiveCell()->GetCaretPosition() == firstMatchPos);
     }
   }
+  THEN("searching up from the first occurrence wraps to the last one") {
+    REQUIRE(g_ws->FindNext(wxS("alpha_"), false, true, true, true, false));
+    REQUIRE(g_ws->GetActiveCell() == first->GetEditable());
+    REQUIRE(g_ws->GetActiveCell()->SelectionLeft() > firstMatchPos);
+  }
+  THEN("text that isn't there still isn't found") {
+    REQUIRE_FALSE(g_ws->FindNext(wxS("nowhere"), true, true, true, true, false));
+    REQUIRE_FALSE(g_ws->FindNext(wxS("nowhere"), false, true, true, true, false));
+  }
+}
+
+SCENARIO("Repeated regex searches visit every match once") {
+  g_ws->ClearDocument();
+  GroupCell *group = AppendCodeGroup(wxS("aaa b aa c"), wxS("output"), nullptr);
+  EditorCell *editor = group->GetEditable();
+  g_ws->SetActiveCell(editor);
+
+  // The part of a match behind its first letter used to be found as the next
+  // match, and a cursor behind the first character lost the match right at it.
+  THEN("they do so downwards") {
+    editor->CursorPosition(0);
+    REQUIRE(g_ws->FindNext_Regex(wxS("a+"), true, true, false, false));
+    CHECK(editor->GetSelectionString() == wxS("aaa"));
+    REQUIRE(g_ws->FindNext_Regex(wxS("a+"), true, true, false, false));
+    CHECK(editor->GetSelectionString() == wxS("aa"));
+    CHECK(editor->SelectionLeft() == 6);
+  }
+  THEN("a match right at the cursor is found") {
+    editor->CursorPosition(4);
+    REQUIRE(g_ws->FindNext_Regex(wxS("[bc]"), true, true, false, false));
+    CHECK(editor->SelectionLeft() == 4);
+  }
+  THEN("they do so upwards") {
+    editor->CaretToEnd();
+    REQUIRE(g_ws->FindNext_Regex(wxS("a+"), false, true, false, false));
+    CHECK(editor->SelectionLeft() == 6);
+    REQUIRE(g_ws->FindNext_Regex(wxS("a+"), false, true, false, false));
+    CHECK(editor->SelectionLeft() == 0);
+    CHECK(editor->SelectionRight() == 3);
+  }
+}
+
+SCENARIO("RegexSearch copes with anchors and with matches of length 0") {
+  const wxString text = wxS("ab ab");
+  THEN("^ and $ mean the ends of the text, not of the part searched") {
+    RegexSearch start(wxS("^ab"));
+    CHECK(start.FindNext(text, 0).Found());
+    CHECK_FALSE(start.FindNext(text, 3).Found());
+    CHECK(start.FindNext_Reverse(text, 5).GetStart() == 0);
+    RegexSearch end(wxS("ab$"));
+    CHECK(end.FindNext_Reverse(text, 5).GetStart() == 3);
+    CHECK_FALSE(end.FindNext_Reverse(text, 2).Found());
+  }
+  THEN("searching backwards for something that can be empty ends") {
+    // This never returned.
+    RegexSearch maybeEmpty(wxS("x*"));
+    CHECK(maybeEmpty.FindNext_Reverse(text, 5).Found());
+  }
+  THEN("Replace() returns where the replacement is, and only replaces there") {
+    RegexSearch letters(wxS("[a-z]+"));
+    wxString changed = text;
+    const RegexSearch::Match match = letters.Replace(&changed, 0, wxS("longer"));
+    CHECK(changed == wxS("longer ab"));
+    CHECK(match.GetEnd() == 6);
+    CHECK_FALSE(letters.Replace(&changed, 6, wxS("x")).Found());
+    CHECK(changed == wxS("longer ab"));
+  }
+}
+
+SCENARIO("Replacing without a match selected changes nothing") {
+  // "Replace" searches for the next match afterwards. Pressing it once more
+  // after the last one had been replaced inserted the new text at the cursor.
+  GroupCell *first = BuildDocument();
+  const wxString before = first->GetEditable()->GetValue();
+  g_ws->SetActiveCell(first->GetEditable());
+  first->GetEditable()->CursorPosition(3);
+  g_ws->Replace(wxS("alpha"), wxS("delta"), true);
+  CHECK(first->GetEditable()->GetValue() == before);
+}
+
+SCENARIO("Replacing a regex match marks the cell as changed") {
+  GroupCell *first = BuildDocument();
+  REQUIRE(g_ws->FindNext_Regex(wxS("alpha_[a-z]+"), true, true, false, false));
+  first->GetEditable()->ContainsChanges(false);
+  g_ws->Replace_RegEx(wxS("alpha_[a-z]+"), wxS("x"));
+  CHECK(first->GetEditable()->GetValue().StartsWith(wxS("x")));
+  CHECK(first->GetEditable()->ContainsChanges());
 }
 
 SCENARIO("A regex search finds matches in editors and outputs") {

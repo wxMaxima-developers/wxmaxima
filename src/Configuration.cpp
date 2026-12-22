@@ -311,8 +311,10 @@ void Configuration::ResetAllToDefaults() {
 #else
   // see https://docs.wxwidgets.org/3.0/classwx_mime_types_manager.html
   auto *manager = wxTheMimeTypesManager;
-  wxFileType *filetype = manager->GetFileTypeFromExtension("html");
-  m_helpBrowserUserLocation = filetype->GetOpenCommand({});
+  // Null if no program is registered for HTML files.
+  const std::unique_ptr<wxFileType> filetype(manager->GetFileTypeFromExtension("html"));
+  if (filetype)
+    m_helpBrowserUserLocation = filetype->GetOpenCommand({});
 #endif
 
   m_TeXExponentsAfterSubscript = false;
@@ -686,6 +688,18 @@ wxString Configuration::FindProgram(const wxString &location) {
   return wxEmptyString;
 }
 
+wxEnvVariableHashMap Configuration::MaximaEnvironment() const {
+  // wxGetEnvMap() overwrites what already is in the map, so it has to be first.
+  wxEnvVariableHashMap environment;
+  if (!wxGetEnvMap(&environment))
+    wxLogMessage(wxS("Could not read wxMaxima's own environment variables."));
+  if (!GetMaximaLang().IsEmpty())
+    environment[wxS("LANG")] = GetMaximaLang();
+  for (const auto &[name, value] : m_maximaEnvVars)
+    environment[name] = value;
+  return environment;
+}
+
 void Configuration::ReadConfig() {
   RecalculateForce();
   wxConfigBase *config = wxConfig::Get();
@@ -940,13 +954,14 @@ void Configuration::ReadConfig() {
     m_maximaUserLocation = Dirstructure::Get()->MaximaDefaultLocation();
 
 
+  // Clamped after reading it: the file may hold anything.
   long showLabelChoice = static_cast<long>(m_showLabelChoice);
-  if(static_cast<long>(m_showLabelChoice) < 0)
-    m_showLabelChoice = labels_automatic;
-  if(m_showLabelChoice >= labels_invalidSelection)
-    m_showLabelChoice = labels_none;
   config->Read(wxS("showLabelChoice"), &showLabelChoice);
-  m_showLabelChoice = (showLabels)showLabelChoice;
+  if (showLabelChoice < labels_automatic)
+    showLabelChoice = labels_automatic;
+  if (showLabelChoice >= labels_invalidSelection)
+    showLabelChoice = labels_none;
+  m_showLabelChoice = static_cast<showLabels>(showLabelChoice);
 
 
 
@@ -1458,12 +1473,14 @@ wxString Configuration::MaximaDefaultLocation() {
 
 void Configuration::ReadStyles(const wxString &file) {
   RecalculateForce();
+  std::unique_ptr<wxConfigBase> fileConfig;
   wxConfigBase *config = nullptr;
   if (file == wxEmptyString)
     config = wxConfig::Get();
   else {
     wxFileInputStream str(file);
-    config = new wxFileConfig(str);
+    fileConfig = std::make_unique<wxFileConfig>(str);
+    config = fileConfig.get();
   }
 
 

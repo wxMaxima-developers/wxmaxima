@@ -66,6 +66,7 @@ void DiffCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open = std::make_unique<TextCell>(m_group, m_configuration, "diff(");
+  static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_comma = std::make_unique<TextCell>(m_group, m_configuration, ",");
   m_close = std::make_unique<TextCell>(m_group, m_configuration, ")");
 }
@@ -121,7 +122,7 @@ wxString DiffCell::ToString() const {
   wxString s = wxS("'diff(");
   if (tmp != nullptr)
     s += tmp->ListToString();
-  s += m_diffCell->ListToString();
+  s += wxS(",") + m_diffCell->ListToString();
   s += wxS(")");
 
   // If we use the 1st derivation we can do without the trailing ",1":
@@ -137,7 +138,7 @@ wxString DiffCell::ToMatlab() const {
   wxString s = wxS("'diff(");
   if (tmp != nullptr)
     s += tmp->ListToMatlab();
-  s += m_diffCell->ListToMatlab();
+  s += wxS(",") + m_diffCell->ListToMatlab();
   s += wxS(")");
   return s;
 }
@@ -146,8 +147,9 @@ wxString DiffCell::ToTeX() const {
   wxString diff = m_diffCell->ListToTeX();
   wxString function = m_baseCell->ListToTeX();
 
+  // The fraction's "d"s are the upright d TextCell::ToTeX() writes for them
   if (m_configuration->UsePartialForDiff())
-    diff.Replace(wxS("\\frac{d}{d"), wxS("\\frac{\\partial}{\\partial"));
+    diff.Replace(wxS("\\mathrm{d}"), wxS("\\partial "));
 
   wxString s = diff + function;
   return s;

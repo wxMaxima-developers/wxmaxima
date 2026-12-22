@@ -63,12 +63,9 @@ private:
   bool m_isRegex = false;
   //! Under which name can this control save its settings to the configuration?
   wxString m_configName;
-  wxString m_oldRegex;
   wxRegEx m_regex;
-  enum class RegexInputState : int8_t { empty, invalid, valid };
-  //! The state of the regex in the regex entry control
-  RegexInputState m_regexInputState = RegexInputState::empty;
-  RegexInputState GetNewRegexInputState() const;
+  //! Compiles the regex, if we search for one, and shows if it is valid
+  void UpdateRegex();
   //! The tooltip that is displayed if the regex cannot be interpreted
   static wxString RegexTooltip_error;
   //! The tooltip that is displayed if we don't make a regex, but a text search

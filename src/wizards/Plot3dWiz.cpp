@@ -21,6 +21,8 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Plot3dWiz.h"
+#include "FileOpenKind.h"
+#include "MaximaArguments.h"
 
 #include <wx/artprov.h>
 #include <wx/config.h>
@@ -108,7 +110,7 @@ void Plot3DWiz::set_properties() {
 
   button_3->SetToolTip(_("Browse"));
 
-  bool pm3dValue;
+  bool pm3dValue = false;
 #if defined __WXMSW__
   button_1->SetDefault();
   pm3dValue = true;
@@ -198,140 +200,49 @@ void Plot3DWiz::SetValue(const wxString& s) {
   text_ctrl_1->SetSelection(-1, -1);
 }
 
-void Plot3DWiz::Parse(wxString s) {
-  int depth = 0;
-  wxString curr;
-  s = s.SubString(7, s.Length());
-  wxString::const_iterator it = s.begin();
-  // Function to plot
-  if (it != s.end() && *it == '[') {
-    do {
-      if (it == s.end())
-        break;
-      if (*it == '[') {
-        depth++;
-        if (depth > 1)
-          curr += *it;
-      } else if (*it == ']') {
-        depth--;
-        if (depth > 0)
-          curr += *it;
-      } else
-        curr += *it;
-      ++it;
-    } while (depth > 0);
-  } else {
-    while (it != s.end() && *it != ',') {
-      curr += *it;
-      ++it;
-    }
-  }
-  text_ctrl_1->SetValue(curr);
-  // Independent variable 1
-  while (it != s.end() && *it != '[')
-    ++it;
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ',') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_2->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ',') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_3->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ']') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_4->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  // Independent variable 2
-  while (it != s.end() && *it != '[')
-    ++it;
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ',') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_5->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ',') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_6->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  curr.Clear();
-  while (it != s.end() && *it != ']') {
-    curr += *it;
-    ++it;
-  }
-  text_ctrl_7->SetValue(curr);
-  if (it != s.end())
-    ++it;
-  // Optional parameters
-  while (it != s.end()) {
-    if (*it == '[') {
-      ++it;
-      curr.Clear();
-      while (it != s.end() && *it != ',') {
-        curr += *it;
-        ++it;
-      }
-      curr.Trim();
-      curr.Trim(false);
-      if (curr == wxS("gnuplot_postamble")) {
-        while (it != s.end() && *it != '"')
-          ++it;
-        if (it != s.end())
-          ++it;
-        curr.Clear();
-        while (it != s.end() && *it != '"') {
-          curr += *it;
-          ++it;
-        }
-        combo_box_2->SetValue(curr);
-      } else if (curr == wxS("gnuplot_out_file")) {
-        while (it != s.end() && *it != '"')
-          ++it;
-        if (it != s.end())
-          ++it;
-        curr.Clear();
-        while (it != s.end() && *it != '"') {
-          curr += *it;
-          ++it;
-        }
-        text_ctrl_10->SetValue(curr);
-      } else if (curr == wxS("gnuplot_pm3d")) {
-        curr.Clear();
-        while (it != s.end() && *it != ']') {
-          curr += *it;
-          ++it;
-        }
-        if (curr.Find(wxS("true")) > -1)
-          check_box_1->SetValue(true);
-        else if (curr.Find(wxS("false")) > -1)
-          check_box_1->SetValue(false);
+void Plot3DWiz::Parse(const wxString &s) {
+  combo_box_1->SetValue(_("default"));
+
+  const std::vector<wxString> arguments = wxm::CallArguments(s);
+  if (arguments.empty())
+    return;
+  // What to plot: GetValue() puts the brackets of a list back.
+  const wxString &functions = arguments.front();
+  text_ctrl_1->SetValue(wxm::IsMaximaList(functions)
+                          ? functions.Mid(1, functions.Length() - 2)
+                          : functions);
+
+  int ranges = 0;
+  for (size_t i = 1; i < arguments.size(); ++i) {
+    const std::vector<wxString> option = wxm::ListElements(arguments[i]);
+    if (option.empty())
+      continue;
+    const wxString &name = option[0];
+    if (option.size() == 2) {
+      if (name == wxS("gnuplot_postamble"))
+        combo_box_2->SetValue(wxm::UnquoteMaximaString(option[1]));
+      else if (name == wxS("gnuplot_out_file"))
+        text_ctrl_10->SetValue(wxm::UnquoteMaximaString(option[1]));
+      else if (name == wxS("plot_format"))
+        combo_box_1->SetValue(option[1]);
+      else if (name == wxS("gnuplot_pm3d"))
+        check_box_1->SetValue(option[1] == wxS("true"));
+    } else if (option.size() == 3) {
+      if (name == wxS("grid")) {
+        text_ctrl_8->SetValue(option[1]);
+        text_ctrl_9->SetValue(option[2]);
+      } else if (ranges == 0) {
+        text_ctrl_2->SetValue(name);
+        text_ctrl_3->SetValue(option[1]);
+        text_ctrl_4->SetValue(option[2]);
+        ++ranges;
+      } else if (ranges == 1) {
+        text_ctrl_5->SetValue(name);
+        text_ctrl_6->SetValue(option[1]);
+        text_ctrl_7->SetValue(option[2]);
+        ++ranges;
       }
     }
-    if (it != s.end())
-      ++it;
   }
 }
 
@@ -343,7 +254,8 @@ wxString Plot3DWiz::GetValue() {
   wxString file = text_ctrl_10->GetValue();
   int xg = text_ctrl_8->GetValue();
   int yg = text_ctrl_9->GetValue();
-  if (pl.Contains(wxS(", ")))
+  // Not Contains(","): f(x,y) is one function, not a list of them.
+  if (wxm::SplitAtCommas(pl).size() > 1)
     pl = wxS("[") + pl + wxS("]");
   s += pl;
   s += wxS(", [");
@@ -373,7 +285,7 @@ wxString Plot3DWiz::GetValue() {
 #endif
 
   if (p.Length() > 0)
-    s += wxS(",\n [gnuplot_postamble, \"") + p + wxS("\"]");
+    s += wxS(",\n [gnuplot_postamble, ") + wxm::MaximaStringLiteral(p) + wxS("]");
   if (file.Length()) {
     s += wxS(",\n [gnuplot_term, ps]");
 #if defined(__WXMSW__)
@@ -382,7 +294,7 @@ wxString Plot3DWiz::GetValue() {
 
     if (file.Right(4) != wxS(".eps") && file.Right(3) != wxS(".ps"))
       file = file + wxS(".eps");
-    s += wxS(",\n [gnuplot_out_file, \"") + file + wxS("\"]");
+    s += wxS(",\n [gnuplot_out_file, ") + wxm::MaximaStringLiteral(file) + wxS("]");
   } else if (f == _("inline"))
     s = wxS("wx") + s;
 

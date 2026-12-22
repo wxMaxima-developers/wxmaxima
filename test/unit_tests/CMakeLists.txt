@@ -184,6 +184,9 @@ add_test(WizardHelpKeywords test_WizardHelpKeywords)
 add_executable(test_WizardCatalog test_WizardCatalog.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
 target_include_directories(test_WizardCatalog PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
 target_link_libraries(test_WizardCatalog PRIVATE ${wxWidgets_LIBRARIES})
+# The wizards that aren't in the catalog are checked in the source itself.
+target_compile_definitions(test_WizardCatalog PRIVATE
+    WXM_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src")
 add_test(WizardCatalog test_WizardCatalog)
 
 # Every id of EventIDs' id ranges stays reserved after the menu using it is
@@ -263,6 +266,22 @@ target_include_directories(test_WheelSteps PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(test_WheelSteps PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME WheelSteps
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WheelSteps>")
+
+# The CPU time of the Maxima process, from the text in /proc/<pid>/stat
+add_executable(test_ProcStat
+    test_ProcStat.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_ProcStat PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_ProcStat PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME ProcStat
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ProcStat>")
+
+# What Maxima's process writes to its stdout and stderr
+add_executable(test_MaximaConsole
+    test_MaximaConsole.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_MaximaConsole PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_MaximaConsole PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME MaximaConsole
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MaximaConsole>")
 
 # What wxMaxima logs before its log window exists is held by wxm::EarlyLog
 # instead of wxWidgets' default wxLogGui, which showed it in a modal message
@@ -577,6 +596,15 @@ target_include_directories(test_wxMathMLCmd PRIVATE
 target_link_libraries(test_wxMathMLCmd PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME wxMathMLCmd
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_wxMathMLCmd>")
+
+# The indentation of wrapped code, which is asked for line by line
+add_executable(test_CodeIndentation
+    test_CodeIndentation.cpp ${CMAKE_SOURCE_DIR}/src/CodeIndentation.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_CodeIndentation PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_CodeIndentation PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME CodeIndentation
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_CodeIndentation>")
 
 # Link detection in text cells (GH #2396) is a pure string function shared by
 # the display and the HTML/LaTeX exporters, so it is tested directly.
@@ -1022,6 +1050,16 @@ if(TARGET wxmTestApp)
     add_test(NAME Attachments
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Attachments>")
 
+    # Damaged or hostile images, animations and labels in a worksheet
+    add_executable(test_WorksheetImages
+        test_WorksheetImages.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_WorksheetImages PUBLIC cxx_std_20)
+    target_link_libraries(test_WorksheetImages PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME WorksheetImages
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetImages>")
+
     # GH #794: a middle-click pastes the primary selection, not the Ctrl+C
     # clipboard. Uses the real clipboard, so it needs a display.
     add_executable(test_PrimarySelectionPaste
@@ -1094,6 +1132,17 @@ if(TARGET wxmTestApp)
     add_test(NAME WorksheetFind
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetFind>")
 
+    # The find pane's settings: what is changed in the dialog survives the
+    # dockable pane going away after it.
+    add_executable(test_FindReplacePane
+        test_FindReplacePane.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_FindReplacePane PUBLIC cxx_std_20)
+    target_link_libraries(test_FindReplacePane PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME FindReplacePane
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_FindReplacePane>")
+
     # Pins Worksheet::TOCdnd() (the table of contents sidebar's drag-and-drop
     # reorder, GH #1524) and TableOfContents::ClampDropIndex(): a chapter
     # moves as a whole (taking its own content and nested sub-headings with
@@ -1157,12 +1206,21 @@ if(TARGET wxmTestApp)
     add_test(NAME HelpBrowserContent
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_HelpBrowserContent>")
 
+    # The Unicode and the draw sidebar
+    add_executable(test_InputSidebars
+        test_InputSidebars.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_InputSidebars PUBLIC cxx_std_20)
+    target_link_libraries(test_InputSidebars PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME InputSidebars
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_InputSidebars>")
+
     # Pins McpTools (src/mcp/McpTools.h), the MCP server's read-only
     # "worksheet context" tools: listing/reading cells, the table of
     # contents, whole sections, and the Variables sidebar's watchlist,
-    # against a real headless Worksheet/Variablespane. The HTTP/JSON-RPC
-    # transport itself (McpServer) was verified live instead (see the
-    # wxmaxima-ai-tools skill).
+    # against a real headless Worksheet/Variablespane. See test_McpServer for the
+    # transport.
     add_executable(test_McpTools
         test_McpTools.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
         $<TARGET_OBJECTS:wxmTestApp>)
@@ -1171,6 +1229,30 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME McpTools
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpTools>")
+
+    # The MCP server's transport: malformed requests, long answers
+    add_executable(test_McpServer
+        test_McpServer.cpp NativeRecv.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    set_source_files_properties(NativeRecv.cpp
+        PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
+    target_compile_features(test_McpServer PUBLIC cxx_std_20)
+    target_link_libraries(test_McpServer PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    if(WIN32)
+        target_link_libraries(test_McpServer PRIVATE ws2_32)
+    endif()
+    add_test(NAME McpServer
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpServer>")
+    # The files wxMaxima autosaves unsaved worksheets to
+    add_executable(test_PrivateTempFile
+        test_PrivateTempFile.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PrivateTempFile PUBLIC cxx_std_20)
+    target_link_libraries(test_PrivateTempFile PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PrivateTempFile
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PrivateTempFile>")
 
     # Pins the "add cells to the evaluation queue" behavior (which visible code
     # cells each Add*ToEvaluationQueue enqueues, and where the h-caret lands)
@@ -1490,6 +1572,15 @@ if(TARGET wxmTestApp)
     add_test(NAME BreakUpCells
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_BreakUpCells>")
 
+    add_executable(test_CellExports
+        test_CellExports.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_CellExports PUBLIC cxx_std_20)
+    target_link_libraries(test_CellExports PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME CellExports
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_CellExports>")
+
     # Building cells from Maxima's XML: attributes read in one pass, and the
     # automatic tooltips still found after their checks were narrowed.
     add_executable(test_CellBuilding
@@ -1592,6 +1683,16 @@ if(TARGET wxmTestApp)
     add_test(NAME GreekSidebar
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_GreekSidebar>")
 
+    # What the history and the variables sidebar and their filter field do
+    add_executable(test_Sidebars
+        test_Sidebars.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_Sidebars PUBLIC cxx_std_20)
+    target_link_libraries(test_Sidebars PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME Sidebars
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Sidebars>")
+
     # Keyboard shortcuts for sidebar symbols (GH #2578): the configuration
     # dialogue's table, the shortcut dialog and the worksheet typing a
     # symbol when its shortcut is pressed.
@@ -1641,6 +1742,16 @@ if(TARGET wxmTestApp)
     add_test(NAME CsvWiz
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_CsvWiz>")
 
+    # Quotes in the strings of a plot command survive the plot wizards.
+    add_executable(test_PlotWiz
+        test_PlotWiz.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PlotWiz PUBLIC cxx_std_20)
+    target_link_libraries(test_PlotWiz PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PlotWiz
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PlotWiz>")
+
     # Guards the declarative variable-to-menu-items table (MaximaMenuSync) that
     # keeps menu check marks in sync with the option variables Maxima reports -
     # it replaced a dozen hand-written VariableAction* handlers in wxMaxima.
@@ -1680,6 +1791,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME ConfigDialogueAiTab
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ConfigDialogueAiTab>")
+
+    # The configuration dialog shows stored and imported settings.
+    add_executable(test_ConfigDialogueSettings
+        test_ConfigDialogueSettings.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_ConfigDialogueSettings PUBLIC cxx_std_20)
+    target_link_libraries(test_ConfigDialogueSettings PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME ConfigDialogueSettings
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ConfigDialogueSettings>")
 endif()
 
 # Same watchdog timeout the parent directory applies to its tests: keep a hung

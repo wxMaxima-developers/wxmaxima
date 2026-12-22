@@ -89,6 +89,8 @@ private:
   //! top is now at @p y_new_src pixels. Shared by the scrollbar handler
   //! (OnScroll) and the mouse-wheel handler.
   void SyncScrollFrom(int src_idx, int y_new_src);
+  //! Scrolls all worksheets but @p src_idx horizontally to scroll unit @p x
+  void SyncHorizontalScrollFrom(int src_idx, int x);
 
   std::vector<Worksheet *> m_worksheets;
   std::vector<std::unique_ptr<Configuration>> m_worksheetConfigurations;

@@ -43,7 +43,8 @@ public:
 
   void SetValue(const wxString& s);
 
-  void Parse(wxString s);
+  //! Reads the settings of an existing plot3d command into the controls
+  void Parse(const wxString &s);
 
   wxString GetValue();
 

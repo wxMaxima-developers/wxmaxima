@@ -159,13 +159,6 @@ FindReplacePane::FindReplacePane(wxWindow *parent, FindReplaceData *data,
   });
 }
 
-FindReplacePane::~FindReplacePane()
-{
-  wxConfig::Get()->Write(wxS("Find/Flags"), m_findReplaceData->GetFlags());
-  wxConfig::Get()->Write(wxS("Find/RegexSearch"), m_findReplaceData->GetRegexSearch());
-
-}
-
 FindReplacePane::FindReplaceData::FindReplaceData() :
   wxFindReplaceData(),
   m_regexSearch(false)
@@ -205,7 +198,7 @@ void FindReplacePane::AddToHistory(wxComboBox *combo, const wxString &key,
     return;
 
   // Move the term to the front, without duplicates, capped at m_historyLength.
-  int existing = combo->FindString(value);
+  int existing = combo->FindString(value, true);
   if (existing != wxNOT_FOUND)
     combo->Delete(existing);
   combo->Insert(value, 0);
@@ -296,8 +289,12 @@ void FindReplacePane::OnRegexSimpleChange(wxCommandEvent &event){
     m_matchCase->SetValue(true);
   else
     m_matchCase->SetValue(!!(m_findReplaceData->GetFlags() & wxFR_MATCHCASE));
+  MarkInvalidRegex();
+  // Settings are saved when the user changes them, never when the pane goes
+  // away: the dockable pane exists in every session, so saving what it still
+  // knew from the program's start undid the changes made in the dialog.
+  wxConfig::Get()->Write(wxS("Find/RegexSearch"), m_findReplaceData->GetRegexSearch());
 }
-
 
 void FindReplacePane::OnMatchCase(wxCommandEvent &event) {
   m_findReplaceData->SetFlags(
@@ -323,6 +320,10 @@ void FindReplacePane::OnSearchIn(wxCommandEvent &event) {
 void FindReplacePane::OnFindStringChange(wxCommandEvent &event) {
   event.Skip();
   m_findReplaceData->SetFindString(m_searchText->GetValue());
+  MarkInvalidRegex();
+}
+
+void FindReplacePane::MarkInvalidRegex() {
   if(m_findReplaceData->GetRegexSearch())
     {
       wxLogNull suppressor;
@@ -334,6 +335,7 @@ void FindReplacePane::OnFindStringChange(wxCommandEvent &event) {
     }
   else
     m_searchText->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT));
+  m_searchText->Refresh();
 }
 
 void FindReplacePane::OnReplaceStringChange(wxCommandEvent &WXUNUSED(event)) {

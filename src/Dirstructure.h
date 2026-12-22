@@ -70,6 +70,17 @@ public:
     if it couldn't be created (UserConfDir() unknown or unusable).
   */
   static wxString PrivateTempDir();
+  /*! Creates an empty file only the current user can read
+
+    In PrivateTempDir() or, if there is none, in the system's temporary
+    directory.
+
+    \param prefix What the file's name starts with (on MS Windows only its first
+    three characters are used)
+    \param extension The file's extension, including the dot
+    \return The file's full path, or an empty string if it can't be created.
+  */
+  static wxString CreatePrivateTempFile(const wxString &prefix, const wxString &extension);
   //! Set the directory the user stores its data in.
   static void UserConfDir(const wxString &userConfDir);
 

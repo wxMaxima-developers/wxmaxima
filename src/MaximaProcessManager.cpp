@@ -340,17 +340,13 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       m_wxMaxima.m_maximaPid = -1;
       wxLogMessage(_("Running maxima as: %s"), command);
 
-      wxEnvVariableHashMap environment;
-      environment = m_wxMaxima.m_configuration.MaximaEnvVars();
-      if (!wxGetEnvMap(&environment))
-        wxLogMessage(wxS("Could not read wxMaxima's own environment variables."));
+      wxEnvVariableHashMap environment =
+        m_wxMaxima.m_configuration.MaximaEnvironment();
       // MAXIMA_SIGNALS_THREAD is deliberately not set any more: it made an
       // SBCL or CCL Maxima on MS Windows start a thread that polls a
       // shared-memory segment for Ctrl+G. Both Lisps have threads, so they
       // open wxMaxima's own interrupt channel instead (MaximaInterruptChannel),
       // which needs neither the pid nor Maxima's winkill_lib.dll.
-      if(!Configuration::GetMaximaLang().IsEmpty())
-        environment["LANG"] = Configuration::GetMaximaLang();
       // TODO: Is this still necessary for gnuplot on MacOs?
 #if defined __WXOSX__
       environment["DISPLAY"] = ":0.0";

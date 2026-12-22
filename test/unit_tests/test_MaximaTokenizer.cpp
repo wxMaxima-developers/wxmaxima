@@ -115,6 +115,32 @@ SCENARIO("A function name split by an escaped newline is still recognized as a f
   REQUIRE(tokens[2].GetTextStyle() == TS_CODE_FUNCTION);
 }
 
+SCENARIO("Every character is tokenized, and ends up in exactly one token") {
+  Configuration cfg;
+  for (unsigned int c = 0x20; c < 0xFFFE; c++) {
+    if ((c >= 0xD800) && (c < 0xE000)) // surrogates
+      continue;
+    const wxString text = wxS("a ") + wxString(wxUniChar(c)) + wxS(" b");
+    std::size_t length = 0;
+    for (const auto &tok : MaximaTokenizer(text, &cfg).PopTokens())
+      length += tok.GetText().Length();
+    if (length != text.Length()) {
+      INFO("U+" << std::hex << c);
+      CHECK(length == text.Length());
+    }
+  }
+}
+
+SCENARIO("A backslash doesn't keep a comment from ending") {
+  // As in Maxima, which reads the 1; as a statement here.
+  Configuration cfg;
+  const auto tokens =
+    MaximaTokenizer(wxS("/* a \\*/1;"), &cfg).PopTokens();
+  REQUIRE(tokens.size() == 3);
+  CHECK(tokens[0].GetText() == wxS("/* a \\*/"));
+  CHECK(tokens[1].GetText() == wxS("1"));
+}
+
 SCENARIO("An ordinary escaped character in an identifier is unaffected by the fix") {
   // a\,b resolves to the symbol a,b (confirmed against a real Maxima) and
   // has always rendered with the backslash still visible, as a single,

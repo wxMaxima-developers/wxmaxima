@@ -126,6 +126,12 @@ public:
   //! The destructor
   ~ConfigDialogue() override;
 
+  /*! Shows the settings a file written by "Export all settings" contains
+
+    They are only stored if the user leaves the dialog with "OK". Settings the
+    file doesn't contain stay as they are.*/
+  void ImportSettings(const wxString &file);
+
   //! The export formats we support for HTML equations
   enum htmlExportFormats
   {
@@ -303,7 +309,10 @@ private:
 protected:
   wxGrid *m_maximaEnvVariables;
   void OnImport(wxCommandEvent& event);
-  static void CopyConfig(wxConfigBase *src, wxConfigBase *dst, const wxString& dir = wxS("/"));
+  /*! Appends a row to the environment variables if the last one isn't empty
+
+    The empty row is where the user enters a new variable.*/
+  void EnsureEmptyEnvRow();
   void OnReloadAll(wxCommandEvent& event);
   void OnReloadStyles(wxCommandEvent& event);
   void OnResetAllToDefaults(wxCommandEvent& event);

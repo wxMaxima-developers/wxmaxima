@@ -27,12 +27,21 @@
   until then it is an empty panel. wxMaximaFrame therefore hides it at
   startup, and if the user opens it by hand before asking for help it shows
   the manual (ShowStartPageIfEmpty()) instead of staying empty.
+
+  Don't run an event loop (wxYield()) in this test: it makes the WebKit views
+  start working, and on the CI runner GLib's "gdbus" thread then appeared,
+  whose handovers with the main thread the thread sanitizer reports as races.
 */
 
 #include <wx/app.h>
 #include <wx/frame.h>
 #include <wx/log.h>
 
+#include <wx/button.h>
+
+#include "Configuration.h"
+#include "MaximaManual.h"
+#include "dialogs/LoggingMessageDialog.h"
 #include "sidebars/HelpBrowser.h"
 
 #define CATCH_CONFIG_RUNNER
@@ -66,6 +75,30 @@ SCENARIO("The help sidebar is empty until help is put into it") {
       THEN("it shows the start page") { CHECK(s.help->HasContent()); }
     }
   }
+}
+
+SCENARIO("A topic can be chosen before the browser exists") {
+  LoggingMessageDialog::SetNonInteractive(true);
+  Configuration configuration;
+  MaximaManual manual(&configuration);
+  wxFrame *frame = new wxFrame(nullptr, wxID_ANY, wxS("help browser test"));
+  auto *help = new HelpBrowser(frame, &configuration, &manual,
+                               wxS("data:text/html,<p>start page</p>"));
+  help->SelectKeywords({wxS("first_topic"), wxS("second_topic")});
+  auto *button = dynamic_cast<wxButton *>(
+    wxWindow::FindWindowByLabel(wxS("second_topic"), help));
+  REQUIRE(button != nullptr);
+  CHECK(help->GetKeyword(button->GetId()) == wxS("second_topic"));
+  // One past the last topic
+  CHECK(help->GetKeyword(button->GetId() + 1).IsEmpty());
+
+  wxWindow *topics = button->GetParent();
+  REQUIRE(topics->IsShown());
+  wxCommandEvent click(wxEVT_BUTTON, button->GetId());
+  click.SetEventObject(button);
+  button->GetEventHandler()->ProcessEvent(click);
+  CHECK_FALSE(topics->IsShown());
+  frame->Destroy();
 }
 
 SCENARIO("The help sidebar can be shrunk wherever it is docked (GH #2711)") {

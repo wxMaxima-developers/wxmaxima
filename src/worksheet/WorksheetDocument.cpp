@@ -40,7 +40,9 @@ void WorksheetDocument::SetSaved(bool saved) {
 }
 
 GroupCell *WorksheetDocument::GetLastCell() const {
-  if (m_last)
+  // Folding hides the last cell in its heading, and unfolding adds cells behind
+  // the heading: neither goes through InsertCells(), which keeps m_last.
+  if (m_last && !m_last->GetNext() && !m_last->GetHiddenTreeParent())
     return m_last;
   GroupCell *last = m_tree.get();
   if (last)
@@ -124,15 +126,34 @@ GroupCell *WorksheetDocument::InsertCells(std::unique_ptr<GroupCell> &&cells,
   return lastOfCellsToInsert;
 }
 
+namespace {
+//! Does the working group hide in the cells folded away under this cell?
+bool HiddenTreeContains(const GroupCell &cell, const GroupCell *searched) {
+  for (const GroupCell &tmp : OnList(cell.GetHiddenTree()))
+    if ((&tmp == searched) || HiddenTreeContains(tmp, searched))
+      return true;
+  return false;
+}
+
+//! Takes a cell and all cells folded away under it out of the queue
+void RemoveFromQueue(GroupCell &cell, EvaluationQueue &queue) {
+  queue.Remove(&cell);
+  for (GroupCell &tmp : OnList(cell.GetHiddenTree()))
+    RemoveFromQueue(tmp, queue);
+}
+} // namespace
+
 bool WorksheetDocument::CanRemoveCells(GroupCell *start,
                                       const GroupCell *end) const {
   if (!start || !end)
     return false;
 
-  // We refuse deletion of a cell we are planning to evaluate
+  // We refuse deletion of a cell maxima is currently evaluating, folded away
+  // or not.
+  const GroupCell *const workingGroup = m_cellPointers.GetWorkingGroup();
   for (const GroupCell &tmp : OnList(start)) {
-    // We refuse deletion of a cell maxima is currently evaluating
-    if (&tmp == m_cellPointers.GetWorkingGroup())
+    if (workingGroup &&
+        ((&tmp == workingGroup) || HiddenTreeContains(tmp, workingGroup)))
       return false;
 
     if (&tmp == end)
@@ -150,7 +171,7 @@ std::unique_ptr<GroupCell> WorksheetDocument::RemoveCells(GroupCell *start,
   // check if chapters or sections need to be renumbered
   bool renumber = false;
   for (auto &tmp : OnList(start)) {
-    m_evaluationQueue.Remove(&tmp);
+    RemoveFromQueue(tmp, m_evaluationQueue);
 
     if (tmp.IsFoldable() || (tmp.GetGroupType() == GC_TYPE_IMAGE))
       renumber = true;
@@ -361,6 +382,11 @@ bool WorksheetDocument::CanDeleteSelection() const {
 bool WorksheetDocument::CanMergeSelection() const {
   // We cannot merge cells if not at least two cells are selected
   if (m_cellPointers.GetSelectionStart() == m_cellPointers.GetSelectionEnd())
+    return false;
+
+  // Parts of a cell's output are selected, not cells
+  if (m_cellPointers.GetSelectionStart() &&
+      (m_cellPointers.GetSelectionStart()->GetType() != MC_TYPE_GROUP))
     return false;
 
   // We cannot merge cells if we cannot delete the cells that are

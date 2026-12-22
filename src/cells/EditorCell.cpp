@@ -2317,153 +2317,11 @@ void EditorCell::ProcessEvent(wxKeyEvent &event) {
   m_displayCaret = true;
 }
 
-size_t EditorCell::GetIndentDepth(wxString text, size_t positionOfCaret) const {
+size_t EditorCell::GetIndentDepth(const wxString &text, size_t positionOfCaret) const {
   // Don't indent parenthesis that aren't part of code cells.
   if (m_type != MC_TYPE_INPUT)
     return 0;
-
-  // A list of by how many chars we need to indent the current line.
-  std::vector<size_t> indentChars;
-  indentChars.push_back(0);
-
-  wxString::const_iterator it = text.begin();
-
-  // Determine how many parenthesis this cell opens or closes before the point
-  size_t pos = 0;
-  while ((pos < positionOfCaret) && (it < text.end())) {
-    wxChar ch = *it;
-    if (ch == wxS('\\')) {
-      ++pos;
-      ++it;
-      continue;
-    }
-
-    if (ch == wxS('\"')) {
-      ++pos;
-      ++it;
-      while ((it < text.end()) && (pos < positionOfCaret) &&
-             (*it != wxS('\"'))) {
-        ++pos;
-        ++it;
-      }
-    }
-
-    if ((ch == wxS('(')) || (ch == wxS('[')) || (ch == wxS('{'))) {
-      if (indentChars.empty())
-        indentChars.push_back(4);
-      else
-        indentChars.push_back(indentChars.back() + 4);
-    }
-
-    if ((ch == wxS(')')) || (ch == wxS(']')) || (ch == wxS('}'))) {
-      if (!indentChars.empty())
-        indentChars.pop_back();
-    }
-
-    // A comma removes all extra indentation from a "do" or an "if".
-    if (ch == wxS(',')) {
-      // Discard any extra indentation from a "then" or a "do" from the last
-      // item of indentChars.
-      if (!indentChars.empty()) {
-        size_t lst;
-        indentChars.pop_back();
-        if (!indentChars.empty())
-          lst = indentChars.back() + 4;
-        else
-          lst = 0;
-        indentChars.push_back(lst);
-      }
-    }
-
-    // A semicolon or a dollar sign restarts indentation completely.
-    if ((ch == wxS(';')) || (ch == wxS('$'))) {
-      // Discard any indentation data
-      while (!indentChars.empty())
-        indentChars.pop_back();
-
-      // Start fresh with zero indentation.
-      indentChars.push_back(0);
-    }
-
-    // A "do" or an "if" increases the current indentation level by a tab.
-    if ((!wxIsalnum(ch)) || (pos == 0)) {
-      // Concatenate the current with the following two characters
-      wxString::const_iterator it2(it);
-      wxString rest(*it2);
-      ++it2;
-      if (it2 < text.end()) {
-        rest += wxString(*it2);
-        ++it2;
-        if (it2 < text.end())
-          rest += wxString(*it2);
-      }
-      // Handle a "do"
-      if (rest.StartsWith(wxS("do")) &&
-          ((rest.Length() < 3) || (!wxIsalnum(rest.at(2))))) {
-        size_t lst = 0;
-        if (!indentChars.empty()) {
-          lst = indentChars.back();
-          indentChars.pop_back();
-        }
-        indentChars.push_back(lst + 4);
-      }
-
-      // Handle a "if"
-      if (rest.StartsWith(wxS("if")) &&
-          ((rest.Length() < 3) || (!wxIsalnum(rest.at(2))))) {
-        size_t lst = 0;
-        if (!indentChars.empty()) {
-          lst = indentChars.back();
-          indentChars.pop_back();
-        }
-        indentChars.push_back(lst + 4);
-      }
-    }
-
-    if (it < text.end()) {
-      ++pos;
-      ++it;
-    }
-  }
-
-  if (it < text.end()) {
-    if ((text.at(positionOfCaret) == wxS(')')) ||
-        (text.at(positionOfCaret) == wxS(']')) ||
-        (text.at(positionOfCaret) == wxS('}'))) {
-      if (!indentChars.empty())
-        indentChars.pop_back();
-    }
-  }
-
-  size_t retval;
-  if (indentChars.empty())
-    retval = 0;
-  else
-    retval = indentChars.back();
-
-  // A fast way to get the next 5 characters
-  wxString rightOfCursor;
-  for (int i = 0; i < 5; i++) {
-    if (it >= text.end())
-      break;
-
-    rightOfCursor += *it;
-    ++it;
-  }
-
-  rightOfCursor.Trim();
-  rightOfCursor.Trim(false);
-  if (((rightOfCursor.StartsWith(wxS("else"))) ||
-       (rightOfCursor.StartsWith(wxS("then")))) &&
-      (rightOfCursor.Length() > 4) && (!(wxIsalnum(rightOfCursor.at(4)))))
-    {
-      if(retval >= 4)
-        retval -= 4;
-      else
-        retval = 0;
-    }
-
-  return retval;
+  return wxm::CodeIndentation(text).DepthAt(positionOfCaret);
 }
 
 void EditorCell::ProcessNewline(bool keepCursorAtStartOfLine) {
@@ -2731,14 +2589,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
 
       if (line < m_numberOfLines - 1) // can we go down ?
         {
-          size_t scrolllength = static_cast<size_t>(m_configuration->GetCanvasSize().y) -
-            m_charHeight;
-
-          while ((line < m_numberOfLines - 1) && (scrolllength > 0)) {
-            line++;
-            pos = XYToPosition(column, line);
-            scrolllength -= m_charHeight;
-          }
+          line = std::min(line + LinesPerPage(), m_numberOfLines - 1);
+          pos = XYToPosition(column, line);
         } else { // we can't go down. move caret to the end
         pos = m_text.Length();
       }
@@ -2780,13 +2632,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
 
       if (line > 0) // can we go up?
         {
-          size_t scrolllength = static_cast<size_t>(m_configuration->GetCanvasSize().y) - m_charHeight;
-
-          while ((line > 0) && (scrolllength > 0)) {
-            line--;
-            pos = XYToPosition(column, line);
-            scrolllength -= m_charHeight;
-          }
+          line -= std::min(line, LinesPerPage());
+          pos = XYToPosition(column, line);
         } else { // we can't move up, move to the beginning
         pos = 0;
       }
@@ -2826,7 +2673,6 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
     break;
 
   case WXK_DELETE:
-    // On windows CMD+WXK_BACK is passed to us as CMD+WXK_DELETE.
     if (!event.CmdDown()) {
       SaveValue(History::Action::removeChar);
       if (!SelectionActive()) {
@@ -2846,34 +2692,14 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
         CursorPosition(start);
       }
     } else {
-      // Ctrl+Backspace is pressed.
-
-      m_containsChanges = true;
-      m_isDirty = true;
-
-      size_t pos     = CursorPosition();
-      // Delete characters until the end of the current word or number
-      while (pos > 0 &&
-             wxIsalnum(m_text.at(pos - 1))) {
-        pos--;
-        m_text = m_text.Left(pos) +
-          m_text.SubString(pos + 1, m_text.Length());
-      }
-      // Delete Spaces, Tabs and Newlines until the next printable character
-      while (pos > 0 &&
-             wxIsspace(m_text.at(pos - 1))) {
-        pos--;
-        m_text = m_text.Left(pos) +
-          m_text.SubString(pos + 1, m_text.Length());
-      }
-
-      // If we didn't delete anything till now delete one single character.
-      if (CursorPosition() == pos) {
-        pos--;
-        m_text = m_text.Left(pos) +
-          m_text.SubString(pos + 1, m_text.Length());
-      }
-      CursorPosition(pos);
+#ifdef __WXMSW__
+      // The character MS Windows generates for Ctrl+Backspace has the code
+      // of WXK_DELETE. Only the raw code (VK_DELETE) tells the real key.
+      const bool isDeleteKey = (event.GetRawKeyCode() == 0x2E);
+#else
+      const bool isDeleteKey = true;
+#endif
+      DeleteWord(isDeleteKey);
     }
     StyleText();
     break;
@@ -2932,33 +2758,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
           }
 
         } else {
-          // Ctrl+Backspace is pressed.
-
-          m_containsChanges = true;
-          m_isDirty = true;
-
-          size_t lastpos = pos;
-          // Delete characters until the end of the current word or number
-          while (pos > 0 &&
-                 wxIsalnum(m_text.at(pos - 1))) {
-            pos--;
-            m_text = m_text.Left(pos) +
-              m_text.SubString(pos + 1, m_text.Length());
-          }
-          // Delete Spaces, Tabs and Newlines until the next printable character
-          while (pos > 0 &&
-                 wxIsspace(m_text.at(pos - 1))) {
-            pos--;
-            m_text = m_text.Left(pos) +
-              m_text.SubString(pos + 1, m_text.Length());
-          }
-
-          // If we didn't delete anything till now delete one single character.
-          if (lastpos == pos) {
-            pos--;
-            m_text = m_text.Left(pos) +
-              m_text.SubString(pos + 1, m_text.Length());
-          }
+          DeleteWord(false);
+          pos = CursorPosition();
         }
       }
       StyleText();
@@ -2971,7 +2772,10 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
       auto pos = CursorPosition();
 
       m_isDirty = true;
-      if (!FindNextTemplate(event.ShiftDown())) {
+      // A template found stays selected, so typing replaces it.
+      if (FindNextTemplate(event.ShiftDown()))
+        break;
+      {
         m_containsChanges = true;
         {
           if (SelectionActive()) {
@@ -3048,12 +2852,14 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
             if (!event.ShiftDown()) {
               // No selection and Tab was pressed without Shift: insert a
               // real tab character.
+              SaveValue();
               m_text.insert(pos, wxS("\t"));
               pos += 1;
             } else {
               // No selection and Shift+Tab: dedent by one leading tab if
               // there is one; otherwise fall back to removing up to 4
               // leading spaces, for already space-indented documents.
+              SaveValue();
               size_t start = BeginningOfLine(pos);
               if ((start < m_text.Length()) && (m_text.at(start) == wxS('\t'))) {
                 m_text.erase(start, 1);
@@ -3093,6 +2899,44 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
   }
 
   return done;
+}
+
+size_t EditorCell::LinesPerPage() const {
+  // One line less than fits the window, so one line stays visible.
+  const wxCoord lineHeight = std::max<wxCoord>(m_charHeight, 1);
+  return static_cast<size_t>(
+    std::max<wxCoord>(m_configuration->GetCanvasSize().y / lineHeight - 1, 1));
+}
+
+void EditorCell::DeleteWord(bool forward) {
+  SaveValue();
+  size_t start = SelectionLeft();
+  size_t end = SelectionRight();
+  if (!SelectionActive()) {
+    // The rest of the word or number the cursor is in, then the blanks and
+    // newlines next to it - or else a single character.
+    if (forward) {
+      while ((end < m_text.Length()) && wxIsalnum(m_text.at(end)))
+        end++;
+      while ((end < m_text.Length()) && wxIsspace(m_text.at(end)))
+        end++;
+      if ((end == start) && (end < m_text.Length()))
+        end++;
+    } else {
+      while ((start > 0) && wxIsalnum(m_text.at(start - 1)))
+        start--;
+      while ((start > 0) && wxIsspace(m_text.at(start - 1)))
+        start--;
+      if ((end == start) && (start > 0))
+        start--;
+    }
+  }
+  if (start == end)
+    return;
+  m_containsChanges = true;
+  m_isDirty = true;
+  m_text = m_text.Left(start) + m_text.Mid(end);
+  CursorPosition(start);
 }
 
 bool EditorCell::HandleOrdinaryKey(wxKeyEvent &event) {
@@ -3783,54 +3627,35 @@ bool EditorCell::IsPointInSelection(wxPoint point) {
   if ((!SelectionActive()) || !IsActive())
     return false;
 
-  wxRect rect = GetRect();
-  if (!rect.Contains(point))
+  if (!GetRect().Contains(point))
     return false;
 
-  wxString text = m_text;
+  // Ask for the very rectangles MarkSelection() highlights, instead of
+  // measuring the text a second time: that way tabs, indentation, digit
+  // gaps and right-to-left text can't make the two disagree.
   SetFont(m_configuration->GetRecalcDC());
-  // Determine the line the point would be in
-  wxPoint posInCell(point);
-  posInCell.x -= m_currentPoint.x - 2;
-  posInCell.y -= m_currentPoint.y - 2 - m_center;
-  size_t lin = LineAt(posInCell.y);
-  size_t lineStart = XYToPosition(0, lin);
-  size_t positionOfCaret = lineStart;
+  const size_t end = std::min(SelectionRight(), m_text.Length());
+  size_t pos = SelectionLeft();
+  while (pos < end) {
+    const size_t lineStart = pos;
+    while ((pos < end) && (m_text[pos] != '\n') &&
+           !((pos != lineStart) && IsSoftBreakBefore(pos)))
+      pos++;
 
-  // Find the text snippet the line we search for begins with for determining
-  // the indentation needed.
-  size_t currentLine = 1;
-  wxCoord indentPixels = 0;
+    size_t column, line;
+    PositionToXY(lineStart, &column, &line);
+    wxCoord slotTop, slotHeight;
+    LineSlotExtent(line, &slotTop, &slotHeight);
+    wxCoord width = 0;
+    const wxPoint left = SelectionLineSpan(lineStart, pos, &width);
+    if (wxRect(left.x, m_currentPoint.y - m_center + slotTop, width, slotHeight)
+          .Contains(point))
+      return true;
 
-  for (const auto &textSnippet : m_styledText) {
-    if (currentLine >= lin)
-      break;
-    if ((textSnippet.GetText() == '\n') || (textSnippet.GetText() == '\r')) {
-      indentPixels = textSnippet.GetIndentPixels();
-      currentLine++;
-    }
+    if ((pos < end) && (m_text[pos] == '\n'))
+      pos++;
   }
-
-  // Handle indentation
-  posInCell.x -= indentPixels;
-
-  wxString::const_iterator it = m_text.begin() + positionOfCaret;
-  // Stop at the hard newline OR the soft break that ends this display line;
-  // the soft break that STARTED it (at lineStart) must not end it immediately.
-  while (it != m_text.end() && *it != '\n' &&
-         !((positionOfCaret != lineStart) && IsSoftBreakBefore(positionOfCaret))) {
-    wxCoord width;
-    wxString strng = m_text.SubString(lineStart, positionOfCaret);
-    width = GetTextSize(strng).GetWidth() +
-      DigitGapsWidthIn(lineStart, positionOfCaret + 1);
-    if (width > posInCell.x)
-      break;
-    positionOfCaret++;
-    ++it;
-  }
-  positionOfCaret = std::min(positionOfCaret, text.Length());
-  return ((SelectionLeft() <= positionOfCaret) &&
-           (positionOfCaret < SelectionRight()));
+  return false;
 }
 
 wxString EditorCell::DivideAtCaret() {
@@ -3886,12 +3711,16 @@ void EditorCell::UpdateSelectionString() {
 void EditorCell::CommentSelection() {
   if (!SelectionActive())
     return;
+  SaveValue();
   m_containsChanges = true;
   m_isDirty = true;
-  SetValue(m_text.Left(SelectionStart()) + wxS("/*") +
-           m_text.Mid(SelectionStart(), SelectionEnd() - SelectionStart()) + wxS("*/") +
-           m_text.Mid(SelectionEnd()));
-  CursorPosition(std::min(SelectionEnd() + 4, m_text.Length()));
+  // SetValue() moves the selection, and a selection made from right to left
+  // starts at its right end.
+  const size_t start = SelectionLeft();
+  const size_t end = SelectionRight();
+  SetValue(m_text.Left(start) + wxS("/*") + m_text.Mid(start, end - start) +
+           wxS("*/") + m_text.Mid(end));
+  CursorPosition(end + 4);
 }
 
 wxString EditorCell::GetWordUnderCaret() {
@@ -4422,14 +4251,17 @@ bool EditorCell::History::AddState(const EditorCell::History::HistoryEntry& entr
     return false;
   m_lastAction = action;
 
-  if(!m_history.empty())
+  // After an undo m_historyPosition is the state we are at; otherwise it is
+  // the end of the history.
+  if(m_historyPosition >= m_history.size())
     {
-      if(m_history.back().SameContent(entry))
+      if(!m_history.empty() && m_history.back().SameContent(entry))
         return false;
     }
-
-  if(m_historyPosition < m_history.size())
+  else
     {
+      if(m_history.at(m_historyPosition).SameContent(entry))
+        return false;
       // If we add a history item and not are at the end of history then we want to
       // erase the "now future" history first. Or find out where in the history we are.
 
@@ -4442,7 +4274,8 @@ bool EditorCell::History::AddState(const EditorCell::History::HistoryEntry& entr
               return false;
             }
         }
-      while(m_historyPosition < m_history.size())
+      // The state we are at is the one the new one was made from: it stays.
+      while(m_historyPosition + 1 < m_history.size())
         m_history.pop_back();
     }
 
@@ -4479,11 +4312,20 @@ bool EditorCell::History::Redo()
 }
 bool EditorCell::History::CanUndo() const {return m_historyPosition > 0;}
 bool EditorCell::History::CanUndoTo(const HistoryEntry &current) const {
+  // Edited since the last undo: The state we were at can be gone back to.
+  if ((m_historyPosition < m_history.size()) &&
+      !m_history[m_historyPosition].SameContent(current))
+    return true;
   const size_t end = std::min(m_historyPosition, m_history.size());
   for (size_t i = 0; i < end; ++i)
     if (!m_history[i].SameContent(current))
       return true;
   return false;
+}
+
+bool EditorCell::CanRedo() const {
+  return m_history.CanRedo() &&
+    m_history.GetState().SameContent(History::HistoryEntry(GetValue(), 0, 0, GetFormats()));
 }
 
 bool EditorCell::CanUndo() const {
@@ -4529,8 +4371,9 @@ bool EditorCell::IsActive() const {
 }
 
 void EditorCell::Undo() {
-  // Save the value before issuing the first undo so we can undo that undo, if we want.
-  if(!m_history.CanRedo())
+  // Save the value before issuing the first undo so we can undo that undo, if
+  // we want - and likewise if the text was edited after an undo.
+  if(!CanRedo())
       SaveValue();
 
   // Now actually undo the last change.
@@ -4547,7 +4390,8 @@ void EditorCell::Redo() {
   // Nothing to redo (e.g. right after typing, or on a fresh cell): don't touch
   // the state. Without this guard the old code still called GetState(), which
   // indexed one past the end of the history vector.
-  if(!m_history.CanRedo())
+  // After an edit there is nothing to redo, either: that would lose the edit.
+  if(!CanRedo())
     return;
   m_history.Redo();
   // We cannot use SetValue() here, since SetValue() tends to move the cursor.
@@ -4581,7 +4425,8 @@ bool EditorCell::BreakAfterOperator(const wxString &token,
 void EditorCell::HandleSoftLineBreaks_Code(SoftBreakCandidate &candidate,
                                            wxCoord &lineWidth,
                                            wxCoord tokenWidth,
-                                           wxCoord &indentationPixels) const {
+                                           wxCoord &indentationPixels,
+                                           wxm::CodeIndentation &indentation) const {
   // If we don't want to autowrap code we don't do nothing here.
   if (!m_configuration->GetAutoWrapCode())
     return;
@@ -4603,8 +4448,9 @@ void EditorCell::HandleSoftLineBreaks_Code(SoftBreakCandidate &candidate,
     return;
 
   wxCoord charWidth = GetTextSize(" ").GetWidth();
-  wxCoord newIndent =
-    charWidth * static_cast<wxCoord>(GetIndentDepth(m_text, candidate.textPos));
+  const size_t indentDepth =
+    (m_type == MC_TYPE_INPUT) ? indentation.DepthAt(candidate.textPos) : 0;
+  wxCoord newIndent = charWidth * static_cast<wxCoord>(indentDepth);
   // Progress guarantee: every continuation line keeps at least half the
   // worksheet width for content. Unclamped, a deeply nested line's
   // continuation indentation could reach or exceed the line width, making the
@@ -4680,6 +4526,10 @@ void EditorCell::StyleTextCode() const {
       tokens, static_cast<size_t>(m_configuration->DigitGroupingMinDigits()),
       static_cast<size_t>(wxm::LocaleDigitGroupSize()));
   }
+
+  // Kept for the whole cell, so the soft line breaks together read the code
+  // only once.
+  wxm::CodeIndentation indentation(m_text);
 
   // Now handle the text pieces one by one
   size_t pos = 0;
@@ -4776,7 +4626,7 @@ void EditorCell::StyleTextCode() const {
         lineWidth += GetTextSize(line).GetWidth();
     } else {
       HandleSoftLineBreaks_Code(candidate, lineWidth, lineRemnantWidth,
-                                indentationPixels);
+                                indentationPixels, indentation);
       // Having weighed this token (and possibly broken before it), a breakable
       // operator now becomes the candidate spot for the following tokens: a
       // zero-width break inserted just after the operator's render snippet.
@@ -5452,15 +5302,19 @@ bool EditorCell::FindNext(wxString str, const bool &down,
       if (down)
         {
           start = SelectionLeft() + 1;
-          if(start >= m_text.Length())
+          if(start >= m_text.Length()) {
+            CursorPosition(0);
             return false;
+          }
         }
       else
         {
           if(SelectionLeft() > 0)
             start = SelectionLeft() - 1;
-          else
+          else {
+            CursorPosition(m_text.Length());
             return false;
+          }
         }
     } else {
       // The search expression itself changed -- e.g. the user typed another
@@ -5530,47 +5384,28 @@ bool EditorCell::FindNext_RegEx(const wxString& str, const bool &down) {
 
   // If this cell is already active we might already be at a suitable
   // start position for the search or within a search.
+  bool atEmptyMatch = false;
   if (IsActive()) {
     // If the last search already has marked a match for our word we want
-    // to search for the next match.
-    RegexSearch::Match selMatch = regexSearch.FindNext(GetSelectionString(), 0);
-    if (selMatch.Found() && selMatch.GetStart() == 0 && selMatch.GetEnd() == GetSelectionString().Length()) {
-      if (down)
-        start = SelectionLeft() + 1;
-      else
-        {
-          if(SelectionRight() == 0)
-            return false;
-          start = SelectionRight() - 1;
-        }
-      if(start >= m_text.Length())
-        return false;
-    } else {
-      // We are at the start of a match, but the search expression has changed
-      if (SelectionStart() > 0) {
-        if (down)
-          start = SelectionLeft() + 1;
-        else
-          {
-            if(SelectionRight() == 0)
-              return false;
-            start = SelectionRight() - 1;
-          }
-        if(start >= m_text.Length())
-          return false;
-      } else {
-        if (down)
-          start = SelectionLeft();
-        else
-          start = SelectionRight();
-      }
-    }
+    // to search for the next match. If not, the search expression has changed
+    // (or the user has moved the cursor), and the place we are at counts.
+    const wxString selected = GetSelectionString();
+    const RegexSearch::Match selMatch = regexSearch.FindNext(selected, 0);
+    const bool atMatch = selMatch.Found() && (selMatch.GetStart() == 0) &&
+      (selMatch.GetEnd() == selected.Length());
+    start = (down == atMatch) ? SelectionRight() : SelectionLeft();
+    atEmptyMatch = !SelectionActive();
   }
 
-  if (down)
-    match =  regexSearch.FindNext(text, start);
-  else
-    match =  regexSearch.FindNext_Reverse(text, start);
+  if (down) {
+    match = regexSearch.FindNext(text, start);
+    // Something like "x*" matches the empty string wherever we are. Without
+    // going on from there we would never get anywhere.
+    if (atEmptyMatch && match.Found() && (match.GetLength() == 0) &&
+        (static_cast<size_t>(match.GetStart()) == start) && (start > 0))
+      match = regexSearch.FindNext(text, start + 1);
+  } else
+    match = regexSearch.FindNext_Reverse(text, start);
   if(match.Found())
     {
       SetSelection(match.GetStart(), match.GetEnd());
@@ -5668,6 +5503,7 @@ bool EditorCell::ReplaceSelection_RegEx(const wxString &oldStr,
   match =  regexSearch.Replace(&text, start, newString);
   if(!match.Found())
     return false;
+  m_containsChanges = true;
   m_text = std::move(text);
   CursorPosition(match.GetEnd());
 
@@ -5731,39 +5567,21 @@ bool EditorCell::FindNextTemplate(bool left) {
 
   const wxRegEx &varsRegex = left ? leftVarsRegex : rightVarsRegex;
 
-  size_t positionOfCaret = CursorPosition();
+  // A template that is selected already isn't the next one.
+  const size_t positionOfCaret = left ? SelectionLeft() : SelectionRight();
+  const wxString before = m_text.Left(positionOfCaret);
+  const wxString after = m_text.Mid(positionOfCaret);
 
-  // Splits the string into first (from caret in the direction of search)
-  // and second (the rest of the string)
-  wxString first, second;
-  if (left) {
-    first = m_text.Mid(0, positionOfCaret);
-    second = m_text.Mid(positionOfCaret);
-  } else {
-    first = m_text.Mid(positionOfCaret);
-    second = m_text.Mid(0, positionOfCaret);
-  }
-
-  size_t start, length;
-
-  // First search in the direction of search
-  if (varsRegex.Matches(first)) {
-    varsRegex.GetMatch(&start, &length, 1);
-    if (left) {
-      SelectionStart(start);
+  // First search in the direction of search, then in the rest of the text.
+  for (const bool searchAfter : {!left, left}) {
+    size_t start, length;
+    if (varsRegex.Matches(searchAfter ? after : before) &&
+        varsRegex.GetMatch(&start, &length, 1)) {
+      if (searchAfter)
+        start += positionOfCaret;
+      SetSelection(start, start + length);
+      return true;
     }
-    SelectionLength(length);
-    return true;
-  }
-
-  // Then in the rest of the string
-  if (varsRegex.Matches(second)) {
-    varsRegex.GetMatch(&start, &length, 1);
-    if (!left) {
-      SelectionStart(start);
-    }
-    SelectionLength(length);
-    return true;
   }
 
   return false;

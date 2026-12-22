@@ -197,6 +197,24 @@ SCENARIO("Every scalar setting is initialised before it is read") {
   }
 }
 
+SCENARIO("An out-of-range label choice in the configuration file is corrected") {
+  wxConfigBase *oldConfig = wxConfig::Get(false);
+  // style = 0: in memory only, no file is read or written.
+  wxFileConfig fileConfig(wxEmptyString, wxEmptyString, wxEmptyString,
+                          wxEmptyString, 0);
+  wxConfig::Set(&fileConfig);
+  for (const auto &[stored, expected] :
+       {std::pair<long, Configuration::showLabels>{42, Configuration::labels_none},
+        {-3, Configuration::labels_automatic},
+        {2, Configuration::labels_useronly}}) {
+    fileConfig.Write(wxS("showLabelChoice"), stored);
+    Configuration cfg(nullptr, Configuration::temporary);
+    cfg.ReadConfig();
+    CHECK(cfg.GetLabelChoice() == expected);
+  }
+  wxConfig::Set(oldConfig);
+}
+
 SCENARIO("Settings written only by WriteSettings() survive an OK-path round-trip") {
   // These two are stored as an XML blob (a hash map, not a plain scalar) and
   // so can't move into ScalarConfigSettings(); they are written only by
@@ -557,6 +575,16 @@ SCENARIO("Where help is shown survives a round-trip where the sidebar is offered
       CHECK(ReadShowHelpInSidebar({}));
     }
   }
+}
+
+SCENARIO("The user's environment variables win over wxMaxima's own ones") {
+  Configuration cfg(nullptr, Configuration::temporary);
+  wxSetEnv(wxS("WXM_TEST_VARIABLE"), wxS("inherited"));
+  wxSetEnv(wxS("WXM_TEST_OTHER"), wxS("kept"));
+  cfg.SetMaximaEnvVar(wxS("WXM_TEST_VARIABLE"), wxS("configured"));
+  wxEnvVariableHashMap environment = cfg.MaximaEnvironment();
+  CHECK(environment[wxS("WXM_TEST_VARIABLE")] == wxS("configured"));
+  CHECK(environment[wxS("WXM_TEST_OTHER")] == wxS("kept"));
 }
 
 class TestApp : public wxApp {

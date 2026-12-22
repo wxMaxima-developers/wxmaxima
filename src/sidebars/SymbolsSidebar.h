@@ -67,7 +67,6 @@ private:
   //! A panel that shows all user-defined symbols on the symbols pane.
   wxPanel *m_userSymbols;
   //! A button per user defined symbol
-  std::list<wxWindow *> m_userSymbolButtons;
   Buttonwrapsizer *m_userSymbolsSizer;
   //! The panel holding the built-in symbol buttons.
   wxPanel *m_builtInSymbols;

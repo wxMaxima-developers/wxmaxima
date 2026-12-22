@@ -240,15 +240,10 @@ int DocumentVersionMinor(const Configuration *configuration) {
 
         xmlText += cellsXml;
 
-        // Delete all but one control character from the string: there should be
-        // no way for them to enter this string, anyway. But sometimes they
-        // still do...
-        for (const wxChar c : xmlText) {
-          if ((c < wxS('\t')) || ((c > wxS('\n')) && (c < wxS(' '))) ||
-              (c == wxChar(static_cast<char>(0x7F)))) {
-            // *it = wxS(' ');
-          }
-        }
+        // Cell::XMLescape() has already replaced the characters XML can't
+        // contain. This is the safety net for text that didn't pass through
+        // it: a single one of them would make saving fail.
+        wxm::ReplaceNonXmlCharacters(xmlText);
 
         xmlText += wxS("\n</wxMaximaDocument>");
         wxLogMessage(_("Generated the XML representation of the document"));

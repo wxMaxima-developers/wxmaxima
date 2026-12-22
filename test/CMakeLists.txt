@@ -306,6 +306,59 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_derivabbrev_power_keeps_parens
     "derivabbrev:true$ depends(C,x)$ diff(C,x)^2;"
     "<msup><mrow><mrow lisp=\"wxxml-paren\"><p lisp=\"wxxml-paren\"><munder d=\"1\"")
 
+# The text a derivative drawn as a subscript is copied as names every variable
+# with its order, and is escaped: it is an XML attribute.
+wxm_add_wxmathml_test(check-wxMathML.lisp_derivabbrev_copy_text
+    "derivabbrev:true$ 'diff(f(x),x,1,y,2); 'diff(g(\"a<b\"),x);"
+    "altCopy=\"diff\\(f\\(x\\),x,1,y,2\\)\".*altCopy=\"diff\\(g\\(&quot;a&lt;b&quot;\\),x,1\\)\"")
+
+# An operator's right binding power decides if its right operand needs
+# parentheses: "a op (b+c)" and "(a op b)+c" must not look alike.
+wxm_add_wxmathml_test(check-wxMathML.lisp_infix_right_binding_power
+    "infix(\"wxop\",50,180)$ \"wxop\"(a,b+c);"
+    "<mi[^>]*> wxop </mi><mrow lisp=\"wxxml-paren\"><p lisp=\"wxxml-paren\"><mi[^>]*>c</mi><mo>\\+</mo>")
+wxm_add_wxmathml_test(check-wxMathML.lisp_infix_right_associative
+    "infix(\"wxop\",100,99)$ \"wxop\"(\"wxop\"(a,b),c);"
+    "<p lisp=\"wxxml-paren\"><mi[^>]*>a</mi><mi[^>]*> wxop </mi><mi[^>]*>b</mi></p></mrow><mi[^>]*> wxop </mi>")
+
+# A nofix operator isn't a function without arguments
+wxm_add_wxmathml_test(check-wxMathML.lisp_nofix_operator
+    "nofix(\"nf\")$ nf;"
+    "</lbl><mi[^>]*>nf</mi></math>")
+
+# The case of a subscripted variable's name matters: Alpha isn't alpha
+wxm_add_wxmathml_test(check-wxMathML.lisp_subscripted_capital_greek
+    "Alpha_1;"
+    "<g>Alpha</g>")
+
+# A loop's end condition can be a plain variable
+wxm_add_wxmathml_test(check-wxMathML.lisp_loop_unless_atom
+    "'(for i:1 unless done do print(i));"
+    "<fnm[^>]*>unless</fnm><mspace/><mi[^>]*>done</mi>")
+
+# table_form() used to fill up the rows to the length the columns have
+wxm_add_wxmathml_test(check-wxMathML.lisp_table_form_transpose
+    "table_form([[1,2],[3,4],[5,6]],transpose=true)$"
+    "<mtd><mn>6</mn></mtd></mtr></tb>")
+wxm_add_wxmathml_test(check-wxMathML.lisp_table_form_transpose_ragged
+    "table_form([[1,2,7],[3]],transpose=true)$"
+    "<mtr><mtd><mn>7</mn></mtd><mtd><st></st></mtd></mtr></tb>")
+
+# Animations run unless they are told not to
+wxm_add_wxmathml_test(check-wxMathML.lisp_animation_from_files
+    "wxanimate_autoplay:false$ wxanimate_from_imgfiles(\"a&b.png\")$"
+    "<slide +running=\"false\"[^>]*>a&amp;b\\.png;</slide>")
+
+# A list of plots names each plot's image file, not only its extension
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxdraw_list
+    "wxdraw_list(wxdraw2d(explicit(x,x,0,1)))$"
+    "<img[^>]*>[^<]*maxout_[^<]*\\.png</img>")
+
+# wxhistogram() and its siblings load the package they need by themselves
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxhistogram_loads_package
+    "wxhistogram([1,2,2,3])$"
+    "<img [^>]*>[^<]*maxout_[^<]*\\.png</img>")
+
 # Maxima's system() has to run its command through a shell. Maxima 5.49 on
 # GCL ran it without one, so draw's gnuplot call, which quotes the file name,
 # made gnuplot look for a file whose name contains the quotes, and every
@@ -1365,6 +1418,13 @@ add_test(
     NAME absCells_cmdline
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
     COMMAND ${MAXIMA} --batch --exit-on-error absCells.wxm)
+
+# Output containing characters XML can't express, which used to be rejected as
+# "an error in the XML maxima has generated".
+add_test(
+    NAME controlCharacters
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
+    COMMAND wxmaxima --debug --logtostderr --pipe --batch --exit-on-error controlCharacters.wxm)
 
 add_test(
     NAME absCells

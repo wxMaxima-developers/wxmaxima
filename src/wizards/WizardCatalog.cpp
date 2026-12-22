@@ -183,7 +183,9 @@ std::vector<wxm::WizardSpec> wxm::WizardCatalog(const WizardContext &context) {
       .title = _("Find minimum"),
       .description = _("Allows varying the parameters of a function until it "
                        "fits experimental data."),
-      .rule = wxS("lbfgs(#1#,#2#,#3#,#4#,[1,1]);"),
+      // lbfgs() isn't part of Maxima's core, and wants lists even for a single
+      // variable. [-1,0] means: no progress messages.
+      .rule = wxS("load(\"lbfgs\")$\nlbfgs(#1#,[#2#],[#3#],#4#,[-1,0]);"),
       .fields = {SelectionField(_("Expression:")),
                  Field(_("Variables:"), wxS("x")),
                  Field(_("Initial estimates:"), wxS("1.0")),
@@ -271,8 +273,9 @@ std::vector<wxm::WizardSpec> wxm::WizardCatalog(const WizardContext &context) {
       .title = integral + _("(f(x),x,a,b), (semi-) infinite interval"),
       .rule = wxS("quad_qagi(#1#,#2#,#3#,#4#,'epsrel=#5#,'epsabs=#6#,"
                   "'limit=#7#);"),
+      // quad_qagi() rejects an interval that is finite on both ends.
       .fields = {quadIntegrand, quadVariable,
-                 Field(wxS("a"), wxS("0")), Field(wxS("b"), wxS("10")),
+                 Field(wxS("a"), wxS("0")), Field(wxS("b"), wxS("inf")),
                  epsrel, epsabs, limit}});
   catalog.push_back({
       .ids = {EventIDs::menu_quad_qawc},
@@ -316,14 +319,14 @@ std::vector<wxm::WizardSpec> wxm::WizardCatalog(const WizardContext &context) {
         .ids = {id},
         .title = integral + wxS("(f(x)*") + trig + wxS("(ω·x),x,a,b)"),
         // The cos variant used to lack the "b" field, which shifted every
-        // later field by one and left "#10#" in the command.
+        // later field by one and left "#10#" in the command. Unlike
+        // quad_qawf(), quad_qawo() rejects the option limlst.
         .rule = wxS("quad_qawo(#1#,#2#,#3#,#4#,#5#,'") + trig +
-                wxS(",'epsrel=#6#,'epsabs=#7#,'limit=#8#,'maxp1=#9#,"
-                    "'limlst=#10#);"),
+                wxS(",'epsrel=#6#,'epsabs=#7#,'limit=#8#,'maxp1=#9#);"),
         .fields = {quadIntegrand, quadVariable,
                    Field(wxS("a"), wxS("a")), Field(wxS("b"), wxS("b")),
                    Field(wxS("ω"), wxS("2")),
-                   epsrel, epsabs, qawoLimit, maxp1, limlst}});
+                   epsrel, epsabs, qawoLimit, maxp1}});
   }
 
   // quad_qaws()'s weight functions 1 to 4. The values for alpha and beta are

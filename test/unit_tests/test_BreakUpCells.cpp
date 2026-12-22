@@ -83,10 +83,7 @@ wxString DrawnText(const Cell *list) {
 struct Sample {
   const wchar_t *xml;
   //! What the line shows once the cell is broken up, as ToString() reports
-  //! each piece -- the same as before the pieces were made late. ToString()
-  //! writes the "(" of "integrate(", "limit(" and "diff(" as "\\(", since
-  //! those pieces don't call DontEscapeOpeningParenthesis(); the screen shows
-  //! a plain "(".
+  //! each piece: this is also what copying it as text gives.
   const wchar_t *drawn;
 };
 
@@ -105,11 +102,14 @@ const Sample samples[] = {
    L"<r><v>k</v></r></sm>",
    L"product(k,k,1,n)"},
   {L"<in><r><n>0</n></r><r><n>1</n></r><r><v>x</v></r><r><s>d</s><v>x</v></r></in>",
-   L"integrate\\(x,x)"},
+   L"integrate(x,x,0,1)"},
+  {L"<in def=\"false\"><r><v>f</v></r><r><s>d</s><v>x</v></r></in>",
+   L"integrate(f,x)"},
   {L"<lm><fnm>lim</fnm><r><v>x</v><mo>&#x2192;</mo><n>0</n></r><r><v>f</v></r></lm>",
-   L"limit\\(f,x->0)"},
-  {L"<d><f diffstyle=\"yes\"><r><s>d</s></r><r><s>d</s><v>x</v></r></f><v>f</v></d>",
-   L"diff\\(f,)"},
+   L"limit(f,x->0)"},
+  {L"<d><f diffstyle=\"yes\"><r><s>d</s></r><r><s>d</s><h>*</h><v>x</v></r></f>"
+   L"<h>*</h><v>f</v></d>",
+   L"diff(f,x,1)"},
 };
 } // namespace
 

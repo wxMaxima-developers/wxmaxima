@@ -157,6 +157,17 @@ SCENARIO("Switching a format on with nothing selected affects what is typed") {
   }
 }
 
+SCENARIO("Pasted list items stay on their bullets' lines") {
+  wxString text;
+  Formats formats;
+  // The way Google Docs and Word write lists
+  ReadHTML(wxS("<ul><li><p>one</p></li><li>\n <p><b>two</b></p>\n</li><li></li></ul>"
+               "<p>after</p>"), text, formats);
+  CHECK(text == wxS("* one\n* two\nafter"));
+  ReadHTML(wxS("<ul>\n<li>one</li>\n<li>two</li>\n</ul>"), text, formats);
+  CHECK(text == wxS("* one\n* two"));
+}
+
 SCENARIO("Formats are saved as <line> attributes") {
   GIVEN("a line with a bold and an italic part") {
     const wxString text = wxS("bold, italic");

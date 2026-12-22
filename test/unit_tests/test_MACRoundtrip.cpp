@@ -188,6 +188,11 @@ SCENARIO("A text cell that isn't one Maxima comment stays inert in a .mac (GH #1
   }
 }
 
+SCENARIO("A heading keeps its blank lines in a .mac") {
+  const wxString title = wxS("A title\n\nand what it is about");
+  CHECK(RoundTripThroughMAC(GC_TYPE_TITLE, title) == title);
+}
+
 SCENARIO("A heading can't end its .mac comment early (GH #2353)") {
   // A heading's start marker opens a comment that only its end marker
   // closes. Unescaped, the "*/" below would end it and make "x:2$" code.

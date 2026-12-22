@@ -2,9 +2,232 @@
 
 ## Fixes
 
+- Security: a prepared .wxmx file could contain an animation that shows, and
+  on saving includes, an image or gnuplot file from the user's disk instead
+  of one from the .wxmx file.
+- An animation consisting of a single frame is no longer lost when its
+  worksheet is opened again, and an animation comes back showing the frame it
+  was saved with.
+- Opening a damaged or hostile worksheet no longer crashes on an empty
+  user-defined label, or runs out of memory on images with absurd sizes.
+- Exporting a worksheet with an image cell that contains no image to LaTeX
+  no longer crashes.
+- An image's maximum width and height are now respected, too, if the image is
+  shown smaller than its original size.
+- MCP server: a malformed request no longer makes wxMaxima exit, and a long
+  answer is no longer cut off if the client reads it slowly.
+- Autosaving a worksheet as a temporary file writes it to a directory only you
+  can read, no longer leaves empty files behind, and keeps the previous
+  autosave if a new one fails.
+- A worksheet file claiming to contain many variables to watch no longer
+  freezes wxMaxima.
 - Exporting a worksheet to HTML no longer lets names and image types from the
   worksheet's file end up as code in the web page.
+- The LaTeX export writes plots as vector PDFs again. For plots that were
+  loaded with a worksheet it asks first, as this runs their gnuplot commands.
+- The HTML export and "Copy as HTML" use the fonts, font sizes and colors
+  the worksheet's styles have in the configuration (GH #2840). The export
+  looked for the fonts in the wrong place, so every page came out in the
+  browser's own font. On computers that don't have a font the page falls
+  back to a similar kind.
 
+- A worksheet containing a control character, for example in text copied
+  from a terminal, could not be saved as .wxmx: wxMaxima only reported
+  "Produced invalid XML". Output containing one, such as that of
+  `ascii(1)`, was replaced by an error message. Such characters now appear
+  as "�", since a .wxmx file has no way to store them.
+- With automatic line breaks switched on for code, very long code cells, like
+  a pasted matrix with 100000 characters, no longer freeze wxMaxima for
+  seconds each time they are opened or edited.
+- Cells with many different names are displayed faster: looking for names that
+  differ only in lookalike characters, like a Latin and a Greek "K", took a
+  second for 1000 names, each time the cell had changed.
+- Menu entries and wizards that did something else than they say, or sent
+  Maxima a command it rejects:
+  - "Compile function..." opened the wizard for the `''` operator.
+  - "Find Minimum..." didn't load the `lbfgs` package and passed the
+    variables and estimates as something else than lists.
+  - The `quad_qagi()` wizard started with a finite interval, the
+    `quad_qawo()` ones used an option Maxima doesn't know, and "Integrate..."
+    failed numerically if the lower limit was minf.
+  - "Define parameter type..." and "Save as lisp..." ignored their second
+    field; replacing a part of a string or a regex match never asked for
+    the replacement; "Tokenize...", "Create empty string...", "printf..."
+    and "Is a digit?..." sent a wrong command.
+  - The maximum width entered for an image was ignored.
+  - "Never offer known answers" also inserted an empty code cell, and
+    adding a watch from a code cell added it twice.
+  - An empty field in the lower half of a symmetric matrix gave a syntax
+    error instead of a zero.
+  - .svgz and .bmp files were missing from the image file dialogs.
+- Fixes to editing cells:
+  - Typing after an undo no longer loses what was typed at the next undo,
+    skips a step or lets "Redo" overwrite the new text.
+  - Ctrl+Delete deletes the word after the cursor, not the one before it,
+    can be undone and respects a selection. Ctrl+Backspace at the start of
+    a cell no longer duplicates its text.
+  - Page Up and Page Down inside a long cell move by one page instead of to
+    its start or end.
+  - "Comment selection" works for a selection made from right to left, too.
+  - Tab selects the next `<template>` of a command even if it isn't right at
+    the cursor.
+- Fixes to "Find and Replace":
+  - After the last match in a cell the search goes on with the matches
+    before the place it started at, instead of saying there are none.
+  - Searching upwards for a regular expression that can match nothing at
+    all, like `x*`, no longer hangs wxMaxima.
+  - Repeated searches for a regular expression no longer find the rest of
+    the match they just found, or miss a match right at the cursor; `^` and
+    `$` only match at the start and the end of a cell.
+  - Pressing "Replace" when no match is selected no longer inserts the new
+    text at the cursor.
+- Right-clicking into selected text behind a tab, or in a cell with
+  right-to-left text, no longer drops the selection before the context menu
+  opens.
+- A cell containing one of the less common plus or minus signs, such as the
+  full-width ones, no longer freezes wxMaxima.
+- A comment that ends in `\*/` now ends there, as it does in Maxima, instead
+  of hiding the commands behind it from wxMaxima.
+- Lisp mode: comments between Lisp forms, quoted forms like `'(a b)`, strings
+  and `#'(lambda ...)` are sent to Maxima as the units they are.
+- "Evaluate Cells Below" works from the top of the document, and "Evaluate
+  Cells Above" doesn't evaluate the first cell if the cursor is in it.
+- If evaluation is to go on after an error, it now does so after a statement
+  with unmatched parentheses, too, and the output of the statements before it
+  is kept.
+- Deleting a folded section takes the cells in it out of the evaluation queue,
+  and is refused while Maxima works on one of them.
+- Converting a folded heading into another cell type, moving it in or out in
+  the table of contents or merging it with other cells no longer deletes the
+  cells folded away below it, and the headings among them move along.
+- Undo no longer skips a step, or crashes, after an action that has changed
+  nothing, and Redo no longer crashes after typing something in between.
+- Deleting or inserting cells ends what can be redone. Redoing an older step
+  after that could make cells vanish.
+- Pasting cells while others are selected replaces these. The pasted cells got
+  lost if the cursor was in one of the selected ones. A paste into an empty
+  worksheet can be undone and marks the worksheet as changed.
+- Merging cells can be undone, and does nothing if only one cell or a part of
+  the output is selected or Maxima is working on one of the cells.
+- Dragging a section in the table of contents while Maxima works on one of its
+  cells no longer duplicates it.
+- The status bar tells an image's height, not its width twice.
+- Saving a .wxm file that only succeeds on the second try is no longer reported
+  as a failure.
+- Autocompletion no longer offers units behind unbalanced parentheses.
+- The Statistics menu's histogram, `wxhistogram()`, `wxboxplot()` and their
+  siblings no longer need `load(descriptive)` first.
+- `wxdraw_list()` shows its plots again instead of broken images.
+- The operands of user-defined infix and prefix operators get parentheses
+  where the operator's right binding power needs them, `nofix()` operators are
+  no longer shown as `name()`, and `Alpha_1` is no longer shown as a lowercase
+  alpha.
+- Displaying a quoted loop like `'(for i:1 unless done do ...)` no longer ends
+  in a Lisp error.
+- With `derivabbrev:true` the copied text of a derivative names every variable
+  with its order, and strings in it no longer break the output.
+- `table_form(..., transpose=true)` no longer adds empty rows or fails if the
+  table isn't square.
+- `wxanimate_from_imgfiles()` honours `wxanimate_autoplay`, which it inverted,
+  and copes with file names containing a `&`.
+- **The settings of the Find and Replace dialog are kept.** Direction, regex
+  search and where to search were overwritten when wxMaxima closed, by what
+  they had been when it was started. An invalid regular expression is now
+  marked as soon as "Regex" is selected, not only after the next keystroke.
+- Out of the box, the output of a command was cut off after 600 instead of
+  5000 parts, although "If not extremely long" was selected.
+- An invalid label setting in the configuration file is corrected, and on
+  Windows and macOS wxMaxima no longer crashes on resetting the configuration
+  if no program is registered for HTML files.
+- Limits (`'limit(f(x),x,0)`) are drawn again: since 26.06 there was only an
+  empty space in their place.
+- A definite integral that is too wide for the window shows its limits again
+  when it is written in one line, and an indefinite one no longer shows two
+  empty ones.
+- Copying output that is broken into lines as text or for Octave/Matlab gives
+  each part once. Some parts were missing (fractions, roots, lists, ...),
+  others were there twice (sums, integrals, limits). Sums without an upper
+  limit are copied as `lsum`, not `llsum`, one-sided limits with their
+  direction, and "Copy for Octave/Matlab" no longer crashes on functions
+  that bring a text of their own.
+- Better formula export: limits have their "lim" in Word, sums keep the
+  parentheses around the summand and binomials have no fraction bar, but
+  parentheses, in Word and MathML; matrices keep their kind of brackets in
+  LaTeX, intervals with an infinite end their outward bracket, and
+  derivatives use the partial d in LaTeX if that is configured.
+- Copied and printed output looks like the original: sums and binomials got
+  parentheses they didn't have, and tensors lost the order of their indices.
+- The plot wizards, opened on an existing command, only read the first letter of
+  the function in "plot2d(sin(x),[x,-5,5])" and cut functions of more than one
+  argument, like "plot3d(f(x,y),...)", off at the comma. "Plot 3D" also turned
+  such a function into a list, and adding a parametric curve to other
+  functions gave a command Maxima rejects.
+- The environment variables for Maxima in the configuration dialog take
+  effect even if a variable of the same name already was set when wxMaxima
+  was started; its old value used to win.
+- Appending cells to a worksheet whose last section is folded no longer hides
+  them in that section.
+- The entries of the last submenu of Help > Demos work.
+- Text cells in the built-in tutorials, and headings in a .mac file, keep
+  their blank lines.
+- Messages gnuplot or Maxima write to stderr no longer lose their last
+  character, and several harmless ones in a row aren't taken for an error
+  that stops the evaluation.
+- The plot wizards accept quotes and backslashes in axis labels, file names
+  and gnuplot commands.
+- The status bar's tool tip shows how much of the CPU Maxima uses on Linux
+  again, and MS Windows' value takes the number of CPUs into account.
+- "Check for Updates" no longer shows its answer several times when it is
+  used repeatedly.
+- Sidebars: "Previous Command" and "Next Command" were swapped, so the
+  former never got past the newest command, and the history showed commands
+  twice after its filter changed. A filter that isn't a valid regex is marked
+  again, and switching between regex and text search filters anew. With a
+  filter or a depth limit, a right-click in the table of contents worked on
+  the wrong chapter and dragging one failed with an error. The variables
+  sidebar offers the list of labels, is readable in dark mode, and can no longer
+  lose its empty row. Symbols added to a symbols sidebar can be scrolled to.
+  An image that is replaced gets a new thumbnail. Clearing the AI chat while
+  an answer is on its way no longer breaks the next conversation.
+- Autocompletion: functions defined in the worksheet are offered with their
+  arguments again instead of a text full of backslashes, and symbols that
+  arrive while the list is being sorted no longer get lost.
+- The worksheet's context menu no longer lists the commands evaluating a
+  chapter twice, and "Hide cell brackets" has its check mark the right way
+  round.
+- The diff viewer finds cells by their UUID again, its context menu's "Copy
+  as Typst" and "Copy position (UUID)" work, it marks cells whose image,
+  attached file or type differs, and an unchanged cell is no longer paired
+  with a similar new one next to it. On Windows, scrolling by lines or pages
+  no longer sends the other files' view back to the top.
+- Configuration dialog: importing settings from a file works again. It used to
+  replace every imported setting by "0" or "1". Imported settings are now stored
+  only on "OK".
+- Configuration dialog: "Display all digits" is no longer shown (and stored) as
+  "Maximum number of digits" when the dialog is opened again.
+- Configuration dialog: deleting an environment variable no longer deletes others
+  as well if the context menu had been opened before, the menu now also works in
+  the "Value" column, and changing the language says that a restart is needed.
+- AI settings: "Fetch models" sends the user name of a provider that needs one,
+  and its answer no longer ends up in another provider's settings.
+- Pasting LaTeX and MathML: products and powers of matrices use Maxima's "."
+  and "^^" instead of working element by element, `\alpha(x+1)` is a product and
+  not a function call, `f^{(4)}(x)` is a derivative and not a power, and
+  `\mathrm{sin}\,x` is understood. A decimal comma written as `3{,}14` is refused
+  instead of becoming a list.
+- Pasting a list from Google Docs or Word no longer puts each bullet on a line
+  of its own.
+- Clicking on a topic of a list of help topics did nothing if that list was the
+  first thing the help sidebar showed, and Ctrl+F in the help page didn't put
+  the cursor into the search field.
+- Adding a character to the symbols sidebar from the Unicode sidebar's context
+  menu added it several times after several right-clicks, and the Unicode
+  sidebar's search only found names typed in lower case. Characters beyond
+  U+FFFF (many mathematical letters, for example) now work there on Windows, too.
+- The draw sidebar's "Contour" button stayed greyed out after the cursor had
+  been in a 2D plot command.
+- Output copied as RTF, for example into Word or LibreOffice, had every symbol of
+  a formula in a paragraph of its own, or lacked its first symbol.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

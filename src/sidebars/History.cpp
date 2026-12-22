@@ -128,20 +128,30 @@ void History::MaximaSessionStart() {
   if (m_commands.size() != 0)
     AddToHistory(wxS("quit();"));
   m_sessionCommands = 0;
-  if (m_showCurrentSessionOnly)
+  if (m_showCurrentSessionOnly) {
+    // The commands still waiting to be shown belong to the old session, too.
+    m_deferredCommands.clear();
     m_history->Clear();
+    m_current = -1;
+  }
 }
 
 bool History::UpdateDeferred() {
   if (!m_deferredCommands.empty()) {
     std::ranges::reverse(m_deferredCommands);
     m_history->Insert(m_deferredCommands, 0);
-    m_current += m_deferredCommands.size();
     m_deferredCommands.clear();
-    SetCurrent(0);
+    ShowNewest();
     return true;
   } else
     return false;
+}
+
+void History::ShowNewest() {
+  m_current = -1;
+  UnselectAll();
+  if (m_history->GetCount() > 0)
+    m_history->EnsureVisible(0);
 }
 
 void History::UnselectAll() const {
@@ -219,6 +229,8 @@ void History::OnMenu(wxCommandEvent &event) {
   case clear_history:
     m_history->Clear();
     m_commands.clear();
+    m_deferredCommands.clear();
+    m_current = -1;
     m_sessionCommands = 0;
     break;
   case clear_selection:
@@ -282,15 +294,15 @@ void History::RebuildDisplay() {
     sessionEnd = m_commands.rend();
 
   display.reserve(m_commands.size());
-  display.reserve(m_commands.size());
   for (auto cmd = m_commands.rbegin(); cmd != sessionEnd; ++cmd) {
     if (m_regex->Matches(*cmd))
       display.Add(*cmd);
   }
   m_history->Set(display);
-  m_current = -1;
-  if (m_history->GetCount() > 0)
-    SetCurrent(0);
+  // The commands that still waited to be shown are part of m_commands:
+  // adding them later would show them twice.
+  m_deferredCommands.clear();
+  ShowNewest();
 }
 
 void History::OnRegExEvent(wxCommandEvent &WXUNUSED(ev)) {
@@ -299,41 +311,21 @@ void History::OnRegExEvent(wxCommandEvent &WXUNUSED(ev)) {
 }
 
 wxString History::GetCommand(bool next) {
-  if (m_commands.size() == 0)
+  const long count = m_history->GetCount();
+  // The newest command is entry 0, so the previous command is one further down.
+  const long current = std::min(next ? m_current - 1 : m_current + 1, count - 1);
+  // Nothing in the list, or nothing newer than the newest command
+  if (count < 1 || ((current < 0) && (m_current < 0)))
     return wxEmptyString;
-
-  size_t current = m_current;
-
-  if(next)
-    {
-      current++;
-    }
-  else
-    {
-      if(current > 0)
-      current--;
-    }  
-  if (current >= m_history->GetCount()) current = m_history->GetCount()-1;
-  SetCurrent(current);
-  return m_history->GetString(current);
+  SetCurrent(std::max(current, 0L));
+  return m_history->GetString(m_current);
 }
 
 void History::SetCurrent(long current) {
-  const long count = m_history->GetCount();
-  if (current >= count)
-    current = 0;
-  if (count < 1)
-    current = 0;
-
-  if (current == m_current)
-    return;
-
-  if (current >= 0) {
-    m_current = current;
-    m_history->EnsureVisible(m_current);
-    UnselectAll();
-    m_history->SetSelection(m_current);
-  }
+  m_current = current;
+  m_history->EnsureVisible(m_current);
+  UnselectAll();
+  m_history->SetSelection(m_current);
 }
 
 wxString

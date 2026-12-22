@@ -134,6 +134,11 @@ public:
   void PrintMenu(wxCommandEvent &event);
 
 private:
+  /*! Asks before a LaTeX export runs gnuplot commands a worksheet brought along
+
+    Saying no doesn't stop the export: see WorksheetExport::PlotsNeedingApproval().
+  */
+  void AskToRunPlotCommands();
   //! The wxMaxima frame whose services (MenuCommand, wizards, worksheet) the
   //! handlers drive. Not owned; the frame owns this object.
   wxMaxima &m_wxMaxima;

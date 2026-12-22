@@ -55,6 +55,7 @@
 #include "GroupCell.h"
 #include "TextCell.h"
 #include "VisiblyInvalidCell.h"
+#include "StringUtils.h"
 #include "TypstMarkup.h"
 #include <algorithm>
 #include <random>
@@ -1000,11 +1001,13 @@ wxString Cell::VariablesAndFunctionsList() const {
   return retval;
 }
 
+// Follows the draw list: a cell that is broken into lines returns no text of its
+// own, the cells it is shown as do.
 wxString Cell::ListToString() const {
   wxString retval;
   bool firstline = true;
 
-  for (const Cell &tmp : OnList(this)) {
+  for (const Cell &tmp : OnDrawList(this)) {
     if ((!firstline) && (tmp.m_forceBreakLine)) {
       if (!retval.EndsWith(wxS('\n')))
         retval += wxS("\n");
@@ -1360,11 +1363,13 @@ wxString Cell::XMLescape(wxString input) {
   input.Replace(wxS("\""), wxS("&quot;"));
   wxString output;
   output.reserve(input.Length());
-  for (const auto &i: input)
+  for (const wxUniChar ch : std::as_const(input))
     {
-      if((i < wxS('\u001F')) ||
-         ((i >= wxS('\u007F')) && (i <= wxUniChar(0x009F))))
-        output += wxString::Format("&#x%02X;", static_cast<int>(i));
+      // Characters XML can't express would make the worksheet unsaveable.
+      const wxUniChar i = wxm::XmlCharacter(ch);
+      if((i < wxUniChar(0x0020)) ||
+         ((i >= wxUniChar(0x007F)) && (i <= wxUniChar(0x009F))))
+        output += wxString::Format("&#x%02X;", static_cast<int>(i.GetValue()));
       else
         output += i;
     }
@@ -1424,22 +1429,23 @@ wxString Cell::ListToOMML(bool WXUNUSED(startofline)) const {
 
   wxString retval;
 
-  // If the region to export contains linebreaks or labels we put it into a
-  // table. Export all cells
-
   for (const Cell &tmp : OnList(this)) {
+    // Hard linebreaks aren't supported by OMML: what follows one needs a new
+    // equation object
+    if ((&tmp != this) && tmp.HasHardLineBreak())
+      break;
+
     wxString token = tmp.ToOMML();
 
-    // End exporting the equation if we reached the end of the equation.
-    if (token.empty())
+    if (token.empty()) {
+      // A cell that isn't displayed doesn't end the equation, anything else
+      // that isn't maths does.
+      if (tmp.IsHidden())
+        continue;
       break;
+    }
 
     retval += token;
-
-    // Hard linebreaks aren't supported by OMML and therefore need a new
-    // equation object
-    if (tmp.HasHardLineBreak())
-      break;
   }
 
   if (multiCell && !retval.empty())
@@ -1451,51 +1457,42 @@ wxString Cell::ListToOMML(bool WXUNUSED(startofline)) const {
 wxString Cell::ListToRTF(bool startofline) const {
   wxString retval;
 
-  for (const Cell *tmp = this; tmp != nullptr;) {
-    wxString rtf = tmp->ToRTF();
-    if (!rtf.empty()) {
-      if ((GetTextStyle() == TS_LABEL) || ((GetTextStyle() == TS_USERLABEL))) {
-        retval +=
-          wxS("\\par}\n{\\pard\\s22\\li1105\\lin1105\\fi-1105\\f0\\fs24 ") +
-          rtf + wxS("\\tab");
-        startofline = false;
-      } else {
-        if (startofline)
-          retval += wxS("\\par}\n{\\pard\\s21\\li1105\\lin1105\\f0\\fs24 ") +
-            rtf + wxS("\\n");
-        startofline = true;
-      }
+  const Cell *tmp = this;
+  while (tmp != nullptr) {
+    if ((tmp != this) && tmp->HasHardLineBreak())
+      startofline = true;
+
+    const wxString rtf = tmp->ToRTF();
+
+    if ((tmp->GetTextStyle() == TS_LABEL) ||
+        (tmp->GetTextStyle() == TS_USERLABEL)) {
+      // A label starts a new line, and what it is the label of follows it.
+      retval +=
+        wxS("\\par}\n{\\pard\\s22\\li1105\\lin1105\\fi-1105\\f0\\fs24 ") + rtf +
+        wxS("\\tab");
+      startofline = false;
       tmp = tmp->GetNext();
-    } else {
-      if (!tmp->ListToOMML().empty()) {
-        // Math!
-
-        // set the style for this line.
-        if (startofline)
-          retval += wxS("\\pard\\s21\\li1105\\lin1105\\f0\\fs24 ");
-
-        retval += OMML2RTF(tmp->ListToOMML());
-
-        startofline = true;
-
-        // Skip the rest of this equation
-        while (tmp != nullptr) {
-          // A non-equation item starts a new rtf item
-          if (tmp->ToOMML().empty())
-            break;
-
-          // A newline starts a new equation
-          if (tmp->HasHardLineBreak()) {
-            tmp = tmp->GetNext();
-            break;
-          }
-
-          tmp = tmp->GetNext();
-        }
-      } else {
-        tmp = tmp->GetNext();
-      }
+      continue;
     }
+
+    const wxString omml = rtf.empty() ? tmp->ListToOMML() : wxString();
+    if (startofline && !(rtf.empty() && omml.empty())) {
+      retval += wxS("\\par}\n{\\pard\\s21\\li1105\\lin1105\\f0\\fs24 ");
+      startofline = false;
+    }
+
+    if (omml.empty()) {
+      retval += rtf;
+      tmp = tmp->GetNext();
+      continue;
+    }
+
+    // Math! Skip all cells ListToOMML() has put into this equation.
+    retval += OMML2RTF(omml);
+    do
+      tmp = tmp->GetNext();
+    while ((tmp != nullptr) && !tmp->HasHardLineBreak() &&
+           (tmp->IsHidden() || !tmp->ToOMML().empty()));
   }
   return retval;
 }
@@ -2179,7 +2176,7 @@ wxString Cell::GetExtraXMLAttributes() const {
   if (!m_rareData)
     return flags;
   if (!m_rareData->uuid.IsEmpty())
-    flags += wxS(" uuid=\"") + m_rareData->uuid + wxS("\"");
+    flags += wxS(" uuid=\"") + Cell::XMLescape(m_rareData->uuid) + wxS("\"");
   for (auto const &[name, val] : m_rareData->extraAttributes) {
     flags += wxS(" ") + name + wxS("=\"") + Cell::XMLescape(val) +
              wxS("\"");

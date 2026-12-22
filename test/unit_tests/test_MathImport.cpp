@@ -67,6 +67,57 @@ wxString Math(const wxString &body) {
 }
 } // namespace
 
+SCENARIO("Matrices are multiplied as matrices, not element by element") {
+  const wxString a = wxS("\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}");
+  const wxString b = wxS("\\begin{pmatrix}5\\\\6\\end{pmatrix}");
+  const std::string ma = "matrix([1,2],[3,4])";
+  const std::string mb = "matrix([5],[6])";
+  CHECK(FromLaTeX(a + b) == ma + " . " + mb);
+  CHECK(FromLaTeX(a + wxS("\\cdot ") + b) == ma + " . " + mb);
+  CHECK(FromLaTeX(wxS("2") + a + b) == "(2*" + ma + ") . " + mb);
+  CHECK(FromLaTeX(wxS("(") + a + wxS("+") + a + wxS(")") + b) ==
+        "(" + ma + "+" + ma + ") . " + mb);
+  CHECK(FromLaTeX(a + wxS("^2")) == ma + "^^2");
+  CHECK(FromLaTeX(a + wxS("^{-1}")) == ma + "^^(-1)");
+  CHECK(FromLaTeX(b + wxS("^T")) == "transpose(" + mb + ")");
+  // Whether x is a matrix isn't known
+  CHECK(FromLaTeX(wxS("x") + b) == "x*" + mb);
+}
+
+SCENARIO("Greek letters are single letters, whatever Maxima calls them") {
+  CHECK(FromLaTeX(wxS("\\alpha(x+1)")) == "alpha*(x+1)");
+  CHECK(FromLaTeX(wxS("\\omega(t-t_0)")) == "omega*(t-t_0)");
+  CHECK(FromMathML(Math(wxS("<mi>λ</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>"))) ==
+        "lambda*(x+1)");
+  CHECK(FromLaTeX(wxS("\\phi(x)")) == "phi(x)");
+  CHECK(FromLaTeX(wxS("\\Gamma(n)")) == "gamma(n)");
+  CHECK(FromLaTeX(wxS("\\Gamma")) == "Gamma");
+}
+
+SCENARIO("A function's name may be set with a font command") {
+  CHECK(FromLaTeX(wxS("\\mathrm{sin} x")) == "sin(x)");
+  CHECK(FromLaTeX(wxS("\\mathrm{ln}(x)")) == "log(x)");
+  CHECK(FromLaTeX(wxS("\\text{arctan}(x)^2")) == "atan(x)^2");
+  CHECK(FromLaTeX(wxS("\\mathrm{max}+1")) == "max+1");
+}
+
+SCENARIO("The n-th derivative of a function isn't a power") {
+  CHECK(FromLaTeX(wxS("f^{(4)}(x)")) == "diff(f(x),x,4)");
+  CHECK(FromLaTeX(wxS("f^{(n)}(x)")) == "diff(f(x),x,n)");
+  CHECK(FromLaTeX(wxS("f^{4}(x)")) == "f(x)^4");
+  CHECK(FromLaTeX(wxS("x^{(4)}")) == "x^4");
+}
+
+SCENARIO("What would become something else is refused or kept together") {
+  CHECK(Fails(FromLaTeX(wxS("3{,}14"))));
+  CHECK(FromLaTeX(wxS("(a=b)+1")) == "(a=b)+1");
+  const wxString nOverK = wxS("><mi>n</mi><mi>k</mi></mfrac>");
+  CHECK(FromMathML(Math(wxS("<mfrac linethickness=\"0px\"") + nOverK)) == "binomial(n,k)");
+  CHECK(FromMathML(Math(wxS("<mfrac linethickness=\"0.5px\"") + nOverK)) == "n/k");
+  CHECK(FromMathML(Math(wxS("<mfenced separators=\"\"><mi>a</mi><mo>+</mo><mi>b</mi>"
+                            "</mfenced><mi>c</mi>"))) == "(a+b)*c");
+}
+
 SCENARIO("Plain arithmetic converts with the fewest parentheses") {
   CHECK(FromLaTeX(wxS("x^2+2x+1")) == "x^2+2*x+1");
   CHECK(FromLaTeX(wxS("a-b+c")) == "a-b+c");

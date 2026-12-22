@@ -32,6 +32,7 @@
 #include <wx/sstream.h>
 #include <wx/xml/xml.h>
 
+#include <algorithm>
 #include <array>
 #include <optional>
 #include <string_view>
@@ -262,6 +263,14 @@ std::optional<wxString> MaximaFunctionName(const wxString &written) {
     if (written == f.written)
       return wxString(f.maxima);
   return std::nullopt;
+}
+
+/*! Is this the name of a Greek letter, such as "alpha"?
+
+  Maxima needs several letters for it, but in a formula it is a single one.*/
+bool IsGreekLetterName(const wxString &name) {
+  return std::any_of(greekLetters.begin(), greekLetters.end(),
+                     [&name](const GreekLetter &g) { return name == g.name; });
 }
 
 //! Functions whose ^{-1} means the inverse function, not a reciprocal
@@ -695,6 +704,10 @@ private:
     if (ch == wxS("{")) {
       MathNode group = ParseRow();
       Expect(wxS("}"));
+      // 3{,}14 is how TeX gets a decimal comma, or a thousands separator. As
+      // braces mean nothing for the maths it would become the list [3,14].
+      if ((group.children.size() == 1) && group.children[0].IsOp(wxS(",")))
+        Fail(wxString::Format(_("Couldn't make sense of \"%s\" here."), wxS("{,}")));
       return group;
     }
     if (ch == wxS("~"))
@@ -977,7 +990,7 @@ public:
       return {MathNode::Kind::Text, TextOf(node)};
     if (name == wxS("mfrac")) {
       Arity(name, children, 2);
-      const bool binom = (node->GetAttribute(wxS("linethickness")) == wxS("0"));
+      const bool binom = IsZeroLength(node->GetAttribute(wxS("linethickness")));
       return Two(binom ? MathNode::Kind::Binom : MathNode::Kind::Frac,
                  Read(children[0]), Read(children[1]));
     }
@@ -1012,9 +1025,13 @@ public:
       wxString opening = wxS("("), close = wxS(")");
       node->GetAttribute(wxS("open"), &opening);
       node->GetAttribute(wxS("close"), &close);
+      // An empty list of separators means there are none between the children
+      wxString separators = wxS(",");
+      node->GetAttribute(wxS("separators"), &separators);
+      const bool separated = !separators.Trim(true).Trim(false).IsEmpty();
       MathNode contents = Row();
       for (const wxXmlNode *c : children) {
-        if (!contents.children.empty())
+        if (separated && !contents.children.empty())
           contents.children.push_back(Op(wxS(",")));
         contents.children.push_back(Read(c));
       }
@@ -1053,6 +1070,20 @@ private:
     if (children.size() != n)
       Fail(wxString::Format(_("A MathML <%s> element has the wrong number of children."),
                             name));
+  }
+
+  //! Is this a length of zero in any unit: "0", "0px" (KaTeX), "0.0em"?
+  static bool IsZeroLength(const wxString &length) {
+    bool zeroSeen = false;
+    for (const auto ch : length) {
+      if (ch == wxS('0'))
+        zeroSeen = true;
+      else if (wxIsdigit(ch))
+        return false;
+      else if (ch != wxS('.'))
+        break;
+    }
+    return zeroSeen;
   }
 
   //! A bar, hat, dot or arrow over a letter has no Maxima equivalent
@@ -1124,11 +1155,22 @@ enum Prec : int {
 struct Ex {
   wxString s;
   int prec = P_ATOM;
+  //! Surely a matrix: "*" and "^" would work on it element by element
+  bool matrix = false;
 };
 
 //! The expression's code, in parentheses if it binds less than minPrec
 wxString Wrap(const Ex &e, int minPrec) {
   return (e.prec >= minPrec) ? e.s : (wxS("(") + e.s + wxS(")"));
+}
+
+/*! A product; that of two matrices is Maxima's non-commutative "."
+
+  "." binds tighter than "*" and "/", hence the parentheses P_POW asks for.*/
+Ex Product(const Ex &a, const Ex &b) {
+  if (a.matrix && b.matrix)
+    return {Wrap(a, P_POW) + wxS(" . ") + Wrap(b, P_POW), P_MUL, true};
+  return {Wrap(a, P_MUL) + wxS("*") + Wrap(b, P_MUL), P_MUL, a.matrix || b.matrix};
 }
 
 Ex Call(const wxString &name, const std::vector<Ex> &args) {
@@ -1142,6 +1184,11 @@ Ex Call(const wxString &name, const std::vector<Ex> &args) {
 }
 
 Ex Power(const Ex &base, const Ex &exponent) {
+  if (base.matrix) {
+    if (exponent.s == wxS("T"))
+      return {wxS("transpose(") + base.s + wxS(")"), P_ATOM, true};
+    return {Wrap(base, P_POSTFIX) + wxS("^^") + Wrap(exponent, P_POW), P_POW, true};
+  }
   return {Wrap(base, P_POSTFIX) + wxS("^") + Wrap(exponent, P_POW), P_POW};
 }
 
@@ -1383,7 +1430,8 @@ private:
     Ex lhs;
     if (PeekOp(wxS("-"))) {
       ++m_pos;
-      lhs = {wxS("-") + Wrap(ParseTerm(), P_MUL), P_ADD};
+      const Ex term = ParseTerm();
+      lhs = {wxS("-") + Wrap(term, P_MUL), P_ADD, term.matrix};
     } else {
       if (PeekOp(wxS("+")))
         ++m_pos;
@@ -1397,7 +1445,7 @@ private:
       const wxString op = Peek()->text;
       ++m_pos;
       const Ex rhs = ParseTerm();
-      lhs = {lhs.s + op + Wrap(rhs, P_MUL), P_ADD};
+      lhs = {Wrap(lhs, P_ADD) + op + Wrap(rhs, P_MUL), P_ADD, lhs.matrix || rhs.matrix};
     }
   }
 
@@ -1447,12 +1495,12 @@ private:
     for (;;) {
       if (PeekOp(wxS("*"))) {
         ++m_pos;
-        lhs = {Wrap(lhs, P_MUL) + wxS("*") + Wrap(ParseFactor(), P_MUL), P_MUL};
+        lhs = Product(lhs, ParseFactor());
       } else if (PeekOp(wxS("/"))) {
         ++m_pos;
-        lhs = {Wrap(lhs, P_MUL) + wxS("/") + Wrap(ParseFactor(), P_POW), P_MUL};
+        lhs = {Wrap(lhs, P_MUL) + wxS("/") + Wrap(ParseFactor(), P_POW), P_MUL, lhs.matrix};
       } else if (CanStartFactor(Peek())) {
-        lhs = {Wrap(lhs, P_MUL) + wxS("*") + Wrap(ParseFactor(), P_MUL), P_MUL};
+        lhs = Product(lhs, ParseFactor());
       } else
         return lhs;
     }
@@ -1468,7 +1516,7 @@ private:
       Fail(wxString::Format(_("The function %s lacks its argument."), function));
     Ex arg = ParseFactor();
     while (CanStartFactor(Peek()) && !StartsFunction(*Peek()))
-      arg = {Wrap(arg, P_MUL) + wxS("*") + Wrap(ParseFactor(), P_MUL), P_MUL};
+      arg = Product(arg, ParseFactor());
     return arg;
   }
 
@@ -1483,7 +1531,8 @@ private:
     NestingGuard nesting;
     if (PeekOp(wxS("-"))) {
       ++m_pos;
-      return {wxS("-") + Wrap(ParseFactor(), P_MUL), P_ADD};
+      const Ex factor = ParseFactor();
+      return {wxS("-") + Wrap(factor, P_MUL), P_ADD, factor.matrix};
     }
     if (PeekOp(wxS("+")))
       ++m_pos;
@@ -1642,6 +1691,18 @@ private:
       ++m_pos;
       function = true;
     }
+    if (!function && ident.upright)
+      // \mathrm{sin} x and \text{ln}(x) are \sin x and \ln(x)
+      if (const auto maxima = MaximaFunctionName(ident.text)) {
+        const bool usuallyWithoutParentheses =
+          HasInverseNotation(*maxima) || (*maxima == wxS("log")) ||
+          (*maxima == wxS("exp"));
+        if (NextIsParenthesized() ||
+            (usuallyWithoutParentheses && CanStartFactor(Peek()))) {
+          MathNode named = Ident(*maxima, true);
+          return FunctionCall(named, scripts);
+        }
+      }
     if (function) {
       if (ident.text == wxS("sum") || ident.text == wxS("prod"))
         return BigOperator(ident.text, scripts);
@@ -1668,7 +1729,21 @@ private:
       ++primes;
     }
     if (primes > 0)
-      return PrimedFunction(result, primes);
+      return PrimedFunction(result, wxString::Format(wxS("%d"), primes));
+
+    if (CallsWithParentheses(ident) && scripts && scripts->hasSup &&
+        NextIsParenthesized()) {
+      // f^{(4)}(x) is the fourth derivative, not a power
+      std::vector<MathNode> sup = Prepare(scripts->children[2]);
+      if ((sup.size() == 1) && (sup[0].kind == MathNode::Kind::Fenced) &&
+          (sup[0].text == wxS("(")))
+        return PrimedFunction(result, ExprOf(scripts->children[2]).s);
+    }
+
+    // Maxima's gamma function has a lower-case name
+    if ((ident.text == wxS("Gamma")) && NextIsParenthesized() &&
+        (!scripts || !scripts->hasSub))
+      result.s = wxS("gamma");
 
     if (CallsWithParentheses(ident)) {
       std::optional<MathNode> supAfter;
@@ -1691,6 +1766,13 @@ private:
   static bool CallsWithParentheses(const MathNode &ident) {
     if (ident.literal)
       return false;
+    if (IsGreekLetterName(ident.text)) {
+      // alpha(t-1) is a product, but these letters are mostly functions
+      static const wxString functionNames[] = {
+        wxS("Gamma"), wxS("zeta"), wxS("phi"), wxS("Phi"), wxS("psi"), wxS("Psi")};
+      return std::find(std::begin(functionNames), std::end(functionNames), ident.text) !=
+        std::end(functionNames);
+    }
     if (ident.text.Length() > 1)
       return true;
     static const wxString functionLetters = wxS("fghFGH");
@@ -1726,8 +1808,19 @@ private:
     return {s + wxS("]"), P_ATOM};
   }
 
-  //! f'(x) = diff(f(x),x): the argument has to be a plain variable
-  Ex PrimedFunction(const Ex &function, int primes) {
+  //! Is the next item a pair of parentheses, maybe with a superscript?
+  bool NextIsParenthesized() const {
+    const MathNode *next = Peek();
+    if (next && next->kind == MathNode::Kind::Scripts && !next->hasSub)
+      next = &next->children[0];
+    return next && next->kind == MathNode::Kind::Fenced &&
+      next->text == wxS("(") && next->close == wxS(")");
+  }
+
+  /*! f'(x) = diff(f(x),x): the argument has to be a plain variable
+
+    \param order How many times to differentiate, as Maxima code */
+  Ex PrimedFunction(const Ex &function, const wxString &order) {
     std::optional<MathNode> supAfter;
     auto args = TakeParenArguments(supAfter);
     if (!args || args->size() != 1)
@@ -1737,8 +1830,8 @@ private:
       if (!wxIsalnum(ch) && ch != wxS('_') && ch != wxS('%'))
         Fail(_("A prime needs a function and its argument, as in f'(x)."));
     std::vector<Ex> diffArgs{Call(function.s, *args), Ex{var, P_ATOM}};
-    if (primes > 1)
-      diffArgs.push_back(Ex{wxString::Format(wxS("%d"), primes), P_ATOM});
+    if (order != wxS("1"))
+      diffArgs.push_back(Ex{order, P_ATOM});
     Ex result = Call(wxS("diff"), diffArgs);
     if (supAfter)
       result = Power(result, Exponent(*supAfter));
@@ -1979,7 +2072,9 @@ private:
       }
       rows.push_back(Ex{s + wxS("]"), P_ATOM});
     }
-    return Call(wxS("matrix"), rows);
+    Ex result = Call(wxS("matrix"), rows);
+    result.matrix = true;
+    return result;
   }
 
   Ex FencedExpr(const MathNode &fenced) {

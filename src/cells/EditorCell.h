@@ -27,6 +27,7 @@
 #include "Cell.h"
 #include "FontAttribs.h"
 #include "MaximaTokenizer.h"
+#include "CodeIndentation.h"
 #include "TextFormat.h"
 #include <wx/dataobj.h>
 #include <array>
@@ -728,7 +729,8 @@ public:
   void Undo();
 
   //! True, if a redo can be done for this cell.
-  bool CanRedo() const {return m_history.CanRedo();}
+  //! False also if the text was edited since the last undo
+  bool CanRedo() const;
 
   //! Issu a redo command
   void Redo();
@@ -1085,6 +1087,19 @@ private:
   bool HandleSpecialKey(wxKeyEvent &event);
   bool HandleOrdinaryKey(wxKeyEvent &event);
 
+  /*! What Ctrl+Backspace and Ctrl+Delete do
+
+    Deletes the selection if there is one. Else the rest of the word or number
+    next to the cursor and the whitespace that follows in that direction, or, if
+    there is neither, a single character.
+
+    \param forward true deletes what is after the cursor, false what is before it
+  */
+  void DeleteWord(bool forward);
+
+  //! How many lines Page Up and Page Down move the cursor by: at least 1
+  size_t LinesPerPage() const;
+
   void FontsChanged() const override
     {
       m_widths.clear();
@@ -1114,10 +1129,12 @@ private:
 
   /*! Places a soft break before a token, if the line has grown too wide.
 
-    tokenWidth is the token's width, digit-group gaps included.
+    tokenWidth is the token's width, digit-group gaps included. indentation has
+    to be the same object for all tokens of the cell, see wxm::CodeIndentation.
   */
   void HandleSoftLineBreaks_Code(SoftBreakCandidate &candidate, wxCoord &lineWidth,
-                                 wxCoord tokenWidth, wxCoord &indentationPixels) const;
+                                 wxCoord tokenWidth, wxCoord &indentationPixels,
+                                 wxm::CodeIndentation &indentation) const;
 
   /*! The width of the first length characters of snippet.
 
@@ -1164,10 +1181,9 @@ private:
 
   /*! How many chars do we need to indent text at the position the caret is currently at?
 
-    \todo We should provide an alternative function that allows to resume the calculation
-    for the next word/line - which would provide an additional speedup.
+    For many positions of the same text use one wxm::CodeIndentation instead.
   */
-  size_t GetIndentDepth(wxString text, size_t  positionOfCaret) const;
+  size_t GetIndentDepth(const wxString &text, size_t positionOfCaret) const;
 
   /*! Handle ESC shortcuts for special characters
 

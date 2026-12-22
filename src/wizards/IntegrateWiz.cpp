@@ -146,15 +146,12 @@ wxString IntegrateWiz::GetValue() {
       wxConfig::Get()->Write(wxS("Wiz/Int/numericSelection"), 0);
       wxString from = text_ctrl_3->GetValue();
       wxString to = text_ctrl_4->GetValue();
-      if (from == wxS("minf") && to == wxS("inf"))
+      // quad_qagi() only accepts limits in this order; (0, 'both) or
+      // (to, minf) is an error.
+      if (from == wxS("minf") || to == wxS("inf"))
         s = wxS("quad_qagi(") + text_ctrl_1->GetValue() + wxS(", ") +
-          text_ctrl_2->GetValue() + wxS(", 0, 'both);");
-      else if (from == wxS("minf"))
-        s = wxS("quad_qagi(") + text_ctrl_1->GetValue() + wxS(", ") +
-          text_ctrl_2->GetValue() + wxS(", ") + to + wxS(", minf);");
-      else if (to == wxS("inf"))
-        s = wxS("quad_qagi(") + text_ctrl_1->GetValue() + wxS(", ") +
-          text_ctrl_2->GetValue() + wxS(", ") + from + wxS(", inf);");
+          text_ctrl_2->GetValue() + wxS(", ") + from + wxS(", ") + to +
+          wxS(");");
       else
         s = wxS("quad_qags(") + text_ctrl_1->GetValue() + wxS(", ") +
           text_ctrl_2->GetValue() + wxS(", ") + from + wxS(", ") + to +

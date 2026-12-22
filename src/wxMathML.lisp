@@ -473,6 +473,13 @@ Submit bug reports by following the 'New issue' link on that page."))
 
 ;; Returns either nil (no autosubscript needed) or the result
 ;; of the autosubscript process
+;; The symbol Maxima uses for the variable that is called name, which may
+;; still contain the backslashes Maxima's input needs.
+(defun wx-symbol-from-name (name)
+  (intern (maybe-invert-string-case
+	   (concatenate 'string "$" (remove (char "\\" 0) name)))
+	  :maxima))
+
 (defun subscriptp (x)
   (unless (symbolp x)
     (return-from subscriptp x))
@@ -484,8 +491,11 @@ Submit bug reports by following the 'New issue' link on that page."))
 	     (sub (subseq name (+ pos 1)))
 	     ;; sub-var is the part of x in front of the "_"
 	     (sub-var (subseq name 0 pos))
-	     (sub-var-symb (read-from-string (concatenate 'string "$" sub-var)))
-	     (sub-symb (read-from-string (concatenate 'string "$" sub)))
+	     ;; Not read-from-string: that ignores the case of the name, so
+	     ;; Alpha_1 was shown as a lowercase alpha, and stumbles over
+	     ;; characters that are special to Lisp.
+	     (sub-var-symb (wx-symbol-from-name sub-var))
+	     (sub-symb (wx-symbol-from-name sub))
 	     ;; sub-int is the part of x after the "_" converted to integer
 	     (sub-int (ignore-errors
 			(parse-integer sub))))
@@ -581,6 +591,12 @@ Submit bug reports by following the 'New issue' link on that page."))
 		       ;; anybody would be willing to read
 		       (format nil "<mi lisp=\"wxxml-atom arrayp\">#{Lisp array [~{~a~^,~}]}</mi>"
 			       (array-dimensions x)))
+		      ;; Some Lisps say that a symbol naming a function is one,
+		      ;; others only accept function objects -- which have no
+		      ;; symbol-name.
+		      ((and (functionp x) (not (symbolp x)))
+		       (format nil "<mi lisp=\"wxxml-atom functionp\">~A</mi>"
+			       (wxxml-fix-string (format nil "~A" x))))
 		      ((functionp x)
 		       (format nil "<mi lisp=\"wxxml-atom functionp\" altCopy=\"~A\">~A</mi>"
 			       (wxxml-alt-copy-text x)
@@ -590,15 +606,19 @@ Submit bug reports by following the 'New issue' link on that page."))
 					 (maybe-invert-string-case
 					  (symbol-name x)))))))
 		      ((streamp x)
-		       (format nil "<mi>#{Stream [~A]</mi>}"
-			       (stream-element-type x)))
+		       (format nil "<mi>#{Stream [~A]}</mi>"
+			       (wxxml-fix-string
+				(format nil "~A" (stream-element-type x)))))
 		      ((member (type-of x) '(GRAPH DIGRAPH))
-		       (format nil "<mi lisp=\"wxxml-atom graph digraph\">~a</mi>" x))
+		       (format nil "<mi lisp=\"wxxml-atom graph digraph\">~a</mi>"
+			       (wxxml-fix-string (format nil "~a" x))))
+		      ;; In front of the structure-objects, as in some Lisps a
+		      ;; hash table is one.
+		      ((hash-table-p x)
+		       (format nil "<mi lisp=\"wxxml-atom hashtable\">#{HashTable}</mi>"))
 		      ((typep x 'structure-object)
 		       (let ((tmp-string (format nil "~s" x)))
 			 (format nil "<st>~a</st>" (wxxml-fix-string tmp-string))))
-		      ((hash-table-p x)
-		       (format nil "<mi lisp=\"wxxml-atom hashtable\">#{HashTable}</mi>"))
 		      ((and $wxsubscripts (subscriptp x)))
 		      (t (wxxml-stripdollar x))))
 	  r))
@@ -726,6 +746,9 @@ Submit bug reports by following the 'New issue' link on that page."))
 	 (wxxml-nary x l r))
 	((equal (wxxml-get (caar x) 'dimension) 'dimension-postfix)
 	 (wxxml-postfix x l r))
+	((and (equal (wxxml-get (caar x) 'dimension) 'dimension-nofix)
+	      (null (cdr x)))
+	 (wxxml-nofix x l r))
 	((wxxml-get (caar x) 'defstruct-template)
 	 (wxxml-defstruct x l r))
 	(t (wxxml-function x l r))))
@@ -1028,7 +1051,7 @@ Submit bug reports by following the 'New issue' link on that page."))
 (wx-defprop msetq wxxml-infix wxxml)
 (wx-defprop msetq ("<mo>:</mo>") wxxmlsym)
 (wx-defprop msetq "<mo>:</mo>" wxxmlword)
-(wx-defprop msetq 180. wxxml-rbp)
+(wx-defprop msetq 180. wxxml-lbp)
 (wx-defprop msetq 20. wxxml-rbp)
 
 (wx-defprop mset wxxml-infix wxxml)
@@ -1547,8 +1570,13 @@ Submit bug reports by following the 'New issue' link on that page."))
 		   (t ords)))
        (vars (odds difflist 1))
        (fun (wxxml (cadr x) nil nil 'mparen 'mparen)))
-    (append '("<munder d=\"1\" altCopy=\"diff(")
-	    (mstring (cadr x))'(",") (mstring (car vars)) '(",") ords '(")\"><mrow>") fun '("</mrow>")
+    (append (list (format nil "<munder d=\"1\" altCopy=\"~a\"><mrow>"
+			  (wxxml-alt-copy-text
+			   ;; Always name the order, as Maxima does for
+			   ;; everything but a first derivative.
+			   `(($diff simp) ,(cadr x)
+			     ,@(mapcan #'list vars (copy-list ords))))))
+	    fun '("</mrow>")
 	    '("<mrow>") (wxxml-d-abbrev-subscript vars ords) '("</mrow></munder>"))))
 
 ;; pretty prints diff() commands
@@ -1610,7 +1638,7 @@ Submit bug reports by following the 'New issue' link on that page."))
 
 (defun wxxml-rbp (x)
   (cond ((wxxml-get x 'wxxml-rbp))
-	(t(lbp x))))
+	(t(rbp x))))
 
 ;; these aren't quite right
 
@@ -1632,7 +1660,7 @@ Submit bug reports by following the 'New issue' link on that page."))
 	 (cond ((sixth x)
 		(list (make-tag "thru" "fnm") (sixth x))))
 	 (cond ((null (seventh x)) nil)
-	       ((eq 'mnot (caar (seventh x)))
+	       ((and (consp (seventh x)) (eq 'mnot (caar (seventh x))))
 		(list (make-tag "while" "fnm") (cadr (seventh x))))
 	       (t (list (make-tag "unless" "fnm") (seventh x))))
 	 (list (make-tag "do" "fnm") (eighth x))))
@@ -1643,7 +1671,7 @@ Submit bug reports by following the 'New issue' link on that page."))
 	 (cond ((sixth x)
 		(list (make-tag "thru" "fnm") (sixth x))))
 	 (cond ((null (seventh x)) nil)
-	       ((eq 'mnot (caar (seventh x)))
+	       ((and (consp (seventh x)) (eq 'mnot (caar (seventh x))))
 		(list (make-tag "while" "fnm") (cadr (seventh x))))
 	       (t (list (make-tag "unless" "fnm") (seventh x))))
 	 (list (make-tag "do" "fnm") (eighth x))))
@@ -2042,6 +2070,14 @@ for none), and wxplot_scale's."
     (when all
       (format nil "~{~a~^ ~}" all))))
 
+(defun wx-gnuplot-files-attributes (del gnuplotfile datafile)
+  "The attributes that say if the image file is wxMaxima's to delete and
+which files in maxima_tempdir gnuplot made it from."
+  (flet ((path (name)
+	   (wxxml-fix-string (format nil "~a/~a" $maxima_tempdir name))))
+    (format nil "del=\"~a\" gnuplotsource=\"~a\" gnuplotdata=\"~a\""
+	    del (path gnuplotfile) (path datafile))))
+
 (defun wx-img-tag (file &rest attrs)
   "An <img> tag for FILE (already escaped for XML) with ATTRS and
 wxplot_scale's attribute. The attribute part is only there if there
@@ -2346,12 +2382,12 @@ are attributes, as the tag used to always look like that."
 							(if $wxplot_usesvg "~a.svg" "~a.png")
 							filename))
 			      (if file_name_spec
-				  (format nil "del=\"no\" gnuplotsource=\"~a/~a\" gnuplotdata=\"~a/~a\"" $maxima_tempdir gnuplotfilename $maxima_tempdir datafilename)
-				  (format nil "del=\"yes\" gnuplotsource=\"~a/~a\" gnuplotdata=\"~a/~a\"" $maxima_tempdir gnuplotfilename $maxima_tempdir datafilename))))
+				  (wx-gnuplot-files-attributes "no" gnuplotfilename datafilename)
+				  (wx-gnuplot-files-attributes "yes" gnuplotfilename datafilename))))
 	  (setq res ""))
 	(setf res (wx-img-tag (wxxml-fix-string (format nil
-							       (if $wxplot_usesvg "svg" "png")
-							       filename)))))
+							 (if $wxplot_usesvg "~a.svg" "~a.png")
+							 filename)))))
     res))
 
 (defmspec $wxdraw_list (args)
@@ -2499,7 +2535,13 @@ are attributes, as the tag used to always look like that."
 	       $scatterplot
 	       $barsplot
 	       $piechart
-	       $boxplot))
+	       $boxplot
+	       ;; What wxhistogram() and its siblings call
+	       $histogram_description
+	       $scatterplot_description
+	       $barsplot_description
+	       $piechart_description
+	       $boxplot_description))
   (setf (get fun 'autoload) "descriptive"))
 
 (dolist (fun '($mean
@@ -2828,7 +2870,13 @@ are attributes, as the tag used to always look like that."
 	(m (apply #'max (mapcar '$length (cdr mat))))
 	(n (length (cdr mat)))
 	(mtrx '(special)))
+    ;; Fill up short rows while m is still the number of columns of the input
+    (setq mat (cons '(mlist simp) (mapcar
+				   (lambda (r) ($append r (make-zeros (- m ($length r)))))
+				   (cdr mat))))
+    (setq mat ($apply '$matrix mat))
     (when ($assoc '$transpose opts)
+      (setq mat ($transpose mat))
       (rotatef m n))
     (when (eq row-names '$auto)
       (setq row-names (cons '(mlist simp) (loop for i from 1 to n collect i))))
@@ -2842,12 +2890,6 @@ are attributes, as the tag used to always look like that."
       (setq col-names (cons '(mlist simp) (take-first (cdr col-names) m))))
     (when (and row-names col-names)
       (setq col-names ($cons "" col-names)))
-    (setq mat (cons '(mlist simp) (mapcar
-				   (lambda (r) ($append r (make-zeros (- m ($length r)))))
-				   (cdr mat))))
-    (setq mat ($apply '$matrix mat))
-    (when ($assoc '$transpose opts)
-      (setq mat ($transpose mat)))
     (when row-names
       (setq mat (cons '($matrix simp)
 		      (mapcar #'$append (cdr ($transpose row-names)) (cdr mat))))
@@ -2918,7 +2960,8 @@ are attributes, as the tag used to always look like that."
 (defun $wxanimate_from_imgfiles (&rest names)
   (progn
     (format t "<mth>~%<slide ")
-    (if (eql $wxanimate_autoplay 't)
+    ;; An animation runs unless it is told not to.
+    (unless $wxanimate_autoplay
 	(format t " running=\"false\""))
     (format t " fr=\"~d\"" $wxanimate_framerate)
     (format t ">")
@@ -2926,9 +2969,9 @@ are attributes, as the tag used to always look like that."
 	      (if
 	       (listp x)
 	       (mapcar (lambda (x2)
-			 (format t "~a;" x2))
+			 (format t "~a;" (wxxml-fix-string ($sconcat x2))))
 		       (cdr x))
-	       (format t "~a;" x)))
+	       (format t "~a;" (wxxml-fix-string ($sconcat x)))))
 	    names)
     (format t "</slide>~%</mth>~%")
     ))

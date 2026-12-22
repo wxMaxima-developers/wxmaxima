@@ -107,7 +107,7 @@ wxString FunCell::ToMatlab() const {
   if (IsBrokenIntoLines())
     return wxEmptyString;
   if (m_altCopyText != wxEmptyString)
-    return m_altCopyText + Cell::ListToMatlab();
+    return m_altCopyText;
   wxString s = m_nameCell->ListToMatlab() + m_argCell->ListToMatlab();
   return s;
 }

@@ -41,6 +41,7 @@
 */
 
 #include <wx/app.h>
+#include <wx/arrstr.h>
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
 #include <wx/dir.h>
@@ -764,25 +765,89 @@ SCENARIO("Nothing in a worksheet becomes HTML code when it is exported") {
   }
 }
 
-SCENARIO("Every rule of the exported stylesheet ends in a semicolon and a line break") {
+//! The declarations of the first rule for \p selector in an exported page
+static wxString CssRule(const wxString &html, const wxString &selector) {
+  const wxString start = wxS("\n") + selector + wxS(" {\n");
+  const auto from = html.find(start);
+  REQUIRE(from != wxString::npos);
+  const auto to = html.find(wxS("}"), from);
+  REQUIRE(to != wxString::npos);
+  return html.Mid(from + start.length(), to - from - start.length());
+}
+
+SCENARIO("The exported page uses the worksheet's fonts and colors (GH #2840)") {
   BuildDocumentOnce();
   const wxString dir = MakeExportDir(wxS("html_stylesheet"));
-  const wxString fontKey = wxS("Style/Section/fontname");
-  const wxString oldFont = wxConfig::Get()->Read(fontKey, wxEmptyString);
-  wxConfig::Get()->Write(fontKey, wxString(wxS("ExportNetFont")));
+  // Puts the styles back in the end, whatever fails
+  struct StyleGuard {
+    TextStyle style;
+    Style old;
+    explicit StyleGuard(TextStyle s) : style(s), old(*g_cfg->GetStyle(s)) {}
+    ~StyleGuard() { *g_cfg->GetWritableStyle(style) = old; }
+  };
+  const StyleGuard guards[] = {StyleGuard(TS_TEXT), StyleGuard(TS_SECTION),
+                               StyleGuard(TS_TITLE), StyleGuard(TS_CODE_DEFAULT),
+                               StyleGuard(TS_DOCUMENT_BACKGROUND)};
+  *g_cfg->GetWritableStyle(TS_TEXT) = Style().FontSize(12);
+  g_cfg->GetWritableStyle(TS_TEXT)->SetFontName(wxS("Text Font"));
+  *g_cfg->GetWritableStyle(TS_SECTION) =
+    Style().FontSize(18).Color(1, 2, 3).Italic().Underlined().Strikethrough();
+  g_cfg->GetWritableStyle(TS_SECTION)->SetFontName(wxS("ExportNetFont"));
+  g_cfg->GetWritableStyle(TS_TITLE)->SetFontName(wxS("a\"; } </style><script>\\"));
+  *g_cfg->GetWritableStyle(TS_CODE_DEFAULT) = Style().FontSize(6).Bold();
+  g_cfg->GetWritableStyle(TS_CODE_DEFAULT)->SetFontName(wxS("Code Font"));
+  g_cfg->GetWritableStyle(TS_DOCUMENT_BACKGROUND)->SetColor(wxColour(4, 5, 6));
+
   REQUIRE(g_ws->ExportToHTML(dir + wxS("/doc.html")));
-  if (oldFont.IsEmpty())
-    wxConfig::Get()->DeleteEntry(fontKey, false);
-  else
-    wxConfig::Get()->Write(fontKey, oldFont);
-  wxString css = ReadTextFile(dir + wxS("/doc.html"));
+  wxString html = ReadTextFile(dir + wxS("/doc.html"));
   // The export writes the platform's line ends, once.
-  CHECK_FALSE(css.Contains(wxS("\r\r")));
-  css.Replace(wxS("\r\n"), wxS("\n"));
-  REQUIRE(css.Contains(wxS(".section {")));
-  // A stray backslash used to swallow the rule after the section's font.
-  CHECK_FALSE(css.Contains(wxS(";\\")));
-  CHECK(css.Contains(wxS("font-family: ExportNetFont;\n")));
+  CHECK_FALSE(html.Contains(wxS("\r\r")));
+  html.Replace(wxS("\r\n"), wxS("\n"));
+
+  const wxString body = CssRule(html, wxS("body"));
+  CHECK(body.Contains(wxS("  font-family: \"Text Font\", ")));
+  CHECK(body.Contains(wxS("  background-color: rgb(4, 5, 6);\n")));
+
+  const wxString section = CssRule(html, wxS(".section"));
+  CHECK(section.Contains(wxS("  font-family: \"ExportNetFont\", ")));
+  CHECK(section.Contains(wxS("  color: rgb(1, 2, 3);\n")));
+  // Relative to the text's size, so the reader's own setting still counts
+  CHECK(section.Contains(wxS("  font-size: 1.50em;\n")));
+  CHECK(section.Contains(wxS("  font-style: italic;\n")));
+  CHECK(section.Contains(wxS("  text-decoration: underline line-through;\n")));
+  CHECK_FALSE(section.Contains(wxS("font-weight")));
+
+  const wxString code = CssRule(html, wxS(".input"));
+  CHECK(code.Contains(wxS("  font-family: \"Code Font\", ")));
+  CHECK(code.Contains(wxS("  font-size: 0.50em;\n")));
+  CHECK(code.Contains(wxS("  font-weight: bold;\n")));
+
+  // A font's name can't end the rule or the stylesheet.
+  CHECK_FALSE(html.Contains(wxS("<script")));
+  CHECK(html.Contains(wxS("font-family: \"a\\22 ; } \\3c /style\\3e \\3c script\\3e \\5c \", ")));
+
+  // Every declaration ends in a semicolon and a line break. (A stray backslash
+  // used to swallow the rule after the section's font.)
+  for (const auto &rule : {body, section, code}) {
+    INFO(rule);
+    for (const auto &line : wxSplit(rule, wxS('\n'), wxS('\0')))
+      CHECK((line.IsEmpty() || (line.StartsWith(wxS("  ")) && line.EndsWith(wxS(";")))));
+  }
+}
+
+SCENARIO("The exported page is a light one even if the worksheet is dark") {
+  BuildDocumentOnce();
+  const wxString dir = MakeExportDir(wxS("html_dark"));
+  const auto oldAppearance = g_cfg->GetAppearance();
+  g_cfg->SetAppearance(Configuration::Appearance::dark);
+  const wxColour background = g_cfg->GetStyle(TS_DOCUMENT_BACKGROUND)->GetColor();
+  const bool exported = g_ws->ExportToHTML(dir + wxS("/doc.html"));
+  g_cfg->SetAppearance(oldAppearance);
+  REQUIRE(exported);
+  REQUIRE(background.GetLuminance() < 0.5);
+  wxString html = ReadTextFile(dir + wxS("/doc.html"));
+  html.Replace(wxS("\r\n"), wxS("\n"));
+  CHECK(CssRule(html, wxS("body")).Contains(wxS("background-color: rgb(255, 255, 255);")));
 }
 
 SCENARIO("A self-contained HTML export is a single file (GH #2266)") {
@@ -1469,6 +1534,66 @@ SCENARIO("A worksheet's gnuplot file names are never used as paths") {
     CHECK_FALSE(wxFileExists(gnuplotSource));
   }
   wxRemoveFile(victim);
+}
+
+SCENARIO("The LaTeX export runs a worksheet's gnuplot commands only if allowed") {
+  wxImage image(10, 10);
+  wxMemoryOutputStream png;
+  REQUIRE(image.SaveFile(png, wxBITMAP_TYPE_PNG));
+  AttachmentSource::Files files;
+  files[wxS("image1.png")] =
+    std::string(static_cast<const char *>(png.GetOutputStreamBuffer()->GetBufferStart()),
+                png.GetOutputStreamBuffer()->GetBufferSize());
+  files[wxS("plot1.gnuplot.gz")] = Gzipped(
+    wxS("set terminal pngcairo size 72,72\nset print 'was_run.txt'\nprint 'yes'\nplot x\n"));
+
+  MathParser parser(g_cfg, AttachmentSource::FromMemory(std::move(files)));
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+  parser.SetGroup(group.get());
+  auto plot = parser.ParseLine(
+    wxS("<mth><img gnuplotsource_gz=\"plot1.gnuplot.gz\">image1.png</img></mth>"));
+  REQUIRE(plot != nullptr);
+  group->SetOutput(std::move(plot));
+  Cell *const plotInTree = group->GetLabel();
+
+  // Only the question whether gnuplot is started matters, so without gnuplot
+  // the parts that need it to have run are left out.
+  wxPathList path;
+  path.AddEnvList(wxS("PATH"));
+#ifdef __WXMSW__
+  const wxString gnuplot = path.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+#else
+  const wxString gnuplot = path.FindAbsoluteValidPath(wxS("gnuplot"));
+#endif
+  const wxString oldGnuplot = g_cfg->GnuplotCommand();
+  g_cfg->GnuplotCommand(gnuplot);
+
+  const wxString dir = MakeExportDir(wxS("tex_gnuplot_consent"));
+  const wxString oldCwd = wxGetCwd();
+  REQUIRE(wxSetWorkingDirectory(dir));
+  const auto exportTeX = [&] {
+    return WorksheetExport::ExportToTeX(group.get(), g_cfg, dir + wxS("/doc.tex"), nullptr,
+                                        nullptr);
+  };
+  const bool oldEmbed = g_cfg->ExportContainsWXMX();
+  g_cfg->ExportContainsWXMX(false);
+
+  REQUIRE(WorksheetExport::PlotsNeedingApproval(group.get()) ==
+          std::vector<Cell *>{plotInTree});
+  CHECK(exportTeX());
+  CHECK(wxFileExists(dir + wxS("/doc_img/doc_1.png")));
+  CHECK_FALSE(wxFileExists(dir + wxS("/doc_img/doc_1.pdf")));
+  CHECK_FALSE(wxFileExists(dir + wxS("/was_run.txt")));
+
+  plotInTree->ApproveGnuplotSource();
+  CHECK(WorksheetExport::PlotsNeedingApproval(group.get()).empty());
+  CHECK(exportTeX());
+  if (!gnuplot.IsEmpty())
+    CHECK(wxFileExists(dir + wxS("/was_run.txt")));
+
+  REQUIRE(wxSetWorkingDirectory(oldCwd));
+  g_cfg->ExportContainsWXMX(oldEmbed);
+  g_cfg->GnuplotCommand(oldGnuplot);
 }
 
 SCENARIO("File names in gnuplot strings are quoted") {

@@ -159,7 +159,7 @@ public:
     memory in their compressed form.
   */
   void GnuplotSource(const wxString& gnuplotFilename, const wxString& dataFilename,
-                     const AttachmentSource &attachments = {});
+                     const AttachmentSource &attachments);
 
   /*! Loads the compressed gnuplot source and data file for this image
 
@@ -210,12 +210,21 @@ public:
   //! The user agreed to run this image's gnuplot source
   void ApproveGnuplotSource() { m_gnuplotRunApproved = true; }
 
-  //! Returns the gnuplot source of this image
-  const wxMemoryBuffer GetGnuplotSource();
+  //! Returns the gnuplot source of this image, gzipped
   const wxMemoryBuffer GetCompressedGnuplotSource();
-  //! Returns the gnuplot data of this image
-  const wxMemoryBuffer GetGnuplotData();
+  //! Returns the gnuplot data of this image, gzipped
   const wxMemoryBuffer GetCompressedGnuplotData();
+
+  /*! This size, or the biggest one of the same shape we make a bitmap of
+
+    How big an image is shown depends on numbers a worksheet file contains (the
+    scale, the resolution, an SVG's own size), which can be anything: without
+    a limit they could overflow an int or ask for more memory than there is.
+
+    \param paper Laid out for paper, where a page can have more pixels than
+    on any screen?
+  */
+  static wxSize LimitedSize(double width, double height, bool paper);
 
   /*! Temporarily forget the scaled image in order to save memory
 

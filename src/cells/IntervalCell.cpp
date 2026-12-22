@@ -53,6 +53,7 @@ IntervalCell::IntervalCell(GroupCell *group, Configuration *config,
   m_start->SetSuppressMultiplicationDot(true);
   m_ellipsis->SetAltCopyText(wxS(","));
   m_open->SetStyle(TS_FUNCTION);
+  static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_close->SetStyle(TS_FUNCTION);
 }
 
@@ -215,9 +216,16 @@ wxString IntervalCell::ToMatlab() const {
 wxString IntervalCell::ToTeX() const {
   const wxString inner =
     m_start->ListToTeX() + wxS("\\ldots ") + m_stop->ListToTeX();
+  // "]" and "[" at an infinite end, as on the screen
+  const wxString open = m_openBracket->ToString();
+  const wxString close = m_closeBracket->ToString();
   if (TeXNeedsGrowingDelimiters(inner))
-    return wxS("\\left[ ") + inner + wxS("\\right] ");
-  return wxS("[") + inner + wxS("]");
+    return wxS("\\left") + open + wxS(" ") + inner + wxS("\\right") + close +
+      wxS(" ");
+  // Braces around a bracket that points the other way: TeX would space it
+  // like an operator's.
+  return (m_leftBracketOpensLeft ? wxS("\\mathopen{]}") : wxS("[")) + inner +
+    (m_rightBracketOpensRight ? wxS("\\mathclose{[}") : wxS("]"));
 }
 
 wxString IntervalCell::ToTypst() const {
@@ -232,8 +240,8 @@ wxString IntervalCell::ToOMML() const {
   wxString close = m_closeBracket->ToString();
   wxString retval = wxString(wxS("<m:d>")) + wxS("<m:dPr m:begChr=\"") + open +
     wxS("\" m:endChr=\"") + close +
-    wxS("]\" m:grow=\"1\"></m:dPr>") + wxS("<m:e>") +
-    m_start->ListToOMML() + wxS("\u2026") +
+    wxS("\" m:grow=\"1\"></m:dPr>") + wxS("<m:e>") +
+    m_start->ListToOMML() + wxS("<m:r>\u2026</m:r>") +
     m_stop->ListToOMML() + wxS("</m:e>") + wxS("</m:d>");
   return retval;
 }

@@ -114,6 +114,21 @@ SCENARIO("Diff alignment correctly identifies matches and gaps") {
     }
   }
 
+  GIVEN("A new cell that is similar to the unchanged one next to it") {
+    const CellMatchData unchanged = {"", "f(x) := x^2 + 1;", GC_TYPE_CODE};
+    const CellMatchData added = {"", "g(x) := x^2 + 1;", GC_TYPE_CODE};
+    THEN("the unchanged cell keeps its partner, wherever the new one is") {
+      CHECK(Align2({unchanged}, {added, unchanged}) ==
+            std::vector<std::pair<int, int>>{{-1, 0}, {0, 1}});
+      CHECK(Align2({unchanged}, {unchanged, added}) ==
+            std::vector<std::pair<int, int>>{{0, 0}, {-1, 1}});
+    }
+    THEN("cells that can only be paired with a similar one still are") {
+      CHECK(Align2({unchanged, unchanged}, {added, added}) ==
+            std::vector<std::pair<int, int>>{{0, 0}, {1, 1}});
+    }
+  }
+
   GIVEN("UUID priority overrides content difference") {
     std::vector<CellMatchData> s1 = {{"uuid-a", "Very different content", GC_TYPE_CODE}};
     std::vector<CellMatchData> s2 = {{"uuid-a", "Something else entirely", GC_TYPE_CODE}};

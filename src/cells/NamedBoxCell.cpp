@@ -188,8 +188,10 @@ wxString NamedBoxCell::ToTypst() const {
 }
 
 wxString NamedBoxCell::ToMathML() const {
+  wxString name = m_boxname->ListToMathML();
+  name.Replace(wxS("--"), wxS("- - ")); // not allowed in an XML comment
   return wxS("<menclose notation=\"box\">") + m_innerCell->ListToMathML() +
-    wxS("</menclose><!-- Named Box, Name: " + m_boxname->ListToMathML() + " -->\n");
+    wxS("</menclose><!-- Named Box, Name: " + name + " -->\n");
 }
 
 wxString NamedBoxCell::ToOMML() const {

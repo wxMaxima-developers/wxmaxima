@@ -53,10 +53,11 @@ wxString GnuplotPdfScript(const wxString &script, const wxString &pdfFile);
 /*! Runs gnuplot on the plot script scriptFile, writing a PDF to pdfFile
 
   Waits for gnuplot to finish. Returns false, and leaves no file behind, if
-  gnuplot is empty, can't be run, has no pdfcairo terminal or fails.
+  gnuplot is empty, can't be run, has no pdfcairo terminal or fails, or if it
+  hasn't finished after timeoutSeconds (not on MS Windows).
 */
 bool RenderGnuplotPdf(const wxString &gnuplot, const wxString &scriptFile,
-                      const wxString &pdfFile);
+                      const wxString &pdfFile, int timeoutSeconds = 120);
 } // namespace wxm
 
 #endif // WXM_GNUPLOTPDF_H

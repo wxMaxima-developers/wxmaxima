@@ -34,10 +34,12 @@
 #include <algorithm>
 #include <string>
 #include <memory>
+#include <set>
 #include <utility>
 #include "GroupCell.h"
 #include "ApngReader.h"
 #include "GnuplotPdf.h"
+#include "GnuplotProgram.h"
 #include "AnimationCell.h"
 #include "AttachmentCell.h"
 #include "CellImpl.h"
@@ -425,7 +427,7 @@ void GroupCell::UpdateConfusableCharWarnings() {
     output += GetOutput()->VariablesAndFunctionsList();
   // Extract all variable and command names from the cell including input and
   // output
-  CmdsAndVariables cmdsAndVariables;
+  std::set<wxString> names;
 
   if (GetEditable())
     for (auto const &tok :
@@ -433,39 +435,34 @@ void GroupCell::UpdateConfusableCharWarnings() {
            .PopTokens())
       if ((tok.GetTextStyle() == TS_CODE_VARIABLE) ||
           (tok.GetTextStyle() == TS_CODE_FUNCTION))
-        cmdsAndVariables[tok.GetText()] = 1;
+        names.insert(tok.GetText());
 
-  // Now we step through all the words we found
-  while (!cmdsAndVariables.empty()) {
-    CmdsAndVariables::iterator cmp = cmdsAndVariables.begin();
-    wxString word;
-    word = cmp->first;
-    cmdsAndVariables.erase(cmp);
-    // Now iterate through all remaining words
-    cmp = cmdsAndVariables.begin();
-    while (cmp != cmdsAndVariables.end()) {
-      // iterate through all lookalike chars
-      for (wxString::const_iterator it = m_lookalikeChars.begin();
-           it != m_lookalikeChars.end(); ++it) {
-        wxUniChar ch1 = *it++;
-        wxASSERT(it != m_lookalikeChars.end());
-        wxUniChar ch2 = *it;
-        wxString word_subst = word;
-        if (word_subst.Replace(ch1, ch2)) {
-          if (cmp->first == word_subst)
-            AddToolTip(_("Warning: Lookalike chars: ") + cmp->first.utf8_str() +
-                       wxS("\u2260") + word.utf8_str());
-        }
-        word_subst = word;
-        if (word_subst.Replace(ch2, ch1)) {
-          if (cmp->first == word_subst)
-            AddToolTip(_("Warning: Lookalike chars: ") + cmp->first +
-                       wxS(" \u2260 ") + word);
-        }
-      }
-      ++cmp;
+  // For each name look up what it becomes if one character is exchanged for its
+  // lookalike. Comparing all names with each other instead takes a second for
+  // 1000 names, each time the cell has changed.
+  // The pairs already reported, as "first\nsecond" in alphabetical order. Not
+  // std::pairs of strings: ordering those compares pointers (see AGENTS.md).
+  std::set<wxString> warnedAbout;
+  const auto warnIfInUse = [&](const wxString &name, wxUniChar from, wxUniChar to) {
+    if (name.Find(from) == wxNOT_FOUND)
+      return;
+    wxString lookalike = name;
+    lookalike.Replace(from, to);
+    // Exchanging the characters the other way round finds the same pair again.
+    if (names.contains(lookalike) &&
+        warnedAbout.insert((name < lookalike) ? name + wxS("\n") + lookalike
+                                              : lookalike + wxS("\n") + name).second)
+      AddToolTip(_("Warning: Lookalike chars: ") + name + wxS(" \u2260 ") + lookalike);
+  };
+  for (const wxString &name : names)
+    for (wxString::const_iterator it = m_lookalikeChars.begin();
+         it != m_lookalikeChars.end(); ++it) {
+      const wxUniChar ch1 = *it++;
+      wxASSERT(it != m_lookalikeChars.end());
+      const wxUniChar ch2 = *it;
+      warnIfInUse(name, ch1, ch2);
+      warnIfInUse(name, ch2, ch1);
     }
-  }
   m_updateConfusableCharWarnings = false;
 }
 
@@ -1356,7 +1353,9 @@ wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
   case GC_TYPE_IMAGE:
     if (imgDir != wxEmptyString) {
       GroupCell parent(m_configuration, GC_TYPE_CODE);
-      auto const copy = m_output->Copy(&parent);
+      // A damaged worksheet can contain an image cell without an image.
+      std::unique_ptr<Cell> const copy =
+        m_output ? m_output->Copy(&parent) : nullptr;
       auto *const imgCopy = dynamic_cast<ImgCell *>(copy.get());
       (*imgCounter)++;
       wxString image = filename + wxString::Format(wxS("_%zu"), *imgCounter);
@@ -1773,11 +1772,18 @@ wxString GroupCell::ToTeXImage(const Cell *tmp, const wxString &imgDir, const wx
     // A plot gnuplot can draw again is written as a vector PDF, too. Its
     // \includegraphics names no extension: the engines and dvipdfmx all
     // prefer the PDF, and take the bitmap where there is none.
-    const wxString gnuplotSource = tmp->GnuplotSource();
-    if (!gnuplotSource.IsEmpty())
-      wxm::RenderGnuplotPdf(imgCopy->GetConfiguration()->GnuplotCommand(),
-                            gnuplotSource,
-                            imgDir + wxS("/") + image + wxS(".pdf"));
+    //
+    // A gnuplot script can run any program. So one that came with a worksheet
+    // is run only if the user has agreed to that, and only by a gnuplot.
+    const wxString &gnuplot = imgCopy->GetConfiguration()->GnuplotCommand();
+    if (!tmp->GnuplotSourceNeedsApproval() &&
+        (wxm::IsKnownGnuplotProgram(gnuplot) ||
+         wxm::GnuplotProgramApproved(wxConfig::Get(), gnuplot))) {
+      const wxString gnuplotSource = tmp->GnuplotSource();
+      if (!gnuplotSource.IsEmpty())
+        wxm::RenderGnuplotPdf(gnuplot, gnuplotSource,
+                              imgDir + wxS("/") + image + wxS(".pdf"));
+    }
     if (imgCopy->ToImageFile(std::move(file)).x >= 0)
       str += wxS("\\includegraphics[width=.95\\linewidth,height=."
                  "80\\textheight,keepaspectratio]{") +

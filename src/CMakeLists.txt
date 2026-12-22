@@ -65,6 +65,7 @@ set(WIZARD_SOURCE_FILES
     LimitWiz.cpp
     ListSortWiz.cpp
     MatWiz.cpp
+    MaximaArguments.cpp
     Plot2dWiz.cpp
     Plot3dWiz.cpp
     PlotFormatWiz.cpp
@@ -226,6 +227,7 @@ set(SOURCE_FILES
     ToolBarSections.cpp
     TrayIcon.cpp
     UrlDetection.cpp
+    CodeIndentation.cpp
     worksheet/MatrixScrollbars.cpp
     worksheet/OutputNavigation.cpp
     worksheet/OutputTextSelection.cpp

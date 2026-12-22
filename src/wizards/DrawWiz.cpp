@@ -26,6 +26,7 @@
 */
 
 #include "DrawWiz.h"
+#include "FileOpenKind.h"
 #include "PersistentTLW.h"
 #include "art/draw/Draw_ContourNone.h"
 #include "art/draw/Draw_Implicit.h"
@@ -146,7 +147,7 @@ wxString ExplicitWiz::GetValue() {
 
 ImplicitWiz::ImplicitWiz(wxWindow *parent, Configuration *config,
                          const wxString& expression, int dimensions)
-  : wxDialog(parent, -1, _("Plot an explicit expression"), wxDefaultPosition,
+  : wxDialog(parent, -1, _("Implicit plot"), wxDefaultPosition,
              wxDefaultSize,
              wxMINIMIZE_BOX | wxMAXIMIZE_BOX | wxRESIZE_BORDER | wxCAPTION |
              wxCLOSE_BOX | wxCLIP_CHILDREN) {
@@ -253,7 +254,7 @@ wxString ImplicitWiz::GetValue() {
 }
 
 AxisWiz::AxisWiz(wxWindow *parent, Configuration *config, int dimensions)
-  : wxDialog(parent, -1, _("Plot an explicit expression"), wxDefaultPosition,
+  : wxDialog(parent, -1, _("Setup the axis"), wxDefaultPosition,
              wxDefaultSize,
              wxMINIMIZE_BOX | wxMAXIMIZE_BOX | wxRESIZE_BORDER | wxCAPTION |
              wxCLOSE_BOX | wxCLIP_CHILDREN) {
@@ -369,28 +370,28 @@ AxisWiz::AxisWiz(wxWindow *parent, Configuration *config, int dimensions)
 wxString AxisWiz::GetValue() {
   wxString retval;
   if (m_xLabel->GetValue() != wxEmptyString) {
-    retval = "xlabel=\"" + m_xLabel->GetValue() + "\"";
+    retval = "xlabel=" + wxm::MaximaStringLiteral(m_xLabel->GetValue());
   }
   if (m_yLabel->GetValue() != wxEmptyString) {
     if (retval != wxEmptyString)
       retval += ",\n";
-    retval += "ylabel=\"" + m_yLabel->GetValue() + "\"";
+    retval += "ylabel=" + wxm::MaximaStringLiteral(m_yLabel->GetValue());
   }
   if ((m_dimensions == 3) && (m_zLabel->GetValue() != wxEmptyString)) {
     if (retval != wxEmptyString)
       retval += ",\n";
-    retval += "zlabel=\"" + m_zLabel->GetValue() + "\"";
+    retval += "zlabel=" + wxm::MaximaStringLiteral(m_zLabel->GetValue());
   }
 
   if (m_x2Label->GetValue() != wxEmptyString) {
     if (retval != wxEmptyString)
       retval += ",\n";
-    retval += "xlabel_secondary=\"" + m_x2Label->GetValue() + "\"";
+    retval += "xlabel_secondary=" + wxm::MaximaStringLiteral(m_x2Label->GetValue());
   }
   if (m_y2Label->GetValue() != wxEmptyString) {
     if (retval != wxEmptyString)
       retval += ",\n";
-    retval += "ylabel_secondary=\"" + m_y2Label->GetValue() + "\"";
+    retval += "ylabel_secondary=" + wxm::MaximaStringLiteral(m_y2Label->GetValue());
   }
 
   if ((m_xStart->GetValue() != wxEmptyString) &&
@@ -781,7 +782,7 @@ ParametricWiz::ParametricWiz(wxWindow *parent, Configuration *config,
 #endif
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
-  SetName("Draw_%idParametricWiz");
+  SetName(wxString::Format("Draw_%idParametricWiz", dimensions));
   wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }

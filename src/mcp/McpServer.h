@@ -113,6 +113,14 @@ public:
       m_tools.SetSidebarAccess(std::move(list), std::move(setVisible));
     }
 
+  /*! Runs one JSON-RPC 2.0 request/notification through McpTools
+
+    Never throws, whatever the request contains.
+
+    \return the response body to write (empty for a notification -- no id).
+  */
+  std::string HandleJsonRpc(const std::string &requestBody);
+
 private:
   //! One accepted-but-not-yet-fully-handled HTTP connection.
   struct Connection {
@@ -125,6 +133,10 @@ private:
     long contentLength = -1;
     std::size_t bodyStart = 0;
     bool badRequest = false;
+    //! The response, once the request was handled. Not empty from then on.
+    std::string response;
+    //! How much of the response the operating system has accepted so far
+    std::size_t written = 0;
   };
 
   void Start(int port);
@@ -143,16 +155,19 @@ private:
                      const std::string &path,
                      const std::unordered_map<std::string, std::string> &headers,
                      const std::string &body);
-  //! Runs one JSON-RPC 2.0 request/notification through McpTools; returns
-  //! the response body to write (empty for a notification -- no id).
-  std::string HandleJsonRpc(const std::string &requestBody);
-  /*! Writes an HTTP response and closes the connection.
+  /*! Sends an HTTP response, after which the connection is closed.
 
     \param extraHeaders Further header lines, each ending in "\r\n".
   */
   void SendResponse(Connection &conn, int status, const char *statusText,
                     const std::string &contentType, const std::string &body,
                     const std::string &extraHeaders = {});
+  /*! Writes as much of the response as the client has room for
+
+    Closes the connection once all of it is written, which can take several
+    calls: the socket never blocks, and accepts only what fits its buffers.
+  */
+  void WriteResponse(Connection &conn);
   void CloseConnection(wxSocketBase *socket);
 
   McpTools m_tools;

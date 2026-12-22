@@ -1,0 +1,246 @@
+// -*- mode: c++; c-file-style: "linux"; c-basic-offset: 2; indent-tabs-mode: nil -*-
+//
+//  Copyright (C) 2026 wxMaxima Team
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software
+//  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+//
+//  SPDX-License-Identifier: GPL-2.0+
+
+/*! \file
+  What the maths cells copy and export as text, LaTeX, MathML and Office maths
+  (OMML), and that a copy of a cell exports the same as the original.
+
+  Each sample is the XML Maxima sends, parsed by the real MathParser -- no live
+  Maxima needed.
+*/
+
+#include <wx/app.h>
+#include <wx/bitmap.h>
+#include <wx/dcmemory.h>
+#include <wx/frame.h>
+#include <wx/log.h>
+#include <wx/sstream.h>
+#include <wx/xml/xml.h>
+
+#include "Configuration.h"
+#include "MathParser.h"
+#include "cells/Cell.h"
+#include "cells/CellIterators.h"
+#include "cells/GroupCell.h"
+#include "worksheet/Worksheet.h"
+
+#define CATCH_CONFIG_RUNNER
+#include <catch2/catch.hpp>
+
+namespace {
+Configuration *g_cfg = nullptr;
+
+std::unique_ptr<GroupCell> MakeOutput(const wxString &xml) {
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("x;"));
+  MathParser parser(g_cfg);
+  parser.SetGroup(group.get());
+  auto output = parser.ParseLine(wxS("<mth><lbl>(%o1) </lbl>") + xml + wxS("</mth>"));
+  REQUIRE(output != nullptr);
+  group->AppendOutput(std::move(output));
+  group->Recalculate();
+  return group;
+}
+
+bool IsWellFormed(const wxString &xml) {
+  wxStringInputStream in(wxS("<x xmlns:m=\"m\">") + xml + wxS("</x>"));
+  wxXmlDocument doc;
+  return doc.Load(in);
+}
+
+const wxString limitXML(wxS("<lm><r><fnm>lim</fnm></r><r><v>x</v><fnm>-></fnm>"
+                            "<n>0</n></r><r><f><r><n>1</n></r><r><v>x</v></r></f>"
+                            "</r></lm>"));
+const wxString sumXML(wxS("<sm type=\"sum\" needsparen=\"true\"><r><v>k</v>"
+                          "<fnm>=</fnm><n>1</n></r><r><v>n</v></r><r><v>k</v>"
+                          "<fnm>+</fnm><n>1</n></r></sm>"));
+const wxString plainSumXML(wxS("<sm type=\"sum\" needsparen=\"false\"><r><v>k</v>"
+                               "<fnm>=</fnm><n>1</n></r><r><v>n</v></r>"
+                               "<r><v>k</v></r></sm>"));
+const wxString diffXML(wxS("<d><f diffstyle=\"yes\"><r><s>d</s></r><r><s>d</s>"
+                           "<h>*</h><v>x</v></r></f><h>*</h><v>f</v></d>"));
+const wxString intXML(wxS("<in><r><n>0</n></r><r><n>1</n></r><r><v>f</v></r>"
+                          "<r><s>d</s><v>x</v></r></in>"));
+const wxString chooseXML(wxS("<p print=\"no\"><f line=\"no\"><r><v>n</v></r>"
+                             "<r><v>k</v></r></f></p>"));
+} // namespace
+
+SCENARIO("Copying output as text gives its command once") {
+  struct Sample { wxString xml; wxString whole; wxString broken; };
+  const Sample sample = GENERATE(
+    Sample{limitXML, wxS("limit(1/x,x,0)"), wxS("limit(1/x,x->0)")},
+    Sample{sumXML, wxS("sum(k+1,k,1,n)"), wxS("sum(k+1,k,1,n)")},
+    Sample{intXML, wxS("integrate(f,x,0,1)"), wxS("integrate(f,x,0,1)")},
+    Sample{diffXML, wxS("'diff(f,x)"), wxS("diff(f,x,1)")});
+  auto group = MakeOutput(sample.xml);
+  Cell *cell = group->GetOutput();
+  REQUIRE(cell != nullptr);
+  THEN("in 2D") {
+    CHECK(cell->ListToString() == sample.whole);
+  }
+  THEN("broken into lines, for ListToString() and for the draw list alike") {
+    REQUIRE(cell->BreakUp());
+    CHECK(cell->ListToString() == sample.broken);
+    wxString drawn, matlab;
+    for (const Cell &piece : OnDrawList(cell)) {
+      drawn += piece.ToString();
+      matlab += piece.ToMatlab();
+    }
+    CHECK(drawn == sample.broken);
+    CHECK(matlab == sample.broken);
+  }
+}
+
+SCENARIO("Sums and products without upper limit are called lsum and lproduct") {
+  auto sum = MakeOutput(wxS("<sm type=\"lsum\"><r><v>k</v><fnm>in</fnm><v>L</v></r>"
+                            "<r><mn></mn></r><r><v>k</v></r></sm>"));
+  const wxString text = sum->GetOutput()->ListToString();
+  INFO(text);
+  CHECK(text.StartsWith(wxS("lsum(")));
+  auto prod = MakeOutput(wxS("<sm type=\"lprod\"><r><v>k</v><fnm>in</fnm><v>L</v></r>"
+                             "<r><mn></mn></r><r><v>k</v></r></sm>"));
+  const wxString prodText = prod->GetOutput()->ListToString();
+  INFO(prodText);
+  CHECK(prodText.StartsWith(wxS("lproduct(")));
+}
+
+SCENARIO("A copied cell exports the same as the original") {
+  const wxString xml = GENERATE(values<wxString>({
+    limitXML, sumXML, plainSumXML, diffXML, intXML, chooseXML,
+    wxString(wxS("<sm type=\"prod\" needsparen=\"false\"><r><v>k</v><fnm>=</fnm>"
+                 "<n>1</n></r><r><v>n</v></r><r><v>k</v></r></sm>")),
+    wxString(wxS("<mmultiscripts><r><v>a</v></r><r><v>i</v></r><none/>"
+                 "<mprescripts/><r><v>j</v></r><none/></mmultiscripts>")),
+    wxString(wxS("<i altCopy=\"a[1]\"><r><v>a</v></r><r><n>1</n></r></i>"))}));
+  INFO(xml);
+  auto group = MakeOutput(xml);
+  const Cell *cell = group->GetOutput();
+  auto copy = cell->CopyList(group.get(), cell);
+  CHECK(copy->ListToXML() == cell->ListToXML());
+  CHECK(copy->ListToString() == cell->ListToString());
+  CHECK(copy->ListToMathML() == cell->ListToMathML());
+  CHECK(copy->ListToOMML() == cell->ListToOMML());
+  CHECK(copy->ListToTeX() == cell->ListToTeX());
+}
+
+SCENARIO("Every cell's Office maths and MathML is well-formed and complete") {
+  WHEN("it is a limit") {
+    auto group = MakeOutput(limitXML);
+    const wxString omml = group->GetOutput()->ListToOMML();
+    INFO(omml);
+    CHECK(IsWellFormed(omml));
+    CHECK(omml.Contains(wxS("lim</m:r>")));
+  }
+  WHEN("it is a sum whose summand needs parentheses") {
+    auto group = MakeOutput(sumXML);
+    const wxString omml = group->GetOutput()->ListToOMML();
+    INFO(omml);
+    CHECK(IsWellFormed(omml));
+    CHECK(omml.Contains(wxS("<m:d>")));
+    CHECK(group->GetOutput()->ListToMathML().Contains(wxS("<mo>(</mo>")));
+  }
+  WHEN("it is a sum whose summand needs none") {
+    auto group = MakeOutput(plainSumXML);
+    CHECK(!group->GetOutput()->ListToOMML().Contains(wxS("<m:d>")));
+    CHECK(!group->GetOutput()->ListToMathML().Contains(wxS("<mo>(</mo>")));
+  }
+  WHEN("it is a binomial") {
+    auto group = MakeOutput(chooseXML);
+    const wxString omml = group->GetOutput()->ListToOMML();
+    INFO(omml);
+    CHECK(IsWellFormed(omml));
+    CHECK(omml.Contains(wxS("noBar")));
+    CHECK(group->GetOutput()->ListToMathML().Contains(wxS("<mo>(</mo>")));
+  }
+  WHEN("it is an operator XML has a meaning for") {
+    auto group = MakeOutput(wxS("<v>a</v><fnm>&lt;</fnm><v>b</v>"));
+    CHECK(IsWellFormed(group->GetOutput()->ListToOMML()));
+  }
+  WHEN("it is a box whose name contains two dashes") {
+    auto group = MakeOutput(wxS("<hl boxname=\"a--b\"><r><v>x</v></r></hl>"));
+    CHECK(IsWellFormed(group->GetOutput()->ListToMathML()));
+  }
+}
+
+SCENARIO("A matrix is exported with the brackets it is shown with") {
+  auto xml = [](const wxString &attributes) {
+    return wxS("<tb") + attributes +
+      wxS("><mtr><mtd><n>1</n></mtd><mtd><n>2</n></mtd></mtr></tb>");
+  };
+  auto tex = [&xml](const wxString &attributes) {
+    return MakeOutput(xml(attributes))->GetOutput()->ListToTeX();
+  };
+  CHECK(tex(wxS(" roundedParens=\"true\"")).Contains(wxS("\\begin{pmatrix}")));
+  CHECK(tex(wxS(" bracketParens=\"true\"")).Contains(wxS("\\begin{bmatrix}")));
+  CHECK(tex(wxS(" straightParens=\"true\"")).Contains(wxS("\\begin{vmatrix}")));
+  CHECK(tex(wxS(" angledParens=\"true\"")).Contains(wxS("\\left\\langle")));
+  CHECK(tex(wxS(" noneParens=\"true\"")).Contains(wxS("\\begin{matrix}")));
+  const wxString table =
+    MakeOutput(xml(wxS(" special=\"true\"")))->GetOutput()->ListToOMML();
+  INFO(table);
+  CHECK(IsWellFormed(table));
+  CHECK(!table.Contains(wxS("<m:d>")));
+}
+
+SCENARIO("d/dx is exported with a partial d if the user prefers that") {
+  auto group = MakeOutput(diffXML);
+  CHECK(group->GetOutput()->ListToTeX().Contains(wxS("\\mathrm{d}")));
+  const bool partial = g_cfg->UsePartialForDiff();
+  g_cfg->UsePartialForDiff(true);
+  const wxString tex = group->GetOutput()->ListToTeX();
+  g_cfg->UsePartialForDiff(partial);
+  INFO(tex);
+  CHECK(tex.Contains(wxS("\\partial")));
+  CHECK(!tex.Contains(wxS("\\mathrm{d}")));
+}
+
+SCENARIO("Copying a function with a text of its own for Octave ends") {
+  auto group = MakeOutput(wxS("<fn altCopy=\"foo(x)\"><r><fnm>foo</fnm></r>"
+                              "<r><p><v>x</v></p></r></fn>"));
+  CHECK(group->GetOutput()->ListToMatlab() == wxS("foo(x)"));
+}
+
+class TestApp : public wxApp {
+public:
+  bool OnInit() override { return true; }
+};
+wxDECLARE_APP(TestApp);
+
+int main(int argc, char **argv) {
+  wxLog::EnableLogging(false);
+  wxApp::SetInstance(new TestApp());
+  wxEntryStart(argc, argv);
+  wxTheApp->CallOnInit();
+
+  auto *bmp = new wxBitmap(400, 300);
+  auto *dc = new wxMemoryDC();
+  dc->SelectObject(*bmp);
+  g_cfg = new Configuration(dc);
+  g_cfg->SetZoomFactor(1.0);
+  auto *frame = new wxFrame(nullptr, wxID_ANY, wxS("test"));
+  auto *worksheet = new Worksheet(frame, wxID_ANY, g_cfg, wxDefaultPosition,
+                                  wxDefaultSize, /*reactToEvents=*/false);
+  g_cfg->SetWorkSheet(worksheet);
+  g_cfg->SetCanvasSize(wxSize(400, 300));
+
+  const int result = Catch::Session().run(argc, argv);
+
+  wxEntryCleanup();
+  return result;
+}

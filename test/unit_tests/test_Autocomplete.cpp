@@ -29,6 +29,7 @@
   Runs against a temporary directory tree, no Maxima and no GUI needed.
 */
 
+#include <atomic>
 #include <wx/app.h>
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
@@ -293,6 +294,38 @@ SCENARIO("Maxima's symbol list doesn't cut the startup symbol list short") {
     CHECK(Contains(completer.CompleteSymbol(wxS("fromM"), AutoComplete::command),
                    wxS("fromMaxima")));
   }
+}
+
+SCENARIO("A symbol's list stays complete while another thread sorts it") {
+  AutoComplete completer(g_cfg);
+  size_t count = 0;
+  // Sorting used to work on a copy that then replaced the list, with it all
+  // the words added meanwhile.
+  {
+    std::atomic<bool> sorted{false};
+    // A fixed number of times, not until this thread is done: the sorting
+    // thread holds the lock nearly all the time, so on a busy computer this
+    // thread might get it only rarely, while the list grows with every round.
+    jthread sorter([&completer, &sorted](stop_token) {
+      for (int i = 0; i < 20; i++)
+        completer.LoadBuiltinSymbols();
+      sorted = true;
+    });
+    while (!sorted)
+      completer.AddSymbol(wxString::Format(wxS("zzTest%06i"), static_cast<int>(count++)));
+  }
+  CHECK(count > 0);
+  CHECK(completer.CompleteSymbol(wxS("zzTest"), AutoComplete::command).size() ==
+        count);
+}
+
+SCENARIO("A function template shows its arguments as placeholders") {
+  CHECK(AutoComplete::FixTemplate(wxS("f(<x>, <y>)")) == wxS("f(<x>,<y>)"));
+  CHECK(AutoComplete::FixTemplate(wxS("f(<x>,[<opts>])")) == wxS("f(<x>,<[opts]>)"));
+  AutoComplete completer(g_cfg);
+  completer.AddSymbol(wxS("myfun(<a>, <b>)"), AutoComplete::tmplte);
+  CHECK(completer.CompleteSymbol(wxS("myfun"), AutoComplete::tmplte) ==
+        std::vector<wxString>{wxS("myfun(<a>,<b>)")});
 }
 
 SCENARIO("The ESC popup shows each symbol next to its name") {

@@ -200,7 +200,7 @@ void Variablespane::OnRightClick(wxGridEvent &event) {
     popupMenu->Append(m_varID_structs, _("List of structs"), wxEmptyString,
                       wxITEM_NORMAL);
   if (m_vars["labels"] != 1)
-    popupMenu->Append(m_varID_structs, _("List of labels"), wxEmptyString,
+    popupMenu->Append(m_varID_labels, _("List of labels"), wxEmptyString,
                       wxITEM_NORMAL);
   if (m_vars["gradefs"] != 1)
     popupMenu->Append(m_varID_gradefs, _("List of user-defined derivatives"),
@@ -241,12 +241,19 @@ void Variablespane::OnTextChanging(wxGridEvent &event) {
 }
 
 void Variablespane::OnTextChange(wxGridEvent &event) {
-  if ((event.GetRow() > m_grid->GetNumberRows()) || (event.GetRow() < 0))
+  if (m_grid->GetNumberRows() == 0)
+    // Every row was deleted. The empty one new names are entered in is needed.
+    m_grid->AppendRows();
+  if ((event.GetRow() >= m_grid->GetNumberRows()) || (event.GetRow() < 0)) {
+    // The last row was deleted
+    if (m_grid->GetCellValue(m_grid->GetNumberRows() - 1, 0) != wxEmptyString)
+      m_grid->AppendRows();
     return;
+  }
   m_grid->BeginBatch();
   if (IsValidVariable(m_grid->GetCellValue(event.GetRow(), 0))) {
     m_grid->SetCellValue(event.GetRow(), 1, wxS(""));
-    m_grid->SetCellTextColour(event.GetRow(), 0, *wxBLACK);
+    m_grid->SetCellTextColour(event.GetRow(), 0, m_grid->GetDefaultCellTextColour());
   } else {
     if (m_grid->GetCellValue(event.GetRow(), 0) != wxEmptyString) {
       m_grid->SetCellTextColour(event.GetRow(), 0, *wxRED);
@@ -257,8 +264,7 @@ void Variablespane::OnTextChange(wxGridEvent &event) {
   }
   m_grid->RefreshAttr(event.GetRow(), 0);
 
-  if ((m_grid->GetNumberRows() == 0) ||
-      (m_grid->GetCellValue(m_grid->GetNumberRows() - 1, 0) != wxEmptyString))
+  if (m_grid->GetCellValue(m_grid->GetNumberRows() - 1, 0) != wxEmptyString)
     m_grid->AppendRows();
   else
     for (int i = 0; i < m_grid->GetNumberRows() - 1; i++)
@@ -287,7 +293,7 @@ void Variablespane::OnTextChange(wxGridEvent &event) {
 void Variablespane::VariableValue(const wxString &var, const wxString &val) {
   for (int i = 0; i < m_grid->GetNumberRows(); i++)
     if (m_grid->GetCellValue(i, 0) == UnescapeVarname(var)) {
-      m_grid->SetCellTextColour(i, 1, *wxBLACK);
+      m_grid->SetCellTextColour(i, 1, m_grid->GetDefaultCellTextColour());
       if (m_grid->GetCellValue(i, 1) != val) {
         m_updateSizeNeeded = true;
         m_grid->SetCellValue(i, 1, val);
@@ -352,14 +358,11 @@ void Variablespane::RemoveWatch(const wxString &var) {
 void Variablespane::AddWatchCode(wxString code) {
   m_updateSizeNeeded = true;
   wxString unescapedCode;
-  for (wxString::const_iterator it = code.begin(); it != code.end(); ++it) {
-    if (*it != '\\')
-      unescapedCode += *it;
-    else {
-      ++it;
-      if (it != code.end())
-        unescapedCode += *it;
-    }
+  bool escaped = false;
+  for (const auto &ch : code) {
+    escaped = !escaped && (ch == '\\');
+    if (!escaped)
+      unescapedCode += ch;
   }
   AddWatch(unescapedCode);
 }

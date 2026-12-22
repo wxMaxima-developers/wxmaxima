@@ -45,6 +45,7 @@
 #include <wx/msw/wrapwin.h>
 #endif
 #include <functional>
+#include <chrono>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -103,6 +104,7 @@
 #include "wxMaxima.h"
 #include "StderrReport.h"
 #include "LastWindowExit.h"
+#include "ProcStat.h"
 #include "SvgBitmap.h"
 #include <wx/app.h>
 #include <wx/apptrait.h>
@@ -126,6 +128,7 @@
 #include <wx/msgdlg.h>
 #include <wx/mstream.h>
 #include <wx/textfile.h>
+#include <wx/thread.h>
 #include <wx/tokenzr.h>
 #include <wx/uri.h>
 #include <wx/utils.h>
@@ -252,12 +255,7 @@ void wxMaxima::ConfigChanged() {
   if (GetWorksheet() && (GetWorksheet()->GetTree()))
     GetWorksheet()->GetTree()->FontsChangedList();
 
-  wxConfigBase *config = wxConfig::Get();
-  int showLength = 0;
-
-  config->Read(wxS("showLength"), &showLength);
-
-  switch (showLength) {
+  switch (m_configuration.ShowLength()) {
   case 0:
     m_maxOutputCellsPerCommand = 600;
     break;
@@ -480,7 +478,8 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   m_fileToOpen = filename;
   if (!initialWorksheetContents.IsEmpty()) {
     //  Convert the comment block to an array of lines
-    wxStringTokenizer tokenizer(initialWorksheetContents, "\n");
+    // Blank lines count: they separate the paragraphs of a text cell.
+    wxStringTokenizer tokenizer(initialWorksheetContents, "\n", wxTOKEN_RET_EMPTY);
     std::vector<wxString> lines;
     while (tokenizer.HasMoreTokens())
       lines.push_back(tokenizer.GetNextToken());
@@ -1137,51 +1136,39 @@ void wxMaxima::OnNewDemoFiles(wxCommandEvent &WXUNUSED(event))
   if(!GetWorksheet())
     return;
 
-  m_demoFilesIDs.clear();
   while(m_demo_sub->GetMenuItemCount() > 0)
       m_demo_sub->Delete(m_demo_sub->FindItemByPosition(0));
-
-  auto filesList = GetWorksheet()->GetAutocomplete().GetDemoFilesList();
-  if(filesList.size() < 1)
-    return;
+  m_demoFilesIDs.clear();
 
   std::vector<wxString> subMenuContents;
-  for(const auto &i : filesList)
+  const auto addSubMenu = [&]() {
+    if(subMenuContents.empty())
+      return;
+    wxMenu *subMenu = new wxMenu();
+    for(const auto &demoFile : subMenuContents)
+      {
+        const wxWindowID id = wxWindow::NewControlId();
+        m_demoFilesIDs[id] = demoFile;
+        subMenu->Append(id, demoFile);
+      }
+    m_demo_sub->Append(wxWindow::NewControlId(),
+                       subMenuContents.front() + wxS(" - ") + subMenuContents.back(),
+                       subMenu);
+    subMenu->Bind(wxEVT_MENU, &MaximaCommandMenus::OnDemoFileMenu, &m_menuCommands);
+    subMenuContents.clear();
+  };
+
+  for(const auto &i : GetWorksheet()->GetAutocomplete().GetDemoFilesList())
     {
       wxString name = i.SubString(1,i.Length() - 2);
-      if(!name.IsEmpty())
-        {
-          subMenuContents.push_back(std::move(name));
-          if(subMenuContents.size() > 11)
-            {
-              wxMenu *subMenu = new wxMenu();
-              for(const auto &demoFile : subMenuContents)
-                {
-                  wxWindowID id = wxWindow::NewControlId();
-                  m_demoFilesIDs[id] = demoFile;
-                  subMenu->Append(id, demoFile);
-                }
-              m_demo_sub->Append(wxWindow::NewControlId(),
-                                 subMenuContents.front() + wxS("-") + subMenuContents.back(),
-                                 subMenu);
-              subMenu->Bind(wxEVT_MENU, &MaximaCommandMenus::OnDemoFileMenu, &m_menuCommands);
-              subMenuContents.clear();
-            }
-        }
+      if(name.IsEmpty())
+        continue;
+      subMenuContents.push_back(std::move(name));
+      if(subMenuContents.size() > 11)
+        addSubMenu();
     }
-  if(subMenuContents.size() > 0)
-    {
-      wxMenu *subMenu = new wxMenu();
-      for(const auto &i : subMenuContents)
-        {
-          wxWindowID id = wxWindow::NewControlId();
-          m_demoFilesIDs[id] = i;
-          subMenu->Append(id, i);
-        }
-      m_demo_sub->Append(wxWindow::NewControlId(),
-                         subMenuContents.front() + wxS(" - ") + subMenuContents.back(),
-                         subMenu);
-    }
+  // What didn't fill a whole submenu
+  addSubMenu();
 }
 
 
@@ -1316,15 +1303,13 @@ wxMaxima::~wxMaxima() {
   if (m_fileSaved)
     RemoveTempAutosavefile();
 
-  // If the floating Find and Replace dialog is still open, its destructor
-  // (via the FindReplacePane it wraps) writes m_findData's flags back to
-  // wxConfig -- and m_findData is a member of this class, about to be
-  // destroyed along with the rest of wxMaxima's members right after this
-  // destructor body finishes. Left to the wxWindow base class, the dialog
-  // (a child window) wouldn't be destroyed until far later, after m_findData
-  // is already gone (see wxMaximaFrame::~wxMaximaFrame()'s identical
-  // reasoning for the dockable find pane, GH #2249). Destroy it here,
-  // deterministically, while m_findData is still alive.
+  // If the floating Find and Replace dialog is still open, the pane in it uses
+  // m_findData -- a member of this class, about to be destroyed along with the
+  // rest of wxMaxima's members right after this destructor body finishes. Left
+  // to the wxWindow base class, the dialog (a child window) wouldn't be
+  // destroyed until far later, after m_findData is already gone (see
+  // wxMaximaFrame::~wxMaximaFrame()'s identical reasoning for the dockable
+  // find pane, GH #2249). Destroy it here, while m_findData is still alive.
   if (GetWorksheet() && GetWorksheet()->m_findDialog) {
     GetWorksheet()->m_findDialog->Destroy();
     GetWorksheet()->m_findDialog = nullptr;
@@ -1498,36 +1483,6 @@ bool MyDropTarget::HandleDroppedFiles(
 
 // The console output appenders (ConsoleAppend / DoConsoleAppend /
 // DoRawConsoleAppend) were moved into MaximaOutputAppender (m_outputAppender).
-
-/*! Remove empty statements
- *
- * We need to remove any statement which would be considered empty
- * and thus cause an error. Comments within non-empty expressions seem to
- * be fine.
- *
- * What we need to remove is any statements which are any amount of whitespace
- * and any amount of comments, in any order, ended by a semicolon,
- * and nothing else.
- *
- * The most that should be left over is a single empty statement, ";".
- *
- * @param s The command string from which to remove comment expressions.
- */
-void wxMaxima::StripLispComments(wxString &s) {
-  if (s.StartsWith(wxS(":lisp\n")) || s.StartsWith(wxS(":lisp "))) {
-    int start = 0;
-    int commentStart = 0;
-    while ((commentStart = s.find(wxS(';'), start)) != wxNOT_FOUND) {
-      int commentEnd = s.find(wxS('\n'), commentStart);
-      if (commentEnd == wxNOT_FOUND)
-        commentEnd = s.length();
-      s = s.SubString(0, static_cast<std::size_t>(commentStart) - 1) +
-        s.SubString(static_cast<std::size_t>(commentEnd), s.length());
-    }
-  } else
-    m_blankStatementRegEx.Replace(&s, wxS(";"));
-}
-
 
 ///--------------------------------------------------------------------------------
 ///  Socket stuff
@@ -1722,11 +1677,7 @@ void wxMaxima::ShowTroubleshootingDialog() {
   wxString executable = inputs.runner.maximaExecutable;
   executable.Replace(wxS("\""), wxS("\\\""));
   inputs.runner.maximaCommand = wxS("\"") + executable + wxS("\"") + MaximaCommandArguments();
-  inputs.runner.environment = m_configuration.MaximaEnvVars();
-  if (!wxGetEnvMap(&inputs.runner.environment))
-    wxLogMessage(wxS("Could not read wxMaxima's own environment variables."));
-  if (!Configuration::GetMaximaLang().IsEmpty())
-    inputs.runner.environment["LANG"] = Configuration::GetMaximaLang();
+  inputs.runner.environment = m_configuration.MaximaEnvironment();
 #if defined __WXOSX__
   inputs.runner.environment["DISPLAY"] = ":0.0";
 #endif
@@ -1922,7 +1873,7 @@ void wxMaxima::ShowMaximaHelpWithoutAnchor() {
   // m_locale->GetCanonicalName(); /* two- or five-letter string in xx or xx_YY
   // format. Examples: "en", "en_GB", "en_US" or "fr_FR" */ wxString lang_short
   // = lang_long.Left(lang_long.Find('_'));
-  helpfile = m_maximaHtmlDir.Trim() + wxString("/maxima_singlepage.html");
+  helpfile = m_maximaHtmlDir + wxString("/maxima_singlepage.html");
   if (!wxFileExists(helpfile)) {
     if (!HelpBrowser::AllowOnlineManualP(&m_configuration, this))
       return;
@@ -3044,31 +2995,13 @@ long long wxMaxima::GetTotalCpuTime() {
   return (long long)systemtime.dwLowDateTime +
     ((long long)systemtime.dwHighDateTime << 32);
 #else
-  int CpuJiffies = 0;
-  if (wxFileExists("/proc/stat")) {
-    wxFileInputStream input("/proc/stat");
-    if (input.IsOk()) {
-      wxTextInputStream text(input, wxS('\t'), wxConvAuto(wxFONTENCODING_UTF8));
-      wxString line;
-      while ((!input.Eof()) && (!line.StartsWith("cpu ")))
-        line = text.ReadLine();
-
-      // Strip the "cpu" from the line
-      line = line.Right(line.Length() - 4);
-      line.Trim(false);
-      wxStringTokenizer tokens(line, wxS(" "));
-      for (int i = 0; i < 3; i++) {
-        if (tokens.HasMoreTokens()) {
-          long additionalJiffies;
-          if (!tokens.GetNextToken().ToLong(&additionalJiffies))
-            return -1;
-          CpuJiffies += additionalJiffies;
-        } else
-          return -1;
-      }
-    }
-  }
-  return CpuJiffies;
+  // As on MS Windows: the time that has passed
+  const long ticksPerSecond = sysconf(_SC_CLK_TCK);
+  if (ticksPerSecond <= 0)
+    return -1;
+  const std::chrono::duration<double> now =
+    std::chrono::steady_clock::now().time_since_epoch();
+  return static_cast<long long>(now.count() * ticksPerSecond);
 #endif
 }
 
@@ -3103,29 +3036,12 @@ long long wxMaxima::GetMaximaCpuTime() {
         if (input.IsOk()) {
           wxTextInputStream text(input, wxS('\t'), wxConvAuto(wxFONTENCODING_UTF8));
           wxString line = text.ReadLine();
-          
-          int rparen = line.Find(wxS(')'), true);
-          if (rparen != wxNOT_FOUND && rparen + 2 < (int)line.Length()) {
-            wxString rest = line.Mid(rparen + 2);
-            wxStringTokenizer tokens(rest, wxS(" "));
-            
-            if (tokens.CountTokens() >= 13) {
-              long ppid = 0, pgrp = 0;
-              // A line we can't parse belongs to no process we know of.
-              const bool parsed = tokens.GetNextToken().ToLong(&ppid) &&
-                tokens.GetNextToken().ToLong(&pgrp);
-
-              if (parsed && (pid == m_pid || pgrp == m_pid || ppid == m_pid)) {
-                foundAny = true;
-                for (int i = 3; i < 11; i++) {
-                  tokens.GetNextToken();
-                }
-                long utime = 0, stime = 0;
-                if (tokens.GetNextToken().ToLong(&utime) &&
-                    tokens.GetNextToken().ToLong(&stime))
-                  maximaJiffies += utime + stime;
-              }
-            }
+          // A line we can't parse belongs to no process we know of.
+          const auto stat = wxm::ParseProcStat(line);
+          if (stat && ((pid == m_pid) || (stat->processGroup == m_pid) ||
+                       (stat->parentPid == m_pid))) {
+            foundAny = true;
+            maximaJiffies += stat->cpuTicks;
           }
         }
       }
@@ -3137,7 +3053,7 @@ long long wxMaxima::GetMaximaCpuTime() {
 }
 
 double wxMaxima::GetMaximaCPUPercentage() {
-  int CpuJiffies = GetTotalCpuTime();
+  const long long CpuJiffies = GetTotalCpuTime();
   if (CpuJiffies < 0)
     return -1;
 
@@ -3152,12 +3068,19 @@ double wxMaxima::GetMaximaCPUPercentage() {
     return -1;
   }
 
-  int maximaJiffies = GetMaximaCpuTime();
+  const long long maximaJiffies = GetMaximaCpuTime();
   if (maximaJiffies < 0)
     return -1;
 
-  double retval = static_cast<double>(maximaJiffies - m_maximaJiffies_old) /
-    (CpuJiffies - m_cpuTotalJiffies_old) * 100;
+  // Nothing to compare with yet, or Maxima has been restarted since then
+  const bool comparable =
+    (m_cpuTotalJiffies_old > 0) && (maximaJiffies >= m_maximaJiffies_old);
+  const double retval = comparable
+    ? static_cast<double>(maximaJiffies - m_maximaJiffies_old) /
+        static_cast<double>(CpuJiffies - m_cpuTotalJiffies_old) * 100 /
+        // The status bar calls it a share of all CPUs
+        std::max(wxThread::GetCPUCount(), 1)
+    : -1;
 
   m_maximaJiffies_old = maximaJiffies;
   m_cpuTotalJiffies_old = CpuJiffies;
@@ -3358,7 +3281,7 @@ void wxMaxima::OnSymbolAdd(wxCommandEvent &event) {
     return;
   event.Skip();
   auto symbols = wxm::SplitIntoSymbols(m_configuration.SymbolPaneAdditionalChars());
-  symbols.emplace_back(wxChar(event.GetId()));
+  symbols.emplace_back(wxUniChar(event.GetId()));
   m_configuration.SymbolPaneAdditionalChars(wxm::JoinSymbols(symbols));
   m_symbolsSidebar->UpdateUserSymbols();
 }
@@ -4088,8 +4011,12 @@ void wxMaxima::CheckForUpdates(bool reportUpToDate) {
     return;
   }
 
-  // Bind state event
-  Bind(wxEVT_WEBREQUEST_STATE, [reportUpToDate](wxWebRequestEvent& evt) {
+  // Bind state event. The handler of an earlier check is still bound, and must
+  // not answer to this one, too: every message would be shown twice.
+  Bind(wxEVT_WEBREQUEST_STATE,
+       [reportUpToDate, requestId = request.GetId()](wxWebRequestEvent& evt) {
+    if (evt.GetId() != requestId)
+      return;
     switch (evt.GetState()) {
       // Request completed
       case wxWebRequest::State_Completed:
@@ -4339,8 +4266,6 @@ wxm::ScreenshotScene wxMaxima::m_screenshotScene;
 wxRegEx wxMaxima::m_funRegEx(
                              wxS("^ *([[:alnum:]%_]+) *\\(([[:alnum:]%_,[[.].] ]*)\\) *:="));
 wxRegEx wxMaxima::m_varRegEx(wxS("^ *([[:alnum:]%_]+) *:"));
-wxRegEx wxMaxima::m_blankStatementRegEx(
-                                        wxS("(^;)|((^|;)(((\\/\\*.*\\*\\/)?([[:space:]]*))+;)+)"));
 wxRegEx wxMaxima::m_sbclCompilationRegEx(wxS("; compiling (.* \\.*)"));
 wxRegEx
 wxMaxima::m_gnuplotErrorRegex(wxS("\".*\\.gnuplot\", line [0-9][0-9]*: "));

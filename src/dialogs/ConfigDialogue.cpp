@@ -269,7 +269,7 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent, const Configuration *worksheetC
   SetCheckboxValues();
 
   Bind(wxEVT_CLOSE_WINDOW, &ConfigDialogue::OnClose, this);
-  Bind(wxEVT_COMBOBOX, &ConfigDialogue::OnChangeWarning, this, language_id);
+  Bind(wxEVT_CHOICE, &ConfigDialogue::OnChangeWarning, this, language_id);
   Bind(wxEVT_CHECKBOX, &ConfigDialogue::OnCheckbox, this, checkbox_bold);
   Bind(wxEVT_CHECKBOX, &ConfigDialogue::OnCheckbox, this, checkbox_italic);
   Bind(wxEVT_CHECKBOX, &ConfigDialogue::OnCheckbox, this, checkbox_slanted);
@@ -720,7 +720,7 @@ void ConfigDialogue::SetCheckboxValues() {
   if (configuration->LineBreaksInLongNums() && configuration->ShowAllDigits())
     m_linebreaksInLongNums->SetValue(true);
   else {
-    if (configuration->LineBreaksInLongNums())
+    if (configuration->ShowAllDigits())
       m_displayAllDigits->SetValue(true);
     else
       m_displayNDigits->SetValue(true);
@@ -1866,7 +1866,11 @@ wxWindow *ConfigDialogue::CreateMaximaPanel() {
 }
 
 void ConfigDialogue::OnMouseMotion_MaximaEnv(wxMouseEvent &event) {
-  int row = m_maximaEnvVariables->YToRow(event.GetY(), true);
+  event.Skip();
+  const int row = m_maximaEnvVariables->YToRow(
+    m_maximaEnvVariables->CalcUnscrolledPosition(event.GetPosition()).y, true);
+  if (row < 0)
+    return;
   wxString toolTip;
   if (m_maximaEnvDoc.find(m_maximaEnvVariables->GetCellValue(row, 0)) !=
       m_maximaEnvDoc.end())
@@ -1881,8 +1885,8 @@ void ConfigDialogue::OnMaximaEnvRightClick(wxGridEvent &event) {
   if ((m_maximaEmvRightClickRow >= 0) &&
       (m_maximaEmvRightClickRow < m_maximaEnvVariables->GetNumberRows()) &&
       (!m_maximaEnvVariables->GetCellValue(m_maximaEmvRightClickRow, 0)
-       .IsEmpty()) &&
-      (!m_maximaEnvVariables->GetCellValue(m_maximaEmvRightClickRow, 1)
+       .IsEmpty() ||
+       !m_maximaEnvVariables->GetCellValue(m_maximaEmvRightClickRow, 1)
        .IsEmpty()))
     popupMenu->Append(VAR_DELETE, wxS("Delete this entry"));
 
@@ -1903,9 +1907,22 @@ void ConfigDialogue::OnMaximaEnvRightClick(wxGridEvent &event) {
     popupMenu->Append(GCL_MULTIPROCESS_MEMORY_POOL,
                       wxS("GCL_MULTIPROCESS_MEMORY_POOL"));
     popupMenu->Append(LANG, wxS("LANG"));
-    Bind(wxEVT_MENU, &ConfigDialogue::OnNewEnvMenu, this);
+  }
+  if (popupMenu->GetMenuItemCount() > 0) {
+    // Bound to the menu, which only lives as long as this function: bound to
+    // the dialog, every right-click would add another handler, and "Delete
+    // this entry" would delete one row per handler.
+    popupMenu->Bind(wxEVT_MENU, &ConfigDialogue::OnNewEnvMenu, this);
     PopupMenu(&*popupMenu);
   }
+}
+
+void ConfigDialogue::EnsureEmptyEnvRow() {
+  const int row = m_maximaEnvVariables->GetNumberRows() - 1;
+  if ((row < 0) ||
+      !m_maximaEnvVariables->GetCellValue(row, 0).Trim(true).Trim(false).IsEmpty() ||
+      !m_maximaEnvVariables->GetCellValue(row, 1).Trim(true).Trim(false).IsEmpty())
+    m_maximaEnvVariables->AppendRows(1);
 }
 
 void ConfigDialogue::OnClickMaximaEnvVal(int row) {
@@ -1960,6 +1977,8 @@ void ConfigDialogue::OnNewEnvMenu(wxCommandEvent &event) {
     if ((m_maximaEmvRightClickRow >= 0) &&
         (m_maximaEmvRightClickRow < m_maximaEnvVariables->GetNumberRows()))
       m_maximaEnvVariables->DeleteRows(m_maximaEmvRightClickRow, 1);
+    EnsureEmptyEnvRow();
+    m_maximaEnvVariables->GetParent()->GetParent()->Layout();
     return;
   }
   if ((m_maximaEmvRightClickRow >= 0) &&
@@ -2032,13 +2051,7 @@ void ConfigDialogue::OnNewEnvMenu(wxCommandEvent &event) {
                                        "MAXIMA_DOC_PREFIX");
     break;
   }
-  if (!((m_maximaEnvVariables
-         ->GetCellValue(m_maximaEnvVariables->GetNumberRows() - 1, 0)
-         .IsEmpty()) &&
-        (m_maximaEnvVariables
-         ->GetCellValue(m_maximaEnvVariables->GetNumberRows() - 1, 1)
-         .IsEmpty())))
-    m_maximaEnvVariables->AppendRows(1);
+  EnsureEmptyEnvRow();
   m_maximaEnvVariables->AutoSize();
   m_maximaEnvVariables->GetParent()->GetParent()->Layout();
   //  OnClickMaximaEnvVal(m_maximaEmvRightClickRow);
@@ -2063,16 +2076,7 @@ void ConfigDialogue::OnChangeMaximaEnvVar(wxGridEvent &WXUNUSED(event)) {
          .IsEmpty()))
       m_maximaEnvVariables->DeleteRows(row, 1);
   }
-  int row = m_maximaEnvVariables->GetNumberRows() - 1;
-  if ((!m_maximaEnvVariables->GetCellValue(row, 0)
-       .Trim(true)
-       .Trim(false)
-       .IsEmpty()) &&
-      (!m_maximaEnvVariables->GetCellValue(row, 1)
-       .Trim(true)
-       .Trim(false)
-       .IsEmpty()))
-    m_maximaEnvVariables->AppendRows(1);
+  EnsureEmptyEnvRow();
   m_maximaEnvVariables->GetParent()->GetParent()->Layout();
 }
 
@@ -2605,7 +2609,7 @@ void ConfigDialogue::StartAiModelFetch() {
   std::shared_ptr<AiProvider> provider =
     (rec.kind == AiProviderKind::Custom)
       ? MakeAiProviderForShape(rec.shape, rec.displayName, baseUrl, AiApiKeyToUse(rec),
-                               rec.model)
+                               rec.model, rec.username)
       : MakeAiProvider(rec.kind, AiApiKeyToUse(rec), rec.model);
   if (!provider) {
     showStatus(_("No provider to ask."));
@@ -2625,13 +2629,24 @@ void ConfigDialogue::StartAiModelFetch() {
   // leave it delivering completion events into freed memory. `alive` is
   // what tells the callback the UI it wants to touch is still there.
   auto alive = m_aiUiAlive;
+  // The user may pick another provider while this one is still answering,
+  // whose settings then share the controls the answer would go into.
+  const AiProviderKind askedKind = rec.kind;
+  const wxString askedCustomId = rec.customId;
   AiProvider::FetchModels(
     provider, wxTheApp,
-    [this, alive](bool ok, const std::vector<wxString> &models,
+    [this, alive, askedKind, askedCustomId](
+                  bool ok, const std::vector<wxString> &models,
                   const wxString &errorIfAny) {
       if (!alive || !*alive)
         return;
       m_aiRefreshModelsButton->Enable();
+      if ((m_aiActiveProviderRecordIndex < 0) ||
+          (static_cast<size_t>(m_aiActiveProviderRecordIndex) >= m_aiProviderRecords.size()))
+        return;
+      const AiProviderUiRecord &shown = m_aiProviderRecords[m_aiActiveProviderRecordIndex];
+      if ((shown.kind != askedKind) || (shown.customId != askedCustomId))
+        return;
       if (!ok) {
         m_aiModelFetchStatus->SetLabel(
           wxString::Format(_("Could not fetch the model list: %s"), errorIfAny));
@@ -3115,7 +3130,7 @@ void ConfigDialogue::WriteSettings() {
         .Trim(false)
         .IsEmpty())
       configuration->SetMaximaEnvVar(
-        m_maximaEnvVariables->GetCellValue(row, 0),
+        m_maximaEnvVariables->GetCellValue(row, 0).Trim(true).Trim(false),
         m_maximaEnvVariables->GetCellValue(row, 1));
   }
 
@@ -3411,70 +3426,25 @@ void ConfigDialogue::OnImport(wxCommandEvent &WXUNUSED(event)) {
   wxString file = wxFileSelector(
                                  _("Read config to file"), wxEmptyString, wxS("style.ini"), wxS("ini"),
                                  _("Config file (*.ini)|*.ini"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-  if (file != wxEmptyString) {
-    wxFileInputStream fis(file);
-    wxConfigBase *src = new wxFileConfig(fis);
-
-    wxString str;
-    long dummy;
-    // first enum all entries
-    bool bCont = src->GetFirstEntry(str, dummy);
-    if (bCont)
-      CopyConfig(src, wxConfigBase::Get());
-    m_configuration->ReadStyles(file);
-    SetCheckboxValues();
-    wxCommandEvent dmmy;
-    OnChangeStyle(dmmy);
-  }
+  if (file != wxEmptyString)
+    ImportSettings(file);
 }
 
-void ConfigDialogue::CopyConfig(wxConfigBase *src, wxConfigBase *dst,
-                                const wxString& dir) {
-  bool bCont = true;
-  long dummy;
-  wxString str;
-  src->SetPath(dir);
-  dst->SetPath(dir);
-  src->GetFirstEntry(str, dummy);
-  while (bCont) {
-    switch (src->GetEntryType(str)) {
-    case wxConfigBase::EntryType::Type_String:
-      wxLogMessage(_("Copying config string \"%s\""),
-                   wxString(src->GetPath() + wxS("/") + str).mb_str());
-      dst->Write(str, src->ReadBool(str, wxEmptyString));
-      break;
-    case wxConfigBase::EntryType::Type_Boolean:
-      wxLogMessage(_("Copying config bool \"%s\""),
-                   wxString(src->GetPath() + wxS("/") + str).mb_str());
-      dst->Write(str, src->ReadBool(str, false));
-      break;
-    case wxConfigBase::EntryType::Type_Integer:
-      wxLogMessage(_("Copying config int \"%s\""),
-                   wxString(src->GetPath() + wxS("/") + str).mb_str());
-      dst->Write(str, src->ReadLong(str, 0));
-      break;
-    case wxConfigBase::EntryType::Type_Float:
-      wxLogMessage(_("Copying config float \"%s\""),
-                   wxString(src->GetPath() + wxS("/") + str).mb_str());
-      dst->Write(str, src->ReadDouble(str, 0.0));
-      break;
-    default:
-      wxLogMessage(
-                   _("Config item \"%s\" was of an unknown type"),
-                   wxString(src->GetPath() + wxS("/") + str).mb_str());
-    }
-    bCont = src->GetNextEntry(str, dummy);
-  }
-
-  bCont = src->GetFirstGroup(str, dummy);
-  while (bCont) {
-    CopyConfig(src, dst, str);
-    bCont = src->GetNextGroup(str, dummy);
-  }
-  if (dir != "/") {
-    src->SetPath("..");
-    dst->SetPath("..");
-  }
+void ConfigDialogue::ImportSettings(const wxString &file) {
+  wxFileInputStream input(file);
+  if (!input.IsOk())
+    return;
+  wxFileConfig imported(input);
+  // Let the configuration read the file the way it reads its own settings
+  // instead of copying the entries one by one into the user's configuration:
+  // a wxFileConfig doesn't know its entries' types, and copying couldn't be
+  // undone by "Cancel".
+  wxConfigBase *const userConfig = wxConfig::Set(&imported);
+  m_configuration->ReadConfig();
+  wxConfig::Set(userConfig);
+  SetCheckboxValues();
+  wxCommandEvent dummy;
+  OnChangeStyle(dummy);
 }
 
 void ConfigDialogue::OnResetAllToDefaults(wxCommandEvent &WXUNUSED(event)) {

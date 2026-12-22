@@ -818,9 +818,8 @@ wxMaximaFrame::~wxMaximaFrame() {
   // destroy the worksheet deterministically while the configuration is
   // whole. (Destroy() on a non-top-level child deletes it immediately and
   // unlinks it from the frame, so the base class won't destroy it twice.)
-  // The dockable find pane (GH #2249) has the same problem: its destructor
-  // writes m_findPaneData's flags back to wxConfig, and m_findPaneData is a
-  // member of this class -- destroyed with the rest of the members, before
+  // The dockable find pane (GH #2249) has the same problem: it uses
+  // m_findPaneData, which is a member of this class -- destroyed with the rest of the members, before
   // the base class destructor would otherwise get around to destroying this
   // child window. Destroy it here, deterministically, while m_findPaneData
   // is still alive.
@@ -1348,7 +1347,7 @@ void wxMaximaFrame::SetupMaximaMenu() {
   m_MaximaMenu->Append(EventIDs::menu_fun_def, _("Show function &Definition..."),
                        _("Show definition of a function"), wxITEM_NORMAL);
   programMenu->Append(EventIDs::menu_lambda, _("unnamed function (lambda)..."));
-  programMenu->Append(EventIDs::menu_quotequote, _("Compile function..."));
+  programMenu->Append(EventIDs::menu_compile, _("Compile function..."));
   programMenu->Append(EventIDs::menu_paramType, _("Define parameter type..."));
   programMenu->Append(EventIDs::menu_trace, _("Trace a function..."));
   programMenu->Append(EventIDs::menu_def_macro, _("Define macro..."));

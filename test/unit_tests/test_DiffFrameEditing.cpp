@@ -37,14 +37,18 @@
 #include <wx/clipbrd.h>
 #include <wx/dataobj.h>
 #include <wx/dcmemory.h>
+#include <wx/evtloop.h>
 #include <wx/ffile.h>
 #include <wx/fileconf.h>
 #include <wx/filename.h>
 #include <wx/log.h>
 #include <wx/srchctrl.h>
+#include <wx/wfstream.h>
+#include <wx/zipstrm.h>
 
 #include "Configuration.h"
 #include "EventIDs.h"
+#include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "dialogs/DiffFrame.h"
 
@@ -94,6 +98,44 @@ std::pair<std::string, size_t> CurrentMatch(const DiffFrame &diff) {
     return {std::string(), 0};
   return {editor->GetValue().BeforeFirst(wxS('\n')).utf8_string(),
           editor->SelectionLeft()};
+}
+
+/*! A .wxmx containing the given cells and files, in the temporary directory
+
+  Unlike .wxm it can contain UUIDs and attachments. */
+wxString WriteWxmx(const wxString &cells,
+                   const std::vector<std::pair<wxString, wxString>> &entries = {}) {
+  const wxString name = wxFileName::CreateTempFileName(wxS("diffedit")) + wxS(".wxmx");
+  wxFFileOutputStream file(name);
+  wxZipOutputStream zip(file);
+  zip.PutNextEntry(wxS("content.xml"));
+  const std::string xml =
+    (wxS("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+         "<wxMaximaDocument version=\"1.6\" zoom=\"100\">") + cells +
+     wxS("</wxMaximaDocument>")).utf8_string();
+  zip.Write(xml.data(), xml.size());
+  for (const auto &[entry, contents] : entries) {
+    zip.PutNextEntry(entry);
+    const std::string data = contents.utf8_string();
+    zip.Write(data.data(), data.size());
+  }
+  zip.Close();
+  return name;
+}
+
+//! A code cell with a UUID, as it is stored in a .wxmx
+wxString CodeCellXml(const wxString &uuid, const wxString &code) {
+  return wxS("<cell type=\"code\" uuid=\"") + uuid +
+    wxS("\"><input><editor type=\"input\"><line>") + code +
+    wxS("</line></editor></input></cell>");
+}
+
+//! For each cell of a pane: Is it marked as different?
+std::vector<bool> Marked(const DiffFrame &diff, size_t pane) {
+  std::vector<bool> result;
+  for (const GroupCell &cell : OnList(diff.GetPane(pane)->GetTree()))
+    result.push_back(cell.GetHighlight());
+  return result;
 }
 
 using Match = std::pair<std::string, size_t>;
@@ -171,6 +213,121 @@ SCENARIO("The diff viewer's search can move on to the next match") {
     wxRemoveFile(file);
 }
 
+SCENARIO("The diff viewer finds a cell by its UUID") {
+  const wxString uuid = wxS("6b2f1c3a-00ff-12ab-9cde-0123456789ab");
+  wxArrayString files;
+  for (const auto &value : {wxS("1"), wxS("2")})
+    files.Add(WriteWxmx(CodeCellXml(wxS("first"), wxString(wxS("a: ")) + value + wxS(";")) +
+                        CodeCellXml(uuid, wxS("b: 1;"))));
+  auto *diff = new DiffFrame(nullptr, files, g_cfg);
+  const GroupCell *second = diff->GetPane(1)->GetTree()->GetNext();
+  REQUIRE(second != nullptr);
+  REQUIRE(second->GetUUID() == uuid);
+
+  THEN("it is found with and without braces") {
+    for (const wxString &query : {uuid, wxS("{") + uuid.Upper() + wxS("}")}) {
+      diff->GetPane(1)->ClearSelection();
+      diff->GetSearchCtrl()->ChangeValue(query);
+      REQUIRE(diff->FindNext(true));
+      CHECK(diff->GetPane(1)->GetSelectionStart() == second);
+    }
+  }
+  THEN("\"Copy position (UUID)\" copies what the search finds") {
+    SetClipboardText(wxS("stale"));
+    diff->GetPane(1)->SetSelection(diff->GetPane(1)->GetTree()->GetNext());
+    wxCommandEvent copy(wxEVT_MENU, EventIDs::menu_copy_uuid);
+    diff->ProcessWindowEvent(copy);
+    CHECK(ClipboardText() == uuid);
+  }
+  THEN("\"Copy as Typst\" copies something") {
+    SetClipboardText(wxS("stale"));
+    diff->GetPane(1)->SetSelection(diff->GetPane(1)->GetTree()->GetNext());
+    wxCommandEvent copy(wxEVT_MENU, EventIDs::popid_copy_typst);
+    diff->ProcessWindowEvent(copy);
+    CHECK(ClipboardText() != wxS("stale"));
+  }
+  delete diff;
+  for (const auto &file : files)
+    wxRemoveFile(file);
+}
+
+SCENARIO("The diff viewer marks cells that differ in more than their text") {
+  const wxString attachment =
+    wxS("<cell type=\"text\" attachment=\"attachments/1/data.csv\">"
+        "<editor type=\"text\"><line></line></editor></cell>");
+  const wxString image =
+    wxS("<cell type=\"image\"><editor type=\"caption\"><line>A plot</line></editor>"
+        "<output><img>image1.svg</img></output></cell>");
+  const wxString heading = wxS("<cell type=\"section\" uuid=\"h\" sectioning_level=\"2\">"
+                               "<editor type=\"section\"><line>Title</line></editor></cell>");
+  const wxString text = wxS("<cell type=\"text\" uuid=\"h\">"
+                            "<editor type=\"text\"><line>Title</line></editor></cell>");
+  auto entries = [](const wxString &csv, int width) {
+    return std::vector<std::pair<wxString, wxString>>{
+      {wxS("attachments/1/data.csv"), csv},
+      {wxS("image1.svg"),
+       wxString(wxS("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" "
+                    "height=\"10\"><rect width=\""))
+         << width << wxS("\" height=\"5\"/></svg>")}};
+  };
+  wxArrayString files;
+  WHEN("the attached file, the image and a cell's type differ") {
+    files.Add(WriteWxmx(attachment + image + heading, entries(wxS("1,2"), 5)));
+    files.Add(WriteWxmx(attachment + image + text, entries(wxS("1,3"), 6)));
+    auto *diff = new DiffFrame(nullptr, files, g_cfg);
+    CHECK(Marked(*diff, 0) == std::vector<bool>{true, true, true});
+    CHECK(Marked(*diff, 1) == std::vector<bool>{true, true, true});
+    delete diff;
+  }
+  WHEN("nothing differs") {
+    for (int i = 0; i < 2; i++)
+      files.Add(WriteWxmx(attachment + image + heading, entries(wxS("1,2"), 5)));
+    auto *diff = new DiffFrame(nullptr, files, g_cfg);
+    CHECK(Marked(*diff, 0) == std::vector<bool>{false, false, false});
+    delete diff;
+  }
+  for (const auto &file : files)
+    wxRemoveFile(file);
+}
+
+SCENARIO("Paging down in one pane of the diff viewer takes the other along") {
+  std::vector<wxString> cells;
+  for (int i = 0; i < 100; i++)
+    cells.push_back(wxString::Format(wxS("a%d: 1$"), i));
+  wxArrayString files;
+  files.Add(WriteWxm(cells));
+  files.Add(WriteWxm(cells));
+  auto *diff = new DiffFrame(nullptr, files, g_cfg);
+  diff->Show();
+  wxEventLoop loop;
+  const wxEventLoopActivator activator(&loop);
+  auto settle = [&loop] {
+    for (int i = 0; i < 20; i++) {
+      wxMilliSleep(10);
+      while (loop.Pending())
+        loop.Dispatch();
+      wxTheApp->ProcessPendingEvents();
+    }
+  };
+  settle();
+  Worksheet *source = diff->GetPane(0);
+  Worksheet *other = diff->GetPane(1);
+  source->Scroll(-1, 20);
+  REQUIRE(source->GetViewStart().y == 20);
+
+  // As wxMSW sends it: the position is 0 for everything but the thumb.
+  wxScrollWinEvent page(wxEVT_SCROLLWIN_PAGEDOWN, 0, wxVERTICAL);
+  page.SetEventObject(source);
+  source->GetEventHandler()->ProcessEvent(page);
+  settle();
+  CHECK(source->GetViewStart().y > 20);
+  CHECK(std::abs(source->GetViewStart().y - other->GetViewStart().y) <= 1);
+
+  delete diff;
+  for (const auto &file : files)
+    wxRemoveFile(file);
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }
@@ -182,6 +339,7 @@ int main(int argc, char **argv) {
   wxApp::SetInstance(new TestApp());
   wxEntryStart(argc, argv);
   wxTheApp->CallOnInit();
+  wxInitAllImageHandlers();
 
   // An in-memory config: nothing this test does reaches the disk.
   delete wxConfig::Set(new wxFileConfig(wxEmptyString, wxEmptyString,

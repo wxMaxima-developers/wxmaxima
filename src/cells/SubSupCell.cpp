@@ -51,6 +51,19 @@ SubSupCell::SubSupCell(GroupCell *group, const SubSupCell &cell)
   SetExponent(CopyList(group, cell.m_postSupCell.get()));
   SetPreSub(CopyList(group, cell.m_preSubCell.get()));
   SetPreSup(CopyList(group, cell.m_preSupCell.get()));
+  // Which scripts are in this list, and in which order, decides between the
+  // two notations ToXML() and ToString() know.
+  m_scriptCells.clear();
+  for (const Cell *script : cell.m_scriptCells) {
+    if (script == cell.m_postSubCell.get())
+      m_scriptCells.emplace_back(m_postSubCell.get());
+    else if (script == cell.m_postSupCell.get())
+      m_scriptCells.emplace_back(m_postSupCell.get());
+    else if (script == cell.m_preSubCell.get())
+      m_scriptCells.emplace_back(m_preSubCell.get());
+    else if (script == cell.m_preSupCell.get())
+      m_scriptCells.emplace_back(m_preSupCell.get());
+  }
   IsMatrix(cell.m_matrixOpen != nullptr);
 }
 

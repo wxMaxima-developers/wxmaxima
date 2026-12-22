@@ -197,6 +197,12 @@ public:
   const wxEnvVariableHashMap& MaximaEnvVars() const {return m_maximaEnvVars;}
   //! Forget all custom environment variables for the maxima process.
   void ClearMaximaEnvVars(){m_maximaEnvVars.clear();}
+  /*! The environment to start Maxima with
+
+    wxMaxima's own one, with the language Maxima shall use and, on top of both,
+    the variables the user has set in the configuration dialog.
+  */
+  wxEnvVariableHashMap MaximaEnvironment() const;
   //! Set a custom environment variable for the maxima process.
   void SetMaximaEnvVar(const wxString &name, const wxString &value){m_maximaEnvVars[name] = value;}
 
@@ -1519,6 +1525,11 @@ public:
     \param textStyle The text style to resolve the style for.
   */
   const Style *GetStyle(TextStyle textStyle) const { return &m_styleStore[textStyle]; }
+  /*! Like GetStyle(), but always from the light set, even in dark mode.
+
+    For output that ends up on a light background, like the HTML export.
+  */
+  const Style &GetLightStyle(TextStyle textStyle) const { return m_styleStore.Light(textStyle); }
   /*! Get the text Style for a given text style identifier.
 
     Theoretically GetStyle and GetWritableStyle wouldn't collide if they had the
