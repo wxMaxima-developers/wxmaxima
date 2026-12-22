@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- Exporting a worksheet to HTML no longer lets names and image types from the
+  worksheet's file end up as code in the web page.
+
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

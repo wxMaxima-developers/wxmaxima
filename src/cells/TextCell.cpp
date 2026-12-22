@@ -1572,12 +1572,14 @@ wxString TextCell::ToMathML() const {
     return wxEmptyString;
   }
 
+  // GetGreekStringUnicode() returns the plain text, so it has to be escaped
+  // again: a name can contain any character.
   switch (GetTextStyle()) {
   case TS_GREEK_CONSTANT:
-    text = GetGreekStringUnicode();
+    text = XMLescape(GetGreekStringUnicode());
     break;
   case TS_SPECIAL_CONSTANT: {
-    text = GetGreekStringUnicode();
+    text = XMLescape(GetGreekStringUnicode());
     // The "d" from d/dt can be written as a special unicode symbol. But firefox
     // doesn't support this currently => Commenting it out. if((GetTextStyle() ==
     // TS_SPECIAL_CONSTANT) && (text == wxS("d")))
@@ -1592,7 +1594,7 @@ wxString TextCell::ToMathML() const {
     }
   } break;
   case TS_VARIABLE: {
-    text = GetGreekStringUnicode();
+    text = XMLescape(GetGreekStringUnicode());
 
     if (!m_configuration->CheckKeepPercent()) {
       if (text == wxS("%pi"))
@@ -1622,7 +1624,7 @@ wxString TextCell::ToMathML() const {
       return wxS("<mo>-</mo>");
     }
     else
-      return wxS("<mi>") + text + wxS("</mi>\n");
+      return wxS("<mi>") + XMLescape(text) + wxS("</mi>\n");
   case TS_NUMBER:
     return wxS("<mn>") + text + wxS("</mn>\n");
 
