@@ -2182,7 +2182,7 @@ wxString Cell::GetExtraXMLAttributes() const {
   if (!m_rareData)
     return flags;
   if (!m_rareData->uuid.IsEmpty())
-    flags += wxS(" uuid=\"") + m_rareData->uuid + wxS("\"");
+    flags += wxS(" uuid=\"") + Cell::XMLescape(m_rareData->uuid) + wxS("\"");
   for (auto const &[name, val] : m_rareData->extraAttributes) {
     flags += wxS(" ") + name + wxS("=\"") + Cell::XMLescape(val) +
              wxS("\"");

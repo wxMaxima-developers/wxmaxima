@@ -244,6 +244,13 @@ SCENARIO("Control characters in a cell don't make the worksheet unsaveable") {
   }
 }
 
+SCENARIO("A cell id with characters that are special in XML survives") {
+  const wxString id = wxS("a\"b<c>&d");
+  const auto cell = std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("x"));
+  cell->SetUUID(id);
+  CHECK(ParseDocument(WrapDocument(cell->ToXML()))->GetUUID() == id);
+}
+
 SCENARIO("Only the characters XML can't express are replaced") {
   wxString text = wxS("a\tb\n") + wxString(wxUniChar(0x20AC));
   const wxString before = text;
