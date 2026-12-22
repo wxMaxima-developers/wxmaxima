@@ -1490,6 +1490,22 @@ to `MaximaEvent()`.
   reading the socket while more than 64k characters wait
   (`MaximaItemQueue::BackPressure()`), so Maxima blocks instead of wxMaxima
   filling its memory.
+- **Each statement's round trip must not wait for a timer** (GH #2828). The
+  evaluation queue sends one statement at a time and the next only after the
+  prompt, so any fixed wait per round trip multiplies by the number of
+  statements: ten `x;` in one cell took 1.2 s in 26.12, ~116 ms each, of
+  which 67 ms was `Maxima::WorkerThread()` sitting in a 50 ms
+  `WaitForRead()` plus a 20 ms sleep before it noticed the queued command
+  (`Write()` can't wake it), and 43 ms was Maxima's prompt held back by
+  Nagle's algorithm on Maxima's side until our delayed ACK (40 ms on Linux)
+  acknowledged the output before it. Now the worker waits in 1 ms slices for
+  500 ms after any traffic, and `SocketLatency.{h,cpp}` sets TCP_NODELAY,
+  TCP_QUICKACK before every wait (Linux; it doesn't stick) and
+  SIO_TCP_SET_ACK_FREQUENCY=1 (MSW, unmeasured). macOS has no per-socket
+  delayed-ACK setting. To see where a round trip's time goes, time stamp
+  `Write()`, the socket write, `WaitForRead()` returning and `PushItems()`;
+  `test_SocketLatency` reproduces the delayed-ACK stall on a loopback pair
+  (44 ms vs 0.04 ms).
 - **A run of output items is laid out once** (`Worksheet::OutputBatch`), not
   once per `InsertLine()`; the batch ends before any other item (prompt,
   question, ...) is handled. Appending output must stay O(new cells):

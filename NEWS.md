@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- A cell with many statements is evaluated about ten times faster again:
+  each statement took ~116 ms even when Maxima answered at once, so ten
+  `x;` appeared one by one over more than a second (GH #2828). A command
+  waited up to 70 ms for the thread that talks to Maxima to look for it,
+  and Maxima's prompt waited 40 ms (Linux; up to 200 ms on MS Windows) for
+  a TCP acknowledgement. Now ~10 ms per statement.
 - With the appearance set to "Follow system", the worksheet now switches
   between its light and dark colours when the system's appearance changes
   while wxMaxima is running. Only the menus and dialogs used to follow

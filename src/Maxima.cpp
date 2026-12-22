@@ -40,6 +40,7 @@
 #ifndef __WINDOWS__
 #include <sys/socket.h>
 #endif
+#include "SocketLatency.h"
 
 wxDEFINE_EVENT(EVT_MAXIMA, wxThreadEvent);
 
@@ -70,6 +71,13 @@ Maxima::Maxima(wxSocketBase *socket, Configuration *config) :
   m_socket->SetOption(SOL_SOCKET, SO_RCVBUF, &receiveBufferSize,
                       sizeof(receiveBufferSize));
 #endif
+
+  // Without this every statement's round trip waits for a TCP timer
+  // (GH #2828); see SocketLatency.h.
+  if (!wxm::ReduceSocketLatency(
+        static_cast<wxm::NativeSocket>(m_socket->GetSocket())))
+    wxLogMessage(wxS("Could not switch off the TCP delays on the connection "
+                     "to Maxima: every statement will take a little longer."));
 
   m_workerThread = jthread([this](stop_token stopToken) { WorkerThread(stopToken); });
 }
@@ -147,7 +155,15 @@ void Maxima::PushItems(std::vector<MaximaItemQueue::Item> &&items) {
 void Maxima::WorkerThread(const stop_token& stopToken) {
   // How much to read in one go before the data is split into items
   constexpr std::size_t maxCharsPerRead = 65536;
+  // How long to wait for input in one go, at most, after recent traffic with
+  // Maxima and otherwise (milliseconds), and how long traffic counts as
+  // recent. See where they are used.
+  constexpr long busyWaitMs = 1;
+  constexpr long idleWaitMs = 50;
+  constexpr long busyPeriodMs = 500;
   wxMilliClock_t lastProcessTime = wxGetLocalTimeMillis();
+  // When data last went to or came from Maxima. See busyPeriodMs.
+  wxMilliClock_t lastTrafficTime = lastProcessTime;
   while (!stopToken.stop_requested()) {
     bool activity = false;
 
@@ -158,18 +174,21 @@ void Maxima::WorkerThread(const stop_token& stopToken) {
         break;
     }
 
-    // 1. Handle Output Queue
-    std::vector<std::vector<char>> toWrite;
+    // 1. Handle Output Queue. Everything queued so far goes out in a single
+    // write, which is cheaper than many small ones even without Nagle's
+    // algorithm (see SocketLatency.h).
+    std::vector<char> toWrite;
     {
         std::lock_guard<std::mutex> lock(m_outputQueueMutex);
-        if (!m_outputQueue.empty()) {
-            toWrite.swap(m_outputQueue);
-        }
+        for (const auto &data : m_outputQueue)
+          toWrite.insert(toWrite.end(), data.begin(), data.end());
+        m_outputQueue.clear();
     }
-    
-    for (const auto& data : toWrite) {
-        m_socket->Write(data.data(), data.size());
+
+    if (!toWrite.empty()) {
+        m_socket->Write(toWrite.data(), toWrite.size());
         activity = true;
+        lastTrafficTime = wxGetLocalTimeMillis();
         if (m_socket->Error()) {
             wxThreadEvent *sendevent = new wxThreadEvent(EVT_MAXIMA);
             sendevent->SetInt(WRITE_ERROR);
@@ -182,8 +201,23 @@ void Maxima::WorkerThread(const stop_token& stopToken) {
     // Maxima wait in its next write: a command that prints faster than we
     // can display its output then runs at the speed of the display instead
     // of filling our memory with output nobody can see yet.
-    if (!m_items.BackPressure() && m_socket->WaitForRead(0, 50)) {
+    //
+    // Waiting for input is also the only place this thread sleeps, and
+    // Write() can't wake it up: a command the GUI queues is sent only once
+    // the wait is over. Right after Maxima has answered, the next command
+    // usually follows within milliseconds -- a cell with many statements
+    // sends them one by one, each after the previous one's prompt -- so we
+    // wait in short slices while there has been traffic recently. With 50 ms
+    // slices throughout, every statement waited for one (GH #2828).
+    const bool recentTraffic =
+      wxGetLocalTimeMillis() - lastTrafficTime < busyPeriodMs;
+    const bool backPressure = m_items.BackPressure();
+    wxm::AcknowledgePromptly(
+      static_cast<wxm::NativeSocket>(m_socket->GetSocket()));
+    if (!backPressure &&
+        m_socket->WaitForRead(0, recentTraffic ? busyWaitMs : idleWaitMs)) {
         activity = true;
+        lastTrafficTime = wxGetLocalTimeMillis();
         wxString incomingData;
         // Bounded, so that a Maxima writing as fast as we read can't keep
         // us in here, growing m_processingBuffer, without ever handing a
@@ -203,19 +237,21 @@ void Maxima::WorkerThread(const stop_token& stopToken) {
         }
     }
 
+    // Whatever arrived is handed to the GUI as soon as Maxima has paused
+    // (nothing more to read right now); while it keeps sending, at least
+    // every 100 ms or 10000 characters.
     wxMilliClock_t now = wxGetLocalTimeMillis();
-    if (!m_processingBuffer.IsEmpty() && (now - lastProcessTime > 100 || m_processingBuffer.Length() > 10000)) {
+    if (!m_processingBuffer.IsEmpty() &&
+        (!m_socket->IsData() || now - lastProcessTime > 100 ||
+         m_processingBuffer.Length() > 10000)) {
         ProcessData(stopToken);
         lastProcessTime = now;
         activity = true;
     }
 
-    if (!activity) {
-        if (!m_processingBuffer.IsEmpty()) {
-            ProcessData(stopToken);
-        }
+    // WaitForRead() already waited; only without it would this loop spin.
+    if (!activity && backPressure)
         wxMilliSleep(20);
-    }
   }
 }
 
