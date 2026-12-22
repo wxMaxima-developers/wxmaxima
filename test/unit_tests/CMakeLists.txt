@@ -1172,6 +1172,16 @@ if(TARGET wxmTestApp)
     add_test(NAME McpTools
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpTools>")
 
+    # The files wxMaxima autosaves unsaved worksheets to
+    add_executable(test_PrivateTempFile
+        test_PrivateTempFile.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_PrivateTempFile PUBLIC cxx_std_20)
+    target_link_libraries(test_PrivateTempFile PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME PrivateTempFile
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_PrivateTempFile>")
+
     # Pins the "add cells to the evaluation queue" behavior (which visible code
     # cells each Add*ToEvaluationQueue enqueues, and where the h-caret lands)
     # ahead of the WorksheetEvalQueue extraction.

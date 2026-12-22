@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- Autosaving a worksheet as a temporary file writes it to a directory only you
+  can read, no longer leaves empty files behind, and keeps the previous
+  autosave if a new one fails.
+- A worksheet file claiming to contain many variables to watch no longer
+  freezes wxMaxima.
+
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command
