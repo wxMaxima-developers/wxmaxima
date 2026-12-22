@@ -134,6 +134,36 @@ SCENARIO("Several ;/$-terminated statements in one cell are separate commands") 
   }
 }
 
+SCENARIO("In lisp mode a cell is split where Lisp's reader ends a form") {
+  struct Case { wxString cell; std::vector<wxString> commands; };
+  const std::vector<Case> cases = {
+    {wxS("; a comment (here\n(foo 1)"), {wxS("(foo 1)")}},
+    {wxS("#| a #| nested |# comment |# (foo 1)"), {wxS("(foo 1)")}},
+    {wxS("(foo 1) ; only a comment left"), {wxS("(foo 1)")}},
+    {wxS("'(a b c) `(a ,b ,@c)"), {wxS("'(a b c)"), wxS("`(a ,b ,@c)")}},
+    {wxS("#'(lambda (x) x) #(1 2) #2A((1) (2))"),
+     {wxS("#'(lambda (x) x)"), wxS("#(1 2)"), wxS("#2A((1) (2))")}},
+    {wxS("\"two words\" |a symbol| x"),
+     {wxS("\"two words\""), wxS("|a symbol|"), wxS("x")}},
+    {wxS("(foo |a)| #\\) #\\Space \")\" #| ) |# ; )\n 1) y"),
+     {wxS("(foo |a)| #\\) #\\Space \")\" #| ) |# ; )\n 1)"), wxS("y")}},
+    {wxS("#+sbcl (foo) #-(or a b) bar 2"),
+     {wxS("#+sbcl (foo)"), wxS("#-(or a b) bar"), wxS("2")}},
+    {wxS("x(foo)"), {wxS("x"), wxS("(foo)")}},
+    {wxS("(foo"), {wxS("(foo")}},
+    {wxS("(foo) )"), {wxS("(foo)"), wxS(")")}},
+  };
+  for (const auto &c : cases) {
+    Reset();
+    g_cfg->InLispMode(true);
+    EvaluationQueue q;
+    q.AddToQueue(MakeCodeCell(c.cell));
+    INFO(c.cell.ToStdString());
+    CHECK(DriveQueue(q) == c.commands);
+  }
+  Reset();
+}
+
 SCENARIO("Commands are drawn from the cells in queue order") {
   Reset();
   EvaluationQueue q;

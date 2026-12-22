@@ -228,6 +228,59 @@ SCENARIO("AddRestToEvaluationQueue from a selection starts after the "
   }
 }
 
+SCENARIO("AddRestToEvaluationQueue works from the start of the document") {
+  GroupCell *c0 = BuildCodeDocument();
+  EvaluationQueue &q = g_ws->GetEvaluationQueue();
+  GIVEN("a cursor in the first cell") {
+    g_ws->SetActiveCell(c0->GetEditable());
+    g_ws->AddRestToEvaluationQueue();
+    CHECK(q.Size() == 4);
+    CHECK(q.IsInQueue(c0));
+  }
+  GIVEN("an h-caret above the first cell") {
+    g_ws->SetHCaret(nullptr);
+    g_ws->AddRestToEvaluationQueue();
+    CHECK(q.Size() == 4);
+    CHECK(q.IsInQueue(c0));
+  }
+}
+
+SCENARIO("Nothing is above the first cell") {
+  GroupCell *c0 = BuildCodeDocument();
+  g_ws->SetActiveCell(c0->GetEditable());
+  g_ws->AddDocumentTillHereToEvaluationQueue();
+  CHECK(g_ws->GetEvaluationQueue().Size() == 0);
+}
+
+SCENARIO("Deleting a cell takes all of it out of the evaluation queue") {
+  g_ws->ClearDocument();
+  EvaluationQueue &q = g_ws->GetEvaluationQueue();
+  q.Clear();
+  GroupCell *section = AppendGroup(GC_TYPE_SECTION, wxS("Section"), nullptr);
+  GroupCell *hidden = AppendGroup(GC_TYPE_CODE, wxS("a : 1;"), section);
+  GIVEN("a cell that is queued twice") {
+    q.AddToQueue(hidden);
+    q.AddToQueue(hidden);
+    g_ws->DeleteRegion(hidden, hidden);
+    CHECK(q.Size() == 0);
+    CHECK(q.Empty());
+  }
+  GIVEN("a folded section with a queued cell") {
+    q.AddToQueue(hidden);
+    REQUIRE(section->Fold());
+    g_ws->DeleteRegion(section, section);
+    CHECK(q.Size() == 0);
+    CHECK(q.Empty());
+  }
+  GIVEN("a folded section with the cell Maxima is working on") {
+    REQUIRE(section->Fold());
+    g_ws->SetWorkingGroup(hidden);
+    CHECK_FALSE(g_ws->CanDeleteRegion(section, section));
+    g_ws->SetWorkingGroup(nullptr);
+    CHECK(g_ws->CanDeleteRegion(section, section));
+  }
+}
+
 SCENARIO("AddDocumentTillHereToEvaluationQueue enqueues up to the caret and "
          "does not move it") {
   GroupCell *c0 = BuildCodeDocument();

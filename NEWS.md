@@ -84,6 +84,19 @@
 - Right-clicking into selected text behind a tab, or in a cell with
   right-to-left text, no longer drops the selection before the context menu
   opens.
+- A cell containing one of the less common plus or minus signs, such as the
+  full-width ones, no longer freezes wxMaxima.
+- A comment that ends in `\*/` now ends there, as it does in Maxima, instead
+  of hiding the commands behind it from wxMaxima.
+- Lisp mode: comments between Lisp forms, quoted forms like `'(a b)`, strings
+  and `#'(lambda ...)` are sent to Maxima as the units they are.
+- "Evaluate Cells Below" works from the top of the document, and "Evaluate
+  Cells Above" doesn't evaluate the first cell if the cursor is in it.
+- If evaluation is to go on after an error, it now does so after a statement
+  with unmatched parentheses, too, and the output of the statements before it
+  is kept.
+- Deleting a folded section takes the cells in it out of the evaluation queue,
+  and is refused while Maxima works on one of them.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
