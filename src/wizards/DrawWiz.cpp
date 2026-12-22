@@ -147,7 +147,7 @@ wxString ExplicitWiz::GetValue() {
 
 ImplicitWiz::ImplicitWiz(wxWindow *parent, Configuration *config,
                          const wxString& expression, int dimensions)
-  : wxDialog(parent, -1, _("Plot an explicit expression"), wxDefaultPosition,
+  : wxDialog(parent, -1, _("Implicit plot"), wxDefaultPosition,
              wxDefaultSize,
              wxMINIMIZE_BOX | wxMAXIMIZE_BOX | wxRESIZE_BORDER | wxCAPTION |
              wxCLOSE_BOX | wxCLIP_CHILDREN) {
@@ -254,7 +254,7 @@ wxString ImplicitWiz::GetValue() {
 }
 
 AxisWiz::AxisWiz(wxWindow *parent, Configuration *config, int dimensions)
-  : wxDialog(parent, -1, _("Plot an explicit expression"), wxDefaultPosition,
+  : wxDialog(parent, -1, _("Setup the axis"), wxDefaultPosition,
              wxDefaultSize,
              wxMINIMIZE_BOX | wxMAXIMIZE_BOX | wxRESIZE_BORDER | wxCAPTION |
              wxCLOSE_BOX | wxCLIP_CHILDREN) {
@@ -782,7 +782,7 @@ ParametricWiz::ParametricWiz(wxWindow *parent, Configuration *config,
 #endif
   okButton->SetDefault();
   vbox->Add(buttonSizer, wxSizerFlags().Right());
-  SetName("Draw_%idParametricWiz");
+  SetName(wxString::Format("Draw_%idParametricWiz", dimensions));
   wxm::RegisterAndRestore(this);
   SetSizerAndFit(vbox);
 }

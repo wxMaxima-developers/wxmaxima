@@ -30,6 +30,8 @@
 
 #include "BTextCtrl.h"
 
+class Plot2DPar;
+
 // cppcheck-suppress ctuOneDefinitionRuleViolation
 class Plot2DWiz : public wxDialog
 {
@@ -43,6 +45,9 @@ public:
   void SetValue(const wxString& s);
 
   wxString GetValue();
+
+  //! Adds the curve the user has set up in the parametric plot's own dialog
+  void AddParametricPlot(const Plot2DPar &wizard);
 
 private:
   Configuration *m_configuration;
@@ -59,7 +64,11 @@ private:
 
   void OnPopupMenu(wxCommandEvent &event);
 
-  void Parse(wxString s);
+  //! Reads the settings of an existing plot2d command into the controls
+  void Parse(const wxString &s);
+
+  //! Adds a plot to the comma-separated list of things to plot
+  void AddPlot(const wxString &plot);
 
   enum
   {
@@ -114,7 +123,10 @@ public:
       text_ctrl_1->SetSelection(-1, -1);
     }
 
-  wxString GetValue();
+  //! The curve, as an element of plot2d's list of things to plot
+  wxString GetValue() const;
+  //! The number of points the user wants the curve to be drawn with
+  int GetTicks() const { return spin_ctrl_1->GetValue(); }
 
 private:
   void set_properties();

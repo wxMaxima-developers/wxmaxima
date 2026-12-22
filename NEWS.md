@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- The plot wizards, opened on an existing command, only read the first letter of
+  the function in "plot2d(sin(x),[x,-5,5])" and cut functions of more than one
+  argument, like "plot3d(f(x,y),...)", off at the comma. "Plot 3D" also turned
+  such a function into a list, and adding a parametric curve to other
+  functions gave a command Maxima rejects.
 - The environment variables for Maxima in the configuration dialog take
   effect even if a variable of the same name already was set when wxMaxima
   was started; its old value used to win.

@@ -34,6 +34,7 @@
 #include <wx/log.h>
 
 #include "Configuration.h"
+#include "wizards/MaximaArguments.h"
 #include "wizards/Plot2dWiz.h"
 #include "wizards/Plot3dWiz.h"
 
@@ -79,6 +80,42 @@ SCENARIO("Quotes in a plot's strings survive the wizards") {
   INFO(plot3d);
   CHECK(plot3d.Contains(postamble));
   CHECK(plot3d.Contains(file));
+}
+
+SCENARIO("The wizards read back the plot commands users write") {
+  // No list around a single function, and commas inside of it
+  CHECK(ReadAndWrite<Plot2DWiz>(wxS("plot2d(sin(x), [x,-1,1])$")) ==
+        wxS("plot2d([sin(x)], [x,-1,1])$"));
+  CHECK(ReadAndWrite<Plot2DWiz>(wxS("wxplot2d([f(x,1),x], [x,-1,max(1,2)], [y,0,3])$")) ==
+        wxS("wxplot2d([f(x,1),x], [x,-1,max(1,2)], [y,0,3])$"));
+  CHECK(ReadAndWrite<Plot2DWiz>(wxS("plot2d(x,[x,1,2],[logx],[nticks,20],[plot_format,gnuplot]);")) ==
+        wxS("plot2d([x], [x,1,2],\n [plot_format, gnuplot],\n [nticks,20], [logx])$"));
+  CHECK(ReadAndWrite<Plot3DWiz>(wxS("plot3d(f(x, y),[x,-1,1],[y,-2,2],[grid,40,50])$"))
+        .StartsWith(wxS("plot3d(f(x, y), [x,-1,1], [y,-2,2],\n [grid,40,50]")));
+  CHECK(ReadAndWrite<Plot3DWiz>(wxS("plot3d([x,y,x*y],[x,-1,1],[y,-2,2])$"))
+        .StartsWith(wxS("plot3d([x,y,x*y], [x,-1,1], [y,-2,2]")));
+}
+
+SCENARIO("A parametric curve can be plotted along with other functions") {
+  Plot2DPar curve(g_frame, -1, g_cfg, wxS("Curve"));
+  Plot2DWiz wiz(g_frame, -1, g_cfg, wxS("Plot"));
+  wiz.SetValue(wxS("plot2d(sin(x), [x,-1,1])$"));
+  wiz.AddParametricPlot(curve);
+  CHECK(wiz.GetValue() ==
+        wxS("plot2d([sin(x), ['parametric, , , [t, -6, 6]]], [x,-1,1],\n [nticks,300])$"));
+}
+
+SCENARIO("Commands are split into their arguments") {
+  using Parts = std::vector<wxString>;
+  CHECK(wxm::CallArguments(wxS("f( a, g(b,[c,d]) ,\"x,)\\\",y\");")) ==
+        Parts{wxS("a"), wxS("g(b,[c,d])"), wxS("\"x,)\\\",y\"")});
+  CHECK(wxm::CallArguments(wxS("f()")).empty());
+  CHECK(wxm::CallArguments(wxS("f")).empty());
+  CHECK(wxm::IsMaximaList(wxS("[a,[b]]")));
+  CHECK_FALSE(wxm::IsMaximaList(wxS("[a]+[b]")));
+  CHECK_FALSE(wxm::IsMaximaList(wxS("[")));
+  CHECK(wxm::ListElements(wxS(" [a,[b,c]] ")) == Parts{wxS("a"), wxS("[b,c]")});
+  CHECK(wxm::UnquoteMaximaString(wxS("\"a\\\"b\\\\\"")) == wxS("a\"b\\"));
 }
 
 int main(int argc, char **argv) {
