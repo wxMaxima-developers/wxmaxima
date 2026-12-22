@@ -35,7 +35,10 @@
 #include <wx/dcbuffer.h>
 #include <wx/clipbrd.h>
 #include <wx/accel.h>
+#include "cells/AttachmentCell.h"
 #include "cells/EditorCell.h"
+#include "cells/ImgCellBase.h"
+#include <cstring>
 #include <iterator>
 #include <map>
 #include <algorithm>
@@ -458,6 +461,7 @@ toolBar->AddSeparator();
                        static_cast<int>(EventIDs::popid_copy_matlab),
                        static_cast<int>(EventIDs::popid_copy_csv),
                        static_cast<int>(EventIDs::popid_copy_tex),
+                       static_cast<int>(EventIDs::popid_copy_typst),
                        static_cast<int>(EventIDs::popid_copy_text),
                        static_cast<int>(EventIDs::popid_copy_mathml),
                        static_cast<int>(EventIDs::popid_copy_image),
@@ -468,7 +472,8 @@ toolBar->AddSeparator();
 #endif
                        static_cast<int>(EventIDs::popid_copy_rtf),
                        static_cast<int>(EventIDs::popid_copy_html),
-                       static_cast<int>(EventIDs::popid_copy_link)})
+                       static_cast<int>(EventIDs::popid_copy_link),
+                       static_cast<int>(EventIDs::menu_copy_uuid)})
     Bind(wxEVT_MENU, &DiffFrame::OnCopyCommand, this, id);
 
   // Keep the "Difference N / M" indicator and the Prev/Next button enabled-state
@@ -689,25 +694,19 @@ bool DiffFrame::FindNext(bool down) {
 }
 
 bool DiffFrame::SearchPanes(const wxString &query, bool down, bool incremental) {
-  // UUIDs in wxMaxima look like {UUID-STRING}
-  const bool isUUID = query.StartsWith(wxS("{")) && query.EndsWith(wxS("}"));
-
-  if (isUUID) {
-    for (const auto &entry : m_diffEntries) {
+  // Is this the UUID of a cell, as "Copy position (UUID)" copies it?
+  wxString uuid = query.Strip(wxString::both).Lower();
+  if (uuid.StartsWith(wxS("{")) && uuid.EndsWith(wxS("}")))
+    uuid = uuid.Mid(1, uuid.Length() - 2);
+  if (!uuid.IsEmpty())
+    for (size_t i = 0; i < m_diffEntries.size(); ++i)
       for (size_t j = 0; j < m_worksheets.size(); ++j) {
-        if (entry.cells[j] && entry.cells[j]->GetUUID() == query) {
-          // Found the UUID. Scroll the worksheet that contains it.
-          // Sync logic will handle the other worksheets.
-          m_worksheets[j]->ScheduleScrollToCell(entry.cells[j]);
-          m_worksheets[j]->ScrollToCellIfNeeded();
-          m_worksheets[j]->Refresh();
-          m_worksheets[j]->Update();
+        const GroupCell *cell = m_diffEntries[i].cells[j];
+        if (cell && cell->GetUUID().Lower() == uuid) {
+          SetCurrentDiff(static_cast<int>(i));
           return true;
         }
       }
-    }
-    return false;
-  }
 
   // Search the input cells, starting with the pane that holds the last match.
   // A pane's own search wraps around, so normally that pane is the only one
@@ -779,6 +778,15 @@ void DiffFrame::OnCopyCommand(wxCommandEvent &event) {
       wxTheClipboard->Close();
     }
   }
+  else if (id == EventIDs::menu_copy_uuid) {
+    // Unlike the main window this doesn't give a cell without a UUID a new
+    // one: the files aren't saved from here, so it would lead nowhere.
+    const Cell *cell = ws->GetSelectionStart();
+    if (cell && !cell->GetUUID().empty() && wxTheClipboard->Open()) {
+      wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(cell->GetUUID()));
+      wxTheClipboard->Close();
+    }
+  }
   else if (id == EventIDs::popid_copy_csv)
     ws->CopyCSV();
   else if (!ws->CanCopy())
@@ -787,6 +795,8 @@ void DiffFrame::OnCopyCommand(wxCommandEvent &event) {
     ws->CopyMatlab();
   else if (id == EventIDs::popid_copy_tex)
     ws->CopyTeX();
+  else if (id == EventIDs::popid_copy_typst)
+    ws->CopyTypst();
   else if (id == EventIDs::popid_copy_text)
     ws->CopyText();
   else if (id == EventIDs::popid_copy_mathml)
@@ -839,70 +849,49 @@ void DiffFrame::OnScroll(wxScrollWinEvent &event) {
   }
   if (src_idx == -1) { event.Skip(); return; }
 
-  // We only synchronize vertical scrolling by default
-  int orientation = event.GetOrientation();
-  if (orientation == wxHORIZONTAL) {
-      if (!m_syncHorizontal) { event.Skip(); return; }
-      
-      m_syncing = true;
-      int x_new = event.GetPosition();
-      for (auto ws : m_worksheets) {
-          if (ws != ws_src) {
-              int _, uy_other;
-              ws->GetScrollPixelsPerUnit(&_, &uy_other);
-              ws->Scroll(x_new, -1);
-          }
-      }
-      m_syncing = false;
-      event.Skip();
-      return;
-  }
-
-  if (orientation != wxVERTICAL) { event.Skip(); return; }
-
-  // Vertical scroll synchronization can be turned off independently of the
-  // horizontal one: then let this worksheet scroll on its own and don't move
-  // the others.
-  if (!m_syncVertical) { event.Skip(); return; }
-
-  // Get scroll units (pixels per scroll step)
-  int ux, uy;
-  ws_src->GetScrollPixelsPerUnit(&ux, &uy);
-
-  // Determine the new scroll position in pixels
-  int y_new_src_units = event.GetPosition();
-  if (y_new_src_units == -1) {
-      // For some events (like LINEUP/PAGEDOWN), the position is not in the event
-      int x, y;
-      ws_src->GetViewStart(&x, &y);
-      y_new_src_units = y;
-      
-      auto type = event.GetEventType();
-      if (type == wxEVT_SCROLLWIN_LINEUP) y_new_src_units--;
-      else if (type == wxEVT_SCROLLWIN_LINEDOWN) y_new_src_units++;
-      else if (type == wxEVT_SCROLLWIN_PAGEUP) {
-          y_new_src_units -= ws_src->GetClientSize().y / uy;
-      }
-      else if (type == wxEVT_SCROLLWIN_PAGEDOWN) {
-          y_new_src_units += ws_src->GetClientSize().y / uy;
-      }
-      else if (type == wxEVT_SCROLLWIN_TOP) y_new_src_units = 0;
-      else if (type == wxEVT_SCROLLWIN_BOTTOM) {
-          int w, vh;
-          ws_src->GetVirtualSize(&w, &vh);
-          y_new_src_units = vh / uy;
-      }
-  }
-  
-  // Clamp the new scroll position to valid range
-  int vw_src, vh_src;
-  ws_src->GetVirtualSize(&vw_src, &vh_src);
-  int max_y_units_src = std::max(0, (vh_src - ws_src->GetClientSize().y + uy - 1) / uy);
-  y_new_src_units = std::max(0, std::min(y_new_src_units, max_y_units_src));
-
-  int y_new_src = y_new_src_units * uy;
-  SyncScrollFrom(src_idx, y_new_src);
+  // Let the worksheet scroll, too
   event.Skip();
+
+  const bool horizontal = event.GetOrientation() == wxHORIZONTAL;
+  if (!(horizontal ? m_syncHorizontal : m_syncVertical))
+    return;
+
+  // Only the events of the scrollbar's thumb say where they scroll to: all
+  // others carry position 0, which must not be mistaken for the top.
+  if ((event.GetEventType() == wxEVT_SCROLLWIN_THUMBTRACK) ||
+      (event.GetEventType() == wxEVT_SCROLLWIN_THUMBRELEASE)) {
+    if (horizontal)
+      SyncHorizontalScrollFrom(src_idx, event.GetPosition());
+    else {
+      int ux = 0, uy = 0;
+      ws_src->GetScrollPixelsPerUnit(&ux, &uy);
+      const int maxTop =
+        std::max(0, ws_src->GetVirtualSize().y - ws_src->GetClientSize().y + uy - 1);
+      SyncScrollFrom(src_idx, std::clamp(event.GetPosition() * uy, 0, maxTop));
+    }
+    return;
+  }
+
+  // For lines, pages, top and bottom: ask the worksheet where it scrolled to,
+  // once it has.
+  CallAfter([this, src_idx, horizontal] {
+    if (src_idx >= static_cast<int>(m_worksheets.size()))
+      return;
+    if (horizontal)
+      SyncHorizontalScrollFrom(src_idx, m_worksheets[src_idx]->GetViewStart().x);
+    else
+      SyncScrollFrom(src_idx, CurrentScrollY(static_cast<size_t>(src_idx)));
+  });
+}
+
+void DiffFrame::SyncHorizontalScrollFrom(int src_idx, int x) {
+  if (m_syncing || !m_syncHorizontal)
+    return;
+  m_syncing = true;
+  for (size_t i = 0; i < m_worksheets.size(); ++i)
+    if (i != static_cast<size_t>(src_idx))
+      m_worksheets[i]->Scroll(x, -1);
+  m_syncing = false;
 }
 
 void DiffFrame::SyncScrollFrom(int src_idx, int y_new_src) {
@@ -1030,6 +1019,53 @@ void CollectCellsWithHidden(GroupCell *tree, std::vector<GroupCell *> &cells,
       CollectCellsWithHidden(c.GetHiddenTree(), cells, matchData);
   }
 }
+
+bool SameData(const wxMemoryBuffer &a, const wxMemoryBuffer &b) {
+  return (a.GetDataLen() == b.GetDataLen()) &&
+    ((a.GetDataLen() == 0) ||
+     (memcmp(a.GetData(), b.GetData(), a.GetDataLen()) == 0));
+}
+
+/*! The image an image cell shows; nullptr if it has none
+
+  Starts with the label slot, as that is where output without a label keeps its
+  first cell. */
+const ImgCellBase *FindImage(const GroupCell *group) {
+  for (const Cell &cell : OnList(group->GetLabel()))
+    if (const auto *image = dynamic_cast<const ImgCellBase *>(&cell))
+      return image;
+  return nullptr;
+}
+
+/*! Do two cells differ in something that isn't their text?
+
+  True if they are of different types or if the image or the attached file that
+  is their content isn't the same. The output of code cells isn't compared.
+*/
+bool ContentDiffers(const GroupCell *a, const GroupCell *b) {
+  if (a->GetGroupType() != b->GetGroupType())
+    return true;
+  if (a->GetGroupType() == GC_TYPE_ATTACHMENT) {
+    const AttachmentCell *fileA = a->GetAttachment();
+    const AttachmentCell *fileB = b->GetAttachment();
+    if (!fileA || !fileB)
+      return fileA != fileB;
+    return (fileA->GetFileName() != fileB->GetFileName()) ||
+      !SameData(fileA->GetData(), fileB->GetData());
+  }
+  if (a->GetGroupType() == GC_TYPE_IMAGE) {
+    const ImgCellBase *imageA = FindImage(a);
+    const ImgCellBase *imageB = FindImage(b);
+    if (!imageA || !imageB)
+      return imageA != imageB;
+    const std::shared_ptr<Image> dataA = imageA->GetDisplayedImage();
+    const std::shared_ptr<Image> dataB = imageB->GetDisplayedImage();
+    if (!dataA || !dataB)
+      return dataA != dataB;
+    return !SameData(dataA->GetCompressedImage(), dataB->GetCompressedImage());
+  }
+  return false;
+}
 } // namespace
 
 void DiffFrame::AlignCells() {
@@ -1120,6 +1156,8 @@ void DiffFrame::AlignCells() {
               // cell's own hidden children into their own rows above -
               // keeping the copy's would duplicate that content.
               copy->UnhideTree();
+              // A copy gets no UUID, but here it stands for the original.
+              copy->SetUUID(cellLists[i][row[i]]->GetUUID());
 
               // Check if the cell content differs from any of the matching cells
               // in other files, and collect the intra-cell ranges that differ
@@ -1132,6 +1170,8 @@ void DiffFrame::AlignCells() {
                           // Matching cell doesn't exist in file j
                           modified = true;
                       } else {
+                          if (ContentDiffers(cellLists[i][row[i]], cellLists[j][row[j]]))
+                              modified = true;
                           // Check if textual content differs
                           auto ed1 = cellLists[i][row[i]]->GetEditable();
                           auto ed2 = cellLists[j][row[j]]->GetEditable();

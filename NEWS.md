@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- The diff viewer finds cells by their UUID again, its context menu's "Copy
+  as Typst" and "Copy position (UUID)" work, it marks cells whose image,
+  attached file or type differs, and an unchanged cell is no longer paired
+  with a similar new one next to it. On Windows, scrolling by lines or pages
+  no longer sends the other files' view back to the top.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
