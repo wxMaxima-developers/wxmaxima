@@ -66,6 +66,7 @@
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
 #include <wx/log.h>
+#include <wx/regex.h>
 
 #include "Configuration.h"
 #include "MathParser.h"
@@ -257,6 +258,54 @@ SCENARIO("abs()'s bars grow to match content height in RTF/OMML export, "
   THEN("the delimiter is marked to grow, like Parens/List/Interval/Matrix") {
     REQUIRE(omml.Contains(wxS("m:begChr=\"|\"")));
     REQUIRE(omml.Contains(wxS("m:grow=\"1\"")));
+  }
+}
+
+namespace {
+//! The RTF of a line of output, without the escape sequences for the colors
+wxString RtfOf(const char *xml, bool startOfLine = true) {
+  MathParser parser(g_cfg);
+  auto output = parser.ParseLine(wxString::FromUTF8(xml));
+  REQUIRE(output != nullptr);
+  wxString rtf = output->ListToRTF(startOfLine);
+  wxRegEx(wxS("\\\\cf[0-9]+")).ReplaceAll(&rtf, wxEmptyString);
+  return rtf;
+}
+} // namespace
+
+SCENARIO("The parts of an expression stay on one line in RTF") {
+  // Each part used to start a paragraph of its own.
+  THEN("so do a label and its output") {
+    const wxString rtf =
+      RtfOf("<mth><lbl>(%o1) </lbl><v>x</v><v>+</v><n>1</n></mth>");
+    CAPTURE(rtf.ToStdString());
+    CHECK(rtf.Contains(wxS("{x}{+}{1}")));
+    CHECK(rtf.Freq(wxS('\n')) == 1);
+  }
+  THEN("so does a formula Word needs a math object for") {
+    const wxString rtf = RtfOf("<mth><lbl>(%o1) </lbl><v>x</v><v>+</v>"
+                               "<f><v>a</v><v>b</v></f></mth>");
+    CAPTURE(rtf.ToStdString());
+    CHECK(rtf.Contains(wxS("{x}{+}{\\mmath")));
+    CHECK(rtf.Freq(wxS('\n')) == 1);
+  }
+  THEN("nothing is lost if the text doesn't start at a line's start") {
+    CHECK(RtfOf("<mth><v>x</v><v>+</v><n>1</n></mth>", false) ==
+          wxS("{x}{+}{1}"));
+  }
+  THEN("a hard line break still starts a new line") {
+    const wxString rtf =
+      RtfOf("<mth><v>x</v><v breakline=\"true\">y</v><v>z</v></mth>");
+    CAPTURE(rtf.ToStdString());
+    CHECK(rtf.Contains(wxS("{x}\\par}")));
+    CHECK(rtf.Contains(wxS("{y}{z}")));
+    CHECK(rtf.Freq(wxS('\n')) == 2);
+  }
+  THEN("each label starts a new line") {
+    const wxString rtf = RtfOf("<mth><lbl>(%o1) </lbl><v>x</v>"
+                               "<lbl>(%o2) </lbl><v>y</v></mth>");
+    CAPTURE(rtf.ToStdString());
+    CHECK(rtf.Freq(wxS('\n')) == 2);
   }
 }
 

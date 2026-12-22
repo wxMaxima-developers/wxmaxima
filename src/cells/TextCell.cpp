@@ -1721,6 +1721,11 @@ wxString TextCell::ToOMML() const {
 wxString TextCell::ToRTF() const {
   wxString retval;
   wxString text = ToString();
+  // ToString() ends the text before a line break with a newline. In RTF the
+  // cell after a hard break starts the new paragraph, see ListToRTF(), and
+  // soft breaks are the ones of our window, not the ones of the RTF page.
+  if (GetNext() && GetNext()->BreakLineHere() && text.EndsWith(wxS("\n")))
+    text.RemoveLast();
 
   if (m_displayedText == wxEmptyString)
     return (wxS(" "));

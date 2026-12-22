@@ -2,6 +2,8 @@
 
 ## Fixes
 
+- Output copied as RTF, for example into Word or LibreOffice, had every symbol of
+  a formula in a paragraph of its own, or lacked its first symbol.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
