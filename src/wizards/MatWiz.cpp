@@ -119,16 +119,19 @@ wxString MatWiz::GetValue() {
   for (long i = 0; i < m_height; i++) {
     cmd += wxS("\n [");
     for (long j = 0; j < m_width; j++) {
-      if (m_matrixType == MATRIX_SYMMETRIC && i > j)
-        cmd += m_inputs[static_cast<size_t>(j) * m_width + i]->GetValue();
-      else if (m_matrixType == MATRIX_ANTISYMMETRIC && i > j)
-        cmd += wxS("-(") + m_inputs[static_cast<size_t>(j) * m_width + i]->GetValue() + wxS(")");
-      else {
-        wxString entry = m_inputs[static_cast<size_t>(i) * m_width + j]->GetValue();
-        if (entry == wxEmptyString)
-          entry = wxS("0");
+      // Below the diagonal these two types mirror the entry above it.
+      const bool mirrored = (i > j) && ((m_matrixType == MATRIX_SYMMETRIC) ||
+                                        (m_matrixType == MATRIX_ANTISYMMETRIC));
+      const size_t input = mirrored ? static_cast<size_t>(j) * m_width + i
+                                    : static_cast<size_t>(i) * m_width + j;
+      wxString entry = m_inputs[input]->GetValue();
+      // An entry left empty means 0, also where it is mirrored.
+      if (entry.IsEmpty())
+        entry = wxS("0");
+      if (mirrored && (m_matrixType == MATRIX_ANTISYMMETRIC))
+        cmd += wxS("-(") + entry + wxS(")");
+      else
         cmd += entry;
-      }
 
       if (j < m_width - 1)
         cmd += wxS(",");
