@@ -97,6 +97,24 @@
   is kept.
 - Deleting a folded section takes the cells in it out of the evaluation queue,
   and is refused while Maxima works on one of them.
+- Converting a folded heading into another cell type, moving it in or out in
+  the table of contents or merging it with other cells no longer deletes the
+  cells folded away below it, and the headings among them move along.
+- Undo no longer skips a step, or crashes, after an action that has changed
+  nothing, and Redo no longer crashes after typing something in between.
+- Deleting or inserting cells ends what can be redone. Redoing an older step
+  after that could make cells vanish.
+- Pasting cells while others are selected replaces these. The pasted cells got
+  lost if the cursor was in one of the selected ones. A paste into an empty
+  worksheet can be undone and marks the worksheet as changed.
+- Merging cells can be undone, and does nothing if only one cell or a part of
+  the output is selected or Maxima is working on one of the cells.
+- Dragging a section in the table of contents while Maxima works on one of its
+  cells no longer duplicates it.
+- The status bar tells an image's height, not its width twice.
+- Saving a .wxm file that only succeeds on the second try is no longer reported
+  as a failure.
+- Autocompletion no longer offers units behind unbalanced parentheses.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

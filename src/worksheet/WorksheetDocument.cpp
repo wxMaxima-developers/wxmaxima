@@ -382,6 +382,11 @@ bool WorksheetDocument::CanMergeSelection() const {
   if (m_cellPointers.GetSelectionStart() == m_cellPointers.GetSelectionEnd())
     return false;
 
+  // Parts of a cell's output are selected, not cells
+  if (m_cellPointers.GetSelectionStart() &&
+      (m_cellPointers.GetSelectionStart()->GetType() != MC_TYPE_GROUP))
+    return false;
+
   // We cannot merge cells if we cannot delete the cells that are
   // removed during the merge.
   if (!CanDeleteSelection())
