@@ -42,6 +42,24 @@
 - Cells with many different names are displayed faster: looking for names that
   differ only in lookalike characters, like a Latin and a Greek "K", took a
   second for 1000 names, each time the cell had changed.
+- Menu entries and wizards that did something else than they say, or sent
+  Maxima a command it rejects:
+  - "Compile function..." opened the wizard for the `''` operator.
+  - "Find Minimum..." didn't load the `lbfgs` package and passed the
+    variables and estimates as something else than lists.
+  - The `quad_qagi()` wizard started with a finite interval, the
+    `quad_qawo()` ones used an option Maxima doesn't know, and "Integrate..."
+    failed numerically if the lower limit was minf.
+  - "Define parameter type..." and "Save as lisp..." ignored their second
+    field; replacing a part of a string or a regex match never asked for
+    the replacement; "Tokenize...", "Create empty string...", "printf..."
+    and "Is a digit?..." sent a wrong command.
+  - The maximum width entered for an image was ignored.
+  - "Never offer known answers" also inserted an empty code cell, and
+    adding a watch from a code cell added it twice.
+  - An empty field in the lower half of a symmetric matrix gave a syntax
+    error instead of a zero.
+  - .svgz and .bmp files were missing from the image file dialogs.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

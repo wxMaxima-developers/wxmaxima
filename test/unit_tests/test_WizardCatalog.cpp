@@ -36,8 +36,12 @@
 #include <wx/init.h>
 #include <wx/regex.h>
 #include <clocale>
+#include <fstream>
+#include <iterator>
 #include <set>
+#include <string>
 #include <utility>
+#include <vector>
 
 using wxm::WizardCatalog;
 using wxm::WizardContext;
@@ -158,14 +162,109 @@ SCENARIO("The Cauchy principal value wizard passes c, a and b in order") {
 }
 
 SCENARIO("Both quad_qawo() wizards ask for the upper limit") {
-  // The cos variant had no "b" field and left "#10#" in its command.
+  // The cos variant had no "b" field and left "#10#" in its command. And
+  // quad_qawo() answers "Unrecognized keyword" to limlst, which both passed.
   for (const wxWindowID id :
          {EventIDs::menu_quad_qawo_sin, EventIDs::menu_quad_qawo_cos}) {
     const auto qawo = wxm::FindWizard(id);
     REQUIRE(qawo.has_value());
-    REQUIRE(qawo->fields.size() == 10);
+    REQUIRE(qawo->fields.size() == 9);
     CHECK(qawo->fields[3].label == wxS("b"));
+    CHECK(!qawo->rule.Contains(wxS("limlst")));
   }
+}
+
+SCENARIO("Wizards whose defaults Maxima used to reject") {
+  // quad_qagi() refuses an interval that is finite on both ends.
+  const auto qagi = wxm::FindWizard(EventIDs::menu_quad_qagi);
+  REQUIRE(qagi.has_value());
+  CHECK(qagi->fields[3].defaultValue == wxS("inf"));
+  // lbfgs() wants lists, and its package loaded.
+  const auto lbfgs = wxm::FindWizard(EventIDs::menu_lbfgs);
+  REQUIRE(lbfgs.has_value());
+  CHECK(lbfgs->rule.StartsWith(wxS("load(\"lbfgs\")$")));
+  CHECK(lbfgs->rule.Contains(wxS("(#1#,[#2#],[#3#],#4#,")));
+}
+
+namespace {
+/*! The arguments of the C++ function call that starts at \p pos in \p source
+
+  \param pos the position of the first character after the "("
+*/
+std::vector<std::string> CallArguments(const std::string &source, std::size_t pos) {
+  std::vector<std::string> arguments;
+  std::string argument;
+  int depth = 0;
+  bool inString = false;
+  for (; pos < source.size(); pos++) {
+    const char ch = source[pos];
+    if (inString) {
+      argument += ch;
+      if ((ch == '\\') && (pos + 1 < source.size()))
+        argument += source[++pos];
+      else if (ch == '"')
+        inString = false;
+      continue;
+    }
+    if (source.compare(pos, 2, "//") == 0) {
+      pos = source.find('\n', pos);
+      if (pos == std::string::npos)
+        break;
+      continue;
+    }
+    if (ch == '"')
+      inString = true;
+    if ((ch == '(') || (ch == '[') || (ch == '{'))
+      depth++;
+    if ((ch == ')') || (ch == ']') || (ch == '}')) {
+      if (depth == 0) {
+        arguments.push_back(argument);
+        break;
+      }
+      depth--;
+    }
+    if ((ch == ',') && (depth == 0)) {
+      arguments.push_back(argument);
+      argument.clear();
+    } else
+      argument += ch;
+  }
+  return arguments;
+}
+}
+
+SCENARIO("The wizards outside the catalog use exactly the fields they have") {
+  // CommandWiz(title, description, tooltip, rule, label, default, tooltip,
+  // label, ...) can't be called without the whole application, so this reads
+  // the calls in the source. Several of them had a field their command
+  // ignored, or left a "#2#" in it.
+  std::ifstream file(WXM_SOURCE_DIR "/MaximaCommandMenus.cpp", std::ios::binary);
+  REQUIRE(file);
+  const std::string source{std::istreambuf_iterator<char>(file),
+                           std::istreambuf_iterator<char>()};
+  const std::string call = "CommandWiz(";
+  int checked = 0;
+  for (std::size_t pos = source.find(call); pos != std::string::npos;
+       pos = source.find(call, pos + 1)) {
+    const std::vector<std::string> arguments =
+      CallArguments(source, pos + call.size());
+    // CommandWiz(spec, selection) takes its wizard from the catalog.
+    if (arguments.size() < 5)
+      continue;
+    const wxString rule = wxString::FromUTF8(arguments[3]);
+    INFO("Rule: " << arguments[3]);
+    // Each field has a label, a default and a tooltip. Only the last tooltip
+    // may be left out.
+    const std::size_t fields = (arguments.size() - 4 + 2) / 3;
+    CHECK((arguments.size() - 4) % 3 != 1);
+    std::set<long> expected;
+    for (std::size_t n = 1; n <= fields; n++)
+      expected.insert(static_cast<long>(n));
+    CHECK(Placeholders(rule) == expected);
+    checked++;
+  }
+  // Notices if the calls are no longer written the way this looks for them.
+  CHECK(checked > 50);
 }
 
 SCENARIO("The quad_qaws() wizards differ only in their weight function") {

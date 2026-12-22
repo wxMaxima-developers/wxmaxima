@@ -1373,6 +1373,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
   bool output = false;
   if(event.GetId() == EventIDs::popid_never_autoanswer){
     m_wxMaxima.m_configuration.OfferKnownAnswers(!m_wxMaxima.m_configuration.OfferKnownAnswers());
+    return;
   }
   else if(event.GetId() == EventIDs::popid_forget_answers){
     // The answers are saved with the worksheet, so forgetting them is a change.
@@ -1409,9 +1410,6 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
       selectionString = m_wxMaxima.GetWorksheet()->GetActiveCell()->GetSelectionString();
       if (selectionString.IsEmpty())
         selectionString = m_wxMaxima.GetWorksheet()->GetActiveCell()->GetWordUnderCaret();
-      if(m_wxMaxima.m_variablesPane)
-        m_wxMaxima.m_variablesPane->AddWatchCode(selectionString);
-      m_wxMaxima.wxMaximaFrame::ShowPane(EventIDs::menu_pane_variables, true);
     }
     if (selectionString.IsEmpty() && (m_wxMaxima.GetWorksheet()->GetSelectionStart() != nullptr))
       selectionString = m_wxMaxima.GetWorksheet()->GetSelectionStart()->ToString();
@@ -1573,7 +1571,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
 
                                          "*.svg, *.svgz, "
                                          "*.bmp)|"
-#ifdef wxUSE_LIBJPEG
+#ifdef wxUSE_LIBPNG
                                          "*.png;"
 #endif
 #ifdef wxUSE_LIBJPEG
@@ -1588,7 +1586,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
 #ifdef wxUSE_GIF
                                          "*.gif;"
 #endif
-                                         "*.svg;*.svgz,"
+                                         "*.svg;*.svgz;"
                                          "*.bmp",
                                        wxFD_OPEN);
       if (file != wxEmptyString)
@@ -1997,7 +1995,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
 #ifdef wxUSE_GIF
                                          "*.gif;"
 #endif
-                                         "*.svg;*.svgz,"
+                                         "*.svg;*.svgz;"
                                          "*.bmp",
                                        wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
@@ -2282,7 +2280,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
         if (output->GetHeightList() != chooser->GetHeightList())
           m_wxMaxima.GetWorksheet()->SetSaved(false);
 
-        output->SetMaxWidth(chooser->GetMaxWidth());
+        output->SetMaxWidth(chooser->GetMaxImageWidth());
         output->SetMaxHeight(chooser->GetHeightList());
       }
     }
@@ -2733,7 +2731,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
 #ifdef wxUSE_GIF
                                          "*.gif;"
 #endif
-                                         "*.svg;*.svgz,"
+                                         "*.svg;*.svgz;"
                                          "*.bmp",
                                        wxFD_OPEN);
 
@@ -3058,8 +3056,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
                  "time this function was created\", not \"the last expression now\".\n"
                  "In both cases the '' operator will do what is requested."),
                wxEmptyString, wxS("''#1#;"), wxS("Expression:"), expr,
-               _("Expression whose output is to be used as maxima's input."),
-               wxS("Contents:"), expr, _("Comma-separated expressions."));
+               _("Expression whose output is to be used as maxima's input."));
   }
   else if(event.GetId() == EventIDs::menu_quote){
     m_wxMaxima.CommandWiz(_("Don't evaluate one command"),
@@ -3124,7 +3121,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
                  "array, boolean, integer, fixnum (machine-length integer), "
                  "float (machine-size floating-point numbers), "
                  "real or any (which is useful for declaring arrays of any)"),
-               wxEmptyString, wxS("mode_declare(#1#);"), _("Parameter name:"),
+               wxEmptyString, wxS("mode_declare(#1#,#2#);"), _("Parameter name:"),
                expr, wxEmptyString, _("Type:"), wxS("boolean"), wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_structdef){
@@ -3148,8 +3145,8 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_saveLisp){
     m_wxMaxima.CommandWiz(
-               _("Save as lisp code"), wxEmptyString, wxEmptyString, wxS("save(#1#);"),
-               _("filename:"), wxEmptyString, _("Elements:"), expr,
+               _("Save as lisp code"), wxEmptyString, wxEmptyString, wxS("save(#1#,#2#);"),
+               _("filename:"), wxEmptyString, wxEmptyString, _("Elements:"), expr,
                _("Comma-separated names of the elements that shall be written"));
   }
   else if(event.GetId() == EventIDs::menu_loadLisp){
@@ -3202,7 +3199,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     m_wxMaxima.CommandWiz(
                _("printf"), wxEmptyString, wxEmptyString, wxS("printf(#1#,#2#,#3#);"),
                _("Stream:"), wxS("false"), wxEmptyString, _("Lisp format string:"),
-               wxS("~a"),
+               wxS("\"~a\""),
                _("Lisp format strings are more powerful than c++ format strings"),
                _("Arguments:"), expr, _("Comma-separated arguments"));
   }
@@ -3219,7 +3216,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
                wxS("readbyte(#1#);"), _("Stream:"), expr, wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_stringproc_writebyte){
-    m_wxMaxima.CommandWiz(_("Read byte"), wxEmptyString, wxEmptyString,
+    m_wxMaxima.CommandWiz(_("Write byte"), wxEmptyString, wxEmptyString,
                wxS("writebyte(#1#,#2#);"), _("Byte:"), wxS("65"), wxEmptyString,
                _("Stream:"), expr, wxEmptyString);
   }
@@ -3238,7 +3235,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_stringproc_digitcharp){
     m_wxMaxima.CommandWiz(_("Is a digit?"), wxEmptyString, wxEmptyString,
-               wxS("alphanumericp(#1#);"), _("Char:"), expr, wxEmptyString);
+               wxS("digitcharp(#1#);"), _("Char:"), expr, wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_stringproc_constituent){
     m_wxMaxima.CommandWiz(_("Is a printable char?"), wxEmptyString, wxEmptyString,
@@ -3366,7 +3363,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_stringproc_smake){
     m_wxMaxima.CommandWiz(_("Create empty string"), wxEmptyString, wxEmptyString,
-               wxS("smake(#1#,#2#);"), _("String:"), expr, wxEmptyString,
+               wxS("smake(#2#,#1#);"), _("Char:"), wxS("\" \""), wxEmptyString,
                _("Length:"), wxS("10"), wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_stringproc_smismatch){
@@ -3396,7 +3393,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_stringproc_tokens){
     m_wxMaxima.CommandWiz(_("Split string into tokens"), wxEmptyString, wxEmptyString,
-               wxS("tokens(#1#,#2#);"), _("String:"), wxEmptyString,
+               wxS("tokens(#1#);"), _("String:"), wxEmptyString,
                wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_stringproc_ssearch){
@@ -3410,9 +3407,9 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_stringproc_ssubstfirst){
     m_wxMaxima.CommandWiz(_("Replace the first occurrence of Part"), wxEmptyString,
-               wxEmptyString, wxS("ssubstfirst(#1#,#2#);"), _("Part:"),
-               wxEmptyString, wxEmptyString, _("String:"), wxEmptyString,
-               wxEmptyString);
+               wxEmptyString, wxS("ssubstfirst(#2#,#1#,#3#);"), _("Part:"),
+                          wxEmptyString, wxEmptyString, _("New value:"), wxEmptyString,
+                          wxEmptyString, _("String:"), wxEmptyString, wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_stringproc_strim){
     m_wxMaxima.CommandWiz(_("Trim string on both ends"), wxEmptyString, wxEmptyString,
@@ -3480,13 +3477,15 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_sregex_subst_first){
     m_wxMaxima.CommandWiz(_("Replace first regex match"), wxEmptyString, wxEmptyString,
-               wxS("regex_subst_first(#1#,#2#);"), wxS("Regex:"), expr,
-               wxEmptyString, wxS("String:"), expr, wxEmptyString);
+               wxS("regex_subst_first(#2#,#1#,#3#);"), wxS("Regex:"), expr,
+                          wxEmptyString, _("New value:"), wxEmptyString, wxEmptyString,
+                          wxS("String:"), expr, wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_sregex_regex_subst){
     m_wxMaxima.CommandWiz(_("Replace all regex matches"), wxEmptyString, wxEmptyString,
-               wxS("regex_subst(#1#,#2#);"), wxS("Regex:"), expr, wxEmptyString,
-               wxS("String:"), expr, wxEmptyString);
+               wxS("regex_subst(#2#,#1#,#3#);"), wxS("Regex:"), expr,
+                          wxEmptyString, _("New value:"), wxEmptyString, wxEmptyString,
+                          wxS("String:"), expr, wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_sregex_string_to_regex){
     m_wxMaxima.CommandWiz(_("Convert string to matching regex"),

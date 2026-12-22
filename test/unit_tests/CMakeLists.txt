@@ -184,6 +184,9 @@ add_test(WizardHelpKeywords test_WizardHelpKeywords)
 add_executable(test_WizardCatalog test_WizardCatalog.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
 target_include_directories(test_WizardCatalog PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
 target_link_libraries(test_WizardCatalog PRIVATE ${wxWidgets_LIBRARIES})
+# The wizards that aren't in the catalog are checked in the source itself.
+target_compile_definitions(test_WizardCatalog PRIVATE
+    WXM_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src")
 add_test(WizardCatalog test_WizardCatalog)
 
 # Every id of EventIDs' id ranges stays reserved after the menu using it is

@@ -1348,7 +1348,7 @@ void wxMaximaFrame::SetupMaximaMenu() {
   m_MaximaMenu->Append(EventIDs::menu_fun_def, _("Show function &Definition..."),
                        _("Show definition of a function"), wxITEM_NORMAL);
   programMenu->Append(EventIDs::menu_lambda, _("unnamed function (lambda)..."));
-  programMenu->Append(EventIDs::menu_quotequote, _("Compile function..."));
+  programMenu->Append(EventIDs::menu_compile, _("Compile function..."));
   programMenu->Append(EventIDs::menu_paramType, _("Define parameter type..."));
   programMenu->Append(EventIDs::menu_trace, _("Trace a function..."));
   programMenu->Append(EventIDs::menu_def_macro, _("Define macro..."));
