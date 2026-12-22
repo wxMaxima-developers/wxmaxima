@@ -81,6 +81,9 @@
     `$` only match at the start and the end of a cell.
   - Pressing "Replace" when no match is selected no longer inserts the new
     text at the cursor.
+- Right-clicking into selected text behind a tab, or in a cell with
+  right-to-left text, no longer drops the selection before the context menu
+  opens.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
