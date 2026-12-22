@@ -50,3 +50,12 @@ mutex:libgdk-3.so.0
 # under ConfigDialogue's icon loading). Only matches with a glycin frame on
 # the stack.
 race:libglycin-2.so.0
+
+# Reading a zip file's directory converts its time stamps with mktime(), which
+# frees and duplicates libc's copy of the time zone's name (tzset_internal())
+# under a lock inside libc that TSan can't see. An image worker thread opening
+# a .wxmx while the main thread opens another one is enough (seen in
+# test_DiffFrameEditing on 2026-12-22); two threads that only call
+# wxDateTime::SetFromDOS() reproduce it. wxWidgets isn't instrumented, so all
+# this can hide is what happens inside these leaf functions.
+race:wxDateTime::Set
