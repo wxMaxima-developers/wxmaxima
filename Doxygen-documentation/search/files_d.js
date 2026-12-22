@@ -121,6 +121,7 @@ var searchData=
   ['private_5fstructure_2eh_118',['private_structure.h',['../private__structure_8h.html',1,'']]],
   ['processtree_2ecpp_119',['ProcessTree.cpp',['../ProcessTree_8cpp.html',1,'']]],
   ['processtree_2eh_120',['ProcessTree.h',['../ProcessTree_8h.html',1,'']]],
-  ['productcell_2ecpp_121',['ProductCell.cpp',['../ProductCell_8cpp.html',1,'']]],
-  ['productcell_2eh_122',['ProductCell.h',['../ProductCell_8h.html',1,'']]]
+  ['procstat_2eh_121',['ProcStat.h',['../ProcStat_8h.html',1,'']]],
+  ['productcell_2ecpp_122',['ProductCell.cpp',['../ProductCell_8cpp.html',1,'']]],
+  ['productcell_2eh_123',['ProductCell.h',['../ProductCell_8h.html',1,'']]]
 ];

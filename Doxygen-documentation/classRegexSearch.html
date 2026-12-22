@@ -105,12 +105,14 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a53ee69cf3bc8d78467eda7d9e71cbe60"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aced507f37e7e7b98ad93f82d1f658437"><td class="memItemLeft" align="right" valign="top"><a id="aced507f37e7e7b98ad93f82d1f658437" name="aced507f37e7e7b98ad93f82d1f658437"></a>
 <a class="el" href="classRegexSearch_1_1Match.html">Match</a>&#160;</td><td class="memItemRight" valign="bottom"><b>FindNext</b> (const wxString &amp;string, std::size_t start)</td></tr>
+<tr class="memdesc:aced507f37e7e7b98ad93f82d1f658437"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first match that begins at or after start. <br /></td></tr>
 <tr class="separator:aced507f37e7e7b98ad93f82d1f658437"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a299ac41f10710baa237784719254286e"><td class="memItemLeft" align="right" valign="top"><a id="a299ac41f10710baa237784719254286e" name="a299ac41f10710baa237784719254286e"></a>
 <a class="el" href="classRegexSearch_1_1Match.html">Match</a>&#160;</td><td class="memItemRight" valign="bottom"><b>FindNext_Reverse</b> (const wxString &amp;string, std::size_t start)</td></tr>
+<tr class="memdesc:a299ac41f10710baa237784719254286e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last match in the text before start. <br /></td></tr>
 <tr class="separator:a299ac41f10710baa237784719254286e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aea3211d32ac37bc772a0e85a85dd6735"><td class="memItemLeft" align="right" valign="top"><a id="aea3211d32ac37bc772a0e85a85dd6735" name="aea3211d32ac37bc772a0e85a85dd6735"></a>
-<a class="el" href="classRegexSearch_1_1Match.html">Match</a>&#160;</td><td class="memItemRight" valign="bottom"><b>Replace</b> (wxString *string, std::size_t start, const wxString &amp;replacement)</td></tr>
+<tr class="memitem:aea3211d32ac37bc772a0e85a85dd6735"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classRegexSearch_1_1Match.html">Match</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classRegexSearch.html#aea3211d32ac37bc772a0e85a85dd6735">Replace</a> (wxString *string, std::size_t start, const wxString &amp;replacement)</td></tr>
+<tr class="memdesc:aea3211d32ac37bc772a0e85a85dd6735"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the match that begins at start.  <br /></td></tr>
 <tr class="separator:aea3211d32ac37bc772a0e85a85dd6735"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a699134ca64a7f244c0296b8d7bb21c78"><td class="memItemLeft" align="right" valign="top"><a id="a699134ca64a7f244c0296b8d7bb21c78" name="a699134ca64a7f244c0296b8d7bb21c78"></a>
 <a class="el" href="classRegexSearch_1_1Match.html">Match</a>&#160;</td><td class="memItemRight" valign="bottom"><b>Replace_Reverse</b> (wxString *string, std::size_t start, const wxString &amp;replacement)</td></tr>
@@ -118,7 +120,46 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The find+replace dialog. </p>
-</div><hr/>The documentation for this class was generated from the following files:<ul>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="aea3211d32ac37bc772a0e85a85dd6735" name="aea3211d32ac37bc772a0e85a85dd6735"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea3211d32ac37bc772a0e85a85dd6735">&#9670;&#160;</a></span>Replace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classRegexSearch_1_1Match.html">RegexSearch::Match</a> RegexSearch::Replace </td>
+          <td>(</td>
+          <td class="paramtype">wxString *&#160;</td>
+          <td class="paramname"><em>string</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>start</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>replacement</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replaces the match that begins at start. </p>
+<p>There has to be one right there.</p>
+<dl class="section return"><dt>Returns</dt><dd>Where the replacement is now </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/<a class="el" href="RegexSearch_8h_source.html">RegexSearch.h</a></li>
 <li>src/<a class="el" href="RegexSearch_8cpp.html">RegexSearch.cpp</a></li>
 </ul>

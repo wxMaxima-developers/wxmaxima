@@ -111,6 +111,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetConnectionCheck</b
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetSidebarAccess</b> (std::function&lt; std::vector&lt; <a class="el" href="structMcpSidebarInfo.html">McpSidebarInfo</a> &gt;()&gt; list, std::function&lt; bool(const wxString &amp;, bool)&gt; setVisible)</td></tr>
 <tr class="memdesc:af5a908bbf4dab7ddb0afe3a6d1256404"><td class="mdescLeft">&#160;</td><td class="mdescRight">Plugs in access to the dockable sidebars, for list_sidebars/ show_sidebar/hide_sidebar &ndash; see <a class="el" href="classMcpTools.html#ad38bfaf1ed9da306ed99f3824f3a6ce7" title="Lets the owner plug in access to wxMaximaFrame&#39;s dockable sidebars, for the same reason SetConnection...">McpTools::SetSidebarAccess()</a> for why this has to come from outside, and why both halves are set together. Call once, from wherever this <a class="el" href="classMcpServer.html" title="A minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only con...">McpServer</a> is constructed. <br /></td></tr>
 <tr class="separator:af5a908bbf4dab7ddb0afe3a6d1256404"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af2f191386ff8dfc41d9b26414c5d225c"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMcpServer.html#af2f191386ff8dfc41d9b26414c5d225c">HandleJsonRpc</a> (const std::string &amp;requestBody)</td></tr>
+<tr class="memdesc:af2f191386ff8dfc41d9b26414c5d225c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs one JSON-RPC 2.0 request/notification through <a class="el" href="classMcpTools.html" title="Implements the read-only &quot;worksheet context&quot; tools the MCP server exposes to an external AI tool (GH ...">McpTools</a>.  <br /></td></tr>
+<tr class="separator:af2f191386ff8dfc41d9b26414c5d225c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classA.html">A</a> minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only context an external AI tool can query (GH request: "a de facto standard [for] an AI sidebar that ... gives it
@@ -120,7 +123,30 @@ access to a worksheet"). </p>
 <p>Implemented directly on wxSocketServer/wxSocketBase (the same primitive Maxima.cpp already uses for the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>&lt;-&gt;<a class="el" href="classwxMaxima.html">wxMaxima</a> protocol, just event-driven here instead of on a worker thread) rather than pulling in an HTTP library: the request shape this needs to parse is deliberately tiny (one method, one path, a couple of headers, a Content-Length-delimited body), and every request is handled synchronously by <a class="el" href="classMcpTools.html" title="Implements the read-only &quot;worksheet context&quot; tools the MCP server exposes to an external AI tool (GH ...">McpTools</a> before the response is written, so there is no benefit to a general-purpose HTTP server for a case this narrow.</p>
 <p>Runs entirely on the GUI thread's own event loop (the wxSocketServer/ wxSocketBase objects are event-driven, <code>Notify()</code>-based, not blocking calls on a worker thread) so it can call directly into Worksheet/GroupCell/ <a class="el" href="classVariablespane.html" title="A &quot;variables&quot; sidepane.">Variablespane</a> &ndash; none of which are thread-safe &ndash; with no marshaling. Keep it that way: never make this transport threaded without adding the CallAfter()-based marshaling every cross-thread touch of a worksheet cell needs elsewhere in this codebase (see AGENTS.md's <code><a class="el" href="classCellPtr.html" title="A weak non-owning pointer that becomes null whenever the observed object is destroyed.">CellPtr</a></code> / "Asynchronous Sidebars &amp; Safety" notes).</p>
 <p>Safety: binds to 127.0.0.1 only (refuses to listen on any other address), double-checks each accepted connection's peer address is loopback too, and validates the <code>Origin</code> header (when a client sends one &ndash; browsers always do, most non-browser MCP clients don't) against localhost/127.0.0.1 to block the DNS-rebinding attack the MCP spec calls out: a malicious web page resolving an attacker-controlled hostname to 127.0.0.1 so a victim's browser fetch reaches this server as if it were same-origin. Every request must also carry <a class="el" href="McpRequestGuard_8cpp.html#a1608514af37cd199588484c5b322d9a4" title="The token an MCP client must send, new for every run of wxMaxima.">wxm::mcp::SessionToken()</a> as a bearer token, which only the user can hand out (the configuration dialog shows it): binding to loopback keeps other computers out, but not other programs or users on this one. None of this can ever let a request <em>write</em> to the worksheet &ndash; see <a class="el" href="McpTools_8h_source.html">McpTools.h</a> for the exact, deliberately narrow read (plus watch/unwatch) surface this offers. </p>
-</div><hr/>The documentation for this class was generated from the following files:<ul>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="af2f191386ff8dfc41d9b26414c5d225c" name="af2f191386ff8dfc41d9b26414c5d225c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2f191386ff8dfc41d9b26414c5d225c">&#9670;&#160;</a></span>HandleJsonRpc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string McpServer::HandleJsonRpc </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>requestBody</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Runs one JSON-RPC 2.0 request/notification through <a class="el" href="classMcpTools.html" title="Implements the read-only &quot;worksheet context&quot; tools the MCP server exposes to an external AI tool (GH ...">McpTools</a>. </p>
+<p>Never throws, whatever the request contains.</p>
+<dl class="section return"><dt>Returns</dt><dd>the response body to write (empty for a notification &ndash; no id). </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/mcp/<a class="el" href="McpServer_8h_source.html">McpServer.h</a></li>
 <li>src/mcp/McpServer.cpp</li>
 </ul>

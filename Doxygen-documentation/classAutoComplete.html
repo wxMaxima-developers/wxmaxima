@@ -271,7 +271,7 @@ static bool&#160;</td><td class="memItemRight" valign="bottom"><b>CompletesFiles
 
 <p>Manually add an autocompletable symbol to our symbols lists. </p>
 <p>Check for function of template</p>
-<p>Escape letters that need escaping in maxima</p>
+<p>Escape letters that need escaping in maxima. Not in a template, whose parentheses, commas and placeholders aren't part of a name.</p>
 <p>Add symbols</p>
 <p>Add templates - for given function and given argument count we only add one template. We count the arguments by counting '&lt;'</p>
 
@@ -362,7 +362,7 @@ static bool&#160;</td><td class="memItemRight" valign="bottom"><b>CompletesFiles
 </div><div class="memdoc">
 
 <p>Basically runs a regex over templates. </p>
-<p>This will change optional arguments</p>
+<p>An optional argument, "[&lt;x&gt;]", becomes one placeholder: "&lt;[x]&gt;"</p>
 
 </div>
 </div>

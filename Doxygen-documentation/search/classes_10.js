@@ -31,6 +31,7 @@ var searchData=
   ['priority_5ftag_3c_200_20_3e_28',['priority_tag&lt; 0 &gt;',['../structdetail_1_1priority__tag_3_010_01_4.html',1,'detail']]],
   ['process_29',['Process',['../classTroubleshootingRunner_1_1Process.html',1,'TroubleshootingRunner']]],
   ['processentry_30',['ProcessEntry',['../structProcessEntry.html',1,'']]],
-  ['productcell_31',['ProductCell',['../classProductCell.html',1,'']]],
-  ['pyclass_32',['PyClass',['../classdocstring_1_1PyClass.html',1,'docstring.PyClass'],['../classpyexample_1_1PyClass.html',1,'pyexample.PyClass']]]
+  ['procstat_31',['ProcStat',['../structwxm_1_1ProcStat.html',1,'wxm']]],
+  ['productcell_32',['ProductCell',['../classProductCell.html',1,'']]],
+  ['pyclass_33',['PyClass',['../classdocstring_1_1PyClass.html',1,'docstring.PyClass'],['../classpyexample_1_1PyClass.html',1,'pyexample.PyClass']]]
 ];

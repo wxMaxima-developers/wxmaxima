@@ -117,6 +117,9 @@ wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::Co
 <tr class="memitem:a9c1f8365195bf7308b336a83d9ff73bf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a9c1f8365195bf7308b336a83d9ff73bf">WorksheetExport::ExportToTypst</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree, <a class="el" href="classConfiguration.html">Configuration</a> *configuration, const wxString &amp;file)</td></tr>
 <tr class="memdesc:a9c1f8365195bf7308b336a83d9ff73bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the tree to a Typst document (GH #2687)  <br /></td></tr>
 <tr class="separator:a9c1f8365195bf7308b336a83d9ff73bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a991617231b358b75eb63626d0e988279"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="classCell.html">Cell</a> * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a991617231b358b75eb63626d0e988279">WorksheetExport::PlotsNeedingApproval</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree)</td></tr>
+<tr class="memdesc:a991617231b358b75eb63626d0e988279"><td class="mdescLeft">&#160;</td><td class="mdescRight">The plots whose gnuplot commands came with the worksheet and aren't approved.  <br /></td></tr>
+<tr class="separator:a991617231b358b75eb63626d0e988279"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aca9ac4c16eb950a439cf6f86018638a9"><td class="memItemLeft" align="right" valign="top"><a id="aca9ac4c16eb950a439cf6f86018638a9" name="aca9ac4c16eb950a439cf6f86018638a9"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::ExportToTeX</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree, <a class="el" href="classConfiguration.html">Configuration</a> *configuration, const wxString &amp;file, <a class="el" href="classViewCellPointers.html">ViewCellPointers</a> *cellPointers, <a class="el" href="classGroupCell.html">GroupCell</a> *hCaret)</td></tr>
 <tr class="memdesc:aca9ac4c16eb950a439cf6f86018638a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the tree to a LaTeX document; images go to a &lt;name&gt;_img directory. <br /></td></tr>
@@ -419,6 +422,27 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the HTML document, or an empty string if cells is null or the private scratch directory couldn't be created. </dd></dl>
+
+</div>
+</div>
+<a id="a991617231b358b75eb63626d0e988279" name="a991617231b358b75eb63626d0e988279"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a991617231b358b75eb63626d0e988279">&#9670;&#160;</a></span>PlotsNeedingApproval()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="classCell.html">Cell</a> * &gt; WorksheetExport::PlotsNeedingApproval </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>tree</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The plots whose gnuplot commands came with the worksheet and aren't approved. </p>
+<p>ExportToTeX() runs a plot's gnuplot commands to write it as a vector PDF. Since those can run any program it leaves the plots listed here as bitmaps, unless the user agreed to run them (<a class="el" href="classCell.html#af47a8ae0e8d28096c60b54599501aca3" title="The user agreed to run GnuplotSource()">Cell::ApproveGnuplotSource()</a>). </p>
 
 </div>
 </div>

@@ -102,9 +102,9 @@ Functions</h2></td></tr>
 <tr class="memitem:abf322f1accc3caf127bddcd4474e0af4"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="GnuplotPdf_8h.html#abf322f1accc3caf127bddcd4474e0af4">wxm::GnuplotPdfScript</a> (const wxString &amp;script, const wxString &amp;pdfFile)</td></tr>
 <tr class="memdesc:abf322f1accc3caf127bddcd4474e0af4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The gnuplot script that writes the plot of script as a PDF to pdfFile.  <br /></td></tr>
 <tr class="separator:abf322f1accc3caf127bddcd4474e0af4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeeaaaf85e6b05132d2876d614d98b99a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="GnuplotPdf_8h.html#aeeaaaf85e6b05132d2876d614d98b99a">wxm::RenderGnuplotPdf</a> (const wxString &amp;gnuplot, const wxString &amp;scriptFile, const wxString &amp;pdfFile)</td></tr>
-<tr class="memdesc:aeeaaaf85e6b05132d2876d614d98b99a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs gnuplot on the plot script scriptFile, writing a PDF to pdfFile.  <br /></td></tr>
-<tr class="separator:aeeaaaf85e6b05132d2876d614d98b99a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa4f79cc3b609f357704f66c2b2d913d0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="GnuplotPdf_8h.html#aa4f79cc3b609f357704f66c2b2d913d0">wxm::RenderGnuplotPdf</a> (const wxString &amp;gnuplot, const wxString &amp;scriptFile, const wxString &amp;pdfFile, int timeoutSeconds=120)</td></tr>
+<tr class="memdesc:aa4f79cc3b609f357704f66c2b2d913d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs gnuplot on the plot script scriptFile, writing a PDF to pdfFile.  <br /></td></tr>
+<tr class="separator:aa4f79cc3b609f357704f66c2b2d913d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Re-renders a plot as a vector PDF from the gnuplot script that made it. </p>
@@ -142,8 +142,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aeeaaaf85e6b05132d2876d614d98b99a" name="aeeaaaf85e6b05132d2876d614d98b99a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeeaaaf85e6b05132d2876d614d98b99a">&#9670;&#160;</a></span>RenderGnuplotPdf()</h2>
+<a id="aa4f79cc3b609f357704f66c2b2d913d0" name="aa4f79cc3b609f357704f66c2b2d913d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4f79cc3b609f357704f66c2b2d913d0">&#9670;&#160;</a></span>RenderGnuplotPdf()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -164,7 +164,13 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const wxString &amp;&#160;</td>
-          <td class="paramname"><em>pdfFile</em>&#160;</td>
+          <td class="paramname"><em>pdfFile</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>timeoutSeconds</em> = <code>120</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -175,7 +181,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Runs gnuplot on the plot script scriptFile, writing a PDF to pdfFile. </p>
-<p>Waits for gnuplot to finish. Returns false, and leaves no file behind, if gnuplot is empty, can't be run, has no pdfcairo terminal or fails. </p>
+<p>Waits for gnuplot to finish. Returns false, and leaves no file behind, if gnuplot is empty, can't be run, has no pdfcairo terminal or fails, or if it hasn't finished after timeoutSeconds (not on MS Windows). </p>
 
 </div>
 </div>

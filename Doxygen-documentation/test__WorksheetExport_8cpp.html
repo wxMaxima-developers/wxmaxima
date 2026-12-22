@@ -84,6 +84,7 @@ $(function() {
 <p>Safety net for the export/serialization cluster of <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a>.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;wx/app.h&gt;</code><br />
+<code>#include &lt;wx/arrstr.h&gt;</code><br />
 <code>#include &lt;wx/bitmap.h&gt;</code><br />
 <code>#include &lt;wx/dcmemory.h&gt;</code><br />
 <code>#include &lt;wx/dir.h&gt;</code><br />
@@ -146,9 +147,12 @@ Functions</h2></td></tr>
 <tr class="memitem:afd36a4ec7547a1b67aa830e38807d166"><td class="memItemLeft" align="right" valign="top"><a id="afd36a4ec7547a1b67aa830e38807d166" name="afd36a4ec7547a1b67aa830e38807d166"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Nothing in a worksheet becomes HTML code when it is exported&quot;)</td></tr>
 <tr class="separator:afd36a4ec7547a1b67aa830e38807d166"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a340013c5b85d65ad4e8a4dc568b367c0"><td class="memItemLeft" align="right" valign="top"><a id="a340013c5b85d65ad4e8a4dc568b367c0" name="a340013c5b85d65ad4e8a4dc568b367c0"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Every rule of the exported stylesheet ends in a semicolon and a line break&quot;)</td></tr>
-<tr class="separator:a340013c5b85d65ad4e8a4dc568b367c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a58513a129f3551115eff80006033f94d"><td class="memItemLeft" align="right" valign="top"><a id="a58513a129f3551115eff80006033f94d" name="a58513a129f3551115eff80006033f94d"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The exported page uses the worksheet's fonts and colors (GH #2840)&quot;)</td></tr>
+<tr class="separator:a58513a129f3551115eff80006033f94d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a55de927736d9a372f7970725079bbf77"><td class="memItemLeft" align="right" valign="top"><a id="a55de927736d9a372f7970725079bbf77" name="a55de927736d9a372f7970725079bbf77"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The exported page is a light one even if the worksheet is dark&quot;)</td></tr>
+<tr class="separator:a55de927736d9a372f7970725079bbf77"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af7175b46426adf5fef0d5acf432d7ac0"><td class="memItemLeft" align="right" valign="top"><a id="af7175b46426adf5fef0d5acf432d7ac0" name="af7175b46426adf5fef0d5acf432d7ac0"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A self-contained HTML export is a single file (GH #2266)&quot;)</td></tr>
 <tr class="separator:af7175b46426adf5fef0d5acf432d7ac0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -185,6 +189,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ac623a1467aded6df81bc876e6463220c"><td class="memItemLeft" align="right" valign="top"><a id="ac623a1467aded6df81bc876e6463220c" name="ac623a1467aded6df81bc876e6463220c"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A worksheet's gnuplot file names are never used as paths&quot;)</td></tr>
 <tr class="separator:ac623a1467aded6df81bc876e6463220c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5ab21d3b9270cbe865d244937b3b6174"><td class="memItemLeft" align="right" valign="top"><a id="a5ab21d3b9270cbe865d244937b3b6174" name="a5ab21d3b9270cbe865d244937b3b6174"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The LaTeX export runs a worksheet's gnuplot commands only if allowed&quot;)</td></tr>
+<tr class="separator:a5ab21d3b9270cbe865d244937b3b6174"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a348e02fdc7dc9b195701a7f4497ca817"><td class="memItemLeft" align="right" valign="top"><a id="a348e02fdc7dc9b195701a7f4497ca817" name="a348e02fdc7dc9b195701a7f4497ca817"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;File names in gnuplot strings are quoted&quot;)</td></tr>
 <tr class="separator:a348e02fdc7dc9b195701a7f4497ca817"><td class="memSeparator" colspan="2">&#160;</td></tr>

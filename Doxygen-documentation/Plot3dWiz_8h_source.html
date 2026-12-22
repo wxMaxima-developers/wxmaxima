@@ -121,63 +121,64 @@ $(function() {
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <span class="keywordtype">void</span> SetValue(<span class="keyword">const</span> wxString&amp; s);</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="keywordtype">void</span> Parse(wxString s);</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  wxString GetValue();</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="keyword">enum</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  {</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    cartesian,</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    cylindrical,</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    spherical</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  };</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="keywordtype">void</span> OnCombobox(wxCommandEvent &amp;event);</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keywordtype">void</span> OnFileBrowse(wxCommandEvent &amp;event);</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="keywordtype">void</span> set_properties();</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keywordtype">void</span> do_layout();</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <span class="keywordtype">int</span> type;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  wxStaticText *label_2;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_1;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  wxStaticText *label_3;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_2;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  wxStaticText *label_4;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_3;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  wxStaticText *label_5;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_4;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  wxStaticText *label_6;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_5;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  wxStaticText *label_7;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_6;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  wxStaticText *label_8;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_7;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  wxStaticText *label_9;</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  wxSpinCtrl *text_ctrl_8;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  wxStaticText *label_10;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  wxSpinCtrl *text_ctrl_9;</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  wxStaticText *label_11;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  wxComboBox *combo_box_1;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  wxStaticText *label_12;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  wxComboBox *combo_box_2;</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>  wxCheckBox *check_box_1;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  wxStaticText *label_13;</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_10;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  wxBitmapButton *button_3;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  wxStaticLine *static_line_1;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  wxButton *button_1;</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  wxButton *button_2;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>};</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="preprocessor">#endif </span><span class="comment">// PLOT3DWIZ_H</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classPlot3DWiz.html#ae10d15351efc5a2f2d56c27c641f9dfa">Parse</a>(<span class="keyword">const</span> wxString &amp;s);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  wxString GetValue();</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="keyword">enum</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  {</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    cartesian,</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    cylindrical,</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    spherical</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  };</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keywordtype">void</span> OnCombobox(wxCommandEvent &amp;event);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keywordtype">void</span> OnFileBrowse(wxCommandEvent &amp;event);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keywordtype">void</span> set_properties();</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <span class="keywordtype">void</span> do_layout();</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  <span class="keywordtype">int</span> type;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  wxStaticText *label_2;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_1;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  wxStaticText *label_3;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_2;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  wxStaticText *label_4;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_3;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  wxStaticText *label_5;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_4;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  wxStaticText *label_6;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_5;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  wxStaticText *label_7;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_6;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  wxStaticText *label_8;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_7;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  wxStaticText *label_9;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  wxSpinCtrl *text_ctrl_8;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  wxStaticText *label_10;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  wxSpinCtrl *text_ctrl_9;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  wxStaticText *label_11;</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  wxComboBox *combo_box_1;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  wxStaticText *label_12;</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>  wxComboBox *combo_box_2;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  wxCheckBox *check_box_1;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>  wxStaticText *label_13;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  <a class="code hl_class" href="classBTextCtrl.html">BTextCtrl</a> *text_ctrl_10;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  wxBitmapButton *button_3;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  wxStaticLine *static_line_1;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  wxButton *button_1;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  wxButton *button_2;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>};</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="preprocessor">#endif </span><span class="comment">// PLOT3DWIZ_H</span></div>
 <div class="ttc" id="aclassBTextCtrl_html"><div class="ttname"><a href="classBTextCtrl.html">BTextCtrl</a></div><div class="ttdoc">A wxTextCtrl with parenthesis matching.</div><div class="ttdef"><b>Definition:</b> BTextCtrl.h:34</div></div>
 <div class="ttc" id="aclassConfiguration_html"><div class="ttname"><a href="classConfiguration.html">Configuration</a></div><div class="ttdoc">The configuration storage for the current worksheet.</div><div class="ttdef"><b>Definition:</b> Configuration.h:105</div></div>
 <div class="ttc" id="aclassPlot3DWiz_html"><div class="ttname"><a href="classPlot3DWiz.html">Plot3DWiz</a></div><div class="ttdef"><b>Definition:</b> Plot3dWiz.h:35</div></div>
+<div class="ttc" id="aclassPlot3DWiz_html_ae10d15351efc5a2f2d56c27c641f9dfa"><div class="ttname"><a href="classPlot3DWiz.html#ae10d15351efc5a2f2d56c27c641f9dfa">Plot3DWiz::Parse</a></div><div class="ttdeci">void Parse(const wxString &amp;s)</div><div class="ttdoc">Reads the settings of an existing plot3d command into the controls.</div><div class="ttdef"><b>Definition:</b> Plot3dWiz.cpp:203</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

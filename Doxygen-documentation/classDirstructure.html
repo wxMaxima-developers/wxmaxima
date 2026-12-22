@@ -105,6 +105,9 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>UserConfDi
 <tr class="memitem:aadfdb1d5fe95c1ac569c175ef55b4e3c"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDirstructure.html#aadfdb1d5fe95c1ac569c175ef55b4e3c">PrivateTempDir</a> ()</td></tr>
 <tr class="memdesc:aadfdb1d5fe95c1ac569c175ef55b4e3c"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> directory only this user can enter, for <a class="el" href="classwxMaxima.html">wxMaxima</a>'s throwaway files.  <br /></td></tr>
 <tr class="separator:aadfdb1d5fe95c1ac569c175ef55b4e3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af31c7167cf0e9b1924fbe829917e74c9"><td class="memItemLeft" align="right" valign="top">static wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDirstructure.html#af31c7167cf0e9b1924fbe829917e74c9">CreatePrivateTempFile</a> (const wxString &amp;prefix, const wxString &amp;extension)</td></tr>
+<tr class="memdesc:af31c7167cf0e9b1924fbe829917e74c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an empty file only the current user can read.  <br /></td></tr>
+<tr class="separator:af31c7167cf0e9b1924fbe829917e74c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a098445ee58c9399ff512e3ed20137f5e"><td class="memItemLeft" align="right" valign="top"><a id="a098445ee58c9399ff512e3ed20137f5e" name="a098445ee58c9399ff512e3ed20137f5e"></a>
 static void&#160;</td><td class="memItemRight" valign="bottom"><b>UserConfDir</b> (const wxString &amp;userConfDir)</td></tr>
 <tr class="memdesc:a098445ee58c9399ff512e3ed20137f5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the directory the user stores its data in. <br /></td></tr>
@@ -143,6 +146,53 @@ static <a class="el" href="classDirstructure.html">Dirstructure</a> *&#160;</td>
 <li>on linux in </li>
 </ul>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="af31c7167cf0e9b1924fbe829917e74c9" name="af31c7167cf0e9b1924fbe829917e74c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af31c7167cf0e9b1924fbe829917e74c9">&#9670;&#160;</a></span>CreatePrivateTempFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Dirstructure::CreatePrivateTempFile </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>prefix</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>extension</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates an empty file only the current user can read. </p>
+<p>In <a class="el" href="classDirstructure.html#aadfdb1d5fe95c1ac569c175ef55b4e3c" title="A directory only this user can enter, for wxMaxima&#39;s throwaway files.">PrivateTempDir()</a> or, if there is none, in the system's temporary directory.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">prefix</td><td>What the file's name starts with (on MS Windows only its first three characters are used) </td></tr>
+    <tr><td class="paramname">extension</td><td>The file's extension, including the dot </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The file's full path, or an empty string if it can't be created. </dd></dl>
+
+</div>
+</div>
 <a id="a07774426dee2c4edafa95ce9f7465661" name="a07774426dee2c4edafa95ce9f7465661"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a07774426dee2c4edafa95ce9f7465661">&#9670;&#160;</a></span>LocaleDir()</h2>
 

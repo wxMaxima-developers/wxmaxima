@@ -85,6 +85,11 @@ Directory dependency graph for unit_tests:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="files" name="files"></a>
 Files</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="NativeRecv_8cpp.html">NativeRecv.cpp</a></td></tr>
+<tr class="memdesc:NativeRecv_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads from a socket without going through wxWidgets: see <a class="el" href="NativeRecv_8h_source.html">NativeRecv.h</a>. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><b>NativeRecv.h</b> <a href="NativeRecv_8h_source.html">[code]</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__Accessibility_8cpp.html">test_Accessibility.cpp</a></td></tr>
 <tr class="memdesc:test__Accessibility_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logic-level regression tests for <a class="el" href="classwxMaxima.html">wxMaxima</a>'s custom wxAccessible classes. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -133,8 +138,14 @@ Files</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__CellBuilding_8cpp.html">test_CellBuilding.cpp</a></td></tr>
 <tr class="memdesc:test__CellBuilding_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">What building cells from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s XML has to keep doing after it was made faster: MathParser::ParseCommonAttrs() reads all attributes in one pass, and <a class="el" href="classTextCell.html#a3bdc757f15710e049a6ad0045e0b1a87" title="Update the tooltip for this cell.">TextCell::UpdateToolTip()</a> skips the checks that can't match a cell (the rounding-error regexes for integers, the explanations of <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s messages for texts without a space). <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__CellExports_8cpp.html">test_CellExports.cpp</a></td></tr>
+<tr class="memdesc:test__CellExports_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the maths cells copy and export as text, LaTeX, MathML and Office maths (OMML), and that a copy of a cell exports the same as the original. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__CellSize_8cpp.html">test_CellSize.cpp</a></td></tr>
 <tr class="memdesc:test__CellSize_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps the per-cell memory footprint from creeping back up (GH #804). <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__CodeIndentation_8cpp.html">test_CodeIndentation.cpp</a></td></tr>
+<tr class="memdesc:test__CodeIndentation_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for <a class="el" href="classwxm_1_1CodeIndentation.html" title="Tells how many characters a line starting at a given position of a piece of code is to be indented by...">wxm::CodeIndentation</a>. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__CommandLine_8cpp.html">test_CommandLine.cpp</a></td></tr>
 <tr class="memdesc:test__CommandLine_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for CommandLine: how <a class="el" href="classwxMaxima.html">wxMaxima</a>'s command line becomes settings. <br /></td></tr>
@@ -144,6 +155,9 @@ Files</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__ConfigDialogueAiTab_8cpp.html">test_ConfigDialogueAiTab.cpp</a></td></tr>
 <tr class="memdesc:test__ConfigDialogueAiTab_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The configuration dialog's AI tab: what is on it, and when it exists. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__ConfigDialogueSettings_8cpp.html">test_ConfigDialogueSettings.cpp</a></td></tr>
+<tr class="memdesc:test__ConfigDialogueSettings_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The configuration dialog shows the settings it is given: those of the configuration, those imported from a file, and a warning where one only takes effect after a restart. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__ConfigDialogueStyles_8cpp.html">test_ConfigDialogueStyles.cpp</a></td></tr>
 <tr class="memdesc:test__ConfigDialogueStyles_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The configuration dialog's style editor edits the style that was clicked (GH #2527). <br /></td></tr>
@@ -223,6 +237,9 @@ Files</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__FindProgram_8cpp.html">test_FindProgram.cpp</a></td></tr>
 <tr class="memdesc:test__FindProgram_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for <a class="el" href="classConfiguration.html#a2a970cab8c8c88114f5bb0a5062f4e7f" title="Finds a program (Maxima, a help browser) the user named.">Configuration::FindProgram()</a>, which turns the configured <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (on Linux by default the bare name "maxima") or help browser into a path. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__FindReplacePane_8cpp.html">test_FindReplacePane.cpp</a></td></tr>
+<tr class="memdesc:test__FindReplacePane_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for the settings of the find and replace pane. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__FloatingPaneHeight_8cpp.html">test_FloatingPaneHeight.cpp</a></td></tr>
 <tr class="memdesc:test__FloatingPaneHeight_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for <a class="el" href="FloatingPaneHeight_8cpp.html#a939cd1d8f6c87c8003cb8a912b66260b" title="Don&#39;t let the window a floating sidebar floats in grow higher than needed.">LimitFloatingPaneHeight()</a>. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -233,7 +250,7 @@ Files</h2></td></tr>
 <tr class="memdesc:test__ForgetKnownAnswers_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pins "Forget known answers" (GH #1018): <a class="el" href="classwxMaxima.html">wxMaxima</a> remembers the answers given to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s questions and saves them with the worksheet, so a user who wants to start over needs a way to drop them &ndash; for the cell under the cursor, or for every cell in the selection, and for no other cell. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__GnuplotPdf_8cpp.html">test_GnuplotPdf.cpp</a></td></tr>
-<tr class="memdesc:test__GnuplotPdf_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pins how a plot's gnuplot script is turned into one that writes a PDF (<a class="el" href="GnuplotPdf_8h.html" title="Re-renders a plot as a vector PDF from the gnuplot script that made it.">GnuplotPdf.h</a>), for the LaTeX export's vector plots. <br /></td></tr>
+<tr class="memdesc:test__GnuplotPdf_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pins how a plot's gnuplot script is turned into one that writes a PDF (<a class="el" href="GnuplotPdf_8h.html" title="Re-renders a plot as a vector PDF from the gnuplot script that made it.">GnuplotPdf.h</a>), for the LaTeX export's vector plots, and how gnuplot is run. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__GnuplotProgram_8cpp.html">test_GnuplotProgram.cpp</a></td></tr>
 <tr class="memdesc:test__GnuplotProgram_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for <a class="el" href="GnuplotProgram_8cpp.html#a056a4c43c176992a9098c58efd21cb46" title="Does this command name one of gnuplot&#39;s own programs?">wxm::IsKnownGnuplotProgram()</a> and the remembered approvals of other programs <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> names as gnuplot. <br /></td></tr>
@@ -254,6 +271,9 @@ Files</h2></td></tr>
 <tr class="memdesc:test__HelpBrowserDiagnosis_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests <a class="el" href="HelpBrowserDiagnosis_8h.html#a57577418f8da8ccca99dceee278db895" title="A few lines saying what the integrated help browser needs and what was found.">wxm::HelpBrowserDiagnosis()</a> (GH #2481): that it says how <a class="el" href="classwxMaxima.html">wxMaxima</a> was built, and, on Windows, which of the Edge backend's prerequisites it found. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><b>test_ImgCell.h</b> <a href="test__ImgCell_8h_source.html">[code]</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__InputSidebars_8cpp.html">test_InputSidebars.cpp</a></td></tr>
+<tr class="memdesc:test__InputSidebars_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for the sidebars that help entering things: the Unicode characters and the "Plot using draw" sidebar. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__IntegralToTeX_8cpp.html">test_IntegralToTeX.cpp</a></td></tr>
 <tr class="memdesc:test__IntegralToTeX_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pins the LaTeX export of an integral's "d" (GH #972): the "d" of "dx"/ "d\theta"/... must render upright (\mathrm{d}), not in math mode's default italic. <br /></td></tr>
@@ -298,6 +318,9 @@ the sidebar symbols?" tracking. <br /></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__MatrixWizardRules_8cpp.html">test_MatrixWizardRules.cpp</a></td></tr>
 <tr class="memdesc:test__MatrixWizardRules_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Matrix menu's wizard rules put each field where its label says (GH #647). <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__MaximaConsole_8cpp.html">test_MaximaConsole.cpp</a></td></tr>
+<tr class="memdesc:test__MaximaConsole_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reading <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s stdout and stderr (<a class="el" href="MaximaConsole_8h.html" title="Reading and judging what the Maxima process writes to its stdout and stderr.">MaximaConsole.h</a>) <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__MaximaItemQueue_8cpp.html">test_MaximaItemQueue.cpp</a></td></tr>
 <tr class="memdesc:test__MaximaItemQueue_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for <a class="el" href="classMaximaItemQueue.html" title="Items Maxima sent, on their way from the socket thread to the GUI thread.">MaximaItemQueue</a>: how <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s output gets from the socket thread to the GUI without ever keeping the GUI from handling input (GH #2594). <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -315,6 +338,9 @@ the sidebar symbols?" tracking. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__McpRequestGuard_8cpp.html">test_McpRequestGuard.cpp</a></td></tr>
 <tr class="memdesc:test__McpRequestGuard_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for the MCP server's Origin and Host checks, which keep web pages away from the worksheet. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__McpServer_8cpp.html">test_McpServer.cpp</a></td></tr>
+<tr class="memdesc:test__McpServer_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The MCP server's transport: JSON-RPC requests that aren't what they should be, and an answer too long for the socket's buffers. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__McpTools_8cpp.html">test_McpTools.cpp</a></td></tr>
 <tr class="memdesc:test__McpTools_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pins <a class="el" href="classMcpTools.html" title="Implements the read-only &quot;worksheet context&quot; tools the MCP server exposes to an external AI tool (GH ...">McpTools</a> (the MCP server's read-only "worksheet context" tools, <a class="el" href="McpTools_8h_source.html">src/mcp/McpTools.h</a>) against a real, headless Worksheet/Variablespane &ndash; no live <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, no sockets, no JSON-RPC framing (that's <a class="el" href="classMcpServer.html" title="A minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only con...">McpServer</a>'s job, and it was instead verified live in a real Xvfb session with curl, see AGENTS.md's MCP server entry). <br /></td></tr>
@@ -358,11 +384,20 @@ the sidebar symbols?" tracking. <br /></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__PlotViewer_8cpp.html">test_PlotViewer.cpp</a></td></tr>
 <tr class="memdesc:test__PlotViewer_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The viewer a double-click on a plot or image opens. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__PlotWiz_8cpp.html">test_PlotWiz.cpp</a></td></tr>
+<tr class="memdesc:test__PlotWiz_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The plot wizards put file names and gnuplot commands into <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> strings, and read them back when they are opened on an existing plot command. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__PrimarySelectionPaste_8cpp.html">test_PrimarySelectionPaste.cpp</a></td></tr>
 <tr class="memdesc:test__PrimarySelectionPaste_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">GH #794: a middle-click pastes the primary selection, not the Ctrl+C clipboard. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__PrivateTempFile_8cpp.html">test_PrivateTempFile.cpp</a></td></tr>
+<tr class="memdesc:test__PrivateTempFile_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classDirstructure.html#af31c7167cf0e9b1924fbe829917e74c9" title="Creates an empty file only the current user can read.">Dirstructure::CreatePrivateTempFile()</a>, which autosaving writes to: nobody else may read the file, and no other file may be left behind. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__ProcessTree_8cpp.html">test_ProcessTree.cpp</a></td></tr>
 <tr class="memdesc:test__ProcessTree_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests <a class="el" href="ProcessTree_8cpp.html#a5b1840a9ce79d3693f0f304b89efa2c2" title="Returns root and all its descendants in processes, root first.">DescendantPids()</a>, which finds the Lisp that maxima.bat started so an interrupt can reach it on MS Windows (GH #2289). <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__ProcStat_8cpp.html">test_ProcStat.cpp</a></td></tr>
+<tr class="memdesc:test__ProcStat_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reading <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s CPU time from /proc/&lt;pid&gt;/stat (<a class="el" href="ProcStat_8h.html" title="Reads the CPU time of a process from the text Linux keeps in /proc/&lt;pid&gt;/stat.">ProcStat.h</a>) <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__RTFExport_8cpp.html">test_RTFExport.cpp</a></td></tr>
 <tr class="memdesc:test__RTFExport_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Regression coverage for RTF/OMML/MathML export (<a class="el" href="classCell.html#afe07195285a0666f89fc025d2d0ecbc7" title="Returns the cell&#39;s representation as RTF.">Cell::ToRTF()</a>/ToOMML()/ ToMathML(), <a class="el" href="classCell.html#a6c309b887b9af0859267eb491f099fa5" title="Convert this list to an RTF representation.">Cell::ListToRTF()</a>/ListToOMML()/ListToMathML(), <a class="el" href="classCell.html#acd71632a3a3deec61e646bca3797a504" title="Converts an OMML tag to the corresponding RTF snippet.">Cell::OMML2RTF()</a>) &ndash; until now this path had no test coverage at all. <br /></td></tr>
@@ -372,6 +407,9 @@ the sidebar symbols?" tracking. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__ScreenshotTarget_8cpp.html">test_ScreenshotTarget.cpp</a></td></tr>
 <tr class="memdesc:test__ScreenshotTarget_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests for reading a screenshot scene's [Screenshot] group. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__Sidebars_8cpp.html">test_Sidebars.cpp</a></td></tr>
+<tr class="memdesc:test__Sidebars_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests what the history and the variables sidebar and their filter field do. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__SocketLatency_8cpp.html">test_SocketLatency.cpp</a></td></tr>
 <tr class="memdesc:test__SocketLatency_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests <a class="el" href="SocketLatency_8cpp.html#af53e3a935acc12a1f209964eac3ed8d2" title="Configures a freshly connected socket for low latency: no Nagle algorithm and, where the operating sy...">wxm::ReduceSocketLatency()</a> and <a class="el" href="SocketLatency_8cpp.html#a3b4a99d050df14befb41f3ac08713681" title="Asks for the data that arrives next to be acknowledged at once.">wxm::AcknowledgePromptly()</a> (GH #2828). <br /></td></tr>
@@ -480,6 +518,9 @@ the sidebar symbols?" tracking. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__WorksheetFind_8cpp.html">test_WorksheetFind.cpp</a></td></tr>
 <tr class="memdesc:test__WorksheetFind_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pins the worksheet's find/replace behavior before the search engine is extracted into WorksheetSearch. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__WorksheetImages_8cpp.html">test_WorksheetImages.cpp</a></td></tr>
+<tr class="memdesc:test__WorksheetImages_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a worksheet file may claim about its images, animations and labels. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__WorksheetLayout_8cpp.html">test_WorksheetLayout.cpp</a></td></tr>
 <tr class="memdesc:test__WorksheetLayout_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Headless tests for the full <a class="el" href="classWorksheetLayout.html" title="The layout/recalculation engine of a worksheet.">WorksheetLayout</a> pipeline. <br /></td></tr>

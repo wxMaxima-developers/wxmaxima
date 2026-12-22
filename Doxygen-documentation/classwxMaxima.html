@@ -161,9 +161,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ExitAfterEval</b> (bo
 <tr class="memitem:a25c28e00cf4015060f0f36f274bb2238"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a25c28e00cf4015060f0f36f274bb2238">IsInteractive</a> () const</td></tr>
 <tr class="memdesc:a25c28e00cf4015060f0f36f274bb2238"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this an interactive session (as opposed to a batch run that will exit)?  <br /></td></tr>
 <tr class="separator:a25c28e00cf4015060f0f36f274bb2238"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac72153620b0ab64ebcf8b73974723bdf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#ac72153620b0ab64ebcf8b73974723bdf">StripLispComments</a> (wxString &amp;s)</td></tr>
-<tr class="memdesc:ac72153620b0ab64ebcf8b73974723bdf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove empty statements.  <br /></td></tr>
-<tr class="separator:ac72153620b0ab64ebcf8b73974723bdf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7fc63c0c076bbd9db82b8996be76a0be"><td class="memItemLeft" align="right" valign="top"><a id="a7fc63c0c076bbd9db82b8996be76a0be" name="a7fc63c0c076bbd9db82b8996be76a0be"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>LaunchHelpBrowser</b> (const wxString &amp;uri)</td></tr>
 <tr class="memdesc:a7fc63c0c076bbd9db82b8996be76a0be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Launches the help browser on the uri passed as an argument. <br /></td></tr>
@@ -2430,35 +2427,6 @@ Tips and help</h2>
 
 </div>
 </div>
-<a id="ac72153620b0ab64ebcf8b73974723bdf" name="ac72153620b0ab64ebcf8b73974723bdf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac72153620b0ab64ebcf8b73974723bdf">&#9670;&#160;</a></span>StripLispComments()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void wxMaxima::StripLispComments </td>
-          <td>(</td>
-          <td class="paramtype">wxString &amp;&#160;</td>
-          <td class="paramname"><em>s</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Remove empty statements. </p>
-<p>We need to remove any statement which would be considered empty and thus cause an error. Comments within non-empty expressions seem to be fine.</p>
-<p>What we need to remove is any statements which are any amount of whitespace and any amount of comments, in any order, ended by a semicolon, and nothing else.</p>
-<p>The most that should be left over is a single empty statement, ";".</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">s</td><td>The command string from which to remove comment expressions. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <a id="a31e164bfb41b1d2bf25ebf51581a70a7" name="a31e164bfb41b1d2bf25ebf51581a70a7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a31e164bfb41b1d2bf25ebf51581a70a7">&#9670;&#160;</a></span>UpdateHelpMenuChecks()</h2>
 
@@ -2570,7 +2538,7 @@ Plot Slider</h2>
 </div><div class="memdoc">
 
 <p>Spawn the "configure" menu. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000017">Todo:</a></b></dt><dd>Inform maxima about the new default plot window size. </dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000016">Todo:</a></b></dt><dd>Inform maxima about the new default plot window size. </dd></dl>
 <p>Trigger reading all variables from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> that are shown in the Variables sidebar </p>
 
 </div>

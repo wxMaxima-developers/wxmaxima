@@ -114,7 +114,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>RebuildDisplay</b> ()
 <tr class="memdesc:a21522cf3df7247393c2c641f3f4e0b0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply all filters and refresh the display. <br /></td></tr>
 <tr class="separator:a21522cf3df7247393c2c641f3f4e0b0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1e07cfc3a8a3740dbc065f71eb49c05c"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classHistory.html#a1e07cfc3a8a3740dbc065f71eb49c05c">GetCommand</a> (bool next)</td></tr>
-<tr class="memdesc:a1e07cfc3a8a3740dbc065f71eb49c05c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the currently selected command and advance the selection.  <br /></td></tr>
+<tr class="memdesc:a1e07cfc3a8a3740dbc065f71eb49c05c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recall a command from the history.  <br /></td></tr>
 <tr class="separator:a1e07cfc3a8a3740dbc065f71eb49c05c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4a50b4c22d87784dee4b52719d06c655"><td class="memItemLeft" align="right" valign="top"><a id="a4a50b4c22d87784dee4b52719d06c655" name="a4a50b4c22d87784dee4b52719d06c655"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaSessionStart</b> ()</td></tr>
@@ -148,17 +148,18 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetSavePlace</b> (con
       </table>
 </div><div class="memdoc">
 
-<p>Get the currently selected command and advance the selection. </p>
+<p>Recall a command from the history. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">next</td><td><ul>
-<li>true: Advance the current selection by one</li>
-<li>false: Advance the current selection by -1 </li>
+<li>true: The next newer command than the one recalled last</li>
+<li>false: The next older one. The first call after a new command was added recalls that command. </li>
 </ul>
 </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>The command, or an empty string if there is none </dd></dl>
 
 </div>
 </div>

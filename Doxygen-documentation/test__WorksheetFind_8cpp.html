@@ -89,6 +89,7 @@ $(function() {
 <code>#include &lt;wx/frame.h&gt;</code><br />
 <code>#include &lt;wx/log.h&gt;</code><br />
 <code>#include &quot;Configuration.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="RegexSearch_8h_source.html">RegexSearch.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Worksheet_8h_source.html">worksheet/Worksheet.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="EditorCell_8h_source.html">cells/EditorCell.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="GroupCell_8h_source.html">cells/GroupCell.h</a>&quot;</code><br />
@@ -149,6 +150,18 @@ Functions</h2></td></tr>
 <tr class="memitem:af635f4ab3b1fd31fd7fc40b75a0a9f34"><td class="memItemLeft" align="right" valign="top"><a id="af635f4ab3b1fd31fd7fc40b75a0a9f34" name="af635f4ab3b1fd31fd7fc40b75a0a9f34"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Repeated searches cycle through the matches inside one editor&quot;)</td></tr>
 <tr class="separator:af635f4ab3b1fd31fd7fc40b75a0a9f34"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acf6147cd4c75d2719ad0b5f3be4bcac0"><td class="memItemLeft" align="right" valign="top"><a id="acf6147cd4c75d2719ad0b5f3be4bcac0" name="acf6147cd4c75d2719ad0b5f3be4bcac0"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Repeated regex searches visit every match once&quot;)</td></tr>
+<tr class="separator:acf6147cd4c75d2719ad0b5f3be4bcac0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9a8b1eadf7449304ea697285a80b7ddc"><td class="memItemLeft" align="right" valign="top"><a id="a9a8b1eadf7449304ea697285a80b7ddc" name="a9a8b1eadf7449304ea697285a80b7ddc"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;RegexSearch copes with anchors and with matches of length 0&quot;)</td></tr>
+<tr class="separator:a9a8b1eadf7449304ea697285a80b7ddc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5ac32d6fb5da1a48baa7711a21635d3e"><td class="memItemLeft" align="right" valign="top"><a id="a5ac32d6fb5da1a48baa7711a21635d3e" name="a5ac32d6fb5da1a48baa7711a21635d3e"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Replacing without a match selected changes nothing&quot;)</td></tr>
+<tr class="separator:a5ac32d6fb5da1a48baa7711a21635d3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5f542ca9136021287b5d5aa255e803d9"><td class="memItemLeft" align="right" valign="top"><a id="a5f542ca9136021287b5d5aa255e803d9" name="a5f542ca9136021287b5d5aa255e803d9"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Replacing a regex match marks the cell as changed&quot;)</td></tr>
+<tr class="separator:a5f542ca9136021287b5d5aa255e803d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a617b29d9d38606e5a35e3d0dc127ac89"><td class="memItemLeft" align="right" valign="top"><a id="a617b29d9d38606e5a35e3d0dc127ac89" name="a617b29d9d38606e5a35e3d0dc127ac89"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A regex search finds matches in editors and outputs&quot;)</td></tr>
 <tr class="separator:a617b29d9d38606e5a35e3d0dc127ac89"><td class="memSeparator" colspan="2">&#160;</td></tr>

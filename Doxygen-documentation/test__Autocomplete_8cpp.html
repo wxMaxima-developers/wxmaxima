@@ -83,7 +83,8 @@ $(function() {
 
 <p>The directory-scanning half of the bash-like file-name completion: file arguments of openr()/read_matrix()/load()/demo()/... complete against the directory the partial file name currently points into, descending level by level as the partial acquires directory components (the popup calls <a class="el" href="classAutoComplete.html#a38815223980af54d0ad3d76dd4d7d3bb" title="Re-scan the directory a file-name completion currently points into.">AutoComplete::UpdateFiles()</a> on every boundary change).  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;wx/app.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;wx/app.h&gt;</code><br />
 <code>#include &lt;wx/bitmap.h&gt;</code><br />
 <code>#include &lt;wx/dcmemory.h&gt;</code><br />
 <code>#include &lt;wx/dir.h&gt;</code><br />
@@ -133,6 +134,12 @@ Functions</h2></td></tr>
 <tr class="memitem:af010ecb16d23bfb9bcd4c39c68ebc880"><td class="memItemLeft" align="right" valign="top"><a id="af010ecb16d23bfb9bcd4c39c68ebc880" name="af010ecb16d23bfb9bcd4c39c68ebc880"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Maxima's symbol list doesn't cut the startup symbol list short&quot;)</td></tr>
 <tr class="separator:af010ecb16d23bfb9bcd4c39c68ebc880"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a531a50ad85870db475dd98a48b95be46"><td class="memItemLeft" align="right" valign="top"><a id="a531a50ad85870db475dd98a48b95be46" name="a531a50ad85870db475dd98a48b95be46"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A symbol's list stays complete while another thread sorts it&quot;)</td></tr>
+<tr class="separator:a531a50ad85870db475dd98a48b95be46"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af94620944ad968e96ef91b65337b5012"><td class="memItemLeft" align="right" valign="top"><a id="af94620944ad968e96ef91b65337b5012" name="af94620944ad968e96ef91b65337b5012"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A function template shows its arguments as placeholders&quot;)</td></tr>
+<tr class="separator:af94620944ad968e96ef91b65337b5012"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae05b40fd96e28348dbde4301a5c38d7e"><td class="memItemLeft" align="right" valign="top"><a id="ae05b40fd96e28348dbde4301a5c38d7e" name="ae05b40fd96e28348dbde4301a5c38d7e"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The ESC popup shows each symbol next to its name&quot;)</td></tr>
 <tr class="separator:ae05b40fd96e28348dbde4301a5c38d7e"><td class="memSeparator" colspan="2">&#160;</td></tr>

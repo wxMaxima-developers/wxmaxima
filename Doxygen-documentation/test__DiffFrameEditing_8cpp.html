@@ -88,20 +88,24 @@ $(function() {
 <code>#include &lt;wx/clipbrd.h&gt;</code><br />
 <code>#include &lt;wx/dataobj.h&gt;</code><br />
 <code>#include &lt;wx/dcmemory.h&gt;</code><br />
+<code>#include &lt;wx/evtloop.h&gt;</code><br />
 <code>#include &lt;wx/ffile.h&gt;</code><br />
 <code>#include &lt;wx/fileconf.h&gt;</code><br />
 <code>#include &lt;wx/filename.h&gt;</code><br />
 <code>#include &lt;wx/log.h&gt;</code><br />
 <code>#include &lt;wx/srchctrl.h&gt;</code><br />
+<code>#include &lt;wx/wfstream.h&gt;</code><br />
+<code>#include &lt;wx/zipstrm.h&gt;</code><br />
 <code>#include &quot;Configuration.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="EventIDs_8h_source.html">EventIDs.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="CellList_8h_source.html">cells/CellList.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="EditorCell_8h_source.html">cells/EditorCell.h</a>&quot;</code><br />
 <code>#include &quot;dialogs/DiffFrame.h&quot;</code><br />
 <code>#include &lt;catch2/catch.hpp&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for test_DiffFrameEditing.cpp:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="test__DiffFrameEditing_8cpp__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="test__DiffFrameEditing_8cpp__incl.svg" width="100%" height="558"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 </div><table class="memberdecls">
@@ -118,6 +122,15 @@ Functions</h2></td></tr>
 <tr class="memitem:ac959d57c6ff7cc6230ce05301184c348"><td class="memItemLeft" align="right" valign="top"><a id="ac959d57c6ff7cc6230ce05301184c348" name="ac959d57c6ff7cc6230ce05301184c348"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The diff viewer's search can move on to the next match&quot;)</td></tr>
 <tr class="separator:ac959d57c6ff7cc6230ce05301184c348"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ef1b8b71084d682dae1045c6399d3ea"><td class="memItemLeft" align="right" valign="top"><a id="a6ef1b8b71084d682dae1045c6399d3ea" name="a6ef1b8b71084d682dae1045c6399d3ea"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The diff viewer finds a cell by its UUID&quot;)</td></tr>
+<tr class="separator:a6ef1b8b71084d682dae1045c6399d3ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af60f9f4c042f0394eef25098476e5eab"><td class="memItemLeft" align="right" valign="top"><a id="af60f9f4c042f0394eef25098476e5eab" name="af60f9f4c042f0394eef25098476e5eab"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The diff viewer marks cells that differ in more than their text&quot;)</td></tr>
+<tr class="separator:af60f9f4c042f0394eef25098476e5eab"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7f4aacc5b5bc08a3301e96163e7f1047"><td class="memItemLeft" align="right" valign="top"><a id="a7f4aacc5b5bc08a3301e96163e7f1047" name="a7f4aacc5b5bc08a3301e96163e7f1047"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Paging down in one pane of the diff viewer takes the other along&quot;)</td></tr>
+<tr class="separator:a7f4aacc5b5bc08a3301e96163e7f1047"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a06df7029011fe181f338255fa9645905"><td class="memItemLeft" align="right" valign="top"><a id="a06df7029011fe181f338255fa9645905" name="a06df7029011fe181f338255fa9645905"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>wxDECLARE_APP</b> (<a class="el" href="classTestApp.html">TestApp</a>)</td></tr>
 <tr class="separator:a06df7029011fe181f338255fa9645905"><td class="memSeparator" colspan="2">&#160;</td></tr>

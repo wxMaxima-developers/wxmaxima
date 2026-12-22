@@ -125,6 +125,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a85f2d4566d956cf7cd342ea160745bfb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classLongNumberCell.html#a85f2d4566d956cf7cd342ea160745bfb">BreakUp</a> () const override</td></tr>
 <tr class="memdesc:a85f2d4566d956cf7cd342ea160745bfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Try to split this command into lines to make it fit on the screen.  <br /></td></tr>
 <tr class="separator:a85f2d4566d956cf7cd342ea160745bfb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f7d5af5e044ba9e7d935a7c10f3cc4f"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classLongNumberCell.html#a6f7d5af5e044ba9e7d935a7c10f3cc4f">ToString</a> () const override</td></tr>
+<tr class="memdesc:a6f7d5af5e044ba9e7d935a7c10f3cc4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number, or nothing if the groups of digits are shown instead of it.  <br /></td></tr>
+<tr class="separator:a6f7d5af5e044ba9e7d935a7c10f3cc4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d2f69aa4e27cb8ecbd00fb84adb32d1"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classLongNumberCell.html#a7d2f69aa4e27cb8ecbd00fb84adb32d1">ToMatlab</a> () const override</td></tr>
+<tr class="memdesc:a7d2f69aa4e27cb8ecbd00fb84adb32d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to its Matlab representation.  <br /></td></tr>
+<tr class="separator:a7d2f69aa4e27cb8ecbd00fb84adb32d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5533cb60c9724b9bf7545072b16ee70f"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classLongNumberCell.html#a5533cb60c9724b9bf7545072b16ee70f">ToTeX</a> () const override</td></tr>
 <tr class="memdesc:a5533cb60c9724b9bf7545072b16ee70f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number; in groups LaTeX may break between if the export's layout broke it into lines (<a class="el" href="classCell.html#ae49c7ac1f070e992058117f2b1e34ff1" title="Whether this cell is exported in the linear form the export&#39;s layout chose.">Cell::TeXLinear()</a>)  <br /></td></tr>
 <tr class="separator:a5533cb60c9724b9bf7545072b16ee70f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -166,9 +172,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetFont</b> (wxDC *dc
 <tr class="memitem:a8abcea096d9cd4b3ed999b3efe760a26"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#a8abcea096d9cd4b3ed999b3efe760a26">DontEscapeOpeningParenthesis</a> ()</td></tr>
 <tr class="memdesc:a8abcea096d9cd4b3ed999b3efe760a26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calling this function signals that the "(" this cell ends in isn't part of the function name.  <br /></td></tr>
 <tr class="separator:a8abcea096d9cd4b3ed999b3efe760a26"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6265f7475591b3ec4e18295b5c789446"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#a6265f7475591b3ec4e18295b5c789446">ToMatlab</a> () const override</td></tr>
-<tr class="memdesc:a6265f7475591b3ec4e18295b5c789446"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to its Matlab representation.  <br /></td></tr>
-<tr class="separator:a6265f7475591b3ec4e18295b5c789446"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a529b250f6cd5306934acda957eb1cfa6"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#a529b250f6cd5306934acda957eb1cfa6">ToMathML</a> () const override</td></tr>
 <tr class="memdesc:a529b250f6cd5306934acda957eb1cfa6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this cell to a representation fit for saving in a .wxmx file.  <br /></td></tr>
 <tr class="separator:a529b250f6cd5306934acda957eb1cfa6"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -178,9 +181,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetFont</b> (wxDC *dc
 <tr class="memitem:adb4b7158186deabcbd80d67c28633a1d"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#adb4b7158186deabcbd80d67c28633a1d">ToRTF</a> () const override</td></tr>
 <tr class="memdesc:adb4b7158186deabcbd80d67c28633a1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the cell's representation as RTF.  <br /></td></tr>
 <tr class="separator:adb4b7158186deabcbd80d67c28633a1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae34197ddbbdece9ef6d98139d30a0766"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#ae34197ddbbdece9ef6d98139d30a0766">ToString</a> () const override</td></tr>
-<tr class="memdesc:ae34197ddbbdece9ef6d98139d30a0766"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the cell's representation as a string.  <br /></td></tr>
-<tr class="separator:ae34197ddbbdece9ef6d98139d30a0766"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae91e6e6eafee5392dc4061939360ea5c"><td class="memItemLeft" align="right" valign="top">const wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#ae91e6e6eafee5392dc4061939360ea5c">GetDisplayedString</a> () const override</td></tr>
 <tr class="separator:ae91e6e6eafee5392dc4061939360ea5c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a081ad5e02663d355e55f65bcf31b648e"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#a081ad5e02663d355e55f65bcf31b648e">ToTypst</a> () const override</td></tr>
@@ -834,6 +834,9 @@ Protected Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a13dc69a1a36167b41052315c946bfea7"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classLongNumberCell.html#a13dc69a1a36167b41052315c946bfea7">TextForExport</a> () const override</td></tr>
+<tr class="memdesc:a13dc69a1a36167b41052315c946bfea7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text the exporters start from.  <br /></td></tr>
+<tr class="separator:a13dc69a1a36167b41052315c946bfea7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aad96301c0943c8759cdbc2a76693ef72"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classLongNumberCell.html#aad96301c0943c8759cdbc2a76693ef72">UpdateDisplayedText</a> () const override</td></tr>
 <tr class="memdesc:aad96301c0943c8759cdbc2a76693ef72"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text we actually display depends on many factors, unfortunately.  <br /></td></tr>
 <tr class="separator:aad96301c0943c8759cdbc2a76693ef72"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1452,7 +1455,7 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 </div><div class="memdoc">
 
 <p>The characters [from, to) as text to copy. </p>
-<p>What is displayed, with the substitutions <a class="el" href="classLongNumberCell.html#aad96301c0943c8759cdbc2a76693ef72" title="The text we actually display depends on many factors, unfortunately.">UpdateDisplayedText()</a> makes undone the way <a class="el" href="classTextCell.html#ae34197ddbbdece9ef6d98139d30a0766" title="Returns the cell&#39;s representation as a string.">ToString()</a> undoes them (the minus sign, arrows). Unlike <a class="el" href="classTextCell.html#ae34197ddbbdece9ef6d98139d30a0766" title="Returns the cell&#39;s representation as a string.">ToString()</a> this adds no quotes around a string and no line ending: the characters, nothing else. </p>
+<p>What is displayed, with the substitutions <a class="el" href="classLongNumberCell.html#aad96301c0943c8759cdbc2a76693ef72" title="The text we actually display depends on many factors, unfortunately.">UpdateDisplayedText()</a> makes undone the way <a class="el" href="classLongNumberCell.html#a6f7d5af5e044ba9e7d935a7c10f3cc4f" title="The number, or nothing if the groups of digits are shown instead of it.">ToString()</a> undoes them (the minus sign, arrows). Unlike <a class="el" href="classLongNumberCell.html#a6f7d5af5e044ba9e7d935a7c10f3cc4f" title="The number, or nothing if the groups of digits are shown instead of it.">ToString()</a> this adds no quotes around a string and no line ending: the characters, nothing else. </p>
 
 </div>
 </div>
@@ -2252,7 +2255,7 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 <p>Retrieve a piece of this cell's broken (linear/1D) display; see <a class="el" href="classCell.html#a73d23619875f8b6c48df6244db97e3d3" title="The number of pieces this cell is displayed as once it IsBrokenIntoLines(), and in what order – see G...">GetBrokenCellCount()</a>. </p>
 
-<p>Reimplemented in <a class="el" href="classIntCell.html#a120aa0fdbabab7195ac9ba686a0d067a">IntCell</a>, <a class="el" href="classIntervalCell.html#a9619415ba340ebf72d87c1b1f31975da">IntervalCell</a>, <a class="el" href="classLimitCell.html#aff428942ce9fdb027cb5ceb3e7e292a5">LimitCell</a>, and <a class="el" href="classSumCell.html#a7e2ecd1117e355c8661ccefd6e2873a2">SumCell</a>.</p>
+<p>Reimplemented in <a class="el" href="classDiffCell.html#aa2e4dcbdb9662f55bb23a6c8fec0954a">DiffCell</a>, <a class="el" href="classIntCell.html#a120aa0fdbabab7195ac9ba686a0d067a">IntCell</a>, <a class="el" href="classIntervalCell.html#a9619415ba340ebf72d87c1b1f31975da">IntervalCell</a>, <a class="el" href="classLimitCell.html#aff428942ce9fdb027cb5ceb3e7e292a5">LimitCell</a>, and <a class="el" href="classSumCell.html#a7e2ecd1117e355c8661ccefd6e2873a2">SumCell</a>.</p>
 
 </div>
 </div>
@@ -2283,7 +2286,7 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 <p>Defaults to <a class="el" href="classLongNumberCell.html#a31c8a1796c90b79a9fb9a4e60b0ccb1a" title="ORDER MATTERS: also used, via the default GetBrokenCellCount()/ GetBrokenCell(), as this cell&#39;s broke...">GetInnerCellCount()</a>/GetInnerCell(), which is correct for every compound cell whose broken (linear/1D) form shows exactly its structural inner cells, in the same order, unconditionally (e.g. <a class="el" href="classParenCell.html" title="The class that represents parenthesis that are wrapped around text.">ParenCell</a>: "(", contents, ")"). <a class="el" href="classA.html">A</a> handful of cells (<a class="el" href="classIntCell.html" title="This class represents an integral.">IntCell</a>, <a class="el" href="classSumCell.html">SumCell</a>, <a class="el" href="classIntervalCell.html" title="The class that represents parenthesis that are wrapped around text.">IntervalCell</a>, <a class="el" href="classLimitCell.html">LimitCell</a>) show a runtime-conditional subset or a different substitute object (e.g. <a class="el" href="classIntCell.html" title="This class represents an integral.">IntCell</a> omits the limits unless HasLimits(); <a class="el" href="classSumCell.html">SumCell</a> displays Base() instead of the <a class="el" href="classParenCell.html" title="The class that represents parenthesis that are wrapped around text.">ParenCell</a> wrapper) and override both this and <a class="el" href="classCell.html#a45b3235bcd1ac8d2de798292b715a99b" title="Retrieve a piece of this cell&#39;s broken (linear/1D) display; see GetBrokenCellCount().">GetBrokenCell()</a> to match their <a class="el" href="classLongNumberCell.html#a85f2d4566d956cf7cd342ea160745bfb" title="Try to split this command into lines to make it fit on the screen.">BreakUp()</a> logic exactly.</p>
 <p>ORDER IS LOAD-BEARING: this pair is the sole source of the on-screen, left-to-right sequence the draw list (<a class="el" href="classCellDrawListIterator.html" title="Walks the &quot;draw list&quot;: the flattened sequence of cells that make up one displayed line,...">CellDrawListIterator</a>, i.e. <a class="el" href="Cell_8h.html#a9e6fa20089cf63259f71743f096ccd08" title="Returns an iterable that goes over the cell draw list, starting with given, possibly null,...">OnDrawList()</a>) expands a broken cell into &ndash; <a class="el" href="classLongNumberCell.html#a664fabf6b58ddd0cc2e299f45d69812a" title="Pass 3 (Paint): Renders the cell using pre-calculated coordinates.">Draw()</a>, the width/height/line caches (UpdateListCaches() and friends) and hit-testing/selection (GetCellsInOutputRect() and friends) all walk it. There is no longer a separate, hand-threaded pointer chain to cross-check it against, so getting the index-to-piece mapping (or which indices exist, for the classes that override this) wrong directly produces wrong rendering, not just a wrong tree-shape for an unrelated recursive walk. </p>
 
-<p>Reimplemented in <a class="el" href="classExptCell.html#abf682db5396ff3210a7f7a2451bdbaf4">ExptCell</a>, <a class="el" href="classIntCell.html#a1ad6f1e444ddbcd42ab844d4733739ea">IntCell</a>, <a class="el" href="classIntervalCell.html#aae3f72b75698199398788524d3e76346">IntervalCell</a>, <a class="el" href="classLimitCell.html#a62be41088fb1345a5404c3e81fdcd518">LimitCell</a>, and <a class="el" href="classSumCell.html#a5e046c0e60bce31763789a7461f86d95">SumCell</a>.</p>
+<p>Reimplemented in <a class="el" href="classDiffCell.html#af71d356434d2f4c09cbd8c64168d90c6">DiffCell</a>, <a class="el" href="classExptCell.html#abf682db5396ff3210a7f7a2451bdbaf4">ExptCell</a>, <a class="el" href="classIntCell.html#a1ad6f1e444ddbcd42ab844d4733739ea">IntCell</a>, <a class="el" href="classIntervalCell.html#aae3f72b75698199398788524d3e76346">IntervalCell</a>, <a class="el" href="classLimitCell.html#a62be41088fb1345a5404c3e81fdcd518">LimitCell</a>, and <a class="el" href="classSumCell.html#a5e046c0e60bce31763789a7461f86d95">SumCell</a>.</p>
 
 </div>
 </div>
@@ -4714,6 +4717,36 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 </div>
 </div>
+<a id="a13dc69a1a36167b41052315c946bfea7" name="a13dc69a1a36167b41052315c946bfea7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13dc69a1a36167b41052315c946bfea7">&#9670;&#160;</a></span>TextForExport()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString LongNumberCell::TextForExport </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">protected</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The text the exporters start from. </p>
+<p>Unlike <a class="el" href="classLongNumberCell.html#a6f7d5af5e044ba9e7d935a7c10f3cc4f" title="The number, or nothing if the groups of digits are shown instead of it.">ToString()</a> never empty just because the cell is shown as other cells: the exporters don't follow the screen's line breaks. </p>
+
+<p>Reimplemented from <a class="el" href="classTextCell.html#ad667e03fed583b98d6e6d6abad47b9ae">TextCell</a>.</p>
+
+</div>
+</div>
 <a id="a529b250f6cd5306934acda957eb1cfa6" name="a529b250f6cd5306934acda957eb1cfa6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a529b250f6cd5306934acda957eb1cfa6">&#9670;&#160;</a></span>ToMathML()</h2>
 
@@ -4743,8 +4776,8 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 </div>
 </div>
-<a id="a6265f7475591b3ec4e18295b5c789446" name="a6265f7475591b3ec4e18295b5c789446"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6265f7475591b3ec4e18295b5c789446">&#9670;&#160;</a></span>ToMatlab()</h2>
+<a id="a7d2f69aa4e27cb8ecbd00fb84adb32d1" name="a7d2f69aa4e27cb8ecbd00fb84adb32d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d2f69aa4e27cb8ecbd00fb84adb32d1">&#9670;&#160;</a></span>ToMatlab()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4753,7 +4786,7 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">wxString TextCell::ToMatlab </td>
+          <td class="memname">wxString LongNumberCell::ToMatlab </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
@@ -4761,7 +4794,7 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -4833,8 +4866,8 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 </div>
 </div>
-<a id="ae34197ddbbdece9ef6d98139d30a0766" name="ae34197ddbbdece9ef6d98139d30a0766"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae34197ddbbdece9ef6d98139d30a0766">&#9670;&#160;</a></span>ToString()</h2>
+<a id="a6f7d5af5e044ba9e7d935a7c10f3cc4f" name="a6f7d5af5e044ba9e7d935a7c10f3cc4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f7d5af5e044ba9e7d935a7c10f3cc4f">&#9670;&#160;</a></span>ToString()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4843,7 +4876,7 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">wxString TextCell::ToString </td>
+          <td class="memname">wxString LongNumberCell::ToString </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
@@ -4851,12 +4884,12 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the cell's representation as a string. </p>
+<p>The number, or nothing if the groups of digits are shown instead of it. </p>
 
 <p>Reimplemented from <a class="el" href="classCell.html#a6487b408813dc08ff64c1738b523ad64">Cell</a>.</p>
 

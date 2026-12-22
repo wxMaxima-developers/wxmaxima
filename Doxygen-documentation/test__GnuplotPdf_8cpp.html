@@ -80,9 +80,11 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Pins how a plot's gnuplot script is turned into one that writes a PDF (<a class="el" href="GnuplotPdf_8h.html" title="Re-renders a plot as a vector PDF from the gnuplot script that made it.">GnuplotPdf.h</a>), for the LaTeX export's vector plots.  
+<p>Pins how a plot's gnuplot script is turned into one that writes a PDF (<a class="el" href="GnuplotPdf_8h.html" title="Re-renders a plot as a vector PDF from the gnuplot script that made it.">GnuplotPdf.h</a>), for the LaTeX export's vector plots, and how gnuplot is run.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="GnuplotPdf_8h_source.html">GnuplotPdf.h</a>&quot;</code><br />
+<code>#include &lt;wx/ffile.h&gt;</code><br />
+<code>#include &lt;wx/filename.h&gt;</code><br />
 <code>#include &lt;catch2/catch.hpp&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for test_GnuplotPdf.cpp:</div>
@@ -105,13 +107,16 @@ Functions</h2></td></tr>
 <tr class="memitem:a3953c4dcb0aa52245a29fde1678f5e3e"><td class="memItemLeft" align="right" valign="top"><a id="a3953c4dcb0aa52245a29fde1678f5e3e" name="a3953c4dcb0aa52245a29fde1678f5e3e"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A file name is quoted for gnuplot&quot;)</td></tr>
 <tr class="separator:a3953c4dcb0aa52245a29fde1678f5e3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3e0b6892f2725396c50f8d052272ea1e"><td class="memItemLeft" align="right" valign="top"><a id="a3e0b6892f2725396c50f8d052272ea1e" name="a3e0b6892f2725396c50f8d052272ea1e"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Running gnuplot&quot;)</td></tr>
+<tr class="separator:a3e0b6892f2725396c50f8d052272ea1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0ddf1224851353fc92bfbff6f499fa97"><td class="memItemLeft" align="right" valign="top"><a id="a0ddf1224851353fc92bfbff6f499fa97" name="a0ddf1224851353fc92bfbff6f499fa97"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, char *argv[])</td></tr>
 <tr class="separator:a0ddf1224851353fc92bfbff6f499fa97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Pins how a plot's gnuplot script is turned into one that writes a PDF (<a class="el" href="GnuplotPdf_8h.html" title="Re-renders a plot as a vector PDF from the gnuplot script that made it.">GnuplotPdf.h</a>), for the LaTeX export's vector plots. </p>
-<p>Needs no gnuplot. </p>
+<div class="textblock"><p>Pins how a plot's gnuplot script is turned into one that writes a PDF (<a class="el" href="GnuplotPdf_8h.html" title="Re-renders a plot as a vector PDF from the gnuplot script that made it.">GnuplotPdf.h</a>), for the LaTeX export's vector plots, and how gnuplot is run. </p>
+<p>Needs no gnuplot: a shell script plays it. </p>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

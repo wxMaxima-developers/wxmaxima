@@ -74,7 +74,6 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
-<a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a>  </div>
   <div class="headertitle"><div class="title">ConfigDialogue Class Reference</div></div>
 </div><!--header-->
@@ -117,6 +116,9 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>~ConfigDialogue</b> () override</td></tr>
 <tr class="memdesc:a863e15bc9a95a090131f8ab4093372ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">The destructor. <br /></td></tr>
 <tr class="separator:a863e15bc9a95a090131f8ab4093372ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a75bfe6bf986f7b3f11da40298a8c9307"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfigDialogue.html#a75bfe6bf986f7b3f11da40298a8c9307">ImportSettings</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:a75bfe6bf986f7b3f11da40298a8c9307"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows the settings a file written by "Export all settings" contains.  <br /></td></tr>
+<tr class="separator:a75bfe6bf986f7b3f11da40298a8c9307"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afc6b8a15b845d43b4552539b7ec30fad"><td class="memItemLeft" align="right" valign="top"><a id="afc6b8a15b845d43b4552539b7ec30fad" name="afc6b8a15b845d43b4552539b7ec30fad"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnChangeColor</b> (wxColourPickerEvent &amp;event)</td></tr>
 <tr class="memdesc:afc6b8a15b845d43b4552539b7ec30fad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called if the color of an item has been changed. <br /></td></tr>
@@ -130,6 +132,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a8ab76a4aeae14c79de38fec4326c815d"><td class="memItemLeft" align="right" valign="top"><a id="a8ab76a4aeae14c79de38fec4326c815d" name="a8ab76a4aeae14c79de38fec4326c815d"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnImport</b> (wxCommandEvent &amp;event)</td></tr>
 <tr class="separator:a8ab76a4aeae14c79de38fec4326c815d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a164c7ae576f96f8f9398168e6d69a6c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfigDialogue.html#a164c7ae576f96f8f9398168e6d69a6c9">EnsureEmptyEnvRow</a> ()</td></tr>
+<tr class="memdesc:a164c7ae576f96f8f9398168e6d69a6c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends a row to the environment variables if the last one isn't empty.  <br /></td></tr>
+<tr class="separator:a164c7ae576f96f8f9398168e6d69a6c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa6108227be302fad573d31df078b936b"><td class="memItemLeft" align="right" valign="top"><a id="aa6108227be302fad573d31df078b936b" name="aa6108227be302fad573d31df078b936b"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnReloadAll</b> (wxCommandEvent &amp;event)</td></tr>
 <tr class="separator:aa6108227be302fad573d31df078b936b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -221,12 +226,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>LoadSave</b> (wxComma
 <a class="el" href="TextStyle_8h.html#a68ac52da6129614b3fa14e7c828c1993">TextStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>GetSelectedStyle</b> () const</td></tr>
 <tr class="memdesc:ac7008fa02afb4834fc7efce94151ad67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the style currently being edited (see m_selectedStyle) <br /></td></tr>
 <tr class="separator:ac7008fa02afb4834fc7efce94151ad67"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
-Static Protected Member Functions</h2></td></tr>
-<tr class="memitem:ad1900a13950d815d00481bf8ec15f376"><td class="memItemLeft" align="right" valign="top"><a id="ad1900a13950d815d00481bf8ec15f376" name="ad1900a13950d815d00481bf8ec15f376"></a>
-static void&#160;</td><td class="memItemRight" valign="bottom"><b>CopyConfig</b> (wxConfigBase *src, wxConfigBase *dst, const wxString &amp;dir=wxS(&quot;/&quot;))</td></tr>
-<tr class="separator:ad1900a13950d815d00481bf8ec15f376"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -682,6 +681,55 @@ wxVector&lt; wxBitmapBundle &gt;&#160;</td><td class="memItemRight" valign="bott
 
 <p>Does the dialog edit a document's page settings? </p>
 <p>Only if it was given the worksheet's configuration. </p>
+
+</div>
+</div>
+<a id="a164c7ae576f96f8f9398168e6d69a6c9" name="a164c7ae576f96f8f9398168e6d69a6c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a164c7ae576f96f8f9398168e6d69a6c9">&#9670;&#160;</a></span>EnsureEmptyEnvRow()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ConfigDialogue::EnsureEmptyEnvRow </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Appends a row to the environment variables if the last one isn't empty. </p>
+<p>The empty row is where the user enters a new variable. </p>
+
+</div>
+</div>
+<a id="a75bfe6bf986f7b3f11da40298a8c9307" name="a75bfe6bf986f7b3f11da40298a8c9307"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75bfe6bf986f7b3f11da40298a8c9307">&#9670;&#160;</a></span>ImportSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ConfigDialogue::ImportSettings </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Shows the settings a file written by "Export all settings" contains. </p>
+<p>They are only stored if the user leaves the dialog with "OK". Settings the file doesn't contain stay as they are. </p>
 
 </div>
 </div>
