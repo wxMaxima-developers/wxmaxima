@@ -794,12 +794,20 @@ void ReadHTML(const wxString &html, wxString &text, Formats &formats) {
     formats.insert(formats.end(), chars.Length(), f);
   };
   auto atLineStart = [&]() { return text.IsEmpty() || text.Last() == '\n'; };
+  // A list item's bullet is only written once its text starts: many programs
+  // write <li><p>text</p></li>, and the <p> would end the bullet's line.
+  bool pendingBullet = false;
   auto lineBreak = [&]() {
     pendingSpace = false;
     if (!atLineStart())
       append(wxS("\n"), None);
   };
   auto emit = [&](const wxString &chars) {
+    if (pendingBullet) {
+      pendingBullet = false;
+      pendingSpace = false;
+      append(wxS("* "), format);
+    }
     if (pendingSpace && !atLineStart())
       append(wxS(" "), pendingSpaceFormat);
     pendingSpace = false;
@@ -857,6 +865,8 @@ void ReadHTML(const wxString &html, wxString &text, Formats &formats) {
       if (closing) {
         if (IsBlockElement(tag))
           lineBreak();
+        if (tag == wxS("li"))
+          pendingBullet = false;
         if ((tag == wxS("td")) || (tag == wxS("th"))) {
           pendingSpace = true;
           pendingSpaceFormat = None;
@@ -909,7 +919,7 @@ void ReadHTML(const wxString &html, wxString &text, Formats &formats) {
       stack.push_back(std::move(change));
       format = FormatOf(stack);
       if (tag == wxS("li"))
-        emit(wxS("* "));
+        pendingBullet = true;
       continue;
     }
     if (c == '&') {
