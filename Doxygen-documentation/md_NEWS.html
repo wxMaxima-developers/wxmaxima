@@ -75,6 +75,15 @@ $(function() {
 <div class="textblock"><h1><a class="anchor" id="autotoc_md1199"></a>
 Fixes</h1>
 <ul>
+<li><a class="el" href="classA.html">A</a> few leftovers of the search for bugs (GH #2864):<ul>
+<li><a class="el" href="classA.html">A</a> limit that is too wide for the window is now shown, and copied as text, as <code>limit(f,x,0)</code> instead of <code>limit(f,x-&gt;0)</code>, which <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can't read.</li>
+<li>Dividing a folded heading left the cells folded away below it between the two halves. They now follow the second half.</li>
+<li>If the cursor doesn't jump to the indentation of new lines, adding an option to a draw command left the cursor in the wrong place, and could mix up the lines of an option that needs more than one.</li>
+<li>Text copied from a selection within a cell can no longer contain non-breakable spaces, which <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> doesn't accept.</li>
+<li>Switching the incremental search between simple text and regular expressions repeats the search at once.</li>
+<li>Formulas copied as RTF no longer nest text runs, which Word's file format doesn't allow.</li>
+</ul>
+</li>
 <li>Security: a prepared .wxmx file could contain an animation that shows, and on saving includes, an image or gnuplot file from the user's disk instead of one from the .wxmx file.</li>
 <li>An animation consisting of a single frame is no longer lost when its worksheet is opened again, and an animation comes back showing the frame it was saved with.</li>
 <li>Opening a damaged or hostile worksheet no longer crashes on an empty user-defined label, or runs out of memory on images with absurd sizes.</li>

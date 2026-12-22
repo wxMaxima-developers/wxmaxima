@@ -238,7 +238,9 @@ Architecture &amp; GUI</h1>
   pieces when &lt;tt&gt;over&lt;/tt&gt; is empty), &lt;tt&gt;DiffCell&lt;/tt&gt; (skips the invisible &lt;tt&gt;*&lt;/tt&gt; between
   d/dx and the function), &lt;tt&gt;IntervalCell&lt;/tt&gt; and &lt;tt&gt;LimitCell&lt;/tt&gt; (both have
   structural slots &amp;ndash; bracket glyphs, the "lim" name label &amp;ndash; that exist only
-  for the 2D form and are never part of the linear one). Getting one of
+  for the 2D form and are never part of the linear one; &lt;tt&gt;LimitCell&lt;/tt&gt; also
+  shows "x,0" there, made by &lt;tt&gt;MakeLinearUnder()&lt;/tt&gt;, instead of "x-&gt;0", which
+  Maxima couldn't read back). Getting one of
   these wrong is a real rendering bug, not just a wrong tree-shape for
   an unrelated recursive walk, since there is no longer a separate
   hand-threaded pointer chain to cross-check the sequence against &amp;ndash; treat

@@ -1894,7 +1894,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 </div><div class="memdoc">
 
 <p>ORDER MATTERS, and this is NOT the same set as <a class="el" href="classLimitCell.html#a9e313096bd46fdaef3f50fb788f42e93" title="The number of inner cells - for use by the iterators.">GetInnerCellCount()</a>/ <a class="el" href="classLimitCell.html#a4b67dcf10dbab1a5e1d5aafb47808c35" title="Retrieve an inner cell with given index which must be less than GetInnerCellCount.">GetInnerCell()</a> above: m_name (the "lim" label, index 0 there) is never part of the broken/linear draw sequence &ndash; it's only ever drawn directly by <a class="el" href="classLimitCell.html#a3a31e7d53e0a6fa066600b0ae17c4332" title="Pass 3 (Paint): Renders the cell using pre-calculated coordinates.">Draw()</a> as part of the 2<a class="el" href="classD.html">D</a> "lim" + subscript rendering. </p>
-<p>The linear form is "limit(", the base, ",", the "var-&gt;to" condition, ")", unconditionally. </p>
+<p>Neither is m_under (the "var-&gt;to" condition), which <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> couldn't read: the linear form is "limit(", the base, ",", m_linearUnder ("var,to" or "var,to,plus"), ")". </p>
 
 <p>Reimplemented from <a class="el" href="classCell.html#a73d23619875f8b6c48df6244db97e3d3">Cell</a>.</p>
 
