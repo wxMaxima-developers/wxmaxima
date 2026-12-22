@@ -47,7 +47,11 @@ SCENARIO("A private temporary file is created where only its user can read it") 
   CHECK(wxFileExists(second));
   CHECK(first != second);
   CHECK(first.StartsWith(Dirstructure::PrivateTempDir()));
+  // MS Windows only uses the first three characters of the prefix.
+  CHECK(wxFileName(first).GetFullName().StartsWith(wxS("unt")));
+#ifndef __WXMSW__
   CHECK(wxFileName(first).GetFullName().StartsWith(wxS("untitled_")));
+#endif
   CHECK(first.EndsWith(wxS(".wxmx")));
 
   // The name without the extension, which wxWidgets created, is gone again.
