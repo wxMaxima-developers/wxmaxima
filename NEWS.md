@@ -130,6 +130,15 @@
   table isn't square.
 - `wxanimate_from_imgfiles()` honours `wxanimate_autoplay`, which it inverted,
   and copes with file names containing a `&`.
+- **The settings of the Find and Replace dialog are kept.** Direction, regex
+  search and where to search were overwritten when wxMaxima closed, by what
+  they had been when it was started. An invalid regular expression is now
+  marked as soon as "Regex" is selected, not only after the next keystroke.
+- Out of the box, the output of a command was cut off after 600 instead of
+  5000 parts, although "If not extremely long" was selected.
+- An invalid label setting in the configuration file is corrected, and on
+  Windows and macOS wxMaxima no longer crashes on resetting the configuration
+  if no program is registered for HTML files.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

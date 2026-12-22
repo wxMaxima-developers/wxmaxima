@@ -1116,6 +1116,17 @@ if(TARGET wxmTestApp)
     add_test(NAME WorksheetFind
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetFind>")
 
+    # The find pane's settings: what is changed in the dialog survives the
+    # dockable pane going away after it.
+    add_executable(test_FindReplacePane
+        test_FindReplacePane.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_FindReplacePane PUBLIC cxx_std_20)
+    target_link_libraries(test_FindReplacePane PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME FindReplacePane
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_FindReplacePane>")
+
     # Pins Worksheet::TOCdnd() (the table of contents sidebar's drag-and-drop
     # reorder, GH #1524) and TableOfContents::ClampDropIndex(): a chapter
     # moves as a whole (taking its own content and nested sub-headings with
