@@ -1680,6 +1680,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME ConfigDialogueAiTab
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ConfigDialogueAiTab>")
+
+    # The configuration dialog shows stored and imported settings.
+    add_executable(test_ConfigDialogueSettings
+        test_ConfigDialogueSettings.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_ConfigDialogueSettings PUBLIC cxx_std_20)
+    target_link_libraries(test_ConfigDialogueSettings PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME ConfigDialogueSettings
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ConfigDialogueSettings>")
 endif()
 
 # Same watchdog timeout the parent directory applies to its tests: keep a hung
