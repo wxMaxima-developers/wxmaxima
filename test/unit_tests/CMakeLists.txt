@@ -1022,6 +1022,16 @@ if(TARGET wxmTestApp)
     add_test(NAME Attachments
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_Attachments>")
 
+    # Damaged or hostile images, animations and labels in a worksheet
+    add_executable(test_WorksheetImages
+        test_WorksheetImages.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_WorksheetImages PUBLIC cxx_std_20)
+    target_link_libraries(test_WorksheetImages PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME WorksheetImages
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetImages>")
+
     # GH #794: a middle-click pastes the primary selection, not the Ctrl+C
     # clipboard. Uses the real clipboard, so it needs a display.
     add_executable(test_PrimarySelectionPaste

@@ -35,6 +35,8 @@
 #include <wx/buffer.h>
 #include <wx/filefn.h>
 #include <Image.h>
+#include <algorithm>
+#include <cmath>
 #include <vector>
 #include <utility>
 #include <functional>
@@ -486,37 +488,6 @@ void Image::LoadCompressedGnuplotSource_Backgroundtask(
   m_gnuplotData_Compressed = attachments.Read(datafile);
 }
 
-const wxMemoryBuffer Image::GetGnuplotSource() {
-  if(m_loadGnuplotSourceTask)
-    m_loadGnuplotSourceTask->Wait();
-
-  wxMemoryBuffer retval;
-  if ((m_gnuplotSource_Compressed.GetDataLen() < 2) ||
-      (m_gnuplotData_Compressed.GetDataLen() < 2)) {
-    return retval;
-  }
-  wxMemoryOutputStream output;
-  wxTextOutputStream textOut(output);
-  if (output.IsOk()) {
-    wxMemoryInputStream mstream(m_gnuplotSource_Compressed.GetData(),
-                                m_gnuplotSource_Compressed.GetDataLen());
-    wxZlibInputStream zstream(mstream);
-    wxTextInputStream textIn(zstream);
-    wxString line;
-
-    while (!zstream.Eof()) {
-      line = textIn.ReadLine();
-      textOut << line + wxS("\n");
-    }
-    textOut.Flush();
-
-    retval.AppendData(output.GetOutputStreamBuffer()->GetBufferStart(),
-                      output.GetOutputStreamBuffer()->GetBufferSize());
-  }
-
-  return retval;
-}
-
 const wxMemoryBuffer Image::GetCompressedGnuplotSource()
 {
   if(m_loadGnuplotSourceTask)
@@ -529,36 +500,6 @@ const wxMemoryBuffer Image::GetCompressedGnuplotData()
   if(m_loadGnuplotSourceTask)
     m_loadGnuplotSourceTask->Wait();
   return m_gnuplotData_Compressed;
-}
-
-const wxMemoryBuffer Image::GetGnuplotData() {
-  if(m_loadGnuplotSourceTask)
-    m_loadGnuplotSourceTask->Wait();
-  wxMemoryBuffer retval;
-  if ((m_gnuplotSource_Compressed.GetDataLen() < 2) ||
-      (m_gnuplotData_Compressed.GetDataLen() < 2)) {
-    return retval;
-  }
-
-  wxMemoryOutputStream output;
-  wxTextOutputStream textOut(output);
-  if (output.IsOk()) {
-    wxMemoryInputStream mstream(m_gnuplotData_Compressed.GetData(),
-                                m_gnuplotData_Compressed.GetDataLen());
-    wxZlibInputStream zstream(mstream);
-    wxTextInputStream textIn(zstream);
-    wxString line;
-
-    while (!zstream.Eof()) {
-      line = textIn.ReadLine();
-      textOut << line + wxS("\n");
-    }
-    textOut.Flush();
-
-    retval.AppendData(output.GetOutputStreamBuffer()->GetBufferStart(),
-                      output.GetOutputStreamBuffer()->GetBufferSize());
-  }
-  return retval;
 }
 
 wxString Image::GnuplotData() {
@@ -702,7 +643,8 @@ wxSize Image::ToImageFile(const wxString& filename) {
       return wxDefaultSize;
     wxTextInputStream textIn(zstream);
     wxString line;
-    while (!zstream.Eof()) {
+    // IsOk(): see LoadGnuplotSource - don't spin on a read error.
+    while (zstream.IsOk() && !zstream.Eof()) {
       line = textIn.ReadLine();
       svgContents_string += line + wxS("\n");
     }
@@ -857,6 +799,9 @@ void Image::GenerateInvalidBitmap() {
   m_isInvalid = false;
 
   // Create a "image not loaded" bitmap.
+  const wxSize size = LimitedSize(m_width, m_height, false);
+  m_width = size.x;
+  m_height = size.y;
   m_scaledBitmap.Create(m_width, m_height);
   wxString fileSystemMessage;
   if(m_fromWxFS)
@@ -1142,6 +1087,23 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
   }
 }
 
+wxSize Image::LimitedSize(double width, double height, bool paper) {
+  // Cairo's limit for the sides of a bitmap is 32767 pixels.
+  constexpr double maxSide = 32000;
+  // Much more than any screen shows; paper is measured in printer's dots.
+  const double maxPixels = paper ? 150e6 : 50e6;
+  // Also catches NaN
+  if (!(width >= 1) || !(height >= 1))
+    return wxSize(1, 1);
+  // Keeps the product below finite
+  width = std::min(width, 1e100);
+  height = std::min(height, 1e100);
+  const double shrink = std::min({1.0, maxSide / width, maxSide / height,
+                                  std::sqrt(maxPixels / (width * height))});
+  return wxSize(std::max(1, static_cast<int>(width * shrink)),
+                std::max(1, static_cast<int>(height * shrink)));
+}
+
 void Image::Recalculate(double scale) {
   if(m_loadImageTask)
     m_loadImageTask->Wait();
@@ -1197,17 +1159,17 @@ void Image::Recalculate(double scale) {
 
   // Shrink to be smaller than the maximum size.
   if ((m_maxWidth > 0) &&
-      (static_cast<wxCoord>(scale) * width >
-       m_maxWidth * static_cast<wxCoord>(m_configuration->GetPPI().x)))
+      (scale * width > static_cast<double>(m_maxWidth) * m_configuration->GetPPI().x))
     scale = static_cast<double>(m_maxWidth) * m_configuration->GetPPI().x / width;
   if ((m_maxHeight > 0) &&
-      (static_cast<wxCoord>(scale) * height >
-       m_maxHeight * static_cast<wxCoord>(m_configuration->GetPPI().y)))
+      (scale * height > static_cast<double>(m_maxHeight) * m_configuration->GetPPI().y))
     scale = static_cast<double>(m_maxHeight) * m_configuration->GetPPI().y / height;
 
   // Set the width of the scaled image
-  m_height = static_cast<int>(scale * height);
-  m_width = static_cast<int>(scale * width);
+  const wxSize size = LimitedSize(scale * width, scale * height,
+                                  m_configuration->PaperLayout());
+  m_width = size.x;
+  m_height = size.y;
 
   if ((m_height < 1) || (m_width < 1)) {
     m_height = 1;
@@ -1255,6 +1217,8 @@ const wxString Image::GetBadImageToolTip() {
 }
 
 wxBitmap Image::SvgBitmapAt(wxSize size) {
+  // An SVG file can claim any size, and rendering it takes that much memory.
+  size = LimitedSize(size.x, size.y, true);
   if (!SvgBundle().IsOk())
     return wxBitmap();
   wxBitmap bitmap = SvgBundle().GetBitmap(size);

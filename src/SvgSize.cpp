@@ -182,7 +182,9 @@ wxSize SvgIntrinsicSize(const wxString &svg, double ppi) {
   }
   if (!width || !height)
     return wxDefaultSize;
-  return wxSize(std::max(1, static_cast<int>(*width + .5)),
-                std::max(1, static_cast<int>(*height + .5)));
+  // Far beyond any real image, but still an int
+  constexpr double maxSize = 1e6;
+  return wxSize(static_cast<int>(std::clamp(*width + .5, 1., maxSize)),
+                static_cast<int>(std::clamp(*height + .5, 1., maxSize)));
 }
 } // namespace wxm
