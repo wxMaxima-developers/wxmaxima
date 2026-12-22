@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- Cells with many different names are displayed faster: looking for names that
+  differ only in lookalike characters, like a Latin and a Greek "K", took a
+  second for 1000 names, each time the cell had changed.
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command

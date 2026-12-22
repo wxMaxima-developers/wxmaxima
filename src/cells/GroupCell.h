@@ -35,7 +35,6 @@
 #include <vector>
 #include "Cell.h"
 #include "EditorCell.h"
-#include <unordered_map>
 class AttachmentCell;
 
 //! All types a GroupCell can be of
@@ -610,8 +609,6 @@ public:
 
   //! Reset the data when the output size changes
   void OutputHeightChanged();
-
-  using CmdsAndVariables = std::unordered_map<wxString, int, wxStringHash>;
 
   //! A list of answers provided by the user
   std::vector<std::pair<wxString, wxString>> m_knownAnswers;
