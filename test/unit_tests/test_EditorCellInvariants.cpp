@@ -278,6 +278,29 @@ SCENARIO("Undo reverts the last edit and Redo re-applies it") {
   }
 }
 
+SCENARIO("A click is in the selection where the highlight is") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("aaaaaa\na\tb\tbbbb\ncccccc"));
+  owner->Recalculate();
+  e->SetCurrentPoint(wxPoint(50, 100));
+  // "bbbb" in the second line, behind two tabs
+  e->SetSelection(11, 15);
+  const wxPoint left = e->PositionToPoint(11);
+  const wxPoint right = e->PositionToPoint(15);
+  const wxCoord lineHeight = e->PositionToPoint(16).y - left.y;
+  REQUIRE(lineHeight > 4);
+  const wxPoint middle((left.x + right.x) / 2, left.y);
+  CHECK(!e->IsPointInSelection(middle + wxPoint(0, lineHeight)));
+  CHECK(!e->IsPointInSelection(middle - wxPoint(0, lineHeight)));
+  CHECK(!e->IsPointInSelection(wxPoint(left.x - 4, left.y)));
+  CHECK(!e->IsPointInSelection(wxPoint(right.x + 4, left.y)));
+  // Everywhere on the highlight, not just in its middle
+  for (wxCoord x = left.x + 1; x < right.x; x++) {
+    INFO("x = " << x << " of " << left.x << ".." << right.x);
+    CHECK(e->IsPointInSelection(wxPoint(x, left.y)));
+  }
+}
+
 SCENARIO("Redo with nothing to redo does not crash") {
   // History::GetState() does m_history.at(m_historyPosition); after a fresh start
   // (or right after typing) m_historyPosition == m_history.size(), so an

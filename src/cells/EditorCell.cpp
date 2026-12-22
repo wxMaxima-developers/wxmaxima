@@ -3783,54 +3783,35 @@ bool EditorCell::IsPointInSelection(wxPoint point) {
   if ((!SelectionActive()) || !IsActive())
     return false;
 
-  wxRect rect = GetRect();
-  if (!rect.Contains(point))
+  if (!GetRect().Contains(point))
     return false;
 
-  wxString text = m_text;
+  // Ask for the very rectangles MarkSelection() highlights, instead of
+  // measuring the text a second time: that way tabs, indentation, digit
+  // gaps and right-to-left text can't make the two disagree.
   SetFont(m_configuration->GetRecalcDC());
-  // Determine the line the point would be in
-  wxPoint posInCell(point);
-  posInCell.x -= m_currentPoint.x - 2;
-  posInCell.y -= m_currentPoint.y - 2 - m_center;
-  size_t lin = LineAt(posInCell.y);
-  size_t lineStart = XYToPosition(0, lin);
-  size_t positionOfCaret = lineStart;
+  const size_t end = std::min(SelectionRight(), m_text.Length());
+  size_t pos = SelectionLeft();
+  while (pos < end) {
+    const size_t lineStart = pos;
+    while ((pos < end) && (m_text[pos] != '\n') &&
+           !((pos != lineStart) && IsSoftBreakBefore(pos)))
+      pos++;
 
-  // Find the text snippet the line we search for begins with for determining
-  // the indentation needed.
-  size_t currentLine = 1;
-  wxCoord indentPixels = 0;
+    size_t column, line;
+    PositionToXY(lineStart, &column, &line);
+    wxCoord slotTop, slotHeight;
+    LineSlotExtent(line, &slotTop, &slotHeight);
+    wxCoord width = 0;
+    const wxPoint left = SelectionLineSpan(lineStart, pos, &width);
+    if (wxRect(left.x, m_currentPoint.y - m_center + slotTop, width, slotHeight)
+          .Contains(point))
+      return true;
 
-  for (const auto &textSnippet : m_styledText) {
-    if (currentLine >= lin)
-      break;
-    if ((textSnippet.GetText() == '\n') || (textSnippet.GetText() == '\r')) {
-      indentPixels = textSnippet.GetIndentPixels();
-      currentLine++;
-    }
+    if ((pos < end) && (m_text[pos] == '\n'))
+      pos++;
   }
-
-  // Handle indentation
-  posInCell.x -= indentPixels;
-
-  wxString::const_iterator it = m_text.begin() + positionOfCaret;
-  // Stop at the hard newline OR the soft break that ends this display line;
-  // the soft break that STARTED it (at lineStart) must not end it immediately.
-  while (it != m_text.end() && *it != '\n' &&
-         !((positionOfCaret != lineStart) && IsSoftBreakBefore(positionOfCaret))) {
-    wxCoord width;
-    wxString strng = m_text.SubString(lineStart, positionOfCaret);
-    width = GetTextSize(strng).GetWidth() +
-      DigitGapsWidthIn(lineStart, positionOfCaret + 1);
-    if (width > posInCell.x)
-      break;
-    positionOfCaret++;
-    ++it;
-  }
-  positionOfCaret = std::min(positionOfCaret, text.Length());
-  return ((SelectionLeft() <= positionOfCaret) &&
-           (positionOfCaret < SelectionRight()));
+  return false;
 }
 
 wxString EditorCell::DivideAtCaret() {
