@@ -1699,3 +1699,19 @@ foreach(wxm_t IN LISTS wxm_unit_tests)
   endif()
   set_property(TEST "${wxm_t}" APPEND PROPERTY LABELS unittest)
 endforeach()
+
+# The TCP settings that keep each statement's round trip to Maxima from
+# waiting for a delayed-ACK timer (GH #2828). Plain sockets, no wxWidgets;
+# kept out of unity batches because winsock2.h has to come before windows.h.
+add_executable(test_SocketLatency
+    test_SocketLatency.cpp ${CMAKE_SOURCE_DIR}/src/SocketLatency.cpp)
+set_source_files_properties(test_SocketLatency.cpp
+    ${CMAKE_SOURCE_DIR}/src/SocketLatency.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
+target_include_directories(test_SocketLatency PRIVATE ${CMAKE_SOURCE_DIR}/src)
+find_package(Threads REQUIRED)
+target_link_libraries(test_SocketLatency PRIVATE Threads::Threads)
+if(WIN32)
+    target_link_libraries(test_SocketLatency PRIVATE ws2_32)
+endif()
+add_test(NAME SocketLatency COMMAND test_SocketLatency)

@@ -208,6 +208,7 @@ set(SOURCE_FILES
     ScreenshotRecorder.cpp
     StatusBar.cpp
     StartupTimes.cpp
+    SocketLatency.cpp
     StringUtils.cpp
     SvgBitmap.cpp
     SvgSize.cpp
@@ -286,6 +287,13 @@ endif()
 # means a new commit only recompiles this one file instead of the whole tree.
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/GitHash.cpp.cin ${CMAKE_BINARY_DIR}/GitHash.cpp)
 list(APPEND SOURCE_FILES ${CMAKE_BINARY_DIR}/GitHash.cpp)
+
+# SocketLatency.cpp needs winsock2.h, which can't come after the windows.h
+# that the precompiled header (or a unity batch's earlier files) pulls in
+# through wxWidgets. It includes no wxWidgets header, so it can stand alone.
+set_source_files_properties(SocketLatency.cpp PROPERTIES
+  SKIP_PRECOMPILE_HEADERS ON
+  SKIP_UNITY_BUILD_INCLUSION ON)
 
 include_directories(
   "${CMAKE_SOURCE_DIR}/src"
