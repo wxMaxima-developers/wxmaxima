@@ -28,6 +28,7 @@
 #include "precomp.h"
 #include "cells/Cell.h"
 #include "Compat.h"
+#include <algorithm>
 #include <wx/image.h>
 #include <wx/rawbmp.h>
 
@@ -109,6 +110,19 @@ private:
   wxLog *m_previousTarget;
   wxString m_messages;
 };
+/*! An image's file extension, or an empty string if it can't be one
+
+  It comes from the worksheet's file (a .wxm states it as free text) and ends
+  up in the names of the files an export writes and in the HTML code naming
+  them. There a slash would lead to another directory, and a quote would end
+  the attribute.
+*/
+wxString CheckedExtension(const wxString &extension) {
+  const bool valid = std::all_of(extension.begin(), extension.end(), [](const wxUniChar &c) {
+    return c.IsAscii() && wxIsalnum(c);
+  });
+  return valid ? extension : wxString();
+}
 } // namespace
 
 Image::Image(Configuration *config) {
@@ -120,7 +134,7 @@ Image::Image(Configuration *config, const wxMemoryBuffer &image, const wxString 
   m_configuration = config;
   m_scaledBitmap.Create(1, 1);
   m_compressedImage = image;
-  m_extension = type;
+  m_extension = CheckedExtension(type);
 
   ImageLoadLog errorAggregator;
   if (m_compressedImage.GetDataLen() > 0) {
@@ -883,8 +897,7 @@ void Image::LoadImage(wxString image, const AttachmentSource &attachments,
     m_loadImageTask->Wait();
   }
   m_fromWxFS = !attachments.IsEmpty();
-  m_extension = wxFileName(image).GetExt();
-  m_extension = m_extension.Lower();
+  m_extension = CheckedExtension(wxFileName(image).GetExt().Lower());
   m_imageName = image;
   m_compressedImage.Clear();
   m_scaledBitmap.Create(1, 1);

@@ -395,7 +395,7 @@ void WriteHtmlStyleSheet(wxTextOutputStream &css, wxConfigBase *config) {
   // SECTION STYLE
   css << wxS(".section {\n");
   if (fontSection.Length()) {
-    css << wxS("  font-family: ") + fontSection + wxS(";\\");
+    css << wxS("  font-family: ") + fontSection + wxS(";\n");
   }
   if (colorSection.Length()) {
     wxColour color(colorSection);
@@ -1236,7 +1236,7 @@ void WriteHTMLHead(wxString &output, Configuration *configuration,
   output << wxS("<html>\n"); // We do not know the language of the
   // exported document.
   output << wxS(" <head>\n");
-  output << wxS("  <title>") + filename + wxS("</title>\n");
+  output << wxS("  <title>") + EditorCell::EscapeHTMLChars(filename) + wxS("</title>\n");
   output << wxS("  <meta name=\"generator\" content=\"wxMaxima\">\n");
   output << wxS("  <meta http-equiv=\"Content-Type\" content=\"text/html; "
                 "charset=utf-8\">\n");
@@ -1523,7 +1523,7 @@ void ExportCodeCell(wxString &output, GroupCell &tmp,
     const Cell *prompt = tmp.GetPrompt();
     output << wxS("<table><tr><td>\n");
     output << wxS("  <span class=\"prompt\">\n");
-    output << prompt->ToString();
+    output << EditorCell::EscapeHTMLChars(prompt->ToString());
     output << wxS("\n  </span></td>\n");
 
     const EditorCell *input = tmp.GetEditable();
@@ -1977,7 +1977,9 @@ bool WorksheetExport::ExportToHTML(GroupCell *tree, Configuration *configuration
   WriteHTMLHead(output, configuration, filename, versionString);
 
   wxStringOutputStream cssStream;
-  wxTextOutputStream css(cssStream);
+  // Plain line feeds: writing the page to a file turns them into the platform's
+  // line ends, and on MS Windows "\r\n" would become "\r\r\n" there.
+  wxTextOutputStream css(cssStream, wxEOL_UNIX);
   WriteHtmlStyleSheet(css, config);
   output = output + wxS("  <style>\n") << cssStream.GetString() << wxS("\n  </style>\n");
   output = output + "</head>\n<body>";
@@ -2076,7 +2078,7 @@ wxString SelfContainedHTML(
   // "only writes to a real path" constraint for plain text) so it can be
   // inlined into a <style> element instead of linked from a separate file.
   wxStringOutputStream cssStream;
-  wxTextOutputStream css(cssStream);
+  wxTextOutputStream css(cssStream, wxEOL_UNIX);
   WriteHtmlStyleSheet(css, wxConfig::Get());
 
   wxString body;
