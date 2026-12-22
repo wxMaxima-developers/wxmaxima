@@ -75,6 +75,7 @@ void IntCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open = std::make_unique<TextCell>(m_group, m_configuration, "integrate(");
+  static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_close = std::make_unique<TextCell>(m_group, m_configuration, ")");
   m_comma1 = std::make_unique<TextCell>(m_group, m_configuration, ",");
   m_comma2 = std::make_unique<TextCell>(m_group, m_configuration, ",");
@@ -193,6 +194,8 @@ void IntCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
 }
 
 wxString IntCell::ToString() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   wxString s = wxS("integrate(");
 
   s += m_base->ListToString();
@@ -216,6 +219,8 @@ wxString IntCell::ToString() const {
 }
 
 wxString IntCell::ToMatlab() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   wxString s = wxS("integrate(");
 
   s += m_base->ListToMatlab();

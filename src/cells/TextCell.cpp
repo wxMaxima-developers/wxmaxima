@@ -117,6 +117,7 @@ TextCell::TextCell(GroupCell *group, const TextCell &cell)
   SetHighlight(cell.GetHighlight());
   m_dontEscapeOpeningParenthesis = cell.m_dontEscapeOpeningParenthesis;
   m_textContinuation = cell.m_textContinuation;
+  m_altCopyText = cell.m_altCopyText;
 }
 
 void TextCell::SetTextContinuation(bool continuation) {
@@ -750,15 +751,12 @@ bool TextCell::IsOperator() const {
 }
 
 wxString TextCell::ToString() const {
-  wxString text;
-  if (!GetAltCopyText().empty())
-    text = GetAltCopyText();
-  else {
-    text = m_text;
-    text.Replace(wxS("\u2212"), wxS("-")); // unicode minus sign
-    text.Replace(wxS("\u2794"), wxS("-->"));
-    text.Replace(wxS("\u2192"), wxS("->"));
-  }
+  // What Maxima calls it: the display uses nicer characters.
+  wxString plainText = m_text;
+  plainText.Replace(wxS("\u2212"), wxS("-")); // unicode minus sign
+  plainText.Replace(wxS("\u2794"), wxS("-->"));
+  plainText.Replace(wxS("\u2192"), wxS("->"));
+  wxString text = GetAltCopyText().empty() ? plainText : GetAltCopyText();
   switch (GetTextStyle()) {
   case TS_VARIABLE:
   case TS_FUNCTION:
@@ -770,9 +768,9 @@ wxString TextCell::ToString() const {
       wxString charsNeedingQuotes = m_configuration->CharsNeedingQuotes();
       bool isOperator = true;
       if (m_text.Length() > 1) {
-        for (size_t i = 0; i < m_text.Length(); i++) {
-          if ((m_text.at(i) == wxS(' ')) ||
-              (charsNeedingQuotes.Find(m_text.at(i)) == wxNOT_FOUND)) {
+        for (const wxUniChar ch : plainText) {
+          if ((ch == wxS(' ')) ||
+              (charsNeedingQuotes.Find(ch) == wxNOT_FOUND)) {
             isOperator = false;
             break;
           }
@@ -811,7 +809,14 @@ wxString TextCell::ToString() const {
 }
 
 wxString TextCell::ToMatlab() const {
+  // ToString() has already escaped the characters a name can't contain. It also
+  // ends the text with a newline if the next cell starts a new line, which
+  // would get in the way of the comparisons below.
   wxString text = ToString();
+  const bool lineEndsHere = GetNext() && GetNext()->BreakLineHere() &&
+    !GetNext()->IsTextContinuation();
+  if (lineEndsHere && text.EndsWith(wxS("\n")))
+    text.RemoveLast();
   if (text == wxS("%e"))
     text = wxS("e");
   if (text == wxS("%catalan"))
@@ -825,38 +830,6 @@ wxString TextCell::ToMatlab() const {
   else if (text == wxS("minf"))
     text = wxString(wxS("-Inf"));
   switch (GetTextStyle()) {
-  case TS_VARIABLE:
-  case TS_FUNCTION:
-    // The only way for variable or function names to contain quotes and
-    // characters that clearly represent operators is that these chars
-    // are quoted by a backslash: They cannot be quoted by quotation
-    // marks since maxima wouldn't allow strings here.
-    {
-      wxString charsNeedingQuotes("\\'\"()[]{}^+*/&§?:;=#<>$");
-      bool isOperator = true;
-      for (size_t i = 0; i < m_text.Length(); i++) {
-        if ((m_text.at(i) == wxS(' ')) ||
-            (charsNeedingQuotes.Find(m_text.at(i)) == wxNOT_FOUND)) {
-          isOperator = false;
-          break;
-        }
-      }
-
-      if (!isOperator) {
-        wxString lastChar;
-        if ((m_dontEscapeOpeningParenthesis) && (text.Length() > 0) &&
-            (text.at(text.Length() - 1) == wxS('('))) {
-          lastChar = text.at(text.Length() - 1);
-          text = text.Left(text.Length() - 1);
-        }
-        for (size_t i = 0; i < charsNeedingQuotes.Length(); i++)
-          text.Replace(charsNeedingQuotes.at(i),
-                       wxS("\\") + wxString(charsNeedingQuotes.at(i)));
-        text += lastChar;
-      }
-      break;
-    }
-
     // Labels sometimes end with a few spaces. But if they are long they don't
     // do that any more => Add a TAB to the end of any label replacing trailing
     // whitespace. But don't do this if we copy only the label.
@@ -871,9 +844,7 @@ wxString TextCell::ToMatlab() const {
   default:
     break;
   }
-  // A soft line break before a continuation of our text only wraps it.
-  if (GetNext() && GetNext()->BreakLineHere() &&
-      !GetNext()->IsTextContinuation())
+  if (lineEndsHere)
     text += "\n";
 
   return text;
@@ -930,7 +901,7 @@ wxString TeXTextFontLetters(const wxString &text, bool italic) {
 } // namespace
 
 wxString TextCell::ToTeX() const {
-  wxString text = ToString();
+  wxString text = TextForExport();
   // ToString() ends the text with a newline where the window wraps the line
   // after it. The export mustn't depend on the window width.
   if (GetNext() && GetNext()->BreakLineHere() &&
@@ -1412,7 +1383,7 @@ bool IsAlnumOnly(const wxString &text) {
 wxString TextCell::ToTypst() const {
   using wxm::typst::MathText;
   using wxm::typst::String;
-  wxString text = ToString();
+  wxString text = TextForExport();
   text.Replace(wxS("−"), wxS("-")); // unicode minus sign
   const TextStyle style = GetTextStyle();
 
@@ -1697,7 +1668,7 @@ wxString TextCell::ToOMML() const {
     }
   } break;
   case TS_FUNCTION:
-    text = GetGreekStringUnicode();
+    text = XMLescape(GetGreekStringUnicode());
     if (text == wxS("inf"))
       text = wxS("\u221e");
     if (text == wxS("minf"))
@@ -1720,7 +1691,7 @@ wxString TextCell::ToOMML() const {
 
 wxString TextCell::ToRTF() const {
   wxString retval;
-  wxString text = ToString();
+  wxString text = TextForExport();
 
   if (m_displayedText == wxEmptyString)
     return (wxS(" "));

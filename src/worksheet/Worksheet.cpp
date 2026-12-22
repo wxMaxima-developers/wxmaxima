@@ -2981,7 +2981,9 @@ bool Worksheet::CopyMatlab() const {
     result = block->ToMatlab();
   else {
     bool firstcell = true;
-    for (const Cell &tmp : OnList(GetDocumentCellPointers().GetSelectionStart().get())) {
+    // The draw list, as in GetString(): a cell that is broken into lines is
+    // copied as the cells it is shown as.
+    for (const Cell &tmp : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
       if (tmp.HasHardLineBreak() && !firstcell)
         result += wxS("\n");
       result += tmp.ToMatlab();

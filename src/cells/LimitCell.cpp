@@ -49,12 +49,26 @@ DEFINE_CELL(LimitCell)
 
 void LimitCell::SetCurrentPoint(wxPoint point) const {
   Cell::SetCurrentPoint(point);
+  if (IsBrokenIntoLines())
+    return;
+
+  // "lim" and what is below it are centered above each other
+  const wxCoord nameWidth = m_name->SumOfWidths();
+  const wxCoord underWidth = m_under->SumOfWidths();
+  const wxCoord leftWidth = std::max(nameWidth, underWidth);
+  m_name->SetCurrentPointDrawList(
+    wxPoint(point.x + (leftWidth - nameWidth) / 2, point.y));
+  m_under->SetCurrentPointDrawList(
+    wxPoint(point.x + (leftWidth - underWidth) / 2,
+            point.y + m_name->GetMaxDrop() + m_under->GetCenterList()));
+  m_base->SetCurrentPointDrawList(wxPoint(point.x + leftWidth, point.y));
 }
 
 void LimitCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS("limit("));
+  static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_comma = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS(","));
   m_close = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS(")"));
 }
@@ -95,27 +109,16 @@ void LimitCell::Recalculate(AFontSize fontsize) const {
 void LimitCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
   Cell::Draw(dc, antialiassingDC);
   if (DrawThisCell()) {
-    wxPoint point = m_currentPoint;
-    wxPoint base(point), under(point), name(point);
-
-    name.x = point.x +
-      std::max(m_name->SumOfWidths(), m_under->SumOfWidths()) / 2 -
-      m_name->SumOfWidths() / 2;
+    // SetCurrentPoint() has told them where to draw themselves
     m_name->DrawList(dc, antialiassingDC);
-
-    under.x = point.x +
-      std::max(m_name->SumOfWidths(), m_under->SumOfWidths()) / 2 -
-      m_under->SumOfWidths() / 2;
-
-    under.y = point.y + m_name->GetMaxDrop() + m_under->GetCenterList();
     m_under->DrawList(dc, antialiassingDC);
-
-    base.x += std::max(m_name->SumOfWidths(), m_under->SumOfWidths());
     m_base->DrawList(dc, antialiassingDC);
   }
 }
 
 wxString LimitCell::ToString() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   wxString s(wxS("limit"));
   wxString under = m_under->ListToString();
   wxString base = m_base->ListToString();
@@ -132,11 +135,21 @@ wxString LimitCell::ToString() const {
       var = std::move(under);
       to = wxEmptyString;
     }
-  s += wxS("(") + base + wxS(",") + var + wxS(",") + to + wxS(")");
+  // A one-sided limit is shown as x->0+ or x->0-
+  wxString direction;
+  if (to.EndsWith(wxS("+")))
+    direction = wxS(",plus");
+  else if (to.EndsWith(wxS("-")))
+    direction = wxS(",minus");
+  if (!direction.IsEmpty())
+    to.RemoveLast();
+  s += wxS("(") + base + wxS(",") + var + wxS(",") + to + direction + wxS(")");
   return s;
 }
 
 wxString LimitCell::ToMatlab() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   wxString s(wxS("limit("));
   s += m_base->ListToMatlab() + wxS(",") + m_under->ListToMatlab() + wxS(")");
   return s;
@@ -161,10 +174,11 @@ wxString LimitCell::ToMathML() const {
 }
 
 wxString LimitCell::ToOMML() const {
-  wxString s(wxS("<m:limLow><m:lim>"));
-  s += m_under->ListToOMML() + wxS("</m:lim>");
-  s += wxS("<m:e>") + m_base->ListToOMML() + wxS("</m:e></m:limLow>");
-  return s;
+  // A function whose name is a "lim" with something below it
+  return wxS("<m:func><m:fName><m:limLow><m:e>") + m_name->ListToOMML() +
+    wxS("</m:e><m:lim>") + m_under->ListToOMML() +
+    wxS("</m:lim></m:limLow></m:fName><m:e>") + m_base->ListToOMML() +
+    wxS("</m:e></m:func>");
 }
 
 wxString LimitCell::ToXML() const {

@@ -185,10 +185,10 @@ void ExptCell::Recalculate(AFontSize fontsize) const {
 }
 
 wxString ExptCell::ToString() const {
-  if (m_altCopyText != wxEmptyString)
-    return m_altCopyText;
   if (IsBrokenIntoLines())
     return wxEmptyString;
+  if (m_altCopyText != wxEmptyString)
+    return m_altCopyText;
   wxString s = m_baseCell->ListToString() + wxS("^");
   if (m_isMatrix)
     s += wxS("^");
@@ -200,11 +200,11 @@ wxString ExptCell::ToString() const {
 }
 
 wxString ExptCell::ToMatlab() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   // m_altCopyText is Maxima syntax (A^^n), which Matlab doesn't understand.
   if ((m_altCopyText != wxEmptyString) && !m_isMatrix)
     return m_altCopyText;
-  if (IsBrokenIntoLines())
-    return wxEmptyString;
   // In Matlab ^ already is the matrix power (.^ is the elementwise one), so
   // Maxima's A^^n becomes A^n.
   wxString s = m_baseCell->ListToMatlab() + wxS("^");

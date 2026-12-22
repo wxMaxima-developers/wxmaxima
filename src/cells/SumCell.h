@@ -105,6 +105,11 @@ public:
     m_baseNeedsParen = needsParen;
     m_displayParen = needsParen;
   }
+  //! Copies NeedsParen() and whether the parentheses currently are shown
+  void CopyParens(const SumCell &cell) {
+    m_baseNeedsParen = cell.m_baseNeedsParen;
+    m_displayParen = cell.m_displayParen;
+  }
   const wxString &GetAltCopyText() const override { return m_altCopyText; }
 
   bool BreakUp() const override;

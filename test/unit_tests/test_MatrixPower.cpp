@@ -138,8 +138,10 @@ SCENARIO("A matrix power broken into lines reads A^^n") {
   g_cfg->SetLayoutStrategy(Configuration::LayoutStrategy::layoutPrefer1D);
   auto group = Output(matrixPower);
   wxString drawn;
+  // What the reader sees: the parentheses around a "2" are there, but hidden.
   for (const Cell &cell : OnDrawList(group->GetOutput()))
-    drawn += cell.ToString();
+    if (!cell.IsHidden())
+      drawn += cell.ToString();
   CHECK(drawn.Contains(wxS("A^^2")));
   CHECK(!drawn.Contains(wxS("⟨")));
   g_cfg->SetLayoutStrategy(strategy);

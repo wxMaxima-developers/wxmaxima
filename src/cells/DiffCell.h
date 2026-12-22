@@ -39,8 +39,8 @@ public:
   std::unique_ptr<Cell> Copy(GroupCell *group) const override;
   const CellTypeInfo &GetInfo() override;
 
-  //! ORDER MATTERS: also used, via the default GetBrokenCellCount()/
-  //! GetBrokenCell(), as this cell's broken/linear draw sequence -- "diff(",
+  //! ORDER MATTERS: also used, through GetBrokenCell(), as this cell's
+  //! broken/linear draw sequence -- "diff(",
   //! the base, ",", the diff variable(s), ")", unconditionally.
   size_t GetInnerCellCount() const override { return 5; }
   Cell *GetInnerCell(size_t index) const override {
@@ -58,6 +58,15 @@ public:
     default:
       return nullptr;
     }
+  }
+  //! As GetInnerCell(), but without the invisible multiplication sign that
+  //! stands between d/dx and the function: "diff(*f,x)" isn't Maxima code.
+  size_t GetBrokenCellCount() const override { return GetInnerCellCount(); }
+  Cell *GetBrokenCell(size_t index) const override {
+    if ((index == 1) && m_baseCell && m_baseCell->IsHidden() &&
+        m_baseCell->GetNext())
+      return m_baseCell->GetNext();
+    return GetInnerCell(index);
   }
 
   void Recalculate(const AFontSize fontsize) const override;

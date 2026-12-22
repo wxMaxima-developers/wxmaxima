@@ -54,6 +54,9 @@ public:
   void SetCurrentPoint(wxPoint point) const override;
   void Draw(wxDC *dc, wxDC *antialiassingDC) override;
   bool BreakUp() const override;
+  //! The number, or nothing if the groups of digits are shown instead of it
+  wxString ToString() const override;
+  wxString ToMatlab() const override;
   /*! The number; in groups LaTeX may break between if the export's layout
       broke it into lines (Cell::TeXLinear()) */
   wxString ToTeX() const override;
@@ -68,6 +71,7 @@ public:
   Cell *GetInnerCell(size_t index) const override;
 
 protected:
+  wxString TextForExport() const override { return TextCell::ToString(); }
   void UpdateDisplayedText() const override;
 private:
   //** Large objects (144 bytes)

@@ -44,6 +44,7 @@ LabelCell::LabelCell(GroupCell *group, Configuration *config,
 LabelCell::LabelCell(GroupCell *group, const LabelCell &cell)
   : LabelCell(group, cell.m_configuration, cell.m_text, cell.GetTextStyle()) {
   SetUserDefinedLabel(cell.m_userDefinedLabel);
+  CopyCommonData(cell);
 }
 
 DEFINE_CELL(LabelCell)

@@ -711,16 +711,18 @@ a local TCP socket.
   for `ResetSize_Recursively()`/`CollectWideCells()`/tooltip fallback), which
   turned out to already match the draw sequence exactly for 11 of the 15
   classes above (confirmed by direct comparison against each `BreakUp()`,
-  not assumed). **Four classes needed a real, separate override**, because
+  not assumed). **These classes needed a real, separate override**, because
   their structural inner-cell set and their actual linear draw sequence
   diverge under runtime conditions: `IntCell` (the linear form omits the
-  lower/upper limit slots entirely when `HasLimits()`), `SumCell` (shows
+  lower/upper limit slots unless `HasLimits()`; until 2026-12 this was the
+  wrong way round, so a definite integral lost its limits), `SumCell` (shows
   `Base()` -- the bare, unwrapped content -- instead of the `ParenCell`
   wrapper `GetInnerCell()` reports, and conditionally omits the upper-limit
-  pieces when `over` is empty), `IntervalCell` and `LimitCell` (both have
+  pieces when `over` is empty), `DiffCell` (skips the invisible `*` between
+  d/dx and the function), `IntervalCell` and `LimitCell` (both have
   structural slots -- bracket glyphs, the "lim" name label -- that exist only
   for the 2D form and are never part of the linear one). Getting one of
-  these four wrong is a real rendering bug, not just a wrong tree-shape for
+  these wrong is a real rendering bug, not just a wrong tree-shape for
   an unrelated recursive walk, since there is no longer a separate
   hand-threaded pointer chain to cross-check the sequence against -- treat
   any future change to a class's `GetInnerCellCount()`/`GetInnerCell()` (or
@@ -2201,6 +2203,17 @@ tried without rebuilding.
 - **CI Warnings Live On the Non-`-Werror` Jobs:** `compile_latest_and_test` and `compile_without_webview` (Ubuntu) build with `-Werror`, so they can't show warnings by construction -- check `compile_2404` (Ubuntu 24.04, plain `-Wall -Wextra`, GCC 13; it was `compile_2204` on GCC 11 until 22.04 was dropped with GH #2301) for real warnings that survive to a release build. Don't assume that job's warning list is exhaustive, though: e.g. the `[[maybe_unused]]`-on-a-data-member GCC<12 warning above showed up for `Printout.h` in one such log but not for the identical pattern in `SvgBitmap.h`/`wxMathml.h` in the same run, for reasons that weren't tracked down (not precompiled headers: until 2026-09 that option silently did nothing, see the build-speed notes under Build System) -- a clean local build with `g++-11 -Wall -Wextra` is the more reliable check for this specific class of warning.
 - **`Cell` Bitfields Use C++20 Default Member Initializers, Not `InitBitFields_ClassName()`:** Every per-class flag bit-field (`Cell`, `EditorCell`, `GroupCell`, `TextCell`, `MatrCell`, and the rest of `src/cells/`) declares its default inline, e.g. `bool m_foo : 1 = false;`. The older pattern -- an `InitBitFields_ClassName()` method called from the constructor body, with each field tagged `/* InitBitFields_ClassName */` -- predated C++20 support for bit-field default member initializers and has been fully removed (2026-08); don't reintroduce it for new flags. Classes with zero bit-fields of their own no longer carry an empty stub either. Before folding an existing full-size `bool m_foo;` into a class's bitfield, check (1) nothing takes its address (`&m_foo` doesn't work on a bit-field member) and (2) it's only touched from the GUI thread (no cross-thread `bool` atomicity/tearing expectations) -- worksheet cells are not thread-shared, but double-check call sites rather than assuming. **Declaration order matters more than usual here**: C++ initializes members in declaration order, not constructor-init-list order, so a bit-field read by a *later*-declared member's own initializer (e.g. `IntervalCell::m_leftBracketOpensLeft`/`m_rightBracketOpensRight`, read by the `m_openBracket`/`m_closeBracket` initializers) must stay declared *before* those members -- relocating it next to an unrelated bitfield group to save a byte is undefined behavior (reading the bit-field before it's initialized), not just a style choice, caught before it shipped by tracing the actual initialization order rather than trusting the mem-initializer-list order. When a field can't move, bit-fielding it in place still works: two adjacent `: 1` declarations pack into a shared byte regardless of position.
 - **Tab Characters in `EditorCell`:** A `'\t'` is a real, single character in `m_text` (see `EditorCell::NormalizeLineEndings()`, which replaced the old `TabExpand()` that irreversibly rewrote every tab to 1-4 spaces on input/paste/load). It is expanded to the next 4-column tab stop -- one column being the width of a space glyph in the current font -- only where text becomes pixels, via `EditorCell::NextTabStop(startX)`/`MeasureTextWidth(startX, text)`. Tab width is **position-dependent**, the one thing `GetTextExtent()`/`GetTextSize()` cannot compute on their own (unlike every other character), so it can never be cached the way `StyledText::SetWidth()` caches other tokens' widths. `MaximaTokenizer` guarantees a tab is always its own isolated, single-character token (never merged into a space run, mirroring how a newline is already its own token) -- this is *load-bearing*: every `m_styledText`-based site (`Draw()`, `Recalculate()`, `GetLineWidth()`, `SelectPointText()`'s code-cell branch, `StyleTextCode()`) only needs a `text == wxS("\t")` equality check as a result, never substring splitting. Prose/text cells don't go through `MaximaTokenizer` at all, so `EditorCell::StyleTextTexts()` uses its own splitter, `PushTextLine()`, to get the same isolation guarantee for a tab embedded in an otherwise plain line of text. Sites that measure a raw `m_text` substring instead of a single token (`MarkSelection()`, `MixedDirectionOffset()`, `StyleTextTexts()`'s wrap check) go through `MeasureTextWidth()` instead, which splits on `'\t'` internally since a substring can still have one embedded anywhere. Left/Right arrow and Delete need **no special-casing** for tabs -- they already move/delete exactly one `m_text` character, which is now correct automatically. The plain `WXK_BACK` case's old "gobble up to 4 trailing spaces" shim was a workaround for the old space-expanded-tab world and is gone; a real tab deletes in one plain single-character backspace like anything else.
+
+- **A cell that is broken into lines copies as nothing; its pieces are the
+  text.** Every `ToString()`/`ToMatlab()` override starts with `if
+  (IsBrokenIntoLines()) return wxEmptyString;`, and whoever assembles a line's
+  text walks `OnDrawList()`, as `Cell::ListToString()` does. Forgetting either
+  half shows as output copied twice or not at all, but only where the window
+  was too narrow. Exporters (`ToTeX()`, `ToOMML()`, ...) ignore the screen's
+  line breaks and start from `TextCell::TextForExport()` instead.
+  `test_CellExports` covers this and that a copied cell exports like the
+  original -- a member the copy constructor forgets changes what a copied or
+  printed worksheet looks like.
 
 - **Break-up cells are made late (`Cell::MakeBreakUpCells()`).** The cells
   only a linear form shows -- the "^", "(" and ")" of `ExptCell`, "sqrt(",

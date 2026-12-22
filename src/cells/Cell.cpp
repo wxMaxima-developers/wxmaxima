@@ -1000,11 +1000,13 @@ wxString Cell::VariablesAndFunctionsList() const {
   return retval;
 }
 
+// Follows the draw list: a cell that is broken into lines returns no text of its
+// own, the cells it is shown as do.
 wxString Cell::ListToString() const {
   wxString retval;
   bool firstline = true;
 
-  for (const Cell &tmp : OnList(this)) {
+  for (const Cell &tmp : OnDrawList(this)) {
     if ((!firstline) && (tmp.m_forceBreakLine)) {
       if (!retval.EndsWith(wxS('\n')))
         retval += wxS("\n");

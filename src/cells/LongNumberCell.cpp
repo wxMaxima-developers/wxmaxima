@@ -43,7 +43,11 @@ LongNumberCell::LongNumberCell(GroupCell *group, Configuration *config,
 }
 
 LongNumberCell::LongNumberCell(GroupCell *group, const LongNumberCell &cell)
-  : LongNumberCell(group, cell.m_configuration, cell.m_text) {}
+  : LongNumberCell(group, cell.m_configuration, cell.m_text) {
+  SetAltCopyText(cell.GetAltCopyText());
+  SetHighlight(cell.GetHighlight());
+  CopyCommonData(cell);
+}
 
 DEFINE_CELL(LongNumberCell)
 
@@ -141,6 +145,19 @@ void LongNumberCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
                    point.y - m_center + MC_TEXT_PADDING);
     }
   }
+}
+
+wxString LongNumberCell::ToString() const {
+  // The groups of digits it is shown as know their own text.
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
+  return TextCell::ToString();
+}
+
+wxString LongNumberCell::ToMatlab() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
+  return TextCell::ToMatlab();
 }
 
 wxString LongNumberCell::ToTeX() const {

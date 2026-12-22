@@ -58,6 +58,7 @@ SumCell::SumCell(GroupCell *group, const SumCell &cell)
             CopyList(group, cell.Base())) {
   CopyCommonData(cell);
   m_altCopyText = cell.m_altCopyText;
+  CopyParens(cell);
 }
 
 DEFINE_CELL(SumCell)
@@ -238,6 +239,8 @@ void SumCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
 }
 
 wxString SumCell::ToString() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   if (m_altCopyText != wxEmptyString)
     return m_altCopyText;
 
@@ -256,14 +259,16 @@ wxString SumCell::ToString() const {
   }
   wxString to = m_over->ListToString();
   s += wxS(",") + var + wxS(",") + from;
+  // GetMaximaCommandName() already says "lsum(" if there is no upper limit
   if (to != wxEmptyString)
-    s += wxS(",") + to + wxS(")");
-  else
-    s = wxS("l") + s + wxS(")");
+    s += wxS(",") + to;
+  s += wxS(")");
   return s;
 }
 
 wxString SumCell::ToMatlab() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
   wxString s = GetMatlabCommandName();
   s += Base()->ListToMatlab();
 
@@ -316,7 +321,8 @@ wxString SumCell::ToTypst() const {
 }
 
 wxString SumCell::ToOMML() const {
-  wxString base = Base()->ListToOMML();
+  // Parenthesized exactly where the worksheet does it (GH #1536)
+  wxString base = m_baseNeedsParen ? m_paren->ToOMML() : Base()->ListToOMML();
   wxString from = m_under ? m_under->ListToOMML() : wxString{};
   wxString to = m_over ? m_over->ListToOMML() : wxString{};
 
@@ -347,7 +353,8 @@ wxString SumCell::ToXML() const {
 }
 
 wxString SumCell::ToMathML() const {
-  wxString base = Base()->ListToMathML();
+  // Parenthesized exactly where the worksheet does it (GH #1536)
+  wxString base = m_baseNeedsParen ? m_paren->ToMathML() : Base()->ListToMathML();
 
   wxString from;
   if (m_under)
