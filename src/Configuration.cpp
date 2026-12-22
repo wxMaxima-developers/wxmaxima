@@ -1473,8 +1473,8 @@ wxString Configuration::MaximaDefaultLocation() {
 
 void Configuration::ReadStyles(const wxString &file) {
   RecalculateForce();
+  std::unique_ptr<wxConfigBase> fileConfig;
   wxConfigBase *config = nullptr;
-  std::unique_ptr<wxFileConfig> fileConfig;
   if (file == wxEmptyString)
     config = wxConfig::Get();
   else {

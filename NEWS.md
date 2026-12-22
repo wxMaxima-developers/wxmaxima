@@ -200,6 +200,16 @@
   attached file or type differs, and an unchanged cell is no longer paired
   with a similar new one next to it. On Windows, scrolling by lines or pages
   no longer sends the other files' view back to the top.
+- Configuration dialog: importing settings from a file works again. It used to
+  replace every imported setting by "0" or "1". Imported settings are now stored
+  only on "OK".
+- Configuration dialog: "Display all digits" is no longer shown (and stored) as
+  "Maximum number of digits" when the dialog is opened again.
+- Configuration dialog: deleting an environment variable no longer deletes others
+  as well if the context menu had been opened before, the menu now also works in
+  the "Value" column, and changing the language says that a restart is needed.
+- AI settings: "Fetch models" sends the user name of a provider that needs one,
+  and its answer no longer ends up in another provider's settings.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
