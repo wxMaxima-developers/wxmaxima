@@ -86,6 +86,14 @@ wxSize CopyToFile(const wxString &file, Cell *start, Cell *end, bool asData,
 bool ExportToTypst(GroupCell *tree, Configuration *configuration,
                    const wxString &file);
 
+/*! The plots whose gnuplot commands came with the worksheet and aren't approved
+
+  ExportToTeX() runs a plot's gnuplot commands to write it as a vector PDF.
+  Since those can run any program it leaves the plots listed here as bitmaps,
+  unless the user agreed to run them (Cell::ApproveGnuplotSource()).
+*/
+std::vector<Cell *> PlotsNeedingApproval(GroupCell *tree);
+
 //! Export the tree to a LaTeX document; images go to a <name>_img directory.
 bool ExportToTeX(GroupCell *tree, Configuration *configuration,
                  const wxString &file, ViewCellPointers *cellPointers,

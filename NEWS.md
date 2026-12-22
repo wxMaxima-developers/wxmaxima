@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- The LaTeX export writes plots as vector PDFs again. For plots that were
+  loaded with a worksheet it asks first, as this runs their gnuplot commands.
+
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command

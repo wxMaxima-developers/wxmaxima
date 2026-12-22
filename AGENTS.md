@@ -802,6 +802,11 @@ a local TCP socket.
   and output replaced by pdfcairo, run synchronously with
   `Configuration::GnuplotCommand()`), and `\includegraphics` names no
   extension, so every engine takes the PDF and falls back to the PNG.
+  The export works on a *copy* of the worksheet, so `Image`'s copy
+  constructor has to carry the script along (it didn't until 2026-12, which
+  silently switched these PDFs off). A script that came with a worksheet runs
+  only after the user agreed (`Cell::GnuplotSourceNeedsApproval()`), since
+  gnuplot can run any program: whatever runs a plot's script has to ask that.
 - **PDF export (`src/graphical_io/PdfExport.{h,cpp}`, `cmake/WxmPdfDoc.cmake`)
   draws the worksheet with the cells' own `Draw()` onto a `wxPdfDC` from
   wxPdfDocument, vendored in `thirdparty/wxpdfdoc` (a copy of the parts of
