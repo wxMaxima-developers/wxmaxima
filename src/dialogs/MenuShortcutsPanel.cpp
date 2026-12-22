@@ -54,7 +54,7 @@ MenuShortcutsPanel::RowsFor(const std::vector<wxm::MenuEntry> &entries,
           return wxm::SameShortcut(s.shortcut, row.defaultShortcut);}))
       // Taken by a user's shortcut, as wxm::ApplyMenuShortcuts() does
       row.shortcut.Clear();
-    rows.push_back(row);
+    rows.push_back(std::move(row));
   }
   return rows;
 }

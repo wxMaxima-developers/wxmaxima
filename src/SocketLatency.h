@@ -70,8 +70,12 @@ bool ReduceSocketLatency(NativeSocket socket);
     Linux has no lasting setting for that: TCP_QUICKACK falls back to delayed
     acknowledgements by itself, so this has to be repeated before every wait
     for data. Does nothing where ReduceSocketLatency() already covered it.
+
+    \return false if the operating system refused the setting. That doesn't
+    change on the next try (the socket doesn't support it), so a caller can
+    stop asking; the connection still works, with delayed acknowledgements.
  */
-void AcknowledgePromptly(NativeSocket socket);
+bool AcknowledgePromptly(NativeSocket socket);
 } // namespace wxm
 
 #endif // SOCKETLATENCY_H

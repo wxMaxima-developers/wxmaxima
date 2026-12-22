@@ -101,8 +101,8 @@ long ReceiveSome(Sock s, char *buf, std::size_t size) {
 bool ReceiveBytes(Sock s, std::size_t count, bool promptAcks) {
   std::array<char, 64> buf{};
   while (count > 0) {
-    if (promptAcks)
-      wxm::AcknowledgePromptly(static_cast<wxm::NativeSocket>(s));
+    if (promptAcks && !wxm::AcknowledgePromptly(static_cast<wxm::NativeSocket>(s)))
+      return false;
     const auto got = ReceiveSome(s, buf.data(), std::min(count, buf.size()));
     if (got <= 0)
       return false;
