@@ -436,6 +436,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsCompound</b> () con
 <a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetGroup</b> () const</td></tr>
 <tr class="memdesc:a29b028fb1ac4c588579202164ed65c8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the group cell this cell belongs to. <br /></td></tr>
 <tr class="separator:a29b028fb1ac4c588579202164ed65c8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af13e5b971847419e85e67cb2fe2eef7f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#af13e5b971847419e85e67cb2fe2eef7f">SetGroupList</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *group)</td></tr>
+<tr class="memdesc:af13e5b971847419e85e67cb2fe2eef7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes this cell, the cells after it and their inner cells belong to group.  <br /></td></tr>
+<tr class="separator:af13e5b971847419e85e67cb2fe2eef7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2e94a614cedb0f1ad744b71ced439fd3"><td class="memItemLeft" align="right" valign="top"><a id="a2e94a614cedb0f1ad744b71ced439fd3" name="a2e94a614cedb0f1ad744b71ced439fd3"></a>
 virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><b>ListToString</b> () const</td></tr>
 <tr class="memdesc:a2e94a614cedb0f1ad744b71ced439fd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns this cell list's representation as a string. <br /></td></tr>
@@ -3672,6 +3675,35 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 <p>Helper to position a horizontal list of cells. </p>
 <p>Iterates through the linked list starting at 'this', assigning positions and incrementing the x-coordinate by each cell's width. </p>
+
+</div>
+</div>
+<a id="af13e5b971847419e85e67cb2fe2eef7f" name="af13e5b971847419e85e67cb2fe2eef7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af13e5b971847419e85e67cb2fe2eef7f">&#9670;&#160;</a></span>SetGroupList()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Cell::SetGroupList </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>group</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Makes this cell, the cells after it and their inner cells belong to group. </p>
+<p>For a list of cells that is handed to a <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a> other than the one it was created for. Much relies on a cell knowing its own <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a>: the worksheet, for example, draws a selection's highlight while drawing the selection's group &ndash; which isn't drawn when it is scrolled out of view &ndash; and a cell whose size changes tells its group to lay itself out again. </p>
 
 </div>
 </div>
