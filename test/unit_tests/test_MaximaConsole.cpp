@@ -27,7 +27,8 @@
 #include <cstring>
 #include <wx/mstream.h>
 
-#define CATCH_CONFIG_MAIN
+// Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp for why.
+#define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 
 namespace {
@@ -60,3 +61,5 @@ SCENARIO("An error is found among harmless messages") {
   CHECK(wxm::ContainsErrorMessage(
     wxS("End of animation sequence\nline 3: undefined variable: x\n")));
 }
+
+int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }
