@@ -464,7 +464,7 @@ bool Worksheet::RedrawIfRequested() {
                                         _("%s image, %li×%li, %li ppi"),
                                         image->GetExtension().ToUTF8().data(),
                                         static_cast<long>(image->GetOriginalWidth()),
-                                        static_cast<long>(image->GetOriginalWidth()),
+                                        static_cast<long>(image->GetOriginalHeight()),
                                         static_cast<long>(image->GetPPI())));
           }
         }
@@ -1027,6 +1027,8 @@ void Worksheet::DrawGroupCell(wxDC &dc, wxDC &adc, GroupCell &cell)
 
 GroupCell *Worksheet::InsertGroupCells(std::unique_ptr<GroupCell> &&cells,
                                        GroupCell *where) {
+  // What has been undone before refers to the worksheet as it was then.
+  TreeUndo_ClearRedoActionList();
   return InsertGroupCells(std::move(cells), where, &GetTreeUndo().UndoStack());
 }
 
@@ -1082,7 +1084,7 @@ void Worksheet::ScrollToError() {
   ScrollToCaret();
 
   // Set the cursor as close to the error as possible.
-  if (errorCell->GetEditable()->ErrorIndexSet()) {
+  if (errorCell->GetEditable() && errorCell->GetEditable()->ErrorIndexSet()) {
     ClearSelection();
     GetHCaretCursor().SetSelectionAnchors(nullptr, nullptr);
     SetActiveCell(errorCell->GetEditable());
@@ -3403,6 +3405,8 @@ void Worksheet::SetCellStyle(GroupCell *group, GroupType style) {
 }
 
 void Worksheet::DeleteRegion(GroupCell *start, GroupCell *end) {
+  // What has been undone before refers to the worksheet as it was then.
+  TreeUndo_ClearRedoActionList();
   DeleteRegion(start, end, &GetTreeUndo().UndoStack());
 }
 
@@ -4160,7 +4164,7 @@ void Worksheet::SelectEditable(EditorCell *editor, bool up) {
         else
           SetHCaret(GetLastCellInWorksheet());
       }
-    } else
+    } else if (GetHCaretCursor().Position())
       SetHCaret(GetHCaretCursor().Position()->GetPrevious());
   }
   RequestRedraw();
@@ -5024,6 +5028,18 @@ void Worksheet::TOCdnd(GroupCell *dndStart, GroupCell *dndEnd) {
        next = dynamic_cast<GroupCell *>(next->GetNext()))
     GetDocumentCellPointers().SetSelectionEnd(next);
 
+  // Moving the region into itself would only delete it, and if Maxima is
+  // working on one of its cells it can't be deleted from its old place.
+  bool dropInsideRegion = false;
+  for (const auto &cell : OnList(dndStart)) {
+    if (&cell == dndEnd)
+      dropInsideRegion = true;
+    if (&cell == GetDocumentCellPointers().GetSelectionEnd())
+      break;
+  }
+  if (dropInsideRegion || !CanDeleteSelection())
+    return;
+
   // Copy the region we want to move
   CellListBuilder<> copy;
   for (auto &src : OnList(GetDocumentCellPointers().GetSelectionStart().get())) {
@@ -5289,7 +5305,7 @@ bool Worksheet::ExportToMAC(const wxString &file) {
     done = wxRenameFile(file + wxS("~"), file, true);
     if (!done) {
       wxSleep(1);
-      wxRenameFile(file + wxS("~"), file, true);
+      done = wxRenameFile(file + wxS("~"), file, true);
     }
   }
   if (!done) {
@@ -5863,10 +5879,8 @@ bool Worksheet::TreeUndoTextChange(UndoActions *sourcelist,
           "longer part of the worksheet."));
     return false;
   case WorksheetDocument::TextUndoResult::NoOpSkipped:
-    // This action actually does nothing - make another attempt on undoing
-    // things.
-    sourcelist->pop_front();
-    return TreeUndo(sourcelist, undoForThisOperation);
+    // This action actually does nothing: TreeUndo() goes on to the next one.
+    return false;
   case WorksheetDocument::TextUndoResult::Applied:
     break;
   }
@@ -5901,6 +5915,10 @@ bool Worksheet::TreeUndo(UndoActions *sourcelist,
   if (GetActiveCell())
     TreeUndo_CellLeft();
 
+  // If that has recorded a change there is nothing left to redo.
+  if (sourcelist->empty())
+    return false;
+
   const TreeUndoAction &action = sourcelist->front();
 
   if (action.m_start) {
@@ -5915,22 +5933,26 @@ bool Worksheet::TreeUndo(UndoActions *sourcelist,
   }
 
   bool actionContinues;
+  // Undoing an action that turns out to do nothing would look as if the undo
+  // didn't work, so in that case the next one is undone, too.
+  bool changedSomething = false;
   do {
     const TreeUndoAction &actn = sourcelist->front();
     if (actn.m_newCellsEnd)
-      TreeUndoCellAddition(sourcelist, undoForThisOperation);
+      changedSomething |= TreeUndoCellAddition(sourcelist, undoForThisOperation);
     else if (actn.m_fold)
-      TreeUndoFold(sourcelist, undoForThisOperation);
+      changedSomething |= TreeUndoFold(sourcelist, undoForThisOperation);
     else {
       if (actn.m_oldCells)
-        TreeUndoCellDeletion(sourcelist, undoForThisOperation);
+        changedSomething |= TreeUndoCellDeletion(sourcelist, undoForThisOperation);
       else
-        TreeUndoTextChange(sourcelist, undoForThisOperation);
+        changedSomething |= TreeUndoTextChange(sourcelist, undoForThisOperation);
     }
     TreeUndoManager::AppendAction(undoForThisOperation);
     sourcelist->pop_front();
     actionContinues =
-      !sourcelist->empty() && sourcelist->front().m_partOfAtomicAction;
+      !sourcelist->empty() &&
+      (sourcelist->front().m_partOfAtomicAction || !changedSomething);
   } while (actionContinues);
   if (!undoForThisOperation->empty())
     undoForThisOperation->front().m_partOfAtomicAction = false;
@@ -6264,27 +6286,17 @@ void Worksheet::PasteFromClipboard(const bool primary) {
     GroupCell *end = contents->last();
 
     // Now paste the cells
-    if (!GetTree()) {
-      // Empty work sheet => We paste cells as the new cells. The direct
-      // tree assignment doesn't schedule a recalculation on its own.
-      TreeOwner() = std::move(contents);
-      RequestRecalculation();
-    } else {
-      bool hasHSelection =
-        GetDocumentCellPointers().GetSelectionStart() &&
-        (GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP);
-      auto *target =
-        GetActiveCell() ? GetActiveCell()->GetGroup() : nullptr;
-      if (!target)
-        target = GetHCaret();
-      if (hasHSelection) {
-        DeleteSelection();
-        TreeUndo_AppendAction();
-      }
-      // DeleteSelection and InsertGroupCells schedule recalculations
-      // targeted at the changed positions.
-      InsertGroupCells(std::move(contents), target);
+    if (!GetActiveCell() && CanDeleteSelection() &&
+        (GetSelectionStart()->GetType() == MC_TYPE_GROUP)) {
+      DeleteSelection();
+      TreeUndo_AppendAction();
     }
+    // Only now, as the cursor may have been in one of the deleted cells.
+    // DeleteSelection and InsertGroupCells schedule recalculations targeted
+    // at the changed positions.
+    GroupCell *const target =
+      GetActiveCell() ? GetActiveCell()->GetGroup() : GetHCaret();
+    InsertGroupCells(std::move(contents), target);
     NumberSections();
     RequestRedraw();
     RedrawIfRequested();
@@ -6392,7 +6404,8 @@ void Worksheet::DivideCell() {
 }
 
 void Worksheet::MergeCells() {
-  if (!GetDocumentCellPointers().GetSelectionStart())
+  // At least two cells, none of which Maxima is working on
+  if (!CanMergeSelection())
     return;
 
   // Merging keeps only the first cell's output: refuse if that would delete
@@ -6411,7 +6424,8 @@ void Worksheet::MergeCells() {
          OnList(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>())) {
     if (newcell.Length() > 0)
       newcell += wxS("\n");
-    newcell += tmp.GetEditable()->GetValue();
+    if (tmp.GetEditable())
+      newcell += tmp.GetEditable()->GetValue();
 
     if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
       break;
@@ -6419,10 +6433,16 @@ void Worksheet::MergeCells() {
 
   GroupCell *selStart = GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>();
   EditorCell *editor = selStart->GetEditable();
-  editor->SetValue(newcell);
+  if (!editor)
+    return;
 
-  GetDocumentCellPointers().SetSelectionStart(selStart->GetNext());
-  DeleteSelection();
+  GroupCell *const selEnd = GetDocumentCellPointers().GetSelectionEnd()->GetGroup();
+  // Undoing the merge undoes both the text change and the deletion.
+  TreeUndo_ClearRedoActionList();
+  GetTreeUndo().UndoStack().emplace_front(selStart, editor->GetValue());
+  TreeUndo_AppendAction();
+  editor->SetValue(newcell);
+  DeleteRegion(selStart->GetNext(), selEnd);
   editor->GetGroup()->ResetInputLabel();
   editor->GetGroup()->RemoveOutput();
   editor->ResetSize();
@@ -7296,7 +7316,7 @@ bool Worksheet::Autocomplete(AutoComplete::autoCompletionType type) {
         if (ch == wxS('('))
           numberOfParenthesis++;
         if (ch == wxS(')')) {
-          numberOfParenthesis++;
+          numberOfParenthesis--;
           if (numberOfParenthesis < 0)
             inEzUnit = false;
         }
