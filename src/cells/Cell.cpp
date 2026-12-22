@@ -289,6 +289,14 @@ void Cell::FontsChangedList() {
   }
 }
 
+void Cell::SetGroupList(GroupCell *group) {
+  for (Cell &cell : OnList(this)) {
+    cell.m_group = group;
+    for (Cell &inner : OnInner(&cell))
+      inner.SetGroupList(group);
+  }
+}
+
 GroupCell *Cell::GetGroup() const {
   GroupCell *group = m_group;
   wxASSERT_MSG(

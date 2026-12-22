@@ -45,6 +45,7 @@
 
 #include "SocketLatency.h"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <string>
 #include <thread>
@@ -86,13 +87,23 @@ bool SendAll(Sock s, const std::string &data) {
          static_cast<int>(data.size());
 }
 
+/*! The test's only recv(): at most \p size bytes into \p buf.
+
+  Flawfinder flags every recv() as input from outside the program; here the
+  peer is the loopback socket this test connected to itself, and the length
+  is always the buffer's own size, so there is nothing to validate.
+ */
+long ReceiveSome(Sock s, char *buf, std::size_t size) {
+  return static_cast<long>(recv(s, buf, static_cast<int>(size), 0)); // flawfinder: ignore -- own loopback peer, bounded by size
+}
+
 //! Reads until \p count bytes arrived; false if the connection ended first.
 bool ReceiveBytes(Sock s, std::size_t count, bool promptAcks) {
-  char buf[64];
+  std::array<char, 64> buf{};
   while (count > 0) {
     if (promptAcks)
       wxm::AcknowledgePromptly(static_cast<wxm::NativeSocket>(s));
-    const auto got = recv(s, buf, static_cast<int>(std::min(count, sizeof(buf))), 0);
+    const auto got = ReceiveSome(s, buf.data(), std::min(count, buf.size()));
     if (got <= 0)
       return false;
     count -= static_cast<std::size_t>(got);
@@ -111,7 +122,7 @@ double MedianRoundTripMs(bool withFix) {
   std::thread peer([maxima = maxima] {
     for (int i = 0; i < rounds; ++i) {
       char request;
-      if (recv(maxima, &request, 1, 0) != 1)
+      if (ReceiveSome(maxima, &request, 1) != 1)
         return;
       // Output, then prompt: two writes, as Maxima does it.
       SendAll(maxima, "<mth>x</mth>");
