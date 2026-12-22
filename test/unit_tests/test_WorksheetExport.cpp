@@ -776,7 +776,8 @@ SCENARIO("Every rule of the exported stylesheet ends in a semicolon and a line b
   else
     wxConfig::Get()->Write(fontKey, oldFont);
   wxString css = ReadTextFile(dir + wxS("/doc.html"));
-  // The export writes the platform's line ends.
+  // The export writes the platform's line ends, once.
+  CHECK_FALSE(css.Contains(wxS("\r\r")));
   css.Replace(wxS("\r\n"), wxS("\n"));
   REQUIRE(css.Contains(wxS(".section {")));
   // A stray backslash used to swallow the rule after the section's font.

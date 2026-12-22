@@ -1977,7 +1977,9 @@ bool WorksheetExport::ExportToHTML(GroupCell *tree, Configuration *configuration
   WriteHTMLHead(output, configuration, filename, versionString);
 
   wxStringOutputStream cssStream;
-  wxTextOutputStream css(cssStream);
+  // Plain line feeds: writing the page to a file turns them into the platform's
+  // line ends, and on MS Windows "\r\n" would become "\r\r\n" there.
+  wxTextOutputStream css(cssStream, wxEOL_UNIX);
   WriteHtmlStyleSheet(css, config);
   output = output + wxS("  <style>\n") << cssStream.GetString() << wxS("\n  </style>\n");
   output = output + "</head>\n<body>";
@@ -2076,7 +2078,7 @@ wxString SelfContainedHTML(
   // "only writes to a real path" constraint for plain text) so it can be
   // inlined into a <style> element instead of linked from a separate file.
   wxStringOutputStream cssStream;
-  wxTextOutputStream css(cssStream);
+  wxTextOutputStream css(cssStream, wxEOL_UNIX);
   WriteHtmlStyleSheet(css, wxConfig::Get());
 
   wxString body;
