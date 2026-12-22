@@ -56,8 +56,9 @@ execute_process(
   RESULT_VARIABLE run_rc)
 
 file(GLOB_RECURSE injected LIST_DIRECTORIES true "${testdir}/*injected_by_*")
-# The folder's own name contains the text as well.
-list(FILTER injected EXCLUDE REGEX "\"[^/]*$|worksheet\\.wxmx$")
+# With LIST_DIRECTORIES the result also names every folder that was searched,
+# whether it matches or not, and the worksheet's own folder contains the text.
+list(FILTER injected INCLUDE REGEX "/injected_by_[a-z]+$")
 if(injected)
   message(FATAL_ERROR "Opening a worksheet ran code hidden in it: ${injected}")
 endif()
