@@ -206,7 +206,11 @@ void AnimationCell::LoadImages(wxArrayString images, bool deleteRead) {
   wxString gnuplotFilename;
   wxString dataFilename;
 
-  if (images.GetCount() == 1) {
+  if ((images.GetCount() == 1) && m_attachments.IsEmpty()) {
+    // Maxima's output: a single file on disk that contains all frames. In a
+    // worksheet a single name is a one-frame animation, whose frame is an
+    // attachment like any other: reading it from disk instead would let the
+    // worksheet's author pick any file of the user's to be shown and saved.
     LoadImages(images.Item(0));
   } else
     for (auto const &i: images) {
@@ -220,7 +224,8 @@ void AnimationCell::LoadImages(wxArrayString images, bool deleteRead) {
                                                      m_attachments, deleteRead));
           if (gnuplotFilename != wxEmptyString) {
             if (m_images.back())
-              m_images.back()->GnuplotSource(gnuplotFilename, dataFilename);
+              m_images.back()->GnuplotSource(gnuplotFilename, dataFilename,
+                                             m_attachments);
           }
         }
       }
@@ -231,7 +236,7 @@ void AnimationCell::LoadImages(wxArrayString images, bool deleteRead) {
 
 void AnimationCell::SetDisplayedIndex(int ind) {
   m_displayed = ind;
-  if (m_displayed > Length())
+  if (m_displayed >= Length())
     m_displayed = Length() - 1;
   if (m_displayed < 0)
     m_displayed = 0;

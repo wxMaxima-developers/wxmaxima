@@ -106,7 +106,10 @@ void MatrixViewer::ConfigureForViewer(Configuration &config) {
 std::unique_ptr<GroupCell> MatrixViewer::CopyForViewer(const MatrCell &matrix,
                                                        Configuration *config) {
   auto group = std::make_unique<GroupCell>(config, GC_TYPE_CODE);
-  MathParser parser(config);
+  // The matrix may come from a worksheet, so the parser gets attachments, if
+  // only an empty set: without any it would take the names of images inside
+  // the matrix for files on disk, as it does for Maxima's own output.
+  MathParser parser(config, AttachmentSource::FromMemory({}));
   parser.SetGroup(group.get());
   // A group's first output cell is its label (see GroupCell::AppendOutput()),
   // so the matrix needs one in front of it, or it would become the label

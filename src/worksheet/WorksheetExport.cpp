@@ -1688,7 +1688,7 @@ void ExportOtherCell(wxString &output, GroupCell &tmp, MarkDownHTML &MarkDown,
                           filename_encoded, count);
         } else {
           ImgCellBase *imgCell = dynamic_cast<ImgCellBase *>(out);
-          wxASSERT(imgCell);
+          // In a damaged worksheet this can be something else than an image.
           if(imgCell)
             {
               imgCell->ToImageFile(imgDir + wxS("/") + filename +

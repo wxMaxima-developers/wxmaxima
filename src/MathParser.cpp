@@ -27,6 +27,7 @@
   Maxima.
 */
 
+#include <cmath>
 #include <functional>
 #include <utility>
 #include <memory>
@@ -349,6 +350,18 @@ std::unique_ptr<Cell> MathParser::ParseMiscTextTag(wxXmlNode *node, int depth) {
   }
 }
 
+namespace {
+/*! Can this be an image's resolution?
+
+  Its size is divided by it, so a 0 or a negative one makes no sense, and
+  the placeholder for a broken image gets bigger with it.
+*/
+bool IsPlausiblePPI(long ppi) { return (ppi > 0) && (ppi <= 10000); }
+
+//! Beyond any paper; keeps the numbers a file contains within an int
+constexpr double MaxImageInches = 10000;
+} // namespace
+
 void MathParser::ReadUserScale(wxXmlNode *node, ImgCellBase *cell) {
   wxString scaleString;
   // ToCDouble(): Maxima and ToXML() both write the factor with a decimal
@@ -359,7 +372,7 @@ void MathParser::ReadUserScale(wxXmlNode *node, ImgCellBase *cell) {
   // wxplot_scale:'native: shown at its own size, even if wider than the window
   if (scaleString == wxS("native"))
     cell->SetFitToWindow(false);
-  else if (scaleString.ToCDouble(&scale) && (scale > 0))
+  else if (scaleString.ToCDouble(&scale) && (scale > 0) && std::isfinite(scale))
     cell->SetUserScale(scale);
 }
 
@@ -381,11 +394,6 @@ std::unique_ptr<Cell> MathParser::ParseAnimationTag(wxXmlNode *node, int WXUNUSE
     if (framerate.ToDouble(&fr))
       animation->SetFrameRate(fr);
   }
-  if (node->GetAttribute(wxS("frame"), &framerate)) {
-    long frame;
-    if (framerate.ToLong(&frame))
-      animation->SetDisplayedIndex(frame);
-  }
   if (node->GetAttribute(wxS("running"), wxS("true")) == wxS("false"))
     animation->AnimationRunning(false);
   wxStringTokenizer imageFiles(str, wxS(";"));
@@ -400,9 +408,17 @@ std::unique_ptr<Cell> MathParser::ParseAnimationTag(wxXmlNode *node, int WXUNUSE
 
   animation->LoadImages(std::move(images), del);
 
+  // Only now that the frames are there: LoadImages() starts at the first one.
+  wxString frameString;
+  if (node->GetAttribute(wxS("frame"), &frameString)) {
+    long frame;
+    if (frameString.ToLong(&frame) && (frame >= 0) && (frame < animation->Length()))
+      animation->SetDisplayedIndex(static_cast<int>(frame));
+  }
+
   wxString ppi = node->GetAttribute(wxS("ppi"), wxEmptyString);
   long ppi_num;
-  if (ppi.ToLong(&ppi_num))
+  if (ppi.ToLong(&ppi_num) && IsPlausiblePPI(ppi_num))
     animation->SetPPI(ppi_num);
   ReadUserScale(node, animation.get());
 
@@ -518,7 +534,7 @@ std::unique_ptr<Cell> MathParser::ParseImageTag(wxXmlNode *node, int WXUNUSED(de
 
   wxString ppi = node->GetAttribute(wxS("ppi"), wxEmptyString);
   long ppi_num;
-  if (ppi.ToLong(&ppi_num) && (imageCell != nullptr))
+  if (ppi.ToLong(&ppi_num) && IsPlausiblePPI(ppi_num) && (imageCell != nullptr))
     imageCell->SetPPI(ppi_num);
 
   wxString gnuplotSource;
@@ -540,13 +556,13 @@ std::unique_ptr<Cell> MathParser::ParseImageTag(wxXmlNode *node, int WXUNUSED(de
   if ((sizeString = node->GetAttribute(wxS("maxWidth"), wxS("-1"))) !=
       wxS("-1")) {
     double width;
-    if (sizeString.ToDouble(&width))
+    if (sizeString.ToDouble(&width) && (width > 0) && (width < MaxImageInches))
       imageCell->SetMaxWidth(width);
   }
   if ((sizeString = node->GetAttribute(wxS("maxHeight"), wxS("-1"))) !=
       wxS("-1")) {
     double height;
-    if (sizeString.ToDouble(&height))
+    if (sizeString.ToDouble(&height) && (height > 0) && (height < MaxImageInches))
       imageCell->SetMaxHeight(height);
   }
   ReadUserScale(node, imageCell.get());
@@ -569,8 +585,11 @@ std::unique_ptr<Cell> MathParser::ParseOutputLabelTag(wxXmlNode *node, int depth
     // If we cannot find the user-defined label's text but still know that there
     // is one it's value has been saved as "automatic label" instead.
     if (user_lbl == wxEmptyString) {
-      user_lbl = tmp->GetValue();
-      user_lbl = user_lbl.substr(1, user_lbl.Length() - 2);
+      // Without the parentheses around it. Mid(), as opposed to substr(),
+      // doesn't throw if the label is empty.
+      user_lbl = tmp->GetValue().Mid(1);
+      if (!user_lbl.IsEmpty())
+        user_lbl.RemoveLast();
     }
   }
   auto *label = dynamic_cast<LabelCell *>(tmp.get());
@@ -1171,10 +1190,15 @@ void MathParser::ParseCommonGroupCellAttrs(
 std::unique_ptr<Cell> MathParser::ParseCharCode(wxXmlNode *node, int WXUNUSED(depth)) {
   auto cell = std::make_unique<TextCell>(m_group, m_configuration);
   wxString str;
-  if ((node != nullptr) && ((str = node->GetContent()) != wxEmptyString)) {
-    long code;
-    if (str.ToLong(&code))
-      str = wxString::Format(wxS("%c"), code);
+  if ((node != nullptr) && ((str = node->GetNodeContent()) != wxEmptyString)) {
+    wxLongLong_t code;
+    if (str.ToLongLong(&code)) {
+      // Unicode ends at 0x10FFFF, and the surrogates aren't characters.
+      if ((code > 0) && (code <= 0x10FFFF) && ((code < 0xD800) || (code > 0xDFFF)))
+        str = wxString(wxUniChar(static_cast<long>(code)));
+      else
+        str = wxString(wxUniChar(0xFFFD)); // The replacement character
+    }
     cell->SetValue(str);
     cell->SetType(m_ParserStyle);
     cell->SetStyle(TS_MATH);

@@ -109,7 +109,7 @@ public:
   static wxDataFormat m_gifFormat;
 
   //! Can the current image be exported in SVG format?
-  bool CanExportSVG() const override {return (m_images.at(m_displayed) != nullptr) && m_images.at(m_displayed)->CanExportSVG();}
+  bool CanExportSVG() const override {return IsOk() && m_images.at(m_displayed)->CanExportSVG();}
 
   //! A Gif object for the clipboard
   class GifDataObject : public wxCustomDataObject
@@ -194,7 +194,7 @@ public:
   void AnimationRunning(bool run);
   void ToggleAnimationRunning(){AnimationRunning(!AnimationRunning());}
   bool CanPopOut() const override
-    { return m_images.at(m_displayed) && (m_images.at(m_displayed)->HasGnuplotSource()); }
+    { return IsOk() && (m_images.at(m_displayed)->HasGnuplotSource()); }
 
   void GnuplotSource(int image, wxString gnuplotFilename, wxString dataFilename,
                      const AttachmentSource &attachments)
@@ -208,19 +208,19 @@ public:
 
   wxString GnuplotSource() const override
     {
-      if (!m_images.at(m_displayed))
+      if (!IsOk())
         return wxEmptyString;
       else
         return m_images.at(m_displayed)->GnuplotSource();
     }
   bool GnuplotSourceNeedsApproval() const override
     {
-      return m_images.at(m_displayed) &&
+      return IsOk() &&
         m_images.at(m_displayed)->GnuplotSourceNeedsApproval();
     }
   void ApproveGnuplotSource() override
     {
-      if (m_images.at(m_displayed))
+      if (IsOk())
         m_images.at(m_displayed)->ApproveGnuplotSource();
     }
 

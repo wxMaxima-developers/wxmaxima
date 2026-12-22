@@ -2,6 +2,19 @@
 
 ## Fixes
 
+- Security: a prepared .wxmx file could contain an animation that shows, and
+  on saving includes, an image or gnuplot file from the user's disk instead
+  of one from the .wxmx file.
+- An animation consisting of a single frame is no longer lost when its
+  worksheet is opened again, and an animation comes back showing the frame it
+  was saved with.
+- Opening a damaged or hostile worksheet no longer crashes on an empty
+  user-defined label, or runs out of memory on images with absurd sizes.
+- Exporting a worksheet with an image cell that contains no image to LaTeX
+  no longer crashes.
+- An image's maximum width and height are now respected, too, if the image is
+  shown smaller than its original size.
+
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
