@@ -318,7 +318,7 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
           {
             popupMenu.AppendSeparator();
             popupMenu.AppendCheckItem(EventIDs::menu_show_cellbrackets, _("Hide cell brackets"));
-            popupMenu.Check(EventIDs::menu_show_cellbrackets, configuration->ShowBrackets());
+            popupMenu.Check(EventIDs::menu_show_cellbrackets, !configuration->ShowBrackets());
             popupMenu.AppendCheckItem(EventIDs::menu_print_cellbrackets, _("Print cell brackets"));
             popupMenu.Check(EventIDs::menu_print_cellbrackets, configuration->PrintBrackets());
           }
@@ -716,9 +716,6 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                            wxITEM_NORMAL);
         break;
       case GC_TYPE_SUBSECTION:
-        popupMenu.Append(EventIDs::popid_evaluate_section,
-                         _("Evaluate Subsection\tShift+Ctrl+Enter"),
-                         wxEmptyString, wxITEM_NORMAL);
         if (group->GetHiddenTree() != nullptr)
           popupMenu.Append(EventIDs::popid_unfold, _("Unhide Subsection"), wxEmptyString,
                            wxITEM_NORMAL);
@@ -727,9 +724,6 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                            wxITEM_NORMAL);
         break;
       case GC_TYPE_SUBSUBSECTION:
-        popupMenu.Append(EventIDs::popid_evaluate_section,
-                         _("Evaluate Sub-Subsection\tShift+Ctrl+Enter"),
-                         wxEmptyString, wxITEM_NORMAL);
         if (group->GetHiddenTree() != nullptr)
           popupMenu.Append(EventIDs::popid_unfold, _("Unhide Subsubsection"),
                            wxEmptyString, wxITEM_NORMAL);
@@ -738,9 +732,6 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                            wxITEM_NORMAL);
         break;
       case GC_TYPE_HEADING5:
-        popupMenu.Append(EventIDs::popid_evaluate_section,
-                         _("Evaluate Heading 5\tShift+Ctrl+Enter"),
-                         wxEmptyString, wxITEM_NORMAL);
         if (group->GetHiddenTree() != nullptr)
           popupMenu.Append(EventIDs::popid_unfold, _("Unhide Heading 5"), wxEmptyString,
                            wxITEM_NORMAL);
@@ -749,9 +740,6 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                            wxITEM_NORMAL);
         break;
       case GC_TYPE_HEADING6:
-        popupMenu.Append(EventIDs::popid_evaluate_section,
-                         _("Evaluate Heading 6\tShift+Ctrl+Enter"),
-                         wxEmptyString, wxITEM_NORMAL);
         if (group->GetHiddenTree() != nullptr)
           popupMenu.Append(EventIDs::popid_unfold, _("Unhide Heading 6"), wxEmptyString,
                            wxITEM_NORMAL);
@@ -894,7 +882,7 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
             popupMenu.Append(
                              wxWindow::NewControlId(),
                              wxString::Format(_("Declare facts about %s"),
-                                              selectionString.mb_str()),
+                                              selectionString),
                              facts_sub, _("Inform maxima about facts you know for this symbol"));
           }
       }

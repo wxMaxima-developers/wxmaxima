@@ -119,15 +119,19 @@ void GreekSidebar::OnMenu(wxCommandEvent &event) {
       bool showLookalikes = !m_configuration->GreekSidebar_ShowLatinLookalikes();
       m_configuration->GreekSidebar_ShowLatinLookalikes(showLookalikes);
       UpdateSymbols();
+      // The new buttons need placing, and maybe more or less rows
+      m_lastVirtualSize = wxDefaultSize;
+      UpdateVirtualSize();
       Refresh();
-      Layout();
     }},
     {EventIDs::menu_showGreekMu, [&](){
       bool show_mu = !m_configuration->GreekSidebar_Show_mu();
       m_configuration->GreekSidebar_Show_mu(show_mu);
       UpdateSymbols();
+      // The new buttons need placing, and maybe more or less rows
+      m_lastVirtualSize = wxDefaultSize;
+      UpdateVirtualSize();
       Refresh();
-      Layout();
     }
     }};
   auto varFunc = m.find(event.GetId());
@@ -172,7 +176,7 @@ const std::vector<GreekSidebar::Definition> &GreekSidebar::LowercaseDefinitions(
 
 const std::vector<GreekSidebar::Definition> &GreekSidebar::UppercaseDefinitions() {
   static const std::vector<Definition> defs = {
-    {L'\u0391', ("Alpha"), Condition::ShowLatinLookalikes},
+    {L'\u0391', _("Alpha"), Condition::ShowLatinLookalikes},
     {L'\u0392', _("Beta"), Condition::ShowLatinLookalikes},
     {L'\u0393', _("Gamma")},
     {L'\u0394', _("Delta")},

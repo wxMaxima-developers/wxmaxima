@@ -69,11 +69,13 @@ public:
   //! Apply all filters and refresh the display
   void RebuildDisplay();
 
-  /*! Get the currently selected command and advance the selection
+  /*! Recall a command from the history
 
     \param next
-      - true: Advance the current selection by one
-      - false: Advance the current selection by -1
+      - true: The next newer command than the one recalled last
+      - false: The next older one. The first call after a new command was added
+        recalls that command.
+    \return The command, or an empty string if there is none
    */
   wxString GetCommand(bool next);
 
@@ -92,7 +94,10 @@ private:
   void OnMenu(wxCommandEvent &event);
 
   void UnselectAll() const;
+  //! Select entry number current of the list
   void SetCurrent(long current);
+  //! Scroll to the newest command. GetCommand() starts from there again.
+  void ShowNewest();
 
   wxString m_saveplace;
   //! How many commands in the history are from the current session?
@@ -102,8 +107,8 @@ private:
   std::vector<wxString> m_commands;
   //! Commands we want to add to the history sidebar, once we have time to
   wxArrayString m_deferredCommands;
-  //! The currently selected item. -1=none.
-  long m_current = 0;
+  //! The entry GetCommand() recalled last. -1=none since the last new command.
+  long m_current = -1;
   wxString m_regex_Old;
   //! Show only commands from the current session?
   bool m_showCurrentSessionOnly = true;

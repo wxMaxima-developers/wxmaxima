@@ -204,6 +204,42 @@ SCENARIO("ClampDropIndex clamps an out-of-range drop to the end of the list, not
   CHECK(TableOfContents::ClampDropIndex(-1, 5, 2) == -1);
 }
 
+SCENARIO("Dragging counts the entries the filter leaves in the list") {
+  BuildDocument();
+  auto *toc = new TableOfContents(g_frame, wxID_ANY, g_cfg, g_ws->GetTreeAddress());
+  auto *list = wxDynamicCast(toc->FindWindow(structure_ctrl_id), wxListCtrl);
+  auto *filter = wxDynamicCast(toc->FindWindow(structure_regex_id), wxTextCtrl);
+  REQUIRE(list != nullptr);
+  REQUIRE(filter != nullptr);
+  g_frame->Show();
+  toc->SetSize(wxSize(400, 500));
+  toc->Layout();
+  // Leaves SectionA, SectionB and SectionC, but neither title nor subsection
+  filter->ChangeValue(wxS("Section"));
+  toc->UpdateTableOfContents(nullptr);
+  REQUIRE(list->GetItemCount() == 3);
+  CHECK(toc->GetCell(1) == FindHeading(wxS("SectionB")));
+
+  wxListEvent begin(wxEVT_LIST_BEGIN_DRAG, structure_ctrl_id);
+  begin.m_itemIndex = 1;
+  list->GetEventHandler()->ProcessEvent(begin);
+  wxRect target;
+  REQUIRE(list->GetItemRect(0, target));
+  wxMouseEvent motion(wxEVT_MOTION);
+  motion.SetPosition(target.GetPosition() + wxPoint(5, target.height / 2));
+  // This used to look for entries the list doesn't have, which threw.
+  REQUIRE_NOTHROW(list->GetEventHandler()->ProcessEvent(motion));
+  CHECK(list->GetItemCount() == 3);
+  CHECK(toc->DNDStart() == FindHeading(wxS("SectionB")));
+
+  wxMouseCaptureLostEvent lost;
+  list->GetEventHandler()->ProcessEvent(lost);
+  CHECK(list->GetItemText(0).Contains(wxS("SectionA")));
+  if (list->HasCapture())
+    list->ReleaseMouse();
+  toc->Destroy();
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

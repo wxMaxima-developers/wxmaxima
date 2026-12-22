@@ -67,6 +67,14 @@ std::vector<wxString> AutoComplete::GetSymbolList()
   return m_wordList.at(command);
 }
 
+void AutoComplete::SortWordList(autoCompletionType type) {
+  const std::lock_guard<std::mutex> lock(m_keywordsLock);
+  WordList &wordList = m_wordList.at(type);
+  std::ranges::sort(wordList);
+  const auto duplicates = std::ranges::unique(wordList);
+  wordList.erase(duplicates.begin(), duplicates.end());
+}
+
 void AutoComplete::LoadBuiltinSymbols() {
   wxMemoryInputStream istream(BUILTIN_COMMANDS, BUILTIN_COMMANDS_SIZE);
   wxTextInputStream txtstrm(istream);
@@ -87,35 +95,9 @@ void AutoComplete::LoadBuiltinSymbols() {
       }
   }
 
-  {
-    WordList wordList;
-    {
-      const std::lock_guard<std::mutex> lock(m_keywordsLock);
-      wordList = m_wordList.at(tmplte);
-    }
-    std::ranges::sort(wordList);
-    const auto duplicates = std::ranges::unique(wordList);
-    wordList.erase(duplicates.begin(), duplicates.end());
-    {
-      const std::lock_guard<std::mutex> lock(m_keywordsLock);
-      m_wordList.at(tmplte) = std::move(wordList);
-    }
-  }
+  SortWordList(tmplte);
 
-  {
-    WordList wordList;
-    {
-      const std::lock_guard<std::mutex> lock(m_keywordsLock);
-      wordList = m_wordList.at(command);
-    }
-    std::ranges::sort(wordList);
-    const auto duplicates = std::ranges::unique(wordList);
-    wordList.erase(duplicates.begin(), duplicates.end());
-    {
-      const std::lock_guard<std::mutex> lock(m_keywordsLock);
-      m_wordList.at(command) = std::move(wordList);
-    }
-  }
+  SortWordList(command);
 }
 
 bool AutoComplete::HasDemofile(const wxString &commandname)
@@ -227,53 +209,11 @@ void AutoComplete::AddSymbols_Backgroundtask(const stop_token& stopToken, const 
       children = children->GetNext();
     }
     if (stopToken.stop_requested()) return;
-    {
-      WordList wordList;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        wordList = m_wordList.at(command);
-      }
-      std::ranges::sort(wordList);
-      auto [first, last] = std::ranges::unique(wordList);
-      wordList.erase(first, last);
-      if (stopToken.stop_requested()) return;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        m_wordList.at(command) = std::move(wordList);
-      }
-    }
+    SortWordList(command);
     if (stopToken.stop_requested()) return;
-    {
-      WordList wordList;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        wordList = m_wordList.at(unit);
-      }
-      std::ranges::sort(wordList);
-      auto [first, last] = std::ranges::unique(wordList);
-      wordList.erase(first, last);
-      if (stopToken.stop_requested()) return;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        m_wordList.at(unit) = std::move(wordList);
-      }
-    }
+    SortWordList(unit);
     if (stopToken.stop_requested()) return;
-    {
-      WordList wordList;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        wordList = m_wordList.at(tmplte);
-      }
-      std::ranges::sort(wordList);
-      auto [first, last] = std::ranges::unique(wordList);
-      wordList.erase(first, last);
-      if (stopToken.stop_requested()) return;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        m_wordList.at(tmplte) = std::move(wordList);
-      }
-    }
+    SortWordList(tmplte);
   }
 }
 
@@ -351,23 +291,10 @@ void AutoComplete::BuiltinSymbols_BackgroundTask(const stop_token& stopToken) {
       m_wordList.at(esccommand).push_back(it->first);
     }
 
-  for(auto &wordlist:m_wordList)
-    {
-      if (stopToken.stop_requested()) return;
-      WordList wordListCopy;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        wordListCopy = wordlist;
-      }
-      std::ranges::sort(wordListCopy);
-      auto [first, last] = std::ranges::unique(wordListCopy);
-      wordListCopy.erase(first, last);
-      if (stopToken.stop_requested()) return;
-      {
-        const std::lock_guard<std::mutex> lock(m_keywordsLock);
-        wordlist = std::move(wordListCopy);
-      }
-    }
+  for (int type = command; type < numberOfTypes; type++) {
+    if (stopToken.stop_requested()) return;
+    SortWordList(static_cast<autoCompletionType>(type));
+  }
 
   wxString line;
 
@@ -440,8 +367,11 @@ void AutoComplete::BuiltinSymbols_BackgroundTask(const stop_token& stopToken) {
 void AutoComplete::LoadableFiles_BackgroundTask(const stop_token& stopToken, const wxString& sharedir, const wxString& demodir) {
   // Prepare a list of all built-in loadable files of maxima.
   {
-    m_builtInLoadFiles.clear();
-    m_builtInDemoFiles.clear();
+    {
+      const std::lock_guard<std::mutex> lock(m_keywordsLock);
+      m_builtInLoadFiles.clear();
+      m_builtInDemoFiles.clear();
+    }
     GetMacFiles_includingSubdirs maximaLispIterator(m_builtInLoadFiles, &m_keywordsLock, stopToken);
     if (sharedir.IsEmpty())
       wxLogMessage(_("Seems like the package with the maxima share files isn't "
@@ -476,10 +406,10 @@ void AutoComplete::LoadableFiles_BackgroundTask(const stop_token& stopToken, con
     const std::lock_guard<std::mutex> lock(m_keywordsLock);
   }
   if (stopToken.stop_requested()) return;
-  std::ranges::sort(m_builtInLoadFiles);
-  std::ranges::sort(m_builtInDemoFiles);
   {
     const std::lock_guard<std::mutex> lock(m_keywordsLock);
+    std::ranges::sort(m_builtInLoadFiles);
+    std::ranges::sort(m_builtInDemoFiles);
     m_wordList.at(demofile) = m_builtInDemoFiles;
     m_wordList.at(loadfile) = m_builtInLoadFiles;
   }
@@ -737,13 +667,16 @@ void AutoComplete::AddSymbol(wxString fun, autoCompletionType type) {
     fun = fun.Mid(6);
     type = unit;
   }
-  auto spacepos = fun.Find(" ");
-  if(spacepos != wxNOT_FOUND)
-    fun = fun.Left(spacepos);
+  // A name ends at the first space. A template can contain spaces between its
+  // arguments, which FixTemplate() removes.
+  if (type != tmplte)
+    fun = fun.BeforeFirst(wxS(' '));
 
-  /// Escape letters that need escaping in maxima
-  for (const auto &chr : m_configuration->CharsNeedingQuotes())
-    fun.Replace(chr, wxString(wxS("\\")) + chr);
+  /// Escape letters that need escaping in maxima. Not in a template, whose
+  /// parentheses, commas and placeholders aren't part of a name.
+  if (type != tmplte)
+    for (const auto &chr : m_configuration->CharsNeedingQuotes())
+      fun.Replace(chr, wxString(wxS("\\")) + chr);
   
   /// Add symbols
   if (type != tmplte) {
@@ -784,11 +717,11 @@ wxString AutoComplete::FixTemplate(wxString templ) {
   templ.Replace(wxS(" "), wxEmptyString);
   templ.Replace(wxS(",..."), wxEmptyString);
 
-  /// This will change optional arguments
+  /// An optional argument, "[<x>]", becomes one placeholder: "<[x]>"
   m_args.ReplaceAll(&templ, wxS("<[\\1]>"));
 
   return templ;
 }
 
-wxRegEx AutoComplete::m_args("[<\\([^>]*\\)>]");
+wxRegEx AutoComplete::m_args("\\[<([^>]*)>\\]");
 wxDEFINE_EVENT(NEW_DEMO_FILES_EVENT, wxCommandEvent);

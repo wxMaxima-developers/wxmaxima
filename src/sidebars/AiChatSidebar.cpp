@@ -241,6 +241,8 @@ void AiChatSidebar::OnOpenOptions(wxCommandEvent &WXUNUSED(event)) {
 }
 
 void AiChatSidebar::ClearConversation() {
+  m_conversation++;
+  InterruptRequest();
   m_history.clear();
   m_historyCtrl->Clear();
   // The transcript is what carries the "this provider's settings need
@@ -409,7 +411,7 @@ void AiChatSidebar::OnSend(wxCommandEvent &) {
   AiConnectionMonitor *monitor = m_monitor;
   m_cancelRequest = AiProvider::SendChat(
     provider, this, context, m_history,
-    [this, provider](bool ok, const wxString &replyOrError) {
+    [this, provider, conversation = m_conversation](bool ok, const wxString &replyOrError) {
       // Whatever happened, this request is over: the canceller it handed
       // out has nothing left to cancel, and the Interrupt button has
       // nothing left to offer.
@@ -423,6 +425,8 @@ void AiChatSidebar::OnSend(wxCommandEvent &) {
       m_lastRequestFailed = !ok && !interrupted;
       m_lastErrorDetail = m_lastRequestFailed ? replyOrError : wxString();
       SetBusy(false);
+      if (conversation != m_conversation)
+        return; // Cleared meanwhile: nobody is waiting for this any more.
       if (ok) {
         AppendToHistory(provider->Name(), replyOrError);
         m_history.push_back({wxS("assistant"), replyOrError});

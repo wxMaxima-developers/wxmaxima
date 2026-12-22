@@ -167,6 +167,12 @@ private:
     them; see AddSymbols().
    */
   void WaitForSymbolTask();
+  /*! Sorts a list of words and removes its duplicates
+
+    Holds the lock all of the time: sorting a copy and writing that back lost
+    every word another thread had added in between.
+   */
+  void SortWordList(autoCompletionType type);
   //! The configuration storage
   Configuration *m_configuration;
   //! Loads the list of loadable files and can be run in a background task

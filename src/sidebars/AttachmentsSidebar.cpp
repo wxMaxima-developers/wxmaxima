@@ -88,6 +88,13 @@ std::shared_ptr<Image> ShownImage(const Cell *cell) {
   return image->GetDisplayedImage();
 }
 
+/*! The image a still image's cell shows, which can be replaced by another one
+
+  nullptr for an animation, whose image changes with every frame. */
+std::shared_ptr<Image> StillImage(const Cell *cell) {
+  return (cell && (cell->GetType() == MC_TYPE_IMAGE)) ? ShownImage(cell) : nullptr;
+}
+
 //! Appends the attachments and images of tree and its folded-away parts
 void CollectInto(GroupCell *tree, std::vector<AttachmentsSidebar::Item> &items) {
   for (GroupCell &group : OnList(tree)) {
@@ -475,6 +482,8 @@ bool AttachmentsSidebar::Differs(const std::vector<Item> &items) const {
     const Entry &entry = list[index++];
     if ((entry.cell.get() != item.cell) || (entry.group.get() != item.group))
       return true;
+    if ((item.kind == Kind::Image) && (entry.image.lock() != StillImage(item.cell)))
+      return true;
   }
   return (attachments != m_attachments.size()) || (images != m_images.size());
 }
@@ -499,10 +508,11 @@ void AttachmentsSidebar::Rebuild(const std::vector<Item> &items) {
     entry.cell = item.cell;
     if (item.kind == Kind::Image) {
       entry.label = ImageLabel(item.group, item.cell);
+      entry.image = StillImage(item.cell);
       // Keep a thumbnail we already have. Only a live cell matches: a
       // deleted one's CellPtr is null.
       for (const Entry &old : m_images)
-        if (old.cell.get() == item.cell) {
+        if ((old.cell.get() == item.cell) && (old.image.lock() == entry.image.lock())) {
           entry.thumbnail = old.thumbnail;
           entry.renderedFor = old.renderedFor;
           break;

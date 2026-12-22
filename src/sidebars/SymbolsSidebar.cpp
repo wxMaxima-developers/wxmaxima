@@ -234,7 +234,9 @@ void SymbolsSidebar::UpdateUserSymbols() {
 
   AddUserSymbols();
 
-  Layout();
+  // The new buttons need placing, and maybe more rows than the old ones
+  m_lastVirtualSize = wxDefaultSize;
+  UpdateVirtualSize();
 }
 
 void SymbolsSidebar::AddUserSymbols() {  
@@ -250,7 +252,6 @@ void SymbolsSidebar::AddUserSymbols() {
     CharButton *button = new CharButton(
                                       m_userSymbols, m_worksheet, m_configuration,
                                       {symbol, _("A symbol from the configuration dialogue")}, true);
-    m_userSymbolButtons.push_back(button);
     button->Bind(wxEVT_RIGHT_DOWN, &SymbolsSidebar::OnMouseRightDown, this);
     button->Bind(wxEVT_MENU, &SymbolsSidebar::OnMenu, this);
     button->GetTextObject()->Bind(wxEVT_RIGHT_DOWN, &SymbolsSidebar::OnMouseRightDown, this);

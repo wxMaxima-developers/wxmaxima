@@ -179,6 +179,22 @@
   again, and MS Windows' value takes the number of CPUs into account.
 - "Check for Updates" no longer shows its answer several times when it is
   used repeatedly.
+- Sidebars: "Previous Command" and "Next Command" were swapped, so the
+  former never got past the newest command, and the history showed commands
+  twice after its filter changed. A filter that isn't a valid regex is marked
+  again, and switching between regex and text search filters anew. With a
+  filter or a depth limit, a right-click in the table of contents worked on
+  the wrong chapter and dragging one failed with an error. The variables
+  sidebar offers the list of labels, is readable in dark mode, and can no longer
+  lose its empty row. Symbols added to a symbols sidebar can be scrolled to.
+  An image that is replaced gets a new thumbnail. Clearing the AI chat while
+  an answer is on its way no longer breaks the next conversation.
+- Autocompletion: functions defined in the worksheet are offered with their
+  arguments again instead of a text full of backslashes, and symbols that
+  arrive while the list is being sorted no longer get lost.
+- The worksheet's context menu no longer lists the commands evaluating a
+  chapter twice, and "Hide cell brackets" has its check mark the right way
+  round.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the

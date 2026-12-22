@@ -371,6 +371,20 @@ SCENARIO("A shown sidebar lists the worksheet and follows its changes") {
       CHECK(sidebar->GetImageCount() == 2);
     }
   }
+  WHEN("a cell gets another image, as \"Change Image\" does") {
+    CHECK(!sidebar->RenderPendingThumbnails(10000));
+    const std::vector<AttachmentsSidebar::Item> items =
+      AttachmentsSidebar::Collect(g_ws->GetTree());
+    for (const auto &item : items)
+      if (item.cell->GetType() == MC_TYPE_IMAGE) {
+        dynamic_cast<ImgCell &>(*item.cell).SetBitmap(wxBitmap(20, 10));
+        break;
+      }
+    THEN("its old thumbnail isn't shown any more") {
+      CHECK(sidebar->UpdateIfChanged());
+      CHECK(!(sidebar->HasThumbnail(0) && sidebar->HasThumbnail(1)));
+    }
+  }
   WHEN("the timer runs") {
     const std::size_t scans = sidebar->GetScanCount();
     RunEventLoopFor(2500);

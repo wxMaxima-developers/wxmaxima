@@ -134,8 +134,19 @@ void TableOfContents::OnMouseMotion(wxMouseEvent &event) {
   event.Skip();
 }
 
+void TableOfContents::EndDragImage() {
+  if (m_dragImage != nullptr) {
+    m_dragImage->Hide();
+    m_dragImage->EndDrag();
+    delete m_dragImage;
+    m_dragImage = nullptr;
+  }
+}
+
 void TableOfContents::OnMouseCaptureLost(wxMouseCaptureLostEvent &) {
+  EndDragImage();
   m_dragStart = -1;
+  m_dragCurrentPos = -1;
   m_scrollUpTimer.Stop();
   m_scrollDownTimer.Stop();
   UpdateDisplay();
@@ -149,6 +160,7 @@ void TableOfContents::OnDragStart(wxListEvent &evt) {
     // Tell the OS that until the drop event this control wants to receive all
     // mouse events
     if (!m_displayedItems->HasCapture()) {
+      EndDragImage();
       wxString dragImageLabel = m_displayedItems->GetItemText(evt.GetIndex());
       if (dragImageLabel.Length() > 15)
         dragImageLabel = dragImageLabel.Left(12) + wxS("...");
@@ -157,7 +169,8 @@ void TableOfContents::OnDragStart(wxListEvent &evt) {
                              wxPoint(-20 * GetContentScaleFactor(), -20 * GetContentScaleFactor()),
                              m_displayedItems);
     }
-    m_dragImage->Show();
+    if (m_dragImage != nullptr)
+      m_dragImage->Show();
 
     // For the visual feedback: How many toc items does the user drag?
     m_numberOfCaptionsDragged = 1;
@@ -192,12 +205,7 @@ void TableOfContents::OnDragStart(wxListEvent &evt) {
 void TableOfContents::OnMouseUp(wxMouseEvent &evt) {
   m_scrollUpTimer.Stop();
   m_scrollDownTimer.Stop();
-  if (m_dragImage != nullptr) {
-    m_dragImage->Hide();
-    m_dragImage->EndDrag();
-    delete m_dragImage;
-    m_dragImage = nullptr;
-  }
+  EndDragImage();
   int flags;
   m_dragStop = m_displayedItems->HitTest(evt.GetPosition(), flags, nullptr);
   m_dragStop = ClampDropIndex(m_dragStop, m_displayedItems->GetItemCount(),
@@ -230,10 +238,7 @@ void TableOfContents::OnSize(wxSizeEvent &event) {
 }
 
 TableOfContents::~TableOfContents() {
-  if (m_dragImage != nullptr) {
-    m_dragImage->EndDrag();
-    m_dragImage = nullptr;
-  }
+  EndDragImage();
 }
 
 void TableOfContents::UpdateStruct() {
@@ -343,8 +348,12 @@ void TableOfContents::UpdateDisplay() {
 
   std::vector<GroupCell *> displayedCells_dndOrder;
 
+  // All positions of a drag count the entries that are displayed, which the
+  // filter and the limit on the depth can make fewer than m_structure has.
+  const std::size_t displayed = m_displayedGroupCells.size();
   if ((m_dragStart >= 0) && (m_dragCurrentPos >= 0) &&
-      (m_dragStart != m_dragCurrentPos)) {
+      (m_dragStart != m_dragCurrentPos) &&
+      (static_cast<std::size_t>(m_dragStart) < displayed)) {
     // The dragged entry reads as nullptr if its cell was deleted (CellPtr), but
     // it may also be alive yet no longer in the worksheet tree; validate against
     // the live tree (address-only) before recording it (see OnMouseRightDown).
@@ -354,7 +363,7 @@ void TableOfContents::UpdateDisplay() {
 
     std::list<GroupCell *> m_draggedCells;
     std::list<GroupCell *> m_otherCells;
-    for (size_t i = 0; i < m_structure.size(); i++) {
+    for (size_t i = 0; i < displayed; i++) {
       if ((i >= static_cast<std::size_t>(m_dragStart)) && (i < static_cast<unsigned long>(m_dragStart) + m_numberOfCaptionsDragged))
         m_draggedCells.push_back(m_displayedGroupCells.at(i));
       else
@@ -363,7 +372,7 @@ void TableOfContents::UpdateDisplay() {
 
     m_dndEndCell = nullptr;
 
-    for (size_t index = 0; index < m_structure.size(); index++) {
+    for (size_t index = 0; index < displayed; index++) {
       if (index >= static_cast<std::size_t>(m_dragCurrentPos)) {
         m_dndEndCell = m_tree->get();
         if (m_otherCells.empty()) {
@@ -408,7 +417,12 @@ void TableOfContents::UpdateDisplay() {
     items.Add(TocEntryString(i));
   // Work around a wxWidgets bug: items==m_items_old if items is empty and
   // m_items_old isn't.
-  if ((items != m_items_old) || (items.GetCount() == 0)) {
+  // Folding a chapter without sub-chapters changes the color of its entry only.
+  std::vector<bool> folded;
+  folded.reserve(displayedCells_dndOrder.size());
+  for (const auto &i : displayedCells_dndOrder)
+    folded.push_back(i->GetHiddenTree() != nullptr);
+  if ((items != m_items_old) || (folded != m_folded_old) || (items.GetCount() == 0)) {
     // Delete superfluous items
     for (unsigned int i = m_displayedItems->GetItemCount();
          i > displayedCells_dndOrder.size(); i--)
@@ -434,6 +448,7 @@ void TableOfContents::UpdateDisplay() {
                                             i, wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT));
     }
     m_items_old = items;
+    m_folded_old = std::move(folded);
   }
 }
 
@@ -493,12 +508,14 @@ void TableOfContents::OnMouseRightDown(wxListEvent &event) {
   if (event.GetIndex() < 0)
     return;
   std::unique_ptr<wxMenu> popupMenu(new wxMenu());
-  // m_structure entries are CellPtrs, so a deleted cell already reads as nullptr
+  // m_displayedGroupCells, not m_structure: the filter and the limit on the
+  // depth leave entries out, so only the former counts as the list does. Its
+  // entries are CellPtrs, so a deleted cell already reads as nullptr
   // here. A cell may also still be alive but no longer part of the worksheet tree
   // (the TOC is only refreshed "when there is time"), so validate it against the
   // live tree - an address-only comparison - before recording it as the
   // right-clicked cell.
-  GroupCell *const clicked = m_structure[event.GetIndex()];
+  GroupCell *const clicked = GetCell(static_cast<std::size_t>(event.GetIndex()));
   GroupCell *const tocRoot = m_tree ? m_tree->get() : nullptr;
   m_cellRightClickedOn = (tocRoot && tocRoot->Contains(clicked)) ? clicked : nullptr;
 
@@ -565,7 +582,7 @@ void TableOfContents::OnMouseRightDown(wxListEvent &event) {
 
   wxMenu *tocLevelMenu = new wxMenu();
   tocLevelMenu->AppendRadioItem(EventIDs::popid_tocLevel1, _("1 Level"));
-  for(int i = 2; i < EventIDs::NumberOfTocLevels - 1; i++)
+  for(int i = 2; i < EventIDs::NumberOfTocLevels; i++)
     tocLevelMenu->AppendRadioItem(EventIDs::popid_tocLevel1 + i - 1,
                                   wxString::Format(_("%li Levels"), static_cast<long>(i)));
   tocLevelMenu->AppendRadioItem(EventIDs::popid_tocLevel1 +
