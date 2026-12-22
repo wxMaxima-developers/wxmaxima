@@ -151,8 +151,10 @@ bool MaximaEvaluator::QueryVariableValue() {
     return false;
 
   if (m_wxMaxima.m_varNamesToQuery.size() > 0) {
-    SendMaxima(wxS(":lisp-quiet (wx-query-variable \"") +
-               m_wxMaxima.m_varNamesToQuery.back() + wxS("\")\n"), false, true);
+    SendMaxima(wxS(":lisp-quiet (wx-query-variable ") +
+               // The name may come from the worksheet file or an AI client.
+               wxm::LispStringExpression(m_wxMaxima.m_varNamesToQuery.back()) +
+               wxS(")\n"), false, true);
     m_wxMaxima.m_varNamesToQuery.pop_back();
     return true;
   } else {
@@ -736,11 +738,10 @@ wxString MaximaEvaluator::CellIdConfigCommand(GroupCell *cell) {
     return wxEmptyString;
   m_lastSentCellId = cell->GetUUID();
 
-  // A UUID contains nothing that needs escaping, but it is put through the
-  // same escaping every other value bound for a Lisp string literal goes
-  // through rather than relying on that staying true.
-  return wxS(":lisp-quiet (setq *wx-cell-id* \"") +
-    m_wxMaxima.EscapeForLisp(m_lastSentCellId) + wxS("\")\n");
+  // A UUID we made contains nothing that needs escaping, but this one may
+  // have been read from the worksheet file, which can say anything.
+  return wxS(":lisp-quiet (setq *wx-cell-id* ") +
+    wxm::LispStringExpression(m_lastSentCellId) + wxS(")\n");
 }
 
 wxString MaximaEvaluator::LinelConfigCommand() const {
@@ -772,7 +773,7 @@ void MaximaEvaluator::SetupVariables() {
   // containing a quote produced a broken :lisp-quiet form.
   if (wxFileExists(m_wxMaxima.m_gnuplotcommand)) {
     SendMaxima(wxS("\n:lisp-quiet (setf $gnuplot_command ") +
-               wxm::MaximaStringLiteral(m_wxMaxima.m_gnuplotcommand) + wxS(")\n"));
+               wxm::LispStringExpression(m_wxMaxima.m_gnuplotcommand) + wxS(")\n"));
     wxLogMessage(_("Setting gnuplot_binary to %s"),
                  m_wxMaxima.m_gnuplotcommand);
   }

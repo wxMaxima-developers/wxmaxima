@@ -1044,6 +1044,17 @@ if(MAXIMA)
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check_maxima_spawn_count.cmake)
 endif()
 
+# Opens a worksheet whose watched variables, cell uuid and folder name contain
+# code, and fails if any of it is run.
+if(MAXIMA)
+    add_test(
+        NAME wxmaxima_worksheet_injection
+        COMMAND ${CMAKE_COMMAND}
+                -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+                -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_worksheet_injection.cmake)
+endif()
+
 # The LaTeX export compiled by real TeX engines (check-tex-export.cmake). Each
 # worksheet is evaluated and exported once (a fixture), then every engine
 # compiles the result; an engine that isn't installed skips its test, so on CI

@@ -1040,7 +1040,7 @@ void MaximaCommandMenus::HelpMenu(wxCommandEvent &event) {
       dlg->Show();
     }
   else if(event.GetId() == EventIDs::menu_help_demo_for_command){
-    m_wxMaxima.MenuCommand(wxS("demo(\"") + expr + wxS("\");"));
+    m_wxMaxima.MenuCommand(wxS("demo(") + wxm::MaximaStringLiteral(expr) + wxS(");"));
     }
   else if(event.GetId() == wxID_HELP){
     m_wxMaxima.ShowHelp(expr);
