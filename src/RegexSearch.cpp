@@ -27,6 +27,7 @@
 */
 
 #include "RegexSearch.h"
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <wx/log.h>
@@ -42,8 +43,8 @@ RegexSearch::Match RegexSearch::FindNext(const wxString &string, std::size_t sta
   Match retval;
   if(start >= string.Length())
     return retval;
-  wxString src = string.Right(string.Length() - start);
-  if(!Matches(src))
+  // "^" is the start of the whole text, not the place the search starts at.
+  if(!Matches(string.Mid(start), (start > 0) ? wxRE_NOTBOL : 0))
     return retval;
   std::size_t matchstart;
   std::size_t length;
@@ -59,18 +60,19 @@ RegexSearch::Match RegexSearch::Replace(wxString *string, std::size_t start, con
   Match retval;
   if(start >= string->Length())
     return retval;
-  wxString src = string->Right(string->Length() - start);
-  if(!Matches(src))
+  wxString src = string->Mid(start);
+  if(!Matches(src, (start > 0) ? wxRE_NOTBOL : 0))
     return retval;
   std::size_t matchstart;
   std::size_t length;
   GetMatch(&matchstart, &length, 0);
-  wxRegEx::Replace(&src, replacement, 1);
   if(matchstart != 0)
     return retval;
+  const std::size_t behindMatch = src.Length() - length;
+  wxRegEx::Replace(&src, replacement, 1);
   *string = string->Left(start) + src;
-  retval.SetStart(start + matchstart);
-  retval.SetLength (length);
+  retval.SetStart(start);
+  retval.SetLength(src.Length() - behindMatch);
   return retval;
 }
 
@@ -84,18 +86,22 @@ RegexSearch::Match RegexSearch::FindNext_Reverse(const wxString &string, std::si
 {
   wxLogNull suppress;
   Match retval;
-  std::size_t matchstart;
-  std::size_t length;
-  wxString src = string.Left(start);
+  start = std::min(start, string.Length());
+  // "$" is the end of the whole text, not the place the search starts at.
+  const int endFlag = (start < string.Length()) ? wxRE_NOTEOL : 0;
   std::size_t offset = 0;
   // We want to find the last match before start.
-  while(Matches(src))
+  while((offset < start) &&
+        Matches(string.Mid(offset, start - offset),
+                ((offset > 0) ? wxRE_NOTBOL : 0) | endFlag))
     {
+      std::size_t matchstart;
+      std::size_t length;
       GetMatch(&matchstart, &length, 0);
       retval.SetStart(offset + matchstart);
       retval.SetLength(length);
-      src = src.Right(src.Length() - matchstart - length);
-      offset += matchstart + length;
+      // A regex like "x*" matches the empty string: go on nevertheless.
+      offset += matchstart + std::max<std::size_t>(length, 1);
     }
   return retval;
 }

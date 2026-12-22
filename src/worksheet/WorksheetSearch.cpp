@@ -205,13 +205,18 @@ SearchTarget FindNextTarget(GroupCell *tree, GroupCell *last,
       return target;
     }
 
+    // Having come round to the start group we have searched it once more: the
+    // part of it that lies behind the start (in the search direction) hadn't
+    // been looked at yet. If its editor was the start, not finding anything
+    // had moved its cursor to the end the search came in from.
+    const bool cameRound = wrappedSearch && (pos == startGroup);
     GroupCell *nextPos = down ? pos->GetNext() : pos->GetPrevious();
     if (!nextPos && !wrappedSearch) {
       wrappedSearch = true;
       nextPos = down ? tree : last;
     }
 
-    if (!nextPos || (nextPos == startGroup && wrappedSearch))
+    if (!nextPos || cameRound)
       done = true;
 
     pos = nextPos;

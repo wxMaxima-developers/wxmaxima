@@ -5321,15 +5321,19 @@ bool EditorCell::FindNext(wxString str, const bool &down,
       if (down)
         {
           start = SelectionLeft() + 1;
-          if(start >= m_text.Length())
+          if(start >= m_text.Length()) {
+            CursorPosition(0);
             return false;
+          }
         }
       else
         {
           if(SelectionLeft() > 0)
             start = SelectionLeft() - 1;
-          else
+          else {
+            CursorPosition(m_text.Length());
             return false;
+          }
         }
     } else {
       // The search expression itself changed -- e.g. the user typed another
@@ -5399,47 +5403,28 @@ bool EditorCell::FindNext_RegEx(const wxString& str, const bool &down) {
 
   // If this cell is already active we might already be at a suitable
   // start position for the search or within a search.
+  bool atEmptyMatch = false;
   if (IsActive()) {
     // If the last search already has marked a match for our word we want
-    // to search for the next match.
-    RegexSearch::Match selMatch = regexSearch.FindNext(GetSelectionString(), 0);
-    if (selMatch.Found() && selMatch.GetStart() == 0 && selMatch.GetEnd() == GetSelectionString().Length()) {
-      if (down)
-        start = SelectionLeft() + 1;
-      else
-        {
-          if(SelectionRight() == 0)
-            return false;
-          start = SelectionRight() - 1;
-        }
-      if(start >= m_text.Length())
-        return false;
-    } else {
-      // We are at the start of a match, but the search expression has changed
-      if (SelectionStart() > 0) {
-        if (down)
-          start = SelectionLeft() + 1;
-        else
-          {
-            if(SelectionRight() == 0)
-              return false;
-            start = SelectionRight() - 1;
-          }
-        if(start >= m_text.Length())
-          return false;
-      } else {
-        if (down)
-          start = SelectionLeft();
-        else
-          start = SelectionRight();
-      }
-    }
+    // to search for the next match. If not, the search expression has changed
+    // (or the user has moved the cursor), and the place we are at counts.
+    const wxString selected = GetSelectionString();
+    const RegexSearch::Match selMatch = regexSearch.FindNext(selected, 0);
+    const bool atMatch = selMatch.Found() && (selMatch.GetStart() == 0) &&
+      (selMatch.GetEnd() == selected.Length());
+    start = (down == atMatch) ? SelectionRight() : SelectionLeft();
+    atEmptyMatch = !SelectionActive();
   }
 
-  if (down)
-    match =  regexSearch.FindNext(text, start);
-  else
-    match =  regexSearch.FindNext_Reverse(text, start);
+  if (down) {
+    match = regexSearch.FindNext(text, start);
+    // Something like "x*" matches the empty string wherever we are. Without
+    // going on from there we would never get anywhere.
+    if (atEmptyMatch && match.Found() && (match.GetLength() == 0) &&
+        (static_cast<size_t>(match.GetStart()) == start) && (start > 0))
+      match = regexSearch.FindNext(text, start + 1);
+  } else
+    match = regexSearch.FindNext_Reverse(text, start);
   if(match.Found())
     {
       SetSelection(match.GetStart(), match.GetEnd());
@@ -5537,6 +5522,7 @@ bool EditorCell::ReplaceSelection_RegEx(const wxString &oldStr,
   match =  regexSearch.Replace(&text, start, newString);
   if(!match.Found())
     return false;
+  m_containsChanges = true;
   m_text = std::move(text);
   CursorPosition(match.GetEnd());
 

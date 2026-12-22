@@ -6979,7 +6979,10 @@ void Worksheet::Replace(const wxString &oldString, const wxString &newString,
   if (!GetActiveCell())
     return;
 
-  if (GetActiveCell()->ReplaceSelection(oldString, newString, false,
+  // Without a match selected there is nothing to replace yet, while
+  // ReplaceSelection() would insert the new text at the cursor.
+  if (GetActiveCell()->SelectionActive() &&
+      GetActiveCell()->ReplaceSelection(oldString, newString, false,
                                         ignoreCase)) {
     SetSaved(false);
     GroupCell *group = GetActiveCell()->GetGroup();

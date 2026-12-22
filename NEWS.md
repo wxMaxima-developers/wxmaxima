@@ -71,6 +71,16 @@
   - "Comment selection" works for a selection made from right to left, too.
   - Tab selects the next `<template>` of a command even if it isn't right at
     the cursor.
+- Fixes to "Find and Replace":
+  - After the last match in a cell the search goes on with the matches
+    before the place it started at, instead of saying there are none.
+  - Searching upwards for a regular expression that can match nothing at
+    all, like `x*`, no longer hangs wxMaxima.
+  - Repeated searches for a regular expression no longer find the rest of
+    the match they just found, or miss a match right at the cursor; `^` and
+    `$` only match at the start and the end of a cell.
+  - Pressing "Replace" when no match is selected no longer inserts the new
+    text at the cursor.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
