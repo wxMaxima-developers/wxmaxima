@@ -2,6 +2,8 @@
 
 ## Fixes
 
+- Pasting a list from Google Docs or Word no longer puts each bullet on a line
+  of its own.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
