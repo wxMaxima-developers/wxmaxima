@@ -24,8 +24,10 @@
   replaced (EditorCell::GetIndentDepth()) returned.
 */
 
-#define CATCH_CONFIG_MAIN
 #include "CodeIndentation.h"
+
+// Not CATCH_CONFIG_MAIN: see test_UrlDetection.cpp
+#define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 
 using wxm::CodeIndentation;
@@ -74,3 +76,5 @@ SCENARIO("Asking for one position after the other gives the same as starting ane
     CHECK(resumed.DepthAt(position) == CodeIndentation(code).DepthAt(position));
   }
 }
+
+int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }
