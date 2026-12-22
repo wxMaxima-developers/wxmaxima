@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- Security: opening a prepared .wxmx file could run arbitrary code, without
+  anything being evaluated. The names of the variables the file watches went
+  to Maxima without their quotes being escaped, and so did the name of the
+  file and its folder.
+
 - A selection in text Maxima printed (for example the progress messages of
   `lsquares_estimates_approximate()`) is highlighted again. Such text named
   the worksheet's first cell as the cell it belonged to, so its highlight

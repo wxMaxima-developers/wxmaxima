@@ -206,6 +206,34 @@ SCENARIO("File names are quoted for Maxima") {
   }
 }
 
+SCENARIO("Texts are made safe for a :lisp command") {
+  using wxm::LispStringExpression;
+  GIVEN("an ordinary text") {
+    THEN("it is a string literal, whatever else it contains") {
+      CHECK(LispStringExpression(wxEmptyString) == wxS("\"\""));
+      CHECK(LispStringExpression(wxS("$x")) == wxS("\"$x\""));
+      CHECK(LispStringExpression(wxString::FromUTF8("\xc3\xa4 ~a")) ==
+            wxString::FromUTF8("\"\xc3\xa4 ~a\""));
+    }
+  }
+  GIVEN("a text containing a quote or a backslash") {
+    THEN("it can't end the string") {
+      CHECK(LispStringExpression(wxS("x\" (quit) \"")) ==
+            wxS("\"x\\\" (quit) \\\"\""));
+      CHECK(LispStringExpression(wxS("a\\\"b")) == wxS("\"a\\\\\\\"b\""));
+    }
+  }
+  GIVEN("a text containing line breaks") {
+    THEN("the command still is a single line") {
+      CHECK(LispStringExpression(wxS("a\nb\"\r\n")) ==
+            wxS("(concatenate 'string \"a\" (string (code-char 10)) \"b\\\"\""
+                " (string (code-char 13)) (string (code-char 10)))"));
+      CHECK(LispStringExpression(wxS("\n")) ==
+            wxS("(concatenate 'string (string (code-char 10)))"));
+    }
+  }
+}
+
 SCENARIO("Files dropped onto the worksheet") {
   using wxm::ClassifyDroppedFile;
   using wxm::FileDropAction;
