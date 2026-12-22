@@ -109,17 +109,8 @@ MaximaTokenizer::MaximaTokenizer(const wxString &commands,
 
       int commentDepth = 0;
       while (it < commands.end()) {
-        // Handle escaped chars
-        if (*it == '\\') {
-          token += *it;
-          ++it;
-          if (it < commands.end()) {
-            token += *it;
-            ++it;
-          }
-          continue;
-        }
-
+        // No special case for a backslash: Maxima knows no escaping inside of
+        // comments, so a comment that ends in "\*/" does end there.
         wxString::const_iterator it3(it);
         if (it3 < commands.end())
           ++it3;
@@ -258,11 +249,13 @@ MaximaTokenizer::MaximaTokenizer(const wxString &commands,
     if (m_plusSigns.Contains(Ch)) {
       wxString token = "+";
       m_tokens.emplace_back(token);
+      ++it;
       continue;
     }
     if (m_minusSigns.Contains(Ch)) {
       wxString token = "-";
       m_tokens.emplace_back(token);
+      ++it;
       continue;
     }
     // A tab is always its own single-character token -- like a newline, never

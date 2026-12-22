@@ -32,6 +32,122 @@
 #include "MaximaTokenizer.h"
 #include <algorithm>
 
+namespace {
+//! The position behind the "|"- or "\""-delimited text that starts at pos.
+std::size_t SkipLispQuoted(const wxString &text, std::size_t pos) {
+  const wxUniChar delimiter = text[pos];
+  for (++pos; pos < text.Length(); ++pos) {
+    if (text[pos] == wxS('\\'))
+      ++pos;
+    else if (text[pos] == delimiter)
+      return pos + 1;
+  }
+  return text.Length();
+}
+
+//! Skips whitespace and comments: "; ..." and the nestable "#| ... |#".
+std::size_t SkipLispWhitespace(const wxString &text, std::size_t pos) {
+  const std::size_t len = text.Length();
+  while (pos < len) {
+    if (wxIsspace(text[pos]))
+      ++pos;
+    else if (text[pos] == wxS(';')) {
+      while ((pos < len) && (text[pos] != wxS('\n')))
+        ++pos;
+    } else if ((text[pos] == wxS('#')) && (pos + 1 < len) &&
+               (text[pos + 1] == wxS('|'))) {
+      int depth = 1;
+      pos += 2;
+      while ((pos < len) && (depth > 0)) {
+        const wxUniChar next = (pos + 1 < len) ? text[pos + 1] : wxUniChar(' ');
+        if ((text[pos] == wxS('|')) && (next == wxS('#'))) {
+          --depth;
+          pos += 2;
+        } else if ((text[pos] == wxS('#')) && (next == wxS('|'))) {
+          ++depth;
+          pos += 2;
+        } else
+          ++pos;
+      }
+    } else
+      break;
+  }
+  return std::min(pos, len);
+}
+
+/*! Where the Lisp form that starts at pos ends.
+
+  Follows Lisp's reader as far as finding the end needs it: parentheses inside
+  of strings, |symbols|, comments and character literals like "#\(" don't
+  count, and what a prefix (', `, ",", ",@", "#'", "#+feature") is applied to
+  belongs to the prefix's form.
+
+  \param pos The first character of the form, see SkipLispWhitespace().
+  \return The position behind the form, or the text's length if the form is
+  incomplete. Always bigger than pos.
+*/
+std::size_t LispFormEnd(const wxString &text, std::size_t pos) {
+  const std::size_t len = text.Length();
+  int depth = 0;
+  // How many more forms a prefix we have seen outside of any list needs.
+  int formsNeeded = 1;
+  while (pos < len) {
+    pos = SkipLispWhitespace(text, pos);
+    if (pos >= len)
+      break;
+    const wxUniChar c = text[pos];
+    const wxUniChar next = (pos + 1 < len) ? text[pos + 1] : wxUniChar(' ');
+
+    // Prefixes: they don't complete a form.
+    if ((c == wxS('\'')) || (c == wxS('`')) || (c == wxS(','))) {
+      pos += ((c == wxS(',')) && (next == wxS('@'))) ? 2 : 1;
+      continue;
+    }
+    if ((c == wxS('#')) && (next == wxS('\''))) {
+      pos += 2;
+      continue;
+    }
+    if ((c == wxS('#')) && ((next == wxS('+')) || (next == wxS('-')))) {
+      if (depth == 0)
+        ++formsNeeded; // the feature and the form that depends on it
+      pos += 2;
+      continue;
+    }
+
+    if (c == wxS('(')) {
+      ++depth;
+      ++pos;
+      continue;
+    }
+    if (c == wxS(')')) {
+      ++pos;
+      --depth;
+    } else if (c == wxS('"'))
+      pos = SkipLispQuoted(text, pos);
+    else {
+      // A number, a symbol, a character literal, or the "#" of a "#(...)".
+      if ((c == wxS('#')) && (next == wxS('\\')))
+        pos = std::min(pos + 3, len);
+      while ((pos < len) && !wxIsspace(text[pos]) &&
+             (wxString(wxS("()\"';`,")).Find(text[pos]) == wxNOT_FOUND)) {
+        if (text[pos] == wxS('|'))
+          pos = SkipLispQuoted(text, pos);
+        else
+          pos = std::min(pos + ((text[pos] == wxS('\\')) ? 2 : 1), len);
+      }
+      // "#(1 2)", "#S(...)", "#2A(...)", "#p\"...\"": what follows belongs to
+      // the "#"
+      if ((c == wxS('#')) && (next != wxS('\\')) && (pos < len) &&
+          ((text[pos] == wxS('(')) || (text[pos] == wxS('"'))))
+        continue;
+    }
+    if ((depth <= 0) && (--formsNeeded <= 0))
+      return pos;
+  }
+  return len;
+}
+} // namespace
+
 bool EvaluationQueue::Empty() const {
   return (m_queue.empty()) && (m_commands.empty());
 }
@@ -63,10 +179,8 @@ bool EvaluationQueue::IsInQueue(GroupCell *gr) const {
 
 void EvaluationQueue::Remove(GroupCell *gr) {
   bool removeFirst = IsLastInQueue(gr);
-  auto pos = std::ranges::find_if(m_queue,
-                                   [gr](const QueuedCell &qc) { return qc.cell == gr; });
-  if (pos != m_queue.end())
-    m_queue.erase(pos);
+  // A cell can have been queued more than once.
+  std::erase_if(m_queue, [gr](const QueuedCell &qc) { return qc.cell == gr; });
   m_size = m_queue.size();
   if (removeFirst) {
     m_commands.clear();
@@ -188,54 +302,18 @@ void EvaluationQueue::ProduceNextCommand() {
     // In lisp mode each top-level form is its OWN command: maxima's lisp REPL
     // prints a prompt after EVERY form, so bundling several forms into one send
     // would make the queue over-advance (one RemoveFirst per prompt) and desync
-    // the lisp/maxima mode for the cells that follow. Peel off one balanced
-    // parenthesized form (honoring strings, "#\c" char literals and ";" line
-    // comments, inside which parentheses do not count).
+    // the lisp/maxima mode for the cells that follow. LispFormEnd() finds where
+    // Lisp's reader would end the first of them.
     if (m_pendingConfig->InLispMode()) {
       const wxString &text = m_pendingText;
       const std::size_t len = text.Length();
-      std::size_t i = 0;
-      while ((i < len) && wxIsspace(text[i]))
-        ++i;
-      if (i >= len) { // only whitespace left
+      const std::size_t i = SkipLispWhitespace(text, 0);
+      if (i >= len) { // only whitespace and comments left
         m_cellConsumedChars += static_cast<long>(len);
         m_pendingText.Clear();
         return;
       }
-      std::size_t j = i;
-      if (text[j] == wxS('(')) {
-        int depth = 0;
-        bool inString = false;
-        for (; j < len; ++j) {
-          const wxChar c = text[j];
-          if (inString) {
-            if (c == wxS('\\')) { ++j; continue; }
-            if (c == wxS('"')) inString = false;
-            continue;
-          }
-          if (c == wxS('"')) { inString = true; continue; }
-          if (c == wxS(';')) { // lisp line comment
-            while ((j < len) && (text[j] != wxS('\n')))
-              ++j;
-            if (j >= len) break;
-            continue;
-          }
-          if ((c == wxS('#')) && (j + 1 < len) && (text[j + 1] == wxS('\\'))) {
-            j += 2; // skip a "#\c" character literal
-            continue;
-          }
-          if (c == wxS('('))
-            ++depth;
-          else if (c == wxS(')')) {
-            --depth;
-            if (depth <= 0) { ++j; break; }
-          }
-        }
-      } else {
-        // A bare atom/symbol (rare): read up to the next whitespace.
-        while ((j < len) && !wxIsspace(text[j]))
-          ++j;
-      }
+      const std::size_t j = LispFormEnd(text, i);
       wxString form = m_pendingText.SubString(i, j - 1);
       form.Trim(true).Trim(false);
       const long start = m_cellConsumedChars + static_cast<long>(i);

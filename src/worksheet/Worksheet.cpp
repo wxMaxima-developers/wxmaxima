@@ -5551,17 +5551,17 @@ void Worksheet::AddSectionToEvaluationQueue(GroupCell *start) {
 
 void Worksheet::AddRestToEvaluationQueue() {
   GroupCell *start = {};
-  if (HasCellsSelected())
-    start = GetDocumentCellPointers().GetSelectionStart()->GetGroup();
-
   if (GetActiveCell())
-    start = GetActiveCell()->GetGroup()->GetPrevious();
-
-  if (!start)
-    start = GetHCaret();
-
-  if (start)
-    start = start->GetNext();
+    // The cell the cursor is in counts as part of the rest
+    start = GetActiveCell()->GetGroup();
+  else {
+    if (HasCellsSelected())
+      start = GetDocumentCellPointers().GetSelectionStart()->GetGroup();
+    else
+      start = GetHCaret();
+    // No cell above the cursor: it is at the top of the document
+    start = start ? start->GetNext() : GetTree();
+  }
 
   if (!start)
     return;
@@ -5592,9 +5592,8 @@ void Worksheet::AddDocumentTillHereToEvaluationQueue() {
   if (!stop) {
     if (!GetActiveCell())
       return;
-    stop = GetActiveCell()->GetGroup();
-    if (stop->GetPrevious())
-      stop = stop->GetPrevious();
+    // Nothing (a nullptr) if the cursor is in the first cell
+    stop = GetActiveCell()->GetGroup()->GetPrevious();
   }
 
   if (!stop)

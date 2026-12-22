@@ -602,8 +602,9 @@ void MaximaEvaluator::TriggerEvaluation() {
                                    _("Refusing to send cell to maxima: ") +
                                    parenthesisError + wxS("\n"));
       cell->SetType(MC_TYPE_ERROR);
-      tmp->SetOutput(std::move(cell));
-      m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
+      // Appended, so the output of the cell's earlier statements stays.
+      tmp->AppendOutput(std::move(cell));
+      m_wxMaxima.GetWorksheet()->RequestRecalculation(tmp);
       m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
       // index counts the characters of the command, which needn't start
       // where the cell does (GH #289): convert it to a position in the cell.
@@ -629,8 +630,11 @@ void MaximaEvaluator::TriggerEvaluation() {
 
       m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
       m_wxMaxima.GetWorksheet()->RequestRedraw();
+      // AbortOnError() empties the evaluation queue if that is what the user
+      // wants. If it isn't, only the command that can't be sent is skipped.
       if (!AbortOnError()) {
         m_wxMaxima.m_outputCellsFromCurrentCommand = 0;
+        m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
         TriggerEvaluation();
       }
       m_wxMaxima.GetWorksheet()->SetActiveCell(tmp->GetEditable());
