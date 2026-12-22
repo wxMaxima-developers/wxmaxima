@@ -266,9 +266,9 @@ SCENARIO("The diff viewer marks cells that differ in more than their text") {
     return std::vector<std::pair<wxString, wxString>>{
       {wxS("attachments/1/data.csv"), csv},
       {wxS("image1.svg"),
-       wxString::Format(wxS("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" "
-                            "height=\"10\"><rect width=\"%d\" height=\"5\"/></svg>"),
-                        width)}};
+       wxString(wxS("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" "
+                    "height=\"10\"><rect width=\""))
+         << width << wxS("\" height=\"5\"/></svg>")}};
   };
   wxArrayString files;
   WHEN("the attached file, the image and a cell's type differ") {
