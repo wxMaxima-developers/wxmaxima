@@ -371,6 +371,10 @@ void GroupCell::AppendOutput(std::unique_ptr<Cell> &&cell) {
     return;
   // Only walks the cells that are new
   Cell *const newLast = cell->last();
+  // The output is this group's, whichever group it was made for: the
+  // worksheet looks a selected cell's group up to know where to draw its
+  // highlight.
+  cell->SetGroupList(this);
   if (!m_output) {
     m_output = std::move(cell);
     UpdateCellsInGroup();

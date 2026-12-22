@@ -93,6 +93,23 @@ wxString WhyFileCannotBeOpened(const wxString &file);
 */
 wxString MaximaStringLiteral(const wxString &str);
 
+/*! A Lisp expression that evaluates to str, for use in a `:lisp-quiet` command
+
+  Everything that isn't a constant and goes into a `:lisp` command has to pass
+  through this: file names, and whatever was read from a worksheet. A variable
+  name from a .wxmx once was pasted between plain quotes, so a name containing
+  a quote ended the string and the rest of it ran as Lisp code as soon as the
+  worksheet was opened.
+
+  Escaping the quotes and backslashes isn't enough: Maxima reads a `:lisp`
+  command up to the end of the line, string or not, and takes what follows
+  for ordinary Maxima input. Lisp strings know no escape sequence for a line
+  break, so a text containing control characters becomes a
+  `(concatenate 'string ...)` that adds them by their code. Everything else
+  is a plain string literal.
+*/
+wxString LispStringExpression(const wxString &str);
+
 /*! The write_data() command the "Export Matrix/List to CSV" wizards send
 
   \p data is Maxima code naming what to write, \p separator the separator
