@@ -115,10 +115,9 @@ bool Svgout::Layout() {
   return true;
 }
 
-const wxDataFormat Svgout::m_svgFormat(wxS("image/svg+xml"));
 
 std::unique_ptr<wxCustomDataObject> Svgout::GetDataObject() {
-  return m_cmn.GetDataObject(m_svgFormat);
+  return m_cmn.GetDataObject(GetDataFormat());
 }
 
-bool Svgout::ToClipboard() { return m_cmn.ToClipboard(m_svgFormat); }
+bool Svgout::ToClipboard() { return m_cmn.ToClipboard(GetDataFormat()); }

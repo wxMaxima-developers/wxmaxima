@@ -345,6 +345,13 @@ public:
       m_loadImageTask->Wait();
     return IsSvg();}
 
+  /*! The SVG source of this image, uncompressed
+
+    Empty if this isn't an SVG image or its data can't be decompressed.
+    Lets programs that take vector graphics get the original, scalable plot.
+  */
+  std::string SvgText() const;
+
   //! The tooltip to use wherever an image that's not Ok is shown.
   static const wxString GetBadImageToolTip();
 

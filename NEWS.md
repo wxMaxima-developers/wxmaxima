@@ -322,6 +322,9 @@
 
 ## New
 
+- Copying a scalable (SVG) plot now offers the original SVG on the
+  clipboard, next to the bitmap, so programs that take vector graphics get
+  the plot that scales.
 - Text cells, titles and headings can have colored text: the new "Text
   color" toolbar button colors the selection (or what is typed next); its
   arrow chooses a preset color, any other color, or "Automatic" (the color

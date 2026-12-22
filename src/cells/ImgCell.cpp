@@ -316,13 +316,7 @@ void ImgCell::DrawBoundingBox(wxDC &WXUNUSED(dc), bool WXUNUSED(all)) {
 }
 
 bool ImgCell::CopyToClipboard() const {
-  wxASSERT_MSG(!wxTheClipboard->IsOpened(),
-               _("Bug: The clipboard is already opened"));
-  if (wxTheClipboard->Open()) {
-    bool res = wxTheClipboard->SetData(
-                                       new wxBitmapDataObject(m_image->GetUnscaledBitmap()));
-    wxTheClipboard->Close();
-    return res;
-  }
-  return false;
+  if (!m_image)
+    return false;
+  return ImageToClipboard(*m_image);
 }

@@ -30,6 +30,7 @@
 #include <algorithm>
 
 #include "test_ImgCell.h"
+#include "graphical_io/SVGout.h"
 #include "FontAttribs.cpp"
 #include "SvgSize.cpp"
 #include "AttachmentSource.cpp"
@@ -220,12 +221,14 @@ SCENARIO("A masked image stays transparent when drawn like ImgCell draws it") {
 
 //! A 40x20 SVG with a red 20x10 rectangle in its middle, gzipped like the
 //! .svgz images a .wxm file embeds.
+static const char redRectSvg[] =
+  "<?xml version=\"1.0\"?>\n"
+  "<svg width=\"40\" height=\"20\" viewBox=\"0 0 40 20\" "
+  "xmlns=\"http://www.w3.org/2000/svg\">"
+  "<rect x=\"10\" y=\"5\" width=\"20\" height=\"10\" fill=\"#ff0000\"/></svg>";
+
 static wxMemoryBuffer RedRectSvgz() {
-  const char svg[] =
-    "<?xml version=\"1.0\"?>\n"
-    "<svg width=\"40\" height=\"20\" viewBox=\"0 0 40 20\" "
-    "xmlns=\"http://www.w3.org/2000/svg\">"
-    "<rect x=\"10\" y=\"5\" width=\"20\" height=\"10\" fill=\"#ff0000\"/></svg>";
+  const auto &svg = redRectSvg;
   wxMemoryOutputStream mstream;
   {
     wxZlibOutputStream zstream(mstream, wxZ_BEST_COMPRESSION, wxZLIB_GZIP);
@@ -328,6 +331,54 @@ SCENARIO("An SVG image is drawn at its own size, and re-rendered when zoomed") {
 // wxplot_scale: wxMaxima shows a plot larger or smaller by a factor the user
 // chose. It applies after the image was fitted into the window, so a plot
 // can be made wider than the window.
+//! The bytes a data object offers in format, empty if it offers none
+static std::string ClipboardBytes(const wxDataObject &data,
+                                  const wxDataFormat &format) {
+  if (!data.IsSupported(format))
+    return {};
+  std::string bytes(data.GetDataSize(format), '\0');
+  if (!bytes.empty() && !data.GetDataHere(format, bytes.data()))
+    return {};
+  return bytes;
+}
+
+SCENARIO("Copying a scalable plot offers the original SVG next to the bitmap") {
+  Configuration config;
+  config.SetCanvasSize(wxSize(2000, 2000));
+  GIVEN("an .svgz image") {
+    Image image(&config, RedRectSvgz(), wxS("svgz"));
+    WHEN("it is put on the clipboard") {
+      std::unique_ptr<wxDataObject> data = ImgCellBase::ClipboardDataObject(image);
+      REQUIRE(data);
+      THEN("a bitmap is offered, and preferred, as before") {
+        CHECK(data->IsSupported(wxDF_BITMAP));
+        CHECK(data->GetPreferredFormat() == wxDataFormat(wxDF_BITMAP));
+      }
+      THEN("the SVG is offered unchanged, uncompressed") {
+        CHECK(ClipboardBytes(*data, Svgout::GetDataFormat()) ==
+              std::string(redRectSvg));
+      }
+    }
+  }
+  GIVEN("a PNG image") {
+    wxImage red(4, 4);
+    red.SetRGB(wxRect(0, 0, 4, 4), 255, 0, 0);
+    wxMemoryOutputStream out;
+    REQUIRE(red.SaveFile(out, wxBITMAP_TYPE_PNG));
+    wxMemoryBuffer png;
+    png.AppendData(out.GetOutputStreamBuffer()->GetBufferStart(), out.GetSize());
+    Image image(&config, png, wxS("png"));
+    WHEN("it is put on the clipboard") {
+      std::unique_ptr<wxDataObject> data = ImgCellBase::ClipboardDataObject(image);
+      REQUIRE(data);
+      THEN("only the bitmap is offered, no SVG") {
+        CHECK(data->IsSupported(wxDF_BITMAP));
+        CHECK(!data->IsSupported(Svgout::GetDataFormat()));
+      }
+    }
+  }
+}
+
 SCENARIO("An image's user scale applies after fitting it into the window") {
   Configuration config;
   config.SetCanvasSize(wxSize(2000, 2000));

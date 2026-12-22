@@ -60,7 +60,12 @@ public:
   std::unique_ptr<wxCustomDataObject> GetDataObject();
 
   //! The clipboard format SVG data is offered in
-  static const wxDataFormat &GetDataFormat() { return m_svgFormat; }
+  static const wxDataFormat &GetDataFormat() {
+    // Inline, so that the image cells can offer SVG without linking the
+    // SVG renderer.
+    static const wxDataFormat svgFormat(wxS("image/svg+xml"));
+    return svgFormat;
+  }
 
 private:
   std::unique_ptr<Cell> m_tree;
@@ -78,7 +83,6 @@ private:
   wxString m_CWD;
 
   bool Layout();
-  static const wxDataFormat m_svgFormat;
 };
 
 #endif // SVGOUT_H

@@ -1260,19 +1260,32 @@ wxBitmap Image::SvgBitmapAt(wxSize size) {
   return bitmap;
 }
 
-const wxBitmapBundle &Image::SvgBundle() {
-  if (m_svgBundle.IsOk() || !IsSvg())
-    return m_svgBundle;
+std::string Image::SvgText() const {
+  if (m_loadImageTask)
+    m_loadImageTask->Wait();
+  if (!IsSvg())
+    return {};
+  // Every SVG is stored gzip-compressed (as .svgz), see IsSvg().
   wxMemoryInputStream istream(m_compressedImage.GetData(),
                               m_compressedImage.GetDataLen());
   wxZlibInputStream zstream(istream);
   if (!zstream.IsOk())
-    return m_svgBundle;
+    return {};
   wxMemoryOutputStream svg;
   zstream.Read(svg);
-  svg.PutC('\0');
+  std::string text(svg.GetLength(), '\0');
+  if (!text.empty())
+    svg.CopyTo(text.data(), text.size());
+  return text;
+}
+
+const wxBitmapBundle &Image::SvgBundle() {
+  if (m_svgBundle.IsOk() || !IsSvg())
+    return m_svgBundle;
+  const std::string svg = SvgText();
+  if (svg.empty())
+    return m_svgBundle;
   m_svgBundle = wxBitmapBundle::FromSVG(
-    static_cast<char *>(svg.GetOutputStreamBuffer()->GetBufferStart()),
-    wxSize(m_originalWidth, m_originalHeight));
+    svg.c_str(), wxSize(m_originalWidth, m_originalHeight));
   return m_svgBundle;
 }

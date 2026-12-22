@@ -32,6 +32,7 @@
 #include "CellPointers.h"
 #include "Image.h"
 #include "StringUtils.h"
+#include "graphical_io/SVGout.h"
 #include <wx/clipbrd.h>
 #include <wx/file.h>
 #include <wx/filename.h>
@@ -61,6 +62,45 @@ wxString ImgCellBase::UserScaleXMLFlags(double scale, bool fitToWindow) {
   if (scale != 1.0)
     return wxS(" scale=\"") + wxString::FromCDouble(scale) + wxS("\"");
   return wxEmptyString;
+}
+
+std::unique_ptr<wxDataObject> ImgCellBase::ClipboardDataObject(Image &image) {
+  auto data = std::make_unique<wxDataObjectComposite>();
+  const wxBitmap bitmap = image.GetUnscaledBitmap();
+  // The bitmap stays the preferred format: it is what copying an image used
+  // to offer alone, and what every program can paste.
+  data->Add(new wxBitmapDataObject(bitmap), true);
+#ifdef __WXQT__
+  // On wxQt a bitmap inside a composite reaches nobody (see
+  // LazyPngDataObject), so it gets PNG bytes, too.
+  if (bitmap.IsOk()) {
+    wxMemoryOutputStream png;
+    if (bitmap.ConvertToImage().SaveFile(png, wxBITMAP_TYPE_PNG)) {
+      auto *pngData = new wxCustomDataObject(wxDataFormat(wxS("image/png")));
+      std::string bytes(png.GetLength(), '\0');
+      png.CopyTo(bytes.data(), bytes.size());
+      pngData->SetData(bytes.size(), bytes.data());
+      data->Add(pngData);
+    }
+  }
+#endif
+  const std::string svg = image.SvgText();
+  if (!svg.empty()) {
+    auto *svgData = new wxCustomDataObject(Svgout::GetDataFormat());
+    svgData->SetData(svg.size(), svg.data());
+    data->Add(svgData);
+  }
+  return data;
+}
+
+bool ImgCellBase::ImageToClipboard(Image &image) {
+  wxASSERT_MSG(!wxTheClipboard->IsOpened(),
+               wxS("Bug: The clipboard is already opened"));
+  if (!wxTheClipboard->Open())
+    return false;
+  const bool res = wxTheClipboard->SetData(ClipboardDataObject(image).release());
+  wxTheClipboard->Close();
+  return res;
 }
 
 wxString ImgCellBase::ImageToRTF(Image &image) {

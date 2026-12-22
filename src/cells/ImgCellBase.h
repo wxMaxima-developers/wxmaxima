@@ -80,6 +80,17 @@ public:
   */
   static wxString ImageToRTF(Image &image);
 
+  /*! What copying an image puts on the clipboard
+
+    Always the bitmap. An SVG image (a scalable plot) is offered as
+    image/svg+xml, too, unchanged, so a program that takes vector graphics
+    gets the plot that scales instead of its rendering at one size.
+  */
+  static std::unique_ptr<wxDataObject> ClipboardDataObject(Image &image);
+
+  //! Puts ClipboardDataObject() on the clipboard
+  static bool ImageToClipboard(Image &image);
+
   friend class AnimationCell;
 
   /*! Writes the image to a file
