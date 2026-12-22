@@ -25,7 +25,8 @@
 
 #include "ProcStat.h"
 
-#define CATCH_CONFIG_MAIN
+// Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp for why.
+#define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 
 SCENARIO("A line of /proc/<pid>/stat is split into its fields") {
@@ -52,3 +53,5 @@ SCENARIO("Text that isn't such a line is refused") {
   CHECK(!wxm::ParseProcStat(wxS("1 (a) R")));
   CHECK(!wxm::ParseProcStat(wxS("1 (a) R 1 2 3 4")));
 }
+
+int main(int argc, char *argv[]) { return Catch::Session().run(argc, argv); }
