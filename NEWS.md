@@ -2,6 +2,17 @@
 
 ## Fixes
 
+- Fixes to editing cells:
+  - Typing after an undo no longer loses what was typed at the next undo,
+    skips a step or lets "Redo" overwrite the new text.
+  - Ctrl+Delete deletes the word after the cursor, not the one before it,
+    can be undone and respects a selection. Ctrl+Backspace at the start of
+    a cell no longer duplicates its text.
+  - Page Up and Page Down inside a long cell move by one page instead of to
+    its start or end.
+  - "Comment selection" works for a selection made from right to left, too.
+  - Tab selects the next `<template>` of a command even if it isn't right at
+    the cursor.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
