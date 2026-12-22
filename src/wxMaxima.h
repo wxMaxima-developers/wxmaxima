@@ -349,8 +349,6 @@ private:
 
   //! Is true if opening the file from the command line failed before updating the statusbar.
   bool m_openInitialFileError = false;
-  //! Escape strings into a format lisp accepts
-  wxString EscapeForLisp(wxString str);
   //! The number of Jiffies Maxima had used the last time we asked
   long long m_maximaJiffies_old = 0;
   //! The number of Jiffies the CPU had made the last time
