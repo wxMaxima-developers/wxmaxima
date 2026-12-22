@@ -48,7 +48,7 @@ public:
   std::unique_ptr<Cell> Copy(GroupCell *group) const override;
   const CellTypeInfo &GetInfo() override;
 
-  size_t GetInnerCellCount() const override { return 6; }
+  size_t GetInnerCellCount() const override { return 7; }
   Cell *GetInnerCell(size_t index) const override {
     switch (index) {
     case 0:
@@ -62,6 +62,8 @@ public:
     case 4:
       return m_under.get();
     case 5:
+      return m_linearUnder.get();
+    case 6:
       return m_close.get();
     default:
       return nullptr;
@@ -71,8 +73,9 @@ public:
   /*! ORDER MATTERS, and this is NOT the same set as GetInnerCellCount()/
     GetInnerCell() above: m_name (the "lim" label, index 0 there) is never
     part of the broken/linear draw sequence -- it's only ever drawn directly
-    by Draw() as part of the 2D "lim" + subscript rendering. The linear form
-    is "limit(", the base, ",", the "var->to" condition, ")", unconditionally.
+    by Draw() as part of the 2D "lim" + subscript rendering. Neither is m_under
+    (the "var->to" condition), which Maxima couldn't read: the linear form is
+    "limit(", the base, ",", m_linearUnder ("var,to" or "var,to,plus"), ")".
   */
   size_t GetBrokenCellCount() const override { return 5; }
   Cell *GetBrokenCell(size_t index) const override {
@@ -84,7 +87,7 @@ public:
     case 2:
       return m_comma.get();
     case 3:
-      return m_under.get();
+      return m_linearUnder.get();
     case 4:
       return m_close.get();
     default:
@@ -110,6 +113,12 @@ public:
 
 private:
   void MakeBreakUpCells() const override;
+  /*! What the linear form shows instead of m_under
+
+    A copy of m_under ("x->0+") that reads like the arguments of Maxima's
+    limit() command: "x,0,plus".
+  */
+  std::unique_ptr<Cell> MakeLinearUnder() const;
 
   // The pointers below point to inner cells and must be kept contiguous.
   // ** This is the draw list order. All pointers must be the same:
@@ -119,6 +128,7 @@ private:
   std::unique_ptr<Cell> m_base;
   mutable std::unique_ptr<Cell> m_comma;
   std::unique_ptr<Cell> m_under;
+  mutable std::unique_ptr<Cell> m_linearUnder;
   mutable std::unique_ptr<Cell> m_close;
   // The pointers above point to inner cells and must be kept contiguous.
 };

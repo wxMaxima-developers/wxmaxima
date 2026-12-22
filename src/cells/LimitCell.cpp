@@ -27,6 +27,7 @@
 #include "LimitCell.h"
 #include "TypstMarkup.h"
 #include "CellImpl.h"
+#include "CellList.h"
 #include "TextCell.h"
 
 LimitCell::LimitCell(GroupCell *group, Configuration *config,
@@ -64,12 +65,37 @@ void LimitCell::SetCurrentPoint(wxPoint point) const {
   m_base->SetCurrentPointDrawList(wxPoint(point.x + leftWidth, point.y));
 }
 
+std::unique_ptr<Cell> LimitCell::MakeLinearUnder() const {
+  const auto text = [this](const wxString &contents) {
+    return std::make_unique<TextCell>(GetGroup(), m_configuration, contents);
+  };
+  CellListBuilder<> linear;
+  bool arrowSeen = false;
+  for (const Cell &cell : OnList(m_under.get())) {
+    wxString contents = cell.ToString();
+    // TextCells end with a newline if the next cell starts a new line
+    contents.Trim();
+    if (!arrowSeen && (contents == wxS("->"))) {
+      arrowSeen = true;
+      linear.Append(text(wxS(",")));
+    } else if (arrowSeen && !cell.GetNext() &&
+               ((contents == wxS("+")) || (contents == wxS("-")))) {
+      // A one-sided limit
+      linear.Append(text(wxS(",")));
+      linear.Append(text((contents == wxS("+")) ? wxS("plus") : wxS("minus")));
+    } else
+      linear.Append(cell.Copy(GetGroup()));
+  }
+  return std::move(linear).TakeHead();
+}
+
 void LimitCell::MakeBreakUpCells() const {
   if (m_open)
     return;
   m_open = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS("limit("));
   static_cast<TextCell &>(*m_open).DontEscapeOpeningParenthesis();
   m_comma = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS(","));
+  m_linearUnder = MakeLinearUnder();
   m_close = std::make_unique<TextCell>(GetGroup(), m_configuration, wxS(")"));
 }
 
@@ -83,13 +109,11 @@ void LimitCell::Recalculate(AFontSize fontsize) const {
 
   changed |= RecalculateListIfAny(m_open, fontsize);
   changed |= RecalculateListIfAny(m_comma, fontsize);
+  changed |= RecalculateListIfAny(m_linearUnder, fontsize);
   changed |= RecalculateListIfAny(m_close, fontsize);
 
-  if (!IsBrokenIntoLines())
-    changed |= m_under->RecalculateList(
-        {MIN_LIMIT_FONT_SIZE, fontsize - LIMIT_FONT_SIZE_DECREASE});
-  else
-    changed |= m_under->RecalculateList(fontsize);
+  changed |= m_under->RecalculateList(
+      {MIN_LIMIT_FONT_SIZE, fontsize - LIMIT_FONT_SIZE_DECREASE});
 
   if (changed || NeedsRecalculation(fontsize)) {
     Cell::Recalculate(fontsize);

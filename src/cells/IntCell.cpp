@@ -318,7 +318,7 @@ wxString IntCell::ToOMML() const {
     retval += wxS("<m:sub>") + from + wxS("</m:sub>");
   if (to != wxEmptyString)
     retval += wxS("<m:sup>") + to + wxS("</m:sup>");
-  retval += wxS("<m:e><m:r>") + base + var + wxS("</m:r></m:e></m:nary>");
+  retval += wxS("<m:e>") + base + var + wxS("</m:e></m:nary>");
 
   return retval;
 }

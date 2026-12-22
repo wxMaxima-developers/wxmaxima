@@ -360,6 +360,8 @@ private:
   wxString m_oldFindString;
   //! This string allows us to detect when the string we search for has changed.
   int m_oldFindFlags = 0;
+  //! Was the last incremental search one for a regular expression?
+  bool m_oldFindRegex = false;
   //! On opening a new file we only need a new maxima process if the old one ever evaluated cells.
   bool m_hasEvaluatedCells = false;
   //! The number of output cells the current command has produced so far.

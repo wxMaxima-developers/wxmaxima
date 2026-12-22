@@ -84,7 +84,14 @@ const wxString chooseXML(wxS("<p print=\"no\"><f line=\"no\"><r><v>n</v></r>"
 SCENARIO("Copying output as text gives its command once") {
   struct Sample { wxString xml; wxString whole; wxString broken; };
   const Sample sample = GENERATE(
-    Sample{limitXML, wxS("limit(1/x,x,0)"), wxS("limit(1/x,x->0)")},
+    Sample{limitXML, wxS("limit(1/x,x,0)"), wxS("limit(1/x,x,0)")},
+    // As wxMathML.lisp sends a limit from above to -a+1, and one from below to 0
+    Sample{wxS("<lm><fnm>lim</fnm><mrow><mi>x</mi><mo>-></mo><mo>-</mo><mi>a</mi>"
+               "<mo>+</mo><mn>1</mn><mo>+</mo></mrow><mrow><mi>f</mi></mrow></lm>"),
+           wxS("limit(f,x,-a+1,plus)"), wxS("limit(f,x,-a+1,plus)")},
+    Sample{wxS("<lm><fnm>lim</fnm><mrow><mi>x</mi><mo>-></mo><mn>0</mn>"
+               "<mo>-</mo></mrow><mrow><mi>f</mi></mrow></lm>"),
+           wxS("limit(f,x,0,minus)"), wxS("limit(f,x,0,minus)")},
     Sample{sumXML, wxS("sum(k+1,k,1,n)"), wxS("sum(k+1,k,1,n)")},
     Sample{intXML, wxS("integrate(f,x,0,1)"), wxS("integrate(f,x,0,1)")},
     Sample{diffXML, wxS("'diff(f,x)"), wxS("diff(f,x,1)")});
@@ -176,6 +183,42 @@ SCENARIO("Every cell's Office maths and MathML is well-formed and complete") {
     auto group = MakeOutput(wxS("<hl boxname=\"a--b\"><r><v>x</v></r></hl>"));
     CHECK(IsWellFormed(group->GetOutput()->ListToMathML()));
   }
+}
+
+namespace {
+//! Is there an <m:r> that contains another element? A run may only hold text.
+bool HasElementInRun(const wxXmlNode *node) {
+  for (; node; node = node->GetNext()) {
+    if (node->GetType() != wxXML_ELEMENT_NODE)
+      continue;
+    if (node->GetName() == wxS("m:r"))
+      for (const wxXmlNode *child = node->GetChildren(); child; child = child->GetNext())
+        if (child->GetType() == wxXML_ELEMENT_NODE)
+          return true;
+    if (HasElementInRun(node->GetChildren()))
+      return true;
+  }
+  return false;
+}
+} // namespace
+
+SCENARIO("Office maths puts nothing but text into a run") {
+  const wxString xml = GENERATE(values<wxString>({
+    limitXML, sumXML, diffXML, intXML, chooseXML,
+    wxString(wxS("<v>x</v><fnm>+</fnm><f><r><v>a</v><fnm>+</fnm><n>1</n></r>"
+                 "<r><v>b</v></r></f>"))}));
+  INFO(xml);
+  auto group = MakeOutput(xml);
+  const wxString omml = group->GetOutput()->ListToOMML();
+  INFO(omml);
+  wxStringInputStream in(wxS("<x xmlns:m=\"m\">") + omml + wxS("</x>"));
+  wxXmlDocument doc;
+  REQUIRE(doc.Load(in));
+  CHECK(!HasElementInRun(doc.GetRoot()));
+  // Nor does the RTF that is made from it
+  const wxString rtf = group->GetOutput()->ListToRTF();
+  INFO(rtf);
+  CHECK(!rtf.Contains(wxS("{\\mr{")));
 }
 
 SCENARIO("A matrix is exported with the brackets it is shown with") {

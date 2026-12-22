@@ -451,6 +451,45 @@ SCENARIO("A click is in the selection where the highlight is") {
   }
 }
 
+SCENARIO("A draw parameter leaves the cursor behind it") {
+  const bool cursorJump = GENERATE(true, false);
+  CAPTURE(cursorJump);
+  g_cfg->CursorJump(cursorJump);
+  std::unique_ptr<GroupCell> owner;
+  // The blanks in front of the cursor are removed when a parameter is added
+  EditorCell *editor = ActiveEditor(owner, GC_TYPE_CODE, wxS("wxdraw2d(a=1   );"));
+  editor->SetCaretPosition(15);
+  editor->AddDrawParameter(wxS("b=2,\nc=3"));
+  const wxString text = editor->GetValue();
+  CAPTURE(text.ToStdString());
+  // Each line once, in order, and the next parameter follows the last one
+  wxString squeezed = text;
+  squeezed.Replace(wxS(" "), wxEmptyString);
+  CHECK(squeezed == wxS("wxdraw2d(a=1,\nb=2,\nc=3);"));
+  CHECK(editor->GetCaretPosition() ==
+        static_cast<size_t>(text.Find(wxS("c=3"))) + 3);
+  g_cfg->CursorJump(true);
+}
+
+SCENARIO("A copied selection contains no non-breakable spaces") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *editor = ActiveEditor(owner, GC_TYPE_CODE, wxS("a:\u00a01+\u00a02;"));
+  editor->SetSelection(1, 7);
+  CHECK(editor->ToString() == wxS(": 1+ 2"));
+  CHECK(editor->ToMatlab() == wxS(": 1+ 2"));
+  CHECK(editor->ToString(true) == wxS("a: 1+ 2;"));
+}
+
+SCENARIO("Adding to a tooltip shared with other cells keeps its text") {
+  static const wxString shared(wxS("Shared"));
+  GroupCell cell(g_cfg, GC_TYPE_CODE, wxS("a;"));
+  cell.SetToolTip(&shared);
+  cell.AddToolTip(wxS("First"));
+  cell.AddToolTip(wxS("Second"));
+  CHECK(cell.GetLocalToolTip() == wxS("Shared\nFirst\nSecond"));
+  CHECK(shared == wxS("Shared"));
+}
+
 SCENARIO("Redo with nothing to redo does not crash") {
   // History::GetState() does m_history.at(m_historyPosition); after a fresh start
   // (or right after typing) m_historyPosition == m_history.size(), so an

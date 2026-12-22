@@ -6406,6 +6406,13 @@ void Worksheet::DivideCell() {
   if (GetActiveCell()->CaretAtStart() || GetActiveCell()->CaretAtEnd())
     return;
 
+  // What is folded away below a heading belongs below its second half: the new
+  // cell would otherwise end up below the cells of the section, not above them.
+  if (parent->GetHiddenTree()) {
+    parent->Unfold();
+    FoldOccurred();
+  }
+
   parent->RemoveOutput();
   wxString newcellstring = GetActiveCell()->DivideAtCaret();
   parent->InputHeightChanged();

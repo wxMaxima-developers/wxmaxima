@@ -434,6 +434,15 @@ SCENARIO("Merging cells doesn't delete what is folded away below them") {
   }
 }
 
+SCENARIO("Dividing a folded heading keeps its cells below the second half") {
+  GroupCell *section = BuildFoldedSection();
+  g_ws->SetActiveCell(section->GetEditable());
+  section->GetEditable()->SetCaretPosition(2);
+  g_ws->DivideCell();
+  CHECK(CellTexts() == std::vector<wxString>{wxS("On"), wxS("e"), wxS("Sub"),
+                                             wxS("a:1$"), wxS("Two"), wxS("b:2$")});
+}
+
 SCENARIO("Converting a cell Maxima is working on doesn't duplicate it") {
   BuildTree({wxS("a:1$"), wxS("b:2$")});
   const auto before = CellTexts();

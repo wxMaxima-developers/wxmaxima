@@ -317,10 +317,12 @@ void EditorCell::AddDrawParameter(wxString param) {
     m_text.Right(m_text.Length() - CursorPosition());
   m_text = m_text.Left(CursorPosition());
   m_text.Trim();
-  if (commaNeededBefore) {
+  if (commaNeededBefore)
     m_text += wxS(",");
-    CursorMove(1);
-  }
+  // The parameter is appended to the text up to here, so the cursor has to stay
+  // at its end. ProcessNewline() leaves it at the start of the line if the user
+  // has switched off that the cursor jumps to the new line's indentation.
+  CursorPosition(m_text.Length());
 
   wxStringTokenizer lines(param, wxS("\n"), wxTOKEN_RET_EMPTY_ALL);
   while (lines.HasMoreTokens()) {
@@ -329,7 +331,7 @@ void EditorCell::AddDrawParameter(wxString param) {
     wxString line = lines.GetNextToken();
     line.Trim(false);
     m_text += line;
-    CursorMove(line.Length());
+    CursorPosition(m_text.Length());
   }
   m_text += textAfterParameter;
   StyleText();
@@ -440,7 +442,7 @@ wxString EditorCell::ToString(bool dontLimitToSelection) const {
       }
     if(end > 0)
       end--;
-    text = m_text.SubString(start, end);
+    text = text.SubString(start, end);
   }
   return text;
 }
@@ -464,7 +466,7 @@ wxString EditorCell::ToMatlab(bool dontLimitToSelection) const {
       }
     if(end > 0)
       end--;
-    text = m_text.SubString(start, end);
+    text = text.SubString(start, end);
   }
   return text;
 }
