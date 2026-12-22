@@ -176,6 +176,16 @@ SCENARIO("Labels and character codes a worksheet can contain") {
   }
 }
 
+SCENARIO("An image cell without an image can be exported to LaTeX") {
+  const auto cell = std::make_unique<GroupCell>(g_cfg, GC_TYPE_IMAGE);
+  REQUIRE(cell->GetLabel() == nullptr);
+  const wxString dir = wxFileName::CreateTempFileName(wxS("wxmimg"));
+  REQUIRE(wxRemoveFile(dir));
+  std::size_t count = 0;
+  CHECK_FALSE(cell->ToTeX(dir, wxS("image"), &count).Contains(wxS("includeimage")));
+  wxFileName::Rmdir(dir);
+}
+
 SCENARIO("Images can't get absurdly big") {
   GIVEN("a size") {
     CHECK(Image::LimitedSize(640, 480.7, false) == wxSize(640, 480));

@@ -1352,7 +1352,9 @@ wxString GroupCell::ToTeX(const wxString &imgDir, const wxString &filename,
   case GC_TYPE_IMAGE:
     if (imgDir != wxEmptyString) {
       GroupCell parent(m_configuration, GC_TYPE_CODE);
-      auto const copy = m_output->Copy(&parent);
+      // A damaged worksheet can contain an image cell without an image.
+      std::unique_ptr<Cell> const copy =
+        m_output ? m_output->Copy(&parent) : nullptr;
       auto *const imgCopy = dynamic_cast<ImgCell *>(copy.get());
       (*imgCounter)++;
       wxString image = filename + wxString::Format(wxS("_%zu"), *imgCounter);

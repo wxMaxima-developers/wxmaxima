@@ -10,6 +10,8 @@
   was saved with.
 - Opening a damaged or hostile worksheet no longer crashes on an empty
   user-defined label, or runs out of memory on images with absurd sizes.
+- Exporting a worksheet with an image cell that contains no image to LaTeX
+  no longer crashes.
 - An image's maximum width and height are now respected, too, if the image is
   shown smaller than its original size.
 
