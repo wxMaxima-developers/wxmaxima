@@ -37,6 +37,7 @@
 #include <vector>
 
 #include "Configuration.h"
+#include "NativeRecv.h"
 #include "mcp/McpRequestGuard.h"
 #include "mcp/McpServer.h"
 #include "sidebars/VariablesPane.h"
@@ -153,10 +154,16 @@ SCENARIO("A long answer arrives in full at a client that is slow to read it") {
       sent += client.LastWriteCount();
       continue;
     }
-    client.Read(chunk.data(), static_cast<wxUint32>(chunk.size()));
-    answer.append(chunk.data(), client.LastReadCount());
-    if (client.LastReadCount() == 0) {
-      closed = client.Error() && (client.LastError() != wxSOCKET_WOULDBLOCK);
+    // Not client.Read(), which can lose the end of the answer on MS Windows.
+    // Asked before reading: what arrived before the connection ended is there
+    // by now.
+    const bool connected = client.IsConnected();
+    const long got = NativeRecv(static_cast<std::uintptr_t>(client.GetSocket()),
+                                chunk.data(), chunk.size());
+    if (got > 0)
+      answer.append(chunk.data(), static_cast<std::size_t>(got));
+    else {
+      closed = (got == 0) || !connected;
       wxMilliSleep(1);
     }
   }

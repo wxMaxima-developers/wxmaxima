@@ -1173,11 +1173,16 @@ if(TARGET wxmTestApp)
 
     # The MCP server's transport: malformed requests, long answers
     add_executable(test_McpServer
-        test_McpServer.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        test_McpServer.cpp NativeRecv.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
         $<TARGET_OBJECTS:wxmTestApp>)
+    set_source_files_properties(NativeRecv.cpp
+        PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
     target_compile_features(test_McpServer PUBLIC cxx_std_20)
     target_link_libraries(test_McpServer PRIVATE
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    if(WIN32)
+        target_link_libraries(test_McpServer PRIVATE ws2_32)
+    endif()
     add_test(NAME McpServer
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpServer>")
 
