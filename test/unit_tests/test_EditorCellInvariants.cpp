@@ -278,6 +278,156 @@ SCENARIO("Undo reverts the last edit and Redo re-applies it") {
   }
 }
 
+SCENARIO("Typing after an undo starts a new history") {
+  GIVEN("a cell with three states, two of them undone") {
+    std::unique_ptr<GroupCell> owner;
+    EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("a"));
+    e->CaretToEnd();
+    for (wxChar c : {'b', 'c'}) {
+      e->SaveValue();
+      SendChar(e, c);
+    }
+    e->Undo();
+    REQUIRE(e->GetValue() == wxS("ab"));
+    REQUIRE(e->CanRedo());
+    WHEN("the user types something else") {
+      SendChar(e, 'x');
+      REQUIRE(e->GetValue() == wxS("abx"));
+      THEN("redo can't replace it by the text that was undone") {
+        CHECK(!e->CanRedo());
+        e->Redo();
+        CHECK(e->GetValue() == wxS("abx"));
+      }
+      THEN("undo goes back one step at a time, and redo brings it back") {
+        CHECK(e->CanUndo());
+        e->Undo();
+        CHECK(e->GetValue() == wxS("ab"));
+        e->Undo();
+        CHECK(e->GetValue() == wxS("a"));
+        e->Redo();
+        e->Redo();
+        CHECK(e->GetValue() == wxS("abx"));
+        CHECK(!e->CanRedo());
+      }
+    }
+    WHEN("everything is undone before the user types") {
+      e->Undo();
+      REQUIRE(e->GetValue() == wxS("a"));
+      SendChar(e, 'x');
+      THEN("that can be undone, too") {
+        REQUIRE(e->CanUndo());
+        e->Undo();
+        CHECK(e->GetValue() == wxS("a"));
+      }
+    }
+    WHEN("the cursor is only moved") {
+      SendKey(e, WXK_HOME);
+      THEN("redo still works") {
+        REQUIRE(e->CanRedo());
+        e->Redo();
+        CHECK(e->GetValue() == wxS("abc"));
+      }
+    }
+  }
+}
+
+SCENARIO("Ctrl+Backspace and Ctrl+Delete delete a word") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("one two  three"));
+  WHEN("Ctrl+Backspace is pressed inside a word") {
+    e->CursorPosition(6);
+    SendKey(e, WXK_BACK, false, true);
+    THEN("the text from the end of the last word to the cursor is gone") {
+      CHECK(e->GetValue() == wxS("oneo  three"));
+      CHECK(e->CursorPosition() == 3);
+    }
+  }
+#ifndef __WXMSW__
+  // On MS Windows the same key code can mean Ctrl+Backspace, see DeleteWord().
+  WHEN("Ctrl+Delete is pressed inside a word") {
+    e->CursorPosition(5);
+    SendKey(e, WXK_DELETE, false, true);
+    THEN("the text from the cursor to the next word is gone") {
+      CHECK(e->GetValue() == wxS("one tthree"));
+      CHECK(e->CursorPosition() == 5);
+      e->Undo();
+      CHECK(e->GetValue() == wxS("one two  three"));
+    }
+  }
+  WHEN("Ctrl+Delete is pressed at the end") {
+    e->CaretToEnd();
+    SendKey(e, WXK_DELETE, false, true);
+    THEN("nothing happens") CHECK(e->GetValue() == wxS("one two  three"));
+  }
+#endif
+  WHEN("Ctrl+Backspace is pressed at the start") {
+    e->CaretToStart();
+    SendKey(e, WXK_BACK, false, true);
+    THEN("nothing happens") CHECK(e->GetValue() == wxS("one two  three"));
+  }
+  WHEN("there is a selection") {
+    e->SetSelection(7, 3);
+    SendKey(e, WXK_DELETE, false, true);
+    THEN("just the selection is deleted") {
+      CHECK(e->GetValue() == wxS("one  three"));
+      CHECK(!e->SelectionActive());
+    }
+  }
+}
+
+SCENARIO("Page Up and Page Down move by about the height of the window") {
+  std::unique_ptr<GroupCell> owner;
+  wxString text;
+  for (int i = 0; i < 200; i++)
+    text += wxS("x\n");
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, text);
+  owner->Recalculate();
+  g_cfg->SetCanvasSize(wxSize(400, 105));
+  e->CaretToStart();
+  SendKey(e, WXK_PAGEDOWN);
+  // Each line is two characters long.
+  const size_t moved = e->CursorPosition();
+  CHECK(moved >= 2);
+  CHECK(moved < 60);
+  SendKey(e, WXK_PAGEDOWN);
+  CHECK(e->CursorPosition() == 2 * moved);
+  SendKey(e, WXK_PAGEUP);
+  CHECK(e->CursorPosition() == moved);
+}
+
+SCENARIO("Commenting out a selection") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("a:1;b:2;c:3;"));
+  WHEN("it was made from left to right") e->SetSelection(4, 8);
+  WHEN("it was made from right to left") e->SetSelection(8, 4);
+  e->CommentSelection();
+  CHECK(e->GetValue() == wxS("a:1;/*b:2;*/c:3;"));
+  CHECK(e->CursorPosition() == 12);
+  e->Undo();
+  CHECK(e->GetValue() == wxS("a:1;b:2;c:3;"));
+}
+
+SCENARIO("Tab selects the next template, Shift+Tab the previous one") {
+  std::unique_ptr<GroupCell> owner;
+  EditorCell *e = ActiveEditor(owner, GC_TYPE_CODE, wxS("f(<expr>, <var>);"));
+  e->CaretToStart();
+  SendKey(e, WXK_TAB);
+  CHECK(e->GetSelectionString() == wxS("<expr>"));
+  SendKey(e, WXK_TAB);
+  CHECK(e->GetSelectionString() == wxS("<var>"));
+  // There is no other one after it: start from the front again.
+  SendKey(e, WXK_TAB);
+  CHECK(e->GetSelectionString() == wxS("<expr>"));
+  SendKey(e, WXK_TAB);
+  SendKey(e, WXK_TAB, true);
+  CHECK(e->GetSelectionString() == wxS("<expr>"));
+  SendKey(e, WXK_TAB, true);
+  CHECK(e->GetSelectionString() == wxS("<var>"));
+  // Typing replaces it.
+  SendChar(e, 'y');
+  CHECK(e->GetValue() == wxS("f(<expr>, y);"));
+}
+
 SCENARIO("Redo with nothing to redo does not crash") {
   // History::GetState() does m_history.at(m_historyPosition); after a fresh start
   // (or right after typing) m_historyPosition == m_history.size(), so an
