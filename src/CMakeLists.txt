@@ -226,6 +226,7 @@ set(SOURCE_FILES
     ToolBarSections.cpp
     TrayIcon.cpp
     UrlDetection.cpp
+    CodeIndentation.cpp
     worksheet/MatrixScrollbars.cpp
     worksheet/OutputNavigation.cpp
     worksheet/OutputTextSelection.cpp

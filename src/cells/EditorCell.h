@@ -27,6 +27,7 @@
 #include "Cell.h"
 #include "FontAttribs.h"
 #include "MaximaTokenizer.h"
+#include "CodeIndentation.h"
 #include "TextFormat.h"
 #include <wx/dataobj.h>
 #include <array>
@@ -1114,10 +1115,12 @@ private:
 
   /*! Places a soft break before a token, if the line has grown too wide.
 
-    tokenWidth is the token's width, digit-group gaps included.
+    tokenWidth is the token's width, digit-group gaps included. indentation has
+    to be the same object for all tokens of the cell, see wxm::CodeIndentation.
   */
   void HandleSoftLineBreaks_Code(SoftBreakCandidate &candidate, wxCoord &lineWidth,
-                                 wxCoord tokenWidth, wxCoord &indentationPixels) const;
+                                 wxCoord tokenWidth, wxCoord &indentationPixels,
+                                 wxm::CodeIndentation &indentation) const;
 
   /*! The width of the first length characters of snippet.
 
@@ -1164,10 +1167,9 @@ private:
 
   /*! How many chars do we need to indent text at the position the caret is currently at?
 
-    \todo We should provide an alternative function that allows to resume the calculation
-    for the next word/line - which would provide an additional speedup.
+    For many positions of the same text use one wxm::CodeIndentation instead.
   */
-  size_t GetIndentDepth(wxString text, size_t  positionOfCaret) const;
+  size_t GetIndentDepth(const wxString &text, size_t positionOfCaret) const;
 
   /*! Handle ESC shortcuts for special characters
 

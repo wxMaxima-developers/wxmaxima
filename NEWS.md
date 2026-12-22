@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- With automatic line breaks switched on for code, very long code cells, like
+  a pasted matrix with 100000 characters, no longer freeze wxMaxima for
+  seconds each time they are opened or edited.
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command
