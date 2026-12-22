@@ -2,6 +2,21 @@
 
 ## Fixes
 
+- The Statistics menu's histogram, `wxhistogram()`, `wxboxplot()` and their
+  siblings no longer need `load(descriptive)` first.
+- `wxdraw_list()` shows its plots again instead of broken images.
+- The operands of user-defined infix and prefix operators get parentheses
+  where the operator's right binding power needs them, `nofix()` operators are
+  no longer shown as `name()`, and `Alpha_1` is no longer shown as a lowercase
+  alpha.
+- Displaying a quoted loop like `'(for i:1 unless done do ...)` no longer ends
+  in a Lisp error.
+- With `derivabbrev:true` the copied text of a derivative names every variable
+  with its order, and strings in it no longer break the output.
+- `table_form(..., transpose=true)` no longer adds empty rows or fails if the
+  table isn't square.
+- `wxanimate_from_imgfiles()` honours `wxanimate_autoplay`, which it inverted,
+  and copes with file names containing a `&`.
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
   to Maxima without their quotes being escaped, and so did the name of the
