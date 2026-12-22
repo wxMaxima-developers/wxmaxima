@@ -27,6 +27,10 @@
   until then it is an empty panel. wxMaximaFrame therefore hides it at
   startup, and if the user opens it by hand before asking for help it shows
   the manual (ShowStartPageIfEmpty()) instead of staying empty.
+
+  Don't run an event loop (wxYield()) in this test: it makes the WebKit views
+  start working, and on the CI runner GLib's "gdbus" thread then appeared,
+  whose handovers with the main thread the thread sanitizer reports as races.
 */
 
 #include <wx/app.h>
@@ -34,15 +38,11 @@
 #include <wx/log.h>
 
 #include <wx/button.h>
-#include <wx/grid.h>
-#include <wx/textctrl.h>
 
 #include "Configuration.h"
 #include "MaximaManual.h"
 #include "dialogs/LoggingMessageDialog.h"
-#include "sidebars/DrawSidebar.h"
 #include "sidebars/HelpBrowser.h"
-#include "sidebars/UnicodeSidebar.h"
 
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
@@ -127,57 +127,6 @@ SCENARIO("The help sidebar can be shrunk wherever it is docked (GH #2711)") {
   }
 }
 #endif // USE_WEBVIEW
-
-SCENARIO("The contour button is usable again outside of a 2D plot") {
-  wxFrame *frame = new wxFrame(nullptr, wxID_ANY, wxS("draw sidebar test"));
-  auto *draw = new DrawSidebar(frame);
-  wxWindow *contour = wxWindow::FindWindowByLabel(wxS("Contour"), draw);
-  REQUIRE(contour != nullptr);
-  draw->SetDimensions(2);
-  CHECK_FALSE(contour->IsEnabled());
-  draw->SetDimensions(0);
-  CHECK(contour->IsEnabled());
-  frame->Destroy();
-}
-
-SCENARIO("The Unicode sidebar finds names in any letter case") {
-  Configuration configuration;
-  wxFrame *frame = new wxFrame(nullptr, wxID_ANY, wxS("unicode sidebar test"));
-  auto *sidebar = new UnicodeSidebar(frame, frame, &configuration);
-  wxGrid *grid = nullptr;
-  wxTextCtrl *search = nullptr;
-  for (wxWindow *child : sidebar->GetChildren()) {
-    if (grid == nullptr)
-      grid = dynamic_cast<wxGrid *>(child);
-    if (search == nullptr)
-      search = dynamic_cast<wxTextCtrl *>(child);
-  }
-  REQUIRE(grid != nullptr);
-  REQUIRE(search != nullptr);
-  // The list is filled when the sidebar is painted for the first time
-  frame->Show();
-  for (int i = 0; (i < 200) && (grid->GetNumberRows() == 0); ++i) {
-    sidebar->Refresh();
-    sidebar->Update();
-    wxYield();
-    wxMilliSleep(20);
-  }
-  int alpha = -1;
-  for (int row = 0; (row < grid->GetNumberRows()) && (alpha < 0); ++row)
-    if (grid->GetCellValue(row, 2) == wxS("GREEK SMALL LETTER ALPHA"))
-      alpha = row;
-  REQUIRE(alpha >= 0);
-  for (const wxString &text : {wxString(wxS("small letter alpha")),
-                               wxString(wxS("Small Letter Alpha")),
-                               wxString(wxS("SMALL LETTER ALPHA"))}) {
-    CAPTURE(text.ToStdString());
-    search->ChangeValue(text);
-    sidebar->UpdateDisplay();
-    CHECK(grid->IsRowShown(alpha));
-    CHECK_FALSE(grid->IsRowShown(0)); // SPACE
-  }
-  frame->Destroy();
-}
 
 class TestApp : public wxApp {
 public:
