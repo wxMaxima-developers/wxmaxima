@@ -15,7 +15,7 @@ var searchData=
   ['accepted_12',['accepted',['../MaximaAuthLine_8h.html#af5b5185b852d360361c45df2cc2a2b82a3e4d891a5df3d6d0d7dd9432a1bc6470',1,'MaximaAuthLine.h']]],
   ['acceptpagebreak_13',['AcceptPageBreak',['../classwxPdfDocument.html#af70d1109b4f2785f2abe8d97c98b1cf9',1,'wxPdfDocument']]],
   ['accessibletext_14',['AccessibleText',['../classOutCommon.html#abcbb7283d778bafdd551d221ed2ecbbd',1,'OutCommon']]],
-  ['acknowledgepromptly_15',['AcknowledgePromptly',['../SocketLatency_8cpp.html#a3b4a99d050df14befb41f3ac08713681',1,'wxm']]],
+  ['acknowledgepromptly_15',['AcknowledgePromptly',['../SocketLatency_8cpp.html#a7f2fd3583e8cc8b953fa89138ca7c656',1,'wxm']]],
   ['action_16',['Action',['../classAttachmentsSidebar.html#ad28d858a9bf00a3f06a0df37ee513712',1,'AttachmentsSidebar']]],
   ['actionforkey_17',['ActionForKey',['../MenuShortcuts_8cpp.html#a3533a9063b57363f47982c86f0874b29',1,'wxm']]],
   ['activate_18',['Activate',['../classWorksheetCursor.html#a92116ee599b21b76366ab4b0c96378e2',1,'WorksheetCursor']]],

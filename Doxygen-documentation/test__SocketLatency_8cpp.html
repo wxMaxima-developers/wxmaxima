@@ -80,7 +80,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Tests <a class="el" href="SocketLatency_8cpp.html#af53e3a935acc12a1f209964eac3ed8d2" title="Configures a freshly connected socket for low latency: no Nagle algorithm and, where the operating sy...">wxm::ReduceSocketLatency()</a> and <a class="el" href="SocketLatency_8cpp.html#a3b4a99d050df14befb41f3ac08713681" title="Asks for the data that arrives next to be acknowledged at once.">wxm::AcknowledgePromptly()</a> (GH #2828).  
+<p>Tests <a class="el" href="SocketLatency_8cpp.html#af53e3a935acc12a1f209964eac3ed8d2" title="Configures a freshly connected socket for low latency: no Nagle algorithm and, where the operating sy...">wxm::ReduceSocketLatency()</a> and <a class="el" href="SocketLatency_8cpp.html#a7f2fd3583e8cc8b953fa89138ca7c656" title="Asks for the data that arrives next to be acknowledged at once.">wxm::AcknowledgePromptly()</a> (GH #2828).  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;arpa/inet.h&gt;</code><br />
 <code>#include &lt;netinet/in.h&gt;</code><br />
@@ -112,7 +112,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, ch
 <tr class="separator:a0ddf1224851353fc92bfbff6f499fa97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Tests <a class="el" href="SocketLatency_8cpp.html#af53e3a935acc12a1f209964eac3ed8d2" title="Configures a freshly connected socket for low latency: no Nagle algorithm and, where the operating sy...">wxm::ReduceSocketLatency()</a> and <a class="el" href="SocketLatency_8cpp.html#a3b4a99d050df14befb41f3ac08713681" title="Asks for the data that arrives next to be acknowledged at once.">wxm::AcknowledgePromptly()</a> (GH #2828). </p>
+<div class="textblock"><p>Tests <a class="el" href="SocketLatency_8cpp.html#af53e3a935acc12a1f209964eac3ed8d2" title="Configures a freshly connected socket for low latency: no Nagle algorithm and, where the operating sy...">wxm::ReduceSocketLatency()</a> and <a class="el" href="SocketLatency_8cpp.html#a7f2fd3583e8cc8b953fa89138ca7c656" title="Asks for the data that arrives next to be acknowledged at once.">wxm::AcknowledgePromptly()</a> (GH #2828). </p>
 <p><a class="el" href="classA.html">A</a> loopback connection plays <a class="el" href="classwxMaxima.html">wxMaxima</a>'s side and <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s: "Maxima" answers every request in two small writes, as the real one prints its output and its prompt, with Nagle's algorithm left on, as it is in every Lisp. Unless our side acknowledges the first write at once, the second one waits for our delayed-ACK timer.</p>
 <p>Only operating-system headers before Catch, and this file is kept out of unity batches: see <a class="el" href="SocketLatency_8h.html" title="Settings that keep wxMaxima&#39;s connection to Maxima from waiting for TCP timers.">SocketLatency.h</a> for why winsock2.h must come first. </p>
 </div></div><!-- contents -->

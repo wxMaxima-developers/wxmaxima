@@ -110,9 +110,9 @@ Functions</h2></td></tr>
 <tr class="memitem:af53e3a935acc12a1f209964eac3ed8d2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="SocketLatency_8cpp.html#af53e3a935acc12a1f209964eac3ed8d2">wxm::ReduceSocketLatency</a> (NativeSocket socket)</td></tr>
 <tr class="memdesc:af53e3a935acc12a1f209964eac3ed8d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures a freshly connected socket for low latency: no Nagle algorithm and, where the operating system has a lasting setting for it (MS Windows), no delayed acknowledgements.  <br /></td></tr>
 <tr class="separator:af53e3a935acc12a1f209964eac3ed8d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3b4a99d050df14befb41f3ac08713681"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="SocketLatency_8cpp.html#a3b4a99d050df14befb41f3ac08713681">wxm::AcknowledgePromptly</a> (NativeSocket socket)</td></tr>
-<tr class="memdesc:a3b4a99d050df14befb41f3ac08713681"><td class="mdescLeft">&#160;</td><td class="mdescRight">Asks for the data that arrives next to be acknowledged at once.  <br /></td></tr>
-<tr class="separator:a3b4a99d050df14befb41f3ac08713681"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7f2fd3583e8cc8b953fa89138ca7c656"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="SocketLatency_8cpp.html#a7f2fd3583e8cc8b953fa89138ca7c656">wxm::AcknowledgePromptly</a> (NativeSocket socket)</td></tr>
+<tr class="memdesc:a7f2fd3583e8cc8b953fa89138ca7c656"><td class="mdescLeft">&#160;</td><td class="mdescRight">Asks for the data that arrives next to be acknowledged at once.  <br /></td></tr>
+<tr class="separator:a7f2fd3583e8cc8b953fa89138ca7c656"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Settings that keep <a class="el" href="classwxMaxima.html">wxMaxima</a>'s connection to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> from waiting for TCP timers. </p>
@@ -124,14 +124,14 @@ Functions</h2></td></tr>
 <p>Together, every statement's round trip waited for the delayed-ACK timer once: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s prompt sat in <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s socket until <a class="el" href="classwxMaxima.html">wxMaxima</a>'s operating system got round to acknowledging the output before it. We can't switch off Nagle on <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s side of the connection (that would need code for every Lisp <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> runs on), so we acknowledge promptly on ours, and switch off Nagle for what we send.</p>
 <p>This file only includes operating-system headers and is compiled without the precompiled header: on MS Windows the functions it needs are declared in winsock2.h, which can't be included after windows.h, which wxWidgets' headers include. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a3b4a99d050df14befb41f3ac08713681" name="a3b4a99d050df14befb41f3ac08713681"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b4a99d050df14befb41f3ac08713681">&#9670;&#160;</a></span>AcknowledgePromptly()</h2>
+<a id="a7f2fd3583e8cc8b953fa89138ca7c656" name="a7f2fd3583e8cc8b953fa89138ca7c656"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f2fd3583e8cc8b953fa89138ca7c656">&#9670;&#160;</a></span>AcknowledgePromptly()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void wxm::AcknowledgePromptly </td>
+          <td class="memname">bool wxm::AcknowledgePromptly </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="SocketLatency_8h.html#a6b9a95cdb3affe665cbd6b4c5fa6e6e6">NativeSocket</a>&#160;</td>
           <td class="paramname"><em>socket</em></td><td>)</td>
@@ -141,7 +141,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Asks for the data that arrives next to be acknowledged at once. </p>
-<p>Linux has no lasting setting for that: TCP_QUICKACK falls back to delayed acknowledgements by itself, so this has to be repeated before every wait for data. Does nothing where ReduceSocketLatency() already covered it. </p>
+<p>Linux has no lasting setting for that: TCP_QUICKACK falls back to delayed acknowledgements by itself, so this has to be repeated before every wait for data. Does nothing where ReduceSocketLatency() already covered it.</p>
+<dl class="section return"><dt>Returns</dt><dd>false if the operating system refused the setting. That doesn't change on the next try (the socket doesn't support it), so a caller can stop asking; the connection still works, with delayed acknowledgements. </dd></dl>
 
 </div>
 </div>
