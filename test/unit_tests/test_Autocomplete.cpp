@@ -29,6 +29,7 @@
   Runs against a temporary directory tree, no Maxima and no GUI needed.
 */
 
+#include <atomic>
 #include <wx/app.h>
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
@@ -297,17 +298,23 @@ SCENARIO("Maxima's symbol list doesn't cut the startup symbol list short") {
 
 SCENARIO("A symbol's list stays complete while another thread sorts it") {
   AutoComplete completer(g_cfg);
-  constexpr int count = 2000;
+  size_t count = 0;
   // Sorting used to work on a copy that then replaced the list, with it all
   // the words added meanwhile.
   {
-    jthread sorter([&completer](stop_token stop) {
-      while (!stop.stop_requested())
+    std::atomic<bool> sorted{false};
+    // A fixed number of times, not until this thread is done: the sorting
+    // thread holds the lock nearly all the time, so on a busy computer this
+    // thread might get it only rarely, while the list grows with every round.
+    jthread sorter([&completer, &sorted](stop_token) {
+      for (int i = 0; i < 20; i++)
         completer.LoadBuiltinSymbols();
+      sorted = true;
     });
-    for (int i = 0; i < count; i++)
-      completer.AddSymbol(wxString::Format(wxS("zzTest%04i"), i));
+    while (!sorted)
+      completer.AddSymbol(wxString::Format(wxS("zzTest%06i"), static_cast<int>(count++)));
   }
+  CHECK(count > 0);
   CHECK(completer.CompleteSymbol(wxS("zzTest"), AutoComplete::command).size() ==
         count);
 }
