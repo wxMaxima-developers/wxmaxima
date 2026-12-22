@@ -21,6 +21,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Plot2dWiz.h"
+#include "FileOpenKind.h"
 #include "../EventIDs.h"
 
 #include <wx/artprov.h>
@@ -294,6 +295,9 @@ void Plot2DWiz::Parse(wxString s) {
           ++it;
         curr.Clear();
         while (it != s.end() && *it != '"') {
+          // "\\" and "\"" stand for the character behind the backslash
+          if (*it == '\\' && it + 1 != s.end())
+            ++it;
           curr += *it;
           ++it;
         }
@@ -305,6 +309,9 @@ void Plot2DWiz::Parse(wxString s) {
           ++it;
         curr.Clear();
         while (it != s.end() && *it != '"') {
+          // "\\" and "\"" stand for the character behind the backslash
+          if (*it == '\\' && it + 1 != s.end())
+            ++it;
           curr += *it;
           ++it;
         }
@@ -374,7 +381,7 @@ wxString Plot2DWiz::GetValue() {
 
   // gnuplot_postamble
   if (p.Length() > 0)
-    s += wxS(",\n [gnuplot_postamble, \"") + p + wxS("\"]");
+    s += wxS(",\n [gnuplot_postamble, ") + wxm::MaximaStringLiteral(p) + wxS("]");
   if (t != 10) {
     s += wxS(",\n [nticks,");
     s += wxString::Format(wxS("%d"), t);
@@ -396,7 +403,7 @@ wxString Plot2DWiz::GetValue() {
 
     if (file.Right(4) != wxS(".eps") && file.Right(3) != wxS(".ps"))
       file = file + wxS(".eps");
-    s += wxS(",\n [gnuplot_out_file, \"") + file + wxS("\"]");
+    s += wxS(",\n [gnuplot_out_file, ") + wxm::MaximaStringLiteral(file) + wxS("]");
   }
   // inline?
   else if (f == _("inline"))

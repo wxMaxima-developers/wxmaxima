@@ -770,7 +770,7 @@ namespace Format {
           } else {
             if (!wxmLines.IsEmpty()) {
               // Convert the comment block to an array of lines
-              wxStringTokenizer tokenizer(wxmLines, "\n");
+              wxStringTokenizer tokenizer(wxmLines, "\n", wxTOKEN_RET_EMPTY);
               std::vector<wxString> commentLines;
               while (tokenizer.HasMoreTokens())
                 commentLines.push_back(tokenizer.GetNextToken());
@@ -828,7 +828,7 @@ namespace Format {
     }
     if (!wxmLines.IsEmpty()) {
       // Convert the comment block to an array of lines
-      wxStringTokenizer tokenizer(wxmLines, "\n");
+      wxStringTokenizer tokenizer(wxmLines, "\n", wxTOKEN_RET_EMPTY);
       std::vector<wxString> commentLines;
       while (tokenizer.HasMoreTokens())
         commentLines.push_back(tokenizer.GetNextToken());

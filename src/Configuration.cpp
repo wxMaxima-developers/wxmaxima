@@ -686,6 +686,18 @@ wxString Configuration::FindProgram(const wxString &location) {
   return wxEmptyString;
 }
 
+wxEnvVariableHashMap Configuration::MaximaEnvironment() const {
+  // wxGetEnvMap() overwrites what already is in the map, so it has to be first.
+  wxEnvVariableHashMap environment;
+  if (!wxGetEnvMap(&environment))
+    wxLogMessage(wxS("Could not read wxMaxima's own environment variables."));
+  if (!GetMaximaLang().IsEmpty())
+    environment[wxS("LANG")] = GetMaximaLang();
+  for (const auto &[name, value] : m_maximaEnvVars)
+    environment[name] = value;
+  return environment;
+}
+
 void Configuration::ReadConfig() {
   RecalculateForce();
   wxConfigBase *config = wxConfig::Get();

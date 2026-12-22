@@ -40,7 +40,9 @@ void WorksheetDocument::SetSaved(bool saved) {
 }
 
 GroupCell *WorksheetDocument::GetLastCell() const {
-  if (m_last)
+  // Folding hides the last cell in its heading, and unfolding adds cells behind
+  // the heading: neither goes through InsertCells(), which keeps m_last.
+  if (m_last && !m_last->GetNext() && !m_last->GetHiddenTreeParent())
     return m_last;
   GroupCell *last = m_tree.get();
   if (last)

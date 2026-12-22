@@ -21,6 +21,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "Plot3dWiz.h"
+#include "FileOpenKind.h"
 
 #include <wx/artprov.h>
 #include <wx/config.h>
@@ -303,6 +304,9 @@ void Plot3DWiz::Parse(wxString s) {
           ++it;
         curr.Clear();
         while (it != s.end() && *it != '"') {
+          // "\\" and "\"" stand for the character behind the backslash
+          if (*it == '\\' && it + 1 != s.end())
+            ++it;
           curr += *it;
           ++it;
         }
@@ -314,6 +318,9 @@ void Plot3DWiz::Parse(wxString s) {
           ++it;
         curr.Clear();
         while (it != s.end() && *it != '"') {
+          // "\\" and "\"" stand for the character behind the backslash
+          if (*it == '\\' && it + 1 != s.end())
+            ++it;
           curr += *it;
           ++it;
         }
@@ -373,7 +380,7 @@ wxString Plot3DWiz::GetValue() {
 #endif
 
   if (p.Length() > 0)
-    s += wxS(",\n [gnuplot_postamble, \"") + p + wxS("\"]");
+    s += wxS(",\n [gnuplot_postamble, ") + wxm::MaximaStringLiteral(p) + wxS("]");
   if (file.Length()) {
     s += wxS(",\n [gnuplot_term, ps]");
 #if defined(__WXMSW__)
@@ -382,7 +389,7 @@ wxString Plot3DWiz::GetValue() {
 
     if (file.Right(4) != wxS(".eps") && file.Right(3) != wxS(".ps"))
       file = file + wxS(".eps");
-    s += wxS(",\n [gnuplot_out_file, \"") + file + wxS("\"]");
+    s += wxS(",\n [gnuplot_out_file, ") + wxm::MaximaStringLiteral(file) + wxS("]");
   } else if (f == _("inline"))
     s = wxS("wx") + s;
 
