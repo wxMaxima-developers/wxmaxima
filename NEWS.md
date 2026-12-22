@@ -16,6 +16,11 @@
   shown smaller than its original size.
 - MCP server: a malformed request no longer makes wxMaxima exit, and a long
   answer is no longer cut off if the client reads it slowly.
+- Autosaving a worksheet as a temporary file writes it to a directory only you
+  can read, no longer leaves empty files behind, and keeps the previous
+  autosave if a new one fails.
+- A worksheet file claiming to contain many variables to watch no longer
+  freezes wxMaxima.
 
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went

@@ -93,6 +93,19 @@ wxString Dirstructure::PrivateTempDir() {
   return dir + wxFileName::GetPathSeparator();
 }
 
+wxString Dirstructure::CreatePrivateTempFile(const wxString &prefix,
+                                             const wxString &extension) {
+  const wxString temp = wxFileName::CreateTempFileName(PrivateTempDir() + prefix);
+  if (temp.IsEmpty())
+    return {};
+  // wxWidgets can't give a temporary file an extension.
+  if (!wxRenameFile(temp, temp + extension, false)) {
+    wxRemoveFile(temp);
+    return {};
+  }
+  return temp + extension;
+}
+
 void Dirstructure::UserConfDir(const wxString &userConfDir) {
   // The path typically arrives as maxima's maxima_userdir variable; a
   // gcl-compiled maxima reports it with a trailing newline, which used to

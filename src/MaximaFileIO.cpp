@@ -24,6 +24,7 @@
   class.
 */
 
+#include "Dirstructure.h"
 #include "MaximaFileIO.h"
 #include "XmlTree.h"
 #include "FileOpenKind.h"
@@ -47,6 +48,7 @@
 #include <wx/config.h>
 #include <wx/filename.h>
 #include "cells/Cell.h"
+#include <algorithm>
 #include <memory>
 
 bool MaximaFileIO::OpenMACFile(const wxString &file, Worksheet *document,
@@ -454,8 +456,10 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
       m_wxMaxima.m_variablesPane->Clear();
 
     for (long i = 0; i < VariablesNumber; i++) {
-      wxString variable =
-        xmldoc.GetRoot()->GetAttribute(wxString::Format("variables_%li", i));
+      wxString variable;
+      // The file can claim more variables than it contains
+      if (!xmldoc.GetRoot()->GetAttribute(wxString::Format("variables_%li", i), &variable))
+        break;
       if(m_wxMaxima.GetWorksheet() && (m_wxMaxima.m_variablesPane))
         m_wxMaxima.m_variablesPane->AddWatch(variable);
     }
@@ -525,7 +529,9 @@ bool MaximaFileIO::CheckWXMXVersion(const wxString &docversion) {
   // ToCDouble: the version attribute is always written with a '.' decimal
   // separator. Locale-aware ToDouble failed to parse it under locales with a
   // ',' separator, silently skipping the version check entirely.
-  if (docversion.ToCDouble(&version)) {
+  // Numbers no int can hold (or "nan") must not reach the casts below.
+  if (docversion.ToCDouble(&version) && (version >= 0)) {
+    version = std::min(version, 1000.0);
     int version_major = static_cast<int>(version);
     int version_minor = static_cast<int>(10 * (version - static_cast<double>(version_major)));
 
@@ -888,35 +894,37 @@ bool MaximaFileIO::AutoSave() {
     return true;
 
   bool savedWas = m_wxMaxima.GetWorksheet()->IsSaved();
-  wxString oldTempFile = m_wxMaxima.m_tempfileName;
+  const wxString oldTempFile = m_wxMaxima.m_tempfileName;
   wxString oldFilename = m_wxMaxima.GetWorksheet()->GetCurrentFile();
-  m_wxMaxima.m_tempfileName = wxFileName::CreateTempFileName("untitled_");
-  wxRenameFile(m_wxMaxima.m_tempfileName,  m_wxMaxima.m_tempfileName + ".wxmx");
-  m_wxMaxima.m_tempfileName = m_wxMaxima.m_tempfileName + ".wxmx";
 
   /* if the current filename is empty - the file was not saved under a given name - save it using a temporary file name */
   if (m_wxMaxima.m_configuration.AutoSaveAsTempFile() || m_wxMaxima.GetWorksheet()->GetCurrentFile().IsEmpty()) {
-    bool saved = Format::ExportToWXMX(m_wxMaxima.GetWorksheet()->GetTree(), m_wxMaxima.m_tempfileName,
-                                      &m_wxMaxima.m_configuration,
-                                      &m_wxMaxima.GetWorksheet()->GetViewCellPointers(),
-                                      m_wxMaxima.m_variablesPane->GetVarnames(),
-                                      m_wxMaxima.GetWorksheet()->GetHCaret());
-    wxFileName m_tempfileName_permissions(m_wxMaxima.m_tempfileName);
-    m_tempfileName_permissions.SetPermissions(wxPOSIX_USER_READ | wxPOSIX_USER_WRITE);
-
-    wxLogMessage(_("Autosaving as temp file %s"), m_wxMaxima.m_tempfileName);
-    if ((m_wxMaxima.m_tempfileName != oldTempFile) && saved) {
+    // In a directory of our own: others can read the system's temporary
+    // directory, and guess the name of the file the .wxmx is first written to.
+    const wxString tempFile =
+      Dirstructure::CreatePrivateTempFile(wxS("untitled_"), wxS(".wxmx"));
+    wxLogMessage(_("Autosaving as temp file %s"), tempFile);
+    const bool saved = !tempFile.IsEmpty() &&
+      Format::ExportToWXMX(m_wxMaxima.GetWorksheet()->GetTree(), tempFile,
+                           &m_wxMaxima.m_configuration,
+                           &m_wxMaxima.GetWorksheet()->GetViewCellPointers(),
+                           m_wxMaxima.m_variablesPane->GetVarnames(),
+                           m_wxMaxima.GetWorksheet()->GetHCaret());
+    if (saved) {
+      wxFileName(tempFile).SetPermissions(wxPOSIX_USER_READ | wxPOSIX_USER_WRITE);
+      m_wxMaxima.m_tempfileName = tempFile;
       m_wxMaxima.GetWorksheet()->SetSaved(true);
-      if (!oldTempFile.IsEmpty()) {
-        if (wxFileExists(oldTempFile)) {
-          wxLogMessage(_("Trying to remove the old temp file %s"), oldTempFile);
-          wxRemoveFile(oldTempFile);
-        }
+      if (!oldTempFile.IsEmpty() && wxFileExists(oldTempFile)) {
+        wxLogMessage(_("Trying to remove the old temp file %s"), oldTempFile);
+        wxRemoveFile(oldTempFile);
       }
-    }
-    m_wxMaxima.RegisterAutoSaveFile();
-    if (!saved)
+      m_wxMaxima.RegisterAutoSaveFile();
+    } else {
+      // The previous autosave, if any, is still there, and still ours.
+      if (!tempFile.IsEmpty())
+        wxRemoveFile(tempFile);
       NotifyAutoSaveFailed();
+    }
   } else {
     wxLogMessage(_("Autosaving the .wxmx file as %s"), m_wxMaxima.GetWorksheet()->GetCurrentFile());
     savedWas = SaveFile(false);
@@ -927,7 +935,6 @@ bool MaximaFileIO::AutoSave() {
   m_wxMaxima.GetWorksheet()->SetSaved(savedWas);
   m_wxMaxima.ResetTitle(savedWas, true);
 
-  oldTempFile = m_wxMaxima.m_tempfileName;
   m_wxMaxima.GetWorksheet()->SetCurrentFile(oldFilename);
   return savedWas;
 }
