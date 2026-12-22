@@ -1680,17 +1680,21 @@ tried without rebuilding.
   not evaluate named-field initializers to the field's value -- it silently
   stores the unevaluated `field = value` equation instead (confirmed against
   a real Maxima 5.46), and `new(wxdirs(field=value, ...))` therefore doesn't
-  work either. The fix: build the Maxima-syntax statement (still going
-  through `wxMaxima::EscapeForLisp()` per value -- despite the name it is
-  exactly the escaping Maxima string literals need too, for `"`/`\` in any
-  filesystem path), then wrap the *whole* statement text as the argument to
-  `:lisp-quiet (with-input-from-string (wxst "...") (meval (caddr (mread
-  wxst 0))))` -- reads and evaluates it from Lisp with no separate prompt of
-  its own, same as every other `m_configCommands` entry. The statement text
-  needs `EscapeForLisp()` applied a *second* time at that point, since it is
-  now itself the content of a Lisp string literal (each individual field
-  value was already escaped once, for the Maxima string literal it sits
-  inside).
+  work either. The fix: build the Maxima-syntax statement (each value
+  put through `wxm::MaximaStringLiteral()`), then wrap the *whole* statement
+  text as the argument to `:lisp-quiet (with-input-from-string (wxst ...)
+  (meval (caddr (mread wxst 0))))` -- reads and evaluates it from Lisp with
+  no separate prompt of its own, same as every other `m_configCommands`
+  entry. The statement text goes through `wxm::LispStringExpression()` there,
+  since it is now itself the content of a Lisp string.
+  - **Any text put into a `:lisp` command goes through
+    `wxm::LispStringExpression()`** (`FileOpenKind.h`), never between
+    hand-written quotes: watched variables' names come from the worksheet
+    file, and until 2026-12 a quote in one ran code on just opening the file.
+    Escaping quotes alone isn't enough, as Maxima ends a `:lisp` command at
+    a line break even inside a string; the function writes those as
+    `(code-char 10)`. `wxmaxima_worksheet_injection` opens a worksheet that
+    tries it.
   - **Debugging technique note:** when in doubt about what actually crossed
     the wxMaxima<->Maxima socket (vs. what a log line *claims* was sent),
     `wxLogMessage()`-based tracing inside wxMaxima can itself be misleading --
