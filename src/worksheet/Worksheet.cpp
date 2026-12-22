@@ -5047,7 +5047,8 @@ void Worksheet::TOCdnd(GroupCell *dndStart, GroupCell *dndEnd) {
   for (const auto &cell : OnList(dndStart)) {
     if (&cell == dndEnd)
       dropInsideRegion = true;
-    if (&cell == GetDocumentCellPointers().GetSelectionEnd())
+    // get(): MSVC finds no operator== for a pointer and a CellPtr here
+    if (&cell == GetDocumentCellPointers().GetSelectionEnd().get())
       break;
   }
   if (dropInsideRegion || !CanDeleteSelection())
