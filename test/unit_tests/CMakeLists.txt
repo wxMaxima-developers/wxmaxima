@@ -1157,6 +1157,16 @@ if(TARGET wxmTestApp)
     add_test(NAME HelpBrowserContent
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_HelpBrowserContent>")
 
+    # The Unicode and the draw sidebar
+    add_executable(test_InputSidebars
+        test_InputSidebars.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_InputSidebars PUBLIC cxx_std_20)
+    target_link_libraries(test_InputSidebars PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME InputSidebars
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_InputSidebars>")
+
     # Pins McpTools (src/mcp/McpTools.h), the MCP server's read-only
     # "worksheet context" tools: listing/reading cells, the table of
     # contents, whole sections, and the Variables sidebar's watchlist,
