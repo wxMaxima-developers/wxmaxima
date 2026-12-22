@@ -235,9 +235,16 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
   bool scrollToCaret =
     (!m_wxMaxima.GetWorksheet()->FollowEvaluation() && m_wxMaxima.GetWorksheet()->CaretVisibleIs());
 
+  // The group the new cells go into (see Worksheet::InsertLine()). Not the
+  // worksheet's first cell: a cell that names the wrong group gets no
+  // selection highlight once that group is scrolled out of view.
+  GroupCell *group = m_wxMaxima.GetWorksheet()->GetInsertGroup();
+  if (!group)
+    group = m_wxMaxima.GetWorksheet()->GetTree();
+
   if (type == MC_TYPE_MAIN_PROMPT) {
     auto owned = std::make_unique<LabelCell>(
-                                             m_wxMaxima.GetWorksheet()->GetTree(), &m_wxMaxima.m_configuration, s,
+                                             group, &m_wxMaxima.m_configuration, s,
                                              TS_MAIN_PROMPT);
     owned->SetType(type);
     owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
@@ -245,7 +252,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     m_wxMaxima.GetWorksheet()->InsertLine(std::move(owned), true);
   } else if (type == MC_TYPE_PROMPT) {
     auto owned = std::make_unique<TextCell>(
-                                             m_wxMaxima.GetWorksheet()->GetTree(), &m_wxMaxima.m_configuration, s,
+                                             group, &m_wxMaxima.m_configuration, s,
                                              TS_OTHER_PROMPT);
     owned->SetType(type);
     owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
@@ -266,8 +273,8 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
                        : std::vector<wxString>{line};
     };
     // A new cell holding piece number i of a line.
-    const auto newPiece = [this, type, opts](const wxString &text, size_t i) {
-      auto owned = std::make_unique<TextCell>(m_wxMaxima.GetWorksheet()->GetTree(),
+    const auto newPiece = [this, type, opts, group](const wxString &text, size_t i) {
+      auto owned = std::make_unique<TextCell>(group,
                                               &m_wxMaxima.m_configuration, text);
       owned->SetType(type);
       owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
