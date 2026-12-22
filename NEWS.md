@@ -14,6 +14,8 @@
   no longer crashes.
 - An image's maximum width and height are now respected, too, if the image is
   shown smaller than its original size.
+- MCP server: a malformed request no longer makes wxMaxima exit, and a long
+  answer is no longer cut off if the client reads it slowly.
 
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went

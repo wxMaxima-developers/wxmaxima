@@ -36,6 +36,11 @@ enum { ID_MCP_SERVER_SOCKET = 1, ID_MCP_CLIENT_SOCKET = 2 };
 //! process's memory unbounded.
 constexpr std::size_t MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 
+//! How deeply a request may be nested. Copying or writing a JSON value
+//! recurses into it, so one nested a million times overflows the stack; no
+//! tool takes anything deeper than a plain object of arguments.
+constexpr int MAX_JSON_DEPTH = 32;
+
 std::string ToLower(std::string s) {
   std::ranges::transform(s, s.begin(),
                          [](unsigned char c) { return std::tolower(c); });
@@ -117,7 +122,7 @@ void McpServer::OnServerEvent(wxSocketEvent &event) {
   auto conn = std::make_unique<Connection>();
   conn->socket = client;
   client->SetEventHandler(*this, ID_MCP_CLIENT_SOCKET);
-  client->SetNotify(wxSOCKET_INPUT_FLAG | wxSOCKET_LOST_FLAG);
+  client->SetNotify(wxSOCKET_INPUT_FLAG | wxSOCKET_OUTPUT_FLAG | wxSOCKET_LOST_FLAG);
   client->Notify(true);
   client->SetFlags(wxSOCKET_NOWAIT);
   m_connections[client] = std::move(conn);
@@ -130,7 +135,14 @@ void McpServer::OnClientEvent(wxSocketEvent &event) {
     return;
   switch (event.GetSocketEvent()) {
   case wxSOCKET_INPUT:
-    PumpConnection(socket, *it->second);
+    // Whatever arrives after the request has been answered is of no interest.
+    if (it->second->response.empty())
+      PumpConnection(socket, *it->second);
+    break;
+  case wxSOCKET_OUTPUT:
+    // Also sent for a new connection, when there is nothing to write yet.
+    if (!it->second->response.empty())
+      WriteResponse(*it->second);
     break;
   case wxSOCKET_LOST:
     CloseConnection(socket);
@@ -297,25 +309,41 @@ void McpServer::HandleRequest(
 }
 
 std::string McpServer::HandleJsonRpc(const std::string &requestBody) {
-  json request;
-  json id = nullptr;
-  bool hasId = false;
-  try {
-    request = json::parse(requestBody);
-    if (request.contains("id") && !request["id"].is_null()) {
-      id = request["id"];
-      hasId = true;
-    }
-  } catch (const json::exception &) {
+  const auto errorWithoutId = [](int code, const char *message) {
     json error;
     error["jsonrpc"] = "2.0";
     error["id"] = nullptr;
-    error["error"] = {{"code", -32700}, {"message", "Parse error"}};
+    error["error"] = {{"code", code}, {"message", message}};
     return error.dump();
+  };
+
+  json request;
+  try {
+    bool tooDeep = false;
+    request = json::parse(requestBody,
+                          [&tooDeep](int depth, json::parse_event_t, const json &) {
+                            tooDeep = tooDeep || (depth > MAX_JSON_DEPTH);
+                            return !tooDeep;
+                          });
+    if (tooDeep)
+      return errorWithoutId(-32600, "Invalid Request");
+  } catch (const json::exception &) {
+    return errorWithoutId(-32700, "Parse error");
   }
 
-  std::string method = request.value("method", std::string());
-  json params = request.value("params", json::object());
+  // Valid JSON needn't be a valid request, and json's accessors throw if a
+  // value isn't of the type they are asked for. (An array would be a batch of
+  // requests, which MCP has dropped.)
+  if (!request.is_object())
+    return errorWithoutId(-32600, "Invalid Request");
+  const json id = request.contains("id") ? request["id"] : json(nullptr);
+  const bool hasId = !id.is_null();
+  if (hasId && !id.is_string() && !id.is_number())
+    return errorWithoutId(-32600, "Invalid Request");
+  if (!request.contains("method") || !request["method"].is_string())
+    return errorWithoutId(-32600, "Invalid Request");
+  const std::string method = request["method"].get<std::string>();
+  const json params = request.contains("params") ? request["params"] : json::object();
 
   json response;
   response["jsonrpc"] = "2.0";
@@ -353,7 +381,8 @@ std::string McpServer::HandleJsonRpc(const std::string &requestBody) {
 
   if (!hasId)
     return {}; // notification: JSON-RPC defines no response for these
-  return response.dump();
+  // Text that isn't valid UTF-8 would make the default error handler throw.
+  return response.dump(-1, ' ', false, json::error_handler_t::replace);
 }
 
 void McpServer::SendResponse(Connection &conn, int status,
@@ -361,13 +390,31 @@ void McpServer::SendResponse(Connection &conn, int status,
                              const std::string &contentType,
                              const std::string &body,
                              const std::string &extraHeaders) {
-  std::string response = "HTTP/1.1 " + std::to_string(status) + " " +
-    statusText + "\r\n";
+  std::string &response = conn.response;
+  response = "HTTP/1.1 " + std::to_string(status) + " " + statusText + "\r\n";
   response += extraHeaders;
   response += "Content-Type: " + contentType + "\r\n";
   response += "Content-Length: " + std::to_string(body.size()) + "\r\n";
   response += "Connection: close\r\n\r\n";
   response += body;
-  conn.socket->Write(response.data(), response.size());
+  WriteResponse(conn);
+}
+
+void McpServer::WriteResponse(Connection &conn) {
+  while (conn.written < conn.response.size()) {
+    const std::size_t remaining = conn.response.size() - conn.written;
+    conn.socket->Write(conn.response.data() + conn.written,
+                       static_cast<wxUint32>(remaining));
+    const std::size_t count = conn.socket->LastWriteCount();
+    if (count == 0) {
+      // Is the client just slow? Then a wxSOCKET_OUTPUT event tells us when
+      // it has made room for more. (With wxSOCKET_NOWAIT wxWidgets doesn't
+      // consider "would block" an error.)
+      if (!conn.socket->Error() || (conn.socket->LastError() == wxSOCKET_WOULDBLOCK))
+        return;
+      break; // The connection is gone.
+    }
+    conn.written += count;
+  }
   CloseConnection(conn.socket);
 }
