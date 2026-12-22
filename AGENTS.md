@@ -721,7 +721,9 @@ a local TCP socket.
   pieces when `over` is empty), `DiffCell` (skips the invisible `*` between
   d/dx and the function), `IntervalCell` and `LimitCell` (both have
   structural slots -- bracket glyphs, the "lim" name label -- that exist only
-  for the 2D form and are never part of the linear one). Getting one of
+  for the 2D form and are never part of the linear one; `LimitCell` also
+  shows "x,0" there, made by `MakeLinearUnder()`, instead of "x->0", which
+  Maxima couldn't read back). Getting one of
   these wrong is a real rendering bug, not just a wrong tree-shape for
   an unrelated recursive walk, since there is no longer a separate
   hand-threaded pointer chain to cross-check the sequence against -- treat

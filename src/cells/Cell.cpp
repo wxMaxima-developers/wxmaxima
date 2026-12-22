@@ -511,13 +511,14 @@ void Cell::SetToolTip(const wxString *toolTip) const {
 void Cell::AddToolTip(const wxString &tip) {
   if (tip.empty())
     return;
-  if (m_ownsToolTip) {
-    auto &wrToolTip = const_cast<wxString &>(*m_toolTip);
-    if (!m_toolTip->empty() && !m_toolTip->EndsWith(wxS("\n")))
-      wrToolTip << '\n';
-    wrToolTip << tip;
-  } else
-    SetToolTip(wxString(tip)); // this will move from the temporary copy
+  // A tooltip we don't own is a text shared with other cells: Replace it by a
+  // copy of our own we can add to.
+  if (!m_ownsToolTip)
+    SetToolTip(wxString(*m_toolTip));
+  auto &wrToolTip = const_cast<wxString &>(*m_toolTip);
+  if (!m_toolTip->empty() && !m_toolTip->EndsWith(wxS("\n")))
+    wrToolTip << '\n';
+  wrToolTip << tip;
 }
 
 void Cell::SetAltCopyText(const wxString &text) {
@@ -1338,21 +1339,22 @@ wxString Cell::OMML2RTF(wxString ommltext) {
   if (ommltext.empty())
     return {};
 
-  wxString result;
+  // An XML document needs a single root element, an equation doesn't: this one
+  // isn't part of the result.
   wxXmlDocument ommldoc;
-  ommltext = wxS("<m:r>") + ommltext + wxS("</m:r>");
+  ommltext = wxS("<m:oMath>") + ommltext + wxS("</m:oMath>");
 
   wxStringInputStream ommlStream(ommltext);
 
   ommldoc.Load(ommlStream);
 
-  wxXmlNode *node = ommldoc.GetRoot();
-  result += OMML2RTF(node);
-
-  if (!result.empty() && (result != wxS("\\mr"))) {
-    result = wxS("{\\mmath {\\*\\moMath") + result + wxS("}}");
-  }
-  return result;
+  const wxXmlNode *const root = ommldoc.GetRoot();
+  if (!root)
+    return {};
+  const wxString result = OMML2RTF(root->GetChildren());
+  if (result.empty())
+    return {};
+  return wxS("{\\mmath {\\*\\moMath") + result + wxS("}}");
 }
 
 wxString Cell::XMLescape(wxString input) {
@@ -1425,8 +1427,6 @@ wxString Cell::RTFescape(wxString input, bool MarkDown) {
 wxString Cell::ToOMML() const { return {}; }
 
 wxString Cell::ListToOMML(bool WXUNUSED(startofline)) const {
-  bool multiCell = (m_next != nullptr);
-
   wxString retval;
 
   for (const Cell &tmp : OnList(this)) {
@@ -1448,10 +1448,9 @@ wxString Cell::ListToOMML(bool WXUNUSED(startofline)) const {
     retval += token;
   }
 
-  if (multiCell && !retval.empty())
-    return wxS("<m:r>") + retval + wxS("</m:r>");
-  else
-    return retval;
+  // No run (<m:r>) around it all: a run may contain only text, and everything
+  // this ends up in (<m:e>, <m:num>, <m:sub>, ...) may hold several elements.
+  return retval;
 }
 
 wxString Cell::ListToRTF(bool startofline) const {

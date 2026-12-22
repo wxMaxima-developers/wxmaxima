@@ -2091,7 +2091,8 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   if (FindReplacePane *findPane = GetWorksheet()->GetActiveFindPane()) {
     wxFindReplaceData *findData = findPane->GetData();
     if ((m_oldFindString != findData->GetFindString()) ||
-        (m_oldFindFlags != findData->GetFlags())) {
+        (m_oldFindFlags != findData->GetFlags()) ||
+        (m_oldFindRegex != findPane->GetRegexSearch())) {
 
       if (m_configuration.IncrementalSearch()) {
         if(!findPane->GetRegexSearch())
@@ -2108,6 +2109,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         GetWorksheet()->RequestRedraw();
         m_oldFindFlags = findData->GetFlags();
         m_oldFindString = findData->GetFindString();
+        m_oldFindRegex = findPane->GetRegexSearch();
         event.RequestMore();
         return;
       }

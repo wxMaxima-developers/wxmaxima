@@ -2,6 +2,20 @@
 
 ## Fixes
 
+- A few leftovers of the search for bugs (GH #2864):
+  - A limit that is too wide for the window is now shown, and copied as text,
+    as `limit(f,x,0)` instead of `limit(f,x->0)`, which Maxima can't read.
+  - Dividing a folded heading left the cells folded away below it between the
+    two halves. They now follow the second half.
+  - If the cursor doesn't jump to the indentation of new lines, adding an
+    option to a draw command left the cursor in the wrong place, and could mix
+    up the lines of an option that needs more than one.
+  - Text copied from a selection within a cell can no longer contain
+    non-breakable spaces, which Maxima doesn't accept.
+  - Switching the incremental search between simple text and regular
+    expressions repeats the search at once.
+  - Formulas copied as RTF no longer nest text runs, which Word's file format
+    doesn't allow.
 - Security: a prepared .wxmx file could contain an animation that shows, and
   on saving includes, an image or gnuplot file from the user's disk instead
   of one from the .wxmx file.

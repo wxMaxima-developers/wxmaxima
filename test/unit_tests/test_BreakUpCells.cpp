@@ -106,7 +106,7 @@ const Sample samples[] = {
   {L"<in def=\"false\"><r><v>f</v></r><r><s>d</s><v>x</v></r></in>",
    L"integrate(f,x)"},
   {L"<lm><fnm>lim</fnm><r><v>x</v><mo>&#x2192;</mo><n>0</n></r><r><v>f</v></r></lm>",
-   L"limit(f,x->0)"},
+   L"limit(f,x,0)"},
   {L"<d><f diffstyle=\"yes\"><r><s>d</s></r><r><s>d</s><h>*</h><v>x</v></r></f>"
    L"<h>*</h><v>f</v></d>",
    L"diff(f,x,1)"},
