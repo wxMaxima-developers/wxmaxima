@@ -1471,6 +1471,66 @@ SCENARIO("A worksheet's gnuplot file names are never used as paths") {
   wxRemoveFile(victim);
 }
 
+SCENARIO("The LaTeX export runs a worksheet's gnuplot commands only if allowed") {
+  wxImage image(10, 10);
+  wxMemoryOutputStream png;
+  REQUIRE(image.SaveFile(png, wxBITMAP_TYPE_PNG));
+  AttachmentSource::Files files;
+  files[wxS("image1.png")] =
+    std::string(static_cast<const char *>(png.GetOutputStreamBuffer()->GetBufferStart()),
+                png.GetOutputStreamBuffer()->GetBufferSize());
+  files[wxS("plot1.gnuplot.gz")] = Gzipped(
+    wxS("set terminal pngcairo size 72,72\nset print 'was_run.txt'\nprint 'yes'\nplot x\n"));
+
+  MathParser parser(g_cfg, AttachmentSource::FromMemory(std::move(files)));
+  auto group = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE);
+  parser.SetGroup(group.get());
+  auto plot = parser.ParseLine(
+    wxS("<mth><img gnuplotsource_gz=\"plot1.gnuplot.gz\">image1.png</img></mth>"));
+  REQUIRE(plot != nullptr);
+  group->SetOutput(std::move(plot));
+  Cell *const plotInTree = group->GetLabel();
+
+  // Only the question whether gnuplot is started matters, so without gnuplot
+  // the parts that need it to have run are left out.
+  wxPathList path;
+  path.AddEnvList(wxS("PATH"));
+#ifdef __WXMSW__
+  const wxString gnuplot = path.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+#else
+  const wxString gnuplot = path.FindAbsoluteValidPath(wxS("gnuplot"));
+#endif
+  const wxString oldGnuplot = g_cfg->GnuplotCommand();
+  g_cfg->GnuplotCommand(gnuplot);
+
+  const wxString dir = MakeExportDir(wxS("tex_gnuplot_consent"));
+  const wxString oldCwd = wxGetCwd();
+  REQUIRE(wxSetWorkingDirectory(dir));
+  const auto exportTeX = [&] {
+    return WorksheetExport::ExportToTeX(group.get(), g_cfg, dir + wxS("/doc.tex"), nullptr,
+                                        nullptr);
+  };
+  const bool oldEmbed = g_cfg->ExportContainsWXMX();
+  g_cfg->ExportContainsWXMX(false);
+
+  REQUIRE(WorksheetExport::PlotsNeedingApproval(group.get()) ==
+          std::vector<Cell *>{plotInTree});
+  CHECK(exportTeX());
+  CHECK(wxFileExists(dir + wxS("/doc_img/doc_1.png")));
+  CHECK_FALSE(wxFileExists(dir + wxS("/doc_img/doc_1.pdf")));
+  CHECK_FALSE(wxFileExists(dir + wxS("/was_run.txt")));
+
+  plotInTree->ApproveGnuplotSource();
+  CHECK(WorksheetExport::PlotsNeedingApproval(group.get()).empty());
+  CHECK(exportTeX());
+  if (!gnuplot.IsEmpty())
+    CHECK(wxFileExists(dir + wxS("/was_run.txt")));
+
+  REQUIRE(wxSetWorkingDirectory(oldCwd));
+  g_cfg->ExportContainsWXMX(oldEmbed);
+  g_cfg->GnuplotCommand(oldGnuplot);
+}
+
 SCENARIO("File names in gnuplot strings are quoted") {
   CHECK(Image::GnuplotQuoted(wxS("/home/x/data")) == wxS("'/home/x/data'"));
   CHECK(Image::GnuplotQuoted(wxS("/home/O'Brien/data")) ==

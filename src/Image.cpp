@@ -188,6 +188,11 @@ Image::Image(Configuration *config, const wxString &image,
 }
 
 Image::Image(Configuration *config, const Image &image) {
+  // The worker threads might still be reading what is copied below.
+  if (image.m_loadImageTask)
+    image.m_loadImageTask->Wait();
+  if (image.m_loadGnuplotSourceTask)
+    image.m_loadGnuplotSourceTask->Wait();
   m_configuration = config;
   m_scaledBitmap.Create(1, 1);
   m_maxWidth = image.m_maxWidth;
@@ -200,6 +205,18 @@ Image::Image(Configuration *config, const Image &image) {
   m_ppi = image.m_ppi;
   m_extension = image.m_extension;
   m_svgBundle = image.m_svgBundle;
+  // The gnuplot files belong to the original, which deletes them. So the copy
+  // gets their contents only, and writes files of its own if it needs any --
+  // which is what happens to a worksheet's gnuplot source, too. Whether the
+  // source may be run without asking doesn't change by copying it.
+  m_gnuplotSource_Compressed = image.m_gnuplotSource_Compressed;
+  m_gnuplotData_Compressed = image.m_gnuplotData_Compressed;
+  m_gnuplotSourceName = image.m_gnuplotSourceName;
+  m_gnuplotDataName = image.m_gnuplotDataName;
+  m_gnuplotSource = m_gnuplotSourceName;
+  m_gnuplotData = m_gnuplotDataName;
+  m_gnuplotFromWorksheet = true;
+  m_gnuplotRunApproved = !image.GnuplotSourceNeedsApproval();
 }
 
 Image::~Image() {

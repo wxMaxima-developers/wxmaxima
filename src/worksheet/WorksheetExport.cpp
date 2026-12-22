@@ -42,6 +42,7 @@
 #include "cells/CellList.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
+#include "cells/ImgCell.h"
 #include "cells/ImgCellBase.h"
 #include "cells/MatrCell.h"
 #include "graphical_io/BitmapOut.h"
@@ -945,6 +946,15 @@ private:
   std::unique_ptr<GroupCell> m_tree;
 };
 } // namespace
+
+std::vector<Cell *> WorksheetExport::PlotsNeedingApproval(GroupCell *tree) {
+  std::vector<Cell *> plots;
+  for (GroupCell &group : OnList(tree))
+    for (Cell &cell : OnList(group.GetLabel()))
+      if ((dynamic_cast<ImgCell *>(&cell) != nullptr) && cell.GnuplotSourceNeedsApproval())
+        plots.push_back(&cell);
+  return plots;
+}
 
 bool WorksheetExport::ExportToTeX(GroupCell *tree, Configuration *configuration,
                                   const wxString &file,

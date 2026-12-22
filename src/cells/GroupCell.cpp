@@ -38,6 +38,7 @@
 #include "GroupCell.h"
 #include "ApngReader.h"
 #include "GnuplotPdf.h"
+#include "GnuplotProgram.h"
 #include "AnimationCell.h"
 #include "AttachmentCell.h"
 #include "CellImpl.h"
@@ -1775,11 +1776,18 @@ wxString GroupCell::ToTeXImage(const Cell *tmp, const wxString &imgDir, const wx
     // A plot gnuplot can draw again is written as a vector PDF, too. Its
     // \includegraphics names no extension: the engines and dvipdfmx all
     // prefer the PDF, and take the bitmap where there is none.
-    const wxString gnuplotSource = tmp->GnuplotSource();
-    if (!gnuplotSource.IsEmpty())
-      wxm::RenderGnuplotPdf(imgCopy->GetConfiguration()->GnuplotCommand(),
-                            gnuplotSource,
-                            imgDir + wxS("/") + image + wxS(".pdf"));
+    //
+    // A gnuplot script can run any program. So one that came with a worksheet
+    // is run only if the user has agreed to that, and only by a gnuplot.
+    const wxString &gnuplot = imgCopy->GetConfiguration()->GnuplotCommand();
+    if (!tmp->GnuplotSourceNeedsApproval() &&
+        (wxm::IsKnownGnuplotProgram(gnuplot) ||
+         wxm::GnuplotProgramApproved(wxConfig::Get(), gnuplot))) {
+      const wxString gnuplotSource = tmp->GnuplotSource();
+      if (!gnuplotSource.IsEmpty())
+        wxm::RenderGnuplotPdf(gnuplot, gnuplotSource,
+                              imgDir + wxS("/") + image + wxS(".pdf"));
+    }
     if (imgCopy->ToImageFile(std::move(file)).x >= 0)
       str += wxS("\\includegraphics[width=.95\\linewidth,height=."
                  "80\\textheight,keepaspectratio]{") +

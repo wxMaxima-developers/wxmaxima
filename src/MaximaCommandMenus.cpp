@@ -25,6 +25,7 @@
 */
 
 #include "MaximaCommandMenus.h"
+#include "worksheet/WorksheetExport.h"
 #include "ClipboardText.h"
 #include "dialogs/PageSettingsPanel.h"
 #include "graphical_io/PdfExport.h"
@@ -1113,6 +1114,25 @@ void MaximaCommandMenus::HelpMenu(wxCommandEvent &event) {
 #endif
 }
 
+void MaximaCommandMenus::AskToRunPlotCommands() {
+  const std::vector<Cell *> plots =
+    WorksheetExport::PlotsNeedingApproval(m_wxMaxima.GetWorksheet()->GetTree());
+  if (plots.empty() || LoggingMessageDialog::IsNonInteractive())
+    return;
+  if (LoggingMessageBox(
+        _("This worksheet contains plots that were loaded from its file. "
+          "Exporting them as scalable graphics runs the gnuplot commands that "
+          "came with the worksheet, and gnuplot commands can run any program "
+          "on this computer.\n\n"
+          "Only do this for worksheets from a source you trust. Without it "
+          "these plots are exported as bitmaps. Run the commands?"),
+        _("Run gnuplot commands?"),
+        wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, &m_wxMaxima) != wxYES)
+    return;
+  for (Cell *plot : plots)
+    plot->ApproveGnuplotSource();
+}
+
 void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
   if(!m_wxMaxima.GetWorksheet())
     return;
@@ -1260,6 +1280,7 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
           } else
             m_wxMaxima.StatusExportFinished();
         } else if (file.Lower().EndsWith(wxS(".tex"))) {
+          AskToRunPlotCommands();
           m_wxMaxima.StatusExportStart();
 
           fileExt = wxS("tex");

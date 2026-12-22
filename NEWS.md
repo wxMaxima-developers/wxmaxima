@@ -23,6 +23,8 @@
   freezes wxMaxima.
 - Exporting a worksheet to HTML no longer lets names and image types from the
   worksheet's file end up as code in the web page.
+- The LaTeX export writes plots as vector PDFs again. For plots that were
+  loaded with a worksheet it asks first, as this runs their gnuplot commands.
 
 - Security: opening a prepared .wxmx file could run arbitrary code, without
   anything being evaluated. The names of the variables the file watches went
