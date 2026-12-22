@@ -1160,9 +1160,8 @@ if(TARGET wxmTestApp)
     # Pins McpTools (src/mcp/McpTools.h), the MCP server's read-only
     # "worksheet context" tools: listing/reading cells, the table of
     # contents, whole sections, and the Variables sidebar's watchlist,
-    # against a real headless Worksheet/Variablespane. The HTTP/JSON-RPC
-    # transport itself (McpServer) was verified live instead (see the
-    # wxmaxima-ai-tools skill).
+    # against a real headless Worksheet/Variablespane. See test_McpServer for the
+    # transport.
     add_executable(test_McpTools
         test_McpTools.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
         $<TARGET_OBJECTS:wxmTestApp>)
@@ -1171,6 +1170,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME McpTools
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpTools>")
+
+    # The MCP server's transport: malformed requests, long answers
+    add_executable(test_McpServer
+        test_McpServer.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_McpServer PUBLIC cxx_std_20)
+    target_link_libraries(test_McpServer PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME McpServer
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_McpServer>")
 
     # Pins the "add cells to the evaluation queue" behavior (which visible code
     # cells each Add*ToEvaluationQueue enqueues, and where the h-caret lands)

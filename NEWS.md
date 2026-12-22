@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- MCP server: a malformed request no longer makes wxMaxima exit, and a long
+  answer is no longer cut off if the client reads it slowly.
+
 - A cell with many statements is evaluated about ten times faster again:
   each statement took ~116 ms even when Maxima answered at once, so ten
   `x;` appeared one by one over more than a second (GH #2828). A command
