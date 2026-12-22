@@ -1874,9 +1874,6 @@ SCENARIO("A hidden multiplication sign at a line break is drawn (GH #2263)") {
   g_cfg->HidemultiplicationSign(hideMultSignBefore);
 }
 
-// wxplot_scale (wxMathML.lisp) sends a plot as <img scale="...">. The factor
-// has to reach the image, survive saving the worksheet and must be read the
-// same whatever the locale's decimal separator is.
 SCENARIO("A cell warns about names that differ only in a lookalike character") {
   const wxString warning = _("Warning: Lookalike chars: ");
   const wxString greekKappa(wxUniChar(0x039A));
@@ -1891,13 +1888,16 @@ SCENARIO("A cell warns about names that differ only in a lookalike character") {
     const wxString tip = toolTip(wxS("Kx+") + greekKappa + wxS("x+Ky;"));
     CHECK(tip.StartsWith(warning));
     CHECK(tip.Contains(wxS("Kx \u2260 ") + greekKappa + wxS("x")));
-    CHECK(tip.Find(warning) == tip.rfind(warning));
+    CHECK(tip.find(warning) == tip.rfind(warning));
   }
   THEN("names that differ otherwise are fine") {
     CHECK(toolTip(wxS("Kx+") + greekKappa + wxS("y+Kx;")).IsEmpty());
   }
 }
 
+// wxplot_scale (wxMathML.lisp) sends a plot as <img scale="...">. The factor
+// has to reach the image, survive saving the worksheet and must be read the
+// same whatever the locale's decimal separator is.
 SCENARIO("A plot's scale attribute reaches the image and survives ToXML()") {
   if (!wxImage::FindHandler(wxBITMAP_TYPE_PNG))
     wxImage::AddHandler(new wxPNGHandler);
