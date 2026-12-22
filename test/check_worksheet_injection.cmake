@@ -55,9 +55,12 @@ execute_process(
   TIMEOUT 100
   RESULT_VARIABLE run_rc)
 
-file(GLOB_RECURSE injected LIST_DIRECTORIES true "${testdir}/*injected_by_*")
-# The folder's own name contains the text as well.
-list(FILTER injected EXCLUDE REGEX "\"[^/]*$|worksheet\\.wxmx$")
+# GLOB_RECURSE lists every directory it enters, whether or not its name matches
+# the pattern, so the names have to be filtered by hand. The filter doesn't
+# match the folder whose own name contains such a text, as that one goes on
+# after it.
+file(GLOB_RECURSE injected LIST_DIRECTORIES true "${testdir}/*")
+list(FILTER injected INCLUDE REGEX "/[^/]*(injected_by|INJECTED_BY)_[A-Za-z]+[^/A-Za-z\"]*$")
 if(injected)
   message(FATAL_ERROR "Opening a worksheet ran code hidden in it: ${injected}")
 endif()
