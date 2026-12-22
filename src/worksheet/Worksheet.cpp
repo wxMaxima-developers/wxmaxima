@@ -6421,14 +6421,18 @@ void Worksheet::MergeCells() {
   // At least two cells, none of which Maxima is working on
   if (!CanMergeSelection())
     return;
+  const Cell *const firstCell = GetDocumentCellPointers().GetSelectionStart().get();
+  const Cell *const lastCell = GetDocumentCellPointers().GetSelectionEnd().get();
+  if (!firstCell || !lastCell)
+    return;
 
   // Merging keeps only the first cell's output: refuse if that would delete
   // an image or an attached file of one of the others.
   for (auto &tmp :
          OnList(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>())) {
-    if ((&tmp != GetDocumentCellPointers().GetSelectionStart()) && tmp.OutputIsContent())
+    if ((&tmp != firstCell) && tmp.OutputIsContent())
       return;
-    if (&tmp == GetDocumentCellPointers().GetSelectionEnd()) {
+    if (&tmp == lastCell) {
       // What is folded away below the last heading stays below the merged one
       if (tmp.GetHiddenTree()) {
         tmp.Unfold();
