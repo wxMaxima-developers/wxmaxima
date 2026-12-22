@@ -255,7 +255,6 @@ void wxMaxima::ConfigChanged() {
   if (GetWorksheet() && (GetWorksheet()->GetTree()))
     GetWorksheet()->GetTree()->FontsChangedList();
 
-  wxConfigBase *config = wxConfig::Get();
   switch (m_configuration.ShowLength()) {
   case 0:
     m_maxOutputCellsPerCommand = 600;
