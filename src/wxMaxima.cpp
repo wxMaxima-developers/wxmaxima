@@ -435,6 +435,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
 #ifdef wxHAS_POWER_EVENTS
   Bind(wxEVT_POWER_SUSPENDED, &wxMaxima::OnPowerEvent, this);
 #endif
+  Bind(wxEVT_SYS_COLOUR_CHANGED, &wxMaxima::OnSysColourChanged, this);
 
 #if wxUSE_DRAG_AND_DROP
   if(GetWorksheet())
@@ -1101,6 +1102,27 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
     CallAfter([this]{GetWorksheet()->SetFocus();});
   StartAutoSaveTimer();
   AuiManagerUpdate();
+}
+
+void wxMaxima::OnSysColourChanged(wxSysColourChangedEvent &event) {
+  // wxWidgets re-themes the native controls itself.
+  event.Skip();
+  // The worksheet is ours to redraw: it uses the colours of wxMaxima's own
+  // light or dark style set, which was chosen when the configuration was
+  // read. On MSW the OS's light/dark switch arrives here (wxWidgets turns
+  // WM_SETTINGCHANGE "ImmersiveColorSet" into this event), and so does the
+  // WM_SYSCOLORCHANGE ApplyAppearanceToApp() sends; that one changes nothing
+  // here, as the configuration dialog has already chosen the style set.
+  if (!m_configuration.FollowSystemAppearance(Configuration::SystemIsDark()))
+    return;
+  wxLogMessage(wxS("The system's appearance changed: using the %s style set."),
+               m_configuration.UseDarkMode() ? wxS("dark") : wxS("light"));
+  if (GetWorksheet()) {
+    if (GetWorksheet()->GetTree())
+      GetWorksheet()->GetTree()->FontsChangedList();
+    GetWorksheet()->RequestRecalculation();
+    GetWorksheet()->RequestRedraw();
+  }
 }
 
 #ifdef wxHAS_POWER_EVENTS

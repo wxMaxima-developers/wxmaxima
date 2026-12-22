@@ -2,6 +2,10 @@
 
 ## Fixes
 
+- With the appearance set to "Follow system", the worksheet now switches
+  between its light and dark colours when the system's appearance changes
+  while wxMaxima is running. Only the menus and dialogs used to follow
+  until wxMaxima was restarted (GH #2826).
 - The LaTeX export keeps the indentation of code cells (GH #2817). TeX
   dropped the spaces at the start of every line but the first, and tabs
   were dropped altogether; tabs now indent to the next tab stop, as on
