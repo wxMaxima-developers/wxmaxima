@@ -1906,8 +1906,8 @@ public:
     m_cellCfgCnt++;
     // The text sizes stay: fonts and DCs are part of their key, so none of
     // them is wrong now, and a window resize, which ends up here, would
-    // otherwise measure every text again. Fonts no style uses any more stay
-    // in the cache until it is full (wxm::TextExtentCache::MaxEntries).
+    // otherwise measure every text again. Sizes measured in fonts no style
+    // uses any more stay in the cache until it is full (wxm::TextExtentCache::MaxEntries).
     RequestRecalculateAll();
   }
   static bool UseThreads(){return m_use_threads;}

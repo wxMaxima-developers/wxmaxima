@@ -201,18 +201,47 @@ SCENARIO("Measurements in different contexts don't share an entry") {
   }
 }
 
-SCENARIO("The cache keeps a font's identity valid while it holds the font") {
+// On MS Windows every wxFont that was used holds a GDI font handle, and a
+// window's DC hands back a font with data of its own after every SetFont():
+// wxMSWDCImpl::SetFont() adjusts a copy to the window's resolution. The cache
+// used to keep a copy of the font in every entry, which kept one GDI handle
+// alive per entry until Windows' limit of 10000 was reached and nothing
+// could be drawn any more (found by Gunter: dragging a selection used up
+// the handles within seconds).
+SCENARIO("The cache holds only a few fonts, and finds a size by the font's attributes") {
   TextExtentCache cache;
   const auto context = TextExtentCache::Context::ForScreen(*g_dc);
-  {
-    // A temporary font: once it is gone, only the cache's copy holds its data,
-    // so no other font can be given the same address.
-    const wxFont temporary = FontOfSize(31);
-    cache.Insert(temporary, wxS("a"), context, {1, 2, 3});
+  const wxFont font = FontOfSize(31);
+  REQUIRE(font.GetRefData() != nullptr);
+  const auto references = font.GetRefData()->GetRefCount();
+  cache.Insert(font, wxS("a"), context, {1, 2, 3});
+  THEN("once other fonts were used, the font isn't referenced by the cache") {
+    // Each with data of its own, as a window's DC on MS Windows hands them out
+    for (int i = 0; i < 20; ++i) {
+      wxFont other(font);
+      other.SetFractionalPointSize(10 + i);
+      cache.Insert(other, wxS("b"), context, {1, 2, 3});
+    }
+    CHECK(font.GetRefData()->GetRefCount() == references);
   }
-  for (int i = 0; i < 100; ++i) {
-    const wxFont other = FontOfSize(8 + i % 7);
-    CHECK_FALSE(cache.Find(other, wxS("a"), context));
+  THEN("an equal font with data of its own finds the size") {
+    wxFont copy(font);
+    copy.SetFractionalPointSize(30);
+    copy.SetFractionalPointSize(31);
+    REQUIRE(copy.GetRefData() != font.GetRefData());
+    const auto found = cache.Find(copy, wxS("a"), context);
+    REQUIRE(found.has_value());
+    CHECK(*found == TextExtentCache::Extent{1, 2, 3});
+  }
+  THEN("fonts that differ in size, weight or style don't") {
+    CHECK_FALSE(cache.Find(FontOfSize(30), wxS("a"), context));
+    CHECK_FALSE(cache.Find(FontOfSize(31, wxFONTWEIGHT_BOLD), wxS("a"), context));
+    wxFont italic(font);
+    italic.SetStyle(wxFONTSTYLE_ITALIC);
+    CHECK_FALSE(cache.Find(italic, wxS("a"), context));
+    wxFont underlined(font);
+    underlined.SetUnderlined(true);
+    CHECK_FALSE(cache.Find(underlined, wxS("a"), context));
   }
 }
 

@@ -37,10 +37,15 @@ void CombineTextExtentHash(std::size_t &seed, std::size_t value) {
   seed ^= value + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2);
 }
 
-std::size_t TextExtentKeyHash(const wxFont &font, const wxString &text,
-                   const TextExtentCache::Context &context) {
+std::size_t TextExtentKeyHash(const TextExtentCache::FontKey &font,
+                              const wxString &text,
+                              const TextExtentCache::Context &context) {
   std::size_t seed = wxStringHash()(text);
-  CombineTextExtentHash(seed, std::hash<const void *>()(font.GetRefData()));
+  // The face is the same for almost every text: its size and weight are
+  // what tell most fonts apart.
+  CombineTextExtentHash(seed, std::hash<double>()(font.pointSize));
+  CombineTextExtentHash(seed, std::hash<int>()(font.weight));
+  CombineTextExtentHash(seed, std::hash<int>()(font.style));
   // The context only tells measurements of the same font and text apart,
   // which is rare; its cheapest distinguishing parts are enough here.
   CombineTextExtentHash(seed, std::hash<bool>()(context.paper));
@@ -49,13 +54,32 @@ std::size_t TextExtentKeyHash(const wxFont &font, const wxString &text,
   return seed;
 }
 
-bool TextExtentKeysEqual(const wxFont &fontA, const wxString &textA,
-           const TextExtentCache::Context &contextA, const wxFont &fontB,
-           const wxString &textB, const TextExtentCache::Context &contextB) {
-  return (fontA.GetRefData() == fontB.GetRefData()) && (contextA == contextB) &&
-    (textA == textB);
+bool TextExtentKeysEqual(const TextExtentCache::FontKey &fontA, const wxString &textA,
+                         const TextExtentCache::Context &contextA,
+                         const TextExtentCache::FontKey &fontB,
+                         const wxString &textB, const TextExtentCache::Context &contextB) {
+  return (textA == textB) && (fontA == fontB) && (contextA == contextB);
 }
 } // namespace
+
+TextExtentFontKey TextExtentFontKey::Of(const wxFont &font) {
+  TextExtentFontKey key;
+  key.face = font.GetFaceName();
+  key.pointSize = font.GetFractionalPointSize();
+  key.weight = font.GetNumericWeight();
+  key.style = font.GetStyle();
+  key.family = font.GetFamily();
+  key.encoding = font.GetEncoding();
+  key.underlined = font.GetUnderlined();
+  key.strikethrough = font.GetStrikethrough();
+#ifdef __WXMSW__
+  // There a font is adjusted to the resolution of the window it is used in,
+  // which changes its size in pixels but not in points. Elsewhere asking for
+  // the pixel size would measure the font on a screen DC each time.
+  key.pixelHeight = font.GetPixelSize().GetHeight();
+#endif
+  return key;
+}
 
 TextExtentCache::Context TextExtentCache::Context::ForScreen(const wxDC &dc) {
   return ForScreen(dc, dc.GetPPI(), dc.GetContentScaleFactor());
@@ -83,6 +107,16 @@ TextExtentCache::Context TextExtentCache::Context::ForPaper(double zoom,
   context.pageScale = pageScale;
   context.layoutDpi = layoutDpi;
   return context;
+}
+
+const TextExtentCache::FontKey &TextExtentCache::KeyOf(const wxFont &font) const {
+  for (const auto &[recent, key] : m_recentFonts)
+    if (recent.GetRefData() == font.GetRefData())
+      return key;
+  auto &slot = m_recentFonts.at(m_nextRecentFont);
+  m_nextRecentFont = (m_nextRecentFont + 1) % RecentFonts;
+  slot = {font, FontKey::Of(font)};
+  return slot.second;
 }
 
 TextExtentCache &TextExtentCache::operator=(const TextExtentCache &other) {
@@ -117,7 +151,7 @@ TextExtentCache::Find(const wxFont &font, const wxString &text,
   if (!font.IsOk())
     return std::nullopt;
   const std::lock_guard<std::mutex> lock(m_mutex);
-  const auto found = m_extents.find(Probe{font, text, context});
+  const auto found = m_extents.find(Probe{KeyOf(font), text, context});
   if (found == m_extents.end()) {
     ++m_misses;
     return std::nullopt;
@@ -133,12 +167,13 @@ void TextExtentCache::Insert(const wxFont &font, const wxString &text,
   const std::lock_guard<std::mutex> lock(m_mutex);
   if (m_extents.size() >= MaxEntries)
     m_extents.clear();
-  m_extents.insert_or_assign(Key{font, text, context}, extent);
+  m_extents.insert_or_assign(Key{KeyOf(font), text, context}, extent);
 }
 
 void TextExtentCache::Clear() {
   const std::lock_guard<std::mutex> lock(m_mutex);
   m_extents.clear();
+  m_recentFonts = {};
 }
 
 std::size_t TextExtentCache::Size() const {
