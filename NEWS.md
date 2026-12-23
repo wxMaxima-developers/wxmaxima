@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- A `--batch` or `--export` run no longer takes the keyboard focus: its window
+  is shown without being activated, so typing elsewhere carries on. It comes
+  to the front only if the run stops on a Maxima error and waits for the user.
 - The tint that marks the statement Maxima is evaluating could stay on a cell
   after Maxima had stopped working on it: after Maxima was restarted or had
   exited, or once the status bar had found Maxima idle, the cell wasn't

@@ -681,7 +681,9 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       m_attachmentsSidebar->SetActive(false);
     event.Skip();
   });
-  m_worksheet->SetFocus();
+  // The worksheet gets the keyboard focus once the window is shown
+  // (wxMaxima::FocusWorksheet()): on MSW focusing it here would activate the
+  // window even in a --batch run, which is shown without activating it.
 }
 
 std::size_t wxMaximaFrame::CountWindows() {

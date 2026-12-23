@@ -404,7 +404,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   // Read the last state (shown/not shown) of the log window from the configuration. If it was hidden before, hide it, else show it.
   // This is for issue #2033.
   if (config->Read(wxS("LogWindow"), &logwindow_shown)) {
-    MyApp::m_logWindow->Show(logwindow_shown);
+    MyApp::ShowLogWindow(logwindow_shown);
   }
 
   m_oldFindString.Clear();
@@ -495,10 +495,9 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
     StatusText(_("Starting Maxima process failed"));
   wxm::startup::Mark(wxS("Maxima process started"));
 
-  CallAfter([this] {
-    if (GetWorksheet())
-      GetWorksheet()->SetFocus();
-  });
+  // Asked only once the event loop runs: by then main.cpp has told us
+  // whether this is a --batch run.
+  CallAfter([this] {FocusWorksheet();});
 
   Bind(wxEVT_SCROLL_CHANGED, &wxMaxima::SliderEvent, this);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, wxID_CLOSE);
@@ -1097,8 +1096,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
     SetSize(winSize);
   }
 
-  if(GetWorksheet())
-    CallAfter([this]{GetWorksheet()->SetFocus();});
+  CallAfter([this]{FocusWorksheet();});
   StartAutoSaveTimer();
   AuiManagerUpdate();
 }
@@ -1605,7 +1603,21 @@ void wxMaxima::ExitAfterEval(bool exitaftereval) {
       GetWorksheet()->LoadHelpFileAnchors(GetWorksheet()->GetMaximaDocDir(),
                                           m_configuration.GetMaximaVersion());
   }
+  const bool wasUnattended = RunsUnattended();
   m_exitAfterEval = exitaftereval;
+  // A batch run that stopped on an error now waits for the user: the window
+  // was shown without being activated (see RunsUnattended()), so bring it to
+  // the front now.
+  if (wasUnattended && !RunsUnattended())
+    CallAfter([this] {
+      Raise();
+      FocusWorksheet();
+    });
+}
+
+void wxMaxima::FocusWorksheet() {
+  if (GetWorksheet() && !RunsUnattended())
+    GetWorksheet()->SetFocus();
 }
 
 
@@ -4288,4 +4300,14 @@ wxString wxMaxima::m_mathPrefix2(wxS("<math>"));
 wxString wxMaxima::m_firstPrompt(wxS("(%i1) "));
 wxString wxMaxima::maxima_command_line_filename;
 wxLogWindow *MyApp::m_logWindow;
+bool MyApp::m_unattended = false;
+
+void MyApp::ShowLogWindow(bool show) {
+  if (!m_logWindow)
+    return;
+  if (show && m_unattended && m_logWindow->GetFrame())
+    m_logWindow->GetFrame()->ShowWithoutActivating();
+  else
+    m_logWindow->Show(show);
+}
 std::unique_ptr<wxLogChain> MyApp::m_logChain;

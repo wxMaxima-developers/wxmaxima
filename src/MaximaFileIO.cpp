@@ -96,7 +96,7 @@ bool MaximaFileIO::OpenMACFile(const wxString &file, Worksheet *document,
   if(m_wxMaxima.GetWorksheet())
     {
       m_wxMaxima.GetWorksheet()->SetDefaultHCaret();
-      m_wxMaxima.CallAfter([this]{m_wxMaxima.GetWorksheet()->SetFocus();});
+      m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
     }
   m_wxMaxima.SetCWD(file);
 
@@ -163,7 +163,7 @@ bool MaximaFileIO::OpenWXMFile(const wxString &file, Worksheet *document,
   if(m_wxMaxima.GetWorksheet())
     {
       m_wxMaxima.GetWorksheet()->SetDefaultHCaret();
-      m_wxMaxima.CallAfter([this]{m_wxMaxima.GetWorksheet()->SetFocus();});
+      m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
     }
   m_wxMaxima.SetCWD(file);
 
@@ -500,7 +500,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
   if(m_wxMaxima.GetWorksheet())
     {
       m_wxMaxima.GetWorksheet()->SetDefaultHCaret();
-      m_wxMaxima.CallAfter([this]{m_wxMaxima.GetWorksheet()->SetFocus();});
+      m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
     }
   m_wxMaxima.SetCWD(file);
 
@@ -608,7 +608,7 @@ bool MaximaFileIO::OpenXML(const wxString &file, Worksheet *document) {
   if(m_wxMaxima.GetWorksheet())
     {
       m_wxMaxima.GetWorksheet()->SetDefaultHCaret();
-      m_wxMaxima.CallAfter([this]{m_wxMaxima.GetWorksheet()->SetFocus();});
+      m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
     }
   m_wxMaxima.SetCWD(file);
 
