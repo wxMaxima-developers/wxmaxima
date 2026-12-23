@@ -161,6 +161,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ExitAfterEval</b> (bo
 <tr class="memitem:a25c28e00cf4015060f0f36f274bb2238"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a25c28e00cf4015060f0f36f274bb2238">IsInteractive</a> () const</td></tr>
 <tr class="memdesc:a25c28e00cf4015060f0f36f274bb2238"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this an interactive session (as opposed to a batch run that will exit)?  <br /></td></tr>
 <tr class="separator:a25c28e00cf4015060f0f36f274bb2238"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b3a752f9d79d35f6dc2c6bb1b3e00e8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a6b3a752f9d79d35f6dc2c6bb1b3e00e8">RunsUnattended</a> () const</td></tr>
+<tr class="memdesc:a6b3a752f9d79d35f6dc2c6bb1b3e00e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does this window run without anybody watching it (&ndash;batch or &ndash;export)?  <br /></td></tr>
+<tr class="separator:a6b3a752f9d79d35f6dc2c6bb1b3e00e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21bbca883eb124fc95f3149652fbefec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a21bbca883eb124fc95f3149652fbefec">FocusWorksheet</a> ()</td></tr>
+<tr class="memdesc:a21bbca883eb124fc95f3149652fbefec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the worksheet the keyboard focus, unless <a class="el" href="classwxMaxima.html#a6b3a752f9d79d35f6dc2c6bb1b3e00e8" title="Does this window run without anybody watching it (–batch or –export)?">RunsUnattended()</a>  <br /></td></tr>
+<tr class="separator:a21bbca883eb124fc95f3149652fbefec"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7fc63c0c076bbd9db82b8996be76a0be"><td class="memItemLeft" align="right" valign="top"><a id="a7fc63c0c076bbd9db82b8996be76a0be" name="a7fc63c0c076bbd9db82b8996be76a0be"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>LaunchHelpBrowser</b> (const wxString &amp;uri)</td></tr>
 <tr class="memdesc:a7fc63c0c076bbd9db82b8996be76a0be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Launches the help browser on the uri passed as an argument. <br /></td></tr>
@@ -1636,6 +1642,26 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 </div>
 </div>
+<a id="a21bbca883eb124fc95f3149652fbefec" name="a21bbca883eb124fc95f3149652fbefec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21bbca883eb124fc95f3149652fbefec">&#9670;&#160;</a></span>FocusWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::FocusWorksheet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Gives the worksheet the keyboard focus, unless <a class="el" href="classwxMaxima.html#a6b3a752f9d79d35f6dc2c6bb1b3e00e8" title="Does this window run without anybody watching it (–batch or –export)?">RunsUnattended()</a> </p>
+<p>On MSW, focusing a child of an inactive top-level window activates that window, which is exactly what an unattended run must not do. </p>
+
+</div>
+</div>
 <a id="a9c0b30b06c8c7779421635275ac3a7fa" name="a9c0b30b06c8c7779421635275ac3a7fa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9c0b30b06c8c7779421635275ac3a7fa">&#9670;&#160;</a></span>GetMaximaCPUPercentage()</h2>
 
@@ -2111,6 +2137,34 @@ Idle event</h2>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a6b3a752f9d79d35f6dc2c6bb1b3e00e8" name="a6b3a752f9d79d35f6dc2c6bb1b3e00e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b3a752f9d79d35f6dc2c6bb1b3e00e8">&#9670;&#160;</a></span>RunsUnattended()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool wxMaxima::RunsUnattended </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Does this window run without anybody watching it (&ndash;batch or &ndash;export)? </p>
+<p>Such a window is shown without being activated, and nothing gives its worksheet the keyboard focus, so a batch run started in the background doesn't take the keyboard away from whatever the user is typing into. Only if the run stops for the user (a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> error without &ndash;exit-on-error) is the window brought to the front. </p>
 
 </div>
 </div>
