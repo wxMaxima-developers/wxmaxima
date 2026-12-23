@@ -957,6 +957,19 @@ if(TARGET wxmTestApp)
     add_test(NAME WXMRoundtrip
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WXMRoundtrip>")
 
+    # --print-wxm/--textdiff (WorksheetText.cpp): its cell-free .wxmx reader
+    # must print exactly what saving each test worksheet as .wxm writes.
+    add_executable(test_WorksheetText
+        test_WorksheetText.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_WorksheetText PUBLIC cxx_std_20)
+    target_link_libraries(test_WorksheetText PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    target_compile_definitions(test_WorksheetText PRIVATE
+        WXM_TEST_DIR="${CMAKE_SOURCE_DIR}/test")
+    add_test(NAME WorksheetText
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetText>")
+
     # Guards a plain .mac file (Format::TreeToWXM(cell, wxm=false) /
     # Format::ParseMACContents(), the code ExportToMAC()/OpenMACFile() use)
     # surviving wxMaxima's open/save round-trip byte-for-byte, focused on tab

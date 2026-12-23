@@ -228,6 +228,8 @@ Settings Interpret(const wxCmdLineParser &parser) {
   settings.pipe = parser.Found(wxS("pipe"));
   settings.exitOnError = parser.Found(wxS("exit-on-error"));
   settings.enableIpc = parser.Found(wxS("enableipc"));
+  settings.printWXM = parser.Found(wxS("print-wxm"));
+  settings.textDiff = parser.Found(wxS("textdiff"));
 
   wxString value;
   if (parser.Found(wxS("f"), &value)) {
@@ -243,6 +245,12 @@ Settings Interpret(const wxCmdLineParser &parser) {
     wxFileName screenshotFile(value);
     screenshotFile.MakeAbsolute();
     settings.screenshot = screenshotFile.GetFullPath();
+  }
+
+  if (parser.Found(wxS("output"), &value)) {
+    wxFileName outputFile(value);
+    outputFile.MakeAbsolute();
+    settings.output = outputFile.GetFullPath();
   }
 
   // --export may be given several times; Found() would only report the last.
