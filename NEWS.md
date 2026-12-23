@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- A `--batch` or `--export` run no longer takes the keyboard focus: its window
+  is shown without being activated, so typing elsewhere carries on. It comes
+  to the front only if the run stops on a Maxima error and waits for the user.
 - A plot made from a lot of data could freeze the worksheet for seconds: laying
   out a new plot waited until its gnuplot source and data had been compressed
   for saving. It no longer waits, compressing is several times faster, and
