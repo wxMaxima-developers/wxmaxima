@@ -75,26 +75,26 @@ $(function() {
 <div class="textblock"><p>WxMaxima, <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> bilgisayar cebiri sistemi (CAS) için bir grafik kullanıcı arayüzüdür (GUI). WxMaxima ile <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'nın tüm işlevleri kullanılabilir. Ayrıca en sık kullanılan özelliklere erişmek için kullanışlı sihirbazlar sunar. Bu kılavuz, <a class="el" href="classwxMaxima.html">wxMaxima</a>'yı <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> için en popüler arayüzlerden biri yapan özelliklerden bazılarını anlatır.</p>
 <p><img src="./wxMaximaLogo.png" alt="wxMaxima logo" class="inline"/></p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md833"></a>
+<h1><a class="anchor" id="autotoc_md873"></a>
 wxMaxima'ya giriş</h1>
-<h2><a class="anchor" id="autotoc_md835"></a>
+<h2><a class="anchor" id="autotoc_md874"></a>
 &lt;em&gt;Maxima&lt;/em&gt; ve wxMaxima</h2>
 <p>Açık kaynak dünyasında büyük sistemler genellikle küçük geliştirici gruplarının daha kolay yönetebileceği daha küçük projelere bölünür. Örneğin bir CD yazma programı, CD'yi asıl yazan bir komut satırı aracından ve kullanıcıların tüm komut satırı seçeneklerini öğrenmek zorunda kalmadan, hatta komut satırını hiç kullanmadan bu aracı kullanmasını sağlayan bir grafik kullanıcı arayüzünden oluşur. Bu yaklaşımın bir avantajı, komut satırı programına harcanan geliştirme emeğinin birçok program tarafından paylaşılabilmesidir: Aynı CD yazma komut satırı programı bir dosya yöneticisinde “CD'ye gönder” eklentisi olarak, bir müzik çalarda “CD'ye yaz” işlevi için ve bir DVD yedekleme aracında CD yazıcı olarak kullanılabilir. Bir başka avantaj da büyük bir işi küçük parçalara bölmenin geliştiricilerin aynı program için birden fazla kullanıcı arayüzü sunmasına olanak tanımasıdır.</p>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> gibi bir bilgisayar cebiri sistemi (CAS) bu yapıya uyar. Bir CAS, keyfi duyarlıklı bir hesap makinesi uygulamasının arkasındaki mantığı sağlayabilir ya da daha büyük bir sistemin arka planında formüllerin otomatik dönüşümlerini yapabilir (örn. <a href="https://www.sagemath.org/">Sage</a>). Alternatif olarak doğrudan bağımsız bir sistem olarak da kullanılabilir. <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'ya bir komut satırı üzerinden erişilebilir. Ancak çoğu zaman, özellikle yeni başlayanlar için, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> gibi bir arayüz yazılıma erişmenin daha verimli bir yolu olur.</p>
-<h3><a class="anchor" id="autotoc_md837"></a>
+<h3><a class="anchor" id="autotoc_md875"></a>
 &lt;em&gt;Maxima&lt;/em&gt;</h3>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> tam özellikli bir 'Sembolik' olarak ta çalışabilen bir bilgisayar cebir sistemidir (BCS). Bir BCS, formülleri yeniden düzenleyerek ve sadece sonucun sayısal değerini çıkarmanın aksine problemi çözen bir formül bularak (sembolik ifadeler ile) matematiksel problemleri çözebilen bir programdır. Başka bir deyişle, <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> değişkenlerin sayısal değerlerini veren bir hesap makinesi olarak kullanılabilir ve analitik çözümler de sağlayabilir. Ayrıca, analitik olarak çözülemeyen denklemler veya denklem sistemleri için bir dizi sayısal analiz yöntemi sunar.</p>
 <p><img src="./maxima_screenshot.png" alt="Maxima ekran görüntüsü, komut satırı" class="inline"/></p>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> için kapsamlı belgeler <a href="https://maxima.sourceforge.io/documentation.html">internette mevcuttur</a>. Bu belgelerin bir kısmına <a class="el" href="classwxMaxima.html">wxMaxima</a>'nın Yardım menüsünden de ulaşılabilir. Yardım tuşuna (çoğu sistemde <code>F1</code> tuşu) basıldığında <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'nın bağlama duyarlı yardım özelliği, imlecin bulunduğu komutun <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> kılavuzundaki sayfasına otomatik olarak atlar.</p>
-<h3><a class="anchor" id="autotoc_md839"></a>
+<h3><a class="anchor" id="autotoc_md876"></a>
 WxMaxima</h3>
 <p><em>WxMaxima</em> is a graphical user interface that provides the full functionality and flexibility of <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. WxMaxima offers users a graphical display and many features that make working with <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> easier. For example <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file, as a LaTeX file or as a Typst file. Documentation for <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, including workbooks to illustrate aspects of its use, is online at the <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help site</a>, as well as via the help menu.</p>
 <p><img src="./wxMaximaWindow.png" alt="wxMaxima window" class="inline"/></p>
 <p><em>WxMaxima</em> içine girilen hesaplamalar, arka planda <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> komut satırı aracı tarafından gerçekleştirilir.</p>
-<h2><a class="anchor" id="autotoc_md840"></a>
+<h2><a class="anchor" id="autotoc_md877"></a>
 Çalışma sayfasının temelleri</h2>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'nın çoğu kendini açıklar, ancak bazı ayrıntılar dikkat gerektirir. <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">Bu site</a>, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'nın çeşitli yönlerini ele alan bir dizi çalışma sayfası içerir. Bunlardan bazılarını (özellikle "10 dakikada _(wx)Maxima_" eğitimini) baştan sona çalışmak, hem <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'nın içeriğine hem de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> ile etkileşim için <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> kullanımına aşinalığı artıracaktır. Bu kılavuz, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'nın kendiliğinden anlaşılması pek beklenmeyen ve çevrimiçi materyalde ele alınmamış olabilecek yönlerini anlatmaya odaklanır.</p>
-<h3><a class="anchor" id="autotoc_md844"></a>
+<h3><a class="anchor" id="autotoc_md878"></a>
 Çalışma sayfası yaklaşımı</h3>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'da standart olmayan çok az şeyden biri, <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> için verileri yalnızca kullanıcı istediğinde değerlendirilen (yani <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'ya gönderilen) hücreler halinde düzenlemesidir. Bir hücre değerlendirildiğinde, o hücredeki ve yalnızca o hücredeki tüm komutlar toplu olarak değerlendirilir. (Bu ifade tam olarak doğru değil: Bitişik birkaç hücre seçilip birlikte değerlendirilebilir. Ayrıca <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'ya bir çalışma sayfasındaki tüm hücreleri tek seferde değerlendirmesi söylenebilir.) <em>WxMaxima</em>'nın komutları çalıştırmak üzere gönderme yaklaşımı ilk bakışta alışılmadık gelebilir. Ancak büyük belgelerle çalışmayı (kullanıcının her değişikliğin belgenin tamamının yeniden değerlendirilmesini otomatik olarak tetiklemesini istemediği durumlarda) büyük ölçüde kolaylaştırır. Ayrıca bu yaklaşım hata ayıklama için çok kullanışlıdır.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'ya metin yazıldığında otomatik olarak yeni bir çalışma sayfası hücresi oluşturulur. Bu hücrenin türü araç çubuğundan seçilebilir. Bir kod hücresi oluşturulduysa hücre <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'ya gönderilebilir; bu durumda hesaplamanın sonucu kodun altında görüntülenir. Aşağıda böyle bir komut çifti gösterilmektedir.</p>
@@ -103,7 +103,7 @@ WxMaxima</h3>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, giriş hücrelerinin yanı sıra belgeleme için metin hücrelerine, görüntü hücrelerine, başlık hücrelerine, bölüm hücrelerine ve kısım hücrelerine de izin verir. Her hücrenin kendi geri alma arabelleği vardır; bu yüzden birkaç hücrenin değerlerini değiştirip ardından gereksiz değişiklikleri yavaş yavaş geri alarak hata ayıklamak oldukça kolaydır. Ayrıca çalışma sayfasının kendisinin de hücre düzenlemelerini, eklemelerini ve silmelerini geri alabilen genel bir geri alma arabelleği vardır.</p>
 <p>Aşağıdaki şekil farklı hücre türlerini (başlık hücreleri, bölüm hücreleri, alt bölüm hücreleri, metin hücreleri, giriş/çıkış hücreleri ve görüntü hücreleri) göstermektedir.</p>
 <p><img src="./cell-example.png" alt="Example of different wxMaxima cells" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md854"></a>
+<h3><a class="anchor" id="autotoc_md879"></a>
 Hücreler</h3>
 <p>Çalışma sayfası hücreler halinde düzenlenmiştir. WxMaxima aşağıdaki hücre türlerini tanır:</p>
 <ul>
@@ -117,7 +117,7 @@ Hücreler</h3>
 <p>Metin girildiğinde <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'nın varsayılan davranışı otomatik olarak bir matematik hücresi oluşturmaktır. Diğer türlerdeki hücreler Hücre menüsüyle, menüde gösterilen kısayol tuşlarıyla ya da araç çubuğundaki açılır listeyle oluşturulabilir. Matematik dışı bir hücre oluşturulduktan sonra içine yazılan her şey metin olarak yorumlanır.</p>
 <p>Bir matematik hücresi, (<a class="el" href="classC.html">C</a> tarzı) bir <a href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">yorum metni</a> de içerebilir: <code>/* This comment will be ignored by <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> */</code></p>
 <p>"`/*`" yorumun başlangıcını, "`*/`" ise sonunu işaretler.</p>
-<h3><a class="anchor" id="autotoc_md861"></a>
+<h3><a class="anchor" id="autotoc_md880"></a>
 Yatay ve dikey imleçler</h3>
 <p>Kullanıcı tam bir cümle seçmeye çalışırsa, bir kelime işlemci seçimi otomatik olarak bir kelime sınırında başlayıp bitecek şekilde genişletmeye çalışır. Benzer şekilde, birden fazla hücre seçilirse <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> da seçimi hücrelerin tamamına genişletir.</p>
 <p>Standart olmayan şey, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>'nın iki tür imleç tanımlayarak sürükle-bırak esnekliği sağlamasıdır. <em>WxMaxima</em> gerektiğinde bunlar arasında otomatik olarak geçiş yapar:</p>
@@ -133,17 +133,17 @@ imleç" class="inline"/></p>
 <p>Farklı hücreler arasında gezinirken de, çalışma sayfanıza bir hücre ekleyebileceğiniz yerde (yanıp sönen) yatay imleci görürsünüz (ya formülünüzü yazmaya başlayarak bir matematik hücresi ya da menüyü kullanarak farklı türde bir hücre).</p>
 <p><img src="./horizontal-cursor-between-cells.png" alt="Hücreler arasında (yanıp sönen) yatay
 imleç" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md875"></a>
+<h3><a class="anchor" id="autotoc_md881"></a>
 Hücreleri Maxima'ya gönderme</h3>
 <p>Bir kod hücresindeki komut, <code>CTRL</code>+<code>ENTER</code>, <code>SHIFT</code>+<code>ENTER</code> ya da sayısal tuş takımındaki <code>ENTER</code> tuşuna basılarak bir kez çalıştırılır. <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> varsayılan olarak komutları <code>CTRL</code>+<code>ENTER</code> ya da <code>SHIFT</code>+<code>ENTER</code> girildiğinde gönderir, ancak <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> komutları <code>ENTER</code> tuşuna yanıt olarak çalıştıracak şekilde yapılandırılabilir.</p>
 <p><img src="./EvaluateCell.png" alt="Typing a command into a new cell and sending it to Maxima with
 SHIFT+ENTER" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md879"></a>
+<h3><a class="anchor" id="autotoc_md882"></a>
 Komutların otomatik tamamlanması</h3>
 <p><em>WxMaxima</em>, menüden (Hücre/Kelimeyi tamamla) ya da <code>CTRL</code>+<code>SPACE</code> tuş bileşimine basılarak tetiklenen bir otomatik tamamlama özelliği içerir. Otomatik tamamlama bağlama duyarlıdır. Örneğin ezUnits için bir birim belirtiminin içinde etkinleştirilirse uygun birimlerin bir listesini sunar.</p>
 <p><img src="./ezUnits.png" alt="ezUnits" class="inline"/></p>
 <p>Otomatik tamamlama, bir dosya adını, bir birim adını ya da geçerli komutun veya değişkenin adını tamamlamanın yanı sıra, komutların çoğu için programın beklediği parametrelerin türünü (ve anlamını) gösteren bir şablon da gösterebilir. Bu özelliği etkinleştirmek için <code>SHIFT</code>+<code>CTRL</code>+<code>SPACE</code> tuşlarına basın ya da ilgili menü öğesini (Hücre/Şablonu göster) seçin.</p>
-<h4><a class="anchor" id="autotoc_md882"></a>
+<h4><a class="anchor" id="autotoc_md883"></a>
 Yunan harfleri</h4>
 <p>Bilgisayarlar geleneksel olarak karakterleri 8 bitlik değerlerde saklar. Bu, en fazla 256 farklı karaktere izin verir. Hemen her dilin tüm harfleri, rakamları ve denetim simgeleri (iletimin sonu, dizenin sonu, menüler için dikdörtgen çizmeye yarayan çizgiler ve kenarlar <em>vb.</em>) bu sınırın içine sığabilir.</p>
 <p>Ancak çoğu ülke için seçilmiş olan 256 karakterlik kod sayfası, matematikte sık kullanılan Yunan harfleri gibi şeyleri içermez. Bu tür sınırlamaların üstesinden gelmek için <a href="https://home.unicode.org/">Unicode</a> icat edilmiştir: İngilizce metnin her zamanki gibi çalışmasını sağlayan, ama 256'dan çok daha fazla karakter kullanmaya olanak tanıyan bir kodlama.</p>
