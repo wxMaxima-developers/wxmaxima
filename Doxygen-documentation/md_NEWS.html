@@ -75,6 +75,7 @@ $(function() {
 <div class="textblock"><h1><a class="anchor" id="autotoc_md1212"></a>
 Fixes</h1>
 <ul>
+<li>Images in a .wxm file were shown 4/3 as large as the same images in a .wxmx file (on a 96 ppi screen), as they were read as 72 ppi instead of the screen's resolution.</li>
 <li>While the list of loadable packages and demos was being collected, the autocompletion could offer a half-finished list. It now keeps the old list until the new one is complete.</li>
 <li>If both of the old names of the file with user-defined autocompletion symbols existed, the older file replaced the newer one when they were renamed.</li>
 <li><a class="el" href="classA.html">A</a> few leftovers of the search for bugs (GH #2864):<ul>

@@ -973,35 +973,35 @@ Mi &lt;em&gt;Maxima&lt;/em&gt; basado en SBCL se queda sin memoria</h2>
 <p>El compilador Lisp SBCL por defecto viene con un límite de memoria que lo permite ejecutar incluso en equipos de bajo nivel. Cuando compile un paquete de software grande como Lapack u ocupándose con listados extremadamente grandes de ecuaciones este límite tal vez sea demasiado bajo. Con el fin de extender los límites SBCL puede ser previsto con la línea del parámetro de instrucción <code>--dynamic-space-size</code> que indica a SBCL cuantos megabytes debería reservar. Una ventana SBCL de 32-bit puede reservar hasta 999 megabytes, una versión SBCL de 64-bit ejecutándose en Windows pude ser instruido para utilizar más que la cantidad de 1280 megabytes compilando las necesidades Lapack.</p>
 <p>Una manera de proporcionar a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (y por lo tanto SBCL) con parámetros de línea de instrucción es el campo «Parámetros adicionales para Maxima» del diálogo de configuración de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
 <p><img src="./sbclMemory.png" alt="sbcl memory" class="inline"/></p>
-<h2><a class="anchor" id="autotoc_md300"></a>
+<h2><a class="anchor" id="autotoc_md299"></a>
 En Ubuntu la entrada a veces va lenta o ignora teclas</h2>
 <p>La instalación del paquete «ibus-gtk» debería resolver este problema. Vea <a href="https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558">https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558</a>) para los detalles.</p>
-<h2><a class="anchor" id="autotoc_md301"></a>
+<h2><a class="anchor" id="autotoc_md300"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; se detiene cuando &lt;em&gt;Maxima&lt;/em&gt; procesa caracteres griegos o diéresis</h2>
 <p>Si su <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> está basado en SBCL las siguientes líneas tienen que ser agregadas a su <code>.sbclrc</code>:</p>
 <div class="fragment"><div class="line">(setf sb-impl::*default-external-format* :utf-8)</div>
 </div><!-- fragment --><p>La carpeta donde este archivo tiene que colocarse es específico del sistema e instalación. Pero cualquier <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> basada en SBCL que ya ha evaluado una celda dentro de la sesión actual felizmente dirá donde puede ser encontrada tras obtener la instrucción siguiente:</p>
 <div class="fragment"><div class="line">:lisp (sb-impl::userinit-pathname)</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md302"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md301"></a>
 Nota sobre Wayland (distribuciones recientes de Linux/BSD)</h2>
 <p>Parecen ser emitidos con el Servidor de Pantalla Wayland y wxWidgets. WxMaxima puede ser afectado, p.ej. esas barras laterales no son movibles.</p>
 <p>Puede o bien desactivar Wayland y utilizar X11 en su lugar (globalmente) o tan solo decir, que <a class="el" href="classwxMaxima.html">wxMaxima</a> utilizaría el X Window System poniendo: <code>GDK_BACKEND=x11</code></p>
 <p>P.ej. inicia <a class="el" href="classwxMaxima.html">wxMaxima</a> con:</p>
 <p><code>GDK_BACKEND=x11 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md303"></a>
+<h2><a class="anchor" id="autotoc_md302"></a>
 La barra de menús desaparece en KDE Plasma</h2>
 <p>En algunas instalaciones de KDE Plasma, la barra de menús global desaparece al hacer clic en ella. Como se trata de un error del proxy del menú global, la única forma de evitarlo es indicar a <a class="el" href="classwxMaxima.html">wxMaxima</a> que use su propia barra de menús en lugar de la global. Para ello se establece: <code>UBUNTU_MENUPROXY=0</code></p>
 <p><a class="el" href="classA.html">A</a> partir de la versión 26.05.0, <a class="el" href="classwxMaxima.html">wxMaxima</a> intenta establecer esta variable automáticamente si detecta un sistema afectado (KDE, Unity o Ubuntu con versiones antiguas de wxWidgets).</p>
 <p>Si la corrección automática falla, puede arrancar <a class="el" href="classwxMaxima.html">wxMaxima</a> a mano con:</p>
 <p><code>UBUNTU_MENUPROXY=0 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md304"></a>
+<h2><a class="anchor" id="autotoc_md303"></a>
 ¿Por qué no se ofrece el navegador integrado del manual en mi PC con Windows?</h2>
 <p>O bien wxWidgets no fueron compilados con mantenimiento para webview2 o webview2 de Microsoft no está instalado.</p>
 <p><em>Help/About</em> lists which of the things the integrated browser needs this <a class="el" href="classwxMaxima.html">wxMaxima</a> has and which it is missing; the log window (<em>View/Toggle log window</em>) shows the same list.</p>
-<h2><a class="anchor" id="autotoc_md305"></a>
+<h2><a class="anchor" id="autotoc_md304"></a>
 ¿Por qué no funciona el navegador externo del manual en mi equipo Linux?</h2>
 <p>El explorador HTML quizá es una versión de «snap», «flatpack» o «appimage». Todo de estos típicamente no puede acceder archivos que son instalados en su sistema local. Otra razón quizá sea que «maxima» o «wxMaxima» es instalado como un «snap», «flatpack» o algo más que no proporciona el acceso al sistema hospedante para sus contenidos. Una tercera razón sería que el manual HTML de maxima no está instalado y la conexión por línea no puede ser accedida.</p>
-<h2><a class="anchor" id="autotoc_md306"></a>
+<h2><a class="anchor" id="autotoc_md305"></a>
 ¿Puede &lt;em&gt;wxMaxima&lt;/em&gt; generar a la vez archivos de imagen y gráficos incrustados?</h2>
 <p>La hoja de trabajo empotra archivos .png. <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> permite al usuario especificar donde serían generados:</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
@@ -1030,20 +1030,20 @@ La barra de menús desaparece en KDE Plasma</h2>
 <div class="line">pngdraw2d(&quot;Test&quot;,</div>
 <div class="line">        explicit(sin(x),x,1,10)</div>
 <div class="line">);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md307"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md306"></a>
 ¿Puedo fijar la relación de aspecto de un gráfico incrustado?</h2>
 <p>Use la variable <code>wxplot_size</code>:</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
 <div class="line">    explicit(sin(x),x,1,10)</div>
 <div class="line">),wxplot_size=[1000,1000];</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md308"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md307"></a>
 Tras actualizar a MacOS 13.1, las instrucciones plot y/o draw muestran mensajes de error como</h2>
 <div class="fragment"><div class="line">1 HIToolbox 0x00007ff80cd91726 _ZN15MenuBarInstance22EnsureAutoShowObserverEv + 102</div>
 <div class="line">2 HIToolbox 0x00007ff80cd912b8 _ZN15MenuBarInstance14EnableAutoShowEv + 52</div>
 <div class="line">3 HIToolbox 0x00007ff80cd35908 SetMenuBarObscured + 408</div>
 <div class="line">...</div>
 </div><!-- fragment --><p>Puede tratarse de un problema del sistema operativo. Desactivar la ocultación de la barra de menús (Ajustes del Sistema =&gt; Escritorio y Dock =&gt; Barra de menús) podría resolverlo. Para más información, véase la <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1746">incidencia #1746 de wxMaxima</a>.</p>
-<h2><a class="anchor" id="autotoc_md309"></a>
+<h2><a class="anchor" id="autotoc_md308"></a>
 On MacOS &lt;tt&gt;plot2d&lt;/tt&gt; or &lt;tt&gt;draw&lt;/tt&gt; open no window, but print “Broken pipe”</h2>
 <p><a class="el" href="classA.html">A</a> message like</p>
 <div class="fragment"><div class="line">WARNING:</div>
@@ -1051,40 +1051,40 @@ On MacOS &lt;tt&gt;plot2d&lt;/tt&gt; or &lt;tt&gt;draw&lt;/tt&gt; open no window
 <div class="line">     Broken pipe</div>
 </div><!-- fragment --><p>means that <em>Gnuplot</em> stopped before <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> could send it the plot. On MacOS the usual reason is that MacOS blocks a <em>Gnuplot</em> that was downloaded from the internet: since <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> starts <em>Gnuplot</em> in the background, MacOS can't ask whether it may run. Starting <em>Gnuplot</em> once from a Terminal, or allowing it in System Settings =&gt; Privacy &amp; Security, tells MacOS that it may; <code>xattr -r -d com.apple.quarantine</code> followed by the path of <em>Gnuplot</em> (for example <code>Gnuplot.app</code>) does the same. See <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1461">wxMaxima issue #1461</a>.</p>
 <p><em>XQuartz</em> isn't needed for plots in separate windows: neither <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> nor <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> chooses a <em>Gnuplot</em> terminal for them, so <em>Gnuplot</em> uses its own default one. That is <code>qt</code> for a <em>Gnuplot</em> from Homebrew and <code>aqua</code> (AquaTerm) for one from MacPorts, both of which draw without <em>XQuartz</em>. Only a <em>Gnuplot</em> that offers nothing but its <code>x11</code> terminal, or <code>GNUTERM</code> set to <code>x11</code>, needs <em>XQuartz</em>. Embedded plots (<code>wxplot2d</code>, <code>wxdraw</code> and friends) never open a window and don't need any of this.</p>
-<h2><a class="anchor" id="autotoc_md310"></a>
+<h2><a class="anchor" id="autotoc_md309"></a>
 Registro</h2>
 <p>Los mensajes de registro pueden ayudar a depurar problemas. WxMaxima puede registrar muchos sucesos. La mayoría de las entradas del registro son útiles para los desarrolladores, sobre todo en caso de problemas o errores. Si ejecuta una compilación «Release», la ventana de registro no se muestra de forma predeterminada; si ejecuta una versión de desarrollo, se muestra de forma predeterminada como segunda ventana. Esta ventana se puede activar y desactivar con la entrada de menú «Vista-&gt;Toggle log window».</p>
 <p>Los mensajes no se «pierden» si la ventana de registro no está visible: si decide mostrarla más tarde, verá los mensajes anteriores (salvo que los haya borrado).</p>
 <p>Estos mensajes pueden ser útiles al redactar informes de errores (o al intentar encontrar un error por su cuenta).</p>
 <p>Los mensajes de registro pueden enviarse (además) a STDERR con la opción de línea de órdenes «&ndash;logtostderr». En Windows se abre una consola de texto aparte, ya que una aplicación gráfica de Windows no tiene conectada la E/S estándar.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md311"></a>
+<h1><a class="anchor" id="autotoc_md310"></a>
 Preguntas frecuentes</h1>
-<h2><a class="anchor" id="autotoc_md312"></a>
+<h2><a class="anchor" id="autotoc_md311"></a>
 ¿Hay alguna forma de que quepa más texto en una página LaTeX?</h2>
 <p>Sí. Utilice el <a href="https://ctan.org/pkg/geometry">paquete "geometry" de LaTeX</a> para especificar el tamaño de los bordes.</p>
 <p>Puede añadir la siguiente línea al preámbulo de LaTeX (por ejemplo, con el campo correspondiente del diálogo de configuración («Exportar»-&gt;«Líneas adicionales para el preámbulo de TeX»)) para fijar márgenes de 1 cm:</p>
 <div class="fragment"><div class="line">\usepackage[left=1cm,right=1cm,top=1cm,bottom=1cm]{geometry}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md313"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md312"></a>
 ¿Existe un modo oscuro?</h2>
 <p>Si wxWidgets es suficientemente nuevo <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> automáticamente estará en modo oscuro si el resto del sistema operativo también lo está. La misma hoja de trabajo por defecto está equipada con un fondo brillante. Pero puede ser configurado de otras maneras. Alternativamente hay un apunte del menú para ‘Ver/Invertir brillo de la hoja de trabajo’ para convertir rápidamente la hoja de trabajo desde oscuro a claro y viceversa.</p>
 <p>Most images are drawn for a white background, and black line art with a transparent background would be invisible on a dark worksheet. So by default, if the worksheet background is dark, the transparent parts of images are filled with a backdrop color. Its color is the style <em>Backdrop of transparent images</em> in the <em><a class="el" href="classStyle.html" title="Text Style Definition.">Style</a></em> tab of the configuration dialog, and the option <em>Behind transparent parts of images</em> in its <em><a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a></em> tab can switch the backdrop off, or draw it on a bright worksheet, too.</p>
-<h2><a class="anchor" id="autotoc_md314"></a>
+<h2><a class="anchor" id="autotoc_md313"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; a veces se bloquea unos segundos, una vez, durante el primer minuto</h2>
 <p><em>WxMaxima</em> delega algunas tareas grandes, como analizar el manual de más de 1000 páginas de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, en tareas en segundo plano, lo que normalmente pasa totalmente desapercibido. Sin embargo, en el momento en que se necesita el resultado de una de esas tareas, puede que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> tenga que esperar unos segundos antes de seguir trabajando.</p>
-<h2><a class="anchor" id="autotoc_md315"></a>
+<h2><a class="anchor" id="autotoc_md314"></a>
 Sobre todo al probar nuevos ajustes de idioma, aparece un cuadro de mensaje «locale ’xx_YY’ can not be set»</h2>
 <p><img src="./locale-warning.png" alt="Aviso local" class="inline"/></p>
 <p>(El mismo problema puede suceder con otras aplicaciones también). Los traslados parecen ok tras que pulse sobre ‘Aceptar’. Wxmaxima no solo utiliza su propias transacciones sino también las transacciones del marco de trabajo de wxWidgets.</p>
 <p>Estos locales quizá no sean presente dentro del sistema. En sistemas Ubuntu/Debian pueden ser generados utilizando: <code>dpkg-reconfigure locales</code></p>
-<h2><a class="anchor" id="autotoc_md316"></a>
+<h2><a class="anchor" id="autotoc_md315"></a>
 ¿Cómo puedo usar símbolos para los números reales, los naturales (ℝ, ℕ), etc.?</h2>
 <p>Puede encontrar estos símbolos en la barra lateral Unicode (busca ’doble-stuck capital’). Pero la tipografía seleccionada además debe mantener estos símbolos. Si no representan apropiadamente, seleccione otra tipografía.</p>
-<h2><a class="anchor" id="autotoc_md317"></a>
+<h2><a class="anchor" id="autotoc_md316"></a>
 ¿Cómo puede un guion de Maxima saber si se ejecuta en wxMaxima o en Maxima de línea de órdenes?</h2>
 <p>Si se utiliza <a class="el" href="classwxMaxima.html">wxMaxima</a>, la variable <code>maxima_frontend</code> de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> está fijada a <code>wxmaxima</code>. La variable <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend_version</code> contiene la versión de <a class="el" href="classwxMaxima.html">wxMaxima</a> en este caso.</p>
 <p>Si no ningún frontend es utilizado (está utilizando <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en línea de instrucción), estas variables son falsas.</p>
-<h3><a class="anchor" id="autotoc_md318"></a>
+<h3><a class="anchor" id="autotoc_md317"></a>
 Is wxMaxima new enough for this worksheet?</h3>
 <div id="wx_version_min"></div><p><code>wx_version_min("26.09.0")</code> returns <code>true</code> if the running <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> is at least version 26.09.0, and <code>false</code> if it is older, or if the command runs in command line <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. The parts of the version number are compared as numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left out counts as 0: <code>wx_version_min("26.9")</code> is the same as <code>wx_version_min("26.09.0")</code>. <a class="el" href="classA.html">A</a> development version counts as the version it will be released as.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 26.08.0 and older don't know <code>wx_version_min()</code> yet. There, as with any function <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> doesn't know, the call isn't an error: it just returns itself, unevaluated, as <code>wx_version_min("26.09.0")</code>, which is neither <code>true</code> nor <code>false</code>. So a plain <code>if wx_version_min("26.09.0") then ...</code> stays unevaluated on these versions, too. <a class="el" href="classA.html">A</a> worksheet that has to work with them as well can compare the result with <code>true</code>, which gives <code>false</code> there:</p>
@@ -1092,11 +1092,11 @@ Is wxMaxima new enough for this worksheet?</h3>
 <div class="line">    wx_matrix(M, oversized=scroll)</div>
 <div class="line">else</div>
 <div class="line">    M;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md319"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md318"></a>
 ¡Socorro! ¡No puedo guardar mi documento!</h2>
 <p>Si guardar como archivo wxmx no funciona, intente guardar el documento como archivo wxm (y viceversa). También puede probar a quitar toda la salida (menú Celda-&gt;Quitar todas los resultados) y guardar el archivo; quizá alguna salida inesperada cause problemas al guardar.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md320"></a>
+<h1><a class="anchor" id="autotoc_md319"></a>
 Argumentos de línea de órdenes</h1>
 <p>Usualmente puede iniciar programas con un interfaz gráfico de usuario tan solo pulsando en un icono de escritorio o apunte de menú del escritorio. <a class="el" href="classwxMaxima.html">wxMaxima</a> -si inició desde la línea de instrucción- aún proporciona algunos interruptores en línea de instrucción, sin embargo.</p>
 <ul>
@@ -1137,7 +1137,7 @@ Argumentos de línea de órdenes</h1>
 <li><code>97</code>: <code>--export</code> could not write a file, or doesn't know the format its name asks for.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="autotoc_md321"></a>
+<h1><a class="anchor" id="autotoc_md320"></a>
 Sobre el programa y cómo contribuir a wxMaxima</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> es principalmente desarrollado utilizando el lenguaje de programación C++ utilizando el <a href="https://www.wxwidgets.org">marco de trabajo wxWidgets</a>, como sistema de compilación utilizamos <a href="https://www.cmake.org">CMake</a>, una parte pequeña escrita en Lisp. Puede contribuir al proyecto <a class="el" href="classwxMaxima.html">wxMaxima</a> en <a href="https://github.com/wxMaxima-developers/wxmaxima">https://github.com/wxMaxima-developers/wxmaxima</a>, si tiene conocimiento de estos lenguajes de programación y desea ayudar y contribuir al proyecto de software libre de <a class="el" href="classwxMaxima.html">wxMaxima</a>.</p>
 <p>¡Pero no solamente los programadores son necesarios! Puede contribuir además a <a class="el" href="classwxMaxima.html">wxMaxima</a>, si ayuda para mejorar la documentación, encontrar e informar defectos (y quizá repararlas), sugerir características nuevas, ayudar a traducir <a class="el" href="classwxMaxima.html">wxMaxima</a> o el manual a su idioma (lea el README.md en el <a href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">subdirectorio de idioma</a> como <a class="el" href="classwxMaxima.html">wxMaxima</a> y el manual puede ser traducido).</p>
