@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- The tint that marks the statement Maxima is evaluating could stay on a cell
+  after Maxima had stopped working on it: after Maxima was restarted or had
+  exited, or once the status bar had found Maxima idle, the cell wasn't
+  repainted. A statement's tint also could come back when the same cell was
+  evaluated again.
 - Pressing "Evaluate" on a cell while Maxima was still working on a statement
   whose question had been answered sent that answer to Maxima once more
   instead of evaluating the cell. Maxima ran the answer as a statement of its

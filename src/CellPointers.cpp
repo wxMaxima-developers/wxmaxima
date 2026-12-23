@@ -143,6 +143,11 @@ EditorCell *DocumentCellPointers::GetActiveCell() const { return m_activeCell; }
 void DocumentCellPointers::SetActiveCell(EditorCell *cell) { m_activeCell = cell; }
 
 void DocumentCellPointers::SetWorkingGroup(GroupCell *group) {
+  if (group != m_workingGroup.get()) {
+    m_evaluatingEditor = nullptr;
+    m_evaluatingStart = m_evaluatingEnd = 0;
+    m_evaluatingText.Clear();
+  }
   if (group)
     m_lastWorkingGroup = group;
   m_workingGroup = group;

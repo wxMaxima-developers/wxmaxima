@@ -317,6 +317,37 @@ SCENARIO("AddCellToEvaluationQueue enqueues one cell and parks the caret on "
   }
 }
 
+SCENARIO("A cell that stops being the working group is repainted") {
+  // It may show the tint of the statement Maxima was evaluating, which is
+  // drawn only while the cell is the working group. KillMaxima() and the
+  // status bar update reset the working group without a repaint of their
+  // own, which left the tint on screen with Maxima idle.
+  GroupCell *c0 = BuildCodeDocument();
+  g_ws->SetWorkingGroup(c0);
+  g_ws->MarkRefreshAsDone();
+
+  WHEN("Maxima no longer works on it") {
+    g_ws->SetWorkingGroup(nullptr);
+    THEN("a repaint is requested") {
+      REQUIRE(g_ws->RedrawRequested());
+    }
+  }
+  WHEN("Maxima moves on to the next cell") {
+    g_ws->SetWorkingGroup(c0->GetNext());
+    THEN("a repaint is requested") {
+      REQUIRE(g_ws->RedrawRequested());
+    }
+  }
+  WHEN("it stays the working group") {
+    g_ws->SetWorkingGroup(c0);
+    THEN("nothing needs repainting") {
+      REQUIRE_FALSE(g_ws->RedrawRequested());
+    }
+  }
+  g_ws->SetWorkingGroup(nullptr);
+  g_ws->MarkRefreshAsDone();
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

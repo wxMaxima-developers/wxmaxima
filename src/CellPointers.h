@@ -83,7 +83,13 @@ public:
     use the last cell maxima was known to work on.
   */
   GroupCell *GetWorkingGroup(bool resortToLast = false) const;
-  //! Sets the cell maxima currently works on. nullptr if there isn't such a cell.
+  /*! Sets the cell maxima currently works on. nullptr if there isn't such a cell.
+
+    Also forgets the statement SetEvaluatingStatement() marked whenever this
+    changes the working group: that range belongs to the command that was
+    sent, and must not come back to life when the same cell becomes the
+    working group again for a command that brought no range of its own.
+  */
   void SetWorkingGroup(GroupCell *group);
   //! The last group cell maxima was working on (regardless of the current one).
   GroupCell *GetLastWorkingGroup() const { return m_lastWorkingGroup; }
