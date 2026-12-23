@@ -232,6 +232,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetPromptTooltip</b> 
 <tr class="memitem:aef4a8b15e3c2deb8e576dd9f35f193d7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#aef4a8b15e3c2deb8e576dd9f35f193d7">IsTextContinuation</a> () const override</td></tr>
 <tr class="memdesc:aef4a8b15e3c2deb8e576dd9f35f193d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does this cell continue the line of text the cell before it holds?  <br /></td></tr>
 <tr class="separator:aef4a8b15e3c2deb8e576dd9f35f193d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afa2183ee60e7c934ee230d6a16096c3e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#afa2183ee60e7c934ee230d6a16096c3e">ShowVerbatim</a> ()</td></tr>
+<tr class="memdesc:afa2183ee60e7c934ee230d6a16096c3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show the text exactly as it was given.  <br /></td></tr>
+<tr class="separator:afa2183ee60e7c934ee230d6a16096c3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab6cd27bca8a14641c85e6761ea934a2f"><td class="memItemLeft" align="right" valign="top">wxCoord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#ab6cd27bca8a14641c85e6761ea934a2f">WidthOfText</a> (const wxString &amp;text) const</td></tr>
+<tr class="memdesc:ab6cd27bca8a14641c85e6761ea934a2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">How wide this cell would be if it held only this text, padding included.  <br /></td></tr>
+<tr class="separator:ab6cd27bca8a14641c85e6761ea934a2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a49125adf325a2a6c8a5571b8f884d746"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTextCell.html#a49125adf325a2a6c8a5571b8f884d746">GetLinkAt</a> (wxPoint point) override</td></tr>
 <tr class="memdesc:a49125adf325a2a6c8a5571b8f884d746"><td class="mdescLeft">&#160;</td><td class="mdescRight">The link drawn at point, if any (GH #2396).  <br /></td></tr>
 <tr class="separator:a49125adf325a2a6c8a5571b8f884d746"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -965,6 +971,10 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_hasLinks</b>: 1 = f
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_textContinuation</b>: 1 = false</td></tr>
 <tr class="memdesc:a1226e5e9d8ff3a1d964879e155840ede"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does this cell continue the text of the cell before it? See <a class="el" href="classTextCell.html#ac2f2c93fa0ae1d00fc72750c97353702" title="Mark this cell as the continuation of the text in the cell before it.">SetTextContinuation()</a>. <br /></td></tr>
 <tr class="separator:a1226e5e9d8ff3a1d964879e155840ede"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a78eb13cbcecdb352de91eedb9cce3d8b"><td class="memItemLeft" align="right" valign="top"><a id="a78eb13cbcecdb352de91eedb9cce3d8b" name="a78eb13cbcecdb352de91eedb9cce3d8b"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_verbatim</b>: 1 = false</td></tr>
+<tr class="memdesc:a78eb13cbcecdb352de91eedb9cce3d8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the text displayed exactly as it is? See <a class="el" href="classTextCell.html#afa2183ee60e7c934ee230d6a16096c3e" title="Show the text exactly as it was given.">ShowVerbatim()</a>. <br /></td></tr>
+<tr class="separator:a78eb13cbcecdb352de91eedb9cce3d8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a82735e7fb2d5fd1dbefd3a37ae758b32"><td class="memItemLeft" align="right" valign="top">wxPoint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a82735e7fb2d5fd1dbefd3a37ae758b32">m_currentPoint</a> {-1, -1}</td></tr>
 <tr class="memdesc:a82735e7fb2d5fd1dbefd3a37ae758b32"><td class="mdescLeft">&#160;</td><td class="mdescRight">The point in the work sheet at which this cell begins.  <br /></td></tr>
 <tr class="separator:a82735e7fb2d5fd1dbefd3a37ae758b32"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -4415,6 +4425,34 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 
 </div>
 </div>
+<a id="afa2183ee60e7c934ee230d6a16096c3e" name="afa2183ee60e7c934ee230d6a16096c3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa2183ee60e7c934ee230d6a16096c3e">&#9670;&#160;</a></span>ShowVerbatim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void TextCell::ShowVerbatim </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Show the text exactly as it was given. </p>
+<p>Without this a cell replaces some texts by symbols as it displays them: "inf" by ∞, "-&gt;" by an arrow, "not" by ¬, ... <a class="el" href="classA.html">A</a> line of a string a <a class="el" href="classMatrCell.html" title="A Cell that displays a matrix.">MatrCell</a> wrapped (see MatrCell::WrapStrings()) is a piece of text that was displayed already, and a line that happens to read "not" must stay "not". </p>
+
+</div>
+</div>
 <a id="a9c188747e83c42019f7d8c6e87e9829f" name="a9c188747e83c42019f7d8c6e87e9829f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9c188747e83c42019f7d8c6e87e9829f">&#9670;&#160;</a></span>SumOfWidths()</h2>
 
@@ -5136,6 +5174,35 @@ template&lt;typename RunFunc &gt; </div>
 
 <p>Walks m_displayedText as <a class="el" href="classLabelCell.html#a04e31345593b19431261241e36411365" title="Pass 3 (Paint): Renders the cell using pre-calculated coordinates.">Draw()</a> paints it: plain runs and links. </p>
 <p>func(text, x, width, isLink) is called for each run from left to right, x being where the run starts. <a class="el" href="classLabelCell.html#a04e31345593b19431261241e36411365" title="Pass 3 (Paint): Renders the cell using pre-calculated coordinates.">Draw()</a> and <a class="el" href="classTextCell.html#a49125adf325a2a6c8a5571b8f884d746" title="The link drawn at point, if any (GH #2396).">GetLinkAt()</a> both use this, so what is painted as a link and what is found under the pointer can't disagree. </p>
+
+</div>
+</div>
+<a id="ab6cd27bca8a14641c85e6761ea934a2f" name="ab6cd27bca8a14641c85e6761ea934a2f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6cd27bca8a14641c85e6761ea934a2f">&#9670;&#160;</a></span>WidthOfText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxCoord TextCell::WidthOfText </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How wide this cell would be if it held only this text, padding included. </p>
+<p>Measured the way <a class="el" href="classLabelCell.html#a54c1b8c857ed4df7526db03464e518f9" title="Recalculate the size of the cell and the difference between top and center.">Recalculate()</a> measures the cell's own text, in the font of the last layout, so the cell must have been laid out before. </p>
 
 </div>
 </div>

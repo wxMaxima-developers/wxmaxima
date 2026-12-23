@@ -648,20 +648,20 @@ Agrandir ou diminuer les graphiques intégrés</h3>
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">),wxplot_size=[1600,300],wxplot_scale=&#39;native$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md369"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md368"></a>
 Afficher un graphique en plein écran</h3>
 <p>Double-clicking a plot &ndash; or any other image, or an animation &ndash; opens it in a window of its own that shows nothing but the plot, as large as the window allows, without the worksheet, its sidebars or toolbars; right-clicking it offers the same as "Show Enlarged". Resizing the window resizes the plot, keeping its proportions. The buttons above the plot choose how it fills the window: <em>Fit window</em> (<em>F</em>) shows all of it, <em>Fit width</em> (<em>W</em>) makes it as wide as the window, to be scrolled up and down, and <em>Fit height</em> (<em>H</em>) as tall as the window, to be scrolled sideways &ndash; which is what a plot much wider than high, like a long time series, needs; there the mouse wheel scrolls sideways, too. The status bar says how much the plot is enlarged. Enlarging a plot cannot show more than was computed: a curve consists of the points <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> computed it at, which <code>nticks</code> and <code>adapt_depth</code> (for surfaces <code>grid</code>, or <code>xu_grid</code> and <code>yv_grid</code> with <code>draw</code>) decide, so a curve that looks jagged when enlarged needs to be plotted again with a larger value; the status bar says so when the plot is enlarged noticeably. <em>F11</em> or a double-click into that window switch it to full screen and back; <em>Escape</em> leaves full screen, and pressed again closes the window. If <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> shows plots as scalable vector graphics (see "Create
 scalable plots" in the configuration dialog) the plot is drawn anew at every size, so it stays sharp even at full screen; a bitmap plot is enlarged, which gets blurry. The window shows a copy of the plot &ndash; for an animation, of the frame that was shown when it was opened &ndash;, so it is unaffected when the plot is re-evaluated or deleted, and several such windows can be open at once.</p>
-<h3><a class="anchor" id="autotoc_md370"></a>
+<h3><a class="anchor" id="autotoc_md369"></a>
 Des graphiques de meilleur qualité</h3>
 <p><em>Gnuplot</em> ne semble pas fournir de méthode portable pour déterminer s’il prend en charge la sortie bitmap de haute qualité offerte par la bibliothèque Cairo. Sur les systèmes où <em>Gnuplot</em> est compilé pour utiliser cette bibliothèque, l’option pngCairo du menu de configuration (qui peut être remplacée par la variable <code>wxplot_pngcairo</code>) active la prise en charge de l’anticrénelage et de styles de ligne supplémentaires. Si <code>wxplot_pngCairo</code> est activé alors que <em>Gnuplot</em> ne prend pas cette fonctionnalité en charge, cela provoquera des messages d’erreur au lieu de graphiques.</p>
-<h3><a class="anchor" id="autotoc_md371"></a>
+<h3><a class="anchor" id="autotoc_md370"></a>
 Ouvrir les graphiques intégrés dans les fenêtres interactives de &lt;em&gt;Gnuplot&lt;/em&gt;</h3>
 <p>Si un graphique a été généré à l’aide des commandes de type <code>wxdraw</code> (<code>wxplot2d</code> et <code>wxplot3d</code> ne sont pas prises en charge par cette fonctionnalité) et que la taille du fichier du projet <em>Gnuplot</em> sous-jacent n’est pas excessivement élevée, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> propose un menu contextuel accessible par un clic droit permettant d’ouvrir le graphique dans une fenêtre <em>Gnuplot</em> interactive.</p>
-<h3><a class="anchor" id="autotoc_md372"></a>
+<h3><a class="anchor" id="autotoc_md371"></a>
 Ouverture de la console de commandes de &lt;em&gt;Gnuplot&lt;/em&gt; dans les fenêtres &lt;tt&gt;plot&lt;/tt&gt;</h3>
 <p>Sous MS Windows, il existe deux programmes Gnuplot : <code>gnuplot.exe</code> et <code>wgnuplot.exe</code>. Vous pouvez configurer lequel utiliser via le menu de configuration. <code>wgnuplot.exe</code> permet d'ouvrir une fenêtre de console où les commandes <em>Gnuplot</em> peuvent être saisies, ce que <code>gnuplot.exe</code> ne propose pas. Malheureusement, <code>wgnuplot.exe</code> provoque un bref "décrochage" du focus clavier à chaque génération d'un graphique.</p>
-<h3><a class="anchor" id="autotoc_md373"></a>
+<h3><a class="anchor" id="autotoc_md372"></a>
 Intégrer des animations dans le notebook</h3>
 <p>Les diagrammes en 3<a class="el" href="classD.html">D</a> impliquent souvent que la lecture des données quantitatives soit difficile. Une alternative intéressante consiste à associer le 3ᵉ paramètre à la molette de la souris. La commande <code>with_slider_draw</code> est une version de <code>wxdraw2d</code> qui génère plusieurs graphiques et permet de basculer entre eux à l'aide d'un curseur situé en haut de l'écran. <em>WxMaxima</em> permet d'exporter cette animation au format GIF animé.</p>
 <p>Right-clicking an animation and choosing "Save Animation..." saves it either as an animated PNG (APNG) or as an animated GIF, chosen by the file type in the dialog. An animated PNG keeps every colour and partial transparency, while a GIF is limited to 256 colours; every current web browser plays both. <a class="el" href="classA.html">A</a> program that doesn't know animated PNGs shows the frame the animation currently displays.</p>
@@ -744,7 +744,7 @@ Intégrer des animations dans le notebook</h3>
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md374"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md373"></a>
 Ouvrir plusieurs graphiques dans des fenêtres simultanément</h3>
 <p>Cette fonctionnalité de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (sur les configurations qui la supportent), bien qu'elle ne soit pas disponible via <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, s'avère parfois bien pratique. L'exemple suivant provient d'un message de Mario Rodriguez sur la <em>liste de diffusion de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> :</p>
 <div class="fragment"><div class="line">load(draw);</div>
@@ -766,53 +766,53 @@ Ouvrir plusieurs graphiques dans des fenêtres simultanément</h3>
 <div class="line">    key=&quot;cos (x)&quot;,grid=[2,2],</div>
 <div class="line">    explicit(cos(x),x,0,2*%pi))</div>
 <div class="line">);</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md375"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md374"></a>
 Le panneau latéral "Graphiques avec draw"</h3>
 <p>Le panneau latéral "Graphiques avec draw" cache un générateur simple de code qui permet de créer des représentations graphiques exploitant une partie des fonctionnalités du package <em>draw</em> intégré à <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>.</p>
-<h4><a class="anchor" id="autotoc_md376"></a>
+<h4><a class="anchor" id="autotoc_md375"></a>
 2D</h4>
 <p>Génère le squelette d’une commande <code>draw()</code> qui dessine une scène en 2<a class="el" href="classD.html">D</a>. Cette scène doit ensuite être remplie avec des commandes qui génèrent son contenu, par exemple à l’aide des boutons situés dans les lignes sous le bouton « 2<a class="el" href="classD.html">D</a> ».</p>
 <p>Une fonctionnalité utile du bouton 2<a class="el" href="classD.html">D</a> est qu'il permet de configurer la scène comme une animation dans laquelle un paramètre (par défaut, <em>t</em>) prend une valeur différente à chaque image : une courbe 2<a class="el" href="classD.html">D</a> animée facilite souvent l'interprétation des données plus qu'une représentation 3<a class="el" href="classD.html">D</a> statique des mêmes informations.</p>
-<h4><a class="anchor" id="autotoc_md377"></a>
+<h4><a class="anchor" id="autotoc_md376"></a>
 3D</h4>
 <p>Génère le squelette d'une commande <code>draw()</code> pour tracer une scène 3<a class="el" href="classD.html">D</a>. Si aucune scène 2<a class="el" href="classD.html">D</a> ou 3<a class="el" href="classD.html">D</a> n'est définie, tous les autres boutons configurent automatiquement une scène 2<a class="el" href="classD.html">D</a> contenant la commande générée par le bouton.</p>
-<h4><a class="anchor" id="autotoc_md378"></a>
+<h4><a class="anchor" id="autotoc_md377"></a>
 Expression</h4>
 <p>Ajoute un tracé standard d'une expression comme <code>sin(x)</code>, <code>x*sin(x)</code> ou <code>x^2+2*x-4</code> à la commande <code>draw()</code> où se trouve actuellement le curseur. Si aucune commande <code>draw()</code> n'existe, une scène 2<a class="el" href="classD.html">D</a> avec ce tracé est générée. Chaque scène peut contenir un nombre illimité de graphiques.</p>
-<h4><a class="anchor" id="autotoc_md379"></a>
+<h4><a class="anchor" id="autotoc_md378"></a>
 Courbe définie de manière implicite</h4>
 <p>Tente de trouver tous les points où une expression comme <code>y=sin(x)</code>, <code>y*sin(x)=3</code> ou <code>x^2+y^2=4</code> est vérifiée et trace la courbe résultante dans la commande <code>draw()</code> où se trouve le curseur. Si aucune commande <code>draw()</code> n'existe, une scène 2<a class="el" href="classD.html">D</a> avec ce tracé est générée.</p>
-<h4><a class="anchor" id="autotoc_md380"></a>
+<h4><a class="anchor" id="autotoc_md379"></a>
 Courbe paramétrée</h4>
 <p>Fait varier une variable entre une borne inférieure et une borne supérieure, puis utilise deux expressions comme <code>t*sin(t)</code> et <code>t*cos(t)</code> pour générer les coordonnées x, y (et z dans le cas des tracés 3<a class="el" href="classD.html">D</a>) d'une courbe, qui est ensuite insérée dans la commande <code>draw()</code> actuelle.</p>
-<h4><a class="anchor" id="autotoc_md381"></a>
+<h4><a class="anchor" id="autotoc_md380"></a>
 Points</h4>
 <p>Trace plusieurs points, éventuellement reliés entre eux. Les coordonnées des points peuvent provenir d'une liste de listes, d'un tableau 2<a class="el" href="classD.html">D</a>, ou d'une liste ou d'un tableau pour chaque axe.</p>
-<h4><a class="anchor" id="autotoc_md382"></a>
+<h4><a class="anchor" id="autotoc_md381"></a>
 Titre du diagramme</h4>
 <p>Ajoute un titre en haut du graphique,</p>
-<h4><a class="anchor" id="autotoc_md383"></a>
+<h4><a class="anchor" id="autotoc_md382"></a>
 Axe</h4>
 <p>Configurer l'axe.</p>
-<h4><a class="anchor" id="autotoc_md384"></a>
+<h4><a class="anchor" id="autotoc_md383"></a>
 Ligne de niveau</h4>
 <p>(Uniquement pour les tracés 3<a class="el" href="classD.html">D</a>) : Ajoute des lignes de niveau similaires à celles que l'on trouve sur une carte de montagne aux commandes du tracé qui suivent dans la commande <code>draw()</code> actuelle et/ou au plan de base du graphique. Alternativement, cet assistant permet de sauter entièrement le tracé des courbes et d'afficher uniquement le tracé des lignes de niveau.</p>
-<h4><a class="anchor" id="autotoc_md385"></a>
+<h4><a class="anchor" id="autotoc_md384"></a>
 Nom du graphique</h4>
 <p>Ajoute une entrée à la légende du graphique, affichant le nom du prochain tracé. Un nom vide désactive la génération d’entrées de légende pour les tracés suivants.</p>
-<h4><a class="anchor" id="autotoc_md386"></a>
+<h4><a class="anchor" id="autotoc_md385"></a>
 Couleur de la ligne du tracé</h4>
 <p>Définit la couleur de ligne pour les tracés suivants contenus dans la commande <code>draw()</code> actuelle.</p>
-<h4><a class="anchor" id="autotoc_md387"></a>
+<h4><a class="anchor" id="autotoc_md386"></a>
 Couleur de remplissage</h4>
 <p>Définit la couleur de remplissage pour les tracés suivants contenus dans la commande <code>draw()</code> actuelle.</p>
-<h4><a class="anchor" id="autotoc_md388"></a>
+<h4><a class="anchor" id="autotoc_md387"></a>
 Grille</h4>
 <p>Ouvre un assistant permettant de configurer les lignes du quadrillage.</p>
-<h4><a class="anchor" id="autotoc_md389"></a>
+<h4><a class="anchor" id="autotoc_md388"></a>
 Précision</h4>
 <p>Permet de choisir un compromis adapté entre vitesse et précision, inhérent à tout programme de tracé graphique.</p>
-<h3><a class="anchor" id="autotoc_md390"></a>
+<h3><a class="anchor" id="autotoc_md389"></a>
 Modifier la police et la taille de police pour les graphiques</h3>
 <p>Surtout lorsque vous utilisez un affichage haute résolution, la taille de police par défaut peut être très petite. Pour les commandes basées sur <code>draw</code>, vous pouvez définir la police et la taille de police à l'aide d'options comme <code>font=...</code>, <code>font_size=...</code>, par exemple :</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
@@ -824,11 +824,11 @@ Modifier la police et la taille de police pour les graphiques</h3>
 <div class="line">         [gnuplot_preamble, &quot;set tics font \&quot;Arial, 30\&quot;; set xlabel font \&quot;,20\&quot;; set ylabel font \&quot;,20\&quot;;&quot;]);</div>
 </div><!-- fragment --><p>Cela définit la police pour les nombres en Arial avec une taille de 30, et la taille de la police des étiquettes xlabel et ylabel à 20 (avec la police par défaut).</p>
 <p>Consultez la documentation de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> et Gnuplot pour plus d'informations. Remarque : Gnuplot semble rencontrer des problèmes avec les polices de grande taille, voir <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1966">wxMaxima issue 1966</a>.</p>
-<h2><a class="anchor" id="autotoc_md391"></a>
+<h2><a class="anchor" id="autotoc_md390"></a>
 Graphiques intégrés</h2>
 <p>Si le format de fichier <code>.wxmx</code> est utilisé, l’insertion de fichiers dans un projet <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> peut se faire aussi simplement que par glisser-déposer. Mais parfois (par exemple si le contenu d’une image est susceptible de changer plus tard au cours de la session), il est préférable d’indiquer au fichier de charger l’image lors de l’évaluation :</p>
 <div class="fragment"><div class="line">show_image(&quot;man.png&quot;);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md392"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md391"></a>
 Fichiers au démarrage</h2>
 <p>La boîte de dialogue de configuration de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> permet de modifier deux fichiers contenant des commandes exécutées au démarrage :</p>
 <ul>
@@ -837,7 +837,7 @@ Fichiers au démarrage</h2>
 </ul>
 <p>Par exemple, si Gnuplot est installé dans <code>/opt</code> (peut-être sur macOS), vous pouvez ajouter <code>gnuplot_command:"/opt/local/bin/gnuplot"$</code> (ou <code>/opt/gnuplot/bin/gnuplot</code> ou tout autre chemin) à ces fichiers.</p>
 <p>Ces fichiers se trouvent dans le répertoire utilisateur de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (généralement <code>USERPROFILE%/maxima</code> sous Windows, ou <code>$HOME/.maxima</code> sinon). Vous pouvez connaître leur emplacement avec la commande : <code>maxima_userdir;</code></p>
-<h2><a class="anchor" id="autotoc_md393"></a>
+<h2><a class="anchor" id="autotoc_md392"></a>
 Variables spéciales wx...</h2>
 <div id="wxfilename"></div> <div id="wxdirname"></div> <div id="wxplot_pngcairo"></div> <div id="wxchangedir"></div> <div id="wxanimate_autoplay"></div> <div id="wxmaximaversion"></div> <div id="wxwidgetsversion"></div> <div id="wxdirs"></div><ul>
 <li><code>wxsubscripts</code> indique à <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> s'il doit convertir les noms de variables contenant un tiret bas (<code>R_150</code> ou similaire) en variables avec indices en bas de ligne. Voir <code>wxdeclare_subscript</code> pour les détails sur les noms de variables automatiquement convertis.</li>
@@ -861,7 +861,7 @@ Variables spéciales wx...</h2>
 </ul>
 </li>
 </ul>
-<h2><a class="anchor" id="autotoc_md394"></a>
+<h2><a class="anchor" id="autotoc_md393"></a>
 Affichage formaté en 2D</h2>
 <div id="table_form"></div><p>La fonction <code>table_form()</code> affiche une liste en 2<a class="el" href="classD.html">D</a> sous une forme plus lisible que la sortie produite par la routine de sortie par défaut de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. L’entrée est une liste contenant une ou plusieurs listes. Comme la commande <code>print</code>, cette commande affiche une sortie même lorsqu’elle se termine par un signe dollar. Si elle se termine par un point-virgule, le même tableau est affiché, accompagné d’une instruction « done ».</p>
 <div class="fragment"><div class="line">table_form(</div>
@@ -889,23 +889,23 @@ Affichage formaté en 2D</h2>
 <div class="line">          lines=true, rownames=true, colnames=true, parenstyle=square);</div>
 </div><!-- fragment --><p><code>wx_matrix()</code> n’affiche rien lui-même : il renvoie la matrice avec la mise en forme attachée, qui est utilisée chaque fois que cette valeur est affichée. Elle peut donc être stockée dans une variable et affichée plus tard, mise en forme, et une matrice terminée par <code>$</code> n’est pas affichée du tout. Une nouvelle matrice calculée à partir d’elle, par exemple en lui ajoutant quelque chose ou en la transposant, est à nouveau affichée normalement.</p>
 <p>Une matrice ne peut pas être coupée en lignes comme une longue somme. Par défaut, <a class="el" href="classwxMaxima.html">wxMaxima</a> omet donc les lignes et colonnes du milieu d’une matrice trop grande pour la fenêtre et marque l’omission par <code>⋯</code>, <code>⋮</code> et <code>⋱</code>, comme on écrit à la main une grande matrice. Les premières et dernières lignes et colonnes restent toujours visibles, et survoler la matrice avec la souris indique quelles lignes et colonnes ne sont pas affichées. L’option <em>Matrices trop grandes pour la fenêtre</em> de l’onglet <em>Feuille de travail</em> de la boîte de dialogue de configuration peut à la place dessiner une telle matrice en entier, ce qui fait défiler toute la feuille de travail latéralement, ou l’afficher dans une zone de la taille de la fenêtre, avec ses propres barres de défilement ; la molette de la souris y fait défiler la feuille de travail, sauf si cette matrice ou un de ses éléments est sélectionné, et une telle matrice est imprimée sans ses lignes et colonnes du milieu. Qu’elle soit omise ou affichée dans une zone défilante, une ligne et une colonne sur deux d’une telle matrice sont légèrement ombrées, afin qu’une ligne ou une colonne soit facile à suivre ; une matrice qui tient dans la fenêtre reste unie, sauf si l’option <code>banding</code> de <code>wx_matrix()</code> dit le contraire. Tout cela n’affecte que ce qui est affiché à l’écran et imprimé : la copie, l’enregistrement et l’exportation de la matrice incluent toujours tous les éléments. L’option <code>oversized</code> de <code>wx_matrix()</code> remplace cette option pour une seule matrice ; une matrice qu’elle demande de faire défiler est tout de même omise sur papier, et l’exportation d’une matrice en image la montre toujours en entier. Sur papier &ndash; impression et export PDF &ndash;, une matrice dessinée en entier mais trop large pour la page est réduite pour y tenir, sans descendre sous 60 % de sa taille ; celle qui devrait être réduite davantage est divisée en blocs de colonnes imprimés l’un sous l’autre, chacun précédé des numéros de ses colonnes. Une matrice plus haute qu’une page continue sur la page suivante entre deux de ses lignes. Un double-clic sur une matrice omise ou affichée dans une zone défilante ouvre une fenêtre propre qui la montre en entier ; la fenêtre peut être redimensionnée et défilée, et <em>Échap</em> la ferme. <em>Ctrl+F</em> dans cette fenêtre recherche dans la matrice : chaque occurrence sélectionne l’élément où elle se trouve et le fait défiler dans la vue, et une nouvelle recherche passe à l’élément correspondant suivant.</p>
-<h2><a class="anchor" id="autotoc_md395"></a>
+<h2><a class="anchor" id="autotoc_md394"></a>
 Signalement de bugs</h2>
 <div id="wxbuild_info"></div> <div id="wxbug_report"></div><p><em>WxMaxima</em> propose quelques fonctions qui collectent des informations utiles pour signaler un bug concernant le système actuel :</p>
 <ul>
 <li>- <code>wxbuild_info()</code> : Rassemble des informations sur la version en cours d'exécution de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em></li>
 <li><code>wxbug_report()</code> indique comment et où signaler les bogues</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md396"></a>
+<h2><a class="anchor" id="autotoc_md395"></a>
 Ecrire le résultat de la sortie en rouge</h2>
 <p>La commande <code>box()</code> de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> fait que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> affiche son argument avec un texte en rouge, si le second argument de la commande est le texte <code>highlight</code>.</p>
-<h2><a class="anchor" id="autotoc_md397"></a>
+<h2><a class="anchor" id="autotoc_md396"></a>
 Rendu de la sortie.</h2>
 <p>Avec <code>set_display()</code>, on peut définir de quelle manière <a class="el" href="classwxMaxima.html">wxMaxima</a> affichera la sortie.</p>
 <p><code>set_display('xml)</code> est la valeur par défaut. Ici, <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> communique avec <a class="el" href="classwxMaxima.html">wxMaxima</a> en utilisant un dialecte XML (lisible par machine) (visible dans la barre latérale « XML brut ») et affiche les formules résultantes avec un visuel mathématique, par exemple des matrices bien délimitées et structurées, des signes de racine carrée, des fractions, etc.</p>
 <p><code>set_display('ascii)</code> fait que <a class="el" href="classwxMaxima.html">wxMaxima</a> affiche les formules comme dans <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en ligne de commande, c’est-à-dire sous forme d’art ASCII.</p>
 <p><code>set_display('none)</code> produit des résultats ASCII « sur une seule ligne » — comme le fait la commande de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en ligne de commande <code>display2d:false;</code>.</p>
-<h1><a class="anchor" id="autotoc_md398"></a>
+<h1><a class="anchor" id="autotoc_md397"></a>
 Menu d'aide</h1>
 <p>Le menu d’aide de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> donne accès au manuel de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> et de <a class="el" href="classwxMaxima.html">wxMaxima</a>, à des astuces, à quelques feuilles de travail d’exemple ainsi qu’aux démonstrations incluses dans <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en ligne de commande (la commande <code>demo()</code>).</p>
 <p>Veuillez noter que les exemples indiquent :</p>
@@ -913,22 +913,22 @@ Menu d'aide</h1>
 </div><!-- fragment --><p>Cela est valable pour <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en ligne de commande ; toutefois, dans <a class="el" href="classwxMaxima.html">wxMaxima</a>, il est par défaut nécessaire de poursuivre la démonstration avec : <code>CTRL</code>+<code>ENTRÉE</code></p>
 <p>(Ce paramètre peut être configuré dans le menu Configurer → Feuille de travail → « Raccourcis clavier pour l’envoi de commandes à <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> ».)</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md399"></a>
+<h1><a class="anchor" id="autotoc_md398"></a>
 Résolution des problèmes</h1>
-<h2><a class="anchor" id="autotoc_md400"></a>
+<h2><a class="anchor" id="autotoc_md399"></a>
 La boîte de dialogue de résolution des problèmes</h2>
 <p><em>Aide &gt; Résolution des problèmes</em> vérifie ce qui empêche le plus souvent <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> de fonctionner : s’il trouve <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, si <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> démarre, se connecte à <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, envoie sa première invite et prouve qu’il est bien le <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> a lancé, s’il accepte le code Lisp de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> et peut charger des paquets et <code>draw</code>, si son répertoire temporaire est utilisable pour les graphiques, si <em>gnuplot</em> peut tracer des graphiques <code>png</code> et <code>pngcairo</code>, si <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> peut à nouveau arrêter <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, et si les manuels, la barre latérale d’aide, un navigateur web, les traductions, le texte dans les images SVG et la barre latérale d’IA sont disponibles. Pour cela, il lance son propre <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, de sorte que le <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> de la feuille de travail et tout ce qu’il calcule ne sont pas touchés. Les vérifications sont regroupées en pages (<em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, paquets et graphiques, aide et manuels, interface utilisateur), chacune marquée du symbole de son résultat le plus important : une coche verte si tout fonctionne, une croix rouge si quelque chose ne fonctionne pas. Sélectionner une ligne indique ce qui a été trouvé et, en cas de problème, ce qu’on peut faire ; <em>Copier le rapport</em> place le tout dans le presse-papiers, prêt à être collé dans un rapport de bogue.</p>
-<h2><a class="anchor" id="autotoc_md401"></a>
+<h2><a class="anchor" id="autotoc_md400"></a>
 Impossible de se connecter à &lt;em&gt;Maxima&lt;/em&gt;</h2>
 <p>Puisque <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (le programme qui effectue réellement les calculs) et <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> (qui fournit l’interface utilisateur facile à utiliser) sont des programmes distincts qui communiquent au moyen d’une connexion réseau locale, la cause la plus probable est que cette connexion ne fonctionne pas correctement. Par exemple, un pare-feu peut être configuré de manière à ne pas seulement empêcher les connexions non autorisées provenant d’Internet (et éventuellement intercepter certaines connexions vers Internet), mais aussi à bloquer la communication entre processus au sein d’un même ordinateur. Notez que, puisque <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> est exécuté par un processeur Lisp, le processus dont la communication est bloquée ne s’appelle pas nécessairement « maxima ». Les noms courants du programme qui ouvre la connexion réseau sont sbcl, gcl, ccl, lisp.exe ou des noms similaires.</p>
 <p>Sur les ordinateurs Unix, une autre cause possible serait que le réseau de bouclage (loopback), qui fournit les connexions réseau entre deux programmes sur le même ordinateur, ne soit pas correctement configuré.</p>
-<h2><a class="anchor" id="autotoc_md402"></a>
+<h2><a class="anchor" id="autotoc_md401"></a>
 Comment récupérer les données d’un fichier .wxmx corrompu</h2>
 <p>En interne, la plupart des formats modernes basés sur XML sont de simples fichiers zip. <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> n’active pas la compression, de sorte que le contenu des fichiers <code>.wxmx</code> peut être consulté dans n’importe quel éditeur de texte.</p>
 <p>Si la signature zip à la fin du fichier est toujours intacte après avoir renommé un fichier <code>.wxmx</code> endommagé en <code>.zip</code>, la plupart des systèmes d’exploitation offrent un moyen d’extraire une partie quelconque des informations qui y sont stockées. Cela peut être utile lorsqu’il faut récupérer les fichiers image d’origine à partir d’un document de traitement de texte. Si la signature zip n’est pas intacte, ce n’est pas nécessairement la fin du monde : si <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> a détecté lors de l’enregistrement que quelque chose s’est mal passé, il existera un fichier <code>.wxmx~</code> dont le contenu peut aider.</p>
 <p>Et même s’il n’existe pas un tel fichier : le fichier <code>.wxmx</code> est un format conteneur et la partie XML y est stockée sans compression. Il est possible de renommer le fichier <code>.wxmx</code> en fichier <code>.txt</code> et d’utiliser un éditeur de texte pour récupérer la partie XML du contenu du fichier (elle commence par <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> et se termine par <code>&lt;/wxMaximaDocument&gt;</code>. Avant et après ce texte, vous verrez du contenu binaire illisible dans l’éditeur de texte).</p>
 <p>Si vous enregistrez un fichier texte contenant uniquement ce contenu (par exemple, en copiant et collant ce texte dans un nouveau fichier) avec une extension <code>.xml</code>, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> saura comment récupérer le texte du document.</p>
-<h2><a class="anchor" id="autotoc_md403"></a>
+<h2><a class="anchor" id="autotoc_md402"></a>
 Je souhaite afficher des informations de débogage à l’écran avant que ma commande ne soit terminée</h2>
 <p>Normalement, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> attend que la formule 2<a class="el" href="classD.html">D</a> soit transférée en totalité avant de commencer la composition typographique. Cela permet d’économiser du temps en évitant de tenter d'écrire une équation incomplète. Cependant, il existe une commande <code>disp</code> qui affiche immédiatement des informations de débogage, sans attendre la fin de l’exécution de la commande <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> en cours :</p>
 <div class="fragment"><div class="line">for i:1 thru 10 do (</div>
@@ -939,7 +939,7 @@ Je souhaite afficher des informations de débogage à l’écran avant que ma co
 <div class="line">   ?sleep(3)</div>
 <div class="line">)$</div>
 </div><!-- fragment --><p>Sinon, on peut utiliser la commande <code>wxstatusbar()</code> mentionnée ci-dessus.</p>
-<h2><a class="anchor" id="autotoc_md404"></a>
+<h2><a class="anchor" id="autotoc_md403"></a>
 La création du graphique n'affiche qu'un cadre vide encadrée avec un message d'erreur</h2>
 <p>Cela signifie que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> n'a pas pu lire le fichier généré par <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>, qui était censé donner les instructions à <em>Gnuplot</em> pour créer le graphique.</p>
 <p>Les causes possibles de cette erreur sont :</p>
@@ -949,10 +949,10 @@ La création du graphique n'affiche qu'un cadre vide encadrée avec un message d
 <li><em>Gnuplot</em> a été configuré pour utiliser la bibliothèque pngCairo, qui fournit l’anticrénelage et des styles de ligne supplémentaires, mais il n’a pas été compilé pour prendre en charge cette possibilité. Solution : décochez la case « Utiliser le terminal Cairo pour le tracé » dans la boîte de dialogue de configuration et ne définissez pas <code>wxplot_pngcairo</code> à <code>true</code> depuis <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>.</li>
 <li>Gnuplot n'a pas produit un fichier .png valide.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md405"></a>
+<h2><a class="anchor" id="autotoc_md404"></a>
 Le tracé d’une animation génère l’erreur « error: undefined variable »</h2>
 <p>Par défaut, la valeur du paramètre pour le curseur n'est substituée dans l'expression à tracer que si elle y est visible. L'utilisation d'une commande <code>subst</code> qui substitue la variable du curseur dans l'équation à tracer résout ce problème. À la fin de la section <a class="el" href="md_info_wxmaxima_zh_CN.html#embedding-animations-into-the-spreadsheet">Intégrer des animations dans le notebook</a>, vous pouvez voir un exemple.</p>
-<h2><a class="anchor" id="autotoc_md406"></a>
+<h2><a class="anchor" id="autotoc_md405"></a>
 J’ai perdu le contenu d’une cellule et la fonction d’annulation ne s’en souvient pas</h2>
 <p>Il existe des fonctions Annuler distinctes pour les opérations sur les cellules et pour les modifications à l’intérieur des cellules, donc il est peu probable que cela arrive. Si cela se produit, plusieurs méthodes permettent de récupérer les données :</p>
 <ul>
@@ -962,46 +962,46 @@ J’ai perdu le contenu d’une cellule et la fonction d’annulation ne s’en 
 <li>Si rien d’autre ne fonctionne, <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> contient une fonction de replay :</li>
 </ul>
 <div class="fragment"><div class="line">playback();</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md407"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md406"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; démarre avec le message « Maxima process terminated. »</h2>
 <p>Une raison possible est que <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> ne peut pas être trouvé à l’emplacement défini dans l’onglet « <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> » de la boîte de dialogue de configuration de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> et ne peut donc pas s’exécuter du tout. Définir le chemin vers un binaire <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> fonctionnel devrait résoudre ce problème.</p>
-<h2><a class="anchor" id="autotoc_md408"></a>
+<h2><a class="anchor" id="autotoc_md407"></a>
 Maxima calcule indéfiniment et ne répond plus aux commandes entrées</h2>
 <p>Il est théoriquement possible que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> ne se rende pas compte que <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> a terminé son calcul et ne soit donc jamais informé qu’il peut lui envoyer de nouvelles données. Si tel est le cas, « Déclencher l’évaluation » peut resynchroniser les deux programmes.</p>
-<h2><a class="anchor" id="autotoc_md409"></a>
+<h2><a class="anchor" id="autotoc_md408"></a>
 Mon &lt;em&gt;Maxima&lt;/em&gt; basé sur SBCL manque de mémoire</h2>
 <p>Le compilateur Lisp SBCL est configuré par défaut avec une limite de mémoire qui lui permet de fonctionner même sur des ordinateurs peu puissants. Cependant, lors de la compilation de gros packages logiciels comme Lapack ou du traitement de listes d'équations extrêmement longues, cette limite peut s'avérer insuffisante. Pour l'augmenter, vous pouvez utiliser le paramètre en ligne de commande <code>--dynamic-space-size</code> lors du lancement de SBCL, qui indique combien de mégaoctets doivent être réservés. - Une version 32 bits de SBCL sous Windows peut réserver jusqu'à 999 Mo. - Une version 64 bits sous Windows peut aller au-delà des 1280 Mo nécessaires pour compiler Lapack.</p>
 <p>Une façon de fournir à <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> (et donc à SBCL) des paramètres pour sa ligne de commande est le champ « Paramètres supplémentaires pour <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> » de la boîte de dialogue de configuration de <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>.</p>
 <p><img src="./sbclMemory.png" alt="mémoire pour sbcl" class="inline"/></p>
-<h2><a class="anchor" id="autotoc_md410"></a>
+<h2><a class="anchor" id="autotoc_md409"></a>
 Sous Ubuntu, la saisie est parfois lente ou certaines touches sont ignorées</h2>
 <p>L'installation du paquet 'ibus-gtk' devrait résoudre ce problème. Pour plus de détails, voir : <a href="https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558">https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558</a>.</p>
-<h2><a class="anchor" id="autotoc_md411"></a>
+<h2><a class="anchor" id="autotoc_md410"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; se fige lorsque &lt;em&gt;Maxima&lt;/em&gt; traite des caractères grecs ou des lettres accentuées (comme les umlauts)</h2>
 <p>Si votre <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> est basé sur SBCL, ajoutez les lignes suivantes à votre fichier <code>.sbclrc</code> :</p>
 <div class="fragment"><div class="line">(setf sb-impl::*default-external-format* :utf-8)</div>
 </div><!-- fragment --><p>Le dossier où ce fichier doit être placé dépend du système et de l’installation. Cependant, toute version de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> basée sur SBCL, ayant déjà évalué une cellule durant la session en cours, peut gentiment indiquer son emplacement après exécution de la commande suivante :</p>
 <div class="fragment"><div class="line">:lisp (sb-impl::userinit-pathname)</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md412"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md411"></a>
 Remarque concernant Wayland (distributions Linux/BSD récentes)</h2>
 <p>Il semble y avoir des problèmes de compatibilité entre le serveur d'affichage Wayland et wxWidgets. WxMaxima peut en être affecté, par exemple avec des barres latérales qui ne peuvent pas être déplacées.</p>
 <p>Vous pouvez soit : - désactiver Wayland et utiliser X11 à la place (de manière globale), - ou forcer WxMaxima à utiliser le système X Window en définissant la variable d’environnement : <code>GDK_BACKEND=x11</code></p>
 <p>Par exemple, lancez WxMaxima avec la commande :</p>
 <p><code>GDK_BACKEND=x11 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md413"></a>
+<h2><a class="anchor" id="autotoc_md412"></a>
 La barre de menus disparaît sous KDE Plasma</h2>
 <p>Sur certaines installations de KDE Plasma, la barre de menus globale disparaît lorsqu’on clique dessus. Comme il s’agit d’un bogue du proxy de menu global, le seul moyen de l’éviter est d’indiquer à <a class="el" href="classwxMaxima.html">wxMaxima</a> qu’il doit utiliser sa propre barre de menus au lieu de la barre globale. Cela se fait en définissant : <code>UBUNTU_MENUPROXY=0</code></p>
 <p>À partir de la version 26.05.0, <a class="el" href="classwxMaxima.html">wxMaxima</a> tente de définir automatiquement cette variable s’il détecte un système concerné (KDE, Unity, ou Ubuntu avec des versions plus anciennes de wxWidgets).</p>
 <p>Si la correction automatique échoue, vous pouvez démarrer <a class="el" href="classwxMaxima.html">wxMaxima</a> manuellement avec :</p>
 <p><code>UBUNTU_MENUPROXY=0 wxmaxima</code></p>
-<h2><a class="anchor" id="autotoc_md414"></a>
+<h2><a class="anchor" id="autotoc_md413"></a>
 Pourquoi le navigateur pour le manuel intégré n’est-il pas disponible sur mon PC Windows ?</h2>
 <p>Soit wxWidgets n’a pas été compilé avec la prise en charge de WebView2 de Microsoft, soit WebView2 de Microsoft n’est pas installé.</p>
 <p><em>Aide/À propos</em> liste lesquels des éléments dont le navigateur intégré a besoin ce <a class="el" href="classwxMaxima.html">wxMaxima</a> possède et lesquels lui manquent ; la fenêtre de journal (<em>Vue/Basculer la fenêtre de journal</em>) montre la même liste.</p>
-<h2><a class="anchor" id="autotoc_md415"></a>
+<h2><a class="anchor" id="autotoc_md414"></a>
 Pourquoi le navigateur pour le manuel externe ne fonctionne-t-il pas sur ma machine Linux ?</h2>
 <p>Le navigateur HTML est peut-être une version Snap, Flatpak ou AppImage. Ces formats ne peuvent généralement pas accéder aux fichiers installés sur votre système local. Une autre raison possible est que <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> ou <a class="el" href="classwxMaxima.html">wxMaxima</a> est installé sous forme de Snap, Flatpak ou autre format qui ne donne pas au système hôte l’accès à son contenu. Une troisième raison possible est que le manuel HTML de <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> n’est pas installé et que la version en ligne n’est pas accessible.</p>
-<h2><a class="anchor" id="autotoc_md416"></a>
+<h2><a class="anchor" id="autotoc_md415"></a>
 Puis-je faire en sorte que &lt;em&gt;wxMaxima&lt;/em&gt; génère à la fois des fichiers image et des graphiques en ligne en même temps ?</h2>
 <p>Le notebook intègre les fichiers <code>.png</code>. <em>WxMaxima</em> permet à l'utilisateur de spécifier où ces fichiers doivent être générés :</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
@@ -1030,20 +1030,20 @@ Puis-je faire en sorte que &lt;em&gt;wxMaxima&lt;/em&gt; génère à la fois des
 <div class="line">pngdraw2d(&quot;Test&quot;,</div>
 <div class="line">        explicit(sin(x),x,1,10)</div>
 <div class="line">);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md417"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md416"></a>
 Puis-je définir le ratio pour l'aspect d’un graphique intégré ?</h2>
 <p>Utilisez la variable <code>wxplot_size</code> :</p>
 <div class="fragment"><div class="line">wxdraw2d(</div>
 <div class="line">    explicit(sin(x),x,1,10)</div>
 <div class="line">),wxplot_size=[1000,1000];</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md418"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md417"></a>
 Après la mise à niveau vers macOS 13.1, les commandes plot et/ou draw affichent des messages d'erreur du type</h2>
 <div class="fragment"><div class="line">1 HIToolbox 0x00007ff80cd91726 _ZN15MenuBarInstance22EnsureAutoShowObserverEv + 102</div>
 <div class="line">2 HIToolbox 0x00007ff80cd912b8 _ZN15MenuBarInstance14EnableAutoShowEv + 52</div>
 <div class="line">3 HIToolbox 0x00007ff80cd35908 SetMenuBarObscured + 408</div>
 <div class="line">...</div>
 </div><!-- fragment --><p>Ce problème pourrait être lié au système d'exploitation. Désactiver le masquage automatique de la barre de menus (via Réglages Système =&gt; Bureau et Dock =&gt; Barre des menus) pourrait résoudre le problème. Pour plus d'informations, voir <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1746">l'issue wxMaxima #1746</a>.</p>
-<h2><a class="anchor" id="autotoc_md419"></a>
+<h2><a class="anchor" id="autotoc_md418"></a>
 Sous macOS, &lt;tt&gt;plot2d&lt;/tt&gt; ou &lt;tt&gt;draw&lt;/tt&gt; n’ouvrent aucune fenêtre, mais affichent « Broken pipe »</h2>
 <p>Un message comme</p>
 <div class="fragment"><div class="line">WARNING:</div>
@@ -1051,40 +1051,40 @@ Sous macOS, &lt;tt&gt;plot2d&lt;/tt&gt; ou &lt;tt&gt;draw&lt;/tt&gt; n’ouvrent
 <div class="line">     Broken pipe</div>
 </div><!-- fragment --><p>signifie que <em>Gnuplot</em> s’est arrêté avant que <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> puisse lui envoyer le graphique. Sous macOS, la raison habituelle est que macOS bloque un <em>Gnuplot</em> téléchargé depuis Internet : comme <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> lance <em>Gnuplot</em> en arrière-plan, macOS ne peut pas demander s’il a le droit de s’exécuter. Lancer <em>Gnuplot</em> une fois depuis un Terminal, ou l’autoriser dans Réglages Système =&gt; Confidentialité et sécurité, indique à macOS qu’il peut le faire ; <code>xattr -r -d com.apple.quarantine</code> suivi du chemin de <em>Gnuplot</em> (par exemple <code>Gnuplot.app</code>) fait de même. Voir le <a href="https://github.com/wxMaxima-developers/wxmaxima/issues/1461">ticket n° 1461 de wxMaxima</a>.</p>
 <p><em>XQuartz</em> n’est pas nécessaire pour les graphiques dans des fenêtres séparées : ni <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> ni <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> ne choisit de terminal <em>Gnuplot</em> pour eux, donc <em>Gnuplot</em> utilise le sien par défaut. C’est <code>qt</code> pour un <em>Gnuplot</em> de Homebrew et <code>aqua</code> (AquaTerm) pour un <em>Gnuplot</em> de MacPorts, qui dessinent tous deux sans <em>XQuartz</em>. Seul un <em>Gnuplot</em> qui n’offre que son terminal <code>x11</code>, ou <code>GNUTERM</code> défini à <code>x11</code>, a besoin de <em>XQuartz</em>. Les graphiques intégrés (<code>wxplot2d</code>, <code>wxdraw</code> et consorts) n’ouvrent jamais de fenêtre et n’ont besoin de rien de tout cela.</p>
-<h2><a class="anchor" id="autotoc_md420"></a>
+<h2><a class="anchor" id="autotoc_md419"></a>
 Journalisation</h2>
 <p>Les messages du journal peuvent être utiles pour déboguer des problèmes. WxMaxima peut enregistrer de nombreux événements. La plupart des entrées du journal seront utiles aux développeurs, notamment en cas de problème ou de bogue. Si vous exécutez une version « Release », la fenêtre du journal n’est pas affichée par défaut ; si vous exécutez une version de développement, elle est affichée par défaut comme une seconde fenêtre. Vous pouvez activer ou désactiver cette fenêtre via le menu « Affichage -&gt; Basculer la fenêtre du journal ».</p>
 <p>Les messages ne sont pas « perdus » si la fenêtre du journal n’est pas affichée. Si vous choisissez d’afficher la fenêtre du journal plus tard, vous verrez les anciens messages du journal (à condition de ne pas les avoir effacés).</p>
 <p>Ces messages peuvent être utiles lorsque vous créez des rapports de bogues (ou que vous essayez de résoudre un bogue par vous-même).</p>
 <p>Les messages du journal peuvent également être envoyés vers STDERR en utilisant l’option de ligne de commande « &ndash;logtostderr ». Sous Windows, une console texte distincte sera ouverte, car une application graphique Windows n’a pas de flux d’entrée/sortie standard connecté.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md421"></a>
+<h1><a class="anchor" id="autotoc_md420"></a>
 FAQ</h1>
-<h2><a class="anchor" id="autotoc_md422"></a>
+<h2><a class="anchor" id="autotoc_md421"></a>
 Comment faire tenir plus de texte sur une page LaTeX ?</h2>
 <p>Oui. Utilisez le <a href="https://ctan.org/pkg/geometry">package LaTeX "geometry"</a> pour définir la taille des marges.</p>
 <p>Vous pouvez ajouter la ligne suivante dans le préambule LaTeX (par exemple via le champ dédié dans la fenêtre de configuration : ("Export" → "Lignes supplémentaires pour le préambule TeX") pour régler les marges à 1 cm :</p>
 <div class="fragment"><div class="line">\usepackage[left=1cm,right=1cm,top=1cm,bottom=1cm]{geometry}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md423"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md422"></a>
 Un mode sombre existe-t-il ?</h2>
 <p>Si wxWidgets est suffisamment récent, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> passera automatiquement en mode sombre si le système d'exploitation l'est également. Par défaut, la feuille de travail a un fond clair, mais cela peut être personnalisé. Sinon, il existe une option 'Affichage/Inverser la luminosité de la feuille' qui permet de basculer rapidement entre un fond clair et un fond sombre.</p>
 <p>La plupart des images sont dessinées pour un fond blanc, et un dessin au trait noir sur fond transparent serait invisible sur une feuille de travail sombre. Par défaut, si le fond de la feuille de travail est sombre, les parties transparentes des images sont donc remplies d’une couleur d’arrière-plan. Sa couleur est le style <em>Arrière-plan des images transparentes</em> dans l’onglet <em><a class="el" href="classStyle.html" title="Text Style Definition.">Style</a></em> de la boîte de dialogue de configuration, et l’option <em>Derrière les parties transparentes des images</em> dans son onglet <em>Feuille de travail</em> peut désactiver cet arrière-plan, ou le dessiner aussi sur une feuille de travail claire.</p>
-<h2><a class="anchor" id="autotoc_md424"></a>
+<h2><a class="anchor" id="autotoc_md423"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; se fige parfois pendant plusieurs secondes lors de la première minute d'utilisation</h2>
 <p><em>WxMaxima</em> délègue certaines tâches importantes, comme l’analyse du manuel de <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> de plus de 1 000 pages, à des tâches en arrière-plan, ce qui passe normalement totalement inaperçu. Toutefois, au moment où le résultat d’une telle tâche est nécessaire, il est possible que <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> doive attendre quelques secondes avant de pouvoir poursuivre son travail.</p>
-<h2><a class="anchor" id="autotoc_md425"></a>
+<h2><a class="anchor" id="autotoc_md424"></a>
 En particulier lors du test de nouveaux paramètres régionaux, une boîte de message « locale ’xx_YY’ can not be set » apparaît</h2>
 <p><img src="./locale-warning.png" alt="Avertissement sur la langue locale" class="inline"/></p>
 <p>(Le même problème peut également se produire avec d’autres applications.) Les traductions semblent correctes après avoir cliqué sur « OK ». WxMaxima n’utilise pas seulement ses propres traductions, mais aussi celles du framework wxWidgets.</p>
 <p>Ces langues locales peuvent ne pas être présentes dans le système. Sur les systèmes Ubuntu/Debian, elles peuvent être générées avec : <code>dpkg-reconfigure locales</code></p>
-<h2><a class="anchor" id="autotoc_md426"></a>
+<h2><a class="anchor" id="autotoc_md425"></a>
 Comment puis-je utiliser les symboles des nombres réels, des nombres naturels (ℝ, ℕ), etc. ?</h2>
 <p>Vous pouvez trouver ces symboles dans la barre latérale Unicode (recherchez « double-struck capital »). Mais la police sélectionnée doit également prendre en charge ces symboles. S’ils ne s’affichent pas correctement, choisissez une autre police.</p>
-<h2><a class="anchor" id="autotoc_md427"></a>
+<h2><a class="anchor" id="autotoc_md426"></a>
 Comment un script Maxima peut-il déterminer s'il s'exécute sous wxMaxima ou en ligne de commande ?</h2>
 <p>Si <a class="el" href="classwxMaxima.html">wxMaxima</a> est utilisé, la variable <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend</code> est définie sur <code>wxmaxima</code>. Dans ce cas, la variable <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend_version</code> contient la version de <a class="el" href="classwxMaxima.html">wxMaxima</a>.</p>
 <p>Si aucun programme pour le frontend n'est utilisé (si vous utilisez <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> en ligne de commande), ces variables valent <code>false</code>.</p>
-<h3><a class="anchor" id="autotoc_md428"></a>
+<h3><a class="anchor" id="autotoc_md427"></a>
 WxMaxima est-il assez récent pour cette feuille de travail ?</h3>
 <div id="wx_version_min"></div><p><code>wx_version_min("26.09.0")</code> renvoie <code>true</code> si le <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> en cours d’exécution est au moins en version 26.09.0, et <code>false</code> s’il est plus ancien, ou si la commande s’exécute dans <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> en ligne de commande. Les parties du numéro de version sont comparées comme des nombres, donc 26.10.0 est plus récent que 26.9.0, et une partie omise vaut 0 : <code>wx_version_min("26.9")</code> équivaut à <code>wx_version_min("26.09.0")</code>. Une version de développement compte comme la version dans laquelle elle sera publiée.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 26.08.0 et les versions plus anciennes ne connaissent pas encore <code>wx_version_min()</code>. Là, comme pour toute fonction que <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> ne connaît pas, l’appel n’est pas une erreur : il se renvoie lui-même, non évalué, sous la forme <code>wx_version_min("26.09.0")</code>, qui n’est ni <code>true</code> ni <code>false</code>. Un simple <code>if wx_version_min("26.09.0") then ...</code> reste donc aussi non évalué sur ces versions. Une feuille de travail qui doit aussi fonctionner avec elles peut comparer le résultat à <code>true</code>, ce qui donne <code>false</code> :</p>
@@ -1092,11 +1092,11 @@ WxMaxima est-il assez récent pour cette feuille de travail ?</h3>
 <div class="line">    wx_matrix(M, oversized=scroll)</div>
 <div class="line">else</div>
 <div class="line">    M;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md429"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md428"></a>
 À l’aide ! Je ne peux pas enregistrer mon document !</h2>
 <p>Si l’enregistrement en fichier <code>.wxmx</code> ne fonctionne pas, essayez d’enregistrer le document en fichier <code>.wxm</code> (et inversement). Vous pouvez également essayer de supprimer toute la sortie (menu Cellule → Supprimer toute la sortie), puis enregistrer ce fichier ; il est possible qu’une sortie inattendue pose problème lors du processus d’enregistrement.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md430"></a>
+<h1><a class="anchor" id="autotoc_md429"></a>
 Arguments en ligne de commande</h1>
 <p>Généralement, les programmes dotés d'une interface graphique se lancent simplement en cliquant sur une icône ou une entrée de menu. WxMaxima, lorsqu'il est démarré depuis la ligne de commande, accepte néanmoins certains arguments.</p>
 <ul>
@@ -1137,7 +1137,7 @@ Arguments en ligne de commande</h1>
 <li><code>97</code> : <code>--export</code> n’a pas pu écrire un fichier, ou ne connaît pas le format que son nom demande.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="autotoc_md431"></a>
+<h1><a class="anchor" id="autotoc_md430"></a>
 À propos du logiciiel et des contributions à wxMaxima</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> est principalement développé en C++ avec le framework <a href="https://www.wxwidgets.org">wxWidgets</a>, et utilise <a href="https://www.cmake.org">CMake</a> comme système de build. Une petite partie est écrite en Lisp. Si vous maîtrisez ces langages et souhaitez contribuer à ce projet open source, vous pouvez rejoindre l’équipe sur <a href="https://github.com/wxMaxima-developers/wxmaxima">GitHub</a>.</p>
 <p>Mais les programmeurs ne sont pas les seul·es à pouvoir contribuer ! Vous pouvez aussi aider à améliorer <a class="el" href="classwxMaxima.html">wxMaxima</a> en améliorant la documentation, en signalant (ou corrigeant) des bugs, en proposant de nouvelles fonctionnalités, en traduisant l’interface ou le manuel dans votre langue (consultez le fichier README.md dans le <a href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">dossier locales</a> pour savoir comment procéder).</p>
