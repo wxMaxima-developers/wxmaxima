@@ -280,13 +280,16 @@ wxString Dirstructure::MaximaDefaultLocation() {
 
 wxString Dirstructure::UserAutocompleteFile() {
   wxString newFileName = UserConfDir() + wxS("wxmaxima.ac");
-  if (!wxFileExists(newFileName)) {
-    wxString potentialOldFile = UserConfDir() + wxS(".wxmaxima.ac");
-    if (wxFileExists(potentialOldFile))
-      wxRenameFile(potentialOldFile, newFileName);
-    potentialOldFile = UserConfDir() + wxS(".wxmax.ac");
-    if (wxFileExists(potentialOldFile))
-      wxRenameFile(potentialOldFile, newFileName);
+  // Older versions used other names for this file. Take over the newest of
+  // them that exists -- only one: renaming a second one onto the first would
+  // silently replace the user's symbols with an even older list.
+  for (const auto &oldName : {wxS(".wxmaxima.ac"), wxS(".wxmax.ac")}) {
+    if (wxFileExists(newFileName))
+      break;
+    const wxString potentialOldFile = UserConfDir() + oldName;
+    if (wxFileExists(potentialOldFile) &&
+        !wxRenameFile(potentialOldFile, newFileName, false))
+      wxLogMessage(_("Cannot rename %s to %s"), potentialOldFile, newFileName);
   }
   return newFileName;
 }

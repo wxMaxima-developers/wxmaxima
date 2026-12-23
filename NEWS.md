@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- While the list of loadable packages and demos was being collected, the
+  autocompletion could offer a half-finished list. It now keeps the old list
+  until the new one is complete.
+- If both of the old names of the file with user-defined autocompletion
+  symbols existed, the older file replaced the newer one when they were
+  renamed.
 - A few leftovers of the search for bugs (GH #2864):
   - A limit that is too wide for the window is now shown, and copied as text,
     as `limit(f,x,0)` instead of `limit(f,x->0)`, which Maxima can't read.
