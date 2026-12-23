@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- Pressing "Evaluate" on a cell while Maxima was still working on a statement
+  whose question had been answered sent that answer to Maxima once more
+  instead of evaluating the cell. Maxima ran the answer as a statement of its
+  own, its output went to the wrong cell, and the next queued statement was
+  skipped without being run.
 - Images in a .wxm file were shown 4/3 as large as the same images in a
   .wxmx file (on a 96 ppi screen), as they were read as 72 ppi instead of the
   screen's resolution.
