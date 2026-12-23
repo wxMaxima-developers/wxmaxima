@@ -577,15 +577,7 @@ AnimationCell::GifDataObject::GifDataObject(const wxMemoryOutputStream &str)
 bool AnimationCell::CopyToClipboard() const {
   if (!IsOk())
     return false;
-  wxASSERT_MSG(!wxTheClipboard->IsOpened(),
-               _("Bug: The clipboard is already opened"));
-  if (wxTheClipboard->Open()) {
-    bool res = wxTheClipboard->SetData(
-                                       new wxBitmapDataObject(m_images.at(m_displayed)->GetUnscaledBitmap()));
-    wxTheClipboard->Close();
-    return res;
-  }
-  return false;
+  return ImageToClipboard(*m_images.at(m_displayed));
 }
 
 bool AnimationCell::IsOk() const {
