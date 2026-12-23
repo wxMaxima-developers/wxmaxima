@@ -85,6 +85,7 @@ $(function() {
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;wx/app.h&gt;</code><br />
 <code>#include &lt;wx/bitmap.h&gt;</code><br />
+<code>#include &lt;wx/config.h&gt;</code><br />
 <code>#include &lt;wx/dataobj.h&gt;</code><br />
 <code>#include &lt;wx/dcmemory.h&gt;</code><br />
 <code>#include &lt;wx/dir.h&gt;</code><br />
@@ -199,6 +200,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a3c04138a5bfe5d72780bb7e82a18e627"><td class="memItemLeft" align="right" valign="top"><a id="a3c04138a5bfe5d72780bb7e82a18e627" name="a3c04138a5bfe5d72780bb7e82a18e627"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, char **argv)</td></tr>
 <tr class="separator:a3c04138a5bfe5d72780bb7e82a18e627"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a68c46bf10edebeed44965a50b8fef581"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__WorksheetClipboard_8cpp.html#a68c46bf10edebeed44965a50b8fef581">SCENARIO</a> (&quot;Copied <a class="el" href="WorksheetText_8cpp.html#a4641b0b8d477ea6acd8f4f7e79ee8fbc">cells</a> look the same in a dark worksheet as in a light one&quot;)</td></tr>
+<tr class="memdesc:a68c46bf10edebeed44965a50b8fef581"><td class="mdescLeft">&#160;</td><td class="mdescRight">The SVG of copied cells is the same in dark mode as in light mode.  <br /></td></tr>
+<tr class="separator:a68c46bf10edebeed44965a50b8fef581"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Safety net for the multi-format clipboard / drag-and-drop payload of <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a>. </p>
@@ -214,8 +218,30 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, ch
 <p>GH #2265/#2266/#2267: "Copy as HTML" &ndash; WorksheetExport:: SelectionToSelfContainedHTML() renders a <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a> range into one self-contained HTML document (inline &lt;style&gt;, no external file references), for <a class="el" href="classWorksheet.html#a447b7bced78df7d08a21fd070c7e765a" title="Copy a self-contained HTML version (inline CSS, base64-embedded images – see WorksheetExport::Selecti...">Worksheet::CopyHTML()</a>'s dedicated context-menu command. It can't itself be exercised via the real system clipboard here (same headless-unfriendly reason as the rest of this file), but it is a pure function of the cell tree, so it is tested directly: the returned document must carry its own stylesheet inline and never point at a file outside itself, and it must clean up whatever private scratch directory it used to render into.</p>
 <p>GH #2474: copied cells are also offered as one self-contained XML document (Format::CellsToXMLDocument()) &ndash; the XML of a .wxmx, with the images that a .wxmx keeps beside it in the zip carried inside, base64 encoded. It keeps what the .wxm loses: text formatting, output, images. Pinned here: it is offered, it round-trips through Format::TreeFromXMLDocument(), and making it doesn't disturb a .wxmx being saved at the same time. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="a68c46bf10edebeed44965a50b8fef581" name="a68c46bf10edebeed44965a50b8fef581"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68c46bf10edebeed44965a50b8fef581">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">SCENARIO </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Copied <a class="el" href="WorksheetText_8cpp.html#a4641b0b8d477ea6acd8f4f7e79ee8fbc">cells</a> look the same in a dark worksheet as in a light one&quot;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The SVG of copied cells is the same in dark mode as in light mode. </p>
+<p>Pasting whole cells into Inkscape from a dark worksheet showed a black bar where the cell bracket is: <a class="el" href="classGroupCell.html#a463d2e8fa2e01dcc3b225be0a8b850b5" title="Draw the bracket of this cell.">GroupCell::DrawBracket()</a> erased the bracket column with the document background, which on a fresh SVG is no erasing but a dark rectangle. And as the SVG has no background of its own, its text was light grey on nothing. The exports now always draw with the light style set (as printing does) and don't erase the bracket column.</p>
+<p>The exporters read the appearance from the config file, not from the worksheet's configuration, so this sets both. </p>
+
+</div>
+</div>
 <a id="a39b43af47bfd72829cf9056b460224bb" name="a39b43af47bfd72829cf9056b460224bb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a39b43af47bfd72829cf9056b460224bb">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a39b43af47bfd72829cf9056b460224bb">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,7 +262,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, ch
 </div>
 </div>
 <a id="a1207598dbe048e7dc0f5d1099e0ce272" name="a1207598dbe048e7dc0f5d1099e0ce272"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1207598dbe048e7dc0f5d1099e0ce272">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1207598dbe048e7dc0f5d1099e0ce272">&#9670;&#160;</a></span>SCENARIO() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
