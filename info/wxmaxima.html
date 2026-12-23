@@ -2406,6 +2406,9 @@ every other row and column of this matrix is faintly shaded (see below):
 window, <code>false</code> never does, not even in the window
 double-clicking opens, and <code>auto</code>, the default, shades them
 only if the matrix is too large for the window.</li>
+<li><strong><code>wrap=false</code></strong>: Keeps the strings of this
+matrix on one line even if the matrix is too wide for the window (see
+below).</li>
 </ul>
 <p>Example:</p>
 <div class="sourceCode" id="cb32"><pre
@@ -2417,6 +2420,20 @@ value is displayed. So it can be stored in a variable and displayed
 later, formatted, and a matrix ended with <code>$</code> isn’t displayed
 at all. A new matrix calculated from it, for example by adding to it or
 transposing it, is displayed the normal way again.</p>
+<p>A matrix that is used as a table, with long strings (comments,
+descriptions) among its entries, is first made to fit the window by
+wrapping those strings onto several lines, the way a web browser lays
+out a table: each column gets at least the width of its longest word,
+and the remaining room goes to the columns with the most text, so short
+columns stay as they are. Numbers, names and formulas are never broken.
+Only if the matrix doesn’t fit even then is it treated like any other
+matrix that is too large, as described below. The same happens on
+paper, where strings are wrapped to the width of the page before a
+matrix is shrunk or split. Every other row and column of such a matrix
+is faintly shaded, so it is easy to see where a row ends. Copying,
+saving and exporting the matrix always give the strings unbroken, and <code>wx_matrix()</code>’s
+<code>wrap=false</code> option turns the wrapping off for one
+matrix.</p>
 <p>A matrix cannot be broken into lines the way a long sum can. So by
 default wxMaxima leaves out the middle rows and columns of a matrix that
 is too large for the window and marks the gap with <code>⋯</code>,

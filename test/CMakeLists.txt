@@ -761,6 +761,16 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_matrix_banding_auto
     "<tb")
 set_tests_properties(check-wxMathML.lisp_matrix_banding_auto PROPERTIES
     FAIL_REGULAR_EXPRESSION "banding=")
+# wx_matrix()'s wrap option: wrap=false reaches wxMaxima as an attribute of
+# the <tb> tag, wrap=true (the default) adds none.
+wxm_add_wxmathml_test(check-wxMathML.lisp_matrix_wrap_off
+    "wx_matrix(matrix([1,\"a b\"]), wrap=false);"
+    "<tb[^>]* wrapstrings=\"false\"")
+wxm_add_wxmathml_test(check-wxMathML.lisp_matrix_wrap_on
+    "wx_matrix(matrix([1,\"a b\"]), wrap=true);"
+    "<tb")
+set_tests_properties(check-wxMathML.lisp_matrix_wrap_on PROPERTIES
+    FAIL_REGULAR_EXPRESSION "wrapstrings=")
 add_test(
     NAME check-xml-validity_matrix_banding
     COMMAND "${CMAKE_CURRENT_BINARY_DIR}/check-xml-validity.sh" "wx_matrix(matrix([1,2],[3,4]), lines=true, oversized=scroll, banding=false);"

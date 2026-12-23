@@ -91,6 +91,11 @@ again (`UnBreakUpCells()` walks the same draw list). `BreakUpCells()` now
 breaks a nested cell only if the wide cell it was found in actually broke.
 Debug builds assert this in `Cell::Draw()`; `test_LayoutInvariants`'
 "Nothing inside a subscript is broken into lines" pins it.
+The one deliberate exception is a long string in a matrix that is too wide
+(`MatrCell::WrapStrings()`): it is shown on several lines, but as separate
+`TextCell`s the matrix positions and draws itself (`m_wrappedLines`), not
+by breaking the entry up, so the entry stays one unbroken cell on no draw
+list and the invariant still holds.
 
 **6. Widths don't add up: measure what you draw, as one piece.** The width
 of a word is not the sum of its glyphs' widths, and the width of a sentence

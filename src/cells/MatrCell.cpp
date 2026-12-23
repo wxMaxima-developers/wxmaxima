@@ -33,6 +33,7 @@
 #include "CellImpl.h"
 #include "MatrixScrollHost.h"
 #include "TextCell.h"
+#include "TextBreaks.h"
 
 #include <algorithm>
 #include <limits>
@@ -50,6 +51,7 @@ MatrCell::MatrCell(GroupCell *group, const MatrCell &cell)
   m_parenType = cell.m_parenType;
   m_oversizedMode = cell.m_oversizedMode;
   m_banding = cell.m_banding;
+  m_wrapStrings = cell.m_wrapStrings;
   m_rowNames = cell.m_rowNames;
   m_colNames = cell.m_colNames;
   m_nestedInMatrix = cell.m_nestedInMatrix;
@@ -102,7 +104,7 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
         wxCoord width = 0;
         for (size_t j = 0; j < m_matHeight; j++) {
           if ((m_matWidth * j + i) < m_cells.size())
-            width = std::max(width, GetInnerCell(j, i)->SumOfWidths());
+            width = std::max(width, EntryWidth(j, i));
         }
         m_widths.emplace_back(width);
         colSizes.emplace_back(width + ElementSkip()*2);
@@ -114,8 +116,8 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
         wxCoord center = 0, drop = 0;
         for (size_t j = 0; j < m_matWidth; j++)
           if (m_matWidth * i + j < m_cells.size()) {
-            center = std::max(center, GetInnerCell(i, j)->GetCenterList());
-            drop = std::max(drop, GetInnerCell(i, j)->GetMaxDrop());
+            center = std::max(center, EntryCenter(i, j));
+            drop = std::max(drop, EntryDrop(i, j));
           }
         m_dropCenters.emplace_back(drop, center);
         rowSizes.emplace_back(center + drop + ElementSkip()*2);
@@ -128,6 +130,8 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
       for (wxCoord size : rowSizes)
         fullHeight += size;
     };
+    // Whatever the last layout wrapped may not need wrapping any more.
+    m_wrappedLines.clear();
     measure();
     m_scrollableSize = wxSize(fullWidth, fullHeight);
 
@@ -202,6 +206,25 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
                                 2 * MC_TEXT_PADDING) -
                            Scale_Px(5)),
       Scale_Px(150));
+    // A matrix too wide for the room it has first tries to fit by wrapping
+    // its long strings (see "Long strings are wrapped first" in MatrCell.h),
+    // before anything is left out, scrolled, shrunk or split. On paper the
+    // room is the page's. A nested matrix leaves that to its outer one.
+    {
+      const bool paperRoom = m_configuration->PaperLayout() &&
+        (mode == Configuration::OversizedMatrices::showInFull);
+      wxCoord wrapBudget = paperRoom ? paperWidthBudget : widthBudget;
+      // Wrapping makes the matrix taller. Should that give it a vertical
+      // scrollbar, the scrollbar takes room from the columns: leave room for
+      // it, rather than end up with a horizontal scrollbar for a few pixels.
+      if (mode == Configuration::OversizedMatrices::scroll)
+        wrapBudget -= host->ScrollbarThickness();
+      if ((canvas.x > 0) && (fullWidth > wrapBudget) &&
+          WrapStrings(wrapBudget, fontsize_entry)) {
+        measure();
+        m_scrollableSize = wxSize(fullWidth, fullHeight);
+      }
+    }
     // The page view lays a matrix out as it will be printed, too.
     const bool onPaper = m_configuration->PaperLayout() &&
       (mode == Configuration::OversizedMatrices::showInFull) &&
@@ -214,6 +237,9 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
       // The gaps between the entries don't shrink with the font, so a font
       // made smaller by the factor the matrix is too wide still leaves it a
       // bit too wide: approach the size that fits from above.
+      // Wrapping strings makes a matrix fit, if it can: what is left to
+      // shrink is a matrix that couldn't be wrapped.
+      m_wrappedLines.clear();
       for (int attempt = 0; (attempt < 16) && (fullWidth > paperWidthBudget); attempt++) {
         AFontSize next(minimum, tried * (static_cast<double>(paperWidthBudget) / fullWidth));
         // A matrix a pixel too wide asks for a font so little smaller that
@@ -309,7 +335,7 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
             wxCoord width = 0;
             for (size_t j = 0; j < m_matHeight; j++) {
               if (((m_matWidth * j + i) < m_cells.size()) && (!m_rowElision.Hides(j)))
-                width = std::max(width, GetInnerCell(j, i)->SumOfWidths());
+                width = std::max(width, EntryWidth(j, i));
             }
             m_widths.emplace_back(width);
             colSizes.emplace_back(width + ElementSkip()*2);
@@ -324,8 +350,8 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
             wxCoord center = 0, drop = 0;
             for (size_t j = 0; j < m_matWidth; j++)
               if ((m_matWidth * i + j < m_cells.size()) && (!m_colElision.Hides(j))) {
-                center = std::max(center, GetInnerCell(i, j)->GetCenterList());
-                drop = std::max(drop, GetInnerCell(i, j)->GetMaxDrop());
+                center = std::max(center, EntryCenter(i, j));
+                drop = std::max(drop, EntryDrop(i, j));
               }
             m_dropCenters.emplace_back(drop, center);
             rowSizes.emplace_back(center + drop + ElementSkip()*2);
@@ -375,6 +401,209 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
     m_height = contentHeight + (m_hasHorizontalScrollbar ? m_scrollbarThickness : 0);
     m_center = contentHeight / 2;
   }
+}
+
+const TextCell *MatrCell::WrappableString(const Cell *entry) {
+  if (!entry || entry->GetNext() || (entry->GetTextStyle() != TS_STRING))
+    return nullptr;
+  return dynamic_cast<const TextCell *>(entry);
+}
+
+std::vector<wxCoord>
+MatrCell::DistributeColumnWidths(const std::vector<wxCoord> &narrowest,
+                                 const std::vector<wxCoord> &widest,
+                                 wxCoord available) {
+  if (narrowest.size() != widest.size())
+    return {};
+  long long sumNarrowest = 0, sumWidest = 0;
+  for (size_t i = 0; i < widest.size(); i++) {
+    sumNarrowest += narrowest.at(i);
+    sumWidest += std::max(widest.at(i), narrowest.at(i));
+  }
+  if (sumWidest <= available)
+    return widest;
+  if (sumNarrowest > available)
+    return {};
+  // Every column gets its narrowest width; what is left over goes to the
+  // columns in proportion to how much more each would like. Rounded down,
+  // so the columns never add up to more than there is.
+  const long long spare = available - sumNarrowest;
+  const long long wanted = sumWidest - sumNarrowest;
+  std::vector<wxCoord> widths;
+  widths.reserve(widest.size());
+  for (size_t i = 0; i < widest.size(); i++) {
+    const long long more = std::max(widest.at(i), narrowest.at(i)) - narrowest.at(i);
+    widths.push_back(narrowest.at(i) + static_cast<wxCoord>(more * spare / wanted));
+  }
+  return widths;
+}
+
+bool MatrCell::WrapStrings(wxCoord budget, AFontSize fontsize) const {
+  m_wrappedLines.clear();
+  if (!m_wrapStrings || m_nestedInMatrix || (m_matWidth == 0) ||
+      (m_matHeight == 0) || (m_cells.size() < m_matWidth * m_matHeight))
+    return false;
+
+  // A line never ends in the space it may be broken after.
+  const auto trimmed = [](wxString text) { return text.Trim(true); };
+
+  // The pieces each string may be broken into lines between, and each
+  // column's narrowest and widest width.
+  std::vector<std::vector<wxString>> pieces(m_cells.size());
+  std::vector<wxCoord> narrowest(m_matWidth, 0), widest(m_matWidth, 0);
+  bool breakable = false;
+  for (size_t row = 0; row < m_matHeight; row++)
+    for (size_t col = 0; col < m_matWidth; col++) {
+      const Cell *entry = GetInnerCell(static_cast<int>(row), static_cast<int>(col));
+      const wxCoord width = entry->SumOfWidths();
+      wxCoord least = width;
+      if (const TextCell *text = WrappableString(entry)) {
+        auto split = wxm::SplitAtTextBreaks(text->GetDisplayedString());
+        if (split.size() > 1) {
+          least = 0;
+          for (const auto &piece : split)
+            least = std::max(least, text->WidthOfText(trimmed(piece)));
+          pieces.at(row * m_matWidth + col) = std::move(split);
+          breakable = true;
+        }
+      }
+      widest.at(col) = std::max(widest.at(col), width);
+      narrowest.at(col) = std::max(narrowest.at(col), least);
+    }
+  if (!breakable)
+    return false;
+
+  const auto widths = DistributeColumnWidths(
+    narrowest, widest,
+    budget - static_cast<wxCoord>(m_matWidth) * 2 * ElementSkip());
+  // Even wrapped as narrow as can be it doesn't fit: leave it to eliding,
+  // scrolling or splitting, which keep the strings readable at least.
+  if (widths.empty())
+    return false;
+
+  m_wrappedLines.resize(m_cells.size());
+  bool wrapped = false;
+  for (size_t index = 0; index < pieces.size(); index++) {
+    if (pieces.at(index).empty())
+      continue;
+    const auto *text = static_cast<const TextCell *>(m_cells.at(index).get());
+    const wxCoord width = widths.at(index % m_matWidth);
+    if (text->GetWidth() <= width)
+      continue;
+    // As many pieces on each line as fit, each line measured as the one
+    // piece of text it is drawn as (layout skill, invariant 6). Each piece
+    // fits on a line of its own, as the column is at least as wide as the
+    // widest of them.
+    std::vector<wxString> lines;
+    wxString line;
+    for (const auto &piece : pieces.at(index)) {
+      if (!line.empty() && (text->WidthOfText(trimmed(line + piece)) > width)) {
+        lines.push_back(trimmed(line));
+        line.clear();
+      }
+      line += piece;
+    }
+    if (!line.empty())
+      lines.push_back(trimmed(line));
+    if (lines.size() < 2)
+      continue;
+    auto &cells = m_wrappedLines.at(index);
+    for (const auto &lineText : lines) {
+      auto cell = std::make_unique<TextCell>(m_group.get(), m_configuration,
+                                             lineText, text->GetTextStyle());
+      cell->ShowVerbatim();
+      cell->SetHighlight(text->GetHighlight());
+      cell->RecalculateList(fontsize);
+      cells.emplace_back(std::move(cell));
+    }
+    wrapped = true;
+  }
+  if (!wrapped)
+    m_wrappedLines.clear();
+  return wrapped;
+}
+
+const std::vector<std::unique_ptr<Cell>> *MatrCell::WrappedLines(size_t row,
+                                                                 size_t col) const {
+  const size_t index = row * m_matWidth + col;
+  if ((col >= m_matWidth) || (index >= m_wrappedLines.size()) ||
+      m_wrappedLines.at(index).empty())
+    return nullptr;
+  return &m_wrappedLines.at(index);
+}
+
+size_t MatrCell::WrappedLineCount(size_t row, size_t col) const {
+  const auto *lines = WrappedLines(row, col);
+  return lines ? lines->size() : 0;
+}
+
+wxString MatrCell::WrappedLine(size_t row, size_t col, size_t line) const {
+  const auto *lines = WrappedLines(row, col);
+  if (!lines || (line >= lines->size()))
+    return {};
+  return lines->at(line)->GetDisplayedString();
+}
+
+wxCoord MatrCell::EntryWidth(size_t row, size_t col) const {
+  if (const auto *lines = WrappedLines(row, col)) {
+    wxCoord width = 0;
+    for (const auto &line : *lines)
+      width = std::max(width, line->GetWidth());
+    return width;
+  }
+  return GetInnerCell(static_cast<int>(row), static_cast<int>(col))->SumOfWidths();
+}
+
+wxCoord MatrCell::EntryCenter(size_t row, size_t col) const {
+  if (const auto *lines = WrappedLines(row, col))
+    return lines->front()->GetCenter();
+  return GetInnerCell(static_cast<int>(row), static_cast<int>(col))->GetCenterList();
+}
+
+wxCoord MatrCell::EntryDrop(size_t row, size_t col) const {
+  if (const auto *lines = WrappedLines(row, col)) {
+    wxCoord drop = lines->front()->GetDrop();
+    for (size_t k = 1; k < lines->size(); k++)
+      drop += lines->at(k)->GetHeight();
+    return drop;
+  }
+  return GetInnerCell(static_cast<int>(row), static_cast<int>(col))->GetMaxDrop();
+}
+
+wxCoord MatrCell::EntryIndent(size_t row, size_t col) const {
+  // Wrapped strings start at the left edge of their column: centred, every
+  // one of them would start somewhere else, as each is as wide as its own
+  // longest line.
+  if (WrappedLines(row, col))
+    return 0;
+  return (m_widths.at(col) - EntryWidth(row, col)) / 2;
+}
+
+void MatrCell::PlaceEntry(size_t row, size_t col, wxPoint point) const {
+  // The entry itself is placed even if it is wrapped: EntrySlotRect() and
+  // whatever else asks where an entry is find it at its first line.
+  GetInnerCell(static_cast<int>(row), static_cast<int>(col))->SetCurrentPointList(point);
+  if (const auto *lines = WrappedLines(row, col)) {
+    // One line below the other, all starting at the same left edge: wrapped
+    // text reads best ragged right.
+    const Cell *previous = nullptr;
+    for (const auto &line : *lines) {
+      if (previous)
+        point.y += previous->GetDrop() + line->GetCenter();
+      line->SetCurrentPoint(point);
+      previous = line.get();
+    }
+  }
+}
+
+void MatrCell::DrawEntry(size_t row, size_t col, wxDC *dc,
+                         wxDC *antialiassingDC) const {
+  if (const auto *lines = WrappedLines(row, col)) {
+    for (const auto &line : *lines)
+      line->Draw(dc, antialiassingDC);
+    return;
+  }
+  GetInnerCell(static_cast<int>(row), static_cast<int>(col))->DrawList(dc, antialiassingDC);
 }
 
 void MatrCell::ClampScrollPosition() const {
@@ -637,8 +866,8 @@ void MatrCell::SetCurrentPoint(wxPoint point) const {
         for (size_t j = 0; j < m_matHeight; j++) {
           mp.y += m_dropCenters.at(j).center;
           wxPoint mp1(mp);
-          mp1.x = mp.x + (m_widths.at(i) - GetInnerCell(j, i)->SumOfWidths()) / 2;
-          GetInnerCell(j, i)->SetCurrentPointList(mp1);
+          mp1.x = mp.x + EntryIndent(j, i);
+          PlaceEntry(j, i, mp1);
           mp.y += (m_dropCenters.at(j).drop + ElementSkip()*2);
         }
         mp.x += (m_widths.at(i) + ElementSkip()*2);
@@ -668,8 +897,8 @@ void MatrCell::SetCurrentPoint(wxPoint point) const {
       if ((j * m_matWidth + i) < m_cells.size()) {
         mp.y += m_dropCenters.at(j).center;
         wxPoint mp1(mp);
-        mp1.x = mp.x + (m_widths.at(i) - GetInnerCell(j, i)->SumOfWidths()) / 2;
-        GetInnerCell(j, i)->SetCurrentPointList(mp1);
+        mp1.x = mp.x + EntryIndent(j, i);
+        PlaceEntry(j, i, mp1);
         mp.y += (m_dropCenters.at(j).drop + ElementSkip()*2);
       }
     }
@@ -774,6 +1003,16 @@ const wxString MatrCell::GetToolTip(const wxPoint point) const {
     for (size_t i = 0; i < m_matWidth; i++) {
       if (!IsEntryShown(j, i))
         continue;
+      // A wrapped string is where its lines are, not where its single,
+      // unbroken cell would be.
+      if (const auto *lines = WrappedLines(j, i)) {
+        for (const auto &line : *lines) {
+          auto &toolTip = line->GetToolTip(point);
+          if (!toolTip.empty())
+            return withPosition(toolTip);
+        }
+        continue;
+      }
       for (const Cell &tmp : OnList(GetInnerCell(j, i))) {
         auto &toolTip = tmp.GetToolTip(point);
         if (!toolTip.empty())
@@ -813,10 +1052,13 @@ const wxString MatrCell::GetToolTip(const wxPoint point) const {
 Cell::Range MatrCell::GetInnerCellsInRect(const wxRect &rect) const {
   // Cell::GetInnerCellsInRect(), minus the entries that are left out or
   // scrolled out of view.
+  // A wrapped string isn't drawn where its cell is, so it can't be selected
+  // as that cell: a rectangle inside it selects the matrix, which
+  // Worksheet::SelectOutputRect() narrows down to the one entry.
   Range retval = {const_cast<MatrCell *>(this), const_cast<MatrCell *>(this)};
   for (size_t j = 0; j < m_matHeight; j++)
     for (size_t i = 0; i < m_matWidth; i++) {
-      if (!IsEntryShown(j, i))
+      if (!IsEntryShown(j, i) || WrappedLines(j, i))
         continue;
       for (Cell const &tmp : OnList(GetInnerCell(j, i)))
         if (tmp.ContainsRect(rect)) {
@@ -829,12 +1071,12 @@ Cell::Range MatrCell::GetInnerCellsInRect(const wxRect &rect) const {
 }
 
 wxRect MatrCell::EntrySlotRect(size_t row, size_t col) const {
-  // Mirrors SetCurrentPoint(): each entry is centred in its column, and its
+  // Mirrors SetCurrentPoint(): each entry is indented by EntryIndent(), and its
   // centre line sits m_dropCenters[row].center below the top of its row.
   // Neighbouring slots are ElementSkip()*2 apart, half of which goes to each.
   const Cell *entry = GetInnerCell(static_cast<int>(row), static_cast<int>(col));
   return wxRect(entry->GetCurrentX() -
-                (m_widths.at(col) - entry->SumOfWidths()) / 2 - ElementSkip(),
+                EntryIndent(row, col) - ElementSkip(),
                 entry->GetCurrentY() - m_dropCenters.at(row).center - ElementSkip(),
                 m_widths.at(col) + 2 * ElementSkip(),
                 m_dropCenters.at(row).Sum() + 2 * ElementSkip());
@@ -904,6 +1146,7 @@ std::unique_ptr<MatrCell> MatrCell::CopyBlock(const MatrixBlock &block,
   copy->m_parenType = m_parenType;
   copy->m_oversizedMode = m_oversizedMode;
   copy->m_banding = m_banding;
+  copy->m_wrapStrings = m_wrapStrings;
   copy->m_nestedInMatrix = m_nestedInMatrix;
   copy->m_rowNames = m_rowNames && (block.firstCol == 0);
   copy->m_colNames = m_colNames && (block.firstRow == 0);
@@ -952,7 +1195,7 @@ void MatrCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
       for (size_t i = 0; i < m_matWidth; i++) {
         for (size_t j = 0; j < m_matHeight; j++) {
           if (IsEntryShown(j, i))
-            GetInnerCell(j, i)->DrawList(dc, antialiassingDC);
+            DrawEntry(j, i, dc, antialiassingDC);
         }
       }
       if (m_colElision.Active() || m_rowElision.Active())
@@ -1145,7 +1388,7 @@ void MatrCell::DrawOnPaper(wxDC *dc, wxDC *antialiassingDC) {
 
     for (size_t i = block.firstCol; i < block.endCol; i++)
       for (size_t j = firstRow; j <= lastRow; j++)
-        GetInnerCell(j, i)->DrawList(dc, antialiassingDC);
+        DrawEntry(j, i, dc, antialiassingDC);
 
     // The heading lines of a table_form, as in Draw().
     SetPen(antialiassingDC, 1.5);
@@ -1554,6 +1797,8 @@ wxString MatrCell::ToXML() const {
     flags += wxS(" oversized=\"") + OversizedModeName(*mode) + wxS("\"");
   if (const auto banding = GetBanding())
     flags += *banding ? wxS(" banding=\"true\"") : wxS(" banding=\"false\"");
+  if (!m_wrapStrings)
+    flags += wxS(" wrapstrings=\"false\"");
 
   wxString s = wxS("<tb") + flags;
   if (m_specialMatrix) {
