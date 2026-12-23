@@ -18,8 +18,8 @@ Beyond the fixes: worksheets can be put under version control as text,
 text can be coloured, every menu entry can get a keyboard shortcut of its
 own, a new sidebar lists the attachments and plots of a worksheet,
 animations are saved as animated PNGs, tables with long strings wrap like
-in a web browser, and cells with many statements are evaluated about ten
-times faster.
+in a web browser, cells with many statements are evaluated about ten
+times faster, and plots with a lot of data no longer freeze the worksheet.
 
 ## Security
 
@@ -91,7 +91,9 @@ times faster.
   as `maxima_style_guide`, and the AI chat sidebar hands it to the AI.
 - A command-line run (`--batch`, `--export`) says on stderr why it stopped:
   a Maxima error and the cell it happened in, a question nobody can
-  answer, a file that couldn't be opened or exported.
+  answer, a file that couldn't be opened or exported. Such a run also no
+  longer takes the keyboard focus; its window comes to the front only if
+  it stops on an error and waits for the user.
 - A `.mac` export writes the Unicode operators wxMaxima accepts in code
   (≥, ≠, ·, ², ...) the way plain Maxima reads them, so `batch()` can run
   it.
@@ -100,6 +102,13 @@ times faster.
 
 ## Speed
 
+- A plot made from a lot of data could freeze the worksheet for seconds, as
+  laying it out waited until its gnuplot data had been compressed for
+  saving. It no longer waits, and compressing is several times faster.
+- The "memory limit per plot" for the gnuplot files saved with a worksheet
+  had been ignored since 2023. It applies again, to source and data
+  together, with a default of 4 MB instead of 12 (a value saved by older
+  versions isn't carried over).
 - A cell with many statements is evaluated about ten times faster: each
   statement used to take ~116 ms even when Maxima answered at once, now
   ~10 ms (GH #2828).
