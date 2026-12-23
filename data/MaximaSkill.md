@@ -184,7 +184,9 @@ The other headings are `subsect`, `subsubsect`, `heading5` and `heading6`.
 Copy the markers exactly, spaces included. Text cells sit inside a Maxima
 comment, so their text must not contain `*/` or `/*`.
 A `.wxmx` file is a zip archive (worksheet plus images); don't write one by
-hand, write a `.wxm` and let wxMaxima convert it.
+hand, write a `.wxm` and let wxMaxima convert it:
+`wxmaxima --export=file.wxmx file.wxm` does that without a display and
+without starting Maxima.
 
 ### Running wxMaxima from the command line
 
@@ -192,7 +194,12 @@ hand, write a `.wxm` and let wxMaxima convert it.
   output and exits. Add `--exit-on-error` so a Maxima error ends the run with
   exit status 90 instead of leaving the window open.
 - `wxmaxima --batch --export=file.html file.wxm` (also `.pdf`, `.tex`,
-  `.typ`, `.mac`) evaluates and exports. `--export` without `--batch` or
-  `--eval` exports without evaluating.
+  `.typ`, `.mac`, `.wxm`, `.wxmx`) evaluates and exports. `--export` without
+  `--batch` or `--eval` exports without evaluating.
+- `wxmaxima --print-wxm file.wxmx` prints a worksheet as `.wxm` text, and
+  `wxmaxima --textdiff old.wxmx new.wxmx` prints a unified diff of two
+  worksheets' `.wxm` text. Neither needs a display or Maxima. Read and
+  change a `.wxmx` through its `.wxm` text rather than unpacking the zip;
+  converting it back drops its output, which re-evaluating restores.
 - `maxima --batch=file.mac` runs plain Maxima code without wxMaxima.
 - `wxmaxima --print-skill` prints this text.

@@ -243,6 +243,7 @@ set(SOURCE_FILES
     worksheet/WorksheetSearch.cpp
     WrappingStaticText.cpp
     WXMformat.cpp
+    WorksheetText.cpp
     WXMXformat.cpp
     levenshtein/levenshtein.cpp
     main.cpp
