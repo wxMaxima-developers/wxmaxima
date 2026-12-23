@@ -1617,7 +1617,12 @@ public:
   */
   static void SetLanguageOverride(long language) {m_languageOverride = language;}
 
-  //! The maximum number of Megabytes of gnuplot sources we should store
+  /*! The most Megabytes of gnuplot source + data a plot keeps a copy of
+
+    Saved as maxGnuplotMegabytesPerPlot: the old key, maxGnuplotMegabytes,
+    holds the old default of 12 in nearly every config, since every setting
+    is written back on exit, and the limit was not applied from 2023 to 2026.
+  */
   long MaxGnuplotMegabytes() const {return m_maxGnuplotMegabytes;}
   void MaxGnuplotMegabytes(long megaBytes)
     {m_maxGnuplotMegabytes = megaBytes;}
