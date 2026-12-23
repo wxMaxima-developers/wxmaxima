@@ -129,6 +129,10 @@ Gibt die Unterschiede zwischen dem .wxm-Text zweier Arbeitsbl\(:atter als Unifie
 Schreibt die Ausgabe von \-\-print\-wxm oder \-\-textdiff nach <file> statt auf die Standardausgabe.
 
 .TP
+.I \-\-print-skill
+Gibt Ratschl\(:age f\(:ur KI-Assistenten aus, wie man gutes Maxima und wxMaxima schreibt, als Skill-Datei (SKILL.md), und beendet sich. Braucht kein Display.
+
+.TP
 .I \-\-wxmathml-lisp=<str>
 Verwendet die angegebene wxMathML.lisp statt der eingebauten (haupts\(:achlich f\(:ur Entwickler).
 

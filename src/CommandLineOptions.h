@@ -142,6 +142,10 @@ inline constexpr std::array Options{
          "With --print-wxm or --textdiff: write to <file> instead of the "
          "standard output.",
          "file", Complete::AnyFile},
+  Option{Kind::Switch, "", "print-skill",
+         "Print advice for AI assistants on writing good Maxima and wxMaxima "
+         "code, as an agent skill file (SKILL.md), and exit. Needs no "
+         "display."},
   Option{Kind::Option, "", "wxmathml-lisp",
          "Location of wxMathML.lisp (if not the built-in should be used, "
          "mainly for developers).",

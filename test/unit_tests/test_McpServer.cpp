@@ -110,6 +110,17 @@ SCENARIO("Valid requests are still answered") {
   CHECK(ErrorCode(server.HandleJsonRpc("{\"method\":\"unknown\",\"id\":1}")) == -32601);
 }
 
+SCENARIO("initialize tells the client to read the Maxima style guide") {
+  McpServer server(g_ws, g_vars);
+  const auto response = nlohmann::json::parse(server.HandleJsonRpc(
+    "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"id\":1}"));
+  REQUIRE(response["result"].contains("instructions"));
+  const std::string instructions =
+    response["result"]["instructions"].get<std::string>();
+  // It has to name the tool, or a client has no reason to call it
+  CHECK(instructions.find("maxima_style_guide") != std::string::npos);
+}
+
 SCENARIO("A long answer arrives in full at a client that is slow to read it") {
   McpServer server(g_ws, g_vars);
   // Find a free port: the server only takes a given one.

@@ -1407,6 +1407,37 @@ add_test(
             ${CMAKE_CURRENT_SOURCE_DIR}/testbench_simple.wxmx
             ${CMAKE_CURRENT_SOURCE_DIR}/testbench_simple.wxmx)
 
+# --print-skill prints advice for AIs on writing Maxima (data/MaximaSkill.md).
+# It must print the file unchanged and work without a display. Like for
+# --version, what a GUI-subsystem wxmaxima.exe prints can't be captured
+# reliably on Windows (see above), so there only its exit status is checked.
+if(NOT WIN32)
+    add_test(
+        NAME wxmaxima_print_skill
+        COMMAND ${CMAKE_COMMAND}
+                -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+                -DSKILL_FILE=${CMAKE_SOURCE_DIR}/data/MaximaSkill.md
+                -DOUTPUT_FILE=${CMAKE_CURRENT_BINARY_DIR}/printed_skill.md
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check-print-skill.cmake)
+else()
+    add_test(
+        NAME wxmaxima_print_skill_returncode
+        COMMAND wxmaxima --print-skill)
+endif()
+
+# The skill's Maxima examples, run in a real Maxima: advice handed to AIs has
+# to work, and has to print what the text says it prints.
+if(MAXIMA)
+    add_test(
+        NAME maxima_skill_examples
+        COMMAND ${CMAKE_COMMAND}
+                -DMAXIMA=${MAXIMA}
+                -DSKILL_FILE=${CMAKE_SOURCE_DIR}/data/MaximaSkill.md
+                -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/maxima_skill_expected.txt
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/maxima_skill
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check-maxima-skill.cmake)
+endif()
+
 #add_test(
 #    NAME maxima_lisp_switch
 #    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files

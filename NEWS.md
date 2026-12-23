@@ -2,6 +2,12 @@
 
 ## Fixes
 
+- While the list of loadable packages and demos was being collected, the
+  autocompletion could offer a half-finished list. It now keeps the old list
+  until the new one is complete.
+- If both of the old names of the file with user-defined autocompletion
+  symbols existed, the older file replaced the newer one when they were
+  renamed.
 - A few leftovers of the search for bugs (GH #2864):
   - A limit that is too wide for the window is now shown, and copied as text,
     as `limit(f,x,0)` instead of `limit(f,x->0)`, which Maxima can't read.
@@ -329,6 +335,15 @@
   diff.wxmx.textconv "wxmaxima --print-wxm"`). The manual's new section
   "Worksheets in version control" covers git, Mercurial and TortoiseSVN.
   `--export` also writes .wxm files now.
+- Advice for AI assistants on writing good Maxima: keep the numeric inputs in
+  a list of equations, derive with equations, and put the numbers in with
+  `subst()` only as the last step, so the worksheet shows how its results
+  come about (and why not `ev()`), plus Maxima's syntax traps, plotting into
+  the worksheet and the .wxm format. `wxmaxima --print-skill` prints it as an
+  agent skill file and needs no display; the MCP server offers it as the tool
+  `maxima_style_guide` and points to it when a client connects, and the AI
+  chat sidebar hands it to the AI with every question. Its Maxima examples
+  are run in a real Maxima by the test suite.
 - Copying a scalable (SVG) plot now offers the original SVG on the
   clipboard, next to the bitmap, so programs that take vector graphics get
   the plot that scales.

@@ -22,6 +22,7 @@
 #include "AiChatSidebar.h"
 #include "AiConnectionMonitor.h"
 #include "Configuration.h"
+#include "MaximaSkill.h"
 #include "StatusBar.h"
 
 using json = nlohmann::json;
@@ -375,7 +376,11 @@ wxString AiChatSidebar::BuildContextSnapshot() const {
           "HAS AN ERROR)\" is one Maxima reported an error in. Use the "
           "snapshot only as context.\n\n"
           "--- Worksheet snapshot ---\n") +
-    text;
+    text +
+    // Without it, the AI writes Maxima the way most tutorials do: as a
+    // calculator, assigning numbers to every variable first.
+    _("\n\n--- How to write Maxima code for the user ---\n") +
+    wxString::FromUTF8(wxm::MaximaSkillBody().data(), wxm::MaximaSkillBody().size());
 }
 
 void AiChatSidebar::OnSend(wxCommandEvent &) {
