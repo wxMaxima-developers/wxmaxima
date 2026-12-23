@@ -876,10 +876,12 @@ bool MyApp::OnInit() {
 
   // if DEBUG=1 show the logwindow at start, else hide it.
   // in wxMaxima.cpp we later read a configuration variable (LogWindow) and show/hide it, according to the previous state (issue #2033).
-#if (DEBUG==1)
-  m_logWindow = new wxLogWindow(nullptr, wxS("wxMaxima log window"), true, false);
-#else
+  // Created hidden and shown by ShowLogWindow(), which in a --batch or
+  // --export run doesn't activate it.
+  m_unattended = cmdLine.batch || !cmdLine.exports.empty();
   m_logWindow = new wxLogWindow(nullptr, wxS("wxMaxima log window"), false, false);
+#if (DEBUG==1)
+  ShowLogWindow(true);
 #endif
   if (!appearanceLogMsg.empty())
     wxLogMessage("%s", appearanceLogMsg);
@@ -1136,7 +1138,13 @@ void MyApp::NewWindow(const wxString &file, bool evalOnStartup,
   wxm::startup::Mark(wxS("main window constructed"));
   frame->EvalOnStartup(evalOnStartup);
   frame->ExitAfterEval(exitAfterEval);
-  frame->Show(true);
+  // A --batch or --export run is often started from a script or a terminal
+  // while the user goes on typing elsewhere; activating its window would take
+  // the keyboard away from them.
+  if (frame->RunsUnattended())
+    frame->ShowWithoutActivating();
+  else
+    frame->Show(true);
   wxm::startup::Mark(wxS("main window shown"));
   frame->ShowTip(false);
 }

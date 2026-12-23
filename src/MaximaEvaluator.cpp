@@ -41,7 +41,7 @@
 void MaximaEvaluator::FirstOutput() {
   m_wxMaxima.m_lastPrompt = wxS("(%i1) ");
   if(m_wxMaxima.GetWorksheet())
-    m_wxMaxima.CallAfter([this]{m_wxMaxima.GetWorksheet()->SetFocus();});
+    m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
 }
 
 void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background) {

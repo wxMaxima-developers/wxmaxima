@@ -189,6 +189,23 @@ public:
   */
   bool IsInteractive() const { return !m_exitAfterEval; }
 
+  /*! Does this window run without anybody watching it (--batch or --export)?
+
+    Such a window is shown without being activated, and nothing gives its
+    worksheet the keyboard focus, so a batch run started in the background
+    doesn't take the keyboard away from whatever the user is typing into.
+    Only if the run stops for the user (a Maxima error without
+    --exit-on-error) is the window brought to the front.
+  */
+  bool RunsUnattended() const { return m_exitAfterEval || !m_exportFiles.empty(); }
+
+  /*! Gives the worksheet the keyboard focus, unless RunsUnattended()
+
+    On MSW, focusing a child of an inactive top-level window activates that
+    window, which is exactly what an unattended run must not do.
+  */
+  void FocusWorksheet();
+
   //! Launches the help browser on the uri passed as an argument.
   void LaunchHelpBrowser(const wxString& uri);
 
@@ -1016,6 +1033,16 @@ public:
 
 public:
   static wxLogWindow *m_logWindow; // The wxWidgets log window, we use.
+
+  /*! Shows or hides the log window
+
+    In a --batch or --export run (m_unattended) the window is shown without
+    being activated, so that it doesn't take the keyboard focus.
+  */
+  static void ShowLogWindow(bool show);
+
+  //! Is this a --batch or --export run? Known before any window is created.
+  static bool m_unattended;
 
   /*! The --logtostderr log chain (static, like m_logWindow beneath it).
 
