@@ -6,6 +6,7 @@ var searchData=
   ['filterindex_3',['filterIndex',['../structSaveAsDefault.html#ac47f141dafbfa3b72b386f565a714668',1,'SaveAsDefault']]],
   ['firstms_4',['firstMs',['../structwxm_1_1ScreenshotAnimation.html#a4ccfe7eeb74498b116fc55f8bf7fdafb',1,'wxm::ScreenshotAnimation']]],
   ['flags_5',['flags',['../struct__wxPdfCjkFontDesc.html#a41e42dac8a50cc5983f62f5a7b952ffb',1,'_wxPdfCjkFontDesc::flags()'],['../struct__wxPdfCoreFontDesc.html#a749e11a70a585f162d89c1b1c8cb7a68',1,'_wxPdfCoreFontDesc::flags()']]],
-  ['fontvariants_6',['FontVariants',['../TextFormat_8h.html#a0e5a60c1fc4ad42cf39aec404e7e8498',1,'TextFormat']]],
-  ['fourierloaded_7',['fourierLoaded',['../structwxm_1_1WizardContext.html#a796a9042b3b6f6a1633c48831761e0f5',1,'wxm::WizardContext']]]
+  ['folded_6',['folded',['../structFormat_1_1WXMCell.html#a6f398d920e9ab39b52703607498a69fc',1,'Format::WXMCell']]],
+  ['fontvariants_7',['FontVariants',['../TextFormat_8h.html#a0e5a60c1fc4ad42cf39aec404e7e8498',1,'TextFormat']]],
+  ['fourierloaded_8',['fourierLoaded',['../structwxm_1_1WizardContext.html#a796a9042b3b6f6a1633c48831761e0f5',1,'wxm::WizardContext']]]
 ];

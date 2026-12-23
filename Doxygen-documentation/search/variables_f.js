@@ -13,8 +13,9 @@ var searchData=
   ['popid_5fimage_5fviewer_10',['popid_image_viewer',['../classEventIDs.html#aa2f226409c2194a0a165c04259605d8b',1,'EventIDs']]],
   ['ppi_11',['ppi',['../structwxm_1_1TextExtentCache_1_1Context.html#a53c55ea0795f4e6bcfdf925d778fa2cc',1,'wxm::TextExtentCache::Context']]],
   ['primitive_5fiterator_12',['primitive_iterator',['../structdetail_1_1internal__iterator.html#a8bb8034d2d35fb129e0dd742ce024e44',1,'detail::internal_iterator']]],
-  ['processagems_13',['processAgeMs',['../StartupTimes_8cpp.html#a1940c84f0f9f4faf647eef2cfee17df5',1,'StartupTimes.cpp']]],
-  ['prompt_14',['prompt',['../structSymbolShortcutDialog_1_1Texts.html#a0613053b2a5af1ce14c891656963631d',1,'SymbolShortcutDialog::Texts']]],
-  ['prompttimeoutms_15',['promptTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#ae9baaf165e6750d0bfdf507115979476',1,'TroubleshootingRunner::Settings']]],
-  ['publicvar_16',['publicVar',['../classJavadoc__Test.html#a44a516fbc3a4865e2dcae34649c9df6a',1,'Javadoc_Test::publicVar()'],['../classQTstyle__Test.html#aabf7b2e9ed83ea44aca4d213baae06d3',1,'QTstyle_Test::publicVar()']]]
+  ['printwxm_13',['printWXM',['../structwxm_1_1cmdline_1_1Settings.html#ab6e8a6203712abef6aee46166a70b938',1,'wxm::cmdline::Settings']]],
+  ['processagems_14',['processAgeMs',['../StartupTimes_8cpp.html#a1940c84f0f9f4faf647eef2cfee17df5',1,'StartupTimes.cpp']]],
+  ['prompt_15',['prompt',['../structSymbolShortcutDialog_1_1Texts.html#a0613053b2a5af1ce14c891656963631d',1,'SymbolShortcutDialog::Texts']]],
+  ['prompttimeoutms_16',['promptTimeoutMs',['../structTroubleshootingRunner_1_1Settings.html#ae9baaf165e6750d0bfdf507115979476',1,'TroubleshootingRunner::Settings']]],
+  ['publicvar_17',['publicVar',['../classJavadoc__Test.html#a44a516fbc3a4865e2dcae34649c9df6a',1,'Javadoc_Test::publicVar()'],['../classQTstyle__Test.html#aabf7b2e9ed83ea44aca4d213baae06d3',1,'QTstyle_Test::publicVar()']]]
 ];

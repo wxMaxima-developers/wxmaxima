@@ -1,52 +1,52 @@
 <map id="src/cells/FracCell.h" name="src/cells/FracCell.h">
-<area shape="rect" id="node1" title="This file declares the class FracCell." alt="" coords="4870,5,5013,31"/>
-<area shape="rect" id="node2" href="$MathParser_8h.html" title="The header file for the xml cell parser." alt="" coords="3254,86,3383,111"/>
-<area shape="rect" id="node41" href="$test__TeXRedundancy_8cpp.html" title="Pins the LaTeX export to the markup an expression actually needs." alt="" coords="6267,167,6424,207"/>
-<area shape="rect" id="node49" href="$FracCell_8cpp.html" title="This file defines the class FracCell." alt="" coords="4921,86,5079,111"/>
-<area shape="rect" id="node50" href="$test__WorksheetPreview_8cpp.html" title="The sample worksheet the configuration dialog&#39;s &quot;Worksheet&quot; tab shows to preview what its display set..." alt="" coords="5104,79,5280,119"/>
-<area shape="rect" id="node3" href="$MathParser_8cpp.html" title="This file defines the class MathParser that reads wxmx data and math from Maxima." alt="" coords="5893,174,6037,199"/>
-<area shape="rect" id="node4" href="$MaximaOutputAppender_8cpp.html" title="Implements the worksheet output appenders extracted from the wxMaxima god class." alt="" coords="2347,255,2578,280"/>
-<area shape="rect" id="node5" href="$MatrixViewer_8cpp.html" title="The viewer a double&#45;click on a partially shown matrix opens (GH #2344)." alt="" coords="27,174,237,199"/>
-<area shape="rect" id="node6" href="$WorksheetPreview_8cpp.html" title="Defines the sample worksheet the configuration dialog&#39;s &quot;Worksheet&quot; tab shows to preview what its dis..." alt="" coords="261,174,504,199"/>
-<area shape="rect" id="node7" href="$main_8h.html" title="This file declares the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="6777,255,6868,280"/>
-<area shape="rect" id="node11" href="$wxMaxima_8h.html" title="This file declares the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="6062,174,6191,199"/>
-<area shape="rect" id="node19" href="$test__Attachments_8cpp.html" title="Files attached to a worksheet (AttachmentCell, GC_TYPE_ATTACHMENT)." alt="" coords="528,167,672,207"/>
-<area shape="rect" id="node20" href="$test__BreakUpCells_8cpp.html" title="The cells only the linear form of a cell shows (&quot;sqrt(&quot;, &quot;,&quot;, &quot;)&quot;, ...) are made by Cell::MakeBreakUp..." alt="" coords="696,167,840,207"/>
-<area shape="rect" id="node21" href="$test__BrokenCellsToTeX_8cpp.html" title="Pins that LaTeX export ignores how the worksheet happened to break a wide expression into lines (GH #..." alt="" coords="864,167,1035,207"/>
-<area shape="rect" id="node22" href="$test__CellBuilding_8cpp.html" title="What building cells from Maxima&#39;s XML has to keep doing after it was made faster: MathParser::ParseCo..." alt="" coords="1059,167,1203,207"/>
-<area shape="rect" id="node23" href="$test__CellExports_8cpp.html" title="What the maths cells copy and export as text, LaTeX, MathML and Office maths (OMML),..." alt="" coords="1227,167,1371,207"/>
-<area shape="rect" id="node24" href="$test__CellSize_8cpp.html" title="Keeps the per&#45;cell memory footprint from creeping back up (GH #804)." alt="" coords="1395,167,1539,207"/>
-<area shape="rect" id="node25" href="$test__EditorCellLinks_8cpp.html" title="Tests for links in text cells, in code cells&#39; comments and in Maxima&#39;s output (GH #2396)." alt="" coords="1563,167,1717,207"/>
-<area shape="rect" id="node26" href="$test__GreekToTeX_8cpp.html" title="Pins the LaTeX export of Greek constants: every one of them must become a command LaTeX actually know..." alt="" coords="1741,167,1885,207"/>
-<area shape="rect" id="node27" href="$test__GroupCellLayout_8cpp.html" title="Regression tests for the GroupCell &lt;&#45;&gt; EditorCell layout coupling." alt="" coords="1910,167,2074,207"/>
-<area shape="rect" id="node28" href="$test__IntegralToTeX_8cpp.html" title="Pins the LaTeX export of an integral&#39;s &quot;d&quot; (GH #972): the &quot;d&quot; of &quot;dx&quot;/ &quot;d\theta&quot;/...." alt="" coords="2099,167,2243,207"/>
-<area shape="rect" id="node29" href="$test__LayoutInvariants_8cpp.html" title="Layout idempotency invariants." alt="" coords="2267,167,2432,207"/>
-<area shape="rect" id="node30" href="$test__MatrixBlockSelection_8cpp.html" title="Selecting and copying a sub&#45;matrix (GH #2345)." alt="" coords="2456,167,2651,207"/>
-<area shape="rect" id="node31" href="$test__MatrixPower_8cpp.html" title="A matrix power A^^n is marked as one: A^⟨n⟩ (GH #1005)." alt="" coords="2675,167,2819,207"/>
-<area shape="rect" id="node32" href="$test__MatrixViewer_8cpp.html" title="The matrix viewer a double&#45;click on an elided matrix opens (GH #2344)." alt="" coords="2843,167,2987,207"/>
-<area shape="rect" id="node33" href="$test__OffscreenRedraw_8cpp.html" title="Output that changes outside the window doesn&#39;t show a wrong frame." alt="" coords="3011,167,3178,207"/>
-<area shape="rect" id="node34" href="$test__OutputKeyboardNavigation_8cpp.html" title="Reaching a cell&#39;s output with the keyboard (GH #2382)." alt="" coords="3203,167,3435,207"/>
-<area shape="rect" id="node35" href="$test__OutputSelectionPaint_8cpp.html" title="A selection in a cell&#39;s output is visible on screen." alt="" coords="3459,167,3651,207"/>
-<area shape="rect" id="node36" href="$test__OutputTextSelection_8cpp.html" title="Selecting some of the characters of a text output with the mouse (GH #825)." alt="" coords="3675,167,3861,207"/>
-<area shape="rect" id="node37" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="3885,167,4029,207"/>
-<area shape="rect" id="node38" href="$test__PasteScroll_8cpp.html" title="Pasting cells doesn&#39;t scroll what was pasted out of sight." alt="" coords="4053,167,4197,207"/>
-<area shape="rect" id="node39" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="4221,167,4365,207"/>
-<area shape="rect" id="node40" href="$test__RTFExport_8cpp.html" title="Regression coverage for RTF/OMML/MathML export (Cell::ToRTF()/ToOMML()/ ToMathML(),..." alt="" coords="4389,167,4533,207"/>
-<area shape="rect" id="node42" href="$test__TextContinuation_8cpp.html" title="Tests for TextCell::SetTextContinuation(): a long line of plain text Maxima sends (a warning,..." alt="" coords="4558,167,4725,207"/>
-<area shape="rect" id="node43" href="$test__TextExtentCache_8cpp.html" title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent())." alt="" coords="4749,167,4915,207"/>
-<area shape="rect" id="node44" href="$test__TypstExport_8cpp.html" title="Pins what the cells&#39; ToTypst() make of Maxima&#39;s output (GH #2687)." alt="" coords="4939,167,5083,207"/>
-<area shape="rect" id="node45" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="5107,167,5269,207"/>
-<area shape="rect" id="node46" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="5293,167,5480,207"/>
-<area shape="rect" id="node47" href="$test__WorksheetExport_8cpp.html" title="Safety net for the export/serialization cluster of Worksheet." alt="" coords="5505,167,5671,207"/>
-<area shape="rect" id="node48" href="$test__WorksheetImages_8cpp.html" title="What a worksheet file may claim about its images, animations and labels." alt="" coords="5696,167,5869,207"/>
-<area shape="rect" id="node8" href="$MaximaManual_8cpp.html" title="This file defines the class MaximaManual." alt="" coords="6736,328,6909,353"/>
-<area shape="rect" id="node9" href="$main_8cpp.html" title="The file that defines the starting point of the program." alt="" coords="6411,328,6517,353"/>
-<area shape="rect" id="node10" href="$wxMaxima_8cpp.html" title="This file defines the contents of the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="5727,328,5871,353"/>
-<area shape="rect" id="node12" href="$MaximaCommandMenus_8cpp.html" title="Implementation of the menu&#45;command handlers extracted from wxMaxima &#45; see MaximaCommandMenus...." alt="" coords="6308,255,6543,280"/>
-<area shape="rect" id="node13" href="$MaximaEvaluator_8cpp.html" title="Implements the evaluation&#45;queue driver extracted from the wxMaxima god class." alt="" coords="6567,255,6753,280"/>
-<area shape="rect" id="node14" href="$MaximaFileIO_8cpp.html" title="Implements the worksheet file loaders/savers extracted from the wxMaxima god class." alt="" coords="5127,255,5289,280"/>
-<area shape="rect" id="node15" href="$MaximaProcessManager_8cpp.html" title="Implements the Maxima process/socket lifecycle extracted from the wxMaxima god class." alt="" coords="5314,255,5545,280"/>
-<area shape="rect" id="node16" href="$MaximaResponseReader_8cpp.html" title="Implements the Maxima&#45;response handlers extracted from the wxMaxima god class." alt="" coords="5569,255,5802,280"/>
-<area shape="rect" id="node17" href="$EditorCell_8cpp.html" title="This file defines the class EditorCell." alt="" coords="5826,255,5995,280"/>
-<area shape="rect" id="node18" href="$Worksheet_8cpp.html" title="This file defines the class Worksheet." alt="" coords="6020,255,6233,280"/>
+<area shape="rect" id="node1" title="This file declares the class FracCell." alt="" coords="5689,5,5831,31"/>
+<area shape="rect" id="node2" href="$MathParser_8h.html" title="The header file for the xml cell parser." alt="" coords="4006,86,4135,111"/>
+<area shape="rect" id="node40" href="$test__TeXRedundancy_8cpp.html" title="Pins the LaTeX export to the markup an expression actually needs." alt="" coords="7152,167,7309,207"/>
+<area shape="rect" id="node49" href="$FracCell_8cpp.html" title="This file defines the class FracCell." alt="" coords="5739,86,5898,111"/>
+<area shape="rect" id="node50" href="$test__WorksheetPreview_8cpp.html" title="The sample worksheet the configuration dialog&#39;s &quot;Worksheet&quot; tab shows to preview what its display set..." alt="" coords="5923,79,6099,119"/>
+<area shape="rect" id="node3" href="$MathParser_8cpp.html" title="This file defines the class MathParser that reads wxmx data and math from Maxima." alt="" coords="6933,174,7077,199"/>
+<area shape="rect" id="node4" href="$MaximaOutputAppender_8cpp.html" title="Implements the worksheet output appenders extracted from the wxMaxima god class." alt="" coords="4249,255,4479,280"/>
+<area shape="rect" id="node5" href="$MatrixViewer_8cpp.html" title="The viewer a double&#45;click on a partially shown matrix opens (GH #2344)." alt="" coords="891,174,1101,199"/>
+<area shape="rect" id="node6" href="$WorksheetPreview_8cpp.html" title="Defines the sample worksheet the configuration dialog&#39;s &quot;Worksheet&quot; tab shows to preview what its dis..." alt="" coords="1125,174,1368,199"/>
+<area shape="rect" id="node7" href="$main_8h.html" title="This file declares the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="47,255,137,280"/>
+<area shape="rect" id="node11" href="$wxMaxima_8h.html" title="This file declares the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="738,174,867,199"/>
+<area shape="rect" id="node18" href="$test__Attachments_8cpp.html" title="Files attached to a worksheet (AttachmentCell, GC_TYPE_ATTACHMENT)." alt="" coords="1392,167,1536,207"/>
+<area shape="rect" id="node19" href="$test__BreakUpCells_8cpp.html" title="The cells only the linear form of a cell shows (&quot;sqrt(&quot;, &quot;,&quot;, &quot;)&quot;, ...) are made by Cell::MakeBreakUp..." alt="" coords="1560,167,1704,207"/>
+<area shape="rect" id="node20" href="$test__BrokenCellsToTeX_8cpp.html" title="Pins that LaTeX export ignores how the worksheet happened to break a wide expression into lines (GH #..." alt="" coords="1728,167,1899,207"/>
+<area shape="rect" id="node21" href="$test__CellBuilding_8cpp.html" title="What building cells from Maxima&#39;s XML has to keep doing after it was made faster: MathParser::ParseCo..." alt="" coords="1923,167,2067,207"/>
+<area shape="rect" id="node22" href="$test__CellExports_8cpp.html" title="What the maths cells copy and export as text, LaTeX, MathML and Office maths (OMML),..." alt="" coords="2091,167,2235,207"/>
+<area shape="rect" id="node23" href="$test__CellSize_8cpp.html" title="Keeps the per&#45;cell memory footprint from creeping back up (GH #804)." alt="" coords="2259,167,2403,207"/>
+<area shape="rect" id="node24" href="$test__EditorCellLinks_8cpp.html" title="Tests for links in text cells, in code cells&#39; comments and in Maxima&#39;s output (GH #2396)." alt="" coords="2427,167,2581,207"/>
+<area shape="rect" id="node25" href="$test__GreekToTeX_8cpp.html" title="Pins the LaTeX export of Greek constants: every one of them must become a command LaTeX actually know..." alt="" coords="2605,167,2749,207"/>
+<area shape="rect" id="node26" href="$test__GroupCellLayout_8cpp.html" title="Regression tests for the GroupCell &lt;&#45;&gt; EditorCell layout coupling." alt="" coords="2774,167,2938,207"/>
+<area shape="rect" id="node27" href="$test__IntegralToTeX_8cpp.html" title="Pins the LaTeX export of an integral&#39;s &quot;d&quot; (GH #972): the &quot;d&quot; of &quot;dx&quot;/ &quot;d\theta&quot;/...." alt="" coords="2963,167,3107,207"/>
+<area shape="rect" id="node28" href="$test__LayoutInvariants_8cpp.html" title="Layout idempotency invariants." alt="" coords="3131,167,3296,207"/>
+<area shape="rect" id="node29" href="$test__MatrixBlockSelection_8cpp.html" title="Selecting and copying a sub&#45;matrix (GH #2345)." alt="" coords="3320,167,3515,207"/>
+<area shape="rect" id="node30" href="$test__MatrixPower_8cpp.html" title="A matrix power A^^n is marked as one: A^⟨n⟩ (GH #1005)." alt="" coords="3539,167,3683,207"/>
+<area shape="rect" id="node31" href="$test__MatrixViewer_8cpp.html" title="The matrix viewer a double&#45;click on an elided matrix opens (GH #2344)." alt="" coords="3707,167,3851,207"/>
+<area shape="rect" id="node32" href="$test__OffscreenRedraw_8cpp.html" title="Output that changes outside the window doesn&#39;t show a wrong frame." alt="" coords="3875,167,4042,207"/>
+<area shape="rect" id="node33" href="$test__OutputKeyboardNavigation_8cpp.html" title="Reaching a cell&#39;s output with the keyboard (GH #2382)." alt="" coords="4067,167,4299,207"/>
+<area shape="rect" id="node34" href="$test__OutputSelectionPaint_8cpp.html" title="A selection in a cell&#39;s output is visible on screen." alt="" coords="4323,167,4515,207"/>
+<area shape="rect" id="node35" href="$test__OutputTextSelection_8cpp.html" title="Selecting some of the characters of a text output with the mouse (GH #825)." alt="" coords="4539,167,4725,207"/>
+<area shape="rect" id="node36" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="4749,167,4893,207"/>
+<area shape="rect" id="node37" href="$test__PasteScroll_8cpp.html" title="Pasting cells doesn&#39;t scroll what was pasted out of sight." alt="" coords="4917,167,5061,207"/>
+<area shape="rect" id="node38" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5085,167,5229,207"/>
+<area shape="rect" id="node39" href="$test__RTFExport_8cpp.html" title="Regression coverage for RTF/OMML/MathML export (Cell::ToRTF()/ToOMML()/ ToMathML(),..." alt="" coords="5253,167,5397,207"/>
+<area shape="rect" id="node41" href="$test__TextContinuation_8cpp.html" title="Tests for TextCell::SetTextContinuation(): a long line of plain text Maxima sends (a warning,..." alt="" coords="5422,167,5589,207"/>
+<area shape="rect" id="node42" href="$test__TextExtentCache_8cpp.html" title="The text size cache shared by all cells (wxm::TextExtentCache, used by Configuration::TextExtent())." alt="" coords="5613,167,5779,207"/>
+<area shape="rect" id="node43" href="$test__TypstExport_8cpp.html" title="Pins what the cells&#39; ToTypst() make of Maxima&#39;s output (GH #2687)." alt="" coords="5803,167,5947,207"/>
+<area shape="rect" id="node44" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="5971,167,6133,207"/>
+<area shape="rect" id="node45" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="6157,167,6344,207"/>
+<area shape="rect" id="node46" href="$test__WorksheetExport_8cpp.html" title="Safety net for the export/serialization cluster of Worksheet." alt="" coords="6369,167,6535,207"/>
+<area shape="rect" id="node47" href="$test__WorksheetImages_8cpp.html" title="What a worksheet file may claim about its images, animations and labels." alt="" coords="6560,167,6733,207"/>
+<area shape="rect" id="node48" href="$test__WorksheetText_8cpp.html" title="Tests for –print&#45;wxm and –textdiff (src/WorksheetText.cpp)." alt="" coords="6757,167,6909,207"/>
+<area shape="rect" id="node8" href="$MaximaManual_8cpp.html" title="This file defines the class MaximaManual." alt="" coords="5,328,179,353"/>
+<area shape="rect" id="node9" href="$main_8cpp.html" title="The file that defines the starting point of the program." alt="" coords="665,328,770,353"/>
+<area shape="rect" id="node10" href="$wxMaxima_8cpp.html" title="This file defines the contents of the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="1025,328,1169,353"/>
+<area shape="rect" id="node12" href="$MaximaCommandMenus_8cpp.html" title="Implementation of the menu&#45;command handlers extracted from wxMaxima &#45; see MaximaCommandMenus...." alt="" coords="1367,255,1601,280"/>
+<area shape="rect" id="node13" href="$MaximaEvaluator_8cpp.html" title="Implements the evaluation&#45;queue driver extracted from the wxMaxima god class." alt="" coords="161,255,348,280"/>
+<area shape="rect" id="node14" href="$MaximaFileIO_8cpp.html" title="Implements the worksheet file loaders/savers extracted from the wxMaxima god class." alt="" coords="372,255,535,280"/>
+<area shape="rect" id="node15" href="$MaximaProcessManager_8cpp.html" title="Implements the Maxima process/socket lifecycle extracted from the wxMaxima god class." alt="" coords="559,255,790,280"/>
+<area shape="rect" id="node16" href="$MaximaResponseReader_8cpp.html" title="Implements the Maxima&#45;response handlers extracted from the wxMaxima god class." alt="" coords="814,255,1047,280"/>
+<area shape="rect" id="node17" href="$EditorCell_8cpp.html" title="This file defines the class EditorCell." alt="" coords="1071,255,1241,280"/>
 </map>
