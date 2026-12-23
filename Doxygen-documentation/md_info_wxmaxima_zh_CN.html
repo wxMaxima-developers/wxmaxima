@@ -75,26 +75,26 @@ $(function() {
 <div class="textblock"><p>WxMaxima 是计算机代数系统（CAS） <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的图形用户界面（GUI）。借助 WxMaxima 可以使用 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的全部功能。此外，它还为最常用的功能提供了方便的向导。本手册介绍了一些使 <a class="el" href="classwxMaxima.html">wxMaxima</a> 成为 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 最受欢迎的图形界面之一的功能。</p>
 <p><img src="./wxMaximaLogo.png" alt="wxMaxima 的 logo" class="inline"/></p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1040"></a>
+<h1><a class="anchor" id="autotoc_md1078"></a>
 wxMaxima 简介</h1>
-<h2><a class="anchor" id="autotoc_md1041"></a>
+<h2><a class="anchor" id="autotoc_md1079"></a>
 &lt;em&gt;Maxima&lt;/em&gt; 与 wxMaxima</h2>
 <p>在开源领域，大型系统通常会被拆分为若干较小的项目，以便小型开发团队更容易管理。例如，一个光盘刻录程序会由一个真正负责刻录光盘的命令行工具和一个图形用户界面组成，后者让用户无需了解所有命令行开关、甚至完全不用命令行就能使用它。这种方式的一个优点是，投入到命令行程序中的开发工作可以被许多程序共享：同一个命令行刻录程序既可以用作文件管理器的“发送到光盘”插件，也可以用作音乐播放器的“刻录到光盘”功能，还可以用作 DVD 备份工具的刻录组件。另一个优点是，把一个大任务拆分为较小的部分，使开发者能够为同一个程序提供多种用户界面。</p>
 <p>一个像 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 这样的计算机代数系统（CAS，computer algebra system）也适合前述框架。Maxima 可以用作任意精度计算器程序的底层软件，也可以在更大计算系统中作为公式转换程序来帮助计算（例如 <a href="https://www.sagemath.org/">Sage</a>）。Maxima 也可以直接作为独立的计算系统使用，它可以通过命令行来访问。然而，在通常情况下，像 <a class="el" href="classwxMaxima.html">wxMaxima</a> 这样的用户界面是使用 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 的一种更有效的方法，特别是对于新手而言更是如此。</p>
-<h3><a class="anchor" id="autotoc_md1042"></a>
+<h3><a class="anchor" id="autotoc_md1080"></a>
 &lt;em&gt;Maxima&lt;/em&gt;</h3>
 <p><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 是一个功能齐全的计算机代数系统（CAS）。CAS 是一个程序，它可以通过对公式变形并找到问题的解来求解数学问题，而不是仅仅输出结果的数值。换言之，Maxima 可以作为一个计算器，给出变量的数值表示，也可以提供解析解。此外，它还提供了一系列数值分析方法，用于求解没有解析解的方程或方程组。</p>
 <p><img src="./maxima_screenshot.png" alt="Maxima 截图，命令行" class="inline"/></p>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的详尽文档可以 <a href="https://maxima.sourceforge.io/documentation.html">在互联网上获取</a>。其中一部分文档也可以通过 <a class="el" href="classwxMaxima.html">wxMaxima</a> 的帮助菜单访问。按下帮助键（在大多数系统上是 <code>F1</code> 键）时， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的上下文相关帮助会自动跳转到 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 手册中介绍光标所在命令的页面。</p>
-<h3><a class="anchor" id="autotoc_md1044"></a>
+<h3><a class="anchor" id="autotoc_md1081"></a>
 WxMaxima</h3>
 <p><em>WxMaxima</em> is a graphical user interface that provides the full functionality and flexibility of <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. WxMaxima offers users a graphical display and many features that make working with <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> easier. For example <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file, as a LaTeX file or as a Typst file. Documentation for <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, including workbooks to illustrate aspects of its use, is online at the <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help site</a>, as well as via the help menu.</p>
 <p><img src="./wxMaximaWindow.png" alt="wxMaxima 界面" class="inline"/></p>
 <p>在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中输入的计算式是由 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 命令行工具在后台执行的。</p>
-<h2><a class="anchor" id="autotoc_md1045"></a>
+<h2><a class="anchor" id="autotoc_md1082"></a>
 工作簿基础</h2>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的大部分功能一看就懂，但有些细节需要注意。 <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">这个网站</a> 提供了许多介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 各方面功能的工作簿。学习其中的一些（尤其是“10 分钟 _(wx)Maxima_ 教程”）有助于熟悉 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的内容以及如何使用 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 与 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 交互。本手册着重介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 中那些不太直观、在线资料中也可能未涉及的方面。</p>
-<h3><a class="anchor" id="autotoc_md1046"></a>
+<h3><a class="anchor" id="autotoc_md1083"></a>
 工作簿的工作方式</h3>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 为数不多的非标准之处之一，是它把交给 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的数据组织成单元格，只有在用户要求时才对其求值（也就是发送给 <em>Maxima_）。对单元格求值时，该单元格中的所有命令（且仅限该单元格）会作为一批被求值。（这种说法并不完全准确：可以选中若干相邻的单元格一起求值，也可以让 _Maxima</em> 一次性对工作簿中的所有单元格求值。） <em>WxMaxima</em> 提交命令执行的方式初看可能有些陌生。但它大大简化了大型文档的处理（用户并不希望每次修改都自动触发整个文档的重新求值）。此外，这种方式也非常便于调试。</p>
 <p>如果输入文本到 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中，则会自动创建一个新的工作簿单元格。可以在工具栏中选择此单元格的类型。如果创建了一个（数学）代码单元格，则可以将该单元格发送到 Maxima，这将使得计算结果显示在代码下方。下面显示了一对这样的命令：</p>
@@ -103,7 +103,7 @@ WxMaxima</h3>
 <p>除了（数学）输入单元格外，wxMaxima 中还可以使用文本单元格、图片单元格、标题单元格、节单元格和小节单元格等。每个单元格都有独立的撤消缓冲区，因此通过更改多个单元格的内容，然后逐步撤销不需要的更改来进行调试，是非常容易的。此外，工作簿本身有一个全局撤消缓冲区，可以撤消单元格编辑、添加和删除操作。</p>
 <p>下图显示了不同的单元格类型（标题单元格、节单元格、小节单元格、文本单元格、输入/输出单元格和图片单元格）：</p>
 <p><img src="./cell-example.png" alt="wxMaxima 的不同类型单元格" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1048"></a>
+<h3><a class="anchor" id="autotoc_md1084"></a>
 单元格</h3>
 <p>工作簿由单元格组成。WxMaxima 支持以下几种单元格类型：</p>
 <ul>
@@ -117,7 +117,7 @@ WxMaxima</h3>
 <p>当输入文本时，wxMaxima 的默认行为是自动创建一个数学单元格。可以使用“单元格”菜单、菜单中显示的热键或工具栏中的下拉列表创建其他类型的单元格。一旦创建了非数学单元格，输入到文档的任何内容都将被解释为文本。</p>
 <p>数学单元格中可以包含（C 风格的） <a href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">注释文本</a>，写法如下： <code>/* This comment will be ignored by <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> */</code></p>
 <p>“<code>/*</code>”表示注释的开始，“<code>*/</code>”表示注释的结束。</p>
-<h3><a class="anchor" id="autotoc_md1052"></a>
+<h3><a class="anchor" id="autotoc_md1085"></a>
 水平光标与垂直光标</h3>
 <p>如果用户试图选中一个完整的句子，文字处理软件会尝试把选区自动扩展到以单词边界开始和结束。同样，如果选中了不止一个单元格， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会把选区扩展到完整的单元格。</p>
 <p>不同寻常的是， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 通过定义两种光标来提供拖放的灵活性。 <em>WxMaxima</em> 会在需要时自动在两者之间切换：</p>
@@ -131,17 +131,17 @@ WxMaxima</h3>
 <p>The cell the cursor is in can be turned into another type with the keyboard: <code>CTRL</code>+<code>SHIFT</code>+<code>1</code> makes it a text cell, <code>2</code> to <code>7</code> make it a title, section, subsection, subsubsection, heading 5 or heading 6, the same numbers that insert these cells with <code>CTRL</code> alone, and <code>CTRL</code>+<code>SHIFT</code>+<code>ESC</code> makes it a code cell.</p>
 <p>在不同单元格之间移动时，也会看到（闪烁的）水平光标，可以在该位置向工作簿插入单元格（直接开始输入公式即可插入数学单元格，或者通过菜单插入其他类型的单元格）。</p>
 <p><img src="./horizontal-cursor-between-cells.png" alt="单元格之间（闪烁的）水平光标" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1057"></a>
+<h3><a class="anchor" id="autotoc_md1086"></a>
 将单元格发送给 Maxima</h3>
 <p>按下 <code>CTRL</code>+<code>ENTER</code>、 <code>SHIFT</code>+<code>ENTER</code> 或小键盘上的 <code>ENTER</code> 键，即可执行代码单元格中的命令。 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 默认在按下 <code>CTRL</code>+<code>ENTER</code> 或 <code>SHIFT</code>+<code>ENTER</code> 时发送命令，但也可以把 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 配置为按下 <code>ENTER</code> 即执行命令。</p>
 <p><img src="./EvaluateCell.png" alt="Typing a command into a new cell and sending it to Maxima with
 SHIFT+ENTER" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1058"></a>
+<h3><a class="anchor" id="autotoc_md1087"></a>
 命令自动补全</h3>
 <p><em>WxMaxima</em> 具有自动补全功能，可通过菜单（单元格/自动补全）或按组合键 <code>CTRL</code>+<code>SPACE</code> 触发。自动补全会考虑上下文。例如，在 ezUnits 的单位说明中触发时，它会列出适用的单位。</p>
 <p><img src="./ezUnits.png" alt="ezUnits" class="inline"/></p>
 <p>除了补全文件名、单位名或当前的命令名、变量名之外，自动补全还能为大多数命令显示一个模板，指明该命令所需参数的类型（和含义）。要使用此功能，请按 <code>SHIFT</code>+<code>CTRL</code>+<code>SPACE</code> 或选择相应的菜单项（单元格/显示模板）。</p>
-<h4><a class="anchor" id="autotoc_md1060"></a>
+<h4><a class="anchor" id="autotoc_md1088"></a>
 希腊字母</h4>
 <p>计算机一般以 8 位值（8-bit）存储字符，所以最多可以储存 256 个不同字符。大部分语言中的所有字母、数字和控制符号（传输结束、字符串结束、为菜单绘制矩形的线条和边缘等）都符合该限制。</p>
 <p>然而，对大多数国家而言，所选的 256 个字符的代码页并不包含数学中常用的希腊字母等字符。为了克服这类限制，人们发明了 <a href="https://home.unicode.org/">Unicode</a>：这种编码让英文文本照常工作，同时又能使用远多于 256 个的字符。</p>
@@ -187,7 +187,7 @@ SHIFT+ENTER" class="inline"/></p>
 <td class="markdownTableBodyCenter">T   </td><td class="markdownTableBodyCenter">Theta   </td><td class="markdownTableBodyCenter">P   </td><td class="markdownTableBodyCenter">Pi   </td><td class="markdownTableBodyCenter">O   </td><td class="markdownTableBodyCenter">Omega   </td></tr>
 </table>
 <p>也可以使用“希腊字母”侧边栏输入希腊字母。</p>
-<p><a class="anchor" id="autotoc_md1067"></a> </p><h5>注意：外观相似的字符</h5>
+<p><a class="anchor" id="autotoc_md1089"></a> </p><h5>注意：外观相似的字符</h5>
 <p>有些拉丁字母看起来和希腊字母一样，例如拉丁字母“A”和希腊字母“Alpha”。虽然它们看起来完全相同，却是两个不同的 Unicode 字符，由不同的 Unicode 码位（数字）表示。</p>
 <p>如果给变量 <a class="el" href="classA.html">A</a> 赋了值，之后又用希腊字母 Alpha 来操作这个变量，就可能出现问题，在打印输出中尤其如此。 希腊字母 mu（也用作“微”的词头）同样有两个不同的 Unicode 码位。</p>
 <p>因此，“希腊字母”侧边栏提供了一个选项，可以不提供外观相似的字符（可通过右键菜单更改）。</p>
@@ -300,23 +300,23 @@ SHIFT+ENTER" class="inline"/></p>
 <p>Symbols one needs often can be added to the "Symbols" sidebar in the "Options" tab of the configuration dialog (Edit -&gt; Configure), where they can also be given a keyboard shortcut. <a class="el" href="classA.html">A</a> letter with accents counts as one symbol there and gets one button. The Greek letters and the symbols the sidebars show anyway can be given a keyboard shortcut there, too, or by right-clicking their button in the sidebar. <a class="el" href="classA.html">A</a> shortcut has to contain <code>Ctrl</code> or <code>Alt</code> or be a function key, and types its symbol while the worksheet has the keyboard focus. The configuration dialog warns if a menu entry already uses the same keys.</p>
 <p>请注意，这些符号中的大多数（逻辑符号是明显的例外）在 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 中并没有特殊含义，因此会被当作普通字符处理。如果 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 是用不支持 Unicode 字符的 Lisp 编译的，这些符号可能会导致错误消息。</p>
 <p>有可能出现所选字体不包含希腊字母或数学符号等字符的情况，此时这些字符无法显示。 要解决这个问题，请选择其他字体（通过：编辑 -&gt; 设置 -&gt; 样式）。</p>
-<h3><a class="anchor" id="autotoc_md1082"></a>
+<h3><a class="anchor" id="autotoc_md1090"></a>
 Unicode 替换</h3>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> will replace several Unicode characters with their respective <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> expressions, e.g. <code>²</code> with <code>^2</code>, <code>³</code> with <code>^3</code>, <code>≠</code> with <code>#</code> or <code>≤</code> with <code>&lt;=</code>.</p>
 <p>Unicode characters that stand for a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> name are instead defined as <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> aliases of that name when <a class="el" href="classwxMaxima.html">wxMaxima</a> starts <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>: <code>π</code> for <code>pi</code>, <code>ⅈ</code> for <code>i</code>, <code>ⅇ</code> for <code>e</code>, <code>∞</code> for <code>inf</code>, the (mathematical) Sigma sign (which is not the same Unicode character as the corresponding Greek letter) for <code>sum</code>, <code>∏</code> for <code>product</code>, <code>∫</code> for <code>integrate</code>, the square root sign for <code>sqrt</code> and <code>⋀</code>, <code>⋁</code>, <code>⊻</code>, <code>⊼</code>, <code>⊽</code>, <code>⇒</code>, <code>⇔</code> and <code>¬</code> for <code>and</code>, <code>or</code>, <code>xor</code>, <code>nand</code>, <code>nor</code>, <code>implies</code>, <code>equiv</code> and <code>not</code>. This means they work in files loaded by <code>batch()</code> or <code>load()</code>, too, and <code>aliases</code> lists the names they stand for. As <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> reads these characters as letters they need to be separated from neighbouring names by spaces in such a file: <code>a⋀b</code> is a variable name, <code>a ⋀ b</code> means <code>a and b</code>. In an input cell <a class="el" href="classwxMaxima.html">wxMaxima</a> adds these spaces automatically. It also puts parenthesis around a number or a variable that directly follows the square root sign, so <code>√2</code> means <code>sqrt(2)</code>.</p>
 <p>Unicode 中有几个“常用”分数被编码为单个码位： <code>¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝, ⅞</code></p>
 <p>在把输入发送给 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 之前，wxMaxima 会把它们替换为 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 中的表示形式，例如 <code>(1/4)</code>。此外还有 <code>⅟</code>，会被替换为 <code>1/</code>；以及 <code>↉</code>（用于棒球），会被替换为 <code>(0/3)</code>。</p>
 <p>建议在输入单元格中使用 **Maxima 代码**（而不是这些 Unicode 码位）。理由：(a) 用于数学输入的字体可能不包含这些字符；(b) 如果把文档保存为 <code>wxm</code> 文件，通常可以被（命令行）Maxima 读取，而这些替换在命令行 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 中当然不起作用。不过，从其他文档复制粘贴公式时，可能会出现这些字符。</p>
-<h3><a class="anchor" id="autotoc_md1089"></a>
+<h3><a class="anchor" id="autotoc_md1091"></a>
 侧边栏</h3>
 <p>通过侧边栏可以访问最重要的 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 命令的快捷方式、目录、调试消息窗口或最近执行命令的历史记录等。可以通过“视图”菜单启用它们。它们都可以移动到 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 窗口内外的其他位置。另一个有用的侧边栏可以用鼠标输入希腊字母。</p>
 <p><img src="./SidePanes.png" alt="各种类型的侧边栏" class="inline"/></p>
 <p>在“目录”侧边栏中，只需用鼠标右键单击某个标题，再选择更高一级或更低一级的标题类型，即可提升或降低该标题的级别。</p>
 <p><img src="./Sidepane-TOC-convert-headings.png" alt="在目录侧边栏中提升或降低标题级别" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1091"></a>
+<h3><a class="anchor" id="autotoc_md1092"></a>
 MathML 输出</h3>
 <p>一些文字处理软件和类似的程序能够识别 <a href="https://www.w3.org/Math/">MathML</a> 输入并自动把它插入为可编辑的二维公式，或者（如 LibreOffice）带有提供“从剪贴板导入 MathML”功能的公式编辑器。还有一些程序支持 RTF 数学公式。因此， <em>WxMaxima</em> 在右键菜单中提供了多个相应的菜单项。</p>
-<h3><a class="anchor" id="autotoc_md1092"></a>
+<h3><a class="anchor" id="autotoc_md1093"></a>
 Pasting LaTeX or MathML formulas</h3>
 <p><b>Edit → Paste LaTeX/MathML as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> Code</b> (also in the right-click menu) converts a formula from the clipboard into a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> command, for example one copied from a paper, a web page or an equation editor. LaTeX may come with or without <code>$…$</code>, <code>\(…\)</code> or <code>\[…\]</code> around it, so <code>\int_0^1 \frac{\sin x}{x}\,dx</code> becomes <code>integrate(sin(x)/x,x,0,1)</code>. The command goes where the cursor is, or into a new code cell. MathML pasted into a code cell with the ordinary <b>Paste</b> is converted the same way, since nobody wants the XML in a code cell. If MathML copied with <b>Copy as MathML</b> is pasted back, the result is the original command: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> adds it to the MathML as an annotation.</p>
 <p>LaTeX and MathML describe what a formula looks like, not what it means, so the conversion has to interpret it. Fractions, roots, powers, subscripts (<code>x_1</code> becomes the name <code>x_1</code>, <code>a_{n+1}</code> the array element <code>a[n+1]</code>), functions with or without parentheses (<code>\sin 2x</code>), <code>\frac{d}{dx}</code>, &lsquo;f&rsquo;(x)<code>, integrals ending in</code>dx<code>, sums and products with limits,</code>\lim_{x\to 0}<code>, </code>|x|<code>and matrices are understood. An</code>e<code>is Euler’s number, but an</code>i<code>is only the imaginary unit when set upright (</code>\mathrm{i}<code>), as it more often is an index. <a class="el" href="classA.html">A</a> product of a name and parentheses, like</code>x(y+1)<code>, is taken as a product unless the name is</code>f<code>,</code>g<code>,</code>h<code>or longer than one letter. Anything without a single meaning, like</code>\pm<code>,</code>\dots` or text, isn’t guessed at: <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> says what it couldn’t convert instead. Check the command before evaluating it.</p>

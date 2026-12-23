@@ -75,6 +75,8 @@ $(function() {
 <div class="textblock"><h1><a class="anchor" id="autotoc_md1211"></a>
 Fixes</h1>
 <ul>
+<li>While the list of loadable packages and demos was being collected, the autocompletion could offer a half-finished list. It now keeps the old list until the new one is complete.</li>
+<li>If both of the old names of the file with user-defined autocompletion symbols existed, the older file replaced the newer one when they were renamed.</li>
 <li><a class="el" href="classA.html">A</a> few leftovers of the search for bugs (GH #2864):<ul>
 <li><a class="el" href="classA.html">A</a> limit that is too wide for the window is now shown, and copied as text, as <code>limit(f,x,0)</code> instead of <code>limit(f,x-&gt;0)</code>, which <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can't read.</li>
 <li>Dividing a folded heading left the cells folded away below it between the two halves. They now follow the second half.</li>
