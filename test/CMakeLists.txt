@@ -761,6 +761,16 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_matrix_banding_auto
     "<tb")
 set_tests_properties(check-wxMathML.lisp_matrix_banding_auto PROPERTIES
     FAIL_REGULAR_EXPRESSION "banding=")
+# wx_matrix()'s wrap option: wrap=false reaches wxMaxima as an attribute of
+# the <tb> tag, wrap=true (the default) adds none.
+wxm_add_wxmathml_test(check-wxMathML.lisp_matrix_wrap_off
+    "wx_matrix(matrix([1,\"a b\"]), wrap=false);"
+    "<tb[^>]* wrapstrings=\"false\"")
+wxm_add_wxmathml_test(check-wxMathML.lisp_matrix_wrap_on
+    "wx_matrix(matrix([1,\"a b\"]), wrap=true);"
+    "<tb")
+set_tests_properties(check-wxMathML.lisp_matrix_wrap_on PROPERTIES
+    FAIL_REGULAR_EXPRESSION "wrapstrings=")
 add_test(
     NAME check-xml-validity_matrix_banding
     COMMAND "${CMAKE_CURRENT_BINARY_DIR}/check-xml-validity.sh" "wx_matrix(matrix([1,2],[3,4]), lines=true, oversized=scroll, banding=false);"
@@ -1374,6 +1384,38 @@ if(WIN32)
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
         COMMAND wxmaxima-cli --debug --logtostderr --pipe --version)
 endif()
+
+# --print-wxm and --textdiff (src/WorksheetText.cpp) are meant for git and
+# for scripts, so they must work where nothing else of wxMaxima does: without
+# a display. Elsewhere the display is taken away; on Windows the text is read
+# through wxmaxima-cli, which has wxmaxima.exe write it to a file and copies
+# that to its own standard output (see the comment above on why wxmaxima.exe's
+# own output can't be relied on).
+if(WIN32)
+    set(WXM_TEXT_COMMAND $<TARGET_FILE:wxmaxima-cli>)
+else()
+    set(WXM_TEXT_COMMAND ${CMAKE_COMMAND} -E env --unset=DISPLAY
+        --unset=WAYLAND_DISPLAY $<TARGET_FILE:wxmaxima>)
+endif()
+add_test(
+    NAME wxmaxima_print_wxm
+    COMMAND ${WXM_TEXT_COMMAND} --print-wxm
+            ${CMAKE_CURRENT_SOURCE_DIR}/testbench_simple.wxmx)
+set_tests_properties(wxmaxima_print_wxm PROPERTIES
+    PASS_REGULAR_EXPRESSION "wxMaxima: title   start \\]\nA simple manual testbench\n")
+add_test(
+    NAME wxmaxima_textdiff
+    COMMAND ${WXM_TEXT_COMMAND} --textdiff
+            ${CMAKE_CURRENT_SOURCE_DIR}/testbench_simple.wxmx
+            ${CMAKE_CURRENT_SOURCE_DIR}/automatic_test_files/testbench_simple2.wxmx)
+set_tests_properties(wxmaxima_textdiff PROPERTIES
+    PASS_REGULAR_EXPRESSION "\n@@ -1,[0-9]+ \\+1,[0-9]+ @@\n /\\* \\[wxMaxima batch file version 1\\]")
+# Two equal worksheets: exit status 0, as diff's
+add_test(
+    NAME wxmaxima_textdiff_same
+    COMMAND ${WXM_TEXT_COMMAND} --textdiff
+            ${CMAKE_CURRENT_SOURCE_DIR}/testbench_simple.wxmx
+            ${CMAKE_CURRENT_SOURCE_DIR}/testbench_simple.wxmx)
 
 # --print-skill prints advice for AIs on writing Maxima (data/MaximaSkill.md).
 # It must print the file unchanged and work without a display. Like for

@@ -118,6 +118,8 @@ TextCell::TextCell(GroupCell *group, const TextCell &cell)
   m_dontEscapeOpeningParenthesis = cell.m_dontEscapeOpeningParenthesis;
   m_textContinuation = cell.m_textContinuation;
   m_altCopyText = cell.m_altCopyText;
+  if (cell.m_verbatim)
+    ShowVerbatim();
 }
 
 void TextCell::SetTextContinuation(bool continuation) {
@@ -144,6 +146,19 @@ wxCoord TextCell::RightPadding() const {
 }
 
 DEFINE_CELL(TextCell)
+
+void TextCell::ShowVerbatim() {
+  m_verbatim = true;
+  UpdateDisplayedText();
+}
+
+wxCoord TextCell::WidthOfText(const wxString &text) const {
+  if (text.empty())
+    return LeftPadding() + RightPadding();
+  return m_configuration->TextExtent(m_configuration->GetRecalcDC(),
+                                     GetFont(m_fontSize_Scaled), text).GetWidth() +
+    LeftPadding() + RightPadding();
+}
 
 void TextCell::SetCurrentPoint(wxPoint point) const {
   Cell::SetCurrentPoint(point);
@@ -419,6 +434,12 @@ wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxFont &font,
 void TextCell::UpdateDisplayedText() const {
   wxString displayedText_old = m_displayedText;
   m_displayedText = m_text;
+  if (m_verbatim) {
+    m_hasLinks = !LinkSpans().empty();
+    if (displayedText_old != m_displayedText)
+      ScheduleRecalculation();
+    return;
+  }
 
   // Every pattern below contains one of these characters. Most texts (a
   // number, a variable, an operator) contain none, and this runs for every

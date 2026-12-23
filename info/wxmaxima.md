@@ -439,6 +439,60 @@ It does contain the following files:
 
 So, if something goes wrong, you can unzip a wxMaxima document (maybe rename it before to a `zip`-file), maybe make changes in the `content.xml` file with a text editor, or replace an broken image, zip the files again, probably rename the `zip` to a `wxmx`-file - and you get another modified `wxmx`-file.
 
+## Worksheets in version control
+
+A `.wxmx` file is a zip archive, so version control systems like git only see that it has changed, not what. _wxMaxima_ can show what changed in two ways:
+
+- **As text.** `wxmaxima --print-wxm sheet.wxmx` prints the worksheet as the text of a `.wxm` file: the contents of all cells, without _Maxima_'s output, the text formatting and attached files. `wxmaxima --textdiff old.wxmx new.wxmx` prints the differences between two worksheets as a unified diff. Neither opens a window or starts _Maxima_, so both also work over ssh or in a script.
+- **Side by side.** `wxmxdiff old.wxmx new.wxmx`, or `wxmaxima --diff old.wxmx new.wxmx`, opens the diff viewer.
+
+Those who prefer to keep the text in the repository instead can convert in both directions: `wxmaxima --export=sheet.wxm sheet.wxmx` writes the `.wxm` file, and `wxmaxima --export=sheet.wxmx sheet.wxm` turns a `.wxm` file back into a `.wxmx` file, again without a window or _Maxima_. That `.wxmx` file has no output until it is evaluated.
+
+On Windows, use `wxmaxima-cli`, which is installed next to `wxmaxima.exe`, for `--print-wxm` and `--textdiff`: a version control system doesn't reliably receive what the graphical `wxmaxima.exe` prints. Give its full path if _wxMaxima_'s folder isn't in your `PATH`.
+
+### git
+
+For security reasons, git never runs a program just because a repository names one, so every user tells git once how to turn a `.wxmx` file into text:
+
+```
+git config --global diff.wxmx.textconv "wxmaxima --print-wxm"
+```
+
+The repository then says which files that applies to, in its `.gitattributes` file, which is committed along with the worksheets:
+
+```
+*.wxmx -text -merge diff=wxmx
+```
+
+From then on `git diff`, `git show` and `git log -p` show the cells of a changed worksheet as text. A user who hasn't run the `git config` line still sees "Binary files differ", as before. Such a diff is for reading only: it can't be applied to a `.wxmx` file with `git apply`, and git can't merge two changed `.wxmx` files, which is what `-merge` tells it.
+
+To compare worksheets side by side instead:
+
+```
+git config --global difftool.wxmxdiff.cmd 'wxmxdiff "$LOCAL" "$REMOTE"'
+git difftool -t wxmxdiff -- '*.wxmx'
+```
+
+### Mercurial
+
+Mercurial's `extdiff` extension, which comes with it, can run both. Add to your `~/.hgrc`:
+
+```
+[extensions]
+extdiff =
+
+[extdiff]
+cmd.wxmxdiff = wxmxdiff
+cmd.wxmtextdiff = wxmaxima
+opts.wxmtextdiff = --textdiff
+```
+
+Then `hg wxmtextdiff --per-file` prints what changed in the worksheets as text, and `hg wxmxdiff --per-file` shows them side by side. `--per-file` is needed when more than one file has changed: without it, `extdiff` hands the program two folders instead of two files.
+
+### TortoiseSVN and TortoiseGit
+
+On Windows, Help > Use as TortoiseSVN/Git diff tool makes _wxMaxima_ the program TortoiseSVN and TortoiseGit use for comparing `.wxmx` files.
+
 ## Configuration options
 
 For some common configuration variables _wxMaxima_ offers two ways of configuring:
@@ -1040,6 +1094,7 @@ The function `wx_matrix()` is a wrapper for Maxima's `matrix()` command that all
 - **`parenstyle=<style>`**: Sets the type of parenthesis or brackets to draw around the matrix. Supported styles are: `round` `()`, `square` `[]`, `angled` `<>`, `straight` `||`, or `none`.
 - **`oversized=<mode>`**: Decides how this one matrix is shown if it is too large for the window, whatever the option _Matrices too large for the window_ (see below) says: `full` draws it in full, `elide` leaves out its middle rows and columns, and `scroll` shows it in a box the size of the window, with scrollbars of its own.
 - **`banding=<mode>`**: Decides whether every other row and column of this matrix is faintly shaded (see below): `true` always shades them, even if the matrix fits the window, `false` never does, not even in the window double-clicking opens, and `auto`, the default, shades them only if the matrix is too large for the window.
+- **`wrap=false`**: Keeps the strings of this matrix on one line even if the matrix is too wide for the window (see below).
 
 Example:
 
@@ -1049,6 +1104,8 @@ wx_matrix(matrix(["Name", "Value"], ["X", 10], ["Y", 20]),
 ```
 
 `wx_matrix()` doesn't display anything itself: it returns the matrix with the formatting attached, which is used whenever that value is displayed. So it can be stored in a variable and displayed later, formatted, and a matrix ended with `$` isn't displayed at all. A new matrix calculated from it, for example by adding to it or transposing it, is displayed the normal way again.
+
+A matrix that is used as a table, with long strings (comments, descriptions) among its entries, is first made to fit the window by wrapping those strings onto several lines, the way a web browser lays out a table: each column gets at least the width of its longest word, and the remaining room goes to the columns with the most text, so short columns stay as they are. Numbers, names and formulas are never broken. Only if the matrix doesn't fit even then is it treated like any other matrix that is too large, as described below. The same happens on paper, where strings are wrapped to the width of the page before a matrix is shrunk or split. Every other row and column of such a matrix is faintly shaded, so it is easy to see where a row ends. Copying, saving and exporting the matrix always give the strings unbroken, and `wx_matrix()`'s `wrap=false` option turns the wrapping off for one matrix.
 
 A matrix cannot be broken into lines the way a long sum can. So by default wxMaxima leaves out the middle rows and columns of a matrix that is too large for the window and marks the gap with `⋯`, `⋮` and `⋱`, the way a large matrix is written by hand. The first and last rows and columns always stay visible, and hovering the mouse over the matrix tells which rows and columns are not shown. The option _Matrices too large for the window_ in the _Worksheet_ tab of the configuration dialog can instead draw such a matrix in full, which makes the whole worksheet scroll sideways, or show it in a box the size of the window, with scrollbars of its own; there the mouse wheel scrolls the worksheet, unless that matrix or something inside it is selected, and such a matrix is printed with its middle rows and columns left out. Whether it is elided or shown in a scrolling box, every other row and column of such a matrix is faintly shaded, so that a row or a column is easy to follow across it; a matrix that fits the window stays plain, unless `wx_matrix()`'s `banding` option says otherwise. All of this affects only what is shown on screen and printed: copying, saving and exporting the matrix always include every entry. `wx_matrix()`'s `oversized` option overrides that option for a single matrix; a matrix it asks to scroll is still elided on paper, and exporting a matrix as an image still always shows all of it. On paper -- printing and the PDF export -- a matrix that is drawn in full but is too wide for the page is shrunk to fit it, though not below 60% of its size; one that would have to shrink further is split into blocks of columns printed one below the other, each headed with the numbers of its columns. A matrix taller than a page continues on the next page between two of its rows. Double-clicking a matrix that is elided or shown in a scrolling box opens a window of its own that shows all of it; the window can be resized and scrolled, and _Escape_ closes it. _Ctrl+F_ in that window searches the matrix: each match selects the entry it is in and scrolls it into view, and searching again steps on to the next matching entry.
 
@@ -1414,7 +1471,10 @@ Usually you can start programs with a graphical user interface just by clicking 
 - `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
 - `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
 - `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
-- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf`, `.mac`, `.wxm` or `.wxmx`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. Without them, turning a `.wxm` into a `.wxmx` (`wxmaxima --export=sheet.wxmx sheet.wxm`) or a `.wxm`, or a `.wxmx` into a `.wxm`, opens no window and starts no Maxima, so it also works without a display. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--print-wxm`: Print the worksheets named on the command line as the text of a `.wxm` file and exit, without opening a window or starting _Maxima_, so this works without a display, too. Files that are text already (`.wxm`, `.mac`) are printed as they are. See "Worksheets in version control".
+- `--textdiff`: Print the differences between the `.wxm` text of the two worksheets named on the command line as a unified diff, as `diff -u` prints it, and exit, without opening a window or starting _Maxima_. Exits with status 0 if there are no differences, 1 if there are some and 2 on trouble, as `diff` does.
+- `--output=<file>`: With `--print-wxm` or `--textdiff`: write to `<file>` instead of the standard output.
 - `--print-skill`: Print advice for AI assistants on writing good _Maxima_ and _wxMaxima_ code and exit. The output is an agent skill file, so `wxmaxima --print-skill > ~/.claude/skills/maxima/SKILL.md` (for example) teaches an AI tool that reads skills to derive results as equations and to put the numbers in only at the end, instead of using _Maxima_ as a calculator. Needs no display. An AI connected to _wxMaxima_'s MCP server gets the same advice from it.
 - `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 

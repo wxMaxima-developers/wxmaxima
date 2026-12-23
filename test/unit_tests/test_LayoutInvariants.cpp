@@ -53,6 +53,7 @@
 #include "cells/LongNumberCell.h"
 #include "cells/ProductCell.h"
 #include "cells/SetCell.h"
+#include "cells/TextCell.h"
 #include "cells/ImgCellBase.h"
 #include "cells/MatrixScrollHost.h"
 #include "worksheet/MatrixScrollbars.h"
@@ -1845,6 +1846,212 @@ static wxString LongProductXml() {
       wxString::Format(wxS("%d"), i) + wxS("</mi>");
   }
   return xml + wxS("</mth>");
+}
+
+// A table as matrix: a number, a name and a long comment in each row --
+// the way people (and AIs) use matrices as spreadsheets.
+static const wxString longComment =
+  wxS("This is a rather long comment that explains in many words what the "
+      "number in the first column of this row means and why it matters");
+
+static wxString TableXml(size_t rows, const wxString &tbAttributes = {}) {
+  wxString xml = wxS("<mth><lbl altCopy=\"%o1\">(%o1) </lbl><tb roundedParens=\"true\"") +
+    tbAttributes + wxS(">");
+  for (size_t row = 0; row < rows; row++)
+    xml += wxString::Format(wxS("<mtr><mtd><mn>%lu</mn></mtd><mtd><mi>x%lu</mi></mtd>"
+                                "<mtd><st>"),
+                            static_cast<unsigned long>(row + 1),
+                            static_cast<unsigned long>(row + 1)) +
+      longComment + wxS("</st></mtd></mtr>");
+  return xml + wxS("</tb></mth>");
+}
+
+// The width Cell::BreakLines_List() and MatrCell give a matrix on a canvas
+// this wide.
+static wxCoord MatrixWidthBudget(wxCoord canvasWidth) {
+  return canvasWidth - g_cfg->GetIndent() - g_cfg->GetLabelWidth() - 15;
+}
+
+SCENARIO("Column widths are shared out the way a browser sizes table columns") {
+  GIVEN("columns that fit as they are") {
+    THEN("every column keeps its widest width") {
+      CHECK(MatrCell::DistributeColumnWidths({10, 20}, {30, 40}, 100) ==
+            std::vector<wxCoord>{30, 40});
+    }
+  }
+  GIVEN("columns that don't fit even at their narrowest") {
+    THEN("there is nothing to share out") {
+      CHECK(MatrCell::DistributeColumnWidths({60, 50}, {60, 300}, 100).empty());
+    }
+  }
+  GIVEN("a short column and a long one") {
+    const auto widths = MatrCell::DistributeColumnWidths({40, 30}, {40, 330}, 200);
+    REQUIRE(widths.size() == 2);
+    THEN("the short one stays as it is and the long one gets the rest") {
+      CHECK(widths.at(0) == 40);
+      CHECK(widths.at(1) == 160);
+    }
+  }
+  GIVEN("two long columns") {
+    const auto widths = MatrCell::DistributeColumnWidths({10, 10}, {110, 310}, 220);
+    REQUIRE(widths.size() == 2);
+    THEN("the spare room is shared in proportion to how much more each wants") {
+      CHECK(widths.at(0) == 10 + 50);
+      CHECK(widths.at(1) == 10 + 150);
+    }
+    THEN("never more than there is") {
+      CHECK(widths.at(0) + widths.at(1) <= 220);
+    }
+  }
+}
+
+SCENARIO("A table too wide for the window wraps its long strings") {
+  g_cfg->SetZoomFactor(1.0);
+  const wxCoord canvasWidth = 500;
+  g_cfg->SetCanvasSize(wxSize(canvasWidth, 2000));
+  OversizedMatricesMode mode(Configuration::OversizedMatrices::elide);
+  const size_t rows = 3;
+
+  std::unique_ptr<GroupCell> group;
+  MatrCell *matr = LayOutMatrixXml(group, TableXml(rows));
+
+  THEN("the comments are wrapped, and nothing is left out") {
+    for (size_t row = 0; row < rows; row++) {
+      CHECK(matr->WrappedLineCount(row, 2) > 1);
+      CHECK(matr->WrappedLineCount(row, 0) == 0);
+      CHECK(matr->WrappedLineCount(row, 1) == 0);
+    }
+    CHECK(matr->ElidedColumns() == 0);
+    CHECK(matr->ElidedRows() == 0);
+    CHECK_FALSE(matr->IsShownPartially());
+  }
+  THEN("the matrix fits the window") {
+    CHECK(matr->GetWidth() <= MatrixWidthBudget(canvasWidth));
+  }
+  THEN("its rows are banded, so it is clear where one ends") {
+    CHECK(matr->IsBanded());
+  }
+  THEN("the lines, put back together, are the whole comment") {
+    wxString joined;
+    for (size_t line = 0; line < matr->WrappedLineCount(0, 2); line++) {
+      if (line > 0)
+        joined += wxS(" ");
+      joined += matr->WrappedLine(0, 2, line);
+    }
+    CHECK(joined == longComment);
+  }
+  THEN("no line ends in a space") {
+    for (size_t line = 0; line < matr->WrappedLineCount(0, 2); line++)
+      CHECK_FALSE(matr->WrappedLine(0, 2, line).EndsWith(wxS(" ")));
+  }
+  THEN("the rows grow to hold the lines") {
+    const Cell *number = matr->GetInnerCell(0, 0);
+    CHECK(matr->GetHeight() >
+          static_cast<wxCoord>(rows * matr->WrappedLineCount(0, 2)) * number->GetHeight());
+  }
+  THEN("the entries keep their order left to right") {
+    CHECK(matr->GetInnerCell(0, 0)->GetCurrentPoint().x <
+          matr->GetInnerCell(0, 1)->GetCurrentPoint().x);
+    CHECK(matr->GetInnerCell(0, 1)->GetCurrentPoint().x <
+          matr->GetInnerCell(0, 2)->GetCurrentPoint().x);
+    CHECK(matr->GetInnerCell(0, 2)->GetCurrentPoint().x <
+          matr->GetCurrentPoint().x + matr->GetWidth());
+  }
+  THEN("the wrapped comments of a column start at the same left edge") {
+    for (size_t row = 1; row < rows; row++)
+      CHECK(matr->GetInnerCell(static_cast<int>(row), 2)->GetCurrentPoint().x ==
+            matr->GetInnerCell(0, 2)->GetCurrentPoint().x);
+  }
+  THEN("copying it still gives every comment unbroken") {
+    const wxString text = matr->ToString();
+    CHECK(static_cast<size_t>(text.Freq('\n')) >= rows);
+    size_t found = 0;
+    for (size_t pos = text.find(longComment); pos != wxString::npos;
+         pos = text.find(longComment, pos + 1))
+      found++;
+    CHECK(found == rows);
+  }
+  THEN("drawing it does not throw") {
+    NoClipToDrawRegion noClip(g_cfg);
+    REQUIRE_NOTHROW(matr->Draw(g_dc, g_dc));
+  }
+
+  WHEN("the window becomes wide enough") {
+    g_cfg->SetCanvasSize(wxSize(5000, 2000));
+    group->Recalculate();
+    THEN("nothing is wrapped any more") {
+      for (size_t row = 0; row < rows; row++)
+        CHECK(matr->WrappedLineCount(row, 2) == 0);
+    }
+  }
+  g_cfg->SetCanvasSize(wxSize(600, 600));
+}
+
+SCENARIO("A matrix that fits isn't wrapped") {
+  g_cfg->SetZoomFactor(1.0);
+  g_cfg->SetCanvasSize(wxSize(5000, 2000));
+  std::unique_ptr<GroupCell> group;
+  MatrCell *matr = LayOutMatrixXml(group, TableXml(2));
+  CHECK(matr->WrappedLineCount(0, 2) == 0);
+  CHECK(matr->WrappedLineCount(1, 2) == 0);
+  CHECK_FALSE(matr->IsBanded());
+  g_cfg->SetCanvasSize(wxSize(600, 600));
+}
+
+SCENARIO("wx_matrix(..., wrap=false) never wraps its strings") {
+  g_cfg->SetZoomFactor(1.0);
+  g_cfg->SetCanvasSize(wxSize(500, 2000));
+  OversizedMatricesMode mode(Configuration::OversizedMatrices::elide);
+  std::unique_ptr<GroupCell> group;
+  MatrCell *matr = LayOutMatrixXml(group, TableXml(2, wxS(" wrapstrings=\"false\"")));
+  CHECK_FALSE(matr->GetWrapStrings());
+  THEN("it is elided instead") {
+    CHECK(matr->WrappedLineCount(0, 2) == 0);
+    CHECK(matr->IsShownPartially());
+  }
+  THEN("the option survives saving and loading") {
+    CHECK(matr->ToXML().Contains(wxS("wrapstrings=\"false\"")));
+    MathParser parser(g_cfg);
+    auto copy = parser.ParseLine(wxS("<mth>") + matr->ToXML() + wxS("</mth>"));
+    auto *copied = dynamic_cast<MatrCell *>(copy.get());
+    REQUIRE(copied != nullptr);
+    CHECK_FALSE(copied->GetWrapStrings());
+    CHECK(copied->Copy(group.get())->ToXML().Contains(wxS("wrapstrings=\"false\"")));
+  }
+  THEN("a matrix that may wrap says nothing about it in its XML") {
+    std::unique_ptr<GroupCell> other;
+    CHECK_FALSE(LayOutMatrixXml(other, TableXml(1))->ToXML().Contains(wxS("wrapstrings")));
+  }
+  g_cfg->SetCanvasSize(wxSize(600, 600));
+}
+
+SCENARIO("A matrix too wide even with its strings wrapped is left as it was") {
+  // 40 numbers per row don't fit 600 pixels however the strings are wrapped:
+  // wrapping the one string there is would only make the rows taller.
+  g_cfg->SetZoomFactor(1.0);
+  g_cfg->SetCanvasSize(wxSize(600, 600));
+  OversizedMatricesMode mode(Configuration::OversizedMatrices::elide);
+  wxString xml = wxS("<mth><lbl altCopy=\"%o1\">(%o1) </lbl><tb roundedParens=\"true\"><mtr>");
+  for (int col = 0; col < 40; col++)
+    xml += wxString::Format(wxS("<mtd><mn>%i</mn></mtd>"), 100000 + col);
+  xml += wxS("<mtd><st>") + longComment + wxS("</st></mtd></mtr></tb></mth>");
+  std::unique_ptr<GroupCell> group;
+  MatrCell *matr = LayOutMatrixXml(group, xml);
+  CHECK(matr->WrappedLineCount(0, 40) == 0);
+  CHECK(matr->ElidedColumns() > 0);
+}
+
+SCENARIO("A wrapped line is shown exactly as it is") {
+  // A line of a wrapped string that reads "not" or "inf" must not turn into
+  // a symbol the way a whole string reading so does.
+  GroupCell group(g_cfg, GC_TYPE_CODE);
+  TextCell cell(&group, g_cfg, wxS("a -> b"), TS_STRING);
+  cell.ShowVerbatim();
+  cell.RecalculateList(AFontSize(12));
+  CHECK(cell.GetDisplayedString() == wxS("a -> b"));
+  TextCell copy(&group, cell);
+  copy.RecalculateList(AFontSize(12));
+  CHECK(copy.GetDisplayedString() == wxS("a -> b"));
 }
 
 SCENARIO("A hidden multiplication sign at a line break is drawn (GH #2263)") {

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430">
+  <style>
+    .title { font-family: sans-serif; font-size: 16px; font-weight: bold; fill: #2c3e50; }
+    .label { font-family: sans-serif; font-size: 12px; fill: #7f8c8d; }
+    .note { font-family: sans-serif; font-size: 12px; fill: #2c3e50; }
+    .entry { font-family: serif; font-size: 18px; fill: #2c3e50; }
+    .string { font-family: sans-serif; font-style: italic; font-size: 15px; fill: #2c3e50; }
+    .bracket { stroke: #2c3e50; stroke-width: 1.5; fill: none; }
+    .line { fill: none; stroke: #3498db; stroke-width: 1; stroke-dasharray: 3,2; }
+    .center { stroke: #27ae60; stroke-width: 1; stroke-dasharray: 5,3; }
+    .dim { stroke: #e74c3c; stroke-width: 1; fill: none; }
+    .dimtext { font-family: sans-serif; font-size: 11px; fill: #e74c3c; }
+    .band { fill: #f0f1f2; }
+  </style>
+
+  <rect width="100%" height="100%" fill="#ffffff" />
+
+  <text x="20" y="28" class="title">MatrCell with a wrapped string (MatrCell::WrapStrings())</text>
+
+  <g transform="translate(60, 60)">
+    <!-- A wrapped matrix is banded: row 1 (counting from 0) is tinted. -->
+    <rect x="20" y="95" width="560" height="85" class="band" />
+
+    <!-- Brackets around the whole box -->
+    <path d="M 20 5 Q 5 140 20 275" class="bracket" />
+    <path d="M 580 5 Q 595 140 580 275" class="bracket" />
+
+    <!-- Row 0: a number, a name and a string that fits -->
+    <line x1="25" y1="40" x2="575" y2="40" class="center" />
+    <text x="55" y="46" class="entry">1</text>
+    <text x="120" y="46" class="entry">x</text>
+    <text x="300" y="46" class="string">short comment</text>
+
+    <!-- Row 1: the string is wrapped into three lines (m_wrappedLines) -->
+    <line x1="25" y1="120" x2="575" y2="120" class="center" />
+    <text x="55" y="126" class="entry">2</text>
+    <text x="120" y="126" class="entry">y</text>
+    <rect x="200" y="105" width="350" height="22" class="line" />
+    <text x="205" y="122" class="string">A long comment that is wrapped</text>
+    <rect x="200" y="129" width="350" height="22" class="line" />
+    <text x="205" y="146" class="string">into lines no wider than the</text>
+    <rect x="200" y="153" width="350" height="22" class="line" />
+    <text x="205" y="170" class="string">width its column was given.</text>
+
+    <!-- Row 2 -->
+    <line x1="25" y1="225" x2="575" y2="225" class="center" />
+    <text x="55" y="231" class="entry">3</text>
+    <text x="120" y="231" class="entry">z</text>
+    <text x="320" y="231" class="string">another</text>
+
+    <!-- The column widths: narrowest = widest unbreakable piece -->
+    <line x1="200" y1="290" x2="550" y2="290" class="dim" />
+    <line x1="200" y1="284" x2="200" y2="296" class="dim" />
+    <line x1="550" y1="284" x2="550" y2="296" class="dim" />
+    <text x="250" y="308" class="dimtext">width = narrowest + share of the spare room</text>
+    <text x="250" y="322" class="dimtext">(DistributeColumnWidths())</text>
+
+    <!-- EntryCenter / EntryDrop of the wrapped entry -->
+    <line x1="600" y1="105" x2="600" y2="120" class="dim" />
+    <text x="608" y="116" class="dimtext">EntryCenter() = first line's centre</text>
+    <line x1="600" y1="120" x2="600" y2="175" class="dim" />
+    <text x="608" y="152" class="dimtext">EntryDrop() = its drop + the</text>
+    <text x="608" y="166" class="dimtext">height of every further line</text>
+  </g>
+
+  <text x="20" y="400" class="note">The first line sits on the row's centre line (green), like every other entry; the row grows downwards.</text>
+  <text x="20" y="418" class="note">Wrapped lines start at the column's left edge (EntryIndent() = 0); unwrapped entries stay centred.</text>
+</svg>

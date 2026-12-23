@@ -2339,7 +2339,7 @@ bool wxMaxima::ExportWorksheet(const wxString &file) {
   const auto format = wxm::ExportFormatFromFileName(file);
   if (!format) {
     wxLogMessage(_("Don't know how to export to %s: the file name has to end "
-                   "in .html, .tex, .typ, .pdf or .mac."),
+                   "in .html, .tex, .typ, .pdf, .mac, .wxm or .wxmx."),
                  file);
     return false;
   }
@@ -2352,7 +2352,15 @@ bool wxMaxima::ExportWorksheet(const wxString &file) {
   case wxm::ExportFormat::Typst:
     return GetWorksheet()->ExportToTypst(file);
   case wxm::ExportFormat::MAC:
+  case wxm::ExportFormat::WXM:
+    // ExportToMAC() writes a .wxm if the file name asks for one
     return GetWorksheet()->ExportToMAC(file);
+  case wxm::ExportFormat::WXMX:
+    // A copy: the worksheet keeps its own file name, unlike "Save as".
+    return Format::ExportToWXMX(GetWorksheet()->GetTree(), file, &m_configuration,
+                                &GetWorksheet()->GetViewCellPointers(),
+                                m_variablesPane->GetVarnames(),
+                                GetWorksheet()->GetHCaret());
   case wxm::ExportFormat::PDF:
     if (!PdfExport::Available()) {
       wxLogMessage(_("This wxMaxima was built without the PDF export."));

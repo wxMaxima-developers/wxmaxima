@@ -5281,7 +5281,7 @@ bool Worksheet::ExportToMAC(const wxString &file) {
 
   bool wxm;
 
-  if (file.Right(4) == wxS(".wxm"))
+  if (file.Lower().EndsWith(wxS(".wxm")))
     wxm = true;
   else
     wxm = false;
@@ -5309,9 +5309,8 @@ bool Worksheet::ExportToMAC(const wxString &file) {
 
   WorksheetExport::AddLineToFile(backupfile, wxEmptyString);
   if (wxm) {
-    WorksheetExport::AddLineToFile(backupfile, wxS("/* Old versions of Maxima abort on loading "
-                                  "files that end in a comment. */"));
-    WorksheetExport::AddLineToFile(backupfile, wxS("\"Created with wxMaxima " WXMAXIMA_VERSION "\"$"));
+    WorksheetExport::AddLineToFile(backupfile, Format::EndOfFileComment);
+    WorksheetExport::AddLineToFile(backupfile, Format::EndOfFileString);
   }
 
   // Try to save the file.

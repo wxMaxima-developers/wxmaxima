@@ -48,6 +48,8 @@
   - **`banding=mode`**: Alternating row and column bands: `true`, `false`,
     or `auto` (the default: only if the matrix is too large). See
     SetBanding().
+  - **`wrap=false`**: Never wrap long strings in this matrix. See
+    SetWrapStrings().
 
   Example: `wx_matrix(matrix([1,2],[3,4]), lines=true, rownames=true, parenstyle=square);`
 
@@ -97,11 +99,44 @@
   a matrix lines up with its label by its first row. The worksheet itself,
   and every export but printing and PDF, are unaffected.
 
+  **Long strings are wrapped first.** A matrix is often used as a table:
+  short entries, and a column or two of long strings (comments, descriptions).
+  If such a matrix is too wide, eliding or scrolling would hide the very
+  columns that matter, so before either Recalculate() tries to make it fit by
+  wrapping those strings, the way a web browser lays out an HTML table
+  (WrapStrings()):
+  - Each column has a widest width -- its widest entry as it is -- and a
+    narrowest one: its widest *unbreakable* piece. Only an entry that is
+    nothing but one string can be broken, between the pieces
+    wxm::SplitAtTextBreaks() gives; numbers, names and formulas can't, so for
+    a column without strings the two are the same.
+  - If even the narrowest widths don't fit, nothing is wrapped and the
+    matrix is elided, scrolled or split as before. Otherwise every column
+    gets its narrowest width, and the room left over is shared out in
+    proportion to how much wider each column would like to be
+    (DistributeColumnWidths()): short columns stay as they are, long text
+    wraps.
+  - A wrapped string is shown as one TextCell per line (m_wrappedLines),
+    which only the layout and Draw() know about. The entry itself, which is
+    what is copied, saved, exported and searched, stays one unbroken string.
+    Its first line lines up with the other entries of its row; the row grows
+    downwards to hold the rest. Its lines start at the left edge of the
+    column, so the wrapped strings of a column line up with each other.
+
+  This is the one place where something inside a cell that never breaks up
+  is broken into lines (layout skill, invariant 5). It is safe because the
+  lines aren't the entry's cells broken up: they are separate cells the
+  matrix positions and draws itself, so nothing on the draw list is ever left
+  to a 2D cell that can't draw it. A nested matrix never wraps its strings:
+  its outer matrix decides how wide it is. On paper strings are wrapped to the
+  page before a matrix is shrunk or split.
+
   \image html MatrCellGeometry.svg
   \image html MatrCellVariations.svg
   \image html MatrCellElisionGeometry.svg
   \image html MatrCellScrollGeometry.svg
   \image html MatrCellPaperGeometry.svg
+  \image html MatrCellWrapGeometry.svg
 */
 class MatrCell final : public Cell
 {
@@ -333,6 +368,36 @@ public:
   }
   //! The name wx_matrix() and the XML use for an oversized-matrix mode
   static wxString OversizedModeName(Configuration::OversizedMatrices mode);
+
+  /*! May long strings be wrapped to make this matrix fit the window?
+
+    True, the default, wraps the strings of a matrix that is too wide, see
+    "Long strings are wrapped first" in the class description. wx_matrix()'s
+    wrap=false option turns it off for one matrix. Saved with the matrix.
+  */
+  void SetWrapStrings(bool wrap) { m_wrapStrings = wrap; }
+  //! See SetWrapStrings()
+  bool GetWrapStrings() const { return m_wrapStrings; }
+  //! How many lines this entry is shown as: 0 if it isn't wrapped
+  size_t WrappedLineCount(size_t row, size_t col) const;
+  //! The text of one line of a wrapped entry, empty if there is no such line
+  wxString WrappedLine(size_t row, size_t col, size_t line) const;
+  /*! How wide each column may be, the way a web browser sizes table columns
+
+    \param narrowest The least each column can be made: its widest unbreakable
+                     piece.
+    \param widest    What each column would like to be: its widest entry.
+    \param available The room the columns have, gaps not included.
+
+    Returns widest if everything fits as it is, and an empty vector if even
+    narrowest doesn't fit. Otherwise every column gets its narrowest width
+    plus a share of the room left over that is proportional to how much
+    wider it would like to be. The result never adds up to more than
+    available.
+  */
+  static std::vector<wxCoord>
+  DistributeColumnWidths(const std::vector<wxCoord> &narrowest,
+                         const std::vector<wxCoord> &widest, wxCoord available);
   //! Parses OversizedModeName()'s output; std::nullopt if it isn't one
   static std::optional<Configuration::OversizedMatrices>
   OversizedModeFromName(const wxString &name);
@@ -404,8 +469,8 @@ private:
   void DrawElisionMarks(wxDC *dc) const;
   /*! Tints every other row and every other column of an oversized matrix
 
-    Only a matrix that is elided or scrolls gets bands: that is where losing
-    track of a row or column is a real risk. One that fits is left plain, as
+    Only a matrix that is elided, scrolls or had its strings wrapped gets
+    bands: that is where losing track of a row or column is a real risk. One that fits is left plain, as
     shading it would distract more than it helps -- except where
     AlwaysBanded() asks for bands anyway, as the MatrixViewer does.
 
@@ -428,12 +493,14 @@ public:
   /*! Does this matrix get alternating row/column bands? See DrawBands().
 
     SetBanding() decides if it was called; otherwise only a matrix shown
-    partially, or one AlwaysBanded() asks for, is banded.
+    partially, one whose strings were wrapped to make it fit (its rows are
+    several lines high, which makes it hard to see where one ends), or one
+    AlwaysBanded() asks for, is banded.
   */
   bool IsBanded() const {
     if (const auto banding = GetBanding())
       return *banding;
-    return m_alwaysBanded || IsShownPartially();
+    return m_alwaysBanded || IsShownPartially() || !m_wrappedLines.empty();
   }
   /*! Force alternating bands on (true) or off (false), or std::nullopt to decide by size
 
@@ -469,11 +536,59 @@ private:
   //! Flags every matrix in this list, and anywhere inside it, as nested
   static void MarkNestedMatrices(Cell *list);
 
+  /*! \name Wrapping long strings
+    See "Long strings are wrapped first" in the class description.
+    @{
+  */
+  /*! The string this entry is, if it is nothing else
+
+    nullptr if the entry is anything but a single TS_STRING TextCell.
+  */
+  static const TextCell *WrappableString(const Cell *entry);
+  /*! Wraps the strings of the entries so the columns fit into budget
+
+    \param budget   The width the whole matrix may have, gaps included.
+    \param fontsize The font size the entries are laid out in.
+
+    Fills m_wrappedLines and returns true if any entry was wrapped; otherwise
+    leaves it empty and returns false. The entries must have been laid out.
+  */
+  bool WrapStrings(wxCoord budget, AFontSize fontsize) const;
+  //! The lines of a wrapped entry, or nullptr if it isn't wrapped
+  const std::vector<std::unique_ptr<Cell>> *WrappedLines(size_t row, size_t col) const;
+  //! The width of an entry as it is shown: wrapped or not
+  wxCoord EntryWidth(size_t row, size_t col) const;
+  //! How far an entry as it is shown reaches above its (first) centre line
+  wxCoord EntryCenter(size_t row, size_t col) const;
+  //! How far an entry as it is shown reaches below its first centre line
+  wxCoord EntryDrop(size_t row, size_t col) const;
+  /*! How far an entry starts right of the left edge of its column
+
+    Entries are centred in their column, except for wrapped strings, which
+    start at its left edge.
+  */
+  wxCoord EntryIndent(size_t row, size_t col) const;
+  /*! Positions an entry, wrapped or not
+
+    point is where its left edge meets the centre line of its first line.
+  */
+  void PlaceEntry(size_t row, size_t col, wxPoint point) const;
+  //! Draws an entry, wrapped or not
+  void DrawEntry(size_t row, size_t col, wxDC *dc, wxDC *antialiassingDC) const;
+  //! @}
+
   //! Collection of pointers to inner cells.
   std::vector<std::unique_ptr<Cell>> m_cells;
 
   mutable std::vector<wxCoord> m_widths;
   mutable std::vector<DropCenter> m_dropCenters;
+  /*! The lines each wrapped string is shown as, by the index of its entry
+
+    Empty if nothing is wrapped; an entry that isn't wrapped has no lines.
+    Made by WrapStrings() at every layout, and used only to lay out and draw
+    the matrix: the entries themselves stay as they are.
+  */
+  mutable std::vector<std::vector<std::unique_ptr<Cell>>> m_wrappedLines;
 
   /*! The size of the box between the brackets, margins included
 
@@ -556,6 +671,8 @@ private:
   static constexpr uint8_t bandingAuto = 0, bandingOn = 1, bandingOff = 2;
   //! bandingAuto, bandingOn or bandingOff. See SetBanding().
   uint8_t m_banding : 2 = bandingAuto;
+  //! May long strings be wrapped? See SetWrapStrings().
+  bool m_wrapStrings : 1 = true;
   mutable bool m_hasHorizontalScrollbar : 1 = false;
   mutable bool m_hasVerticalScrollbar : 1 = false;
 };
