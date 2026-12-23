@@ -114,10 +114,10 @@ std::vector<std::pair<int, int>> Align2(const std::vector<CellMatchData>& s1,
     // equal pair.
     auto weight = [&](int i, int j) {
         if (!is_match(i, j)) return 0;
-        const bool equal = (useUuids && !s1[i].uuid.IsEmpty() &&
+        const bool same = (useUuids && !s1[i].uuid.IsEmpty() &&
                             s1[i].uuid == s2[j].uuid) ||
             s1[i].content == s2[j].content;
-        return equal ? 3 : 2;
+        return same ? 3 : 2;
     };
 
     // Comparing texts is expensive, so remember the results for backtracking.

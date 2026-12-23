@@ -41,6 +41,7 @@
 #include "Configuration.h"
 #include "Image.h"
 
+#include <array>
 #include <string>
 
 #define CATCH_CONFIG_RUNNER
@@ -65,10 +66,10 @@ std::string Decompress(const wxMemoryBuffer &compressed) {
   wxMemoryInputStream in(compressed.GetData(), compressed.GetDataLen());
   wxZlibInputStream z(in, wxZLIB_AUTO);
   std::string result;
-  char buf[4096];
+  std::array<char, 4096> buf;
   while (z.CanRead()) {
-    z.Read(buf, sizeof(buf));
-    result.append(buf, z.LastRead());
+    z.Read(buf.data(), buf.size());
+    result.append(buf.data(), z.LastRead());
   }
   return result;
 }

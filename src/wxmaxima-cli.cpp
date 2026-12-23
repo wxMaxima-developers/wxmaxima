@@ -56,6 +56,7 @@
 #include <cstdio>
 #include <cwchar>
 #include <string>
+#include <string_view>
 
 namespace {
 
@@ -265,7 +266,7 @@ BOOL WINAPI CtrlHandler(DWORD ctrlType) {
   or the ends of the command line.
 */
 bool HasOption(const wchar_t *tail, const wchar_t *option) {
-  const size_t length = wcslen(option);
+  const size_t length = std::wstring_view(option).size();
   for (const wchar_t *p = wcsstr(tail, option); p; p = wcsstr(p + 1, option)) {
     const bool startsArgument = (p == tail) || (p[-1] == L' ') ||
       (p[-1] == L'\t') || (p[-1] == L'"');
