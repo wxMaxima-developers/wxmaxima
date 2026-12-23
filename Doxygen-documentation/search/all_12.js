@@ -243,7 +243,7 @@ var searchData=
   ['rtf_240',['rtf',['../structClipboardContents.html#abdfe83c0b6415132d669695732a3ede7',1,'ClipboardContents']]],
   ['rtfend_241',['RTFEnd',['../classWorksheet.html#a377e690362492a35b801df92ce527a40',1,'Worksheet::RTFEnd()'],['../WorksheetExport_8h.html#a73ebb9aeb31a0dc5ad6faa76eeb67c64',1,'WorksheetExport::RTFEnd()']]],
   ['rtfescape_242',['RTFescape',['../classCell.html#a6ea50434cf209c0179201dfaae87cb5c',1,'Cell']]],
-  ['rtfstart_243',['RTFStart',['../WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027',1,'WorksheetExport::RTFStart()'],['../classWorksheet.html#a13a5d3be1d3d582e866d8705572cc20d',1,'Worksheet::RTFStart()']]],
+  ['rtfstart_243',['RTFStart',['../classWorksheet.html#a13a5d3be1d3d582e866d8705572cc20d',1,'Worksheet::RTFStart()'],['../WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027',1,'WorksheetExport::RTFStart(Configuration *configuration, const std::vector&lt; std::uint32_t &gt; &amp;extraColors={})']]],
   ['rtfstylecolors_244',['RTFStyleColors',['../WorksheetExport_8h.html#a8d8cc26085833f1b983583305098b68d',1,'WorksheetExport']]],
   ['rule_245',['rule',['../structwxm_1_1WizardSpec.html#a1498c910a122bde50f8a673bf40c983a',1,'wxm::WizardSpec']]],
   ['run_246',['run',['../structwxm_1_1KeyAction.html#a7ed29891633d1a4b6b9f1b791f0f3cfdafb35b7ef4ff9455b9eda9fc6f8674080',1,'wxm::KeyAction']]],
@@ -252,7 +252,8 @@ var searchData=
   ['runner_249',['runner',['../structTroubleshootingDialog_1_1Inputs.html#a1719a1ccf2be569617655492450b80b0',1,'TroubleshootingDialog::Inputs']]],
   ['running_250',['Running',['../classToolBar.html#a327b655c366e7932f751d2815cc629fca9c9bfa8603406d94a8f00a975a9c1f3c',1,'ToolBar']]],
   ['running_251',['running',['../TroubleshootingChecks_8h.html#a3fd549b8009542e938104c3887e5ecc3a75101dcdfc88455bcafc9e53e0b06689',1,'wxm']]],
-  ['runs_252',['Runs',['../TextFormat_8cpp.html#a356fe77251ab4139ed1c8019d089d719',1,'TextFormat']]],
-  ['runtests_253',['RunTests',['../structCatch_1_1RunTests.html',1,'Catch']]],
-  ['runtimeversion_254',['runtimeVersion',['../structSvgBitmap_1_1RendererFacts.html#a6c25fb20c2665132ae8bcd9d038cc7e6',1,'SvgBitmap::RendererFacts']]]
+  ['runprintskillifrequested_252',['RunPrintSkillIfRequested',['../MaximaSkill_8cpp.html#a034100221660d9f499183634f6848a37',1,'wxm']]],
+  ['runs_253',['Runs',['../TextFormat_8cpp.html#a356fe77251ab4139ed1c8019d089d719',1,'TextFormat']]],
+  ['runtests_254',['RunTests',['../structCatch_1_1RunTests.html',1,'Catch']]],
+  ['runtimeversion_255',['runtimeVersion',['../structSvgBitmap_1_1RendererFacts.html#a6c25fb20c2665132ae8bcd9d038cc7e6',1,'SvgBitmap::RendererFacts']]]
 ];

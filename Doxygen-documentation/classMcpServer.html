@@ -71,7 +71,8 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Data Structures</a> &#124;
-<a href="#pub-methods">Public Member Functions</a>  </div>
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a>  </div>
   <div class="headertitle"><div class="title">McpServer Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -114,6 +115,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetSidebarAccess</b> 
 <tr class="memitem:af2f191386ff8dfc41d9b26414c5d225c"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMcpServer.html#af2f191386ff8dfc41d9b26414c5d225c">HandleJsonRpc</a> (const std::string &amp;requestBody)</td></tr>
 <tr class="memdesc:af2f191386ff8dfc41d9b26414c5d225c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs one JSON-RPC 2.0 request/notification through <a class="el" href="classMcpTools.html" title="Implements the read-only &quot;worksheet context&quot; tools the MCP server exposes to an external AI tool (GH ...">McpTools</a>.  <br /></td></tr>
 <tr class="separator:af2f191386ff8dfc41d9b26414c5d225c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a9cb3828826097c40deb1346d8620469e"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMcpServer.html#a9cb3828826097c40deb1346d8620469e">Instructions</a> ()</td></tr>
+<tr class="memdesc:a9cb3828826097c40deb1346d8620469e"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the server tells a client about itself in its "initialize" answer.  <br /></td></tr>
+<tr class="separator:a9cb3828826097c40deb1346d8620469e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classA.html">A</a> minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only context an external AI tool can query (GH request: "a de facto standard [for] an AI sidebar that ... gives it
@@ -143,6 +150,34 @@ access to a worksheet"). </p>
 <p>Runs one JSON-RPC 2.0 request/notification through <a class="el" href="classMcpTools.html" title="Implements the read-only &quot;worksheet context&quot; tools the MCP server exposes to an external AI tool (GH ...">McpTools</a>. </p>
 <p>Never throws, whatever the request contains.</p>
 <dl class="section return"><dt>Returns</dt><dd>the response body to write (empty for a notification &ndash; no id). </dd></dl>
+
+</div>
+</div>
+<a id="a9cb3828826097c40deb1346d8620469e" name="a9cb3828826097c40deb1346d8620469e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9cb3828826097c40deb1346d8620469e">&#9670;&#160;</a></span>Instructions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string McpServer::Instructions </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>What the server tells a client about itself in its "initialize" answer. </p>
+<p>MCP clients that support it show this to the model before anything else, so it points to the tool maxima_style_guide: without it, an AI writes <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> the way most tutorials on the web do, as a calculator. </p>
 
 </div>
 </div>

@@ -202,5 +202,6 @@ var searchData=
   ['rtfstart_199',['RTFStart',['../classWorksheet.html#a13a5d3be1d3d582e866d8705572cc20d',1,'Worksheet::RTFStart()'],['../WorksheetExport_8h.html#a87d165993e53b7ccf25ed8605db0f027',1,'WorksheetExport::RTFStart(Configuration *configuration, const std::vector&lt; std::uint32_t &gt; &amp;extraColors={})']]],
   ['rtfstylecolors_200',['RTFStyleColors',['../WorksheetExport_8h.html#a8d8cc26085833f1b983583305098b68d',1,'WorksheetExport']]],
   ['run_201',['Run',['../OutputNavigation_8cpp.html#a9df8ab87721d966c52e66fc1e3514cb4',1,'OutputNavigation']]],
-  ['runs_202',['Runs',['../TextFormat_8cpp.html#a356fe77251ab4139ed1c8019d089d719',1,'TextFormat']]]
+  ['runprintskillifrequested_202',['RunPrintSkillIfRequested',['../MaximaSkill_8cpp.html#a034100221660d9f499183634f6848a37',1,'wxm']]],
+  ['runs_203',['Runs',['../TextFormat_8cpp.html#a356fe77251ab4139ed1c8019d089d719',1,'TextFormat']]]
 ];
