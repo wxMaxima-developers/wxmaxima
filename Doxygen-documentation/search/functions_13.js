@@ -515,7 +515,7 @@ var searchData=
   ['setwhitespace_512',['SetWhitespace',['../classwxPdfBarcodeZint.html#aae0cc8837f60d09b83d4976e5f8f5290',1,'wxPdfBarcodeZint']]],
   ['setwidth_513',['SetWidth',['../classwxPdfTableCell.html#ad244341ba1416e29ec3c45c3a89f5b01',1,'wxPdfTableCell::SetWidth()'],['../classwxPdfLineStyle.html#ac45ec695b8bf07f4a1473b71ec1fdbad',1,'wxPdfLineStyle::SetWidth()'],['../classwxPdfBarcodeZint.html#a818a0a4c9fba7f3bf8524d6809729fe7',1,'wxPdfBarcodeZint::SetWidth()']]],
   ['setworkingdirectory_514',['SetWorkingDirectory',['../classMaximaSessionInfo.html#a51db3983981e0c2e2bc01bd8d9faceab',1,'MaximaSessionInfo::SetWorkingDirectory()'],['../classConfiguration.html#a8807928b97e9aff1a0b8d176329ee45d',1,'Configuration::SetWorkingDirectory()']]],
-  ['setworkinggroup_515',['SetWorkingGroup',['../classDocumentCellPointers.html#ab4f5a323ddb2301b0c4f66077947724d',1,'DocumentCellPointers']]],
+  ['setworkinggroup_515',['SetWorkingGroup',['../classWorksheet.html#ab39aa1f0db2ece5f7843ea3a1ac8a592',1,'Worksheet::SetWorkingGroup()'],['../classDocumentCellPointers.html#ab4f5a323ddb2301b0c4f66077947724d',1,'DocumentCellPointers::SetWorkingGroup()']]],
   ['setworksheet_516',['SetWorkSheet',['../classConfiguration.html#af04e6c20ad07553adda1992e490aa749',1,'Configuration']]],
   ['setworksheetposition_517',['SetWorksheetPosition',['../classRenderContext.html#a0bf0e3e0d9e2017817d5f9c489594846',1,'RenderContext']]],
   ['setworksheettopoffset_518',['SetWorksheetTopOffset',['../classConfiguration.html#a87b494d70699a11e13a693c356e1d169',1,'Configuration']]],

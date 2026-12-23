@@ -98,9 +98,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8593b288eb29bd6cbeba866f5bb81640"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDocumentCellPointers.html#a8593b288eb29bd6cbeba866f5bb81640">GetWorkingGroup</a> (bool resortToLast=false) const</td></tr>
 <tr class="memdesc:a8593b288eb29bd6cbeba866f5bb81640"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the cell maxima currently works on. nullptr if there isn't such a cell.  <br /></td></tr>
 <tr class="separator:a8593b288eb29bd6cbeba866f5bb81640"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab4f5a323ddb2301b0c4f66077947724d"><td class="memItemLeft" align="right" valign="top"><a id="ab4f5a323ddb2301b0c4f66077947724d" name="ab4f5a323ddb2301b0c4f66077947724d"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorkingGroup</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>)</td></tr>
-<tr class="memdesc:ab4f5a323ddb2301b0c4f66077947724d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the cell maxima currently works on. nullptr if there isn't such a cell. <br /></td></tr>
+<tr class="memitem:ab4f5a323ddb2301b0c4f66077947724d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDocumentCellPointers.html#ab4f5a323ddb2301b0c4f66077947724d">SetWorkingGroup</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>)</td></tr>
+<tr class="memdesc:ab4f5a323ddb2301b0c4f66077947724d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the cell maxima currently works on.  <br /></td></tr>
 <tr class="separator:ab4f5a323ddb2301b0c4f66077947724d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a534d93567ccc01f4b2b62d273ca0df32"><td class="memItemLeft" align="right" valign="top"><a id="a534d93567ccc01f4b2b62d273ca0df32" name="a534d93567ccc01f4b2b62d273ca0df32"></a>
 <a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetLastWorkingGroup</b> () const</td></tr>
@@ -477,6 +476,28 @@ const <a class="el" href="classDocumentCellPointers_1_1ErrorList.html">ErrorList
 
 <p>Select only some of the characters of a run of text cells (GH #825) </p>
 <p>Like <a class="el" href="classDocumentCellPointers.html#a7b4dad977fe2b2d9a161abeeaada0b96" title="Narrow the selection to a block of one matrix&#39;s entries (GH #2345)">SetSelectedMatrixBlock()</a> this is a refinement of an ordinary selection: the cells first to last are selected, and everything that looks at whole cells still sees them. What is copied is just the characters, though. </p>
+
+</div>
+</div>
+<a id="ab4f5a323ddb2301b0c4f66077947724d" name="ab4f5a323ddb2301b0c4f66077947724d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4f5a323ddb2301b0c4f66077947724d">&#9670;&#160;</a></span>SetWorkingGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void DocumentCellPointers::SetWorkingGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>group</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the cell maxima currently works on. </p>
+<p>nullptr if there isn't such a cell.</p>
+<p>Also forgets the statement <a class="el" href="classDocumentCellPointers.html#a9cb62e49c155a033c9a1cd5a4caf7a3d" title="The statement of the working group&#39;s cell that Maxima is evaluating now.">SetEvaluatingStatement()</a> marked whenever this changes the working group: that range belongs to the command that was sent, and must not come back to life when the same cell becomes the working group again for a command that brought no range of its own. </p>
 
 </div>
 </div>

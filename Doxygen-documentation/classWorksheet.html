@@ -516,9 +516,12 @@ const <a class="el" href="classViewCellPointers.html">ViewCellPointers</a> &amp;
 <tr class="memitem:a84876552cc6224ddfa7c9be15bb4d8c0"><td class="memItemLeft" align="right" valign="top"><a id="a84876552cc6224ddfa7c9be15bb4d8c0" name="a84876552cc6224ddfa7c9be15bb4d8c0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetCurrentTextCell</b> (<a class="el" href="classTextCell.html">TextCell</a> *cell)</td></tr>
 <tr class="separator:a84876552cc6224ddfa7c9be15bb4d8c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab39aa1f0db2ece5f7843ea3a1ac8a592"><td class="memItemLeft" align="right" valign="top"><a id="ab39aa1f0db2ece5f7843ea3a1ac8a592" name="ab39aa1f0db2ece5f7843ea3a1ac8a592"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorkingGroup</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>)</td></tr>
+<tr class="memitem:ab39aa1f0db2ece5f7843ea3a1ac8a592"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ab39aa1f0db2ece5f7843ea3a1ac8a592">SetWorkingGroup</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>)</td></tr>
+<tr class="memdesc:ab39aa1f0db2ece5f7843ea3a1ac8a592"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the cell <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> works on; nullptr if it works on none.  <br /></td></tr>
 <tr class="separator:ab39aa1f0db2ece5f7843ea3a1ac8a592"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a542172a5283a3997af37a9cbda63c567"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a542172a5283a3997af37a9cbda63c567">RedrawRequested</a> () const</td></tr>
+<tr class="memdesc:a542172a5283a3997af37a9cbda63c567"><td class="mdescLeft">&#160;</td><td class="mdescRight">Has a repaint been requested that <a class="el" href="classWorksheet.html#ad2b226dda3a0d2182adcef198dcabc33" title="Redraw the worksheet if RequestRedraw() has been called.">RedrawIfRequested()</a> hasn't done yet?  <br /></td></tr>
+<tr class="separator:a542172a5283a3997af37a9cbda63c567"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3c10925a2c01a2cd65946c2c3f638eb7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a3c10925a2c01a2cd65946c2c3f638eb7">UpdateTableOfContents</a> ()</td></tr>
 <tr class="memdesc:a3c10925a2c01a2cd65946c2c3f638eb7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the table of contents.  <br /></td></tr>
 <tr class="separator:a3c10925a2c01a2cd65946c2c3f638eb7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3712,6 +3715,34 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 </div>
 </div>
+<a id="a542172a5283a3997af37a9cbda63c567" name="a542172a5283a3997af37a9cbda63c567"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a542172a5283a3997af37a9cbda63c567">&#9670;&#160;</a></span>RedrawRequested()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Worksheet::RedrawRequested </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Has a repaint been requested that <a class="el" href="classWorksheet.html#ad2b226dda3a0d2182adcef198dcabc33" title="Redraw the worksheet if RequestRedraw() has been called.">RedrawIfRequested()</a> hasn't done yet? </p>
+<p>For the unit tests. </p>
+
+</div>
+</div>
 <a id="a7e0ed92f8b23727715ba1ab771f2eacf" name="a7e0ed92f8b23727715ba1ab771f2eacf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7e0ed92f8b23727715ba1ab771f2eacf">&#9670;&#160;</a></span>RemoveAllOutput()</h2>
 
@@ -4582,6 +4613,27 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
 <p>Set the scrollable (virtual) area, in device pixels. </p>
 
 <p>Implements <a class="el" href="classWorksheetView.html#afa5e7aa059e1858d025a991ecad44565">WorksheetView</a>.</p>
+
+</div>
+</div>
+<a id="ab39aa1f0db2ece5f7843ea3a1ac8a592" name="ab39aa1f0db2ece5f7843ea3a1ac8a592"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab39aa1f0db2ece5f7843ea3a1ac8a592">&#9670;&#160;</a></span>SetWorkingGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::SetWorkingGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>group</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the cell <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> works on; nullptr if it works on none. </p>
+<p>Repaints the cell that stops being the working group: it may show the tint of the statement <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was evaluating (TS_EVALUATING_STATEMENT), which is only drawn while its cell is the working group. Not every caller asks for a repaint itself &ndash; KillMaxima() and the status bar update that resets the working group once <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is idle don't &ndash; and the tint then stayed on screen with <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> idle. </p>
 
 </div>
 </div>
