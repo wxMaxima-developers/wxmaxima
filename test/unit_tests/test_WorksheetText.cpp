@@ -305,8 +305,12 @@ SCENARIO("The command line runs only what it was asked for") {
       CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--print-wxm")}) == Trouble);
       CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--print-wxm"), wxS("--textdiff"),
                             worksheets[0], worksheets[1]}) == Trouble);
-      CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--print-wxm"),
-                            wxS("/does/not/exist.wxmx")}) == Trouble);
+      // Not "/does/not/exist.wxmx": on Windows that reads as an option,
+      // which is trouble, too, but not the trouble meant here
+      const wxString missing = wxFileName(out).GetPath() +
+        wxFileName::GetPathSeparator() + wxS("does_not_exist.wxmx");
+      REQUIRE_FALSE(wxFileExists(missing));
+      CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--print-wxm"), missing}) == Trouble);
     }
   }
   wxRemoveFile(out);
@@ -422,8 +426,11 @@ SCENARIO("--export works without a window only where nothing is lost") {
   }
   WHEN("the file to export doesn't exist") {
     THEN("that is reported as wxMaxima reports a file it can't open") {
-      CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--export"), wxmx,
-                            wxS("/does/not/exist.wxm")}) == 92);
+      // Not "/does/not/exist.wxm": on Windows that reads as an option
+      const wxString missing = wxFileName(wxm).GetPath() +
+        wxFileName::GetPathSeparator() + wxS("does_not_exist.wxm");
+      REQUIRE_FALSE(wxFileExists(missing));
+      CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--export"), wxmx, missing}) == 92);
     }
   }
   wxRemoveFile(wxm);
