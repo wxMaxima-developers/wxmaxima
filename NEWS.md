@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- Pressing "Evaluate" on a cell while Maxima was still working on a statement
+  whose question had been answered sent that answer to Maxima once more
+  instead of evaluating the cell. Maxima ran the answer as a statement of its
+  own, its output went to the wrong cell, and the next queued statement was
+  skipped without being run.
 - While the list of loadable packages and demos was being collected, the
   autocompletion could offer a half-finished list. It now keeps the old list
   until the new one is complete.

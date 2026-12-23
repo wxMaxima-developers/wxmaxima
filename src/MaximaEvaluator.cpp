@@ -351,6 +351,15 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
         // that is stored within it.
         cell->SetAnswer(m_wxMaxima.GetWorksheet()->GetLastQuestion(), answer);
         SendMaxima(std::move(answer), true);
+        // Maxima works on the statement again. Until its next prompt every
+        // evaluation request is only queued -- and the question counts as
+        // answered: as long as it was still pending, pressing "Evaluate" on
+        // any cell sent this answer a second time instead of queuing that
+        // cell. Maxima then read the repeated answer as a statement of its
+        // own, whose prompt made the queue skip a statement that was never
+        // sent.
+        m_wxMaxima.m_maximaBusy = true;
+        m_wxMaxima.GetWorksheet()->QuestionAnswered();
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
         m_wxMaxima.GetWorksheet()->SetHCaret(cell);
         m_wxMaxima.GetWorksheet()->ScrollToCaret();
