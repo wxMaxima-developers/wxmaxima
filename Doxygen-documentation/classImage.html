@@ -258,8 +258,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>CanExportSVG</b> () c
 <tr class="memitem:a22a4ef043c18aa28b29e2258a0813edc"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a22a4ef043c18aa28b29e2258a0813edc">SvgText</a> () const</td></tr>
 <tr class="memdesc:a22a4ef043c18aa28b29e2258a0813edc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The SVG source of this image, uncompressed.  <br /></td></tr>
 <tr class="separator:a22a4ef043c18aa28b29e2258a0813edc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9413c1776e05f9d63c5a3536a24a9569"><td class="memItemLeft" align="right" valign="top"><a id="a9413c1776e05f9d63c5a3536a24a9569" name="a9413c1776e05f9d63c5a3536a24a9569"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>HasGnuplotSource</b> () const</td></tr>
+<tr class="memitem:a9413c1776e05f9d63c5a3536a24a9569"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a9413c1776e05f9d63c5a3536a24a9569">HasGnuplotSource</a> () const</td></tr>
+<tr class="memdesc:a9413c1776e05f9d63c5a3536a24a9569"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if this image has a gnuplot source it can be popped out with.  <br /></td></tr>
 <tr class="separator:a9413c1776e05f9d63c5a3536a24a9569"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
@@ -275,6 +275,15 @@ static const wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GetB
 static bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsSafePath</b> (const wxString &amp;path)</td></tr>
 <tr class="memdesc:aa9203329d64e99ec87c0ac2640818f25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the path is in a safe (temporary) directory for deletion. <br /></td></tr>
 <tr class="separator:aa9203329d64e99ec87c0ac2640818f25"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6db5cb786337206b42a016d4d51af08a"><td class="memItemLeft" align="right" valign="top">static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a6db5cb786337206b42a016d4d51af08a">GnuplotSizeLimit</a> (const <a class="el" href="classConfiguration.html">Configuration</a> *config)</td></tr>
+<tr class="memdesc:a6db5cb786337206b42a016d4d51af08a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The most gnuplot source + data, in bytes, an image keeps a copy of.  <br /></td></tr>
+<tr class="separator:a6db5cb786337206b42a016d4d51af08a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a59449dbe96e452b4283db7d84f2dea9b"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a59449dbe96e452b4283db7d84f2dea9b">HideDataFileName</a> (const std::string &amp;source)</td></tr>
+<tr class="memdesc:a59449dbe96e452b4283db7d84f2dea9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the name of <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s data file in a gnuplot source by a placeholder.  <br /></td></tr>
+<tr class="separator:a59449dbe96e452b4283db7d84f2dea9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a412025f2cc26942e0fc36d2d129f38cb"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a412025f2cc26942e0fc36d2d129f38cb">CompressGnuplotFile</a> (const std::string &amp;contents, const <a class="el" href="structstop__token.html">stop_token</a> &amp;stopToken, wxMemoryBuffer &amp;compressed)</td></tr>
+<tr class="memdesc:a412025f2cc26942e0fc36d2d129f38cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gzips (or zlib-compresses) a gnuplot file.  <br /></td></tr>
+<tr class="separator:a412025f2cc26942e0fc36d2d129f38cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3bb7bd32c579192493aabb91be3179a3"><td class="memItemLeft" align="right" valign="top"><a id="a3bb7bd32c579192493aabb91be3179a3" name="a3bb7bd32c579192493aabb91be3179a3"></a>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>GnuplotQuoted</b> (wxString path)</td></tr>
 <tr class="memdesc:a3bb7bd32c579192493aabb91be3179a3"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> file name as a single-quoted gnuplot string. <br /></td></tr>
@@ -518,6 +527,51 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 
 </div>
 </div>
+<a id="a412025f2cc26942e0fc36d2d129f38cb" name="a412025f2cc26942e0fc36d2d129f38cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a412025f2cc26942e0fc36d2d129f38cb">&#9670;&#160;</a></span>CompressGnuplotFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Image::CompressGnuplotFile </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>contents</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structstop__token.html">stop_token</a> &amp;&#160;</td>
+          <td class="paramname"><em>stopToken</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wxMemoryBuffer &amp;&#160;</td>
+          <td class="paramname"><em>compressed</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gzips (or zlib-compresses) a gnuplot file. </p>
+<dl class="section return"><dt>Returns</dt><dd>false if stopToken asked to stop before it was done; compressed is then unchanged. </dd></dl>
+
+</div>
+</div>
 <a id="ab5fe15d8edfe70a39f3b2f335730340b" name="ab5fe15d8edfe70a39f3b2f335730340b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab5fe15d8edfe70a39f3b2f335730340b">&#9670;&#160;</a></span>GetFitToWindow()</h2>
 
@@ -592,6 +646,35 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 <p>Returns the gnuplot data file name of this image. </p>
 <p>If maxima has deleted the temporary file in the meantime or if it comes from a .wxmx file and has never been created from maxima the file is created by this function.</p>
 <p>If the file cannot be created (for example if no gnuplot source exists/ is known) this function returns wxEmptyString. </p>
+
+</div>
+</div>
+<a id="a6db5cb786337206b42a016d4d51af08a" name="a6db5cb786337206b42a016d4d51af08a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6db5cb786337206b42a016d4d51af08a">&#9670;&#160;</a></span>GnuplotSizeLimit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t Image::GnuplotSizeLimit </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>config</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The most gnuplot source + data, in bytes, an image keeps a copy of. </p>
+<p><a class="el" href="classConfiguration.html#a851d5425e6fbad1780479b4bb29ed535" title="The most Megabytes of gnuplot source + data a plot keeps a copy of.">Configuration::MaxGnuplotMegabytes()</a> in bytes. Keeping a copy means compressing it, and saving it with the worksheet; a plot with more is still shown, and can be popped out as long as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s files exist. </p>
 
 </div>
 </div>
@@ -698,6 +781,63 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 
 <p>The name the gnuplot source is saved under in a .wxmx. </p>
 <p>Its file name without the directory, or an empty string if there is no gnuplot source. Unlike <a class="el" href="classImage.html#a299156259e50c7a78733a252e1ed36bc" title="Returns the gnuplot source file name of this image.">GnuplotSource()</a> it creates no file. </p>
+
+</div>
+</div>
+<a id="a9413c1776e05f9d63c5a3536a24a9569" name="a9413c1776e05f9d63c5a3536a24a9569"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9413c1776e05f9d63c5a3536a24a9569">&#9670;&#160;</a></span>HasGnuplotSource()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Image::HasGnuplotSource </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True if this image has a gnuplot source it can be popped out with. </p>
+<p>Either <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s gnuplot files still exist, or we have a copy of them. Safe to ask while the copy is still being made. </p>
+
+</div>
+</div>
+<a id="a59449dbe96e452b4283db7d84f2dea9b" name="a59449dbe96e452b4283db7d84f2dea9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59449dbe96e452b4283db7d84f2dea9b">&#9670;&#160;</a></span>HideDataFileName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Image::HideDataFileName </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>source</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Replaces the name of <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s data file in a gnuplot source by a placeholder. </p>
+<p>WriteGnuplotFiles() puts the name of the file it writes the data to in its place. </p>
 
 </div>
 </div>

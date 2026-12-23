@@ -1206,9 +1206,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetAbortOnError</b> (
 <tr class="memitem:a85ed0864a8677aa584f6ca4711e48560"><td class="memItemLeft" align="right" valign="top"><a id="a85ed0864a8677aa584f6ca4711e48560" name="a85ed0864a8677aa584f6ca4711e48560"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetLanguage</b> (long language)</td></tr>
 <tr class="separator:a85ed0864a8677aa584f6ca4711e48560"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a851d5425e6fbad1780479b4bb29ed535"><td class="memItemLeft" align="right" valign="top"><a id="a851d5425e6fbad1780479b4bb29ed535" name="a851d5425e6fbad1780479b4bb29ed535"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><b>MaxGnuplotMegabytes</b> () const</td></tr>
-<tr class="memdesc:a851d5425e6fbad1780479b4bb29ed535"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum number of Megabytes of gnuplot sources we should store. <br /></td></tr>
+<tr class="memitem:a851d5425e6fbad1780479b4bb29ed535"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a851d5425e6fbad1780479b4bb29ed535">MaxGnuplotMegabytes</a> () const</td></tr>
+<tr class="memdesc:a851d5425e6fbad1780479b4bb29ed535"><td class="mdescLeft">&#160;</td><td class="mdescRight">The most Megabytes of gnuplot source + data a plot keeps a copy of.  <br /></td></tr>
 <tr class="separator:a851d5425e6fbad1780479b4bb29ed535"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad615abcff40cf68f99064a249cc26375"><td class="memItemLeft" align="right" valign="top"><a id="ad615abcff40cf68f99064a249cc26375" name="ad615abcff40cf68f99064a249cc26375"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>MaxGnuplotMegabytes</b> (long megaBytes)</td></tr>
@@ -2685,6 +2684,34 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>Makes this configuration temporary. </p>
 <p><a class="el" href="classA.html">A</a> configuration that isn't temporary writes its settings to the config file when it is destroyed. <a class="el" href="classA.html">A</a> copy made to show something differently from the worksheet &ndash; the <a class="el" href="classMatrixViewer.html" title="A window that shows a matrix the worksheet only shows part of (GH #2344)">MatrixViewer</a>'s, say, which shows every matrix in full and hides all labels &ndash; must never do that, or its settings would silently become the user's. The copy constructor copies this, so a copy of the worksheet's configuration isn't temporary until told. </p>
+
+</div>
+</div>
+<a id="a851d5425e6fbad1780479b4bb29ed535" name="a851d5425e6fbad1780479b4bb29ed535"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a851d5425e6fbad1780479b4bb29ed535">&#9670;&#160;</a></span>MaxGnuplotMegabytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">long Configuration::MaxGnuplotMegabytes </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The most Megabytes of gnuplot source + data a plot keeps a copy of. </p>
+<p>Saved as maxGnuplotMegabytesPerPlot: the old key, maxGnuplotMegabytes, holds the old default of 12 in nearly every config, since every setting is written back on exit, and the limit was not applied from 2023 to 2026. </p>
 
 </div>
 </div>
