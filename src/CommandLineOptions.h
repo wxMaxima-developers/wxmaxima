@@ -122,10 +122,25 @@ inline constexpr std::array Options{
          "file", Complete::AnyFile},
   Option{Kind::Option, "", "export",
          "Export the opened file to <file> and exit without saving it. The "
-         "extension picks the format: .html, .tex, .typ, .pdf or .mac. Can be "
+         "extension picks the format: .html, .tex, .typ, .pdf, .mac or .wxm. Can be "
          "given more than once. With --batch or --eval the file is evaluated "
          "first. A relative <file> is relative to the current directory, not "
          "to the worksheet's.",
+         "file", Complete::AnyFile},
+  Option{Kind::Switch, "", "print-wxm",
+         "Print the given worksheets as the text of a .wxm file and exit, "
+         "without opening a window or starting Maxima, so this works without "
+         "a display, too. That text is the cells' input without their output, "
+         "which makes it what git's textconv should show of a .wxmx file. "
+         "Files that are text already (.wxm, .mac) are printed as they are."},
+  Option{Kind::Switch, "", "textdiff",
+         "Print the differences between two worksheets' .wxm text as a "
+         "unified diff and exit, without opening a window or starting Maxima. "
+         "Exits with status 0 if there are none, 1 if there are some and 2 on "
+         "trouble, as diff does."},
+  Option{Kind::Option, "", "output",
+         "With --print-wxm or --textdiff: write to <file> instead of the "
+         "standard output.",
          "file", Complete::AnyFile},
   Option{Kind::Option, "", "wxmathml-lisp",
          "Location of wxMathML.lisp (if not the built-in should be used, "

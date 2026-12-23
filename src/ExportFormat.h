@@ -35,7 +35,7 @@
 namespace wxm {
 
 //! The formats a whole worksheet can be exported to
-enum class ExportFormat { HTML, TeX, Typst, PDF, MAC };
+enum class ExportFormat { HTML, TeX, Typst, PDF, MAC, WXM };
 
 /*! The format the extension of file asks for, case ignored
 
@@ -55,6 +55,8 @@ inline std::optional<ExportFormat> ExportFormatFromFileName(const wxString &file
     return ExportFormat::PDF;
   if (lower.EndsWith(wxS(".mac")))
     return ExportFormat::MAC;
+  if (lower.EndsWith(wxS(".wxm")))
+    return ExportFormat::WXM;
   return std::nullopt;
 }
 

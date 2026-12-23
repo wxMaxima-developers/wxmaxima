@@ -4,7 +4,7 @@ wxmaxima, wxmxdiff \- wxWidgets Interface und Diff-Betrachter f\(:ur Maxima
 
 .SH "SYNTAX" 
 .PP 
-\fBwxmaxima\fR [-v] [-h] [-o <str>] [-e] [-b] [-d] [--logtostderr] [--pipe] [--exit-on-error] [--language <lang>] [-f <str>] [-u <str>] [-l <str>] [-X <str>] [-m <str>]  [--enableipc] [--screenshot <file>] [--export <file>] [input file...]
+\fBwxmaxima\fR [-v] [-h] [-o <str>] [-e] [-b] [-d] [--logtostderr] [--pipe] [--exit-on-error] [--language <lang>] [-f <str>] [-u <str>] [-l <str>] [-X <str>] [-m <str>]  [--enableipc] [--screenshot <file>] [--export <file>] [--print-wxm] [--textdiff] [--output <file>] [input file...]
 
 .SH "BESCHREIBUNG" 
 .PP 
@@ -114,7 +114,19 @@ Wertet die ge\(:offnete Datei aus, speichert einen Screenshot als <file>, sobald
 
 .TP
 .I \-\-export=<file>
-Exportiert die ge\(:offnete Datei nach <file> und beendet das Programm, ohne sie zu speichern. Die Endung bestimmt das Format: .html, .tex, .typ, .pdf oder .mac. Kann mehrmals angegeben werden. Mit \-\-batch oder \-\-eval wird die Datei vorher ausgewertet.
+Exportiert die ge\(:offnete Datei nach <file> und beendet das Programm, ohne sie zu speichern. Die Endung bestimmt das Format: .html, .tex, .typ, .pdf, .mac oder .wxm. Kann mehrmals angegeben werden. Mit \-\-batch oder \-\-eval wird die Datei vorher ausgewertet.
+
+.TP
+.I \-\-print\-wxm
+Gibt die angegebenen Arbeitsbl\(:atter als Text einer .wxm-Datei aus und beendet das Programm, ohne ein Fenster zu \(:offnen oder Maxima zu starten; das funktioniert also auch ohne Display. Der Text enth\(:alt die Eingaben aller Zellen ohne ihre Ausgaben und ist daher das, was git mit textconv von einer .wxmx-Datei zeigen sollte. Dateien, die schon Text sind (.wxm, .mac), werden unver\(:andert ausgegeben.
+
+.TP
+.I \-\-textdiff
+Gibt die Unterschiede zwischen dem .wxm-Text zweier Arbeitsbl\(:atter als Unified Diff aus und beendet das Programm, ohne ein Fenster zu \(:offnen oder Maxima zu starten. Der Exit-Status ist wie bei diff 0, wenn es keine Unterschiede gibt, 1, wenn es welche gibt, und 2 bei Problemen.
+
+.TP
+.I \-\-output=<file>
+Schreibt die Ausgabe von \-\-print\-wxm oder \-\-textdiff nach <file> statt auf die Standardausgabe.
 
 .TP
 .I \-\-wxmathml-lisp=<str>

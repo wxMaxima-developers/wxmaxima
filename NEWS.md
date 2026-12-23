@@ -322,6 +322,13 @@
 
 ## New
 
+- Worksheets in version control: `wxmaxima --print-wxm sheet.wxmx` prints a
+  worksheet as .wxm text, and `wxmaxima --textdiff a.wxmx b.wxmx` prints a
+  unified diff of two worksheets. Neither needs a display or starts Maxima,
+  so git can show what changed in a .wxmx file as text (`git config
+  diff.wxmx.textconv "wxmaxima --print-wxm"`). The manual's new section
+  "Worksheets in version control" covers git, Mercurial and TortoiseSVN.
+  `--export` also writes .wxm files now.
 - Copying a scalable (SVG) plot now offers the original SVG on the
   clipboard, next to the bitmap, so programs that take vector graphics get
   the plot that scales.

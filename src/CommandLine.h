@@ -114,6 +114,10 @@ struct Settings {
   bool pipe = false;          //!< --pipe
   bool exitOnError = false;   //!< --exit-on-error
   bool enableIpc = false;     //!< --enableipc
+  bool printWXM = false;      //!< --print-wxm
+  bool textDiff = false;      //!< --textdiff
+  //! --output: where --print-wxm and --textdiff write to, made absolute
+  std::optional<wxString> output;
   //! --ini: the configuration file, made absolute
   std::optional<wxString> ini;
   //! --wxmathml-lisp

@@ -67,6 +67,7 @@
 #include <vector>
 #ifdef __WXMSW__
 #include <windows.h>
+#include <shellapi.h> // CommandLineToArgvW()
 #include <io.h>      // _open_osfhandle(), _get_osfhandle()
 #include <fcntl.h>   // _O_TEXT
 #include <cstdio>    // freopen(), _fdopen(), stdout/stderr/stdin
@@ -80,6 +81,7 @@
 #include "UiLanguages.h"
 #include "examples/CASvsProgrammingLanguage.h"
 #include "examples/diffEquations.h"
+#include "WorksheetText.h"
 #include "examples/draw2d.h"
 #include "examples/displaying3DCurves.h"
 #include "examples/fastListAccess.h"
@@ -189,6 +191,15 @@ int main(int argc, char *argv[]) {
   }
 #endif
 #endif
+  // --print-wxm and --textdiff run before anything is initialised, so that
+  // they work without a display (see WorksheetText.h).
+  {
+    std::vector<wxString> args;
+    for (int i = 0; i < argc; i++)
+      args.emplace_back(argv[i]);
+    if (const auto exitCode = wxm::worksheettext::RunIfRequested(args))
+      return *exitCode;
+  }
   // Fails if the GUI can't be initialized, e.g. without a display. wxWidgets
   // has said why by then; there is no wxTheApp to run.
   if (!wxEntryStart(argc, argv))
@@ -196,6 +207,8 @@ int main(int argc, char *argv[]) {
   return CommonMain();
 }
 #else
+static void RedirectStdioToParent();
+
 int WINAPI WinMain(_In_ HINSTANCE hI, _In_opt_ HINSTANCE hPrevI, _In_ LPSTR lpCmdLine,
                    _In_ int nCmdShow) {
   // Take the current directory out of the DLL search path and of SearchPath()
@@ -216,6 +229,25 @@ int WINAPI WinMain(_In_ HINSTANCE hI, _In_opt_ HINSTANCE hPrevI, _In_ LPSTR lpCm
   //   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
   //   #endif
   // #endif
+  // --print-wxm and --textdiff run before anything is initialised (see
+  // WorksheetText.h). Their output goes to --output, a file: whether a
+  // GUI-subsystem program's standard output reaches whoever reads it is
+  // anything but certain (see the wxmaxima-packaging skill), which is why
+  // wxmaxima-cli.exe passes one and copies it to its own standard output.
+  {
+    int argc = 0;
+    std::vector<wxString> args;
+    if (LPWSTR *argvW = CommandLineToArgvW(GetCommandLineW(), &argc)) {
+      for (int i = 0; i < argc; i++)
+        args.emplace_back(argvW[i]);
+      LocalFree(argvW);
+    }
+    if (wxm::worksheettext::IsRequested(args)) {
+      RedirectStdioToParent();
+      if (const auto exitCode = wxm::worksheettext::RunIfRequested(args))
+        return *exitCode;
+    }
+  }
   // Fails if the GUI can't be initialized, e.g. without a display. wxWidgets
   // has said why by then; there is no wxTheApp to run.
   if (!wxEntryStart(hI, hPrevI, lpCmdLine, nCmdShow))
@@ -891,8 +923,8 @@ bool MyApp::OnInit() {
     for (const auto &file : cmdLine.exports)
       if (!wxm::ExportFormatFromFileName(file)) {
         wxMessageOutput::Get()->Printf(
-          _("--export: the name of %s has to end in .html, .tex, .typ, .pdf "
-            "or .mac.\n"),
+          _("--export: the name of %s has to end in .html, .tex, .typ, .pdf, "
+            ".mac or .wxm.\n"),
           file);
         exit(wxMaxima::EXIT_EXPORT_FAILED);
       }

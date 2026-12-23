@@ -439,6 +439,58 @@ It does contain the following files:
 
 So, if something goes wrong, you can unzip a wxMaxima document (maybe rename it before to a `zip`-file), maybe make changes in the `content.xml` file with a text editor, or replace an broken image, zip the files again, probably rename the `zip` to a `wxmx`-file - and you get another modified `wxmx`-file.
 
+## Worksheets in version control
+
+A `.wxmx` file is a zip archive, so version control systems like git only see that it has changed, not what. _wxMaxima_ can show what changed in two ways:
+
+- **As text.** `wxmaxima --print-wxm sheet.wxmx` prints the worksheet as the text of a `.wxm` file: the contents of all cells, without _Maxima_'s output, the text formatting and attached files. `wxmaxima --textdiff old.wxmx new.wxmx` prints the differences between two worksheets as a unified diff. Neither opens a window or starts _Maxima_, so both also work over ssh or in a script.
+- **Side by side.** `wxmxdiff old.wxmx new.wxmx`, or `wxmaxima --diff old.wxmx new.wxmx`, opens the diff viewer.
+
+On Windows, use `wxmaxima-cli`, which is installed next to `wxmaxima.exe`, for `--print-wxm` and `--textdiff`: a version control system doesn't reliably receive what the graphical `wxmaxima.exe` prints. Give its full path if _wxMaxima_'s folder isn't in your `PATH`.
+
+### git
+
+For security reasons, git never runs a program just because a repository names one, so every user tells git once how to turn a `.wxmx` file into text:
+
+```
+git config --global diff.wxmx.textconv "wxmaxima --print-wxm"
+```
+
+The repository then says which files that applies to, in its `.gitattributes` file, which is committed along with the worksheets:
+
+```
+*.wxmx -text -merge diff=wxmx
+```
+
+From then on `git diff`, `git show` and `git log -p` show the cells of a changed worksheet as text. A user who hasn't run the `git config` line still sees "Binary files differ", as before. Such a diff is for reading only: it can't be applied to a `.wxmx` file with `git apply`, and git can't merge two changed `.wxmx` files, which is what `-merge` tells it.
+
+To compare worksheets side by side instead:
+
+```
+git config --global difftool.wxmxdiff.cmd 'wxmxdiff "$LOCAL" "$REMOTE"'
+git difftool -t wxmxdiff -- '*.wxmx'
+```
+
+### Mercurial
+
+Mercurial's `extdiff` extension, which comes with it, can run both. Add to your `~/.hgrc`:
+
+```
+[extensions]
+extdiff =
+
+[extdiff]
+cmd.wxmxdiff = wxmxdiff
+cmd.wxmtextdiff = wxmaxima
+opts.wxmtextdiff = --textdiff
+```
+
+Then `hg wxmtextdiff --per-file` prints what changed in the worksheets as text, and `hg wxmxdiff --per-file` shows them side by side. `--per-file` is needed when more than one file has changed: without it, `extdiff` hands the program two folders instead of two files.
+
+### TortoiseSVN and TortoiseGit
+
+On Windows, Help > Use as TortoiseSVN/Git diff tool makes _wxMaxima_ the program TortoiseSVN and TortoiseGit use for comparing `.wxmx` files.
+
 ## Configuration options
 
 For some common configuration variables _wxMaxima_ offers two ways of configuring:
@@ -1414,7 +1466,10 @@ Usually you can start programs with a graphical user interface just by clicking 
 - `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
 - `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
 - `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
-- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf`, `.mac` or `.wxm`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--print-wxm`: Print the worksheets named on the command line as the text of a `.wxm` file and exit, without opening a window or starting _Maxima_, so this works without a display, too. Files that are text already (`.wxm`, `.mac`) are printed as they are. See "Worksheets in version control".
+- `--textdiff`: Print the differences between the `.wxm` text of the two worksheets named on the command line as a unified diff, as `diff -u` prints it, and exit, without opening a window or starting _Maxima_. Exits with status 0 if there are no differences, 1 if there are some and 2 on trouble, as `diff` does.
+- `--output=<file>`: With `--print-wxm` or `--textdiff`: write to `<file>` instead of the standard output.
 - `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 
 Instead of a minus, some operating systems might use a dash in front of the command-line switches.

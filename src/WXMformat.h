@@ -76,6 +76,49 @@ namespace Format
     HtmlEntities
   };
 
+/*! What a .wxm file keeps of one cell
+
+  A .wxm has no room for output, text formatting or attached files, so this
+  is all of a cell that ends up in one. Format::TreeToWXM() turns a cell into
+  one of these, and wxm::WorksheetText builds them straight from a .wxmx
+  file's content.xml, without making any cells (which need a display). Both
+  write the result with CellToWXM(), so a .wxm written either way is the
+  same.
+*/
+  struct WXMCell {
+    //! The cell's type. An attachment is written as the text cell it is saved as.
+    GroupType type = GC_TYPE_CODE;
+    //! The text of the cell's editor
+    wxString text;
+    //! Is the cell's output hidden?
+    bool hidden = false;
+    //! The remembered answers to Maxima's questions (code cells only), in order
+    std::vector<std::pair<wxString, wxString>> knownAnswers;
+    //! Does the cell answer Maxima's questions on its own (code cells only)?
+    bool autoAnswer = false;
+    //! Does the image cell contain an image?
+    bool hasImage = false;
+    //! An image cell's image file's extension, e.g. "png"; empty if it has none
+    wxString imageExtension;
+    //! An image cell's image file, as it is stored
+    wxMemoryBuffer image;
+    //! The cells folded into this one (headings only)
+    std::vector<WXMCell> folded;
+  };
+
+  //! What a .wxm file keeps of a cell and the cells folded into it
+  WXMCell ToWXMCell(GroupCell *cell);
+
+  //! A cell and the ones folded into it, as text in a .wxm file
+  wxString CellToWXM(const WXMCell &cell);
+
+/*! A whole .wxm file made of these cells
+
+  What Worksheet::ExportToWXM() writes: the header lines, the cells and the
+  lines at the end, with "\n" line endings.
+*/
+  wxString DocumentToWXM(const std::vector<WXMCell> &cells);
+
 /*! Convert a given cell to its wxm representation.
  * \param wxm
  * - true: We mean to export to a .wxm file.
@@ -119,6 +162,10 @@ namespace Format
   extern const wxString CreatedWithLine;
 //! What every version's CreatedWithLine starts with
   extern const wxString CreatedWithLinePrefix;
+  //! The next to last line of a .wxm file
+  extern const wxString EndOfFileComment;
+  //! The last line of a .wxm file: Maxima aborts on loading a file that ends in a comment
+  extern const wxString EndOfFileString;
   extern const wxString m_emptyString;
 
 }; // namespace Format

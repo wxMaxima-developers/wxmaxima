@@ -5,7 +5,13 @@
 # merge does not run merge drivers, so resolve NEWS conflicts locally.
 NEWS.md merge=union
 
-*.wxmx binary
+# A .wxmx is a zip file: never touch its line endings, never merge it. Its
+# diff goes through the "wxmx" driver, which shows its cells as .wxm text if
+# the user has told git how to get that, once:
+#   git config --global diff.wxmx.textconv "wxmaxima --print-wxm"
+# (see "Using wxMaxima with version control" in the manual). Without that
+# setting git still says "Binary files differ", as "binary" alone would.
+*.wxmx -text -merge diff=wxmx
 *.wxm linguist-language=maxima-session
 *.wxmx linguist-language=maxima-session
 art/*/*.h linguist-generated
