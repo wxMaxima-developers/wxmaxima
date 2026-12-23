@@ -41,7 +41,16 @@
 #include <wx/zipstrm.h>
 #include <wx/wfstream.h>
 #include <wx/bmpbndl.h>
+#include <optional>
 
+namespace wxm {
+/*! The resolution an image file states, in pixels per inch
+
+  std::nullopt if it states none, states it without a unit, or states one
+  below 10 or above 10000 ppi, which no real image has.
+*/
+std::optional<int> StatedResolution(const wxImage &image);
+} // namespace wxm
 
 /*! Manages an auto-scaling image
 

@@ -125,6 +125,32 @@ wxString CheckedExtension(const wxString &extension) {
 }
 } // namespace
 
+std::optional<int> wxm::StatedResolution(const wxImage &image) {
+  // The image handlers state it as ResolutionX/ResolutionY (PNG, BMP and
+  // TIFF in pixels per centimetre, JPEG usually per inch) with a unit; a
+  // file without a unit only states an aspect ratio.
+  if (!image.HasOption(wxIMAGE_OPTION_RESOLUTIONX) ||
+      !image.HasOption(wxIMAGE_OPTION_RESOLUTIONUNIT))
+    return std::nullopt;
+  double resolution = 0;
+  if (!image.GetOption(wxIMAGE_OPTION_RESOLUTIONX).ToCDouble(&resolution))
+    return std::nullopt;
+  switch (image.GetOptionInt(wxIMAGE_OPTION_RESOLUTIONUNIT)) {
+  case wxIMAGE_RESOLUTION_INCHES:
+    break;
+  case wxIMAGE_RESOLUTION_CM:
+    resolution *= 2.54;
+    break;
+  default:
+    return std::nullopt;
+  }
+  // Programs that don't care write 0 or 1; anything that tiny or this huge
+  // would make the image unusably large or small.
+  if ((resolution < 10) || (resolution > 10000))
+    return std::nullopt;
+  return static_cast<int>(std::lround(resolution));
+}
+
 Image::Image(Configuration *config) {
   m_configuration = config;
   InvalidBitmap();
@@ -163,6 +189,12 @@ Image::Image(Configuration *config, const wxMemoryBuffer &image, const wxString 
       {
         m_originalWidth = Image.GetWidth();
         m_originalHeight = Image.GetHeight();
+        // The resolution the image states, or else the screen's, as an image
+        // the user loaded from a file gets in LoadImage_Backgroundtask().
+        // This constructor reads the images of a .wxm; it used to leave m_ppi
+        // at its default of 72, which showed them 4/3 as large as the same
+        // image from a .wxmx on a 96 ppi screen.
+        m_ppi = wxm::StatedResolution(Image).value_or(m_configuration->GetPPI().x);
       }
       else
       {
@@ -1086,17 +1118,12 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
       if (Image.Ok()) {
         m_originalWidth = Image.GetWidth();
         m_originalHeight = Image.GetHeight();
-        if (Image.HasOption(wxS("wxIMAGE_OPTION_RESOLUTION"))) {
-          int resolution;
-          resolution = Image.GetOptionInt(wxS("wxIMAGE_OPTION_RESOLUTION"));
-          if (Image.HasOption(wxS("wxIMAGE_OPTION_RESOLUTIONUNIT"))) {
-            if (Image.GetOptionInt("wxIMAGE_OPTION_RESOLUTIONUNIT") ==
-                wxIMAGE_RESOLUTION_CM)
-              resolution *= 2.54;
-          }
-          if (resolution > 10)
-            m_ppi = resolution;
-        }
+        // A file Maxima made for us (remove) is a plot, which gnuplot's
+        // png and jpeg terminals mark as 96 ppi whatever size they were
+        // asked for: it stays at the screen's resolution, as it always was.
+        // A file the user chose is shown at the size it says it has.
+        if (!remove)
+          m_ppi = wxm::StatedResolution(Image).value_or(m_ppi);
       } else {
         const wxString errorMessage = errorAggregator.Messages();
         errorAggregator.Stop(); // so the message below reaches the log window

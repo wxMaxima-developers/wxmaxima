@@ -206,6 +206,7 @@ MathParser::MathParser(Configuration *cfg, AttachmentSource attachments)
       wxS("colnames"),
       wxS("oversized"),
       wxS("banding"),
+      wxS("wrapstrings"),
       wxS("line"),
       wxS("print"),
       wxS("mat"),
@@ -1383,6 +1384,9 @@ std::unique_ptr<Cell> MathParser::ParseTableTag(wxXmlNode *node, int depth) {
     else if (banding == wxS("false"))
       matrix->SetBanding(false);
   }
+  // wx_matrix()'s wrap option: wrap=false never wraps long strings.
+  if (node->GetAttribute(wxS("wrapstrings")) == wxS("false"))
+    matrix->SetWrapStrings(false);
   if (node->GetAttribute(wxS("bracketParens")) == wxS("true"))
     matrix->BracketParens();
   else if (node->GetAttribute(wxS("angledParens")) == wxS("true"))

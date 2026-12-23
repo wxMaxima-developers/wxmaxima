@@ -84,6 +84,7 @@
 #include "UiLanguages.h"
 #include "examples/CASvsProgrammingLanguage.h"
 #include "examples/diffEquations.h"
+#include "WorksheetText.h"
 #include "examples/draw2d.h"
 #include "examples/displaying3DCurves.h"
 #include "examples/fastListAccess.h"
@@ -201,6 +202,15 @@ int main(int argc, char *argv[]) {
     if (skillExit >= 0)
       return skillExit;
   }
+  // --print-wxm and --textdiff run before anything is initialised, so that
+  // they work without a display (see WorksheetText.h).
+  {
+    std::vector<wxString> args;
+    for (int i = 0; i < argc; i++)
+      args.emplace_back(argv[i]);
+    if (const auto exitCode = wxm::worksheettext::RunIfRequested(args))
+      return *exitCode;
+  }
   // Fails if the GUI can't be initialized, e.g. without a display. wxWidgets
   // has said why by then; there is no wxTheApp to run.
   if (!wxEntryStart(argc, argv))
@@ -249,6 +259,25 @@ int WINAPI WinMain(_In_ HINSTANCE hI, _In_opt_ HINSTANCE hPrevI, _In_ LPSTR lpCm
       // A GUI-subsystem program has no stdout of its own
       RedirectStdioToParent();
       return wxm::RunPrintSkillIfRequested(args);
+    }
+  }
+  // --print-wxm and --textdiff run before anything is initialised (see
+  // WorksheetText.h). Their output goes to --output, a file: whether a
+  // GUI-subsystem program's standard output reaches whoever reads it is
+  // anything but certain (see the wxmaxima-packaging skill), which is why
+  // wxmaxima-cli.exe passes one and copies it to its own standard output.
+  {
+    int argc = 0;
+    std::vector<wxString> args;
+    if (LPWSTR *argvW = CommandLineToArgvW(GetCommandLineW(), &argc)) {
+      for (int i = 0; i < argc; i++)
+        args.emplace_back(argvW[i]);
+      LocalFree(argvW);
+    }
+    if (wxm::worksheettext::IsRequested(args)) {
+      RedirectStdioToParent();
+      if (const auto exitCode = wxm::worksheettext::RunIfRequested(args))
+        return *exitCode;
     }
   }
   // Fails if the GUI can't be initialized, e.g. without a display. wxWidgets
@@ -926,8 +955,8 @@ bool MyApp::OnInit() {
     for (const auto &file : cmdLine.exports)
       if (!wxm::ExportFormatFromFileName(file)) {
         wxMessageOutput::Get()->Printf(
-          _("--export: the name of %s has to end in .html, .tex, .typ, .pdf "
-            "or .mac.\n"),
+          _("--export: the name of %s has to end in .html, .tex, .typ, .pdf, "
+            ".mac, .wxm or .wxmx.\n"),
           file);
         exit(wxMaxima::EXIT_EXPORT_FAILED);
       }

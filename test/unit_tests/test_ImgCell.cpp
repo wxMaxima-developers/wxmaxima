@@ -27,6 +27,7 @@
 #include <wx/file.h>
 #include <wx/filename.h>
 #include <wx/zstream.h>
+#include <wx/imagjpeg.h>
 #include <algorithm>
 
 #include "test_ImgCell.h"
@@ -81,6 +82,105 @@ SCENARIO("RTF Output represents the image") {
       }
     }
   }
+}
+
+// The images of a .wxm are made from their data, not loaded from a file;
+// that constructor used to keep Image's default of 72 ppi, which showed them
+// larger than the same image read from a .wxmx.
+SCENARIO("An image made from data has the resolution an image from a file has") {
+  Configuration config;
+  wxMemoryBuffer data;
+  data.AppendData(wxmaxima_art_wxmac_doc_png, wxmaxima_art_wxmac_doc_png_size);
+  const wxString file = wxFileName::CreateTempFileName(wxS("wxmppi")) + wxS(".png");
+  {
+    wxFile out(file, wxFile::write);
+    REQUIRE(out.Write(data.GetData(), data.GetDataLen()) == data.GetDataLen());
+  }
+  // Both ways a 72 would show: as the default, and as what the stub's screen
+  // has. So the screen is made to report something else.
+  g_stubPPI = 123;
+  Image fromData(&config, data, wxS("png"));
+  Image fromFile(&config, file, AttachmentSource(), false);
+  CHECK(fromData.GetPPI() == 123);
+  CHECK(fromData.GetPPI() == fromFile.GetPPI());
+  g_stubPPI = 72;
+  wxRemoveFile(file);
+}
+
+namespace {
+//! A small image that states this resolution, in this format
+wxMemoryBuffer ImageWithResolution(wxBitmapType type, double resolution,
+                                   wxImageResolution unit) {
+  wxImage image(4, 3);
+  if (unit != wxIMAGE_RESOLUTION_NONE) {
+    image.SetOption(wxIMAGE_OPTION_RESOLUTIONUNIT, unit);
+    image.SetOption(wxIMAGE_OPTION_RESOLUTIONX, wxString::FromCDouble(resolution));
+    image.SetOption(wxIMAGE_OPTION_RESOLUTIONY, wxString::FromCDouble(resolution));
+  }
+  wxMemoryOutputStream out;
+  REQUIRE(image.SaveFile(out, type));
+  wxMemoryBuffer data;
+  data.AppendData(out.GetOutputStreamBuffer()->GetBufferStart(),
+                  out.GetOutputStreamBuffer()->GetBufferSize());
+  return data;
+}
+
+//! Writes data to a new temporary file
+wxString TemporaryFile(const wxMemoryBuffer &data, const wxString &extension) {
+  const wxString file = wxFileName::CreateTempFileName(wxS("wxmppi")) + extension;
+  wxFile out(file, wxFile::write);
+  REQUIRE(out.Write(data.GetData(), data.GetDataLen()) == data.GetDataLen());
+  return file;
+}
+} // namespace
+
+SCENARIO("An image is shown at the resolution its file states") {
+  if (!wxImage::FindHandler(wxBITMAP_TYPE_JPEG))
+    wxImage::AddHandler(new wxJPEGHandler);
+  Configuration config;
+  g_stubPPI = 123;
+  WHEN("a PNG states 300 ppi") {
+    // PNG keeps pixels per metre, which arrive here per centimetre
+    const auto png = ImageWithResolution(wxBITMAP_TYPE_PNG, 300 / 2.54,
+                                         wxIMAGE_RESOLUTION_CM);
+    THEN("an image made from its data (a .wxm's) has 300 ppi") {
+      CHECK(Image(&config, png, wxS("png")).GetPPI() == 300);
+    }
+    AND_THEN("so has one the user loads from a file") {
+      const wxString file = TemporaryFile(png, wxS(".png"));
+      CHECK(Image(&config, file, AttachmentSource(), false).GetPPI() == 300);
+      wxRemoveFile(file);
+    }
+    AND_THEN("a plot Maxima made keeps the screen's resolution") {
+      // gnuplot's png terminal says 96 ppi whatever size it was asked for;
+      // the file is deleted once read, as a plot's temporary file is.
+      const wxString file = TemporaryFile(png, wxS(".png"));
+      CHECK(Image(&config, file, AttachmentSource(), true).GetPPI() == 123);
+      wxRemoveFile(file);
+    }
+  }
+  WHEN("a JPEG states 200 ppi, per inch") {
+    const auto jpeg = ImageWithResolution(wxBITMAP_TYPE_JPEG, 200,
+                                          wxIMAGE_RESOLUTION_INCHES);
+    THEN("it has 200 ppi") {
+      CHECK(Image(&config, jpeg, wxS("jpg")).GetPPI() == 200);
+    }
+  }
+  WHEN("an image states no resolution") {
+    const auto png = ImageWithResolution(wxBITMAP_TYPE_PNG, 0, wxIMAGE_RESOLUTION_NONE);
+    THEN("it has the screen's") {
+      CHECK(Image(&config, png, wxS("png")).GetPPI() == 123);
+    }
+  }
+  WHEN("an image states a nonsensical resolution") {
+    const auto tiny = ImageWithResolution(wxBITMAP_TYPE_JPEG, 1, wxIMAGE_RESOLUTION_INCHES);
+    const auto huge = ImageWithResolution(wxBITMAP_TYPE_PNG, 100000, wxIMAGE_RESOLUTION_CM);
+    THEN("it has the screen's") {
+      CHECK(Image(&config, tiny, wxS("jpg")).GetPPI() == 123);
+      CHECK(Image(&config, huge, wxS("png")).GetPPI() == 123);
+    }
+  }
+  g_stubPPI = 72;
 }
 
 // AnimationCell::ToRTF() used to write the hex digits through a wxStringBuffer

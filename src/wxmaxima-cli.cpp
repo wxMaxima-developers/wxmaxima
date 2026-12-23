@@ -258,6 +258,65 @@ BOOL WINAPI CtrlHandler(DWORD ctrlType) {
   }
 }
 
+/*! Does the argument tail contain this option as an argument of its own?
+
+  Good enough to tell whether --print-wxm, --textdiff or --output were asked
+  for: an option is a whole argument, so it is surrounded by blanks, quotes
+  or the ends of the command line.
+*/
+bool HasOption(const wchar_t *tail, const wchar_t *option) {
+  const size_t length = wcslen(option);
+  for (const wchar_t *p = wcsstr(tail, option); p; p = wcsstr(p + 1, option)) {
+    const bool startsArgument = (p == tail) || (p[-1] == L' ') ||
+      (p[-1] == L'\t') || (p[-1] == L'"');
+    const wchar_t after = p[length];
+    const bool endsArgument = (after == L'\0') || (after == L' ') ||
+      (after == L'\t') || (after == L'"') || (after == L'=');
+    if (startsArgument && endsArgument)
+      return true;
+  }
+  return false;
+}
+
+//! A new, empty temporary file for wxmaxima.exe's output; empty on failure
+std::wstring TemporaryOutputFile() {
+  wchar_t dir[MAX_PATH + 1]; // flawfinder: ignore -- bounded by the call below
+  const DWORD dirLength = GetTempPathW(MAX_PATH + 1, dir);
+  if ((dirLength == 0) || (dirLength > MAX_PATH))
+    return std::wstring();
+  wchar_t file[MAX_PATH]; // flawfinder: ignore -- GetTempFileNameW() writes at most MAX_PATH
+  if (GetTempFileNameW(dir, L"wxm", 0, file) == 0)
+    return std::wstring();
+  return file;
+}
+
+//! Copies a file to our standard output; false if that failed
+bool CopyFileToStdout(const std::wstring &file) {
+  HANDLE in = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (in == INVALID_HANDLE_VALUE)
+    return false;
+  HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+  bool ok = true;
+  static char buffer[65536]; // flawfinder: ignore -- ReadFile() is bounded by sizeof(buffer)
+  for (;;) {
+    DWORD bytesRead = 0;
+    if (!ReadFile(in, buffer, sizeof(buffer), &bytesRead, nullptr)) {
+      ok = false;
+      break;
+    }
+    if (bytesRead == 0)
+      break;
+    DWORD written = 0;
+    if (!WriteFile(out, buffer, bytesRead, &written, nullptr) || (written != bytesRead)) {
+      ok = false;
+      break;
+    }
+  }
+  CloseHandle(in);
+  return ok;
+}
+
 } // namespace
 
 // Plain main(), not wmain(): the command line is read through
@@ -299,6 +358,21 @@ int main() {
 
   std::wstring cmd = L"\"" + exe + L"\"";
   const wchar_t *tail = ArgumentTail();
+
+  // --print-wxm and --textdiff print text for programs like git to read.
+  // Whether what a GUI-subsystem wxmaxima.exe writes to its standard output
+  // reaches the pipe we hand it is the one thing nobody has managed to make
+  // reliable (see the wxmaxima-packaging skill). A file always works: so it
+  // writes to one (--output, placed before every other argument so that a
+  // "--" among them can't make it a file name), which we copy to our own
+  // standard output once it is done.
+  std::wstring outputFile;
+  if ((HasOption(tail, L"--print-wxm") || HasOption(tail, L"--textdiff")) &&
+      !HasOption(tail, L"--output")) {
+    outputFile = TemporaryOutputFile();
+    if (!outputFile.empty())
+      cmd += L" --output \"" + outputFile + L"\"";
+  }
   if (*tail != L'\0') {
     cmd += L' ';
     cmd += tail;
@@ -364,5 +438,10 @@ int main() {
   GetExitCodeProcess(pi.hProcess, &exitCode);
   CloseHandle(pi.hProcess);
   CliDebugLog(L"child exited with code " + std::to_wstring(exitCode));
+  if (!outputFile.empty()) {
+    if (!CopyFileToStdout(outputFile) && (exitCode == 0))
+      exitCode = 2;
+    DeleteFileW(outputFile.c_str());
+  }
   return static_cast<int>(exitCode);
 }

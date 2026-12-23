@@ -114,6 +114,23 @@ public:
   void SetTextContinuation(bool continuation);
   bool IsTextContinuation() const override { return m_textContinuation; }
 
+  /*! Show the text exactly as it was given
+
+    Without this a cell replaces some texts by symbols as it displays them:
+    "inf" by ∞, "->" by an arrow, "not" by ¬, ... A line of a string a
+    MatrCell wrapped (see MatrCell::WrapStrings()) is a piece of text that was
+    displayed already, and a line that happens to read "not" must stay
+    "not".
+  */
+  void ShowVerbatim();
+
+  /*! How wide this cell would be if it held only this text, padding included
+
+    Measured the way Recalculate() measures the cell's own text, in the font
+    of the last layout, so the cell must have been laid out before.
+  */
+  wxCoord WidthOfText(const wxString &text) const;
+
   /*! The link drawn at point, if any (GH #2396).
 
     A string Maxima prints -- print("See https://...") or an error message
@@ -276,6 +293,8 @@ protected:
   mutable bool m_hasLinks : 1 = false;
   //! Does this cell continue the text of the cell before it? See SetTextContinuation().
   bool m_textContinuation : 1 = false;
+  //! Is the text displayed exactly as it is? See ShowVerbatim().
+  bool m_verbatim : 1 = false;
 
   //! The space left of the text: none if we continue the cell before us.
   wxCoord LeftPadding() const;

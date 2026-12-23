@@ -344,6 +344,27 @@ SCENARIO("A matrix a bit too wide for the page is shrunk to fit it") {
   CHECK(matr->ElidedColumns() == 0);
 }
 
+SCENARIO("A table with long strings is wrapped to the page, not shrunk or split") {
+  const wxSize page(600, 100000);
+  OnPaper paper(page);
+  const wxString comment =
+    wxS("A long comment that is much wider than the page it is printed on, "
+        "so it has to be wrapped onto several lines to fit");
+  wxString xml = wxS("<mth><lbl altCopy=\"%o1\">(%o1) </lbl>"
+                     "<tb roundedParens=\"true\" oversized=\"full\">");
+  for (int row = 0; row < 3; row++)
+    xml += wxString::Format(wxS("<mtr><mtd><mn>%i</mn></mtd><mtd><st>"), row) +
+      comment + wxS("</st></mtd></mtr>");
+  xml += wxS("</tb></mth>");
+  auto group = GroupWithOutput(xml);
+  Layout(group.get());
+  MatrCell *matr = TheMatrix(group.get());
+  CHECK(matr->WrappedLineCount(0, 1) > 1);
+  CHECK(matr->GetPaperScale() == 1);
+  CHECK(matr->GetPaperColumnBlocks() <= 1);
+  CHECK(group->GetOutputRect().GetRight() <= page.x);
+}
+
 SCENARIO("A matrix far too wide for the page is split into blocks of columns") {
   const wxSize page(600, 100000);
   OnPaper paper(page);
