@@ -5,6 +5,23 @@
 - A `--batch` or `--export` run no longer takes the keyboard focus: its window
   is shown without being activated, so typing elsewhere carries on. It comes
   to the front only if the run stops on a Maxima error and waits for the user.
+- A plot made from a lot of data could freeze the worksheet for seconds: laying
+  out a new plot waited until its gnuplot source and data had been compressed
+  for saving. It no longer waits, compressing is several times faster, and
+  re-evaluating a plot stops the compression of the old one at once.
+- The "memory limit per plot" for the gnuplot files saved with a worksheet had
+  been ignored since 2023, so every plot's data was kept however big it was.
+  It is applied again, now to source and data together, and its default is
+  4 MB instead of 12 (a setting saved by older versions isn't carried over).
+- On MS Windows wxMaxima could stop drawing anything: the worksheet wasn't
+  repainted any more, its scrollbars didn't react and the menus opened as
+  narrow white boxes. Each click, and dragging a selection even more, used up
+  more of the 10000 drawing resources Windows allows a program, as the cache
+  of measured text sizes kept a font of its own in each of its entries.
+- Cells copied from a dark worksheet and pasted into Inkscape had a black
+  bar where the cell bracket is, and their text was light grey. Copied and
+  exported cells (SVG, EMF, bitmap, the HTML export's equation images) are
+  now drawn in the light colours, as printing is, and without the bar.
 - The tint that marks the statement Maxima is evaluating could stay on a cell
   after Maxima had stopped working on it: after Maxima was restarted or had
   exited, or once the status bar had found Maxima idle, the cell wasn't

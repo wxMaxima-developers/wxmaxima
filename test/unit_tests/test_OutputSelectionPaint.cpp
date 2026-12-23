@@ -46,6 +46,10 @@
 #include "cells/TextCell.h"
 #include "worksheet/Worksheet.h"
 
+#ifdef __WXMSW__
+#include <windows.h>
+#endif
+
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 
@@ -122,6 +126,19 @@ double SelectionColouredShare(const wxImage &image, wxRect rect) {
         ++matches;
   return static_cast<double>(matches) /
     (static_cast<double>(rect.GetWidth()) * rect.GetHeight());
+}
+
+/* How many GDI and USER objects (bitmaps, DCs, fonts, ... and windows, menus,
+   cursors, ...) the process holds. Windows allows each process 10000 of
+   either; once one is used up nothing can be drawn any more, menus included.
+   Elsewhere there is no such limit, and this returns zeros. */
+std::pair<long, long> GuiResources() {
+#ifdef __WXMSW__
+  return {static_cast<long>(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS)),
+          static_cast<long>(GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS))};
+#else
+  return {0, 0};
+#endif
 }
 } // namespace
 
@@ -227,6 +244,131 @@ SCENARIO("Output appended to a cell belongs to that cell") {
     THEN("the selection is highlighted") {
       CHECK(SelectionColouredShare(PaintedWorksheet(), selected) > 0.3);
     }
+  }
+  g_ws->ClearDocument();
+}
+
+// Gunter, on MS Windows: after selecting part of two warnings, copying it and
+// clicking elsewhere the selection stayed drawn, the scrollbars and menus were
+// dead and white: the process's GDI objects had reached Windows' limit of
+// 10000. They climbed by a few for every click, quickly while dragging a
+// selection and when a matrix with scrollbars came into view, but not while
+// merely scrolling, and dropped to about 500 at once now and then. The cause
+// was the text size cache keeping a font -- on MS Windows, a GDI font handle --
+// in each of its up to 20000 entries (see wxm::TextExtentCache). Each step
+// below is repeated, and how many GDI objects it left behind is reported.
+SCENARIO("Repainting, clicking, dragging and resizing don't pile up GDI objects") {
+  g_ws->ClearDocument();
+  wxString xml;
+  for (int i = 0; i < 30; i++)
+    xml += wxString::Format(
+      wxS("<t type=\"warning\">warning: </t>"
+          "<t type=\"warning\" continuation=\"true\">encountered </t>"
+          "<t type=\"warning\" continuation=\"true\">undefined </t>"
+          "<t type=\"warning\" continuation=\"true\">variable </t>"
+          "<t type=\"warning\" continuation=\"true\">x%i </t>"
+          "<t type=\"warning\" continuation=\"true\">in </t>"
+          "<t type=\"warning\" continuation=\"true\">translation.</t>"), i);
+  GroupCell *group = ShowOutput(xml);
+  // A matrix too wide for the window, with scrollbars of its own
+  const auto oldMode = g_cfg->GetOversizedMatrices();
+  g_cfg->SetOversizedMatrices(Configuration::OversizedMatrices::scroll);
+  wxString matrix = wxS("<mth><tb roundedParens=\"true\">");
+  for (int r = 0; r < 40; r++) {
+    matrix += wxS("<mtr>");
+    for (int c = 0; c < 40; c++)
+      matrix += wxString::Format(wxS("<mtd><mn>%i</mn></mtd>"), 100000 + r * 1000 + c);
+    matrix += wxS("</mtr>");
+  }
+  matrix += wxS("</tb></mth>");
+  auto matrixGroup = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("m;"));
+  GroupCell *matrixCell = matrixGroup.get();
+  {
+    MathParser parser(g_cfg);
+    parser.SetGroup(matrixCell);
+    matrixCell->AppendOutput(parser.ParseLine(matrix));
+  }
+  g_ws->InsertGroupCells(std::move(matrixGroup), group, nullptr);
+  g_ws->RequestRecalculation();
+  g_ws->RecalculateIfNeeded();
+  PaintedWorksheet();
+
+  std::vector<TextCell *> pieces;
+  for (Cell &cell : OnDrawList(group->GetLabel()))
+    if (auto *text = dynamic_cast<TextCell *>(&cell))
+      if (text->GetTextStyle() == TS_WARNING)
+        pieces.push_back(text);
+  REQUIRE(pieces.size() > 20);
+
+  int unit = 1;
+  g_ws->GetScrollPixelsPerUnit(nullptr, &unit);
+  unit = std::max(unit, 1);
+  const auto scrollTo = [unit](wxCoord y) { g_ws->Scroll(0, std::max(y, 0) / unit); };
+
+  // Runs one step a number of times, after a few rounds that may fill caches
+  // meant to stay, and returns how many GDI objects the rounds left behind.
+  const auto leftBehind = [](const char *what, auto step) {
+    for (int i = 0; i < 5; i++)
+      step(i);
+    const auto before = GuiResources();
+    for (int i = 5; i < 45; i++)
+      step(i);
+    const auto after = GuiResources();
+    WARN(what << ": GDI objects " << before.first << " -> " << after.first
+         << ", USER objects " << before.second << " -> " << after.second);
+    return std::make_pair(after.first - before.first, after.second - before.second);
+  };
+
+  const auto repaint = leftBehind("repainting", [](int) { PaintedWorksheet(); });
+  const auto scrolling = leftBehind("scrolling over text", [&](int i) {
+    scrollTo((i % 2) ? pieces[10]->GetRect().GetTop() : 0);
+    PaintedWorksheet();
+  });
+  const auto dragging = leftBehind("selecting part of the warnings and copying it", [&](int i) {
+    scrollTo(0);
+    TextCell *from = pieces[1];
+    TextCell *to = pieces[2 + i % 8];
+    const wxRect fromRect = from->GetRect();
+    const wxRect toRect = to->GetRect();
+    g_ws->SelectOutputRect(group,
+                           wxPoint(from->CharacterX(2), fromRect.GetTop() + fromRect.GetHeight() / 2),
+                           wxPoint(to->CharacterX(1 + i % 3), toRect.GetTop() + toRect.GetHeight() / 2));
+    REQUIRE(g_ws->GetDocumentCellPointers().GetSelectedText().has_value());
+    PaintedWorksheet();
+    REQUIRE(g_ws->Copy());
+    // ...and clicking elsewhere removes the selection, and its highlight
+    g_ws->ClearSelection();
+    g_ws->RequestRedraw();
+    CHECK(SelectionColouredShare(PaintedWorksheet(), fromRect) < 0.05);
+  });
+  const auto clicking = leftBehind("clicking into the input", [&](int i) {
+    scrollTo(0);
+    EditorCell *input = group->GetEditable();
+    g_ws->SetActiveCell(input);
+    const wxRect rect = input->GetRect();
+    input->SelectPointText(wxPoint(rect.GetLeft() + 2 + i % 5, rect.GetTop() + rect.GetHeight() / 2));
+    PaintedWorksheet();
+    g_ws->SetActiveCell(nullptr);
+    PaintedWorksheet();
+  });
+  const auto matrixInView = leftBehind("scrolling a scrolled matrix into view", [&](int i) {
+    scrollTo((i % 2) ? matrixCell->GetRect().GetTop() : 0);
+    PaintedWorksheet();
+  });
+  const auto resizing = leftBehind("resizing the window", [&](int i) {
+    g_frame->SetSize(wxSize(500 + 20 * (i % 5), 350 + 20 * (i % 3)));
+    g_ws->UpdateConfigurationClientSize();
+    g_ws->RequestRecalculation();
+    PaintedWorksheet();
+  });
+  g_frame->SetSize(wxSize(600, 400));
+  g_ws->UpdateConfigurationClientSize();
+  g_cfg->SetOversizedMatrices(oldMode);
+
+  // 40 rounds each: an object left behind every round shows.
+  for (const auto &[gdi, user] : {repaint, scrolling, dragging, clicking, matrixInView, resizing}) {
+    CHECK(gdi < 20);
+    CHECK(user < 20);
   }
   g_ws->ClearDocument();
 }

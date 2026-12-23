@@ -39,6 +39,8 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <functional>
 #include <wx/log.h>
@@ -243,6 +245,8 @@ Image::Image(Configuration *config, const Image &image) {
   // source may be run without asking doesn't change by copying it.
   m_gnuplotSource_Compressed = image.m_gnuplotSource_Compressed;
   m_gnuplotData_Compressed = image.m_gnuplotData_Compressed;
+  // Without a copy of the original's files the copy can't write any
+  m_hasGnuplotSource = m_gnuplotSource_Compressed.GetDataLen() > 20;
   m_gnuplotSourceName = image.m_gnuplotSourceName;
   m_gnuplotDataName = image.m_gnuplotDataName;
   m_gnuplotSource = m_gnuplotSourceName;
@@ -365,57 +369,164 @@ void Image::GnuplotSource(const wxString& gnuplotFilename, const wxString& dataF
   // Maxima's output names files on disk; a worksheet names its attachments
   m_gnuplotFromWorksheet = !attachments.IsEmpty();
   m_gnuplotFilesAreOurs = false;
+  m_gnuplotSource_Compressed.Clear();
+  m_gnuplotData_Compressed.Clear();
+  // While Maxima's files exist the plot can be popped out, whether or not we
+  // keep a copy for the worksheet file.
+  m_hasGnuplotSource = !m_gnuplotFromWorksheet && wxFileExists(gnuplotFilename);
+
+  const std::size_t limit = GnuplotSizeLimit(m_configuration);
+  if (!m_gnuplotFromWorksheet) {
+    // Asking the file system is cheap, unlike reading and compressing a file
+    // too big to keep: plot2d writes all its data into the gnuplot source.
+    const auto fileSize = [](const wxString &file) -> std::size_t {
+      if (file.IsEmpty() || !wxFileExists(file))
+        return 0;
+      const wxULongLong size = wxFileName::GetSize(file);
+      return (size == wxInvalidSize) ? 0 : static_cast<std::size_t>(size.GetValue());
+    };
+    const std::size_t size = fileSize(gnuplotFilename) + fileSize(dataFilename);
+    if (size > limit) {
+      wxLogMessage(_("The gnuplot source of a plot is %.1f MB, more than the %.1f MB "
+                     "per plot that are kept: it is not saved with the worksheet."),
+                   size / 1e6, limit / 1e6);
+      return;
+    }
+  }
   // Loading/compressing the gnuplot source and data is low priority: it is the
   // image bitmap (loaded at high priority) that the worksheet layout needs.
   if(m_configuration->UseThreads())
     m_loadGnuplotSourceTask = BackgroundQueue::Add(
       BackgroundTask::Priority::Low,
       [this, gnuplotFilename, dataFilename,
-       attachments](stop_token stopToken) mutable {
+       attachments, limit](stop_token stopToken) mutable {
         LoadGnuplotSource_Backgroundtask(stopToken,
                                          gnuplotFilename, dataFilename,
-                                         attachments);
+                                         attachments, limit);
       });
   else
     LoadGnuplotSource_Backgroundtask({},
-      m_gnuplotSource, m_gnuplotData, attachments);
+      m_gnuplotSource, m_gnuplotData, attachments, limit);
+}
+
+std::size_t Image::GnuplotSizeLimit(const Configuration *config) {
+  const long megabytes = config->MaxGnuplotMegabytes();
+  if (megabytes <= 0)
+    return 0;
+  return static_cast<std::size_t>(megabytes) * 1000 * 1000;
 }
 
 void Image::LoadGnuplotSource_Backgroundtask(
   const stop_token& stopToken,
-  const wxString& gnuplotFile, const wxString& dataFile, const AttachmentSource& attachments)
+  const wxString& gnuplotFile, const wxString& dataFile, const AttachmentSource& attachments,
+  std::size_t limit)
 {
   if (stopToken.stop_requested()) return;
+  std::string source;
+  std::string data;
   if(attachments.IsEmpty())
   {
-    {
-      wxFileInputStream source(gnuplotFile);
-      LoadGnuplotSource(&source);
-    }
-    if (stopToken.stop_requested()) return;
-    {
-      wxFileInputStream data(dataFile);
-      LoadGnuplotData(&data);
-    }
+    if (!ReadWholeFile(gnuplotFile, limit, stopToken, source))
+      return;
+    if (!dataFile.IsEmpty() &&
+        !ReadWholeFile(dataFile, limit - source.size(), stopToken, data))
+      return;
   }
   else
   {
-    {
-      const wxMemoryBuffer bytes = attachments.Read(gnuplotFile);
-      if (bytes.GetDataLen() > 0) {
-        wxMemoryInputStream source(bytes.GetData(), bytes.GetDataLen());
-        LoadGnuplotSource(&source);
-      }
-    }
-    if (stopToken.stop_requested()) return;
-    {
-      const wxMemoryBuffer bytes = attachments.Read(dataFile);
-      if (bytes.GetDataLen() > 0) {
-        wxMemoryInputStream data(bytes.GetData(), bytes.GetDataLen());
-        LoadGnuplotData(&data);
-      }
-    }
+    const wxMemoryBuffer sourceBytes = attachments.Read(gnuplotFile);
+    const wxMemoryBuffer dataBytes = attachments.Read(dataFile);
+    if (sourceBytes.GetDataLen() + dataBytes.GetDataLen() > limit)
+      return;
+    source.assign(static_cast<const char *>(sourceBytes.GetData()), sourceBytes.GetDataLen());
+    data.assign(static_cast<const char *>(dataBytes.GetData()), dataBytes.GetDataLen());
   }
+  // Compressed into buffers of our own first: a task that is stopped half-way
+  // leaves nothing half-done behind.
+  wxMemoryBuffer compressedSource;
+  wxMemoryBuffer compressedData;
+  if (!source.empty() &&
+      !CompressGnuplotFile(HideDataFileName(source), stopToken, compressedSource))
+    return;
+  if (!data.empty() && !CompressGnuplotFile(data, stopToken, compressedData))
+    return;
+  m_gnuplotSource_Compressed = std::move(compressedSource);
+  m_gnuplotData_Compressed = std::move(compressedData);
+  if (m_gnuplotSource_Compressed.GetDataLen() > 20)
+    m_hasGnuplotSource = true;
+}
+
+bool Image::ReadWholeFile(const wxString &file, std::size_t limit,
+                          const stop_token &stopToken, std::string &contents) {
+  contents.clear();
+  wxFileInputStream in(file);
+  if (!in.IsOk())
+    return true;
+  std::vector<char> buf(1 << 16);
+  while (in.CanRead()) {
+    if (stopToken.stop_requested())
+      return false;
+    in.Read(buf.data(), buf.size());
+    contents.append(buf.data(), in.LastRead());
+    // The file may have grown since its size was checked
+    if (contents.size() > limit)
+      return false;
+  }
+  return true;
+}
+
+std::string Image::HideDataFileName(const std::string &source) {
+  // A RegEx that matches the name of the data file: WriteGnuplotFiles() puts
+  // the name of the data file it writes in its place.
+  static const char marker[] = "maxout_";
+  if (source.find(marker) == std::string::npos)
+    return source;
+  wxRegEx replaceDataFileName(wxS("'[^']*maxout_[^']*_[_0-9]*\\.data'"));
+  std::string result;
+  result.reserve(source.size());
+  std::size_t pos = 0;
+  while (pos < source.size()) {
+    std::size_t end = source.find('\n', pos);
+    end = (end == std::string::npos) ? source.size() : end + 1;
+    // The regex is slow, and lines of data, of which there may be a million,
+    // never name the data file.
+    if (std::string_view(source).substr(pos, end - pos).find(marker) != std::string_view::npos) {
+      wxString line = wxString::FromUTF8(source.data() + pos, end - pos);
+      if (replaceDataFileName.Matches(line)) {
+        replaceDataFileName.Replace(&line, wxS("'<DATAFILENAME>'"));
+        result += line.utf8_string();
+        pos = end;
+        continue;
+      }
+    }
+    result.append(source, pos, end - pos);
+    pos = end;
+  }
+  return result;
+}
+
+bool Image::CompressGnuplotFile(const std::string &contents, const stop_token &stopToken,
+                                wxMemoryBuffer &compressed) {
+  wxMemoryOutputStream mstream;
+  const int zlib_flags =
+    wxZlibOutputStream::CanHandleGZip() ? wxZLIB_GZIP : wxZLIB_ZLIB;
+  // The default level, not wxZ_BEST_COMPRESSION: on plot data the best one
+  // took six times as long for 1.4% less.
+  wxZlibOutputStream zstream(mstream, wxZ_DEFAULT_COMPRESSION, zlib_flags);
+  constexpr std::size_t chunk = 1 << 16;
+  for (std::size_t pos = 0; pos < contents.size(); pos += chunk) {
+    // Destroying the image, or giving it new gnuplot files, mustn't wait for
+    // the rest of a long file to be compressed.
+    if (stopToken.stop_requested())
+      return false;
+    zstream.Write(contents.data() + pos, std::min(chunk, contents.size() - pos));
+  }
+  if (!zstream.Close())
+    return false;
+  compressed.Clear();
+  compressed.AppendData(mstream.GetOutputStreamBuffer()->GetBufferStart(),
+                        mstream.GetOutputStreamBuffer()->GetBufferSize());
+  return true;
 }
 
 void Image::CompressedGnuplotSource(wxString gnuplotFilename, wxString dataFilename,
@@ -431,6 +542,7 @@ void Image::CompressedGnuplotSource(wxString gnuplotFilename, wxString dataFilen
   // and else from nowhere.
   m_gnuplotFromWorksheet = true;
   m_gnuplotFilesAreOurs = false;
+  m_hasGnuplotSource = false;
   if(m_configuration->UseThreads())
     m_loadGnuplotSourceTask = BackgroundQueue::Add(
       BackgroundTask::Priority::Low,
@@ -453,86 +565,6 @@ void Image::CompressedGnuplotSource(wxString gnuplotFilename, wxString dataFilen
   m_gnuplotDataName = wxFileName(m_gnuplotData).GetFullName();
 }
 
-
-void Image::LoadGnuplotSource(
-  wxInputStream *source)
-{
-  // The gnuplot source of the image is cached in a compressed form:
-  //
-  // as it is text-only and contains many redundancies it will get way
-  // smaller this way.
-  if (source->IsOk()) {
-    wxTextInputStream textIn(*source, wxS('\t'),
-                             wxConvAuto(wxFONTENCODING_UTF8));
-
-    wxMemoryOutputStream mstream;
-    int zlib_flags;
-    if (wxZlibOutputStream::CanHandleGZip())
-      zlib_flags = wxZLIB_GZIP;
-    else
-      zlib_flags = wxZLIB_ZLIB;
-    wxZlibOutputStream zstream(mstream, wxZ_BEST_COMPRESSION, zlib_flags);
-    wxTextOutputStream textOut(zstream);
-    wxString line;
-
-    // A RegEx that matches the name of the data file (needed if we ever
-    // want to move a data file into the temp directory of a new computer
-    // that locates its temp data somewhere strange).
-    // TODO: Manipulates a variable that isn't used at all.
-    wxRegEx replaceDataFileName("'[^']*maxout_[^']*_[_0-9]*\\.data'");
-    // The IsOk() term matters: Eof() only reports wxSTREAM_EOF, so a stream
-    // stuck in a read-ERROR state never reaches Eof() and the loop would spin
-    // forever, growing the output by one "\n" per iteration.
-    while (source->IsOk() && !source->Eof()) {
-      line = textIn.ReadLine();
-      if (replaceDataFileName.Matches(line)) {
-        replaceDataFileName.Replace(&line, wxS("'<DATAFILENAME>'"));
-      }
-      textOut << line + wxS("\n");
-    }
-    textOut.Flush();
-    zstream.Close();
-
-    m_gnuplotSource_Compressed.Clear();
-    m_gnuplotSource_Compressed.AppendData(
-      mstream.GetOutputStreamBuffer()->GetBufferStart(),
-      mstream.GetOutputStreamBuffer()->GetBufferSize());
-  }
-}
-
-void Image::LoadGnuplotData(
-  wxInputStream *data)
-{
-  if (data->IsOk()) {
-    wxTextInputStream textIn(*data, wxS('\t'),
-                             wxConvAuto(wxFONTENCODING_UTF8));
-
-    wxMemoryOutputStream mstream;
-    int zlib_flags;
-    if (wxZlibOutputStream::CanHandleGZip())
-      zlib_flags = wxZLIB_GZIP;
-    else
-      zlib_flags = wxZLIB_ZLIB;
-    wxZlibOutputStream zstream(mstream, wxZ_BEST_COMPRESSION,
-                               zlib_flags);
-    wxTextOutputStream textOut(zstream);
-    wxString line;
-
-    // IsOk(): see LoadGnuplotSource - don't spin on a read error.
-    while (data->IsOk() && !data->Eof()) {
-      line = textIn.ReadLine();
-      textOut << line + wxS("\n");
-    }
-    textOut.Flush();
-    zstream.Close();
-
-    m_gnuplotData_Compressed.Clear();
-    m_gnuplotData_Compressed.AppendData(
-      mstream.GetOutputStreamBuffer()->GetBufferStart(),
-      mstream.GetOutputStreamBuffer()->GetBufferSize());
-  }
-}
-
 void Image::LoadCompressedGnuplotSource_Backgroundtask(
   const stop_token& stopToken,
   const wxString& sourcefile,
@@ -549,6 +581,8 @@ void Image::LoadCompressedGnuplotSource_Backgroundtask(
   if (stopToken.stop_requested()) return;
   // Read the gnuplot data
   m_gnuplotData_Compressed = attachments.Read(datafile);
+  if (m_gnuplotSource_Compressed.GetDataLen() > 20)
+    m_hasGnuplotSource = true;
 }
 
 const wxMemoryBuffer Image::GetCompressedGnuplotSource()
@@ -1162,10 +1196,11 @@ wxSize Image::LimitedSize(double width, double height, bool paper) {
 }
 
 void Image::Recalculate(double scale) {
+  // Only the bitmap's size matters here. Not waiting for the gnuplot source
+  // too, which is compressed in the background: that took seconds for a
+  // plot with a lot of data, and the worksheet stood still meanwhile.
   if(m_loadImageTask)
     m_loadImageTask->Wait();
-  if(m_loadGnuplotSourceTask)
-    m_loadGnuplotSourceTask->Wait();
   wxCoord width = m_originalWidth;
   wxCoord height = m_originalHeight;
 

@@ -82,6 +82,7 @@
 
 #include <wx/app.h>
 #include <wx/bitmap.h>
+#include <wx/config.h>
 #include <wx/dataobj.h>
 #include <wx/dcmemory.h>
 #include <wx/dir.h>
@@ -1136,4 +1137,54 @@ int main(int argc, char **argv) {
   wxFileName::Rmdir(privateTmp, wxPATH_RMDIR_RECURSIVE);
   wxEntryCleanup();
   return result;
+}
+
+/*! The SVG of copied cells is the same in dark mode as in light mode.
+
+  Pasting whole cells into Inkscape from a dark worksheet showed a black bar
+  where the cell bracket is: GroupCell::DrawBracket() erased the bracket
+  column with the document background, which on a fresh SVG is no erasing but
+  a dark rectangle. And as the SVG has no background of its own, its text was
+  light grey on nothing. The exports now always draw with the light style set
+  (as printing does) and don't erase the bracket column.
+
+  The exporters read the appearance from the config file, not from the
+  worksheet's configuration, so this sets both.
+*/
+SCENARIO("Copied cells look the same in a dark worksheet as in a light one") {
+  BuildDocumentOnce();
+  wxConfigBase *const config = wxConfig::Get();
+  const auto oldAppearance = g_cfg->GetAppearance();
+  const auto svgOfFirstCell = [config](Configuration::Appearance appearance) {
+    config->Write(wxS("appearance"), static_cast<long>(appearance));
+    g_cfg->SetAppearance(appearance);
+    g_ws->SetSelection(g_ws->GetTree(), g_ws->GetTree());
+    std::unique_ptr<wxDataObject> data = g_ws->CreateCellsDataObject();
+    REQUIRE(data);
+    return GetData(*data, kSvgFormat);
+  };
+
+  const std::string light = svgOfFirstCell(Configuration::Appearance::light);
+  const std::string dark = svgOfFirstCell(Configuration::Appearance::dark);
+  const wxString darkBackground =
+    g_cfg->GetStyle(TS_DOCUMENT_BACKGROUND)->GetColor().GetAsString(wxC2S_HTML_SYNTAX);
+  const wxString darkText =
+    g_cfg->GetStyle(TS_TEXT)->GetColor().GetAsString(wxC2S_HTML_SYNTAX);
+  g_cfg->SetAppearance(oldAppearance);
+  config->DeleteEntry(wxS("appearance"));
+  g_ws->ClearSelection();
+
+  INFO(dark);
+  REQUIRE(dark.find("<svg") != std::string::npos);
+  THEN("nothing is drawn in the dark style set's colours") {
+    CHECK(dark.find(darkBackground.ToStdString()) == std::string::npos);
+    CHECK(dark.find(darkText.ToStdString()) == std::string::npos);
+  }
+  THEN("no rectangle is drawn into the cell bracket's column") {
+    CHECK(dark.find("<rect") == std::string::npos);
+    CHECK(light.find("<rect") == std::string::npos);
+  }
+  THEN("it is the SVG a light worksheet gives") {
+    CHECK(dark == light);
+  }
 }
