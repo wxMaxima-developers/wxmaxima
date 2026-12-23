@@ -328,6 +328,14 @@
 
 ## New
 
+- A matrix used as a table -- numbers, names and long strings -- that is too
+  wide for the window or the page now wraps its long strings, the way a web
+  browser lays out a table: every column gets at least its longest word, and
+  the rest of the room goes to the columns with the most text. Only if even
+  that doesn't fit are columns left out, scrolled or (on paper) shrunk as
+  before. Copying, saving and exporting still give the unbroken strings.
+  `wx_matrix(..., wrap=false)` keeps one matrix's strings on one line.
+
 - Advice for AI assistants on writing good Maxima: keep the numeric inputs in
   a list of equations, derive with equations, and put the numbers in with
   `subst()` only as the last step, so the worksheet shows how its results

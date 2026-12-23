@@ -1241,6 +1241,10 @@ Submit bug reports by following the 'New issue' link on that page."))
 	      (setq tb-tag (concatenate 'string tb-tag " banding=\"true\"")))
 	     ((find 'banding_off mtrx)
 	      (setq tb-tag (concatenate 'string tb-tag " banding=\"false\""))))
+	   ;; wx_matrix()'s wrap option: never wrap long strings to make this
+	   ;; matrix fit the window.
+	   (when (find 'wrap_off mtrx)
+	     (setq tb-tag (concatenate 'string tb-tag " wrapstrings=\"false\"")))
 	   (cond
 	     ((find 'paren_round mtrx)
 	      (setq tb-tag (concatenate 'string tb-tag " roundedParens=\"true\"")))
@@ -2942,6 +2946,13 @@ are attributes, as the tag used to always look like that."
            ((null banding) (setq mtrx (append mtrx '(banding_off))))
            (t (merror "wx_matrix: banding must be true, false or auto, not ~M"
                       banding))))
+       ;; Long strings are wrapped to make a matrix that is too wide fit the
+       ;; window; wrap=false keeps them on one line.
+       (let ((wrap ($assoc '$wrap opts-list t)))
+         (cond
+           ((eq wrap t))
+           ((null wrap) (setq mtrx (append mtrx '(wrap_off))))
+           (t (merror "wx_matrix: wrap must be true or false, not ~M" wrap))))
        ;; Only return the matrix, don't display it: the options travel in
        ;; the matrix's own header, which wxxml-matrix reads when the result
        ;; is displayed. They stay with this value (assigning it, %, putting
