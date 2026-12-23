@@ -2,6 +2,14 @@
 
 ## Fixes
 
+- A plot made from a lot of data could freeze the worksheet for seconds: laying
+  out a new plot waited until its gnuplot source and data had been compressed
+  for saving. It no longer waits, compressing is several times faster, and
+  re-evaluating a plot stops the compression of the old one at once.
+- The "memory limit per plot" for the gnuplot files saved with a worksheet had
+  been ignored since 2023, so every plot's data was kept however big it was.
+  It is applied again, now to source and data together, and its default is
+  4 MB instead of 12 (a setting saved by older versions isn't carried over).
 - The tint that marks the statement Maxima is evaluating could stay on a cell
   after Maxima had stopped working on it: after Maxima was restarted or had
   exited, or once the status bar had found Maxima idle, the cell wasn't
