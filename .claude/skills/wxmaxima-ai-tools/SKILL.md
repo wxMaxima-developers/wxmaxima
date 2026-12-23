@@ -1667,6 +1667,39 @@ and not a natural next step.
     call's result to a named local first. A sweep found no other instance of
     this shape in the tree.
 
+## The Maxima style guide (`data/MaximaSkill.md`, `src/MaximaSkill.{h,cpp}`)
+
+One Markdown file, compiled in with bin2h, reaches AIs three ways: `wxmaxima
+--print-skill` prints it whole (it is an agent skill, with YAML front
+matter), the MCP tool `maxima_style_guide` returns it without the front
+matter (`MaximaSkillBody()`) and `initialize`'s `instructions`
+(`McpServer::Instructions()`) tell a client to call that tool, and the chat
+sidebar appends it to its system context. The tool reads nothing from the
+worksheet, so it doesn't widen the read-only surface.
+
+What it exists for (the maintainer's request, 2026-12): the tutorials an AI
+learned from use Maxima as a calculator, assigning numbers to variables
+first. The guide teaches inputs as a list of equations, derivations on
+equations, and numbers put in with `subst()` last. **The maintainer asked
+to recommend `subst` and warn about `ev`**; the guide's concrete example (a
+stray `h: 5` from an earlier cell silently used by `ev`, left alone by
+`subst`) is checked by a test.
+
+- **Every ```maxima block is run in a real Maxima** by the ctest
+  `maxima_skill_examples` (`test/check-maxima-skill.cmake`), in one session,
+  in order, and `test/maxima_skill_expected.txt` pins what the text claims
+  they print. Write examples a reader can follow top to bottom; mark a block
+  that must not run (it needs a display, or is a file format) as ```text.
+  Found while writing it: with `assume(g > 0, h > 0)` still active, `ev`
+  printed `sqrt(2)*sqrt(5)*sqrt(10)` instead of `10`, so the block that
+  assumes also `forget`s.
+- **`--print-skill` is handled in `main()`/`WinMain()` before
+  `wxEntryStart()`**, so it needs no display and no wx initialisation: keep
+  `MaximaSkill.cpp` free of wxWidgets. `wxmaxima_print_skill` runs it with
+  `DISPLAY` unset and compares the output byte for byte with the file
+  (`.gitattributes` keeps the file LF everywhere); on Windows only the exit
+  status is checked, for the usual GUI-subsystem stdout reason.
+
 ## Deliberately not implemented: a write/evaluate-capable MCP tool
 
 - **Not implemented, and shouldn't be without a separate decision: a
