@@ -376,7 +376,7 @@ void Configuration::ResetAllToDefaults() {
   m_showLabelChoice = labels_prefer_user;
   m_abortOnError = true;
   m_defaultPort = 49152;
-  m_maxGnuplotMegabytes = 12;
+  m_maxGnuplotMegabytes = 4;
   m_indentMaths = true;
   m_indent = -1;
   m_autoSubscript = 2;
@@ -1739,7 +1739,7 @@ Configuration::ScalarConfigSettings() {
     {wxS("matchParens"), &Configuration::m_matchParens},
     {wxS("mathJaxURL"), &Configuration::m_mathJaxURL},
     {wxS("mathJaxURL_UseUser"), &Configuration::m_mathJaxURL_UseUser},
-    {wxS("maxGnuplotMegabytes"), &Configuration::m_maxGnuplotMegabytes},
+    {wxS("maxGnuplotMegabytesPerPlot"), &Configuration::m_maxGnuplotMegabytes},
     {wxS("maxima"), &Configuration::m_maximaUserLocation},
     {wxS("maximaHelpInConsole"), &Configuration::m_maximaHelpInConsole},
     {wxS("MaxLayoutTime"), &Configuration::m_maxLayoutTime},

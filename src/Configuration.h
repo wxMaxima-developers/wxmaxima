@@ -1617,7 +1617,12 @@ public:
   */
   static void SetLanguageOverride(long language) {m_languageOverride = language;}
 
-  //! The maximum number of Megabytes of gnuplot sources we should store
+  /*! The most Megabytes of gnuplot source + data a plot keeps a copy of
+
+    Saved as maxGnuplotMegabytesPerPlot: the old key, maxGnuplotMegabytes,
+    holds the old default of 12 in nearly every config, since every setting
+    is written back on exit, and the limit was not applied from 2023 to 2026.
+  */
   long MaxGnuplotMegabytes() const {return m_maxGnuplotMegabytes;}
   void MaxGnuplotMegabytes(long megaBytes)
     {m_maxGnuplotMegabytes = megaBytes;}
@@ -1901,8 +1906,8 @@ public:
     m_cellCfgCnt++;
     // The text sizes stay: fonts and DCs are part of their key, so none of
     // them is wrong now, and a window resize, which ends up here, would
-    // otherwise measure every text again. Fonts no style uses any more stay
-    // in the cache until it is full (wxm::TextExtentCache::MaxEntries).
+    // otherwise measure every text again. Sizes measured in fonts no style
+    // uses any more stay in the cache until it is full (wxm::TextExtentCache::MaxEntries).
     RequestRecalculateAll();
   }
   static bool UseThreads(){return m_use_threads;}

@@ -29,7 +29,9 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
+#include <atomic>
 #include <memory>
+#include <string>
 #include <thread>
 #include "AttachmentSource.h"
 #include "BackgroundQueue.h"
@@ -367,8 +369,49 @@ public:
   //! Returns true if the path is in a safe (temporary) directory for deletion
   static bool IsSafePath(const wxString &path);
 
-  bool HasGnuplotSource() const {return m_gnuplotSource_Compressed.GetDataLen() > 20;}
+  /*! True if this image has a gnuplot source it can be popped out with
+
+    Either Maxima's gnuplot files still exist, or we have a copy of them.
+    Safe to ask while the copy is still being made.
+  */
+  bool HasGnuplotSource() const {return m_hasGnuplotSource;}
+
+  /*! The most gnuplot source + data, in bytes, an image keeps a copy of
+
+    Configuration::MaxGnuplotMegabytes() in bytes. Keeping a copy means
+    compressing it, and saving it with the worksheet; a plot with more is
+    still shown, and can be popped out as long as Maxima's files exist.
+  */
+  static std::size_t GnuplotSizeLimit(const Configuration *config);
+
+  /*! Replaces the name of Maxima's data file in a gnuplot source by a placeholder
+
+    WriteGnuplotFiles() puts the name of the file it writes the data to in its
+    place.
+  */
+  static std::string HideDataFileName(const std::string &source);
+
+  /*! Gzips (or zlib-compresses) a gnuplot file
+
+    \return false if stopToken asked to stop before it was done; compressed
+    is then unchanged.
+  */
+  static bool CompressGnuplotFile(const std::string &contents, const stop_token &stopToken,
+                                  wxMemoryBuffer &compressed);
 private:
+  /*! Reads a file into memory
+
+    \return false if it is longer than limit bytes, or stopToken asked to
+    stop. A file that can't be opened reads as empty.
+  */
+  static bool ReadWholeFile(const wxString &file, std::size_t limit,
+                            const stop_token &stopToken, std::string &contents);
+  /*! See HasGnuplotSource()
+
+    Atomic: the worker thread that loads the gnuplot source sets it while the
+    worksheet asks whether a plot can be popped out.
+  */
+  std::atomic<bool> m_hasGnuplotSource = false;
   bool m_fromWxFS = false;
   //! A zipped version of the gnuplot commands that produced this image.
   wxMemoryBuffer m_gnuplotSource_Compressed;
@@ -421,12 +464,8 @@ private:
   std::shared_ptr<BackgroundTask> m_loadGnuplotSourceTask;
   void LoadGnuplotSource_Backgroundtask(
     const stop_token& stopToken,
-    const wxString& gnuplotFile, const wxString& dataFile, const AttachmentSource& attachments);
-  void LoadGnuplotSource(wxInputStream *source);
-  void LoadGnuplotData(wxInputStream *data);
-  void LoadGnuplotSource_Backgroundtask_internal(
-    wxInputStream *source,
-    wxInputStream *data);
+    const wxString& gnuplotFile, const wxString& dataFile, const AttachmentSource& attachments,
+    std::size_t limit);
 
 
   void LoadCompressedGnuplotSource_Backgroundtask(const stop_token& stopToken,

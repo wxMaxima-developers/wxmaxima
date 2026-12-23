@@ -1073,6 +1073,17 @@ if(TARGET wxmTestApp)
     add_test(NAME WorksheetImages
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetImages>")
 
+    # The copy of a plot's gnuplot source and data an Image keeps: the size
+    # limit, the round trip and stopping the compression half-way
+    add_executable(test_ImageGnuplotSource
+        test_ImageGnuplotSource.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_ImageGnuplotSource PUBLIC cxx_std_20)
+    target_link_libraries(test_ImageGnuplotSource PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME ImageGnuplotSource
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ImageGnuplotSource>")
+
     # GH #794: a middle-click pastes the primary selection, not the Ctrl+C
     # clipboard. Uses the real clipboard, so it needs a display.
     add_executable(test_PrimarySelectionPaste

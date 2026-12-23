@@ -1099,6 +1099,7 @@ void GroupCell::DrawBracket(wxDC *dc, wxDC *antialiassingDC) {
 
   // Mark this GroupCell as selected if it is selected. Else clear the space we
   // will add brackets in
+  bool clearOnly = false;
   if ((m_currentPoint.y >= selectionStart_px) &&
       (m_currentPoint.y <= selectionEnd_px)) {
     dc->SetPen(*(wxThePenList->FindOrCreatePen(
@@ -1130,13 +1131,20 @@ void GroupCell::DrawBracket(wxDC *dc, wxDC *antialiassingDC) {
       dc->SetPen(*(wxThePenList->FindOrCreatePen(
                                                  m_configuration->DefaultBackgroundColor(),
                                                  m_configuration->GetDefaultLineWidth(), wxPENSTYLE_SOLID)));
+      // This only erases what an earlier paint left in the bracket column.
+      // The exporters and the printout (the only ones that don't clip to a
+      // draw region) draw onto a fresh DC that has nothing to erase -- and
+      // there the rectangle was a visible bar: a white box hiding whatever is
+      // behind a pasted SVG, or a black one on a dark worksheet.
+      clearOnly = true;
     }
   }
   wxRect rect = GetRect();
   rect = wxRect(BracketColumnLeft(),
                 rect.GetTop() - 2, m_configuration->GetCellBracketWidth(),
                 rect.GetHeight() + 5);
-  if (m_configuration->InUpdateRegion(rect))
+  if (m_configuration->InUpdateRegion(rect) &&
+      !(clearOnly && !m_configuration->ClipToDrawRegion()))
     dc->DrawRectangle(Cell::CropToUpdateRegion(rect));
 
   //
