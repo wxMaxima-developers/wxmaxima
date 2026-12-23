@@ -2,6 +2,9 @@
 
 ## Fixes
 
+- Images in a .wxm file were shown 4/3 as large as the same images in a
+  .wxmx file (on a 96 ppi screen), as they were read as 72 ppi instead of the
+  screen's resolution.
 - While the list of loadable packages and demos was being collected, the
   autocompletion could offer a half-finished list. It now keeps the old list
   until the new one is complete.
