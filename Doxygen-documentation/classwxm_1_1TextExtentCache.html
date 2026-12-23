@@ -75,6 +75,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Data Structures</a> &#124;
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-attribs">Static Public Attributes</a>  </div>
   <div class="headertitle"><div class="title">wxm::TextExtentCache Class Reference</div></div>
@@ -94,6 +95,13 @@ Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1TextExtentCache_1_1Extent.html">Extent</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What GetTextExtent() reports for a string.  <a href="structwxm_1_1TextExtentCache_1_1Extent.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:aed1f1c1c86a6c6ddc7fe3452c9495f9d"><td class="memItemLeft" align="right" valign="top"><a id="aed1f1c1c86a6c6ddc7fe3452c9495f9d" name="aed1f1c1c86a6c6ddc7fe3452c9495f9d"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>FontKey</b> = <a class="el" href="structwxm_1_1TextExtentFontKey.html">TextExtentFontKey</a></td></tr>
+<tr class="memdesc:aed1f1c1c86a6c6ddc7fe3452c9495f9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">What tells fonts apart for measuring, see <a class="el" href="structwxm_1_1TextExtentFontKey.html" title="What tells fonts apart for measuring, see TextExtentCache.">TextExtentFontKey</a>. <br /></td></tr>
+<tr class="separator:aed1f1c1c86a6c6ddc7fe3452c9495f9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -140,7 +148,7 @@ static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom">
 <div class="textblock"><p>Remembers the size of each (font, text, measuring context) measured. </p>
 <p>What makes a hit correct**: a size depends on the font, the text and on how the measurement is done. The key therefore holds all three:</p>
 <ul>
-<li>The font is identified by its shared reference data (wxFont is copy-on-write: two wxFonts sharing one wxObjectRefData are the same font, and changing either one first gives it data of its own). The key keeps a copy of the wxFont, which keeps that data alive, so its address can't be reused by a different font while the entry exists. Two equal fonts with separate data merely miss; <a class="el" href="classwxMaxima.html">wxMaxima</a>'s fonts come from <a class="el" href="classFontVariantCache.html">FontVariantCache</a>, so the same style and size is the same wxFont.</li>
+<li>The font is identified by its attributes (FontKey): face, size, weight, style, family, encoding, underline and strike-through, and on MS Windows the size in pixels, which there also depends on the resolution a font was adjusted to. Not by its shared reference data, and the key holds no wxFont: on MS Windows every wxFont that has been used holds a GDI font handle, and a window's DC gives every font it is given data of its own (wxMSWDCImpl::SetFont() adjusts a copy to the window's resolution), so what wxDC::GetFont() returns is a new font after every SetFont(). <a class="el" href="classA.html">A</a> key holding that font kept one GDI handle alive per entry, up to Windows' limit of 10000 a process &ndash; after which nothing could be drawn any more, menus included &ndash; and never matched again anyway.</li>
 <li>The measuring context is what can change the result for one font: on screen the DC's class (a wxGCDC measures through Cairo, a plain DC through GDK), its resolution, its user and logical scale and its content scale factor; on paper (<a class="el" href="classConfiguration.html#a952a85928d8f464dc6d596d5475ef765" title="Is the worksheet laid out the way it would be on paper?">Configuration::PaperLayout()</a>) the zoom factor, the print scale and the layout resolution, which is all <a class="el" href="classConfiguration.html#a7d3e72263b31db77766657c8527c7402" title="The extent of a text in the dc&#39;s current font, as it will be on paper.">Configuration::TextExtent()</a> uses there.</li>
 </ul>
 <p>The cache is bounded: once it holds MaxEntries sizes it starts over. Copying it yields an empty cache, since a copied <a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a> may measure on a different DC. Access is serialised by a mutex, as <a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a> is shared by everything that lays out cells. </p>
@@ -178,7 +186,7 @@ static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom">
 </div><div class="memdoc">
 
 <p>The size remembered for this measurement, if any. </p>
-<p><a class="el" href="classA.html">A</a> font that isn't ok is never found: it has no reference data to tell it apart from another font that isn't ok. </p>
+<p><a class="el" href="classA.html">A</a> font that isn't ok is never found: it has no attributes to tell it apart from another font that isn't ok. </p>
 
 </div>
 </div>
