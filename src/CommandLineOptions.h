@@ -122,10 +122,12 @@ inline constexpr std::array Options{
          "file", Complete::AnyFile},
   Option{Kind::Option, "", "export",
          "Export the opened file to <file> and exit without saving it. The "
-         "extension picks the format: .html, .tex, .typ, .pdf, .mac or .wxm. Can be "
-         "given more than once. With --batch or --eval the file is evaluated "
-         "first. A relative <file> is relative to the current directory, not "
-         "to the worksheet's.",
+         "extension picks the format: .html, .tex, .typ, .pdf, .mac, .wxm or "
+         ".wxmx. Can be given more than once. With --batch or --eval the file "
+         "is evaluated first. Without them, turning a .wxm into a .wxmx or "
+         ".wxm, or a .wxmx into a .wxm, needs neither a display nor Maxima. A "
+         "relative <file> is relative to the current directory, not to the "
+         "worksheet's.",
          "file", Complete::AnyFile},
   Option{Kind::Switch, "", "print-wxm",
          "Print the given worksheets as the text of a .wxm file and exit, "

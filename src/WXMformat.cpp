@@ -552,15 +552,26 @@ namespace Format {
     return TreeToMAC(cell);
   }
 
-  std::unique_ptr<GroupCell> TreeFromWXM(const std::vector<wxString> &wxmLines,
-                                         Configuration *config, int depth,
-                                         TextEscaping escaping) {
-    // Each nested WXM_FOLD recurses into TreeFromWXM; bound that so a crafted
-    // .wxm (or pasted text) with pathologically deep fold nesting can't overflow
-    // the stack. Mirrors MathParser's XML nesting cap; real documents nest folds
-    // only a handful of levels, so a deep-enough fold is simply dropped.
+  void AddKnownAnswer(WXMCell &cell, const wxString &question, const wxString &answer) {
+    if (answer.empty())
+      return;
+    for (auto &[q, a] : cell.knownAnswers)
+      if (q == question) {
+        a = answer;
+        return;
+      }
+    cell.knownAnswers.emplace_back(question, answer);
+  }
+
+  std::vector<WXMCell> CellsFromWXM(const std::vector<wxString> &wxmLines,
+                                    int depth, TextEscaping escaping) {
+    std::vector<WXMCell> cells;
+    // Each nested WXM_FOLD recurses; bound that so a crafted .wxm (or pasted
+    // text) with pathologically deep fold nesting can't overflow the stack.
+    // Mirrors MathParser's XML nesting cap; real documents nest folds only a
+    // handful of levels, so a deep-enough fold is simply dropped.
     if (depth > 250)
-      return {};
+      return cells;
 
     auto wxmLine = wxmLines.begin();
     auto const end = wxmLines.end();
@@ -591,28 +602,26 @@ namespace Format {
       return RemoveWordJoiners(text);
     };
 
+    // A hide marker hides the next cell that has an editor; a page break
+    // doesn't use it up.
     bool hide = false;
-    //! Hides the cell if a hide flag was set
-    const auto hideCell = [&hide](GroupCell *cell) {
-      if (hide && cell) {
-        cell->Hide(true);
-        hide = false;
-      }
+    //! Appends a cell, hidden if a hide marker came before it
+    const auto addCell = [&cells, &hide](GroupType type, const wxString &text) {
+      WXMCell cell;
+      cell.type = type;
+      cell.text = text;
+      cell.hidden = hide;
+      hide = false;
+      cells.push_back(std::move(cell));
     };
-
-    // Show a busy cursor while we read
-    wxBusyCursor crs;
-    CellListBuilder<GroupCell> tree;
     wxString question;
 
     while (wxmLine != end) {
-      GroupCell *const last = tree.GetTail();
-      std::unique_ptr<GroupCell> cell;
+      WXMCell *const last = cells.empty() ? nullptr : &cells.back();
       wxString thisLine = *wxmLine++;
       if (thisLine.StartsWith(wxS(" ")) && Headers.IsAnyMarker(thisLine.Mid(1)))
         thisLine = thisLine.Mid(1);
       WXMHeaderId headerId = Headers.LookupStart(thisLine);
-      wxString line;
       if (headerId == WXM_INVALID)
         if (auto fileEscaping = EscapingOfFile(thisLine))
           escaping = *fileEscaping;
@@ -624,7 +633,7 @@ namespace Format {
         break;
 
         // Read title, section, subsection, subsubsection, heading5, heading6,
-        // comment -- these need unescape() to reverse
+        // comment and an image's caption -- these need unescape() to reverse
         // EscapeWXMTextContent()'s write-side escaping (GH #1907).
       case WXM_TITLE:
       case WXM_SECTION:
@@ -633,9 +642,8 @@ namespace Format {
       case WXM_HEADING5:
       case WXM_HEADING6:
       case WXM_COMMENT:
-        line = unescape(getLinesUntil(Headers.GetEnd(headerId)));
-        cell = std::make_unique<GroupCell>(config, GroupType(headerId), line);
-        hideCell(cell.get());
+      case WXM_CAPTION:
+        addCell(GroupType(headerId), unescape(getLinesUntil(Headers.GetEnd(headerId))));
         break;
 
         // Read input -- must stay byte-identical to what was written (no
@@ -646,9 +654,7 @@ namespace Format {
         // must be able to load() this file with zero wxMaxima-specific
         // decoding.
       case WXM_INPUT:
-        line = getLinesUntil(Headers.GetEnd(headerId));
-        cell = std::make_unique<GroupCell>(config, GroupType(headerId), line);
-        hideCell(cell.get());
+        addCell(GroupType(headerId), getLinesUntil(Headers.GetEnd(headerId)));
         break;
         // Same unescape()/byte-identical split as above, for the
         // hidden variants.
@@ -661,23 +667,11 @@ namespace Format {
       case WXM_HIDDEN_COMMENT:
       case WXM_HIDDEN_CAPTION:
         hide = true;
-        line = unescape(getLinesUntil(Headers.GetEnd(headerId)));
-        cell = std::make_unique<GroupCell>(config, GroupType(headerId - 128), line);
-        hideCell(cell.get());
+        addCell(GroupType(headerId - 128), unescape(getLinesUntil(Headers.GetEnd(headerId))));
         break;
       case WXM_HIDDEN_INPUT:
         hide = true;
-        line = getLinesUntil(Headers.GetEnd(headerId));
-        cell = std::make_unique<GroupCell>(config, GroupType(headerId - 128), line);
-        hideCell(cell.get());
-        break;
-
-        // Read an image caption
-      case WXM_CAPTION:
-        line = unescape(getLinesUntil(Headers.GetEnd(headerId)));
-        cell = std::make_unique<GroupCell>(config, GroupType(headerId));
-        cell->GetEditable()->SetValue(line);
-        hideCell(cell.get());
+        addCell(GroupType(headerId - 128), getLinesUntil(Headers.GetEnd(headerId)));
         break;
 
         // Read an image bitmap
@@ -685,9 +679,11 @@ namespace Format {
         if (wxmLine != end) { // Read the image type
           wxString const imgtype = *wxmLine++;
           auto ln = getLinesUntil(Headers.GetEnd(headerId));
-          if (last && last->GetGroupType() == GC_TYPE_IMAGE)
-            last->SetOutput(std::make_unique<ImgCell>(
-                                                      last, config, wxBase64Decode(ln), imgtype));
+          if (last && last->type == GC_TYPE_IMAGE) {
+            last->hasImage = true;
+            last->imageExtension = imgtype;
+            last->image = wxBase64Decode(ln);
+          }
         }
         break;
 
@@ -695,13 +691,13 @@ namespace Format {
         // self-closed single-line comments (like WXM_INPUT's); since GH #1907
         // the comment around the answers (KnownAnswersStart) is what keeps
         // Maxima from reading them, so they are escaped like a text cell.
-      case WXM_ANSWER:
-        line = unescape(getLinesUntil(Headers.GetEnd(headerId)));
+      case WXM_ANSWER: {
+        const wxString answer = unescape(getLinesUntil(Headers.GetEnd(headerId)));
         if (last && !question.empty()) {
-          last->SetAnswer(question, line);
+          AddKnownAnswer(*last, question, answer);
           question.Clear();
         }
-        break;
+      } break;
 
         // Read a question -- see the WXM_ANSWER comment just above.
       case WXM_QUESTION:
@@ -711,13 +707,15 @@ namespace Format {
         // Read autoanswer tag
       case WXM_AUTOANSWER:
         if (last)
-          last->SetAutoAnswer(true);
+          last->autoAnswer = true;
         break;
 
         // Read a page break tag
-      case WXM_PAGEBREAK:
-        cell = std::make_unique<GroupCell>(config, GC_TYPE_PAGEBREAK);
-        break;
+      case WXM_PAGEBREAK: {
+        WXMCell pagebreak;
+        pagebreak.type = GC_TYPE_PAGEBREAK;
+        cells.push_back(std::move(pagebreak));
+      } break;
 
         // Read a folded tree and build it
       case WXM_FOLD: {
@@ -727,15 +725,15 @@ namespace Format {
           hiddenTree.push_back(*wxmLine++);
 
         // A fold marker with no preceding cell to attach the hidden tree to
-        // (e.g. a .wxm/pasted text that opens with the fold marker) leaves
-        // "last" null; every other case here already guards it, so guard this
-        // one too instead of dereferencing null.
+        // (e.g. a .wxm/pasted text that opens with the fold marker) is dropped.
         if (last)
-          last->HideTree(TreeFromWXM(hiddenTree, config, depth + 1, escaping));
+          last->folded = CellsFromWXM(hiddenTree, depth + 1, escaping);
       } break;
 
       case WXM_INVALID:
-        if (last && last->GetEditable()) {
+        // A line outside any marker belongs to the cell above, if it has an
+        // editor (a page break has none).
+        if (last && (last->type != GC_TYPE_PAGEBREAK)) {
           if (thisLine.Trim().IsEmpty())
             break;
           if (thisLine.StartsWith(wxS("/* Old versions of Maxima abort on loading files that end in a comment.")) ||
@@ -744,20 +742,44 @@ namespace Format {
               thisLine.StartsWith(CreatedWithLinePrefix))
             break;
 
-          wxString content = last->GetEditable()->GetValue();
-          if (!content.empty())
-            content << '\n';
-          content << thisLine;
-          last->GetEditable()->SetValue(content);
+          if (!last->text.empty())
+            last->text << '\n';
+          last->text << thisLine;
         }
         break;
       case WXM_FOLD_END:
       case WXM_MAX:
         {}
       }
+    }
+    return cells;
+  }
 
-      if (cell)
-        tree.Append(std::move(cell));
+  std::unique_ptr<GroupCell> TreeFromWXMCells(const std::vector<WXMCell> &cells,
+                                              Configuration *config) {
+    CellListBuilder<GroupCell> tree;
+    for (const auto &wxmCell : cells) {
+      std::unique_ptr<GroupCell> cell;
+      if (wxmCell.type == GC_TYPE_PAGEBREAK)
+        cell = std::make_unique<GroupCell>(config, GC_TYPE_PAGEBREAK);
+      else if (wxmCell.type == GC_TYPE_IMAGE) {
+        cell = std::make_unique<GroupCell>(config, GC_TYPE_IMAGE);
+        cell->GetEditable()->SetValue(wxmCell.text);
+        if (wxmCell.hasImage)
+          cell->SetOutput(std::make_unique<ImgCell>(cell.get(), config, wxmCell.image,
+                                                    wxmCell.imageExtension));
+      }
+      else
+        cell = std::make_unique<GroupCell>(config, wxmCell.type, wxmCell.text);
+      if (wxmCell.hidden)
+        cell->Hide(true);
+      for (const auto &[question, answer] : wxmCell.knownAnswers)
+        cell->SetAnswer(question, answer);
+      if (wxmCell.autoAnswer)
+        cell->SetAutoAnswer(true);
+      if (!wxmCell.folded.empty())
+        cell->HideTree(TreeFromWXMCells(wxmCell.folded, config));
+      tree.Append(std::move(cell));
     }
   /* The warning from gcc is correct. But an old MacOs compiler errors out
      on correct code, here. */
@@ -769,6 +791,14 @@ namespace Format {
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
+  }
+
+  std::unique_ptr<GroupCell> TreeFromWXM(const std::vector<wxString> &wxmLines,
+                                         Configuration *config, int depth,
+                                         TextEscaping escaping) {
+    // Show a busy cursor while we read
+    wxBusyCursor crs;
+    return TreeFromWXMCells(CellsFromWXM(wxmLines, depth, escaping), config);
   }
 
   std::unique_ptr<GroupCell> ParseWXMFile(wxTextBuffer &text,

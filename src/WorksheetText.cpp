@@ -27,6 +27,10 @@
 #include "Version.h"
 #include "WXMformat.h"
 #include "AttachmentSource.h"
+#include "WXMXformat.h"
+#include "ExportFormat.h"
+#include "StringUtils.h"
+#include "cells/Cell.h"
 #include "cells/TextFormat.h"
 #include <wx/ffile.h>
 #include <wx/filename.h>
@@ -49,6 +53,11 @@
 namespace wxm::worksheettext {
 
 namespace {
+//! wxMaxima::EXIT_FILE_OPEN_FAILED, which only the GUI's headers define
+constexpr int exitFileOpenFailed = 92;
+//! wxMaxima::EXIT_EXPORT_FAILED
+constexpr int exitExportFailed = 97;
+
 //! The longest content.xml read, as MaximaFileIO::OpenWXMXFile() limits it
 constexpr size_t maxContentXMLBytes = 256u * 1024 * 1024;
 
@@ -155,18 +164,7 @@ std::optional<Format::WXMCell> ReadCell(const wxXmlNode *node,
       wxString question;
       if (!node->GetAttribute(wxString::Format(wxS("question%li"), i), &question))
         question = wxString::Format(wxS("Question #%li"), i);
-      // As GroupCell::SetAnswer(): an empty answer is none, and a question
-      // asked again keeps the last answer.
-      if (answer.IsEmpty())
-        continue;
-      bool known = false;
-      for (auto &[q, a] : cell.knownAnswers)
-        if (q == question) {
-          a = answer;
-          known = true;
-        }
-      if (!known)
-        cell.knownAnswers.emplace_back(question, answer);
+      Format::AddKnownAnswer(cell, question, answer);
     }
   }
 
@@ -465,9 +463,10 @@ void ReportError(const wxString &message) {
 }
 } // namespace
 
-std::optional<wxString> ContentXMLToWXM(const wxString &xml,
-                                        const wxString &attachmentsFile,
-                                        wxString *error) {
+//! The cells a .wxmx's content.xml describes
+static std::optional<std::vector<Format::WXMCell>> ContentXMLToCells(const wxString &xml,
+                                                              const wxString &attachmentsFile,
+                                                              wxString *error) {
   const wxScopedCharBuffer utf8 = xml.utf8_str();
   wxMemoryInputStream istream(utf8.data(), utf8.length());
   wxXmlDocument doc;
@@ -495,10 +494,29 @@ std::optional<wxString> ContentXMLToWXM(const wxString &xml,
     if (node->GetName() == wxS("cell"))
       if (auto cell = ReadCell(node, attachments, 0))
         cells.push_back(std::move(*cell));
-  return Format::DocumentToWXM(cells);
+  return cells;
 }
 
-std::optional<wxString> FileToWXM(const wxString &file, wxString *error) {
+std::optional<wxString> ContentXMLToWXM(const wxString &xml,
+                                        const wxString &attachmentsFile,
+                                        wxString *error) {
+  const auto cells = ContentXMLToCells(xml, attachmentsFile, error);
+  if (!cells)
+    return std::nullopt;
+  return Format::DocumentToWXM(*cells);
+}
+
+namespace {
+//! A worksheet file as it was read: a text file, or a .wxmx's cells
+struct ReadFile {
+  //! The text of a text file, with "\n" line endings
+  std::optional<wxString> text;
+  //! The cells of a .wxmx
+  std::vector<Format::WXMCell> cells;
+};
+
+//! Reads a worksheet file; a .wxmx is recognised by its contents
+std::optional<ReadFile> Read(const wxString &file, wxString *error) {
   wxFFile in(file, wxS("rb"));
   if (!in.IsOpened()) {
     if (error)
@@ -519,7 +537,7 @@ std::optional<wxString> FileToWXM(const wxString &file, wxString *error) {
       return std::nullopt;
     }
     text.Replace(wxS("\r\n"), wxS("\n"));
-    return text;
+    return ReadFile{text, {}};
   }
   in.Close();
 
@@ -548,7 +566,227 @@ std::optional<wxString> FileToWXM(const wxString &file, wxString *error) {
   // A typical error of old wxMaxima versions was an ESC character in
   // content.xml, which no XML parser accepts (see OpenWXMXFile()).
   xml.Replace(wxS("\x1b"), wxEmptyString);
-  return ContentXMLToWXM(xml, file, error);
+  auto cells = ContentXMLToCells(xml, file, error);
+  if (!cells)
+    return std::nullopt;
+  return ReadFile{std::nullopt, std::move(*cells)};
+}
+
+//! The lines of a .wxm text, as Format::ParseWXMFile() hands them on
+std::vector<wxString> WXMLines(const wxString &text) {
+  std::vector<wxString> lines;
+  size_t start = 0;
+  while (true) {
+    const size_t end = text.find(wxS('\n'), start);
+    if (end == wxString::npos) {
+      // wxTextBuffer has no empty line after a final line ending
+      if (start < text.Length() || lines.empty())
+        lines.push_back(text.Mid(start));
+      break;
+    }
+    lines.push_back(text.Mid(start, end - start));
+    start = end + 1;
+  }
+  return lines;
+}
+
+//! The name a .wxmx gives the image of the nth image cell
+wxString ImageName(size_t n, const wxString &extension) {
+  return wxString::Format(wxS("image%zu."), n) + extension;
+}
+
+//! The <editor> tag of a cell, as EditorCell::ToXML() writes it
+wxString EditorXML(GroupType type, const wxString &text) {
+  wxString editorType;
+  switch (type) {
+  case GC_TYPE_TEXT:
+    editorType = wxS("text");
+    break;
+  case GC_TYPE_TITLE:
+    editorType = wxS("title\" sectioning_level=\"1");
+    break;
+  case GC_TYPE_SECTION:
+    editorType = wxS("section\" sectioning_level=\"2");
+    break;
+  case GC_TYPE_SUBSECTION:
+    editorType = wxS("subsection\" sectioning_level=\"3");
+    break;
+  case GC_TYPE_SUBSUBSECTION:
+    editorType = wxS("subsection\" sectioning_level=\"4");
+    break;
+  case GC_TYPE_HEADING5:
+    editorType = wxS("subsection\" sectioning_level=\"5");
+    break;
+  case GC_TYPE_HEADING6:
+    editorType = wxS("subsection\" sectioning_level=\"6");
+    break;
+  default:
+    // A code cell's input, and an image's caption
+    editorType = wxS("input");
+  }
+  // One <line>: Cell::XMLescape() writes a newline as "&#x0A;"
+  return wxS("<editor type=\"") + editorType + wxS("\">\n<line>") +
+    Cell::XMLescape(text) + wxS("</line>\n</editor>\n");
+}
+
+//! A cell and the ones folded into it, as GroupCell::ToXML() writes them
+wxString CellXML(const Format::WXMCell &cell,
+                 std::vector<std::pair<wxString, wxMemoryBuffer>> *files) {
+  wxString xml = wxS("\n<cell");
+  switch (cell.type) {
+  case GC_TYPE_CODE:
+    xml += wxS(" type=\"code\"");
+    for (size_t i = 0; i < cell.knownAnswers.size(); i++) {
+      xml += wxString::Format(wxS(" question%zu=\""), i + 1) +
+        Cell::XMLescape(cell.knownAnswers[i].first) + wxS("\"");
+      xml += wxString::Format(wxS(" answer%zu=\""), i + 1) +
+        Cell::XMLescape(cell.knownAnswers[i].second) + wxS("\"");
+    }
+    if (cell.autoAnswer)
+      xml += wxS(" auto_answer=\"yes\"");
+    break;
+  case GC_TYPE_IMAGE:
+    xml += wxS(" type=\"image\"");
+    break;
+  case GC_TYPE_TITLE:
+    xml += wxS(" type=\"title\" sectioning_level=\"1\"");
+    break;
+  case GC_TYPE_SECTION:
+    xml += wxS(" type=\"section\" sectioning_level=\"2\"");
+    break;
+  case GC_TYPE_SUBSECTION:
+    xml += wxS(" type=\"subsection\" sectioning_level=\"3\"");
+    break;
+  case GC_TYPE_SUBSUBSECTION:
+    xml += wxS(" type=\"subsection\" sectioning_level=\"4\"");
+    break;
+  case GC_TYPE_HEADING5:
+    xml += wxS(" type=\"subsection\" sectioning_level=\"5\"");
+    break;
+  case GC_TYPE_HEADING6:
+    xml += wxS(" type=\"subsection\" sectioning_level=\"6\"");
+    break;
+  case GC_TYPE_PAGEBREAK:
+    return xml + wxS(" type=\"pagebreak\"/>");
+  default:
+    // A text cell; an attachment is one in a .wxm
+    xml += wxS(" type=\"text\"");
+    break;
+  }
+  if (cell.hidden)
+    xml += wxS(" hide=\"true\"");
+  xml += wxS(">\n");
+
+  if (cell.type == GC_TYPE_CODE)
+    xml += wxS("<input>\n") + EditorXML(cell.type, cell.text) + wxS("</input>");
+  else
+    xml += EditorXML(cell.type, cell.text);
+
+  if ((cell.type == GC_TYPE_IMAGE) && cell.hasImage) {
+    // Only a plain extension may become part of a name in the zip archive
+    wxString extension = cell.imageExtension.Lower();
+    for (const auto c : extension)
+      if (!c.IsAscii() || !wxIsalnum(c)) {
+        extension = wxS("png");
+        break;
+      }
+    const wxString name = ImageName(files->size() + 1, extension);
+    files->emplace_back(name, cell.image);
+    xml += wxS("<img>") + Cell::XMLescape(name) + wxS("</img>");
+  }
+
+  if (!cell.folded.empty() && (cell.type >= GC_TYPE_TITLE) &&
+      (cell.type <= GC_TYPE_HEADING6)) {
+    xml += wxS("<fold>");
+    for (const auto &folded : cell.folded)
+      xml += CellXML(folded, files);
+    xml += wxS("</fold>");
+  }
+  return xml + wxS("\n</cell>\n");
+}
+} // namespace
+
+std::optional<std::vector<Format::WXMCell>> ReadCells(const wxString &file,
+                                                      wxString *error) {
+  auto read = Read(file, error);
+  if (!read)
+    return std::nullopt;
+  if (read->text)
+    return Format::CellsFromWXM(WXMLines(*read->text));
+  return std::move(read->cells);
+}
+
+std::optional<wxString> FileToWXM(const wxString &file, wxString *error) {
+  const auto read = Read(file, error);
+  if (!read)
+    return std::nullopt;
+  if (read->text)
+    return *read->text;
+  return Format::DocumentToWXM(read->cells);
+}
+
+wxString ContentXML(const std::vector<Format::WXMCell> &cells,
+                    std::vector<std::pair<wxString, wxMemoryBuffer>> *files) {
+  wxString xml = wxS("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+  xml << wxS("\n<!--   Created using wxMaxima ") << wxS(WXMAXIMA_VERSION)
+      << wxS("   -->");
+  xml << wxS("\n<!--https://wxMaxima-developers.github.io/wxmaxima/-->\n");
+  // 1.5: a .wxm can't hold an attachment, the only thing that needs 1.6
+  // (Format::DocumentVersionMinor()).
+  xml << wxS("\n<wxMaximaDocument version=\"") << DOCUMENT_VERSION_MAJOR
+      << wxS(".5\" zoom=\"100\">\n");
+  for (const auto &cell : cells)
+    xml += CellXML(cell, files);
+  // The safety net Format::ExportToWXMX() has, too
+  wxm::ReplaceNonXmlCharacters(xml);
+  xml += wxS("\n</wxMaximaDocument>");
+  return xml;
+}
+
+bool WriteWXMX(const std::vector<Format::WXMCell> &cells, const wxString &file,
+               wxString *error) {
+  std::vector<std::pair<wxString, wxMemoryBuffer>> files;
+  // Named strings: the buffer utf8_str() returns may point into the string.
+  const wxString contentText = ContentXML(cells, &files);
+  const wxString mimetypeText = wxS("text/x-wxmathml");
+  const wxString formatText = Format::WXMXFormatDescription();
+  const wxScopedCharBuffer content = contentText.utf8_str();
+  const wxScopedCharBuffer mimetype = mimetypeText.utf8_str();
+  const wxScopedCharBuffer format = formatText.utf8_str();
+
+  const wxString temporary = file + wxS("~");
+  bool ok = true;
+  {
+    wxFFileOutputStream out(temporary);
+    ok = out.IsOk();
+    if (ok) {
+      wxZipOutputStream zip(out);
+      // Uncompressed, as Format::ExportToWXMX() writes it: version control
+      // can then see which lines changed, and the mimetype comes first and
+      // readable, as for .odt or .epub.
+      zip.SetLevel(0);
+      const auto add = [&zip](const wxString &name, const void *data, size_t length) {
+        return zip.PutNextEntry(name) &&
+          ((length == 0) || zip.Write(data, length).IsOk()) && zip.CloseEntry();
+      };
+      ok = add(wxS("mimetype"), mimetype.data(), mimetype.length()) &&
+        add(wxS("format.txt"), format.data(), format.length()) &&
+        add(wxS("content.xml"), content.data(), content.length());
+      for (const auto &[name, data] : files)
+        ok = ok && add(name, data.GetData(), data.GetDataLen());
+      ok = zip.Close() && ok;
+    }
+    ok = out.Close() && ok;
+  }
+  if (ok)
+    ok = wxRenameFile(temporary, file, true);
+  if (!ok) {
+    if (wxFileExists(temporary))
+      wxRemoveFile(temporary);
+    if (error)
+      *error = wxString::Format(wxS("Could not write %s."), file);
+  }
+  return ok;
 }
 
 wxString UnifiedDiff(const wxString &from, const wxString &to,
@@ -618,7 +856,9 @@ wxString UnifiedDiff(const wxString &from, const wxString &to,
   return result;
 }
 
-bool IsRequested(const std::vector<wxString> &args) {
+namespace {
+//! Does the command line ask for --print-wxm or --textdiff?
+bool TextCommandRequested(const std::vector<wxString> &args) {
   // Only the switches themselves decide; everything else is parsed later.
   for (size_t i = 1; i < args.size(); i++) {
     if (args[i] == wxS("--"))
@@ -629,9 +869,96 @@ bool IsRequested(const std::vector<wxString> &args) {
   return false;
 }
 
-std::optional<int> RunIfRequested(const std::vector<wxString> &args) {
-  if (!IsRequested(args))
+//! Does the command line contain an --export?
+bool ExportRequested(const std::vector<wxString> &args) {
+  for (size_t i = 1; i < args.size(); i++) {
+    if (args[i] == wxS("--"))
+      break;
+    if (args[i].StartsWith(wxS("--export")))
+      return true;
+  }
+  return false;
+}
+
+/*! Can these settings' exports be done without a worksheet window?
+
+  Only conversions between the formats a .wxm keeps everything of: without
+  --batch or --eval nothing is evaluated, a .wxm has no output to lose, and
+  a .wxm made from a .wxmx keeps what a .wxm can. A .wxmx made from a .wxmx
+  would lose the output, so that one is left to the worksheet window.
+*/
+bool ExportsNeedNoWindow(const cmdline::Settings &settings) {
+  if (settings.batch || settings.eval || settings.diff ||
+      settings.screenshot || settings.exports.empty() ||
+      (settings.filesToOpen.size() != 1))
+    return false;
+  const wxString input = settings.filesToOpen.front().Lower();
+  const bool fromWXM = input.EndsWith(wxS(".wxm"));
+  const bool fromWXMX = input.EndsWith(wxS(".wxmx"));
+  for (const auto &file : settings.exports) {
+    const auto format = ExportFormatFromFileName(file);
+    if (!format)
+      return false;
+    if ((*format == ExportFormat::WXM) && (fromWXM || fromWXMX))
+      continue;
+    if ((*format == ExportFormat::WXMX) && fromWXM)
+      continue;
+    return false;
+  }
+  return true;
+}
+
+//! Parses the command line, if it has asked for an --export
+std::optional<cmdline::Settings> ParseForExport(const std::vector<wxString> &args) {
+  if (!ExportRequested(args))
     return std::nullopt;
+  wxCmdLineParser parser;
+  {
+    // A command line that doesn't parse is the worksheet window's to report
+    wxLogNull noLog;
+    if (cmdline::Parse(parser, args) != 0)
+      return std::nullopt;
+  }
+  return cmdline::Interpret(parser);
+}
+
+//! Does the --export the settings ask for
+int RunExports(const cmdline::Settings &settings) {
+  wxLogNull noLog;
+  const wxString &input = settings.filesToOpen.front();
+  wxString error;
+  const auto cells = ReadCells(input, &error);
+  if (!cells) {
+    ReportError(error);
+    return exitFileOpenFailed;
+  }
+  for (const auto &file : settings.exports) {
+    const bool ok = (ExportFormatFromFileName(file) == ExportFormat::WXMX)
+      ? WriteWXMX(*cells, file, &error)
+      : WriteOutput(Format::DocumentToWXM(*cells), file, &error);
+    if (!ok) {
+      ReportError(error);
+      return exitExportFailed;
+    }
+  }
+  return 0;
+}
+} // namespace
+
+bool IsRequested(const std::vector<wxString> &args) {
+  if (TextCommandRequested(args))
+    return true;
+  const auto settings = ParseForExport(args);
+  return settings && ExportsNeedNoWindow(*settings);
+}
+
+std::optional<int> RunIfRequested(const std::vector<wxString> &args) {
+  if (!TextCommandRequested(args)) {
+    const auto settings = ParseForExport(args);
+    if (settings && ExportsNeedNoWindow(*settings))
+      return RunExports(*settings);
+    return std::nullopt;
+  }
 
   wxCmdLineParser parser;
   const int parseResult = cmdline::Parse(parser, args);

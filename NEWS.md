@@ -334,7 +334,9 @@
   so git can show what changed in a .wxmx file as text (`git config
   diff.wxmx.textconv "wxmaxima --print-wxm"`). The manual's new section
   "Worksheets in version control" covers git, Mercurial and TortoiseSVN.
-  `--export` also writes .wxm files now.
+  `--export` also writes .wxm and .wxmx files now, and
+  `wxmaxima --export=sheet.wxmx sheet.wxm` turns a .wxm into a .wxmx without
+  a display and without starting Maxima.
 - Advice for AI assistants on writing good Maxima: keep the numeric inputs in
   a list of equations, derive with equations, and put the numbers in with
   `subst()` only as the last step, so the worksheet shows how its results

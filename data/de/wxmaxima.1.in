@@ -114,7 +114,7 @@ Wertet die ge\(:offnete Datei aus, speichert einen Screenshot als <file>, sobald
 
 .TP
 .I \-\-export=<file>
-Exportiert die ge\(:offnete Datei nach <file> und beendet das Programm, ohne sie zu speichern. Die Endung bestimmt das Format: .html, .tex, .typ, .pdf, .mac oder .wxm. Kann mehrmals angegeben werden. Mit \-\-batch oder \-\-eval wird die Datei vorher ausgewertet.
+Exportiert die ge\(:offnete Datei nach <file> und beendet das Programm, ohne sie zu speichern. Die Endung bestimmt das Format: .html, .tex, .typ, .pdf, .mac, .wxm oder .wxmx. Kann mehrmals angegeben werden. Mit \-\-batch oder \-\-eval wird die Datei vorher ausgewertet. Ohne sie braucht das Umwandeln einer .wxm-Datei in eine .wxmx- oder .wxm-Datei und einer .wxmx-Datei in eine .wxm-Datei weder ein Display noch Maxima.
 
 .TP
 .I \-\-print\-wxm

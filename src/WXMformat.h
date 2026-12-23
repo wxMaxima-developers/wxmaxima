@@ -106,6 +106,13 @@ namespace Format
     std::vector<WXMCell> folded;
   };
 
+  /*! Remembers an answer to a question as GroupCell::SetAnswer() does
+
+    A question is answered once: a new answer replaces the old one in its
+    place. An empty answer is ignored.
+  */
+  void AddKnownAnswer(WXMCell &cell, const wxString &question, const wxString &answer);
+
   //! What a .wxm file keeps of a cell and the cells folded into it
   WXMCell ToWXMCell(GroupCell *cell);
 
@@ -126,6 +133,23 @@ namespace Format
  * \param cell The starting cell of the tree of cells that is to be converted
  */
   wxString TreeToWXM(GroupCell *cell, bool wxm = true);
+
+/*! Reads a .wxm file's lines into what it says about its cells
+
+  Builds no cells, so it needs no display: wxmaxima --export can turn a .wxm
+  into a .wxmx before wxWidgets starts its GUI. TreeFromWXM() makes the cells.
+
+  \param depth How deeply this is folded inside other cells; past 250 the
+  fold is dropped.
+  \param escaping How the text cells are escaped. A file's "Created with
+  wxMaxima" line overrides it.
+*/
+  std::vector<WXMCell> CellsFromWXM(const std::vector<wxString> &wxmLines, int depth = 0,
+                                    TextEscaping escaping = TextEscaping::WordJoiner);
+
+  //! The worksheet cells CellsFromWXM() read
+  std::unique_ptr<GroupCell> TreeFromWXMCells(const std::vector<WXMCell> &cells,
+                                              Configuration *config);
 
 /*! Converts a wxm description into individual cells
 

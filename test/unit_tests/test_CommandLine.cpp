@@ -130,8 +130,9 @@ SCENARIO("The extension of an export file picks the format") {
   CHECK(ExportFormatFromFileName(wxS("a.typ")) == ExportFormat::Typst);
   CHECK(ExportFormatFromFileName(wxS("a.Pdf")) == ExportFormat::PDF);
   CHECK(ExportFormatFromFileName(wxS("a.mac")) == ExportFormat::MAC);
-  // Saving is not exporting: --batch already saves the worksheet itself.
-  CHECK_FALSE(ExportFormatFromFileName(wxS("a.wxmx")));
+  // A copy of the worksheet, under a name of its own
+  CHECK(ExportFormatFromFileName(wxS("a.wxmx")) == ExportFormat::WXMX);
+  CHECK(ExportFormatFromFileName(wxS("a.WXMX")) == ExportFormat::WXMX);
   // .wxm is a text export: it drops the output, so it is not a way to save.
   CHECK(ExportFormatFromFileName(wxS("a.wxm")) == ExportFormat::WXM);
   CHECK(ExportFormatFromFileName(wxS("a.WXM")) == ExportFormat::WXM);

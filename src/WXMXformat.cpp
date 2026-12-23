@@ -53,6 +53,51 @@
 #include <wx/clipbrd.h>
 namespace Format {
 
+wxString WXMXFormatDescription() {
+  return wxS(
+    "\n\nThis file contains a wxMaxima session in the .wxmx format.\n"
+    ".wxmx files are .xml-based files contained in a .zip container "
+    "like .odt\n"
+    "or .docx files. After changing their name to end in .zip the .xml "
+    "and\n"
+    "eventual bitmap files inside them can be extracted using any .zip "
+    "file\n"
+    "viewer.\n"
+    "The reason why part of a .wxmx file still might still seem to "
+    "make sense in a\n"
+    "ordinary text viewer is that the text portion of .wxmx by "
+    "default\n"
+    "isn't compressed: The text is typically small and compressing it "
+    "would\n"
+    "mean that changing a single character would (with a high "
+    "probability) change\n"
+    "big parts of the  whole contents of the compressed .zip archive.\n"
+    "Even if version control tools like git and svn that remember all "
+    "changes\n"
+    "that were ever made to a file can handle binary files compression "
+    "would\n"
+    "make the changed part of the file bigger and therefore seriously "
+    "reduce\n"
+    "the efficiency of version control\n\n"
+    "wxMaxima can be downloaded from "
+    "https://github.com/wxMaxima-developers/wxmaxima.\n"
+    "It also is part of the windows installer for maxima\n"
+    "(https://wxmaxima-developers.github.io/wxmaxima/).\n\n"
+    "If a .wxmx file is broken but the content.xml portion of the file "
+    "can still be\n"
+    "viewed using a text editor just save the xml's text as "
+    "\"content.xml\"\n"
+    "and try to open it using a recent version of wxMaxima.\n"
+    "If it is valid XML (the XML header is intact, all opened tags are "
+    "closed again,\n"
+    "the text is saved with the text encoding \"UTF8 without BOM\" and "
+    "the few\n"
+    "special characters XML requires this for are properly escaped)\n"
+    "chances are high that wxMaxima will be able to recover all code "
+    "and text\n"
+    "from the XML file.\n\n");
+}
+
 int DocumentVersionMinor(const Configuration *configuration) {
   for (const auto &file : configuration->GetFilesToSave())
     if (file.FileName().StartsWith(AttachmentCell::ArchiveDirectory()))
@@ -133,48 +178,7 @@ int DocumentVersionMinor(const Configuration *configuration) {
         zip.CloseEntry();
         wxLogMessage(_("Wrote the mimetype info"));
         zip.PutNextEntry(wxS("format.txt"));
-        output << wxS(
-                      "\n\nThis file contains a wxMaxima session in the .wxmx format.\n"
-                      ".wxmx files are .xml-based files contained in a .zip container "
-                      "like .odt\n"
-                      "or .docx files. After changing their name to end in .zip the .xml "
-                      "and\n"
-                      "eventual bitmap files inside them can be extracted using any .zip "
-                      "file\n"
-                      "viewer.\n"
-                      "The reason why part of a .wxmx file still might still seem to "
-                      "make sense in a\n"
-                      "ordinary text viewer is that the text portion of .wxmx by "
-                      "default\n"
-                      "isn't compressed: The text is typically small and compressing it "
-                      "would\n"
-                      "mean that changing a single character would (with a high "
-                      "probability) change\n"
-                      "big parts of the  whole contents of the compressed .zip archive.\n"
-                      "Even if version control tools like git and svn that remember all "
-                      "changes\n"
-                      "that were ever made to a file can handle binary files compression "
-                      "would\n"
-                      "make the changed part of the file bigger and therefore seriously "
-                      "reduce\n"
-                      "the efficiency of version control\n\n"
-                      "wxMaxima can be downloaded from "
-                      "https://github.com/wxMaxima-developers/wxmaxima.\n"
-                      "It also is part of the windows installer for maxima\n"
-                      "(https://wxmaxima-developers.github.io/wxmaxima/).\n\n"
-                      "If a .wxmx file is broken but the content.xml portion of the file "
-                      "can still be\n"
-                      "viewed using a text editor just save the xml's text as "
-                      "\"content.xml\"\n"
-                      "and try to open it using a recent version of wxMaxima.\n"
-                      "If it is valid XML (the XML header is intact, all opened tags are "
-                      "closed again,\n"
-                      "the text is saved with the text encoding \"UTF8 without BOM\" and "
-                      "the few\n"
-                      "special characters XML requires this for are properly escaped)\n"
-                      "chances are high that wxMaxima will be able to recover all code "
-                      "and text\n"
-                      "from the XML file.\n\n");
+        output << WXMXFormatDescription();
         zip.CloseEntry();
 
         // next zip entry is "content.xml", xml of cells

@@ -956,7 +956,7 @@ bool MyApp::OnInit() {
       if (!wxm::ExportFormatFromFileName(file)) {
         wxMessageOutput::Get()->Printf(
           _("--export: the name of %s has to end in .html, .tex, .typ, .pdf, "
-            ".mac or .wxm.\n"),
+            ".mac, .wxm or .wxmx.\n"),
           file);
         exit(wxMaxima::EXIT_EXPORT_FAILED);
       }

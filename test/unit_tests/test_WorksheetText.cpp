@@ -37,7 +37,9 @@
 #include <wx/frame.h>
 #include <wx/image.h>
 #include <wx/log.h>
+#include <wx/regex.h>
 #include <wx/sstream.h>
+#include <wx/tokenzr.h>
 #include <wx/wfstream.h>
 #include <wx/xml/xml.h>
 #include <wx/zipstrm.h>
@@ -308,6 +310,125 @@ SCENARIO("The command line runs only what it was asked for") {
     }
   }
   wxRemoveFile(out);
+}
+
+namespace {
+//! XML without the cells' random ids
+wxString WithoutUUIDs(wxString xml) {
+  static const wxRegEx uuid(wxS(" uuid=\"[^\"]*\""));
+  uuid.ReplaceAll(&xml, wxEmptyString);
+  return xml;
+}
+
+//! The XML saving these cells would write, once they are in the worksheet
+wxString SavedXML(std::unique_ptr<GroupCell> tree) {
+  g_ws->ClearDocument();
+  g_ws->InsertGroupCells(std::move(tree));
+  g_ws->GetViewCellPointers().WXMXResetCounter();
+  g_cfg->ClearFilesToSave();
+  return g_ws->GetTree() ? WithoutUUIDs(g_ws->GetTree()->ListToXML()) : wxString();
+}
+
+//! Writes a text to a temporary file with this extension
+wxString TemporaryFile(const wxString &text, const wxString &extension) {
+  const wxString file = wxFileName::CreateTempFileName(wxS("wxmtext")) + extension;
+  wxFFile out(file, wxS("wb"));
+  out.Write(text, wxConvUTF8);
+  return file;
+}
+} // namespace
+
+SCENARIO("A .wxm becomes the .wxmx wxMaxima would save for it") {
+  // Images read their resolution from the file while they load; loading
+  // them right away makes that happen before their XML is compared.
+  const bool useThreads = Configuration::UseThreads();
+  Configuration::UseThreads(false);
+  const auto worksheets = TestWorksheets();
+  REQUIRE(worksheets.size() >= 5);
+  for (const auto &worksheet : worksheets) {
+    GIVEN(worksheet) {
+      // A .wxm with every kind of cell the test worksheets contain
+      const auto text = FileToWXM(worksheet);
+      REQUIRE(text);
+      const wxString wxm = TemporaryFile(*text, wxS(".wxm"));
+      const wxString wxmx = wxFileName::CreateTempFileName(wxS("wxmtext")) + wxS(".wxmx");
+
+      WHEN("it is exported as .wxmx without a worksheet window") {
+        REQUIRE(IsRequested({wxS("wxmaxima"), wxS("--export"), wxmx, wxm}));
+        REQUIRE(RunIfRequested({wxS("wxmaxima"), wxS("--export"), wxmx, wxm}) == 0);
+
+        THEN("opening it gives the cells opening the .wxm gives") {
+          // What File > Open does with the .wxm: Format::TreeFromWXM()
+          wxFFile in(wxm, wxS("rb"));
+          wxString wxmText;
+          in.ReadAll(&wxmText, wxConvUTF8);
+          std::vector<wxString> lines;
+          wxStringTokenizer tokens(wxmText, wxS("\n"), wxTOKEN_RET_EMPTY_ALL);
+          while (tokens.HasMoreTokens())
+            lines.push_back(tokens.GetNextToken());
+          wxString expected = SavedXML(Format::TreeFromWXM(lines, g_cfg));
+          wxString actual = SavedXML(LoadWithCells(wxmx));
+          // The one known difference: an image read from a .wxm keeps
+          // Image's default of 72 ppi (its constructor from data sets none),
+          // while one read from a .wxmx without a ppi attribute takes the
+          // screen's, as every image a .wxmx was saved with does.
+          static const wxRegEx ppi(wxS("<img ppi=\"[0-9]+\">"));
+          ppi.ReplaceAll(&expected, wxS("<img>"));
+          ppi.ReplaceAll(&actual, wxS("<img>"));
+          CHECK(actual == expected);
+        }
+        AND_THEN("its .wxm text is the .wxm's") {
+          CHECK(FileToWXM(wxmx) == text);
+        }
+      }
+      wxRemoveFile(wxm);
+      wxRemoveFile(wxmx);
+    }
+  }
+  Configuration::UseThreads(useThreads);
+}
+
+SCENARIO("--export works without a window only where nothing is lost") {
+  const wxString wxm = TemporaryFile(wxS("/* [wxMaxima: input   start ] */\n"
+                                         "x: 1$\n"
+                                         "/* [wxMaxima: input   end   ] */\n"),
+                                     wxS(".wxm"));
+  const wxString wxmx = wxFileName::CreateTempFileName(wxS("wxmtext")) + wxS(".wxmx");
+  const wxString wxm2 = wxFileName::CreateTempFileName(wxS("wxmtext")) + wxS(".wxm");
+  const auto worksheets = TestWorksheets();
+  REQUIRE(!worksheets.empty());
+
+  CHECK(IsRequested({wxS("wxmaxima"), wxS("--export"), wxmx, wxm}));
+  CHECK(IsRequested({wxS("wxmaxima"), wxS("--export"), wxmx, wxS("--export"), wxm2, wxm}));
+  CHECK(IsRequested({wxS("wxmaxima"), wxS("--export=") + wxm2, worksheets[0]}));
+  // Evaluating needs Maxima
+  CHECK_FALSE(IsRequested({wxS("wxmaxima"), wxS("--batch"), wxS("--export"), wxmx, wxm}));
+  CHECK_FALSE(IsRequested({wxS("wxmaxima"), wxS("--eval"), wxS("--export"), wxmx, wxm}));
+  // A .wxmx from a .wxmx would lose the output
+  CHECK_FALSE(IsRequested({wxS("wxmaxima"), wxS("--export"), wxmx, worksheets[0]}));
+  // Other formats need the cells
+  CHECK_FALSE(IsRequested({wxS("wxmaxima"), wxS("--export"), wxS("a.html"), wxm}));
+  CHECK_FALSE(IsRequested({wxS("wxmaxima"), wxS("--export"), wxmx, wxS("--export"),
+                           wxS("a.tex"), wxm}));
+  CHECK_FALSE(RunIfRequested({wxS("wxmaxima"), wxS("--export"), wxS("a.html"), wxm}));
+
+  WHEN("a .wxm is exported as .wxmx and .wxm at once") {
+    CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--export"), wxmx, wxS("--export"), wxm2,
+                          wxm}) == 0);
+    THEN("both are written") {
+      CHECK(FileToWXM(wxmx) == FileToWXM(wxm2));
+      CHECK(FileToWXM(wxm2)->Contains(wxS("\nx: 1$\n")));
+    }
+  }
+  WHEN("the file to export doesn't exist") {
+    THEN("that is reported as wxMaxima reports a file it can't open") {
+      CHECK(RunIfRequested({wxS("wxmaxima"), wxS("--export"), wxmx,
+                            wxS("/does/not/exist.wxm")}) == 92);
+    }
+  }
+  wxRemoveFile(wxm);
+  wxRemoveFile(wxmx);
+  wxRemoveFile(wxm2);
 }
 
 class TestApp : public wxApp {
