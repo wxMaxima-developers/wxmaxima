@@ -65,6 +65,9 @@ namespace Format
   */
   int DocumentVersionMinor(const Configuration *configuration);
 
+  //! The text of the format.txt file at the start of every .wxmx
+  wxString WXMXFormatDescription();
+
   bool ExportToWXMX(GroupCell *cells, const wxString &file,
                     Configuration *configuration, ViewCellPointers *cellPointers,
                     const std::vector<wxString> &variables, const GroupCell * const cursorCell = nullptr);

@@ -2,6 +2,17 @@
 
 ## Fixes
 
+- Images in a .wxm file were shown 4/3 as large as the same images in a
+  .wxmx file (on a 96 ppi screen), as they were read as 72 ppi instead of the
+  screen's resolution.
+- An image file's own resolution is respected: the code meant to read it
+  looked for the wrong option and never ran. So an image that states, say,
+  300 dpi (most photos and scans do) is now shown, printed and exported at
+  that size, which is a third of its size so far on a 96 ppi screen; one that
+  states 72 dpi becomes a third larger. This applies to images inserted into
+  the worksheet, shown with show_image() or kept in a .wxm, and to old
+  .wxmx files that didn't save a resolution. Plots keep their size, and so
+  do images in a .wxmx, which stores their resolution.
 - While the list of loadable packages and demos was being collected, the
   autocompletion could offer a half-finished list. It now keeps the old list
   until the new one is complete.
@@ -336,6 +347,15 @@
   before. Copying, saving and exporting still give the unbroken strings.
   `wx_matrix(..., wrap=false)` keeps one matrix's strings on one line.
 
+- Worksheets in version control: `wxmaxima --print-wxm sheet.wxmx` prints a
+  worksheet as .wxm text, and `wxmaxima --textdiff a.wxmx b.wxmx` prints a
+  unified diff of two worksheets. Neither needs a display or starts Maxima,
+  so git can show what changed in a .wxmx file as text (`git config
+  diff.wxmx.textconv "wxmaxima --print-wxm"`). The manual's new section
+  "Worksheets in version control" covers git, Mercurial and TortoiseSVN.
+  `--export` also writes .wxm and .wxmx files now, and
+  `wxmaxima --export=sheet.wxmx sheet.wxm` turns a .wxm into a .wxmx without
+  a display and without starting Maxima.
 - Advice for AI assistants on writing good Maxima: keep the numeric inputs in
   a list of equations, derive with equations, and put the numbers in with
   `subst()` only as the last step, so the worksheet shows how its results
