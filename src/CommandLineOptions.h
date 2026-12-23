@@ -127,6 +127,10 @@ inline constexpr std::array Options{
          "first. A relative <file> is relative to the current directory, not "
          "to the worksheet's.",
          "file", Complete::AnyFile},
+  Option{Kind::Switch, "", "print-skill",
+         "Print advice for AI assistants on writing good Maxima and wxMaxima "
+         "code, as an agent skill file (SKILL.md), and exit. Needs no "
+         "display."},
   Option{Kind::Option, "", "wxmathml-lisp",
          "Location of wxMathML.lisp (if not the built-in should be used, "
          "mainly for developers).",

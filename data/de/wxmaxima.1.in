@@ -117,6 +117,10 @@ Wertet die ge\(:offnete Datei aus, speichert einen Screenshot als <file>, sobald
 Exportiert die ge\(:offnete Datei nach <file> und beendet das Programm, ohne sie zu speichern. Die Endung bestimmt das Format: .html, .tex, .typ, .pdf oder .mac. Kann mehrmals angegeben werden. Mit \-\-batch oder \-\-eval wird die Datei vorher ausgewertet.
 
 .TP
+.I \-\-print-skill
+Gibt Ratschl\(:age f\(:ur KI-Assistenten aus, wie man gutes Maxima und wxMaxima schreibt, als Skill-Datei (SKILL.md), und beendet sich. Braucht kein Display.
+
+.TP
 .I \-\-wxmathml-lisp=<str>
 Verwendet die angegebene wxMathML.lisp statt der eingebauten (haupts\(:achlich f\(:ur Entwickler).
 

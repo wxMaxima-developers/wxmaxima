@@ -121,6 +121,14 @@ public:
   */
   std::string HandleJsonRpc(const std::string &requestBody);
 
+  /*! What the server tells a client about itself in its "initialize" answer
+
+    MCP clients that support it show this to the model before anything
+    else, so it points to the tool maxima_style_guide: without it, an AI
+    writes Maxima the way most tutorials on the web do, as a calculator.
+  */
+  static std::string Instructions();
+
 private:
   //! One accepted-but-not-yet-fully-handled HTTP connection.
   struct Connection {

@@ -790,6 +790,28 @@ SCENARIO("McpTools::ListTools() advertises the sidebar tools, and CallTool() "
   }
 }
 
+SCENARIO("McpTools offers the Maxima style guide, without touching the "
+         "worksheet") {
+  McpTools tools(g_ws, g_vars);
+  const nlohmann::json toolList = tools.ListTools();
+  bool advertised = false;
+  for (const auto &tool : toolList["tools"])
+    if (tool["name"] == "maxima_style_guide")
+      advertised = true;
+  CHECK(advertised);
+
+  const nlohmann::json result =
+    tools.CallTool(wxS("maxima_style_guide"), nlohmann::json::object());
+  REQUIRE(result.contains("content"));
+  const std::string text = result["content"][0]["text"].get<std::string>();
+  // The guide itself, as Markdown, not a JSON dump of it ...
+  CHECK(text.find("# Writing Maxima the way it is meant to be used") == 0);
+  // ... with the advice the guide exists for ...
+  CHECK(text.find("subst") != std::string::npos);
+  // ... and without the skill file's front matter, which is no use here.
+  CHECK(text.find("name: maxima") == std::string::npos);
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

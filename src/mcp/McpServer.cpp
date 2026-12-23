@@ -357,6 +357,9 @@ std::string McpServer::HandleJsonRpc(const std::string &requestBody) {
       result["capabilities"] = {{"tools", json::object()}};
       result["serverInfo"] = {{"name", "wxmaxima-worksheet"},
                               {"version", "1.0"}};
+      // Clients that support it show this to the model up front. The whole
+      // guide is too long for that, so this only says why to read it.
+      result["instructions"] = McpServer::Instructions();
       response["result"] = result;
     } else if (method == "notifications/initialized") { // NOLINT(bugprone-branch-clone)
       return {}; // notification: no response
@@ -383,6 +386,17 @@ std::string McpServer::HandleJsonRpc(const std::string &requestBody) {
     return {}; // notification: JSON-RPC defines no response for these
   // Text that isn't valid UTF-8 would make the default error handler throw.
   return response.dump(-1, ' ', false, json::error_handler_t::replace);
+}
+
+std::string McpServer::Instructions() {
+  return "This server gives read access to the worksheet open in wxMaxima, a "
+    "front end to the Maxima computer algebra system: its cells, table of "
+    "contents, sections and the variables the user watches. It cannot "
+    "change the worksheet or make Maxima evaluate anything. Before writing "
+    "Maxima code or a .wxm worksheet for the user, call maxima_style_guide: "
+    "Maxima shows how a result comes about only if the inputs are kept in a "
+    "list of equations, the derivation is done on equations, and the numbers "
+    "are put in with subst() as the last step.";
 }
 
 void McpServer::SendResponse(Connection &conn, int status,

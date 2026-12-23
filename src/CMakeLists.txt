@@ -173,6 +173,7 @@ set(SOURCE_FILES
     Bidi.cpp
     EvaluationQueue.cpp
     EventIDs.cpp
+    MaximaSkill.cpp
     CommandLine.cpp
     FileOpenKind.cpp
     GnuplotProgram.cpp
@@ -907,6 +908,25 @@ add_custom_command(
 )
 add_custom_target(build_news_md.h DEPENDS ${CMAKE_BINARY_DIR}/news_md.h)
 add_dependencies(wxmaxima build_news_md.h)
+
+# What --print-skill prints and the MCP server's maxima_style_guide tool
+# returns (src/MaximaSkill.cpp)
+add_custom_command(
+        OUTPUT ${CMAKE_BINARY_DIR}/maxima_skill_md.h
+        COMMAND ${CMAKE_COMMAND} ARGS
+        -DBIN2H_SOURCE_FILE="${CMAKE_SOURCE_DIR}/data/MaximaSkill.md"
+        -DBIN2H_VARIABLE_NAME=maxima_skill_md
+        -DBIN2H_HEADER_FILE="${CMAKE_BINARY_DIR}/maxima_skill_md.h"
+        -DBIN2H="${CMAKE_SOURCE_DIR}/cmake-bin2h/bin2h.cmake"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/bin2h.cmake"
+        COMMENT "Embedding the Maxima skill"
+        DEPENDS ${CMAKE_SOURCE_DIR}/data/MaximaSkill.md ${CMAKE_CURRENT_SOURCE_DIR}/bin2h.cmake
+)
+add_custom_target(build_maxima_skill_md.h DEPENDS ${CMAKE_BINARY_DIR}/maxima_skill_md.h)
+add_dependencies(wxmaxima build_maxima_skill_md.h)
+if(TARGET wxmTestApp)
+    add_dependencies(wxmTestApp build_maxima_skill_md.h)
+endif()
 
 add_custom_command(
         OUTPUT ${CMAKE_BINARY_DIR}/wxm_license.h

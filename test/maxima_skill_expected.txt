@@ -1,0 +1,14 @@
+# What data/MaximaSkill.md says its examples print, as CMake regular
+# expressions (a backslash before ( ) [ ] * + ? | to match them literally).
+# Matched by check-maxima-skill.cmake against Maxima's output with
+# display2d:false and its line breaks replaced by spaces.
+# The free-fall example derives the formula, then the number
+v = sqrt\(2\)\*sqrt\(g\*h\)
+v = 14\.00714
+\[5,9\.90454
+v = 14\.00714[0-9]* ` m/s
+subst\(\[g = 10\],v_sym\) v = sqrt\(2\)\*sqrt\(10\)\*sqrt\(h\)
+# subst leaves a stray global alone, ev silently uses it
+ev\(v_sym,g = 10\) v = 10[^0-9.]
+subst\(\[a = b,b = 3\],E = a\*b\) E = 9[^0-9.]
+ev\(E = a\*b,a = b,b = 3\) E = 3\*b[^0-9a-z]

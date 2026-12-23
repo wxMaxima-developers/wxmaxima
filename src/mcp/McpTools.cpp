@@ -20,6 +20,7 @@
 //  SPDX-License-Identifier: GPL-2.0+
 
 #include "McpTools.h"
+#include "MaximaSkill.h"
 #include "cells/GroupCell.h"
 #include "cells/EditorCell.h"
 #include "sidebars/VariablesPane.h"
@@ -374,6 +375,17 @@ json McpTools::ListTools() const {
      {"inputSchema", nameArg("The sidebar's name, as reported by "
                              "list_sidebars -- e.g. \"variables\"")}});
 
+  tools.push_back(
+    {{"name", "maxima_style_guide"},
+     {"description",
+      "Read wxMaxima's guide to writing Maxima code: inputs as a list of "
+      "equations, variables holding whole equations, numbers put in with "
+      "subst() only as the last step (and why not with ev()), the pitfalls "
+      "of Maxima's syntax, plotting into the worksheet and the .wxm file "
+      "format. Read it before writing Maxima code or a worksheet for the "
+      "user. Takes no arguments and reads nothing from the worksheet."},
+     {"inputSchema", noArgs}});
+
   json result;
   result["tools"] = tools;
   return result;
@@ -391,6 +403,14 @@ json TextResult(const json &value) {
 json McpTools::CallTool(const wxString &name, const json &arguments) const {
   if (name == wxS("list_cells"))
     return TextResult(ListCells());
+  if (name == wxS("maxima_style_guide")) {
+    // Markdown, handed over as it is rather than as a JSON string, so the
+    // AI reads it the way it would read the skill file.
+    json result;
+    result["content"] = json::array(
+      {{{"type", "text"}, {"text", std::string(wxm::MaximaSkillBody())}}});
+    return result;
+  }
   if (name == wxS("read_cell"))
     return TextResult(ReadCell(arguments));
   if (name == wxS("read_worksheet"))

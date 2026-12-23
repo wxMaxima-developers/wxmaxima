@@ -54,3 +54,6 @@ README           text working-tree-encoding=UTF-8 eol=lf
 # return as part of the command ("$'{\r': command not found"). The runner's
 # own git checks out with CRLF on Windows, so pin these to LF.
 .github/** text eol=lf
+# Compiled into wxmaxima (--print-skill): the binary should print the same
+# bytes on every platform, and src/MaximaSkill.cpp looks for "---\n".
+data/MaximaSkill.md text eol=lf

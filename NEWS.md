@@ -322,6 +322,15 @@
 
 ## New
 
+- Advice for AI assistants on writing good Maxima: keep the numeric inputs in
+  a list of equations, derive with equations, and put the numbers in with
+  `subst()` only as the last step, so the worksheet shows how its results
+  come about (and why not `ev()`), plus Maxima's syntax traps, plotting into
+  the worksheet and the .wxm format. `wxmaxima --print-skill` prints it as an
+  agent skill file and needs no display; the MCP server offers it as the tool
+  `maxima_style_guide` and points to it when a client connects, and the AI
+  chat sidebar hands it to the AI with every question. Its Maxima examples
+  are run in a real Maxima by the test suite.
 - Copying a scalable (SVG) plot now offers the original SVG on the
   clipboard, next to the bitmap, so programs that take vector graphics get
   the plot that scales.

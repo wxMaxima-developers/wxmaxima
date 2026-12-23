@@ -33,10 +33,13 @@
 #include "ExportFormat.h"
 #include "Dirstructure.h"
 #include "CommandLine.h"
+#include "MaximaSkill.h"
 #include "FileOpenKind.h"
 #include "dialogs/DiffFrame.h"
 #include "wxMathml.h"
+#include <algorithm>
 #include <iostream>
+#include <string>
 #include <wx/cmdline.h>
 #include <wx/config.h>
 #include <wx/fileconf.h>
@@ -67,6 +70,7 @@
 #include <vector>
 #ifdef __WXMSW__
 #include <windows.h>
+#include <shellapi.h> // CommandLineToArgvW()
 #include <io.h>      // _open_osfhandle(), _get_osfhandle()
 #include <fcntl.h>   // _O_TEXT
 #include <cstdio>    // freopen(), _fdopen(), stdout/stderr/stdin
@@ -189,6 +193,14 @@ int main(int argc, char *argv[]) {
   }
 #endif
 #endif
+  // --print-skill needs no GUI, so it is handled before wxWidgets is
+  // initialised: it works without a display, e.g. in a CI job or over ssh.
+  {
+    std::vector<std::string> args(argv + 1, argv + argc);
+    const int skillExit = wxm::RunPrintSkillIfRequested(args);
+    if (skillExit >= 0)
+      return skillExit;
+  }
   // Fails if the GUI can't be initialized, e.g. without a display. wxWidgets
   // has said why by then; there is no wxTheApp to run.
   if (!wxEntryStart(argc, argv))
@@ -196,6 +208,9 @@ int main(int argc, char *argv[]) {
   return CommonMain();
 }
 #else
+// Defined further down; binds stdout to the console or pipe of the parent
+static void RedirectStdioToParent();
+
 int WINAPI WinMain(_In_ HINSTANCE hI, _In_opt_ HINSTANCE hPrevI, _In_ LPSTR lpCmdLine,
                    _In_ int nCmdShow) {
   // Take the current directory out of the DLL search path and of SearchPath()
@@ -216,6 +231,26 @@ int WINAPI WinMain(_In_ HINSTANCE hI, _In_opt_ HINSTANCE hPrevI, _In_ LPSTR lpCm
   //   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
   //   #endif
   // #endif
+  // --print-skill needs no GUI (see main()). Its argument is plain ASCII, so
+  // a byte-wise narrowing of the wide arguments is enough to recognise it.
+  {
+    int wargc = 0;
+    LPWSTR *wargv = CommandLineToArgvW(GetCommandLineW(), &wargc);
+    std::vector<std::string> args;
+    for (int i = 1; wargv && (i < wargc); i++) {
+      std::string arg;
+      for (const wchar_t *c = wargv[i]; *c; c++)
+        arg += (*c < 0x80) ? static_cast<char>(*c) : '?';
+      args.push_back(std::move(arg));
+    }
+    if (wargv)
+      LocalFree(wargv);
+    if (std::find(args.begin(), args.end(), "--print-skill") != args.end()) {
+      // A GUI-subsystem program has no stdout of its own
+      RedirectStdioToParent();
+      return wxm::RunPrintSkillIfRequested(args);
+    }
+  }
   // Fails if the GUI can't be initialized, e.g. without a display. wxWidgets
   // has said why by then; there is no wxTheApp to run.
   if (!wxEntryStart(hI, hPrevI, lpCmdLine, nCmdShow))
