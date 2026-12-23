@@ -157,7 +157,9 @@ wxString CssFontFamily(const Style &style) {
       generic = wxS("serif");
   }
   const wxString name = style.GetFontName();
-  return name.IsEmpty() ? generic : CssString(name) + wxS(", ") + generic;
+  if (name.IsEmpty())
+    return generic;
+  return CssString(name) + wxS(", ") + generic;
 }
 
 //! The CSS declaration of a style's text color

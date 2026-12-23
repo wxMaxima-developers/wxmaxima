@@ -365,14 +365,18 @@ void AutoComplete::BuiltinSymbols_BackgroundTask(const stop_token& stopToken) {
 }
 
 void AutoComplete::LoadableFiles_BackgroundTask(const stop_token& stopToken, const wxString& sharedir, const wxString& demodir) {
+  // The lists are built in local vectors, which no other thread can see, and
+  // only handed over to the members, under m_keywordsLock, once complete.
+  // So the main thread never sees a half-built list, and the scan never
+  // touches a member without the lock. The traversers insist on a mutex, so
+  // they get one of their own: the vectors they fill aren't shared yet.
+  std::mutex scanLock;
+  std::vector<wxString> loadFiles;
+  std::vector<wxString> demoFiles;
+
   // Prepare a list of all built-in loadable files of maxima.
   {
-    {
-      const std::lock_guard<std::mutex> lock(m_keywordsLock);
-      m_builtInLoadFiles.clear();
-      m_builtInDemoFiles.clear();
-    }
-    GetMacFiles_includingSubdirs maximaLispIterator(m_builtInLoadFiles, &m_keywordsLock, stopToken);
+    GetMacFiles_includingSubdirs maximaLispIterator(loadFiles, &scanLock, stopToken);
     if (sharedir.IsEmpty())
       wxLogMessage(_("Seems like the package with the maxima share files isn't "
                      "installed."));
@@ -384,32 +388,31 @@ void AutoComplete::LoadableFiles_BackgroundTask(const stop_token& stopToken, con
         maximadir.Traverse(maximaLispIterator); // todo
     }
     if (stopToken.stop_requested()) return;
-    GetMacFiles userLispIterator(m_builtInLoadFiles, &m_keywordsLock, stopToken);
+    GetMacFiles userLispIterator(loadFiles, &scanLock, stopToken);
     wxFileName userDir(Dirstructure::Get()->UserConfDir() + "/");
     userDir.MakeAbsolute();
     wxDir maximauserfilesdir(userDir.GetFullPath());
     if (maximauserfilesdir.IsOpened())
       maximauserfilesdir.Traverse(userLispIterator);
     if (stopToken.stop_requested()) return;
-    const std::lock_guard<std::mutex> lock(m_keywordsLock);
   }
 
   // Prepare a list of all built-in demos of maxima.
   {
     wxFileName demoDir(demodir + "/");
     demoDir.MakeAbsolute();
-    GetDemoFiles_includingSubdirs maximaLispIterator(m_builtInDemoFiles, &m_keywordsLock, stopToken);
+    GetDemoFiles_includingSubdirs maximaLispIterator(demoFiles, &scanLock, stopToken);
     wxDir maximadir(demoDir.GetFullPath());
     if (maximadir.IsOpened())
       maximadir.Traverse(maximaLispIterator);
-    if (stopToken.stop_requested()) return;
-    const std::lock_guard<std::mutex> lock(m_keywordsLock);
   }
   if (stopToken.stop_requested()) return;
+  std::ranges::sort(loadFiles);
+  std::ranges::sort(demoFiles);
   {
     const std::lock_guard<std::mutex> lock(m_keywordsLock);
-    std::ranges::sort(m_builtInLoadFiles);
-    std::ranges::sort(m_builtInDemoFiles);
+    m_builtInLoadFiles = std::move(loadFiles);
+    m_builtInDemoFiles = std::move(demoFiles);
     m_wordList.at(demofile) = m_builtInDemoFiles;
     m_wordList.at(loadfile) = m_builtInLoadFiles;
   }

@@ -1595,7 +1595,7 @@ wxString TextCell::ToMathML() const {
       return wxS("<mo>-</mo>");
     }
     else
-      return wxS("<mi>") + XMLescape(text) + wxS("</mi>\n");
+      return wxS("<mi>") + XMLescape(std::move(text)) + wxS("</mi>\n");
   case TS_NUMBER:
     return wxS("<mn>") + text + wxS("</mn>\n");
 
