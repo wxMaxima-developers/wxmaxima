@@ -5,6 +5,14 @@
 - Images in a .wxm file were shown 4/3 as large as the same images in a
   .wxmx file (on a 96 ppi screen), as they were read as 72 ppi instead of the
   screen's resolution.
+- An image file's own resolution is respected: the code meant to read it
+  looked for the wrong option and never ran. So an image that states, say,
+  300 dpi (most photos and scans do) is now shown, printed and exported at
+  that size, which is a third of its size so far on a 96 ppi screen; one that
+  states 72 dpi becomes a third larger. This applies to images inserted into
+  the worksheet, shown with show_image() or kept in a .wxm, and to old
+  .wxmx files that didn't save a resolution. Plots keep their size, and so
+  do images in a .wxmx, which stores their resolution.
 - While the list of loadable packages and demos was being collected, the
   autocompletion could offer a half-finished list. It now keeps the old list
   until the new one is complete.

@@ -370,15 +370,8 @@ SCENARIO("A .wxm becomes the .wxmx wxMaxima would save for it") {
           wxStringTokenizer tokens(wxmText, wxS("\n"), wxTOKEN_RET_EMPTY_ALL);
           while (tokens.HasMoreTokens())
             lines.push_back(tokens.GetNextToken());
-          wxString expected = SavedXML(Format::TreeFromWXM(lines, g_cfg));
-          wxString actual = SavedXML(LoadWithCells(wxmx));
-          // The one known difference: an image read from a .wxm keeps
-          // Image's default of 72 ppi (its constructor from data sets none),
-          // while one read from a .wxmx without a ppi attribute takes the
-          // screen's, as every image a .wxmx was saved with does.
-          static const wxRegEx ppi(wxS("<img ppi=\"[0-9]+\">"));
-          ppi.ReplaceAll(&expected, wxS("<img>"));
-          ppi.ReplaceAll(&actual, wxS("<img>"));
+          const wxString expected = SavedXML(Format::TreeFromWXM(lines, g_cfg));
+          const wxString actual = SavedXML(LoadWithCells(wxmx));
           CHECK(actual == expected);
         }
         AND_THEN("its .wxm text is the .wxm's") {
