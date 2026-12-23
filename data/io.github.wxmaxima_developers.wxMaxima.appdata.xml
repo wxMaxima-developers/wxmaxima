@@ -57,6 +57,21 @@
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
   <releases>
+    <release version="26.12.2" date="2026-12-23T00:00:00Z">
+      <description>
+        <p>
+          This release comes out of a search for bugs across the whole
+          program, again done with help from the AI assistant Claude: well
+          over a hundred fixes, among them a security hole that let a
+          prepared worksheet run code when it was opened, and Windows builds
+          that had shipped without translations. Worksheets can now be
+          compared as text in version control, text can be coloured, every
+          menu entry can get its own keyboard shortcut, a new sidebar lists
+          attachments and plots, and cells with many statements are
+          evaluated about ten times faster.
+        </p>
+      </description>
+    </release>
     <release version="26.12.1" date="2026-12-14T00:00:00Z">
       <description>
         <p>
