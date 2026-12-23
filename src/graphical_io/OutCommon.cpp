@@ -90,6 +90,13 @@ OutCommon::OutCommon(const Configuration * const *configuration, const wxString 
     m_thisconfig.SetViewCellPointers((*configuration)->GetViewCellPointers());
 
     //    *m_configuration = &m_thisconfig;
+    // What is copied or exported ends up in other programs' documents, which
+    // are light, and the SVG and EMF have no background of their own: drawn
+    // with the dark style set their text was light grey on nothing. So,
+    // like printing and the HTML export's page, use the light style set
+    // whatever the worksheet looks like. The configuration is temporary, so
+    // this doesn't change the user's setting.
+    m_thisconfig.SetAppearance(Configuration::Appearance::light);
     m_thisconfig.SetZoomFactor_temporarily(1);
     m_thisconfig.FontChanged();
 

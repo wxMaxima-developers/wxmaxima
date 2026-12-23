@@ -7,6 +7,10 @@
   narrow white boxes. Each click, and dragging a selection even more, used up
   more of the 10000 drawing resources Windows allows a program, as the cache
   of measured text sizes kept a font of its own in each of its entries.
+- Cells copied from a dark worksheet and pasted into Inkscape had a black
+  bar where the cell bracket is, and their text was light grey. Copied and
+  exported cells (SVG, EMF, bitmap, the HTML export's equation images) are
+  now drawn in the light colours, as printing is, and without the bar.
 - The tint that marks the statement Maxima is evaluating could stay on a cell
   after Maxima had stopped working on it: after Maxima was restarted or had
   exited, or once the status bar had found Maxima idle, the cell wasn't
