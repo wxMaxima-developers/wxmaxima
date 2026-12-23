@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- On MS Windows wxMaxima could stop drawing anything: the worksheet wasn't
+  repainted any more, its scrollbars didn't react and the menus opened as
+  narrow white boxes. Each click, and dragging a selection even more, used up
+  more of the 10000 drawing resources Windows allows a program, as the cache
+  of measured text sizes kept a font of its own in each of its entries.
 - The tint that marks the statement Maxima is evaluating could stay on a cell
   after Maxima had stopped working on it: after Maxima was restarted or had
   exited, or once the status bar had found Maxima idle, the cell wasn't

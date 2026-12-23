@@ -36,10 +36,12 @@
 #include <wx/font.h>
 #include <wx/gdicmn.h>
 #include <wx/string.h>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
 #include <optional>
+#include <utility>
 #include <unordered_map>
 
 class wxDC;
@@ -47,18 +49,40 @@ class wxClassInfo;
 
 namespace wxm {
 
+//! What tells fonts apart for measuring, see TextExtentCache
+struct TextExtentFontKey
+{
+  wxString face;
+  double pointSize = 0;
+  int weight = 0;
+  int style = 0;
+  int family = 0;
+  int encoding = 0;
+  bool underlined = false;
+  bool strikethrough = false;
+  //! MS Windows only: the font's height in pixels; zero elsewhere
+  int pixelHeight = 0;
+  bool operator==(const TextExtentFontKey &o) const = default;
+  //! The key of a font that is ok
+  static TextExtentFontKey Of(const wxFont &font);
+};
+
 /*! Remembers the size of each (font, text, measuring context) measured.
 
   **What makes a hit correct**: a size depends on the font, the text and on
   how the measurement is done. The key therefore holds all three:
 
-  - The font is identified by its shared reference data (wxFont is
-    copy-on-write: two wxFonts sharing one wxObjectRefData are the same font,
-    and changing either one first gives it data of its own). The key keeps a
-    copy of the wxFont, which keeps that data alive, so its address can't be
-    reused by a different font while the entry exists. Two equal fonts with
-    separate data merely miss; wxMaxima's fonts come from
-    FontVariantCache, so the same style and size is the same wxFont.
+  - The font is identified by its attributes (FontKey): face, size,
+    weight, style, family, encoding, underline and strike-through, and on
+    MS Windows the size in pixels, which there also depends on the
+    resolution a font was adjusted to. Not by its shared reference data, and
+    the key holds no wxFont: on MS Windows every wxFont that has been used
+    holds a GDI font handle, and a window's DC gives every font it is given
+    data of its own (wxMSWDCImpl::SetFont() adjusts a copy to the window's
+    resolution), so what wxDC::GetFont() returns is a new font after every
+    SetFont(). A key holding that font kept one GDI handle alive per entry,
+    up to Windows' limit of 10000 a process -- after which nothing could be
+    drawn any more, menus included -- and never matched again anyway.
   - The measuring context is what can change the result for one font: on
     screen the DC's class (a wxGCDC measures through Cairo, a plain DC
     through GDK), its resolution, its user and logical scale and its content
@@ -126,7 +150,7 @@ public:
 
   /*! The size remembered for this measurement, if any
 
-    A font that isn't ok is never found: it has no reference data to tell it
+    A font that isn't ok is never found: it has no attributes to tell it
     apart from another font that isn't ok.
   */
   std::optional<Extent> Find(const wxFont &font, const wxString &text,
@@ -144,17 +168,22 @@ public:
   std::uint64_t Misses() const;
 
 private:
-  //! What an entry is stored under: it owns a copy of the font and the text
+public:
+  //! What tells fonts apart for measuring, see TextExtentFontKey
+  using FontKey = TextExtentFontKey;
+
+private:
+  //! What an entry is stored under. Holds no wxFont, see the class description.
   struct Key
   {
-    wxFont font;
+    FontKey font;
     wxString text;
     Context context;
   };
-  //! What Find() looks for: refers to the caller's font and text, copies neither
+  //! What Find() looks for: refers to the caller's font key and text, copies neither
   struct Probe
   {
-    const wxFont &font;
+    const FontKey &font;
     const wxString &text;
     const Context &context;
   };
@@ -173,6 +202,21 @@ private:
     bool operator()(const Probe &a, const Key &b) const;
     bool operator()(const Key &a, const Probe &b) const;
   };
+  /*! FontKey::Of() of a font, remembered for the last few fonts
+
+    Asking a font for its attributes costs about half as much as measuring
+    a text, and nearly every lookup is in one of a handful of fonts. Those
+    are recognised by their reference data, which the copies held here keep
+    alive, so its address can't be reused by another font meanwhile. Only
+    RecentFonts are held, so on MS Windows (see the class description) this
+    keeps no more than that many GDI handles. Call with m_mutex locked.
+  */
+  const FontKey &KeyOf(const wxFont &font) const;
+  //! How many fonts KeyOf() remembers
+  static constexpr std::size_t RecentFonts = 8;
+  mutable std::array<std::pair<wxFont, FontKey>, RecentFonts> m_recentFonts;
+  //! Where KeyOf() remembers the next font
+  mutable std::size_t m_nextRecentFont = 0;
   mutable std::mutex m_mutex;
   std::unordered_map<Key, Extent, KeyHash, KeyEqual> m_extents;
   mutable std::uint64_t m_hits = 0;
