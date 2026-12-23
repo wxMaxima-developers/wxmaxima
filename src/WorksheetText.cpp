@@ -431,8 +431,11 @@ bool WriteOutput(const wxString &text, const wxString &file, wxString *error) {
   if (file.IsEmpty()) {
 #ifdef __WXMSW__
     // The text has "\n" line endings already; don't let the C runtime make
-    // "\r\r\n" of a "\r\n" a .wxm might contain.
-    _setmode(_fileno(stdout), _O_BINARY);
+    // "\r\r\n" of a "\r\n" a .wxm might contain. If stdout can't be switched
+    // (it is then usually not open at all) we still try to write to it, which
+    // reports the failure.
+    [[maybe_unused]] const bool binary =
+      (_setmode(_fileno(stdout), _O_BINARY) != -1);
 #endif
     const bool ok = (fwrite(utf8.data(), 1, utf8.length(), stdout) == utf8.length()) &&
       (fflush(stdout) == 0);
