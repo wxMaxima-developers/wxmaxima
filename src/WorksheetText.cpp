@@ -721,7 +721,7 @@ std::optional<wxString> FileToWXM(const wxString &file, wxString *error) {
   if (!read)
     return std::nullopt;
   if (read->text)
-    return *read->text;
+    return read->text;
   return Format::DocumentToWXM(read->cells);
 }
 
