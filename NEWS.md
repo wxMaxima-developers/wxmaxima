@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- On MS Windows wxMaxima could stop drawing anything: the worksheet wasn't
+  repainted any more, its scrollbars didn't react and the menus opened as
+  narrow white boxes. Each click, and dragging a selection even more, used up
+  more of the 10000 drawing resources Windows allows a program, as the cache
+  of measured text sizes kept a font of its own in each of its entries.
 - Cells copied from a dark worksheet and pasted into Inkscape had a black
   bar where the cell bracket is, and their text was light grey. Copied and
   exported cells (SVG, EMF, bitmap, the HTML export's equation images) are
