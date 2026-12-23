@@ -202,6 +202,17 @@ SCENARIO("The statement Maxima is evaluating is highlighted") {
         REQUIRE(count.firstLine + count.secondLine == 0);
       }
     }
+    WHEN("the cell becomes the working group again for a command that marked "
+         "no statement") {
+      // The range belongs to the command it was set for. It used to survive
+      // the working group being reset and come back with the next command.
+      g_documentPointers->SetWorkingGroup(nullptr);
+      g_documentPointers->SetWorkingGroup(group.get());
+      THEN("nothing is highlighted") {
+        const auto count = CountColour(editor, secondLine, colour);
+        REQUIRE(count.firstLine + count.secondLine == 0);
+      }
+    }
     WHEN("the text is edited meanwhile") {
       editor->SetSelection(0, 1);
       editor->InsertText(wxS("c"));

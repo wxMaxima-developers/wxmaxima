@@ -659,8 +659,14 @@ void MaximaProcessManager::OnMaximaClose(){
       m_wxMaxima.m_unsuccessfulConnectionAttempts += 2;
       StartMaxima(true);
     }
-    if(m_wxMaxima.GetWorksheet())
+    // No prompt will ever end the command the dead Maxima was working on.
+    // KillMaxima() resets the working group, but it only runs above if the
+    // process still exists, and in StartMaxima() only if Maxima is restarted:
+    // otherwise the cell went on looking as if Maxima were evaluating it.
+    if(m_wxMaxima.GetWorksheet()) {
       m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
+      m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
+    }
   }
   // We did close Maxima on purpose (m_wxMaxima.m_closing==true) - do not restart it.
   //else

@@ -996,7 +996,21 @@ public:
   DocumentCellPointers::ErrorList &GetErrorList() { return GetDocumentCellPointers().GetErrorList(); }
   TextCell *GetCurrentTextCell() const { return GetDocumentCellPointers().GetCurrentTextCell(); }
   void SetCurrentTextCell(TextCell *cell) { GetDocumentCellPointers().SetCurrentTextCell(cell); }
-  void SetWorkingGroup(GroupCell *group) { GetDocumentCellPointers().SetWorkingGroup(group); }
+  /*! Sets the cell Maxima works on; nullptr if it works on none.
+
+    Repaints the cell that stops being the working group: it may show the
+    tint of the statement Maxima was evaluating (TS_EVALUATING_STATEMENT),
+    which is only drawn while its cell is the working group. Not every caller
+    asks for a repaint itself -- KillMaxima() and the status bar update that
+    resets the working group once Maxima is idle don't -- and the tint then
+    stayed on screen with Maxima idle.
+  */
+  void SetWorkingGroup(GroupCell *group);
+  /*! Has a repaint been requested that RedrawIfRequested() hasn't done yet?
+
+    For the unit tests.
+  */
+  bool RedrawRequested() const { return m_fullRedrawRequested; }
 
   /*! Update the table of contents
 

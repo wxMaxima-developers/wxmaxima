@@ -2,6 +2,11 @@
 
 ## Fixes
 
+- The tint that marks the statement Maxima is evaluating could stay on a cell
+  after Maxima had stopped working on it: after Maxima was restarted or had
+  exited, or once the status bar had found Maxima idle, the cell wasn't
+  repainted. A statement's tint also could come back when the same cell was
+  evaluated again.
 - While the list of loadable packages and demos was being collected, the
   autocompletion could offer a half-finished list. It now keeps the old list
   until the new one is complete.

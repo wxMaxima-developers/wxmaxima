@@ -1094,6 +1094,13 @@ void Worksheet::ScrollToError() {
     SetHCaret(errorCell);
 }
 
+void Worksheet::SetWorkingGroup(GroupCell *group) {
+  GroupCell *const previous = GetDocumentCellPointers().GetWorkingGroup();
+  GetDocumentCellPointers().SetWorkingGroup(group);
+  if (previous && (previous != group))
+    RequestRedraw(previous);
+}
+
 GroupCell *Worksheet::GetWorkingGroup(bool resortToLast) const {
   GroupCell *cell = GetDocumentCellPointers().GetWorkingGroup(resortToLast);
 
