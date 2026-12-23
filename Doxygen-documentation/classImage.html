@@ -255,6 +255,9 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>GetOriginalHei
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>CanExportSVG</b> () const</td></tr>
 <tr class="memdesc:a8819623c3b5eaad1a153c53483397426"><td class="mdescLeft">&#160;</td><td class="mdescRight">Can this image be exported in SVG format? <br /></td></tr>
 <tr class="separator:a8819623c3b5eaad1a153c53483397426"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a22a4ef043c18aa28b29e2258a0813edc"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a22a4ef043c18aa28b29e2258a0813edc">SvgText</a> () const</td></tr>
+<tr class="memdesc:a22a4ef043c18aa28b29e2258a0813edc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The SVG source of this image, uncompressed.  <br /></td></tr>
+<tr class="separator:a22a4ef043c18aa28b29e2258a0813edc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9413c1776e05f9d63c5a3536a24a9569"><td class="memItemLeft" align="right" valign="top"><a id="a9413c1776e05f9d63c5a3536a24a9569" name="a9413c1776e05f9d63c5a3536a24a9569"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>HasGnuplotSource</b> () const</td></tr>
 <tr class="separator:a9413c1776e05f9d63c5a3536a24a9569"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -746,6 +749,26 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a22a4ef043c18aa28b29e2258a0813edc" name="a22a4ef043c18aa28b29e2258a0813edc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22a4ef043c18aa28b29e2258a0813edc">&#9670;&#160;</a></span>SvgText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Image::SvgText </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The SVG source of this image, uncompressed. </p>
+<p>Empty if this isn't an SVG image or its data can't be decompressed. Lets programs that take vector graphics get the original, scalable plot. </p>
 
 </div>
 </div>
