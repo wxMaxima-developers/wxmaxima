@@ -163,6 +163,12 @@ Image::Image(Configuration *config, const wxMemoryBuffer &image, const wxString 
       {
         m_originalWidth = Image.GetWidth();
         m_originalHeight = Image.GetHeight();
+        // The screen's resolution, as an image loaded from a file gets in
+        // Image(config, image, attachments, remove). This constructor reads
+        // the images of a .wxm; it used to leave m_ppi at its default of 72,
+        // which showed them 4/3 as large as the same image from a .wxmx on a
+        // 96 ppi screen.
+        m_ppi = m_configuration->GetPPI().x;
       }
       else
       {

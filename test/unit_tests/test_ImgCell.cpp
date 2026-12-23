@@ -83,6 +83,29 @@ SCENARIO("RTF Output represents the image") {
   }
 }
 
+// The images of a .wxm are made from their data, not loaded from a file;
+// that constructor used to keep Image's default of 72 ppi, which showed them
+// larger than the same image read from a .wxmx.
+SCENARIO("An image made from data has the resolution an image from a file has") {
+  Configuration config;
+  wxMemoryBuffer data;
+  data.AppendData(wxmaxima_art_wxmac_doc_png, wxmaxima_art_wxmac_doc_png_size);
+  const wxString file = wxFileName::CreateTempFileName(wxS("wxmppi")) + wxS(".png");
+  {
+    wxFile out(file, wxFile::write);
+    REQUIRE(out.Write(data.GetData(), data.GetDataLen()) == data.GetDataLen());
+  }
+  // Both ways a 72 would show: as the default, and as what the stub's screen
+  // has. So the screen is made to report something else.
+  g_stubPPI = 123;
+  Image fromData(&config, data, wxS("png"));
+  Image fromFile(&config, file, AttachmentSource(), false);
+  CHECK(fromData.GetPPI() == 123);
+  CHECK(fromData.GetPPI() == fromFile.GetPPI());
+  g_stubPPI = 72;
+  wxRemoveFile(file);
+}
+
 // AnimationCell::ToRTF() used to write the hex digits through a wxStringBuffer
 // that had already been destroyed: into freed memory, leaving them out of the
 // RTF. clang-analyzer found it.
