@@ -1075,14 +1075,14 @@ On MacOS &lt;tt&gt;plot2d&lt;/tt&gt; or &lt;tt&gt;draw&lt;/tt&gt; open no window
 <p><img src="./locale-warning.png" alt="Попередження про локаль" class="inline"/></p>
 <p>(Та сама проблема може виникати й з іншими програмами.) Після натискання «OK» переклади, здається, працюють. WxMaxima використовує не лише власні переклади, а й переклади бібліотеки wxWidgets.</p>
 <p>Локалі може не бути у системі. У системах Ubuntu/Debian локалі можна створити за допомогою такої команди: <code>dpkg-reconfigure locales</code></p>
-<h2><a class="anchor" id="autotoc_md1085"></a>
+<h2><a class="anchor" id="autotoc_md1084"></a>
 Як використовувати символи для дійсних, натуральних чисел (ℝ, ℕ) тощо?</h2>
 <p>Ці символи можна знайти на бічній панелі Юнікоду (шукайте «double-struck capital»). Але вибраний шрифт також має підтримувати ці символи. Якщо вони показуються неправильно, виберіть інший шрифт.</p>
-<h2><a class="anchor" id="autotoc_md1086"></a>
+<h2><a class="anchor" id="autotoc_md1085"></a>
 Як скрипт Maxima може визначити, чи працює він у wxMaxima, чи в Maxima командного рядка?</h2>
 <p>Якщо використовується <a class="el" href="classwxMaxima.html">wxMaxima</a>, змінна <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend</code> має значення <code>wxmaxima</code>. У цьому разі змінна <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend_version</code> містить версію <a class="el" href="classwxMaxima.html">wxMaxima</a>.</p>
 <p>Якщо інтерфейс не використовується (ви працюєте з <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> командного рядка), ці змінні мають значення <code>false</code>.</p>
-<h3><a class="anchor" id="autotoc_md1087"></a>
+<h3><a class="anchor" id="autotoc_md1086"></a>
 Is wxMaxima new enough for this worksheet?</h3>
 <div id="wx_version_min"></div><p><code>wx_version_min("26.09.0")</code> returns <code>true</code> if the running <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> is at least version 26.09.0, and <code>false</code> if it is older, or if the command runs in command line <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. The parts of the version number are compared as numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left out counts as 0: <code>wx_version_min("26.9")</code> is the same as <code>wx_version_min("26.09.0")</code>. <a class="el" href="classA.html">A</a> development version counts as the version it will be released as.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 26.08.0 and older don't know <code>wx_version_min()</code> yet. There, as with any function <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> doesn't know, the call isn't an error: it just returns itself, unevaluated, as <code>wx_version_min("26.09.0")</code>, which is neither <code>true</code> nor <code>false</code>. So a plain <code>if wx_version_min("26.09.0") then ...</code> stays unevaluated on these versions, too. <a class="el" href="classA.html">A</a> worksheet that has to work with them as well can compare the result with <code>true</code>, which gives <code>false</code> there:</p>
@@ -1090,11 +1090,11 @@ Is wxMaxima new enough for this worksheet?</h3>
 <div class="line">    wx_matrix(M, oversized=scroll)</div>
 <div class="line">else</div>
 <div class="line">    M;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1088"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md1087"></a>
 Допоможіть! Я не можу зберегти свій документ!</h2>
 <p>Якщо збереження у файл wxmx не працює, спробуйте зберегти документ як файл wxm (і навпаки). Можна також спробувати вилучити всі результати (меню Комірка-&gt;Вилучити всі результати) і зберегти файл — можливо, проблеми під час збереження спричиняє якийсь неочікуваний результат.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1089"></a>
+<h1><a class="anchor" id="autotoc_md1088"></a>
 Аргументи командного рядка</h1>
 <p>Зазвичай програми з графічним інтерфейсом запускають простим клацанням на піктограмі або пункті меню стільниці. Проте WxMaxima, якщо її запущено з командного рядка, все ж надає кілька параметрів командного рядка.</p>
 <ul>
@@ -1135,7 +1135,7 @@ Is wxMaxima new enough for this worksheet?</h3>
 <li><code>97</code>: <code>--export</code> could not write a file, or doesn't know the format its name asks for.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1090"></a>
+<h1><a class="anchor" id="autotoc_md1089"></a>
 Про програму, участь у розробці wxMaxima</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> розробляється переважно мовою програмування C++ із використанням <a href="https://www.wxwidgets.org">бібліотеки wxWidgets</a>; як систему збирання ми використовуємо <a href="https://www.cmake.org">CMake</a>, а невелику частину написано мовою Lisp. Якщо ви знаєте ці мови програмування і хочете допомогти і зробити внесок до проєкту з відкритим кодом <a class="el" href="classwxMaxima.html">wxMaxima</a>, долучайтеся до проєкту <a class="el" href="classwxMaxima.html">wxMaxima</a> за адресою <a href="https://github.com/wxMaxima-developers/wxmaxima">https://github.com/wxMaxima-developers/wxmaxima</a>.</p>
 <p>Але потрібні не лише програмісти! Ви також можете долучитися до <a class="el" href="classwxMaxima.html">wxMaxima</a>, допомагаючи вдосконалювати документацію, знаходячи вади і повідомляючи про них (а можливо, й виправляючи їх), пропонуючи нові можливості, допомагаючи перекладати <a class="el" href="classwxMaxima.html">wxMaxima</a> або посібник вашою мовою (про те, як перекладати <a class="el" href="classwxMaxima.html">wxMaxima</a> і посібник, читайте README.md у <a href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">підкаталозі locale</a>).</p>
