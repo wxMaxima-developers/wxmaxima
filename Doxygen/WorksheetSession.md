@@ -1,0 +1,156 @@
+# One session per worksheet {#WorksheetSession}
+
+Today one window is one of everything: `wxMaxima` (a `wxMaximaFrame`) owns
+exactly one `Worksheet`, one Maxima process with its own `wxSocketServer`, the
+evaluation queue, the file name and its saved/changed state, autosave, the
+known answers and the variables. GH #2883 pulls the per-worksheet part out into
+a class of its own, `WorksheetSession`, so that a window could later hold more
+than one worksheet (tabs) and a session can be tested without a frame.
+
+The plan, one behaviour-preserving pull request per step:
+
+1. **Inventory** (this file): every member of `wxMaxima` and `wxMaximaFrame`,
+   classified as *per process*, *per window* or *per worksheet*.
+2. **Introduce `WorksheetSession`**, owned by the frame through a
+   `std::unique_ptr`, at first empty.
+3. **Move the per-worksheet state into it**, one cluster per pull request (the
+   clusters are the tables below), so that `MaximaProcessManager`,
+   `MaximaEvaluator`, `MaximaResponseReader`, `MaximaOutputAppender` and
+   `MaximaFileIO` talk to the session instead of the frame.
+4. **Give the session a narrow interface back to its window** (title, status
+   bar, busy state, notifications, questions, menu items) instead of friend
+   access, so a test can drive a session against a fake window and
+   `TroubleshootingRunner` can share its Maxima startup.
+5. **Sidebars and menus ask for the current worksheet** instead of keeping the
+   pointer they were constructed with.
+6. **Decide what `Configuration` belongs to** (most likely: one per window,
+   shared by its sessions).
+
+Keep this file up to date as members move: it is the map the later steps work
+from.
+
+## How the members were classified
+
+- **Per process**: the same for every window of a `--single_process` run.
+  These are either constants (the prompt markers, the regular expressions) or
+  command-line options, and are `static` today, which is correct and stays so.
+  Whether they belong in `wxMaxima` at all (rather than in `MyApp` or a
+  command-line settings object) is a separate question, not part of GH #2883.
+- **Per window**: the frame, its menus, toolbar, status bar, AUI manager and
+  sidebars. A sidebar *shows* the current worksheet, but is not part of it.
+- **Per worksheet**: everything that would have to exist once per tab: the
+  Maxima process and its connection, the evaluation queue, what Maxima has told
+  us about itself, the file and its autosave.
+
+Reference counts in brackets are `grep -rw` hits in `src/` (December 2026);
+they say roughly how much a move touches.
+
+## Per process (stays `static`)
+
+| Member | What it is |
+|---|---|
+| `m_exitOnError` | `--exit-on-error`; never cleared (see `ExitOnErrorArmed()`) |
+| `m_extraMaximaArgs` | `--lisp`, `--extra-args`, `--use-version` (`-l`, `-X`, `-u`) |
+| `maxima_command_line_filename` | `--maxima` |
+| `m_exportFiles` | `--export` |
+| `m_screenshotFile`, `m_screenshotScene` | `--screenshot` |
+| `m_exitCode` | the process's exit code (15) |
+| `m_firstPrompt`, `m_promptPrefix`, `m_promptSuffix`, `m_mathPrefix1`, `m_mathPrefix2` | markers in Maxima's output, constants |
+| `m_gnuplotErrorRegex`, `m_xmlOpeningTag`, `m_xmlOpeningTagName`, `m_funRegEx`, `m_varRegEx`, `m_sbclCompilationRegEx` | regular expressions, constants |
+
+Note: `--export` and `--screenshot` are process-wide but acted on per window
+(`m_exportsDone`, `m_screenshotStarted`). With one window per process that is
+the same thing; it only matters if a batch run ever opens several worksheets
+in one process.
+
+## Per window
+
+| Members | What they are |
+|---|---|
+| `m_manager` (85) | the AUI manager |
+| `m_MenuBar` (62) and every `wxMenu *` (`m_FileMenu`, `m_EditMenu`, `m_CellMenu`, `m_MaximaMenu`, `m_EquationsMenu`, `m_CalculusMenu`, `m_SimplifyMenu`, `m_PlotMenu`, `m_NumericMenu`, `m_listMenu`, `m_matrix_menu`, `m_HelpMenu`, `m_viewMenu`, `m_gentranMenu`, `m_debugTypeMenu`, the `*_Sub` menus, `m_recentDocumentsMenu`, `m_recentPackagesMenu`, `m_unsavedDocumentsMenu`, `m_autoSubscriptMenu`, `m_equationTypeMenuMenu`, `m_roundedMatrixParensMenu`, `m_demo_sub`), `m_demoFilesIDs` | the menus |
+| `m_defaultMenuShortcuts`, `m_menuShortcuts`, `m_extraAccelerators` | menu shortcuts |
+| `m_statusBar` (56), `m_StatusSaving`, `m_StatusMaximaBusy`, `m_StatusMaximaBusy_next`, `m_newStatusText`, `m_leftStatusText`, `m_forceStatusbarUpdate`, `m_statusTextHistory`, `m_bytesFromMaxima_last`, `m_bytesReadDisplayTimer` | the status bar and what it currently displays |
+| `m_EvaluationQueueLength`, `m_commandsLeftInCurrentCell`, `m_updateEvaluationQueueLengthDisplay` | what the status bar shows of the queue: a copy of the current session's numbers, refreshed from it |
+| `m_trayIcon` | the tray icon |
+| `m_variablesPane` (41), `m_tableOfContents` (22), `m_history` (72), `m_xmlInspector` (18), `m_performanceSidebar`, `m_attachmentsSidebar`, `m_symbolsSidebar`, `m_drawPane`, `m_helpPane`, `m_wizard`, `m_aiChatSidebar`, `m_aiConnectionMonitor`, `m_sidebarNames`, `m_sidebarCaption`, `m_placeFloatingWizard`, `m_drawDimensions_last`, `m_scheduleUpdateToc` | sidebars; step 5 makes them follow the current worksheet |
+| `m_findData`, `m_findPaneData`, `m_oldFindString`, `m_oldFindFlags`, `m_oldFindRegex` | the find dialog/pane and its incremental search |
+| `m_mcpServer` | the MCP server; with tabs it has to pick a worksheet (decision for later) |
+| `m_configuration` (1268) | step 6 |
+| `m_recentDocuments`, `m_recentPackages` | really per user (stored in the config), held per window |
+| `m_printData`, `m_lastPath` | print setup, the directory file dialogs start in |
+| `m_startupIdleSeen` | start-up time stamps |
+| `m_screenshotStarted`, `m_screenshotTimer`, `m_screenshotRecorder`, `m_exportsDone` | `--screenshot`/`--export` run per window (see above) |
+| `m_menuCommands` (532) | the menu handlers |
+| `m_worksheet` (149) | the worksheet itself: created by the frame, and (step 5) the frame's *current* worksheet |
+
+## Per worksheet
+
+### Maxima process and connection (`MaximaProcessManager`)
+
+| Member | What it is |
+|---|---|
+| `m_client` (27), `m_server` (39), `m_interruptChannel` | the sockets |
+| `m_maximaProcess` (28), `m_maximaStdout`, `m_maximaStderr`, `m_maximaStdin`, `m_maxima_process_id` | the process and its pipes |
+| `m_pid` (48), `m_maximaPid` (19), `m_port` (19) | process ids, port |
+| `m_maximaAuthenticated`, `m_discardAllData`, `m_maximaAuthString` | authentication |
+| `m_unsuccessfulConnectionAttempts`, `m_closing`, `m_first`, `m_firstPromptBuffer`, `m_hasEvaluatedCells` | connection state and restarts |
+| `m_maximaStdoutPollTimer`, `m_maximaConnectWatchdogTimer`, `m_maximaConnectWatchdogWarningShown` | timers (owned by the frame as event handler today) |
+| `m_inLDB` | sbcl's low-level debugger |
+| `m_maximaTempDir`, `m_maximaHtmlDir`, `m_CWD` | directories Maxima uses |
+| `m_maximaJiffies_old`, `m_cpuTotalJiffies_old`, `m_bytesFromMaxima` | CPU and traffic statistics of this Maxima |
+| `m_processManager` (29) | the helper object itself |
+
+### Evaluation (`MaximaEvaluator`)
+
+| Member | What it is |
+|---|---|
+| `m_configCommands` (30) | commands still to send |
+| `m_evalOnStartup`, `m_exitAfterEval`, `m_exitOnErrorArmed` | batch behaviour of this worksheet |
+| `m_ready`, `m_maximaBusy`, `m_maximaError`, `m_lastPrompt`, `m_commandIndex` | where the queue stands |
+| `m_outputCellsFromCurrentCommand`, `m_maxOutputCellsPerCommand`, `m_dispReadOut` | output of the current command |
+| `m_varNamesToQuery`, `m_readMaximaVariables`, `m_updateAutocompletion` | variables to ask Maxima for |
+| `m_fastResponseTimer` | delays redraws while Maxima evaluates |
+| `m_evaluator` (40) | the helper object itself |
+
+### What Maxima told us (`MaximaResponseReader`, `MaximaOutputAppender`)
+
+| Member | What it is |
+|---|---|
+| `m_maximaVariable_display2d`, `m_maximaVariable_altdisplay2d`, `m_maximaVariable_engineeringFormat`, `m_fourierLoaded` | Maxima's variables |
+| `m_gnuplotcommand` (38), `m_gnuplotcommand_commandline`, `m_gnuplotProbedCommand` | which gnuplot this Maxima uses |
+| `m_parser` | turns Maxima's XML into cells for this worksheet |
+| `m_ipc` | Maxima driving the GUI in tests |
+| `m_responseReader` (23), `m_outputAppender` (38) | the helper objects themselves |
+
+### Gnuplot helpers
+
+| Member | What it is |
+|---|---|
+| `m_gnuplotProcess`, `m_gnuplotTerminalQueryProcess`, `m_gnuplotPopoutCheckProcess`, `m_gnuplotPopoutCheckFile`, `m_gnuplot_process_id` | plots popped out of this worksheet, and the terminal probe of its gnuplot |
+
+### File and autosave (`MaximaFileIO`)
+
+| Member | What it is |
+|---|---|
+| `m_fileSaved` (18), `m_fileToOpen`, `m_openInitialFileError` | the file and its state |
+| `m_tempfileName`, `m_autoSaveTimer` | autosave |
+| `m_fileIO` (23) | the helper object itself |
+
+## Removed while making this list
+
+Declared and never used: `m_blankStatementRegEx` (not even defined),
+`m_dataFromMaximaIs`, `m_uncompletedChars`, `m_demoSubs`, `m_isActive`.
+
+## Things to settle along the way
+
+- The timers are `wxTimer`s whose owner is the frame (it is the
+  `wxEvtHandler` that receives `wxEVT_TIMER`). They can move into the session
+  and keep the frame as their owner, as long as the timer ids stay unique per
+  frame -- which, with several sessions in one frame, they no longer are. Either
+  each session binds its own handlers to its timers, or it becomes an event
+  handler itself.
+- `History` collects the commands typed into the window. With tabs it could
+  stay shared or follow the worksheet.
+- The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)
+  must be refreshed when the current worksheet changes.

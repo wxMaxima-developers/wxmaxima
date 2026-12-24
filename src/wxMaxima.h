@@ -406,8 +406,6 @@ private:
     If text doesn't contain any error this function returns wxEmptyString
   */
   wxString GetUnmatchedParenthesisState(wxString text, std::size_t &index);
-  //! The buffer all text from maxima is stored in before converting it to a wxString.
-  wxMemoryBuffer m_uncompletedChars;
 
 protected:
   //! Invoke our standard wizard that generates maxima commands
@@ -462,8 +460,6 @@ protected:
     anyway.
   */
   wxString m_gnuplotProbedCommand;
-  //! Is this window active?
-  bool m_isActive = true;
   //! Called when this window is focussed or defocussed.
   void OnFocus(wxFocusEvent &event);
   //! Called when this window is activated or deactivated
@@ -539,7 +535,6 @@ protected:
     that th computer is too busy to ever reach the idle task at all.
   */
   void OnIdle(wxIdleEvent &event);
-  bool m_dataFromMaximaIs = false;
 
   void MenuCommand(const wxString &cmd);           //!< Inserts command cmd into the worksheet
 
@@ -832,7 +827,6 @@ protected:
   FindReplacePane::FindReplaceData m_findData;
   static wxRegEx m_funRegEx;
   static wxRegEx m_varRegEx;
-  static wxRegEx m_blankStatementRegEx;
   static wxRegEx m_sbclCompilationRegEx;
   MathParser m_parser;
   bool m_maximaBusy = true;
