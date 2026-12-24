@@ -445,7 +445,12 @@ bool MatrCell::WrapStrings(wxCoord budget, AFontSize fontsize) const {
     return false;
 
   // A line never ends in the space it may be broken after.
-  const auto trimmed = [](wxString text) { return text.Trim(true); };
+  // Trim() returns a reference, so returning its result would copy: the
+  // trimmed parameter itself is returned, which moves.
+  const auto trimmed = [](wxString text) -> wxString {
+    text.Trim(true);
+    return text;
+  };
 
   // The pieces each string may be broken into lines between, and each
   // column's narrowest and widest width.
@@ -504,7 +509,7 @@ bool MatrCell::WrapStrings(wxCoord budget, AFontSize fontsize) const {
       line += piece;
     }
     if (!line.empty())
-      lines.push_back(trimmed(line));
+      lines.push_back(trimmed(std::move(line)));
     if (lines.size() < 2)
       continue;
     auto &cells = m_wrappedLines.at(index);

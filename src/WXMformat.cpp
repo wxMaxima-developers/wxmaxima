@@ -357,8 +357,9 @@ namespace Format {
       break;
     case GC_TYPE_IMAGE:
       result.text = cell->GetEditable()->ToString(true);
-      if (cell->GetLabel() && cell->GetLabel()->GetType() == MC_TYPE_IMAGE) {
-        const ImgCell *image = dynamic_cast<ImgCell *>(cell->GetLabel());
+      // GetType() == MC_TYPE_IMAGE alone doesn't make the cast safe for a
+      // static analyser, so the cast's own result is what is tested.
+      if (const auto *image = dynamic_cast<const ImgCell *>(cell->GetLabel())) {
         result.hasImage = true;
         result.imageExtension = image->GetExtension();
         result.image = image->GetCompressedImage();
@@ -524,8 +525,7 @@ namespace Format {
       retval << Headers.GetStart(groupType) << '\n'
              << InsertWordJoiners(cell->GetEditable()->ToString(true)) << '\n'
              << Headers.GetEnd(groupType) << '\n';
-      if (cell->GetLabel() && cell->GetLabel()->GetType() == MC_TYPE_IMAGE) {
-        const ImgCell *image = dynamic_cast<ImgCell *>(cell->GetLabel());
+      if (const auto *image = dynamic_cast<const ImgCell *>(cell->GetLabel())) {
         retval << Headers.GetStart(WXM_IMAGE) << '\n'
                << image->GetExtension() << '\n'
                << wxBase64Encode(image->GetCompressedImage()) << '\n'
