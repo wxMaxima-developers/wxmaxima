@@ -206,6 +206,30 @@ before trusting them on different hardware, but the ratios are the point.
   the shape to expect from any future file whose whole job is to stand in for
   symbols another file would otherwise define.
 
+**The program is compiled once, into the OBJECT library `wxm_app`, which
+`wxmaxima` (just `main.cpp` of its own) and the unit tests link** (GH #2884,
+step one; the tests call it `wxmTestApp`). Until 2026-12 a build with
+`-DWXM_UNIT_TESTS=ON` compiled every source twice (1001 compiler runs, now
+769). Three things to keep when changing it:
+
+- **OBJECT, not STATIC.** A static library hands the linker only the objects
+  something refers to, so `wxmaxima.rc`'s resources and any file that only
+  registers itself through a static initializer would silently drop out of
+  the program. An object library makes the executable exactly what it was.
+- **Per-target settings go on `wxm_app`**, since that is what compiles the
+  sources: the precompiled header (PRIVATE, so the tests don't get it), the
+  clang `-fno-pch-timestamp`, IPO, the fribidi and wxPdfDocument include
+  paths, and the bin2h-generated headers (`add_dependencies(wxmaxima
+  build_x.h)` anywhere in the tree is copied onto `wxm_app` by the
+  top-level `CMakeLists.txt`). Settings only the executable needs -- the
+  embedded files, `WIN32`/the bundle, link flags -- stay on `wxmaxima`.
+- **An IPO build with unit tests still compiles twice.** With
+  `WXM_INTERPROCEDURAL_OPTIMIZATION` the objects hold compiler IR that only
+  an optimising link turns into code, and that once per unit test would
+  cost more than a second compilation, so `wxmTestApp` is then a separate,
+  non-IPO copy (`compile_with_non_default_options` builds this way).
+  The fuzzers keep their own copy (`wxmFuzzApp`) for their instrumentation.
+
 **The end of every configure prints "Optional features of this wxMaxima
 build"** (`cmake/WxmFeatureSummary.cmake`): help sidebar, AI sidebar, SVG
 plots, fribidi, each with the reason it is missing. Several of those depend
@@ -310,8 +334,8 @@ working without extra checks.
   depend mode nor an older compiler's `-MD` lists a file `.incbin` reads, so
   without it a changed file could come back from the cache stale; and the
   symbols are declared only in files the *executable* compiles
-  (`WXM_DECLARE_EMBEDDED` in `main.cpp`), since wxmTestApp compiles the same
-  sources without the embedded files -- a test that needs one embeds it
+  (`WXM_DECLARE_EMBEDDED` in `main.cpp`), since the unit tests link the same
+  objects (`wxm_app`) without the embedded files -- a test that needs one embeds it
   itself under a name of its own (`test_EmbeddedTranslations`).
   `test_EmbeddedResource` embeds a fixture both ways, so every compiler
   checks the array path too.
@@ -2775,7 +2799,7 @@ which loads on demand -- keep the detail there rather than growing this file.
   `test_ConfigRoundtrip` now guard both.
 - **Windows Focus Management:** Use `CallAfter` for focus transitions (e.g., `m_searchText->SetFocus()`) to prevent the worksheet from "stealing" focus back.
 - **Graphical export temp files (`src/graphical_io/OutCommon.cpp`):** `wxSVGFileDC`/EMF's DC only write to a real path, so the SVG/EMF representation rendered for the clipboard needs a temp file (unlike a real "Export as..." target file, which is the user's own chosen path and untouched by this). `PrivateTempDir()` puts it in a mode-0700 `tmp/` subdirectory of `Dirstructure::UserConfDir()` instead of the shared system temp dir, so another unprivileged user can't win a race between the file's creation and its being opened by name (the classic symlink-swap window any path-only API leaves open). Falls back to `wxFileName::CreateTempFileName()`'s own default location if that directory can't be created.
-- **Bidi (`src/Bidi.h`/`.cpp`):** Reorders a line of text per the Unicode Bidirectional Algorithm (UAX #9), using `libfribidi` when it's available at build time (`USE_FRIBIDI` in `BuildConfig.h`, optional, `WXM_USE_FRIBIDI` CMake option, on by default when `pkg-config fribidi` is found) and falling back to a single-run approximation otherwise. No wxWidgets backend exposes this reordering itself -- Pango/CoreText/DirectWrite compute it internally to shape glyphs but never hand it back to the app. `EditorCell::GetLineBidiRuns()` wraps it as absolute `m_text` positions; `MixedDirectionOffset()` (used by `PositionToPoint()`, hence also `MarkSelection()` and `SelectPointText()`'s click search) and `HandleSpecialKey()`'s arrow-key handling are the consumers. wxmTestApp is an OBJECT library (`test/unit_tests/CMakeLists.txt`): it compiles `Bidi.cpp` itself and needs `PkgConfig::FRIBIDI` linked directly to *it* (not just to `wxmaxima`) to get fribidi's include path at that compile step; separately, its own `target_link_libraries()` don't propagate through `$<TARGET_OBJECTS:wxmTestApp>`, so anything it needs must *also* be linked into each consuming test executable directly (`WXM_TESTAPP_EXTRA_LIBS`) for the final link. The imported target has to be declared `GLOBAL` since `test/` is a sibling directory of `src/`, not a descendant. `#include <fribidi.h>`, not `<fribidi/fribidi.h>`: pkg-config's own `-I` already points *at* fribidi's header directory (confirmed on both Debian's and Homebrew's `.pc` files), so the extra `fribidi/` prefix only "worked" on Linux by accident, via `/usr/include` being an implicit compiler search path Homebrew's non-default prefix doesn't share -- caught by a real macOS CI failure, not by this sandbox.
+- **Bidi (`src/Bidi.h`/`.cpp`):** Reorders a line of text per the Unicode Bidirectional Algorithm (UAX #9), using `libfribidi` when it's available at build time (`USE_FRIBIDI` in `BuildConfig.h`, optional, `WXM_USE_FRIBIDI` CMake option, on by default when `pkg-config fribidi` is found) and falling back to a single-run approximation otherwise. No wxWidgets backend exposes this reordering itself -- Pango/CoreText/DirectWrite compute it internally to shape glyphs but never hand it back to the app. `EditorCell::GetLineBidiRuns()` wraps it as absolute `m_text` positions; `MixedDirectionOffset()` (used by `PositionToPoint()`, hence also `MarkSelection()` and `SelectPointText()`'s click search) and `HandleSpecialKey()`'s arrow-key handling are the consumers. `wxm_app`, the OBJECT library holding every source but `main.cpp` (`src/CMakeLists.txt`; the unit tests see it as `wxmTestApp`), compiles `Bidi.cpp` and needs `Fribidi::Fribidi` linked directly to *it* (not just to `wxmaxima`) to get fribidi's include path at that compile step; separately, its own `target_link_libraries()` don't propagate through `$<TARGET_OBJECTS:wxmTestApp>`, so anything it needs must *also* be linked into each consuming test executable directly (`WXM_TESTAPP_EXTRA_LIBS`) for the final link. The imported target has to be declared `GLOBAL` since `test/` is a sibling directory of `src/`, not a descendant. `#include <fribidi.h>`, not `<fribidi/fribidi.h>`: pkg-config's own `-I` already points *at* fribidi's header directory (confirmed on both Debian's and Homebrew's `.pc` files), so the extra `fribidi/` prefix only "worked" on Linux by accident, via `/usr/include` being an implicit compiler search path Homebrew's non-default prefix doesn't share -- caught by a real macOS CI failure, not by this sandbox.
 - **ConfigDialogue Tabs Must Scroll:** Every tab panel in `src/dialogs/ConfigDialogue.cpp` is a `wxScrolled<wxPanel>` with `SetScrollRate(5 * GetContentScaleFactor(), 5 * GetContentScaleFactor())` and `SetMinSize(wxSize(GetContentScaleFactor() * mMinPanelWidth, GetContentScaleFactor() * mMinPanelHeight))`. Without this, a tab's natural size (which grows with font size/DPI/translation length) can make the whole dialog taller than a hi-DPI screen with no way to reach what's cut off. When adding a new tab, copy this pattern (see `CreateWorksheetPanel()`) rather than a plain `wxPanel`.
 - **Constructor Initialization:** Order initialization lists to match header declaration order to prevent `-Wreorder` warnings.
 - **AUI: `RestorePane()` does NOT undo `MinimizePane()`.** Despite the name it is

@@ -713,11 +713,13 @@ add_test(NAME AdaptiveSplitter
 # wxmTestApp object library so it can exercise the genuine GroupCell/EditorCell
 # recalculation pipeline.
 if(TARGET wxmTestApp)
-    # wxmTestApp is an OBJECT library: linking it via $<TARGET_OBJECTS:...>
-    # (below) pulls in its object files but not its own target_link_libraries()
-    # requirements, so anything one of those objects needs - currently just
-    # libfribidi, for Bidi.cpp, see src/CMakeLists.txt - has to be linked into
-    # each executable below directly too.
+    # wxmTestApp is an OBJECT library (normally the very wxm_app the wxmaxima
+    # executable links, see src/CMakeLists.txt, so its sources are compiled
+    # once for both): linking it via $<TARGET_OBJECTS:...> (below) pulls in
+    # its object files but not its own target_link_libraries() requirements,
+    # so anything one of those objects needs - libfribidi for Bidi.cpp,
+    # wxPdfDocument for PdfExport.cpp - has to be linked into each executable
+    # below directly too.
     set(WXM_TESTAPP_EXTRA_LIBS "")
     if(TARGET Fribidi::Fribidi)
         list(APPEND WXM_TESTAPP_EXTRA_LIBS Fribidi::Fribidi)

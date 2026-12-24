@@ -1145,8 +1145,8 @@ without watching one real run, and never on `wxmaxima.exe` itself.
     directly against the portable/no-installer build (GH #2298), whose whole
     point is fewer files and no dependencies. **If this ever grows into a
     genuinely headless CLI that evaluates worksheets, share the core via a
-    CMake OBJECT library** -- `wxmTestApp`/`wxmFuzzApp` are already exactly
-    that pattern -- never a DLL.
+    CMake library** -- `wxm_app`, which `wxmaxima` itself and the unit tests
+    link (GH #2884), is already that pattern -- never a DLL.
   - **`STARTF_USESTDHANDLES` is load-bearing, not boilerplate.** A
     GUI-subsystem child inherits no usable standard handles unless they are
     passed explicitly, even with `bInheritHandles=TRUE`. With them set,
