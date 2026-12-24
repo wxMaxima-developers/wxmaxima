@@ -370,8 +370,10 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
                   wxDEFAULT_FRAME_STYLE),
     m_gnuplotcommand(wxS("gnuplot")),
     m_parser(&m_configuration),
-    m_maximaError(false), m_menuCommands(*this), m_responseReader(*this),
-    m_processManager(*this), m_evaluator(*this), m_fileIO(*this),
+    m_maximaError(false), m_menuCommands(*this, *m_session),
+    m_responseReader(*this, *m_session),
+    m_processManager(*this, *m_session), m_evaluator(*this, *m_session),
+    m_fileIO(*this),
     m_outputAppender(*this) {
 #if wxUSE_ON_FATAL_EXCEPTION && wxUSE_CRASHREPORT
   wxHandleFatalExceptions();
@@ -393,7 +395,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   wxConfigBase *config = wxConfig::Get();
   // If maxima fails to come up directly on startup of wxMaxima there is no need
   // to retry.
-  m_CWD.Clear();
+  m_session->m_CWD.Clear();
   m_gnuplot_process_id = wxWindow::NewControlId();
   m_maxima_process_id = wxWindow::NewControlId();
   config->Read(wxS("lastPath"), &m_lastPath);
@@ -452,15 +454,15 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   // Lets the MCP server's evaluation_status/read_variables/watch_variable
   // tools tell "Maxima isn't running at all" apart from "genuinely idle" --
   // see McpTools::SetConnectionCheck()'s own comment for why McpTools can't
-  // answer this on its own (m_client lives here, on wxMaxima, not on
-  // Worksheet/Variablespane, which are all McpTools/McpServer ever hold).
+  // answer this on its own (the connection, m_client, lives in the session,
+  // not on Worksheet/Variablespane, which are all McpTools/McpServer ever hold).
   // Safe to wire up now even though m_client is still null at this point in
   // the constructor: the lambda captures `this` and reads m_client fresh on
   // every call, not at bind time -- it will report whatever m_client
   // actually is whenever an MCP request later asks.
   if (m_mcpServer)
     m_mcpServer->SetConnectionCheck(
-      [this] { return m_client && m_client->IsConnected(); });
+      [this] { return m_session->m_client && m_session->m_client->IsConnected(); });
 
   m_statusBar->GetNetworkStatusElement()->Bind(wxEVT_LEFT_DCLICK, &wxMaxima::NetworkDClick, this);
   m_statusBar->GetMaximaStatusElement()->Bind(wxEVT_LEFT_DCLICK, &wxMaxima::MaximaDClick, this);
@@ -1519,7 +1521,7 @@ bool MyDropTarget::HandleDroppedFiles(
 
 void wxMaxima::SetCWD(wxString file) {
   // If maxima isn't connected we cannot do anything
-  if (!m_client || (!m_client->IsConnected()))
+  if (!m_session->m_client || (!m_session->m_client->IsConnected()))
     return;
 
   // Tell the math parser where to search for local files.
@@ -1558,7 +1560,7 @@ void wxMaxima::SetCWD(wxString file) {
       if (GetWorksheet() && (GetWorksheet()->GetEvaluationQueue().Empty()))
         StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
     }
-    m_CWD = std::move(workingDirectory);
+    m_session->m_CWD = std::move(workingDirectory);
   }
 }
 
@@ -1885,7 +1887,7 @@ void wxMaxima::ShowMaximaHelpWithoutAnchor() {
   // m_locale->GetCanonicalName(); /* two- or five-letter string in xx or xx_YY
   // format. Examples: "en", "en_GB", "en_US" or "fr_FR" */ wxString lang_short
   // = lang_long.Left(lang_long.Find('_'));
-  helpfile = m_maximaHtmlDir + wxString("/maxima_singlepage.html");
+  helpfile = m_session->m_maximaHtmlDir + wxString("/maxima_singlepage.html");
   if (!wxFileExists(helpfile)) {
     if (!HelpBrowser::AllowOnlineManualP(&m_configuration, this))
       return;
@@ -2030,7 +2032,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         return;
       }
       else {
-        if (m_evalOnStartup && m_first) {
+        if (m_evalOnStartup && m_session->m_first) {
           // The Maxima we would hand the document to hasn't sent its first
           // prompt yet: it is either still starting up, or it is the
           // replacement for the one OpenFile() just killed. Sending the
@@ -2062,7 +2064,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
           return;
         } else {
           
-          if (m_first) {
+          if (m_session->m_first) {
             if (!m_openInitialFileError)
               StatusText(_("Welcome to wxMaxima"));
           } else {
@@ -2232,8 +2234,8 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     }
 
   // Tell our maxima interface if it needs to send events to the XML inspector
-  if(m_client)
-    m_client->XmlInspectorActive(IsXMLInspectorShown());
+  if(m_session->m_client)
+    m_session->m_client->XmlInspectorActive(IsXMLInspectorShown());
 
   if (IsPerformanceMonitorShown())
     m_performanceSidebar->UpdateContents();
@@ -2302,14 +2304,14 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   // prompt as --screenshot does keeps --eval's start from being missed:
   // m_evalOnStartup only goes false once evaluation has been queued.
   if (!m_exportFiles.empty() && !m_exportsDone && !m_exitAfterEval &&
-      m_client && !m_maximaBusy && !m_evalOnStartup &&
+      m_session->m_client && !m_maximaBusy && !m_evalOnStartup &&
       m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
     RunCommandLineExports();
     GetWorksheet()->SetSaved(true);
     m_fileSaved = true;
     CallAfter([this]{Close(true);});
   }
-  if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_client &&
+  if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_session->m_client &&
       !m_evalOnStartup && m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
     StartScreenshot();
 
@@ -2811,7 +2813,7 @@ void wxMaxima::UpdateMenus() {
   m_MenuBar->Check(EventIDs::menu_page_view, GetWorksheet()->PageView());
   m_MenuBar->EnableItem(wxID_UNDO, GetWorksheet()->CanUndo());
   m_MenuBar->EnableItem(wxID_REDO, GetWorksheet()->CanRedo());
-  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, m_pid > 0);
+  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, m_session->m_pid > 0);
   m_MenuBar->EnableItem(EventIDs::popid_comment_selection,
                         GetWorksheet()->GetActiveCell() &&
                         GetWorksheet()->GetActiveCell()->SelectionActive());
@@ -2868,7 +2870,7 @@ void wxMaxima::UpdateToolBar() {
   GetWorksheet()->m_mainToolBar->CanEvalTillHere(
                                               (GetWorksheet()->GetTree() != nullptr) && (GetWorksheet()->CanPaste()) &&
                                               (GetWorksheet()->GetHCaret() != nullptr) &&
-                                              ((m_client && m_client->IsConnected())));
+                                              ((m_session->m_client && m_session->m_client->IsConnected())));
 
   // On MSW it seems we cannot change an icon without side-effects that somehow
   // stop the animation => on this OS we have separate icons for the
@@ -3030,7 +3032,7 @@ long long wxMaxima::GetTotalCpuTime() {
 long long wxMaxima::GetMaximaCpuTime() {
 #ifdef __WXMSW__
   HANDLE maximaHandle =
-    OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, m_pid);
+    OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, m_session->m_pid);
   if (maximaHandle != nullptr) {
     FILETIME creationTime, exitTime, kernelTime, userTime;
     const bool gotTimes = GetProcessTimes(maximaHandle, &creationTime, &exitTime,
@@ -3060,8 +3062,8 @@ long long wxMaxima::GetMaximaCpuTime() {
           wxString line = text.ReadLine();
           // A line we can't parse belongs to no process we know of.
           const auto stat = wxm::ParseProcStat(line);
-          if (stat && ((pid == m_pid) || (stat->processGroup == m_pid) ||
-                       (stat->parentPid == m_pid))) {
+          if (stat && ((pid == m_session->m_pid) || (stat->processGroup == m_session->m_pid) ||
+                       (stat->parentPid == m_session->m_pid))) {
             foundAny = true;
             maximaJiffies += stat->cpuTicks;
           }
@@ -3082,11 +3084,11 @@ double wxMaxima::GetMaximaCPUPercentage() {
   // If no time has passed since the last call to this function the number of
   // CPU cycles per timespan is infinite - and this function will cause an error
   // if we don't abort it now.
-  if (CpuJiffies == m_cpuTotalJiffies_old)
+  if (CpuJiffies == m_session->m_cpuTotalJiffies_old)
     return -1;
 
-  if (CpuJiffies <= m_cpuTotalJiffies_old) {
-    m_cpuTotalJiffies_old = CpuJiffies;
+  if (CpuJiffies <= m_session->m_cpuTotalJiffies_old) {
+    m_session->m_cpuTotalJiffies_old = CpuJiffies;
     return -1;
   }
 
@@ -3096,16 +3098,16 @@ double wxMaxima::GetMaximaCPUPercentage() {
 
   // Nothing to compare with yet, or Maxima has been restarted since then
   const bool comparable =
-    (m_cpuTotalJiffies_old > 0) && (maximaJiffies >= m_maximaJiffies_old);
+    (m_session->m_cpuTotalJiffies_old > 0) && (maximaJiffies >= m_session->m_maximaJiffies_old);
   const double retval = comparable
-    ? static_cast<double>(maximaJiffies - m_maximaJiffies_old) /
-        static_cast<double>(CpuJiffies - m_cpuTotalJiffies_old) * 100 /
+    ? static_cast<double>(maximaJiffies - m_session->m_maximaJiffies_old) /
+        static_cast<double>(CpuJiffies - m_session->m_cpuTotalJiffies_old) * 100 /
         // The status bar calls it a share of all CPUs
         std::max(wxThread::GetCPUCount(), 1)
     : -1;
 
-  m_maximaJiffies_old = maximaJiffies;
-  m_cpuTotalJiffies_old = CpuJiffies;
+  m_session->m_maximaJiffies_old = maximaJiffies;
+  m_session->m_cpuTotalJiffies_old = CpuJiffies;
   return retval;
 }
 
@@ -3114,11 +3116,11 @@ void wxMaxima::OnTimerEvent(wxTimerEvent &event) {
   case MAXIMA_STDOUT_POLL_ID:
     m_responseReader.ReadStdErr();
 
-    if (m_maximaProcess != nullptr) {
+    if (m_session->m_maximaProcess != nullptr) {
       // The atexit() of maxima informs us if the process dies. But it sometimes
       // doesn't do so if it dies due to an out of memory => Periodically check
       // if it really lives.
-      if (!wxProcess::Exists(m_maximaProcess->GetPid())) {
+      if (!wxProcess::Exists(m_session->m_maximaProcess->GetPid())) {
 //        OnMaximaClose();
       }
 
@@ -3128,18 +3130,18 @@ void wxMaxima::OnTimerEvent(wxTimerEvent &event) {
       // Keep polling while sbcl is stopped in LDB: it uses ~0 CPU waiting on
       // stdin, so without m_inLDB the poll would stop and we would miss LDB's
       // prompt and command output.
-      if ((m_maximaProcess != nullptr) && (m_pid > 0) &&
-          ((cpuPercentage > 0) || (m_maximaBusy) || (m_inLDB)))
+      if ((m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) &&
+          ((cpuPercentage > 0) || (m_maximaBusy) || (m_session->m_inLDB)))
         m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
     }
 
     break;
   case MAXIMA_CONNECT_WATCHDOG_ID: {
-    bool connected = m_client && m_client->IsConnected();
+    bool connected = m_session->m_client && m_session->m_client->IsConnected();
     bool processAlive =
-      (m_maximaProcess != nullptr) && (m_pid > 0) && wxProcess::Exists(m_pid);
-    if ((!connected) && processAlive && (!m_maximaConnectWatchdogWarningShown)) {
-      m_maximaConnectWatchdogWarningShown = true;
+      (m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) && wxProcess::Exists(m_session->m_pid);
+    if ((!connected) && processAlive && (!m_session->m_maximaConnectWatchdogWarningShown)) {
+      m_session->m_maximaConnectWatchdogWarningShown = true;
       wxLogMessage(_("Maxima's process is running, but hasn't connected "
                      "back to wxMaxima within 5 seconds."));
       wxString command = GetCommand(false);

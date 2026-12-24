@@ -166,8 +166,6 @@ public:
     permanently stuck status message.
   */
   wxTimer m_maximaConnectWatchdogTimer;
-  //! Have we already shown the "Maxima hasn't connected" warning this run?
-  bool m_maximaConnectWatchdogWarningShown = false;
 
   void ShowTip(bool force);
   //! Do we want to evaluate the document on startup?
@@ -342,12 +340,6 @@ private:
   std::unique_ptr<wxm::ScreenshotRecorder> m_screenshotRecorder;
   //! If we use the command line option --maxima=<str>, this variable is not-empty and contains its name
   static wxString maxima_command_line_filename;
-  //! True if maxima has sent us the correct Auth string
-  bool m_maximaAuthenticated = false;
-  //! True if maxima has failed to authenticate and we therefore distrust its data.
-  bool m_discardAllData = false;
-  //! The string Maxima needs to know in order to prove to be the correct process
-  wxString m_maximaAuthString;
   //! The object that allows maxima to send us GUI events for testing purposes
   MaximaIPC m_ipc{this};
   //! True if we want to exit if we encounter an error (process-wide command
@@ -364,10 +356,6 @@ private:
 
   //! Is true if opening the file from the command line failed before updating the statusbar.
   bool m_openInitialFileError = false;
-  //! The number of Jiffies Maxima had used the last time we asked
-  long long m_maximaJiffies_old = 0;
-  //! The number of Jiffies the CPU had made the last time
-  long long m_cpuTotalJiffies_old = 0;
   //! Do we need to update the menus + toolbars?
   //! All configuration commands we still have to send to maxima
   wxString m_configCommands;
@@ -379,21 +367,10 @@ private:
   int m_oldFindFlags = 0;
   //! Was the last incremental search one for a regular expression?
   bool m_oldFindRegex = false;
-  //! On opening a new file we only need a new maxima process if the old one ever evaluated cells.
-  bool m_hasEvaluatedCells = false;
   //! The number of output cells the current command has produced so far.
   long m_outputCellsFromCurrentCommand = 0;
   //! The maximum number of lines per command we will display
   long m_maxOutputCellsPerCommand = 0;
-  /*! Double the number of consecutive unsuccessful attempts to connect to the maxima server
-
-    Each prompt is deemed as but one hint for a working maxima while each crash counts twice
-    which hinders us from endlessly restarting in case maxima crashes, outputs something
-    seemingly sensible and crashes again.
-  */
-  int m_unsuccessfulConnectionAttempts = 11;
-  //! The current working directory maxima's file I/O is relative to.
-  wxString m_CWD;
   //! Do we want to evaluate the file after startup?
   bool m_evalOnStartup = false;
   //! Do we want to exit the program after the evaluation was successful?
@@ -727,50 +704,9 @@ protected:
   //! Get the current working directory file I/O from maxima is relative to.
   wxString GetCWD()
     {
-      return m_CWD;
+      return m_session->m_CWD;
     }
 
-  std::unique_ptr<Maxima> m_client;
-  /*! The second connection Maxima's Lisp opens so we can interrupt it.
-
-    Only a Lisp with threads opens one, and only once it has connected;
-    MaximaProcessManager::Interrupt() falls back to SIGINT, or on MS Windows
-    to GCL's shared memory, while there is none.
-  */
-  std::unique_ptr<MaximaInterruptChannel> m_interruptChannel;
-  /*! The Right Way to delete a wxSocketServer
-
-    The destructor might delete the server before all pending server events have been
-    processed which leads to a crash.
-  */
-  struct ServerDeleter {
-    void operator()(wxSocketServer* server) const {
-      server->Destroy(); // Destroy() calls Close() automatically.
-    }
-  };
-  /*! The server maxima connects to as client
-
-    The destructor of the server causes
-    crashes if there are still pending events.
-    Instead we need to call destroy.
-  */
-  std::unique_ptr<wxSocketServer,  ServerDeleter> m_server;
-
-  wxProcess *m_maximaProcess = nullptr;
-  //! The stdout of the maxima process
-  wxInputStream *m_maximaStdout = nullptr;
-  //! The stderr of the maxima process
-  wxInputStream *m_maximaStderr = nullptr;
-  //! The stdin of the maxima process. Normally unused (commands go over the
-  //! socket), but sbcl's low-level debugger (LDB) reads from here, so we keep
-  //! the stream to talk to LDB. See MaximaProcessManager::WriteToMaximaStdin.
-  wxOutputStream *m_maximaStdin = nullptr;
-  //! True while sbcl is stopped in its low-level debugger (LDB). Set from the
-  //! LDB banner on the process's stdout, cleared when the process ends. While
-  //! set, user input is sent to Maxima's stdin (LDB) instead of the socket.
-  bool m_inLDB = false;
-  //! The port the actual maxima process (not its wrapper script) runs at
-  int m_port = -1;
   //! A marker for the start of maths
   static wxString m_mathPrefix1;
   //! A marker for the start of maths
@@ -799,19 +735,10 @@ protected:
   wxWindowIDRef m_gnuplot_process_id;
   wxWindowIDRef m_maxima_process_id;
   wxString m_lastPrompt;
-  wxString m_firstPromptBuffer;
   //! Whether OnIdle() has run once, for the start-up time stamps (StartupTimes.h)
   bool m_startupIdleSeen = false;
   wxString m_lastPath;
   std::unique_ptr<wxPrintData> m_printData;
-  /*! Did we tell maxima to close?
-
-    If we didn't we respan an unexpectedly-closing maxima.
-  */
-  bool m_closing = false;
-  //! The directory with maxima's temp files
-  wxString m_maximaTempDir;
-  wxString m_maximaHtmlDir;
   bool m_fileSaved = true;
   static int m_exitCode;
   //! Maxima's idea about gnuplot's location

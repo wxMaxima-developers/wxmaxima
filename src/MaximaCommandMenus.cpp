@@ -2819,11 +2819,11 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     }
   }
   else if(event.GetId() == ToolBar::menu_restart_id){
-    m_wxMaxima.m_closing = true;
+    m_session.m_closing = true;
     m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
-    m_wxMaxima.m_unsuccessfulConnectionAttempts = 0;
+    m_session.m_unsuccessfulConnectionAttempts = 0;
     m_wxMaxima.m_processManager.StartMaxima(true);
   }
   else if(event.GetId() == EventIDs::menu_soft_restart){
