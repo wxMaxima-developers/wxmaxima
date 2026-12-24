@@ -24,7 +24,7 @@
 */
 
 #include "MaximaConsole.h"
-#include <cstring>
+#include <string_view>
 #include <wx/mstream.h>
 
 // Not CATCH_CONFIG_MAIN: see test_SyntaxErrorLocation.cpp for why.
@@ -32,8 +32,8 @@
 #include <catch2/catch.hpp>
 
 namespace {
-wxString Read(const char *text) {
-  wxMemoryInputStream pipe(text, std::strlen(text));
+wxString Read(std::string_view text) {
+  wxMemoryInputStream pipe(text.data(), text.size());
   wxTextInputStream stream(pipe, wxS('\t'), wxConvAuto(wxFONTENCODING_UTF8));
   return wxm::ReadWhatIsThere(stream, pipe);
 }

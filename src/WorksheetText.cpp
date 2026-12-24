@@ -40,6 +40,7 @@
 #include <wx/xml/xml.h>
 #include <wx/zipstrm.h>
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdio>
 #include <memory>
@@ -523,9 +524,10 @@ std::optional<ReadFile> Read(const wxString &file, wxString *error) {
       *error = wxString::Format(wxS("Could not open %s."), file);
     return std::nullopt;
   }
-  char magic[4] = {};
-  const bool isZip = (in.Read(magic, 4) == 4) && (magic[0] == 'P') &&
-    (magic[1] == 'K') && (magic[2] == 3) && (magic[3] == 4);
+  std::array<char, 4> magic = {};
+  const bool isZip = (in.Read(magic.data(), magic.size()) == magic.size()) &&
+    (magic[0] == 'P') && (magic[1] == 'K') && (magic[2] == 3) &&
+    (magic[3] == 4);
 
   if (!isZip) {
     // A text file: as it is, but with "\n" line endings
@@ -708,21 +710,21 @@ wxString CellXML(const Format::WXMCell &cell,
 
 std::optional<std::vector<Format::WXMCell>> ReadCells(const wxString &file,
                                                       wxString *error) {
-  auto read = Read(file, error);
-  if (!read)
+  auto loaded = Read(file, error);
+  if (!loaded)
     return std::nullopt;
-  if (read->text)
-    return Format::CellsFromWXM(WXMLines(*read->text));
-  return std::move(read->cells);
+  if (loaded->text)
+    return Format::CellsFromWXM(WXMLines(*loaded->text));
+  return std::move(loaded->cells);
 }
 
 std::optional<wxString> FileToWXM(const wxString &file, wxString *error) {
-  const auto read = Read(file, error);
-  if (!read)
+  const auto loaded = Read(file, error);
+  if (!loaded)
     return std::nullopt;
-  if (read->text)
-    return read->text;
-  return Format::DocumentToWXM(read->cells);
+  if (loaded->text)
+    return loaded->text;
+  return Format::DocumentToWXM(loaded->cells);
 }
 
 wxString ContentXML(const std::vector<Format::WXMCell> &cells,
