@@ -199,7 +199,7 @@ std::optional<Format::WXMCell> ReadCell(const wxXmlNode *node,
             break;
           }
         cell.hasImage = true;
-        cell.imageExtension = extension;
+        cell.imageExtension = std::move(extension);
         cell.image = attachments.Read(file);
       }
       firstOutput = false;
