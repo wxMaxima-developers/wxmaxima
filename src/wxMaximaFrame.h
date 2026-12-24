@@ -278,12 +278,6 @@ protected:
   std::vector<wxAcceleratorEntry> m_extraAccelerators;
   //! The (opt-in, off by default) MCP server -- see ReconcileMcpServer().
   std::unique_ptr<McpServer> m_mcpServer;
-  //! How many bytes did maxima send us until now?
-  std::size_t m_bytesFromMaxima = 0;
-  //! The process id of maxima. Is determined by ReadFirstPrompt.
-  long m_pid = -1;
-  //! The real process id of maxima (might be a child of m_pid).
-  long m_maximaPid = -1;
   //! The last name GetTempAutosavefileName() has returned.
   wxString m_tempfileName;
   //! Issued if a notification is closed.
@@ -466,8 +460,6 @@ protected:
   //! The number of commands left in the current of the evaluation queue item
   int m_commandsLeftInCurrentCell = 0;
 
-  //! Do we expect the 1st prompt from maxima to appear?
-  bool m_first = true;
 
   bool ToolbarIsShown();
 protected:

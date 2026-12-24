@@ -103,7 +103,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       }
     }
 
-    if ((m_wxMaxima.m_client) && (m_wxMaxima.m_client->IsConnected()) && (s.Length() >= 1)) {
+    if ((m_session.m_client) && (m_session.m_client->IsConnected()) && (s.Length() >= 1)) {
       // If there is no working group and we still are trying to send something
       // we are trying to change maxima's settings from the background and might
       // never get an answer that changes the status again.
@@ -119,7 +119,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       }
 
       wxScopedCharBuffer const data_raw = s.utf8_str();
-      m_wxMaxima.m_client->Write(data_raw.data(), data_raw.length());
+      m_session.m_client->Write(data_raw.data(), data_raw.length());
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::transmit);
     }
   } else {
@@ -282,7 +282,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
   // While sbcl is stopped in its low-level debugger the user's input is an LDB
   // command, not Maxima code: send it to the process's stdin (the channel LDB
   // reads) rather than the control socket, and do not queue it for evaluation.
-  if (m_wxMaxima.m_inLDB) {
+  if (m_session.m_inLDB) {
     EditorCell *ldbEditor = m_wxMaxima.GetWorksheet()->GetActiveCell();
     // The cursor may have wandered off the answer line; the LDB command is
     // then whatever the answer cell holds.
@@ -396,7 +396,7 @@ void MaximaEvaluator::TriggerEvaluation() {
 
   // If we aren't connected yet this function will be triggered as soon as
   // maxima connects to wxMaxima
-  if (!m_wxMaxima.m_client || (!m_wxMaxima.m_client->IsConnected()))
+  if (!m_session.m_client || (!m_session.m_client->IsConnected()))
     {
       wxLogMessage(_("Not triggering evaluation as there is no working maxima process"));
       return;
@@ -437,7 +437,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   // end of the socket might be somebody else on this machine who connected
   // first; the user's cells mustn't go there. Authentication triggers the
   // evaluation again.
-  if (!m_wxMaxima.m_maximaAuthenticated) {
+  if (!m_session.m_maximaAuthenticated) {
     wxLogMessage(_("Not triggering evaluation as Maxima hasn't authenticated yet"));
     m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waitingForAuth);
     return;
@@ -591,14 +591,14 @@ void MaximaEvaluator::TriggerEvaluation() {
                             m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
 
       text.Trim(false);
-      if (!m_wxMaxima.m_hasEvaluatedCells) {
+      if (!m_session.m_hasEvaluatedCells) {
         if (text.StartsWith(wxS(":lisp")))
           m_wxMaxima.StatusText(_("A \":lisp\" as the first command might fail to "
                        "send a \"finished\" signal."));
       }
 
       // Mark the current maxima process as "no more in its initial condition".
-      m_wxMaxima.m_hasEvaluatedCells = true;
+      m_session.m_hasEvaluatedCells = true;
     } else {
       // Manually mark the current cell as the one that has caused an error.
       m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
@@ -806,7 +806,7 @@ void MaximaEvaluator::SetupVariables() {
   SendMaxima(wxString::Format(
                ":lisp-quiet (when (fboundp 'wx-open-interrupt-channel) "
                "(ignore-errors (wx-open-interrupt-channel \"127.0.0.1\" %i)))",
-               m_wxMaxima.m_port));
+               m_session.m_port));
   wxString wxmaximaversion_lisp(WXMAXIMA_VERSION);
 
 #ifdef __WXMSW__

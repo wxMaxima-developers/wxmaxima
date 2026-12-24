@@ -88,6 +88,12 @@ in one process.
 
 ### Maxima process and connection (`MaximaProcessManager`)
 
+**Moved into `WorksheetSession`** (step 3, first cluster), except the timers,
+`m_maxima_process_id` and `m_processManager` itself, which still need the frame
+as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
+`MaximaResponseReader` and `MaximaCommandMenus` reach these members as
+`m_session.<member>`, the frame as `m_session-><member>`.
+
 | Member | What it is |
 |---|---|
 | `m_client` (27), `m_server` (39), `m_interruptChannel` | the sockets |

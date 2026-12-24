@@ -39,6 +39,7 @@
 #include "cells/CellPtr.h"
 
 class wxMaxima;
+class WorksheetSession;
 class wxCommandEvent;
 class GroupCell;
 
@@ -50,7 +51,8 @@ class GroupCell;
 class MaximaEvaluator
 {
 public:
-  explicit MaximaEvaluator(wxMaxima &wxm) : m_wxMaxima(wxm) {}
+  MaximaEvaluator(wxMaxima &wxm, WorksheetSession &session)
+    : m_wxMaxima(wxm), m_session(session) {}
 
   //! Sends a string to the Maxima process (optionally adding it to the history
   //! and/or marking it a background command that must not change the busy state).
@@ -170,6 +172,8 @@ private:
   //! The wxMaxima frame whose services the driver uses. Not owned; the frame
   //! owns this object.
   wxMaxima &m_wxMaxima;
+  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
+  WorksheetSession &m_session;
 };
 
 #endif // MAXIMAEVALUATOR_H

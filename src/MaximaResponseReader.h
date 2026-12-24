@@ -46,6 +46,7 @@
 #include <unordered_map>
 
 class wxMaxima;
+class WorksheetSession;
 
 /*! The Maxima-response handlers extracted from the wxMaxima god class.
 
@@ -57,7 +58,8 @@ class wxMaxima;
 class MaximaResponseReader
 {
 public:
-  explicit MaximaResponseReader(wxMaxima &wxm) : m_wxMaxima(wxm) {
+  MaximaResponseReader(wxMaxima &wxm, WorksheetSession &session)
+    : m_wxMaxima(wxm), m_session(session) {
     RegisterVariableActions();
   }
 
@@ -144,6 +146,8 @@ private:
   //! The wxMaxima frame whose services the handlers drive. Not owned; the
   //! frame owns this object.
   wxMaxima &m_wxMaxima;
+  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
+  WorksheetSession &m_session;
 
   // --- Per-variable actions -------------------------------------------------
   // Run by ReadVariables() when Maxima advertises the value (or undefined-ness)

@@ -156,29 +156,29 @@ void MaximaProcessManager::ServerEvent(wxSocketEvent &event) {
 }
 
 void MaximaProcessManager::OnMaximaConnect() {
-  if (m_wxMaxima.m_client && (m_wxMaxima.m_client->IsConnected())) {
+  if (m_session.m_client && (m_session.m_client->IsConnected())) {
     // Once Maxima is connected, it opens a second connection to interrupt
     // it through (see MaximaInterruptChannel) -- or somebody else on this
     // machine connects, which the channel's handshake rejects.
-    if (m_wxMaxima.m_server == nullptr)
+    if (m_session.m_server == nullptr)
       return;
-    wxSocketBase *socket = m_wxMaxima.m_server->Accept(false);
-    if (m_wxMaxima.m_interruptChannel && !m_wxMaxima.m_interruptChannel->IsDead()) {
+    wxSocketBase *socket = m_session.m_server->Accept(false);
+    if (m_session.m_interruptChannel && !m_session.m_interruptChannel->IsDead()) {
       // Keep the channel we have: a newcomer mustn't be able to replace it.
       wxLogMessage(_("New connection attempt whilst already connected."));
       if (socket)
         socket->Destroy();
       return;
     }
-    m_wxMaxima.m_interruptChannel =
-      std::make_unique<MaximaInterruptChannel>(socket, m_wxMaxima.m_maximaAuthString);
+    m_session.m_interruptChannel =
+      std::make_unique<MaximaInterruptChannel>(socket, m_session.m_maximaAuthString);
     return;
   }
-  if (m_wxMaxima.m_maximaProcess == nullptr) {
+  if (m_session.m_maximaProcess == nullptr) {
     wxLogMessage(_("New connection attempt, but no currently running maxima process."));
     return;
   }
-  if (m_wxMaxima.m_server == nullptr) {
+  if (m_session.m_server == nullptr) {
     wxLogMessage(_("New connection attempt, but no currently no socket maxima could connect to."));
     return;
   }
@@ -187,16 +187,16 @@ void MaximaProcessManager::OnMaximaConnect() {
   if(m_wxMaxima.GetWorksheet())
     m_wxMaxima.GetWorksheet()->QuestionAnswered();
 
-  m_wxMaxima.m_client = std::make_unique<Maxima>(m_wxMaxima.m_server->Accept(false), &m_wxMaxima.m_configuration);
-  if (m_wxMaxima.m_client->IsConnected()) {
+  m_session.m_client = std::make_unique<Maxima>(m_session.m_server->Accept(false), &m_wxMaxima.m_configuration);
+  if (m_session.m_client->IsConnected()) {
     m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
     wxm::startup::Mark(wxS("Maxima connected"));
-    m_wxMaxima.m_client->Bind(EVT_MAXIMA, &MaximaProcessManager::MaximaEvent, this);
+    m_session.m_client->Bind(EVT_MAXIMA, &MaximaProcessManager::MaximaEvent, this);
     m_wxMaxima.m_evaluator.SetupVariables();
   } else {
     wxLogMessage(_("Connection attempt, but connection failed."));
-    m_wxMaxima.m_unsuccessfulConnectionAttempts++;
-    if (m_wxMaxima.m_unsuccessfulConnectionAttempts < 12) {
+    m_session.m_unsuccessfulConnectionAttempts++;
+    if (m_session.m_unsuccessfulConnectionAttempts < 12) {
       wxLogMessage(_("Trying to restart maxima."));
       StartMaxima(true);
       return;
@@ -205,35 +205,35 @@ void MaximaProcessManager::OnMaximaConnect() {
 }
 
 bool MaximaProcessManager::StartServer() {
-  if (m_wxMaxima.m_server) {
-    if(m_wxMaxima.m_server->IsOk())
-      m_wxMaxima.m_server->Close();
-    m_wxMaxima.m_server.reset();
+  if (m_session.m_server) {
+    if(m_session.m_server->IsOk())
+      m_session.m_server->Close();
+    m_session.m_server.reset();
   }
-  m_wxMaxima.m_port = m_wxMaxima.m_configuration.DefaultPort() + m_wxMaxima.m_unsuccessfulConnectionAttempts;
+  m_session.m_port = m_wxMaxima.m_configuration.DefaultPort() + m_session.m_unsuccessfulConnectionAttempts;
 
   do {
     wxLogMessage(_("Trying to start the socket a Maxima on the local "
-                   "machine can connect to on port %i"), m_wxMaxima.m_port);
+                   "machine can connect to on port %i"), m_session.m_port);
 
     // Currently, only wxIPV4address is implemented (current wxWidgets 3.2.6)
     // https://docs.wxwidgets.org/3.2.6/classwx_i_paddress.html
     wxIPV4address addr;
     if (!addr.LocalHost())
       wxLogMessage(_("Cannot set the communication address to localhost."));
-    if (!addr.Service(m_wxMaxima.m_port))
-      wxLogMessage(_("Cannot set the communication port to %i."), m_wxMaxima.m_port);
-    m_wxMaxima.m_server = std::unique_ptr<wxSocketServer,
+    if (!addr.Service(m_session.m_port))
+      wxLogMessage(_("Cannot set the communication port to %i."), m_session.m_port);
+    m_session.m_server = std::unique_ptr<wxSocketServer,
                                wxMaxima::ServerDeleter>(
                                               new wxSocketServer(addr, wxSOCKET_WAITALL_WRITE));
-    if (!m_wxMaxima.m_server->IsOk()) {
-      m_wxMaxima.m_port++;
-      m_wxMaxima.m_server.reset();
+    if (!m_session.m_server->IsOk()) {
+      m_session.m_port++;
+      m_session.m_server.reset();
     }
-  } while (((m_wxMaxima.m_port < m_wxMaxima.m_configuration.DefaultPort() + 15000) &&
-            (m_wxMaxima.m_port < 65535) && (!m_wxMaxima.m_server)));
+  } while (((m_session.m_port < m_wxMaxima.m_configuration.DefaultPort() + 15000) &&
+            (m_session.m_port < 65535) && (!m_session.m_server)));
 
-  if (!m_wxMaxima.m_server) {
+  if (!m_session.m_server) {
     m_wxMaxima.StatusText(_("Starting server failed"));
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::error);
     // Deferred: StartServer runs inside StartMaxima, which can itself run
@@ -252,10 +252,10 @@ bool MaximaProcessManager::StartServer() {
 
     return false;
   } else {
-    m_wxMaxima.m_server->SetEventHandler(*m_wxMaxima.GetEventHandler());
-    m_wxMaxima.m_server->Notify(true);
-    m_wxMaxima.m_server->SetNotify(wxSOCKET_CONNECTION_FLAG);
-    m_wxMaxima.m_server->SetTimeout(30);
+    m_session.m_server->SetEventHandler(*m_wxMaxima.GetEventHandler());
+    m_session.m_server->Notify(true);
+    m_session.m_server->SetNotify(wxSOCKET_CONNECTION_FLAG);
+    m_session.m_server->SetTimeout(30);
     m_wxMaxima.StatusText(_("Server started"));
     return true;
   }
@@ -291,14 +291,14 @@ bool MaximaProcessManager::StartMaxima(bool force) {
   if (!wxGetEnv("MAXIMA_INITIAL_FOLDER", &dirname_Old))
     dirname_Old.Clear();
 
-  if ((m_wxMaxima.m_maximaProcess == nullptr) || (m_wxMaxima.m_hasEvaluatedCells) || force ||
+  if ((m_session.m_maximaProcess == nullptr) || (m_session.m_hasEvaluatedCells) || force ||
       (dirname != dirname_Old)) {
     if (!StartServer())
       return false;
 
-    if ((m_wxMaxima.m_maximaProcess != nullptr) || (m_wxMaxima.m_pid >= 0) || (m_wxMaxima.m_client))
+    if ((m_session.m_maximaProcess != nullptr) || (m_session.m_pid >= 0) || (m_session.m_client))
       {
-        m_wxMaxima.m_unsuccessfulConnectionAttempts = 0;
+        m_session.m_unsuccessfulConnectionAttempts = 0;
         KillMaxima();
       }
 
@@ -329,15 +329,15 @@ bool MaximaProcessManager::StartMaxima(bool force) {
 
     wxString command = m_wxMaxima.GetCommand();
     if (!command.IsEmpty()) {
-      command.Append(wxString::Format(wxS(" -s %d "), (int)m_wxMaxima.m_port));
+      command.Append(wxString::Format(wxS(" -s %d "), (int)m_session.m_port));
 
-      m_wxMaxima.m_maximaProcess = new wxProcess(&m_wxMaxima, m_wxMaxima.m_maxima_process_id);
-      m_wxMaxima.m_maximaProcess->Redirect();
-      //      m_wxMaxima.m_maximaProcess->SetPriority(wxPRIORITY_MAX);
-      m_wxMaxima.m_first = true;
-      m_wxMaxima.m_firstPromptBuffer.Clear();
-      m_wxMaxima.m_pid = -1;
-      m_wxMaxima.m_maximaPid = -1;
+      m_session.m_maximaProcess = new wxProcess(&m_wxMaxima, m_wxMaxima.m_maxima_process_id);
+      m_session.m_maximaProcess->Redirect();
+      //      m_session.m_maximaProcess->SetPriority(wxPRIORITY_MAX);
+      m_session.m_first = true;
+      m_session.m_firstPromptBuffer.Clear();
+      m_session.m_pid = -1;
+      m_session.m_maximaPid = -1;
       wxLogMessage(_("Running maxima as: %s"), command);
 
       wxEnvVariableHashMap environment =
@@ -351,8 +351,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
 #if defined __WXOSX__
       environment["DISPLAY"] = ":0.0";
 #endif
-      m_wxMaxima.m_maximaAuthenticated = false;
-      m_wxMaxima.m_discardAllData = false;
+      m_session.m_maximaAuthenticated = false;
+      m_session.m_discardAllData = false;
       // XOR OS entropy (RandomEntropy()) with PRNG output so the token is strong
       // when either source is good — entropy of the XOR is >= max(both sources).
       static constexpr size_t TOKEN_BYTES = 512;
@@ -369,21 +369,21 @@ bool MaximaProcessManager::StartMaxima(bool force) {
           rdVal >>= 8;
         }
       }
-      m_wxMaxima.m_maximaAuthString = wxBase64Encode(membuf);
-      environment["MAXIMA_AUTH_CODE"] = m_wxMaxima.m_maximaAuthString;
+      m_session.m_maximaAuthString = wxBase64Encode(membuf);
+      environment["MAXIMA_AUTH_CODE"] = m_session.m_maximaAuthString;
 
       env->env = std::move(environment);
       Configuration::g_stats.maximaProcessesSpawned++;
-      m_wxMaxima.m_pid = wxExecute(
+      m_session.m_pid = wxExecute(
           command,
           wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
-          m_wxMaxima.m_maximaProcess, env.get());
-      if (m_wxMaxima.m_pid <= 0) {
+          m_session.m_maximaProcess, env.get());
+      if (m_session.m_pid <= 0) {
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::process_wont_start);
         m_wxMaxima.StatusText(_("Cannot start the maxima binary"));
-        m_wxMaxima.m_maximaProcess = nullptr;
-        m_wxMaxima.m_maximaStdout = nullptr;
-        m_wxMaxima.m_maximaStderr = nullptr;
+        m_session.m_maximaProcess = nullptr;
+        m_session.m_maximaStdout = nullptr;
+        m_session.m_maximaStderr = nullptr;
         m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
         // Deferred: StartMaxima can run under a wxProcess-termination event
         // (restart after a crash), and a modal dialog inside an event handler
@@ -398,13 +398,13 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       }
       // Track this Maxima so a termination signal / crash can kill it even if
       // our destructor never runs (see the registry above the class methods).
-      MaximaProcessManager::RegisterChildMaxima(m_wxMaxima.m_pid);
-      m_wxMaxima.m_maximaStdout = m_wxMaxima.m_maximaProcess->GetInputStream();
-      m_wxMaxima.m_maximaStderr = m_wxMaxima.m_maximaProcess->GetErrorStream();
+      MaximaProcessManager::RegisterChildMaxima(m_session.m_pid);
+      m_session.m_maximaStdout = m_session.m_maximaProcess->GetInputStream();
+      m_session.m_maximaStderr = m_session.m_maximaProcess->GetErrorStream();
       // Maxima's stdin: normally unused (commands go over the socket), but
       // sbcl's low-level debugger reads its input from here.
-      m_wxMaxima.m_maximaStdin = m_wxMaxima.m_maximaProcess->GetOutputStream();
-      m_wxMaxima.m_inLDB = false;
+      m_session.m_maximaStdin = m_session.m_maximaProcess->GetOutputStream();
+      m_session.m_inLDB = false;
       m_wxMaxima.m_lastPrompt = wxS("(%i1) ");
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::wait_for_start);
       // Warn the user (GH #1182) if the process we just spawned is still
@@ -442,17 +442,17 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
   m_skipOutputUntilPrompt = false;
   m_skippedOutputItems = 0;
-  if (logMessage && (m_wxMaxima.m_closing || (m_wxMaxima.m_maximaProcess == nullptr) || (m_wxMaxima.m_pid > 0))) {
-    if (m_wxMaxima.m_maximaPid > 0)
-      wxLogMessage("Killing Maxima. Wrapper PID=%ld, Maxima PID=%ld", m_wxMaxima.m_pid,
-                   m_wxMaxima.m_maximaPid);
+  if (logMessage && (m_session.m_closing || (m_session.m_maximaProcess == nullptr) || (m_session.m_pid > 0))) {
+    if (m_session.m_maximaPid > 0)
+      wxLogMessage("Killing Maxima. Wrapper PID=%ld, Maxima PID=%ld", m_session.m_pid,
+                   m_session.m_maximaPid);
     else
-      wxLogMessage("Killing Maxima. PID=%ld", m_wxMaxima.m_pid);
+      wxLogMessage("Killing Maxima. PID=%ld", m_session.m_pid);
     if (m_wxMaxima.m_history)
       m_wxMaxima.m_history->MaximaSessionStart();
   }
-  m_wxMaxima.m_discardAllData = true;
-  m_wxMaxima.m_closing = true;
+  m_session.m_discardAllData = true;
+  m_session.m_closing = true;
   if(m_wxMaxima.GetWorksheet() && (m_wxMaxima.m_variablesPane))
     {
       m_wxMaxima.m_variablesPane->ResetValues();
@@ -460,7 +460,7 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
     }
   m_wxMaxima.m_configCommands.Clear();
   // The new maxima process will be in its initial condition => mark it as such.
-  m_wxMaxima.m_hasEvaluatedCells = false;
+  m_session.m_hasEvaluatedCells = false;
   m_wxMaxima.m_maximaError = false;
 
   if(m_wxMaxima.GetWorksheet())
@@ -473,20 +473,20 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   // We start checking for Maximas output again as soon as we send some data to
   // the program.
   m_wxMaxima.m_statusBar->SetMaximaCPUPercentage(0);
-  m_wxMaxima.m_CWD.Clear();
+  m_session.m_CWD.Clear();
   m_wxMaxima.QuestionAnswered();
 
-  if(m_wxMaxima.m_maximaProcess) {
+  if(m_session.m_maximaProcess) {
     // If Maxima no more has a stdout it should automatically close
-    m_wxMaxima.m_maximaProcess->CloseOutput();
+    m_session.m_maximaProcess->CloseOutput();
   }
-  m_wxMaxima.m_maximaStdout = nullptr;
-  m_wxMaxima.m_maximaStderr = nullptr;
-  m_wxMaxima.m_maximaStdin = nullptr;
-  m_wxMaxima.m_inLDB = false;
+  m_session.m_maximaStdout = nullptr;
+  m_session.m_maximaStderr = nullptr;
+  m_session.m_maximaStdin = nullptr;
+  m_session.m_inLDB = false;
   // This closes Maxima's network connection.
-  m_wxMaxima.m_client.reset();
-  m_wxMaxima.m_interruptChannel.reset();
+  m_session.m_client.reset();
+  m_session.m_interruptChannel.reset();
 
   // Finally found a long outstanding problem with leftover Lisp processes
   // (using debugging with command line Maxima and netcat):
@@ -497,12 +497,12 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
 #ifndef __WINDOWS__
   // If the process really exists after that, kill it with Signals.
   wxKillError killresult;
-  if (wxProcess::Exists(m_wxMaxima.m_pid)) {
-    killresult = wxProcess::Kill(m_wxMaxima.m_pid, wxSIGTERM, wxKILL_CHILDREN);
+  if (wxProcess::Exists(m_session.m_pid)) {
+    killresult = wxProcess::Kill(m_session.m_pid, wxSIGTERM, wxKILL_CHILDREN);
     wxLogMessage("Kill Maxima (SIGTERM). killresult=%d  [0=wxKILL_OK]", killresult);
   }
-  if (wxProcess::Exists(m_wxMaxima.m_pid)) {
-    killresult = wxProcess::Kill(m_wxMaxima.m_pid, wxSIGKILL, wxKILL_CHILDREN);
+  if (wxProcess::Exists(m_session.m_pid)) {
+    killresult = wxProcess::Kill(m_session.m_pid, wxSIGKILL, wxKILL_CHILDREN);
     wxLogMessage("Kill Maxima (SIGKILL). killresult=%d  [0=wxKILL_OK]", killresult);
   }
 #else
@@ -519,12 +519,12 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   // wxEXEC_NOEVENTS: wait for taskkill *without* dispatching events. The plain
   // wxEXEC_SYNC default spins a nested event loop here, which re-enters
   // ProcessPendingEvents() on the Maxima wxEvtHandler we are in the middle of
-  // tearing down (m_wxMaxima.m_client was just reset above) -- tripping
+  // tearing down (m_session.m_client was just reset above) -- tripping
   // "should have pending events if called" (event.cpp) and, with asserts
   // enabled, aborting; in release it could wedge. We do not need the event loop
   // while killing Maxima (the wxMilliSleep wait loop just below is already a
   // blocking, event-free wait), so suppress event dispatch for the kill.
-  wxExecute(wxString::Format("taskkill /PID %d /F /T", m_wxMaxima.m_pid), taskkill_out, taskkill_err, wxEXEC_SYNC | wxEXEC_NOEVENTS);
+  wxExecute(wxString::Format("taskkill /PID %d /F /T", m_session.m_pid), taskkill_out, taskkill_err, wxEXEC_SYNC | wxEXEC_NOEVENTS);
   for (size_t i=0; i<taskkill_out.GetCount(); ++i)
     wxLogMessage("taskkill_out: %s", taskkill_out.Item(i));
   for (size_t i=0; i<taskkill_err.GetCount(); ++i)
@@ -532,72 +532,72 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
 #endif
   // Wait for Maxima to actually exit before we clean up its temporary files
   int count = 40;
-  while (wxProcess::Exists(m_wxMaxima.m_pid) && (count > 0)) {
+  while (wxProcess::Exists(m_session.m_pid) && (count > 0)) {
     wxMilliSleep(50);
     count--;
   }
 
   // As we might have killed maxima before it was able to clean up its
   // temp files we try to do so manually now:
-  if (m_wxMaxima.m_maximaTempDir != wxEmptyString) {
-    if (wxFileExists(m_wxMaxima.m_maximaTempDir + wxS("/maxout") +
-                     wxString::Format("%li.gnuplot", m_wxMaxima.m_pid)))
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/maxout") +
-                   wxString::Format("%li.gnuplot", m_wxMaxima.m_pid));
-    if (wxFileExists(m_wxMaxima.m_maximaTempDir + wxS("/data") +
-                     wxString::Format("%li.gnuplot", m_wxMaxima.m_pid)))
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/data") +
-                   wxString::Format("%li.gnuplot", m_wxMaxima.m_pid));
-    if (wxFileExists(m_wxMaxima.m_maximaTempDir + wxS("/maxout") +
-                     wxString::Format("%li.xmaxima", m_wxMaxima.m_pid)))
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/maxout") +
-                   wxString::Format("%li.xmaxima", m_wxMaxima.m_pid));
-    if (wxFileExists(m_wxMaxima.m_maximaTempDir + wxS("/maxout_") +
-                     wxString::Format("%li.gnuplot", m_wxMaxima.m_pid)))
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/maxout_") +
-                   wxString::Format("%li.gnuplot", m_wxMaxima.m_pid));
-    if (wxFileExists(m_wxMaxima.m_maximaTempDir + wxS("/data_") +
-                     wxString::Format("%li.gnuplot", m_wxMaxima.m_pid)))
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/data_") +
-                   wxString::Format("%li.gnuplot", m_wxMaxima.m_pid));
-    if (wxFileExists(m_wxMaxima.m_maximaTempDir + wxS("/maxout_") +
-                     wxString::Format("%li.xmaxima", m_wxMaxima.m_pid)))
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/maxout_") +
-                   wxString::Format("%li.xmaxima", m_wxMaxima.m_pid));
+  if (m_session.m_maximaTempDir != wxEmptyString) {
+    if (wxFileExists(m_session.m_maximaTempDir + wxS("/maxout") +
+                     wxString::Format("%li.gnuplot", m_session.m_pid)))
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/maxout") +
+                   wxString::Format("%li.gnuplot", m_session.m_pid));
+    if (wxFileExists(m_session.m_maximaTempDir + wxS("/data") +
+                     wxString::Format("%li.gnuplot", m_session.m_pid)))
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/data") +
+                   wxString::Format("%li.gnuplot", m_session.m_pid));
+    if (wxFileExists(m_session.m_maximaTempDir + wxS("/maxout") +
+                     wxString::Format("%li.xmaxima", m_session.m_pid)))
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/maxout") +
+                   wxString::Format("%li.xmaxima", m_session.m_pid));
+    if (wxFileExists(m_session.m_maximaTempDir + wxS("/maxout_") +
+                     wxString::Format("%li.gnuplot", m_session.m_pid)))
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/maxout_") +
+                   wxString::Format("%li.gnuplot", m_session.m_pid));
+    if (wxFileExists(m_session.m_maximaTempDir + wxS("/data_") +
+                     wxString::Format("%li.gnuplot", m_session.m_pid)))
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/data_") +
+                   wxString::Format("%li.gnuplot", m_session.m_pid));
+    if (wxFileExists(m_session.m_maximaTempDir + wxS("/maxout_") +
+                     wxString::Format("%li.xmaxima", m_session.m_pid)))
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/maxout_") +
+                   wxString::Format("%li.xmaxima", m_session.m_pid));
 
     // Remove leftover png images from with_slider_draw, etc. (issue #2081).
-    wxDir dir(m_wxMaxima.m_maximaTempDir);
+    wxDir dir(m_session.m_maximaTempDir);
     wxString file;
-    bool cont = dir.GetFirst(&file, wxString::Format("maxout_%li_*.png", m_wxMaxima.m_pid), wxDIR_FILES);
+    bool cont = dir.GetFirst(&file, wxString::Format("maxout_%li_*.png", m_session.m_pid), wxDIR_FILES);
     while (cont) {
-      wxRemoveFile(m_wxMaxima.m_maximaTempDir + wxS("/") + file);
+      wxRemoveFile(m_session.m_maximaTempDir + wxS("/") + file);
       cont = dir.GetNext(&file);
     }
   }
-  // Set m_wxMaxima.m_pid to -1.The process really shouldn't exist any more.
-  MaximaProcessManager::UnregisterChildMaxima(m_wxMaxima.m_pid);
-  m_wxMaxima.m_pid = -1;
-  m_wxMaxima.m_maximaPid = -1;
+  // Set m_session.m_pid to -1.The process really shouldn't exist any more.
+  MaximaProcessManager::UnregisterChildMaxima(m_session.m_pid);
+  m_session.m_pid = -1;
+  m_session.m_maximaPid = -1;
 
   // We don't need to be informed any more if the maxima process we just tried to
   // kill actually exits.
-  if(m_wxMaxima.m_maximaProcess) {
-    m_wxMaxima.m_maximaProcess->Detach();
-    m_wxMaxima.m_maximaProcess = nullptr;
+  if(m_session.m_maximaProcess) {
+    m_session.m_maximaProcess->Detach();
+    m_session.m_maximaProcess = nullptr;
   }
 }
 
 void MaximaProcessManager::OnMaximaClose(){
-  if (wxProcess::Exists(m_wxMaxima.m_pid)) KillMaxima();
-  m_wxMaxima.m_maximaProcess = nullptr;
-  MaximaProcessManager::UnregisterChildMaxima(m_wxMaxima.m_pid);
-  m_wxMaxima.m_pid = -1;
-  if (m_wxMaxima.m_maximaStdout) {
-    wxTextInputStream istrm(*m_wxMaxima.m_maximaStdout, wxS('\t'),
+  if (wxProcess::Exists(m_session.m_pid)) KillMaxima();
+  m_session.m_maximaProcess = nullptr;
+  MaximaProcessManager::UnregisterChildMaxima(m_session.m_pid);
+  m_session.m_pid = -1;
+  if (m_session.m_maximaStdout) {
+    wxTextInputStream istrm(*m_session.m_maximaStdout, wxS('\t'),
                             wxConvAuto(wxFONTENCODING_UTF8));
     wxString o;
     wxChar ch;
-    while (((ch = istrm.GetChar()) != wxS('\0')) && (m_wxMaxima.m_maximaStdout->CanRead()))
+    while (((ch = istrm.GetChar()) != wxS('\0')) && (m_session.m_maximaStdout->CanRead()))
       o += ch;
 
     wxString o_trimmed = o;
@@ -605,12 +605,12 @@ void MaximaProcessManager::OnMaximaClose(){
     if (!o.IsEmpty())
       wxLogMessage(_("Last message from maxima's stdout: %s"), o);
   }
-  if (m_wxMaxima.m_maximaStderr) {
-    wxTextInputStream istrm(*m_wxMaxima.m_maximaStderr, wxS('\t'),
+  if (m_session.m_maximaStderr) {
+    wxTextInputStream istrm(*m_session.m_maximaStderr, wxS('\t'),
                             wxConvAuto(wxFONTENCODING_UTF8));
     wxString o;
     wxChar ch;
-    while (((ch = istrm.GetChar()) != wxS('\0')) && (m_wxMaxima.m_maximaStderr->CanRead()))
+    while (((ch = istrm.GetChar()) != wxS('\0')) && (m_session.m_maximaStderr->CanRead()))
       o += ch;
 
     wxString o_trimmed = o;
@@ -618,19 +618,19 @@ void MaximaProcessManager::OnMaximaClose(){
     if (!o.IsEmpty())
       wxLogMessage(_("Last message from maxima's stderr: %s"), o);
   }
-  m_wxMaxima.m_maximaStdout = nullptr;
-  m_wxMaxima.m_maximaStderr = nullptr;
-  m_wxMaxima.m_maximaStdin = nullptr;
+  m_session.m_maximaStdout = nullptr;
+  m_session.m_maximaStderr = nullptr;
+  m_session.m_maximaStdin = nullptr;
   // An LDB session ends with its process: retire the pending prompt's answer
   // cell (and the question-pending state that made it clickable).
-  if (m_wxMaxima.m_inLDB)
+  if (m_session.m_inLDB)
     m_wxMaxima.QuestionAnswered();
-  m_wxMaxima.m_inLDB = false;
+  m_session.m_inLDB = false;
   m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
-  if (!m_wxMaxima.m_closing) {
+  if (!m_session.m_closing) {
     m_wxMaxima.StatusText(_("Maxima process terminated unexpectedly."));
 
-    if (m_wxMaxima.m_first) {
+    if (m_session.m_first) {
       // Deferred: we are inside a wxProcess-termination event handler; a
       // modal box here would pump the event queue reentrantly and would also
       // hold up the restart attempt below until the user dismisses it.
@@ -648,7 +648,7 @@ void MaximaProcessManager::OnMaximaClose(){
     m_wxMaxima.m_responseReader.ReadStdErr();
     m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("\nMaxima exited...\n"), MC_TYPE_ERROR);
 
-    if (m_wxMaxima.m_unsuccessfulConnectionAttempts > 10)
+    if (m_session.m_unsuccessfulConnectionAttempts > 10)
       m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("Restart Maxima with 'Maxima->Restart Maxima'.\n"),
                     MC_TYPE_ERROR);
     else {
@@ -656,7 +656,7 @@ void MaximaProcessManager::OnMaximaClose(){
       // Perhaps we shouldn't restart maxima again if it outputs a prompt and
       // crashes immediately after => Each prompt is deemed as but one hint
       // for a working maxima while each crash counts twice.
-      m_wxMaxima.m_unsuccessfulConnectionAttempts += 2;
+      m_session.m_unsuccessfulConnectionAttempts += 2;
       StartMaxima(true);
     }
     // No prompt will ever end the command the dead Maxima was working on.
@@ -668,7 +668,7 @@ void MaximaProcessManager::OnMaximaClose(){
       m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
     }
   }
-  // We did close Maxima on purpose (m_wxMaxima.m_closing==true) - do not restart it.
+  // We did close Maxima on purpose (m_session.m_closing==true) - do not restart it.
   //else
   //  StartMaxima(true);
 
@@ -678,7 +678,7 @@ void MaximaProcessManager::OnMaximaClose(){
 }
 
 bool MaximaProcessManager::WriteToMaximaStdin(const wxString &line) {
-  if (!m_wxMaxima.m_maximaStdin)
+  if (!m_session.m_maximaStdin)
     return false;
 
   wxString toSend = line;
@@ -691,8 +691,8 @@ bool MaximaProcessManager::WriteToMaximaStdin(const wxString &line) {
   // CloseOutput() here: that would send EOF and end the LDB session after a
   // single command.
   const wxScopedCharBuffer utf8 = toSend.utf8_str();
-  m_wxMaxima.m_maximaStdin->Write(utf8.data(), utf8.length());
-  if (m_wxMaxima.m_maximaStdin->GetLastError() != wxSTREAM_NO_ERROR) {
+  m_session.m_maximaStdin->Write(utf8.data(), utf8.length());
+  if (m_session.m_maximaStdin->GetLastError() != wxSTREAM_NO_ERROR) {
     wxLogMessage(_("Failed to write to Maxima's stdin (LDB)."));
     return false;
   }
@@ -705,7 +705,7 @@ void MaximaProcessManager::OnMaximaClose(wxProcessEvent &event) {
   // OnGnuplotQueryTerminals). Without it the object of every ended Maxima
   // process leaked - and a "delete it ourselves instead" would double-free.
   event.Skip();
-  if(event.GetPid() != m_wxMaxima.m_pid)
+  if(event.GetPid() != m_session.m_pid)
     return;
   OnMaximaClose();
 }
@@ -743,7 +743,7 @@ void MaximaProcessManager::ProcessItems() {
     [this](MaximaItemQueue::Item &item) {
       // Fetched anew for every item: handling one can replace or delete the
       // connection.
-      return m_wxMaxima.m_client && m_wxMaxima.m_client->TakeItem(item);
+      return m_session.m_client && m_session.m_client->TakeItem(item);
     },
     [this, &outputBatch](const MaximaItemQueue::Item &item) {
       if (m_skipOutputUntilPrompt) {
@@ -807,7 +807,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
   // of killing it. This gate is what makes m_discardAllData actually discard;
   // it got lost when the chunk interpreter moved to the worker-thread
   // architecture. Lifecycle events stay live so shutdown still works.
-  if (m_wxMaxima.m_discardAllData) {
+  if (m_session.m_discardAllData) {
     switch (event.GetInt()) {
     // Lets the waiting items be taken from the queue: each of them then
     // passes this gate as an event of its own, and is dropped.
@@ -825,7 +825,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
   // could come from somebody on this machine who connected to our server
   // before Maxima did, and some of it acts on the system -- a
   // <worksheetexport> request, for example, writes to a file it names.
-  if (!m_wxMaxima.m_maximaAuthenticated) {
+  if (!m_session.m_maximaAuthenticated) {
     switch (event.GetInt()) {
     case Maxima::READ_MISC_TEXT:
     case Maxima::XML_SUPPRESSOUTPUT:
@@ -849,7 +849,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     // are presented to the user in chronological order increases a bit.
     m_wxMaxima.m_responseReader.ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    if(m_wxMaxima.m_first)
+    if(m_session.m_first)
       m_wxMaxima.m_responseReader.ReadFirstPrompt(event.GetString());
     else
       m_wxMaxima.m_responseReader.ReadMiscText(event.GetString());
@@ -1067,7 +1067,7 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
   if(m_wxMaxima.GetWorksheet())
     m_wxMaxima.GetWorksheet()->CloseAutoCompletePopup();
 
-  if (m_wxMaxima.m_pid < 0) {
+  if (m_session.m_pid < 0) {
     m_wxMaxima.m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, false);
     return;
   }
@@ -1086,7 +1086,7 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
 
   // The interrupt channel works the same on every operating system and needs
   // no process id, so it is preferred whenever the Lisp has opened one.
-  if (m_wxMaxima.m_interruptChannel && m_wxMaxima.m_interruptChannel->SendInterrupt()) {
+  if (m_session.m_interruptChannel && m_session.m_interruptChannel->SendInterrupt()) {
     interruptSent();
     wxLogMessage(_("Sending an interrupt signal to Maxima."));
     wxLogMessage("Sent the request through Maxima's interrupt channel.");
@@ -1106,9 +1106,9 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
   // connection has authenticated, everything it sent, pid= included, came
   // from the Maxima we started.
   std::vector<long> candidates;
-  if ((m_wxMaxima.m_maximaPid > 0) && m_wxMaxima.m_maximaAuthenticated)
-    candidates.push_back(m_wxMaxima.m_maximaPid);
-  for (auto pid : DescendantPids(m_wxMaxima.m_pid, SnapshotProcesses()))
+  if ((m_session.m_maximaPid > 0) && m_session.m_maximaAuthenticated)
+    candidates.push_back(m_session.m_maximaPid);
+  for (auto pid : DescendantPids(m_session.m_pid, SnapshotProcesses()))
     if (candidates.empty() || (pid != candidates.front()))
       candidates.push_back(pid);
 
@@ -1128,7 +1128,7 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
                  "we can send an interrupt signal to."));
   wxLogMessage("Tried the shared memory segments:%s (Maxima's PID: %li, "
                "PID of the process we started: %li)",
-               triedNames, m_wxMaxima.m_maximaPid, m_wxMaxima.m_pid);
+               triedNames, m_session.m_maximaPid, m_session.m_pid);
 
   // There used to be a last resort here: a Ctrl+C to Maxima's console. It
   // was dropped because it never worked: wxmaxima.exe has no console to send
@@ -1140,11 +1140,11 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
   return;
 #else
   wxLogMessage(_("Sending Maxima a SIGINT signal."));
-  if (wxProcess::Kill(m_wxMaxima.m_pid, wxSIGINT) == wxKILL_OK)
+  if (wxProcess::Kill(m_session.m_pid, wxSIGINT) == wxKILL_OK)
     interruptSent();
 #endif
-  if (m_wxMaxima.m_maximaProcess) {
-    wxProcess::Kill(m_wxMaxima.m_maximaProcess->GetPid(), wxSIGINT);
+  if (m_session.m_maximaProcess) {
+    wxProcess::Kill(m_session.m_maximaProcess->GetPid(), wxSIGINT);
   }
 }
 

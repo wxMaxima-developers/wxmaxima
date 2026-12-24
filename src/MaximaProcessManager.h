@@ -42,6 +42,7 @@
 #include <wx/timer.h>
 
 class wxMaxima;
+class WorksheetSession;
 class wxSocketEvent;
 class wxProcessEvent;
 class wxThreadEvent;
@@ -55,7 +56,8 @@ class wxCommandEvent;
 class MaximaProcessManager
 {
 public:
-  explicit MaximaProcessManager(wxMaxima &wxm) : m_wxMaxima(wxm) {
+  MaximaProcessManager(wxMaxima &wxm, WorksheetSession &session)
+    : m_wxMaxima(wxm), m_session(session) {
     m_itemTimer.Bind(wxEVT_TIMER, &MaximaProcessManager::OnItemTimer, this);
   }
 
@@ -173,6 +175,8 @@ private:
   //! The wxMaxima frame whose services the lifecycle handlers drive. Not owned;
   //! the frame owns this object.
   wxMaxima &m_wxMaxima;
+  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
+  WorksheetSession &m_session;
   /*! Reentrancy tripwire for MaximaEvent().
 
     True while MaximaEvent() is on the stack. MaximaEvent() must never nest:
