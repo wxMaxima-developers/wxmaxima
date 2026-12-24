@@ -1,5 +1,8 @@
 # Current development version
 
+- A build with unit tests compiles wxMaxima's sources once instead of
+  twice: the program and the tests now link the same objects.
+
 # 26.12.2
 
 This release comes out of a search for bugs across the whole program, again

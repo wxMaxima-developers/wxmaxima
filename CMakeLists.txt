@@ -416,13 +416,23 @@ if(WXM_FUZZ AND TARGET wxmFuzzApp)
     endif()
 endif()
 
-# The unit-test object library (test/unit_tests, built with -DWXM_UNIT_TESTS=ON)
-# likewise compiles the same sources as wxmaxima and needs the same bin2h-
-# generated headers.
-if(WXM_UNIT_TESTS AND TARGET wxmTestApp)
-    get_target_property(wxm_gen_deps wxmaxima MANUALLY_ADDED_DEPENDENCIES)
-    if(wxm_gen_deps)
-        add_dependencies(wxmTestApp ${wxm_gen_deps})
+# wxm_app (src/CMakeLists.txt), the program's objects that wxmaxima and the
+# unit tests link, compiles the same sources and needs the same bin2h-generated
+# headers -- and so does the separate unit-test copy an IPO build makes.
+# wxmTestApp is otherwise only another name for wxm_app, and an alias can't be
+# given dependencies. The archives wxm_embed_file() compiles into wxmaxima
+# alone are left out, so that compiling the sources doesn't wait for them.
+get_target_property(wxm_gen_deps wxmaxima MANUALLY_ADDED_DEPENDENCIES)
+if(wxm_gen_deps)
+    list(REMOVE_ITEM wxm_gen_deps wxm_translations_zip wxm_manual_zip)
+endif()
+if(wxm_gen_deps)
+    add_dependencies(wxm_app ${wxm_gen_deps})
+    if(WXM_UNIT_TESTS AND TARGET wxmTestApp)
+        get_target_property(wxm_testapp_aliased wxmTestApp ALIASED_TARGET)
+        if(NOT wxm_testapp_aliased)
+            add_dependencies(wxmTestApp ${wxm_gen_deps})
+        endif()
     endif()
 endif()
 

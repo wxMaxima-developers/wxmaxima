@@ -363,15 +363,37 @@ if(APPLE)
       )
 endif()
 
+# ---------------------------------------------------------------------------
+# Everything of the program but main.cpp, compiled once (GH #2884, step one).
+# The wxmaxima executable links these objects, and so do the unit tests
+# (test/unit_tests, through the name wxmTestApp further down), which until
+# 2026-12 compiled their own copy of every source file.
+#
+# An OBJECT library rather than a STATIC one on purpose: an executable gets
+# all of its objects, exactly as when it compiled them itself, so wxmaxima
+# stays the same program. A static library would only hand the linker the
+# objects something refers to -- dropping wxmaxima.rc's resources (nothing
+# refers to a resource by symbol) and any file whose only job is a static
+# initializer. Splitting it into smaller libraries is what the later steps of
+# GH #2884 are about.
+#
+# main.cpp stays in the executable: it holds main(), MyApp and the
+# declarations of the files compiled into the binary (WXM_DECLARE_EMBEDDED),
+# which the tests and fuzzers must not get.
+# ---------------------------------------------------------------------------
+set(WXM_APP_SOURCES ${SOURCE_FILES})
+list(REMOVE_ITEM WXM_APP_SOURCES main.cpp)
+add_library(wxm_app OBJECT ${WXM_APP_SOURCES})
+target_compile_features(wxm_app PUBLIC cxx_std_20)
+
 if(WIN32)
-  add_executable(wxmaxima WIN32 ${SOURCE_FILES})
+  add_executable(wxmaxima WIN32 main.cpp)
   set_target_properties(wxmaxima PROPERTIES VS_DPI_AWARE "PerMonitor")
 elseif(APPLE)
     set(MACOSX_BUNDLE_NAME wxmaxima)
     set(MACOSX_BUNDLE_ICON_FILE wxmac.icns)
     set(MACOSX_BUNDLE TRUE)
-    list(APPEND SOURCE_FILES ${RESOURCE_FILES})
-    add_executable(wxmaxima ${SOURCE_FILES})
+    add_executable(wxmaxima main.cpp ${RESOURCE_FILES})
     set_target_properties(wxmaxima PROPERTIES
         MACOSX_BUNDLE TRUE
 	MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_BINARY_DIR}/Info.plist
@@ -408,9 +430,10 @@ elseif(APPLE)
         fixup_bundle(\"${CMAKE_BINARY_DIR}/src/wxmaxima.app\"   \"\"   \"\")"
         COMPONENT Runtime)
 else()
-    add_executable(wxmaxima ${SOURCE_FILES})
+    add_executable(wxmaxima main.cpp)
 endif()
 target_compile_features(wxmaxima PUBLIC cxx_std_20)
+target_link_libraries(wxmaxima wxm_app)
 
 # The translation catalogues, packed by locales/wxMaxima/CMakeLists.txt.
 # Only wxmaxima itself gets them; main.cpp hands them to wxTranslations.
@@ -431,7 +454,10 @@ if(WXM_INTERPROCEDURAL_OPTIMIZATION)
     # Optional IPO. Do not use IPO if it's not supported by compiler.
     check_ipo_supported(RESULT IPOresult OUTPUT IPOoutput)
     if(IPOresult)
-        set_property(TARGET wxmaxima PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+        # Both: the objects are compiled for link-time optimisation in
+        # wxm_app, and optimised together when wxmaxima is linked.
+        set_property(TARGET wxm_app wxmaxima PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+        set(WXM_APP_IPO TRUE)
     else()
         message(WARNING "IPO is not supported: ${IPOoutput}")
     endif()
@@ -480,7 +506,10 @@ else()
 endif()
 
 if(WXM_ENABLE_PRECOMPILED_HEADERS)
-  target_precompile_headers(wxmaxima PUBLIC "precomp.h")
+  # On the objects only: main.cpp, the one file the executable compiles
+  # itself, isn't worth a precompiled header of its own. PRIVATE, so that
+  # whatever links wxm_app (the unit tests) doesn't get precomp.h forced on it.
+  target_precompile_headers(wxm_app PRIVATE "precomp.h")
   # precomp.h's entire body sits behind "#ifdef USE_PRECOMP_HEADER", and
   # BuildConfig.h defines that through a #cmakedefine further down this file.
   # Without this set() the option precompiled a header that included nothing
@@ -493,7 +522,7 @@ if(WXM_ENABLE_PRECOMPILED_HEADERS)
   # build system already rebuilds the PCH whenever a header in it changes,
   # so the timestamp check this switches off adds nothing.
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    target_compile_options(wxmaxima PRIVATE
+    target_compile_options(wxm_app PRIVATE
       "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-Xclang -fno-pch-timestamp>")
   endif()
 else()
@@ -517,6 +546,18 @@ endif()
 # The PDF export, see cmake/WxmPdfDoc.cmake
 if(WXM_USE_WXPDFDOC)
     target_link_libraries(wxmaxima wxm_wxpdfdoc)
+endif()
+
+# wxm_app compiles Bidi.cpp and PdfExport.cpp, so it needs these headers. Its
+# objects get linked into wxmaxima, which links the libraries themselves above;
+# the unit tests link them through WXM_TESTAPP_EXTRA_LIBS
+# (test/unit_tests/CMakeLists.txt), as $<TARGET_OBJECTS:> passes on no
+# libraries.
+if(FRIBIDI_FOUND)
+    target_link_libraries(wxm_app Fribidi::Fribidi)
+endif()
+if(WXM_USE_WXPDFDOC)
+    target_link_libraries(wxm_app wxm_wxpdfdoc)
 endif()
 
 if(COMPILE_SUCCEEDED)
@@ -623,29 +664,31 @@ if(WXM_FUZZ)
 endif()
 
 # ---------------------------------------------------------------------------
-# Object library that lets unit tests (test/unit_tests, built with
-# -DWXM_UNIT_TESTS=ON) link the *real* application code -- GroupCell,
+# wxmTestApp: the program's objects for unit tests (test/unit_tests, built with
+# -DWXM_UNIT_TESTS=ON) that exercise the *real* application code -- GroupCell,
 # EditorCell, Worksheet, Configuration, ... -- instead of the lightweight stubs
-# in TestStubs.cpp. Needed for tests that exercise the layout/recalculation
-# pipeline. main.cpp is excluded (it holds the app's real main(); the test
-# provides its own). Mirrors the wxmFuzzApp object library above.
+# in TestStubs.cpp. Normally just another name for wxm_app, so a test build
+# compiles the program once.
+#
+# Except with link-time optimisation: wxm_app's objects then hold compiler IR
+# that only an optimising link can turn into code (GCC's default slim LTO
+# objects), and doing that whole-program optimisation once per unit test, for
+# ~100 tests, would cost far more than compiling the sources a second time
+# without it. So an IPO build with unit tests keeps the separate copy it
+# always had (the compile_with_non_default_options CI job is one).
 # ---------------------------------------------------------------------------
 if(WXM_UNIT_TESTS)
-    set(TEST_APP_SOURCES ${SOURCE_FILES})
-    list(REMOVE_ITEM TEST_APP_SOURCES main.cpp)
-    add_library(wxmTestApp OBJECT ${TEST_APP_SOURCES})
-    target_compile_features(wxmTestApp PUBLIC cxx_std_20)
-    if(FRIBIDI_FOUND)
-        # wxmTestApp compiles Bidi.cpp itself, so it needs fribidi's include
-        # path for that compilation - separate from WXM_TESTAPP_EXTRA_LIBS
-        # below (test/unit_tests/CMakeLists.txt), which is only about linking
-        # the already-compiled object files into each test executable.
-        target_link_libraries(wxmTestApp Fribidi::Fribidi)
-    endif()
-    if(WXM_USE_WXPDFDOC)
-        # wxmTestApp compiles PdfExport.cpp, which needs wxPdfDocument's
-        # headers; WXM_TESTAPP_EXTRA_LIBS links the library into the tests.
-        target_link_libraries(wxmTestApp wxm_wxpdfdoc)
+    if(WXM_APP_IPO)
+        add_library(wxmTestApp OBJECT ${WXM_APP_SOURCES})
+        target_compile_features(wxmTestApp PUBLIC cxx_std_20)
+        if(FRIBIDI_FOUND)
+            target_link_libraries(wxmTestApp Fribidi::Fribidi)
+        endif()
+        if(WXM_USE_WXPDFDOC)
+            target_link_libraries(wxmTestApp wxm_wxpdfdoc)
+        endif()
+    else()
+        add_library(wxmTestApp ALIAS wxm_app)
     endif()
 endif()
 
@@ -925,9 +968,6 @@ add_custom_command(
 )
 add_custom_target(build_maxima_skill_md.h DEPENDS ${CMAKE_BINARY_DIR}/maxima_skill_md.h)
 add_dependencies(wxmaxima build_maxima_skill_md.h)
-if(TARGET wxmTestApp)
-    add_dependencies(wxmTestApp build_maxima_skill_md.h)
-endif()
 
 add_custom_command(
         OUTPUT ${CMAKE_BINARY_DIR}/wxm_license.h
