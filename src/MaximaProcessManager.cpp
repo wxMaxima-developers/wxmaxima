@@ -224,7 +224,7 @@ bool MaximaProcessManager::StartServer() {
     if (!addr.Service(m_session.m_port))
       wxLogMessage(_("Cannot set the communication port to %i."), m_session.m_port);
     m_session.m_server = std::unique_ptr<wxSocketServer,
-                               wxMaxima::ServerDeleter>(
+                               WorksheetSession::ServerDeleter>(
                                               new wxSocketServer(addr, wxSOCKET_WAITALL_WRITE));
     if (!m_session.m_server->IsOk()) {
       m_session.m_port++;
