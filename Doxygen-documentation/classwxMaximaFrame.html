@@ -289,6 +289,14 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>wxMaximaManualLoc
 <tr class="memitem:a2489ecdbe95560339d0c63c4fb1c4924"><td class="memItemLeft" align="right" valign="top"><a id="a2489ecdbe95560339d0c63c4fb1c4924" name="a2489ecdbe95560339d0c63c4fb1c4924"></a>
 <a class="el" href="classWorksheet.html">Worksheet</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetWorksheet</b> () const</td></tr>
 <tr class="separator:a2489ecdbe95560339d0c63c4fb1c4924"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8f6bb02092c0ad359b2f0038c8102d30"><td class="memItemLeft" align="right" valign="top"><a id="a8f6bb02092c0ad359b2f0038c8102d30" name="a8f6bb02092c0ad359b2f0038c8102d30"></a>
+<a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> ()</td></tr>
+<tr class="memdesc:a8f6bb02092c0ad359b2f0038c8102d30"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of this window's worksheet (GH #2883, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>) <br /></td></tr>
+<tr class="separator:a8f6bb02092c0ad359b2f0038c8102d30"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a139edd5b0ccf496ac7f17f3d54d15821"><td class="memItemLeft" align="right" valign="top"><a id="a139edd5b0ccf496ac7f17f3d54d15821" name="a139edd5b0ccf496ac7f17f3d54d15821"></a>
+const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> () const</td></tr>
+<tr class="memdesc:a139edd5b0ccf496ac7f17f3d54d15821"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of this window's worksheet (GH #2883, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>) <br /></td></tr>
+<tr class="separator:a139edd5b0ccf496ac7f17f3d54d15821"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fa9a081a2f10df7c5914a431418f146"><td class="memItemLeft" align="right" valign="top"><a id="a5fa9a081a2f10df7c5914a431418f146" name="a5fa9a081a2f10df7c5914a431418f146"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>DoGetBestClientSize</b> () const override</td></tr>
 <tr class="memdesc:a5fa9a081a2f10df7c5914a431418f146"><td class="mdescLeft">&#160;</td><td class="mdescRight">The default size for the window. <br /></td></tr>
@@ -333,18 +341,6 @@ std::vector&lt; wxAcceleratorEntry &gt;&#160;</td><td class="memItemRight" valig
 std::unique_ptr&lt; <a class="el" href="classMcpServer.html">McpServer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_mcpServer</b></td></tr>
 <tr class="memdesc:a3a36ef68fbc0fefef522f78dbdf489e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The (opt-in, off by default) MCP server &ndash; see <a class="el" href="classwxMaximaFrame.html#a31a9b6291ce84e2ba5f6827cbfdab4b7" title="Starts/stops the MCP server (src/mcp/McpServer.h) to match the current configuration....">ReconcileMcpServer()</a>. <br /></td></tr>
 <tr class="separator:a3a36ef68fbc0fefef522f78dbdf489e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab34ca0282896021d6e9f9e18d45b6458"><td class="memItemLeft" align="right" valign="top"><a id="ab34ca0282896021d6e9f9e18d45b6458" name="ab34ca0282896021d6e9f9e18d45b6458"></a>
-std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>m_bytesFromMaxima</b> = 0</td></tr>
-<tr class="memdesc:ab34ca0282896021d6e9f9e18d45b6458"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many bytes did maxima send us until now? <br /></td></tr>
-<tr class="separator:ab34ca0282896021d6e9f9e18d45b6458"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aacbfb0677c03361806ec252d651f4263"><td class="memItemLeft" align="right" valign="top"><a id="aacbfb0677c03361806ec252d651f4263" name="aacbfb0677c03361806ec252d651f4263"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><b>m_pid</b> = -1</td></tr>
-<tr class="memdesc:aacbfb0677c03361806ec252d651f4263"><td class="mdescLeft">&#160;</td><td class="mdescRight">The process id of maxima. Is determined by ReadFirstPrompt. <br /></td></tr>
-<tr class="separator:aacbfb0677c03361806ec252d651f4263"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af1aed798fae50a996328feb7320aaae6"><td class="memItemLeft" align="right" valign="top"><a id="af1aed798fae50a996328feb7320aaae6" name="af1aed798fae50a996328feb7320aaae6"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaPid</b> = -1</td></tr>
-<tr class="memdesc:af1aed798fae50a996328feb7320aaae6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The real process id of maxima (might be a child of m_pid). <br /></td></tr>
-<tr class="separator:af1aed798fae50a996328feb7320aaae6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a58afeb9d6fff57e4ca72b6e4c8afdbb2"><td class="memItemLeft" align="right" valign="top"><a id="a58afeb9d6fff57e4ca72b6e4c8afdbb2" name="a58afeb9d6fff57e4ca72b6e4c8afdbb2"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_tempfileName</b></td></tr>
 <tr class="memdesc:a58afeb9d6fff57e4ca72b6e4c8afdbb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last name GetTempAutosavefileName() has returned. <br /></td></tr>
@@ -361,10 +357,6 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_tempfileName</b
 wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_demo_sub</b> = nullptr</td></tr>
 <tr class="memdesc:a716c0bc47939208104c9ee36cff94786"><td class="mdescLeft">&#160;</td><td class="mdescRight">The "demo" sub-menu. <br /></td></tr>
 <tr class="separator:a716c0bc47939208104c9ee36cff94786"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aed4b5f567386e19e17ce4c5bf9e35966"><td class="memItemLeft" align="right" valign="top"><a id="aed4b5f567386e19e17ce4c5bf9e35966" name="aed4b5f567386e19e17ce4c5bf9e35966"></a>
-std::vector&lt; wxMenu * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_demoSubs</b></td></tr>
-<tr class="memdesc:aed4b5f567386e19e17ce4c5bf9e35966"><td class="mdescLeft">&#160;</td><td class="mdescRight">The submenus for the various "demo" sub-submenus. <br /></td></tr>
-<tr class="separator:aed4b5f567386e19e17ce4c5bf9e35966"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa0323a56d1d20fb3cea20d50e9fea9ff"><td class="memItemLeft" align="right" valign="top"><a id="aa0323a56d1d20fb3cea20d50e9fea9ff" name="aa0323a56d1d20fb3cea20d50e9fea9ff"></a>
 wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_viewMenu</b> = nullptr</td></tr>
 <tr class="memdesc:aa0323a56d1d20fb3cea20d50e9fea9ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">The "view" menu. <br /></td></tr>
@@ -493,14 +485,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_updateEvaluationQue
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_commandsLeftInCurrentCell</b> = 0</td></tr>
 <tr class="memdesc:a30b787ac938b5f749ee6f6aacec8d762"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of commands left in the current of the evaluation queue item. <br /></td></tr>
 <tr class="separator:a30b787ac938b5f749ee6f6aacec8d762"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a169f822863394dee3954e5b202bcd372"><td class="memItemLeft" align="right" valign="top"><a id="a169f822863394dee3954e5b202bcd372" name="a169f822863394dee3954e5b202bcd372"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_first</b> = true</td></tr>
-<tr class="memdesc:a169f822863394dee3954e5b202bcd372"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do we expect the 1st prompt from maxima to appear? <br /></td></tr>
-<tr class="separator:a169f822863394dee3954e5b202bcd372"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad1f3fbb9bc7e6dce8f83486f492254f1"><td class="memItemLeft" align="right" valign="top"><a id="ad1f3fbb9bc7e6dce8f83486f492254f1" name="ad1f3fbb9bc7e6dce8f83486f492254f1"></a>
 wxAuiManager&#160;</td><td class="memItemRight" valign="bottom"><b>m_manager</b></td></tr>
 <tr class="memdesc:ad1f3fbb9bc7e6dce8f83486f492254f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The manager for dynamic screen layouts. <br /></td></tr>
 <tr class="separator:ad1f3fbb9bc7e6dce8f83486f492254f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0257b6c5008360e256bb21dca1f92ce"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#ab0257b6c5008360e256bb21dca1f92ce">m_session</a> = std::make_unique&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt;()</td></tr>
+<tr class="memdesc:ab0257b6c5008360e256bb21dca1f92ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state that belongs to the worksheet, not to the window (GH #2883)  <br /></td></tr>
+<tr class="separator:ab0257b6c5008360e256bb21dca1f92ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af2869d450f22a0b5fd340dbbc7b67964"><td class="memItemLeft" align="right" valign="top"><a id="af2869d450f22a0b5fd340dbbc7b67964" name="af2869d450f22a0b5fd340dbbc7b67964"></a>
 <a class="el" href="classWorksheet.html">Worksheet</a> *const&#160;</td><td class="memItemRight" valign="bottom"><b>m_worksheet</b> = nullptr</td></tr>
 <tr class="memdesc:af2869d450f22a0b5fd340dbbc7b67964"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worksheet itself. <br /></td></tr>
@@ -890,6 +881,32 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 
 <p>Update the recent documents list. </p>
 <p>Copies the string array containing the list of recent documents to the recent documents menu. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Field Documentation</h2>
+<a id="ab0257b6c5008360e256bb21dca1f92ce" name="ab0257b6c5008360e256bb21dca1f92ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0257b6c5008360e256bb21dca1f92ce">&#9670;&#160;</a></span>m_session</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt; wxMaximaFrame::m_session = std::make_unique&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt;()</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The state that belongs to the worksheet, not to the window (GH #2883) </p>
+<p>One per window for now; see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>. Declared before m_worksheet so that it already exists while the worksheet is built. </p>
 
 </div>
 </div>

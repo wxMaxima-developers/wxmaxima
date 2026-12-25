@@ -98,9 +98,6 @@ Collaboration diagram for wxMaxima:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Data Structures</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxMaxima_1_1ServerDeleter.html">ServerDeleter</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Right Way to delete a wxSocketServer.  <a href="structwxMaxima_1_1ServerDeleter.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima_1_1VersionNumber.html">VersionNumber</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> version number that can be compared using "&lt;" and "&gt;".  <a href="classwxMaxima_1_1VersionNumber.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -378,10 +375,6 @@ wxTimer&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaStdoutPoll
 <tr class="memitem:af2f87fb130139f85dc4fef01f7d9707c"><td class="memItemLeft" align="right" valign="top">wxTimer&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#af2f87fb130139f85dc4fef01f7d9707c">m_maximaConnectWatchdogTimer</a></td></tr>
 <tr class="memdesc:af2f87fb130139f85dc4fef01f7d9707c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fires once, a few seconds after <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s process is started.  <br /></td></tr>
 <tr class="separator:af2f87fb130139f85dc4fef01f7d9707c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8e8561ea3f33398fdb471f159e96252a"><td class="memItemLeft" align="right" valign="top"><a id="a8e8561ea3f33398fdb471f159e96252a" name="a8e8561ea3f33398fdb471f159e96252a"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaConnectWatchdogWarningShown</b> = false</td></tr>
-<tr class="memdesc:a8e8561ea3f33398fdb471f159e96252a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Have we already shown the "Maxima hasn't connected" warning this run? <br /></td></tr>
-<tr class="separator:a8e8561ea3f33398fdb471f159e96252a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -681,6 +674,14 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>wxMaximaManualLoc
 <tr class="memitem:a2489ecdbe95560339d0c63c4fb1c4924"><td class="memItemLeft" align="right" valign="top"><a id="a2489ecdbe95560339d0c63c4fb1c4924" name="a2489ecdbe95560339d0c63c4fb1c4924"></a>
 <a class="el" href="classWorksheet.html">Worksheet</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetWorksheet</b> () const</td></tr>
 <tr class="separator:a2489ecdbe95560339d0c63c4fb1c4924"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8f6bb02092c0ad359b2f0038c8102d30"><td class="memItemLeft" align="right" valign="top"><a id="a8f6bb02092c0ad359b2f0038c8102d30" name="a8f6bb02092c0ad359b2f0038c8102d30"></a>
+<a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> ()</td></tr>
+<tr class="memdesc:a8f6bb02092c0ad359b2f0038c8102d30"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of this window's worksheet (GH #2883, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>) <br /></td></tr>
+<tr class="separator:a8f6bb02092c0ad359b2f0038c8102d30"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a139edd5b0ccf496ac7f17f3d54d15821"><td class="memItemLeft" align="right" valign="top"><a id="a139edd5b0ccf496ac7f17f3d54d15821" name="a139edd5b0ccf496ac7f17f3d54d15821"></a>
+const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> () const</td></tr>
+<tr class="memdesc:a139edd5b0ccf496ac7f17f3d54d15821"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of this window's worksheet (GH #2883, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>) <br /></td></tr>
+<tr class="separator:a139edd5b0ccf496ac7f17f3d54d15821"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fa9a081a2f10df7c5914a431418f146"><td class="memItemLeft" align="right" valign="top"><a id="a5fa9a081a2f10df7c5914a431418f146" name="a5fa9a081a2f10df7c5914a431418f146"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>DoGetBestClientSize</b> () const override</td></tr>
 <tr class="memdesc:a5fa9a081a2f10df7c5914a431418f146"><td class="mdescLeft">&#160;</td><td class="mdescRight">The default size for the window. <br /></td></tr>
@@ -717,13 +718,6 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_gnuplotPopoutCh
 <tr class="memitem:acff0b225bbd01c1f3a2609fecf901a87"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#acff0b225bbd01c1f3a2609fecf901a87">m_gnuplotProbedCommand</a></td></tr>
 <tr class="memdesc:acff0b225bbd01c1f3a2609fecf901a87"><td class="mdescLeft">&#160;</td><td class="mdescRight">The gnuplot command whose terminal support we already probed.  <br /></td></tr>
 <tr class="separator:acff0b225bbd01c1f3a2609fecf901a87"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2f9c267c29a8f462cb89d933016a06ed"><td class="memItemLeft" align="right" valign="top"><a id="a2f9c267c29a8f462cb89d933016a06ed" name="a2f9c267c29a8f462cb89d933016a06ed"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isActive</b> = true</td></tr>
-<tr class="memdesc:a2f9c267c29a8f462cb89d933016a06ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this window active? <br /></td></tr>
-<tr class="separator:a2f9c267c29a8f462cb89d933016a06ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a14240f899646de1805c1bbad9628a386"><td class="memItemLeft" align="right" valign="top"><a id="a14240f899646de1805c1bbad9628a386" name="a14240f899646de1805c1bbad9628a386"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dataFromMaximaIs</b> = false</td></tr>
-<tr class="separator:a14240f899646de1805c1bbad9628a386"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6929eb614d2970cffb77574e127d58ab"><td class="memItemLeft" align="right" valign="top"><a id="a6929eb614d2970cffb77574e127d58ab" name="a6929eb614d2970cffb77574e127d58ab"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaVariable_display2d</b></td></tr>
 <tr class="separator:a6929eb614d2970cffb77574e127d58ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -739,38 +733,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_readMaximaVariables
 <tr class="memitem:ac308e3c327e6e7cfaabd766a24932d2a"><td class="memItemLeft" align="right" valign="top"><a id="ac308e3c327e6e7cfaabd766a24932d2a" name="ac308e3c327e6e7cfaabd766a24932d2a"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_updateAutocompletion</b> = true</td></tr>
 <tr class="separator:ac308e3c327e6e7cfaabd766a24932d2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac702cd9c206cf680de61a8456183f09f"><td class="memItemLeft" align="right" valign="top"><a id="ac702cd9c206cf680de61a8456183f09f" name="ac702cd9c206cf680de61a8456183f09f"></a>
-std::unique_ptr&lt; <a class="el" href="classMaxima.html">Maxima</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_client</b></td></tr>
-<tr class="separator:ac702cd9c206cf680de61a8456183f09f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acffb5dad2ff2aae908c4334a281d6a3e"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classMaximaInterruptChannel.html">MaximaInterruptChannel</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#acffb5dad2ff2aae908c4334a281d6a3e">m_interruptChannel</a></td></tr>
-<tr class="memdesc:acffb5dad2ff2aae908c4334a281d6a3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The second connection <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s Lisp opens so we can interrupt it.  <br /></td></tr>
-<tr class="separator:acffb5dad2ff2aae908c4334a281d6a3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a520d1fc61b8ce43169f51904c068056a"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; wxSocketServer, <a class="el" href="structwxMaxima_1_1ServerDeleter.html">ServerDeleter</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a520d1fc61b8ce43169f51904c068056a">m_server</a></td></tr>
-<tr class="memdesc:a520d1fc61b8ce43169f51904c068056a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The server maxima connects to as client.  <br /></td></tr>
-<tr class="separator:a520d1fc61b8ce43169f51904c068056a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4d7bfc768a5bff21ac312378a99f646f"><td class="memItemLeft" align="right" valign="top"><a id="a4d7bfc768a5bff21ac312378a99f646f" name="a4d7bfc768a5bff21ac312378a99f646f"></a>
-wxProcess *&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaProcess</b> = nullptr</td></tr>
-<tr class="separator:a4d7bfc768a5bff21ac312378a99f646f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4ac7385ecd5b838d00b25a8ed62ce37a"><td class="memItemLeft" align="right" valign="top"><a id="a4ac7385ecd5b838d00b25a8ed62ce37a" name="a4ac7385ecd5b838d00b25a8ed62ce37a"></a>
-wxInputStream *&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaStdout</b> = nullptr</td></tr>
-<tr class="memdesc:a4ac7385ecd5b838d00b25a8ed62ce37a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stdout of the maxima process. <br /></td></tr>
-<tr class="separator:a4ac7385ecd5b838d00b25a8ed62ce37a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a82c85e2499ede35b5d9333c6282cef3d"><td class="memItemLeft" align="right" valign="top"><a id="a82c85e2499ede35b5d9333c6282cef3d" name="a82c85e2499ede35b5d9333c6282cef3d"></a>
-wxInputStream *&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaStderr</b> = nullptr</td></tr>
-<tr class="memdesc:a82c85e2499ede35b5d9333c6282cef3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stderr of the maxima process. <br /></td></tr>
-<tr class="separator:a82c85e2499ede35b5d9333c6282cef3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0c3e362f613bf04b50045abedc4c321c"><td class="memItemLeft" align="right" valign="top"><a id="a0c3e362f613bf04b50045abedc4c321c" name="a0c3e362f613bf04b50045abedc4c321c"></a>
-wxOutputStream *&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaStdin</b> = nullptr</td></tr>
-<tr class="memdesc:a0c3e362f613bf04b50045abedc4c321c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stdin of the maxima process. Normally unused (commands go over the socket), but sbcl's low-level debugger (LDB) reads from here, so we keep the stream to talk to LDB. See <a class="el" href="classMaximaProcessManager.html#aca13067a67f4d859b46459aa96bbb3b4" title="Writes one line of input to the Maxima process&#39;s stdin.">MaximaProcessManager::WriteToMaximaStdin</a>. <br /></td></tr>
-<tr class="separator:a0c3e362f613bf04b50045abedc4c321c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acbee674f9f360c58b1157bd6daca7b31"><td class="memItemLeft" align="right" valign="top"><a id="acbee674f9f360c58b1157bd6daca7b31" name="acbee674f9f360c58b1157bd6daca7b31"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_inLDB</b> = false</td></tr>
-<tr class="memdesc:acbee674f9f360c58b1157bd6daca7b31"><td class="mdescLeft">&#160;</td><td class="mdescRight">True while sbcl is stopped in its low-level debugger (LDB). Set from the LDB banner on the process's stdout, cleared when the process ends. While set, user input is sent to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s stdin (LDB) instead of the socket. <br /></td></tr>
-<tr class="separator:acbee674f9f360c58b1157bd6daca7b31"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0b4330ab50309004698913613ac9b980"><td class="memItemLeft" align="right" valign="top"><a id="a0b4330ab50309004698913613ac9b980" name="a0b4330ab50309004698913613ac9b980"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>m_port</b> = -1</td></tr>
-<tr class="memdesc:a0b4330ab50309004698913613ac9b980"><td class="mdescLeft">&#160;</td><td class="mdescRight">The port the actual maxima process (not its wrapper script) runs at. <br /></td></tr>
-<tr class="separator:a0b4330ab50309004698913613ac9b980"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0e8eaa35b0984d6d0ccd0ce166552d33"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a0e8eaa35b0984d6d0ccd0ce166552d33">m_scheduleUpdateToc</a> = false</td></tr>
 <tr class="memdesc:a0e8eaa35b0984d6d0ccd0ce166552d33"><td class="mdescLeft">&#160;</td><td class="mdescRight">True = schedule an update of the table of contents.  <br /></td></tr>
 <tr class="separator:a0e8eaa35b0984d6d0ccd0ce166552d33"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -787,9 +749,6 @@ wxWindowIDRef&#160;</td><td class="memItemRight" valign="bottom"><b>m_maxima_pro
 <tr class="memitem:a5d0b16119d824c88b4f05dd1b0320ec7"><td class="memItemLeft" align="right" valign="top"><a id="a5d0b16119d824c88b4f05dd1b0320ec7" name="a5d0b16119d824c88b4f05dd1b0320ec7"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_lastPrompt</b></td></tr>
 <tr class="separator:a5d0b16119d824c88b4f05dd1b0320ec7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a55dc7c06e15bb819ddac7c1440021ddb"><td class="memItemLeft" align="right" valign="top"><a id="a55dc7c06e15bb819ddac7c1440021ddb" name="a55dc7c06e15bb819ddac7c1440021ddb"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_firstPromptBuffer</b></td></tr>
-<tr class="separator:a55dc7c06e15bb819ddac7c1440021ddb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a92b52c9b37626eaf5d67586ce44374fd"><td class="memItemLeft" align="right" valign="top"><a id="a92b52c9b37626eaf5d67586ce44374fd" name="a92b52c9b37626eaf5d67586ce44374fd"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_startupIdleSeen</b> = false</td></tr>
 <tr class="memdesc:a92b52c9b37626eaf5d67586ce44374fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="classwxMaxima.html#a0526c00a10c9ee202d52857da8dd31b4" title="The idle task that refreshes the gui (worksheet, menus, title line,...)">OnIdle()</a> has run once, for the start-up time stamps (<a class="el" href="StartupTimes_8h.html" title="Where the time goes while wxMaxima starts up.">StartupTimes.h</a>) <br /></td></tr>
@@ -800,16 +759,6 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_lastPath</b></t
 <tr class="memitem:a30c941b1cfaf0bbd89643fe823f63d8a"><td class="memItemLeft" align="right" valign="top"><a id="a30c941b1cfaf0bbd89643fe823f63d8a" name="a30c941b1cfaf0bbd89643fe823f63d8a"></a>
 std::unique_ptr&lt; wxPrintData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_printData</b></td></tr>
 <tr class="separator:a30c941b1cfaf0bbd89643fe823f63d8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9ecc598661f55af9f94c9d7a3c244264"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a9ecc598661f55af9f94c9d7a3c244264">m_closing</a> = false</td></tr>
-<tr class="memdesc:a9ecc598661f55af9f94c9d7a3c244264"><td class="mdescLeft">&#160;</td><td class="mdescRight">Did we tell maxima to close?  <br /></td></tr>
-<tr class="separator:a9ecc598661f55af9f94c9d7a3c244264"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa46b240aaabe1fee1715604e81abfe77"><td class="memItemLeft" align="right" valign="top"><a id="aa46b240aaabe1fee1715604e81abfe77" name="aa46b240aaabe1fee1715604e81abfe77"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaTempDir</b></td></tr>
-<tr class="memdesc:aa46b240aaabe1fee1715604e81abfe77"><td class="mdescLeft">&#160;</td><td class="mdescRight">The directory with maxima's temp files. <br /></td></tr>
-<tr class="separator:aa46b240aaabe1fee1715604e81abfe77"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aef262ba7311de54c6229766ff523afb6"><td class="memItemLeft" align="right" valign="top"><a id="aef262ba7311de54c6229766ff523afb6" name="aef262ba7311de54c6229766ff523afb6"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaHtmlDir</b></td></tr>
-<tr class="separator:aef262ba7311de54c6229766ff523afb6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9223dfe66d8c14b86b446b533a5fe6da"><td class="memItemLeft" align="right" valign="top"><a id="a9223dfe66d8c14b86b446b533a5fe6da" name="a9223dfe66d8c14b86b446b533a5fe6da"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_fileSaved</b> = true</td></tr>
 <tr class="separator:a9223dfe66d8c14b86b446b533a5fe6da"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -859,18 +808,6 @@ std::vector&lt; wxAcceleratorEntry &gt;&#160;</td><td class="memItemRight" valig
 std::unique_ptr&lt; <a class="el" href="classMcpServer.html">McpServer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_mcpServer</b></td></tr>
 <tr class="memdesc:a3a36ef68fbc0fefef522f78dbdf489e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The (opt-in, off by default) MCP server &ndash; see <a class="el" href="classwxMaximaFrame.html#a31a9b6291ce84e2ba5f6827cbfdab4b7" title="Starts/stops the MCP server (src/mcp/McpServer.h) to match the current configuration....">ReconcileMcpServer()</a>. <br /></td></tr>
 <tr class="separator:a3a36ef68fbc0fefef522f78dbdf489e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab34ca0282896021d6e9f9e18d45b6458"><td class="memItemLeft" align="right" valign="top"><a id="ab34ca0282896021d6e9f9e18d45b6458" name="ab34ca0282896021d6e9f9e18d45b6458"></a>
-std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>m_bytesFromMaxima</b> = 0</td></tr>
-<tr class="memdesc:ab34ca0282896021d6e9f9e18d45b6458"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many bytes did maxima send us until now? <br /></td></tr>
-<tr class="separator:ab34ca0282896021d6e9f9e18d45b6458"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aacbfb0677c03361806ec252d651f4263"><td class="memItemLeft" align="right" valign="top"><a id="aacbfb0677c03361806ec252d651f4263" name="aacbfb0677c03361806ec252d651f4263"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><b>m_pid</b> = -1</td></tr>
-<tr class="memdesc:aacbfb0677c03361806ec252d651f4263"><td class="mdescLeft">&#160;</td><td class="mdescRight">The process id of maxima. Is determined by ReadFirstPrompt. <br /></td></tr>
-<tr class="separator:aacbfb0677c03361806ec252d651f4263"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af1aed798fae50a996328feb7320aaae6"><td class="memItemLeft" align="right" valign="top"><a id="af1aed798fae50a996328feb7320aaae6" name="af1aed798fae50a996328feb7320aaae6"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaPid</b> = -1</td></tr>
-<tr class="memdesc:af1aed798fae50a996328feb7320aaae6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The real process id of maxima (might be a child of m_pid). <br /></td></tr>
-<tr class="separator:af1aed798fae50a996328feb7320aaae6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a58afeb9d6fff57e4ca72b6e4c8afdbb2"><td class="memItemLeft" align="right" valign="top"><a id="a58afeb9d6fff57e4ca72b6e4c8afdbb2" name="a58afeb9d6fff57e4ca72b6e4c8afdbb2"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_tempfileName</b></td></tr>
 <tr class="memdesc:a58afeb9d6fff57e4ca72b6e4c8afdbb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last name GetTempAutosavefileName() has returned. <br /></td></tr>
@@ -887,10 +824,6 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_tempfileName</b
 wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_demo_sub</b> = nullptr</td></tr>
 <tr class="memdesc:a716c0bc47939208104c9ee36cff94786"><td class="mdescLeft">&#160;</td><td class="mdescRight">The "demo" sub-menu. <br /></td></tr>
 <tr class="separator:a716c0bc47939208104c9ee36cff94786"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aed4b5f567386e19e17ce4c5bf9e35966"><td class="memItemLeft" align="right" valign="top"><a id="aed4b5f567386e19e17ce4c5bf9e35966" name="aed4b5f567386e19e17ce4c5bf9e35966"></a>
-std::vector&lt; wxMenu * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_demoSubs</b></td></tr>
-<tr class="memdesc:aed4b5f567386e19e17ce4c5bf9e35966"><td class="mdescLeft">&#160;</td><td class="mdescRight">The submenus for the various "demo" sub-submenus. <br /></td></tr>
-<tr class="separator:aed4b5f567386e19e17ce4c5bf9e35966"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa0323a56d1d20fb3cea20d50e9fea9ff"><td class="memItemLeft" align="right" valign="top"><a id="aa0323a56d1d20fb3cea20d50e9fea9ff" name="aa0323a56d1d20fb3cea20d50e9fea9ff"></a>
 wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_viewMenu</b> = nullptr</td></tr>
 <tr class="memdesc:aa0323a56d1d20fb3cea20d50e9fea9ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">The "view" menu. <br /></td></tr>
@@ -1019,14 +952,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_updateEvaluationQue
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_commandsLeftInCurrentCell</b> = 0</td></tr>
 <tr class="memdesc:a30b787ac938b5f749ee6f6aacec8d762"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of commands left in the current of the evaluation queue item. <br /></td></tr>
 <tr class="separator:a30b787ac938b5f749ee6f6aacec8d762"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a169f822863394dee3954e5b202bcd372"><td class="memItemLeft" align="right" valign="top"><a id="a169f822863394dee3954e5b202bcd372" name="a169f822863394dee3954e5b202bcd372"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_first</b> = true</td></tr>
-<tr class="memdesc:a169f822863394dee3954e5b202bcd372"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do we expect the 1st prompt from maxima to appear? <br /></td></tr>
-<tr class="separator:a169f822863394dee3954e5b202bcd372"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad1f3fbb9bc7e6dce8f83486f492254f1"><td class="memItemLeft" align="right" valign="top"><a id="ad1f3fbb9bc7e6dce8f83486f492254f1" name="ad1f3fbb9bc7e6dce8f83486f492254f1"></a>
 wxAuiManager&#160;</td><td class="memItemRight" valign="bottom"><b>m_manager</b></td></tr>
 <tr class="memdesc:ad1f3fbb9bc7e6dce8f83486f492254f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The manager for dynamic screen layouts. <br /></td></tr>
 <tr class="separator:ad1f3fbb9bc7e6dce8f83486f492254f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0257b6c5008360e256bb21dca1f92ce"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#ab0257b6c5008360e256bb21dca1f92ce">m_session</a> = std::make_unique&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt;()</td></tr>
+<tr class="memdesc:ab0257b6c5008360e256bb21dca1f92ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state that belongs to the worksheet, not to the window (GH #2883)  <br /></td></tr>
+<tr class="separator:ab0257b6c5008360e256bb21dca1f92ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af2869d450f22a0b5fd340dbbc7b67964"><td class="memItemLeft" align="right" valign="top"><a id="af2869d450f22a0b5fd340dbbc7b67964" name="af2869d450f22a0b5fd340dbbc7b67964"></a>
 <a class="el" href="classWorksheet.html">Worksheet</a> *const&#160;</td><td class="memItemRight" valign="bottom"><b>m_worksheet</b> = nullptr</td></tr>
 <tr class="memdesc:af2869d450f22a0b5fd340dbbc7b67964"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worksheet itself. <br /></td></tr>
@@ -1108,9 +1040,6 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_funRegEx<
 <tr class="memitem:a3108a58e71b35f8f2d64e83d9029949f"><td class="memItemLeft" align="right" valign="top"><a id="a3108a58e71b35f8f2d64e83d9029949f" name="a3108a58e71b35f8f2d64e83d9029949f"></a>
 static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_varRegEx</b></td></tr>
 <tr class="separator:a3108a58e71b35f8f2d64e83d9029949f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4718567318442b81a038ed253e560450"><td class="memItemLeft" align="right" valign="top"><a id="a4718567318442b81a038ed253e560450" name="a4718567318442b81a038ed253e560450"></a>
-static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_blankStatementRegEx</b></td></tr>
-<tr class="separator:a4718567318442b81a038ed253e560450"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a55104ef5eba567069cbf20ee46cba7"><td class="memItemLeft" align="right" valign="top"><a id="a2a55104ef5eba567069cbf20ee46cba7" name="a2a55104ef5eba567069cbf20ee46cba7"></a>
 static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_sbclCompilationRegEx</b></td></tr>
 <tr class="separator:a2a55104ef5eba567069cbf20ee46cba7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1859,7 +1788,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1323"></a>
+ <h2><a class="anchor" id="autotoc_md1334"></a>
 Getting configuration</h2>
 
 </div>
@@ -1957,7 +1886,7 @@ Getting configuration</h2>
 
 <p>Inserts command cmd into the worksheet. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1326"></a>
+ <h2><a class="anchor" id="autotoc_md1337"></a>
 Menu and button events</h2>
 
 </div>
@@ -1993,7 +1922,7 @@ Menu and button events</h2>
 <p>Moving the screen update to this function, as well, makes sure that if we get events faster than we can update the screen that doesn't cause lag, but causes screen updates for old events to be dropped if we already have new ones. This normally makes programs feel way more responsive.</p>
 <p>The worksheet is additionally refreshed by a timer task in case that th computer is too busy to ever reach the idle task at all.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1325"></a>
+ <h2><a class="anchor" id="autotoc_md1336"></a>
 Idle event</h2>
 
 </div>
@@ -2224,13 +2153,13 @@ Idle event</h2>
 <p>Set the current working directory file I/O from maxima is relative to. </p>
 <p>ServerEvent is triggered when maxima connects to the socket server.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1320"></a>
+ <h2><a class="anchor" id="autotoc_md1331"></a>
 Socket stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1321"></a>
+ <h2><a class="anchor" id="autotoc_md1332"></a>
 Maxima process stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1322"></a>
+ <h2><a class="anchor" id="autotoc_md1333"></a>
 Dealing with stuff read from the socket</h2>
 
 </div>
@@ -2262,7 +2191,7 @@ Dealing with stuff read from the socket</h2>
 <p>Gives the document page settings of its own, or (std::nullopt) makes it use the default ones: marks the document as changed and lays the page view out anew. </p>
 <p>See <a class="el" href="classConfiguration.html#ab44f3d79aedb1d712109650f1af9976f" title="The current document&#39;s own page settings, if it has any.">Configuration::DocumentPageSettings()</a>.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1327"></a>
+ <h2><a class="anchor" id="autotoc_md1338"></a>
 Menu and button events</h2>
 
 </div>
@@ -2366,7 +2295,7 @@ Menu and button events</h2>
       </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1324"></a>
+ <h2><a class="anchor" id="autotoc_md1335"></a>
 Tips and help</h2>
 
 </div>
@@ -2562,7 +2491,7 @@ Tips and help</h2>
 
 <p>Updates the slider to show the right frame. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1328"></a>
+ <h2><a class="anchor" id="autotoc_md1339"></a>
 Plot Slider</h2>
 
 </div>
@@ -2598,31 +2527,6 @@ Plot Slider</h2>
 </div>
 </div>
 <h2 class="groupheader">Field Documentation</h2>
-<a id="a9ecc598661f55af9f94c9d7a3c244264" name="a9ecc598661f55af9f94c9d7a3c244264"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9ecc598661f55af9f94c9d7a3c244264">&#9670;&#160;</a></span>m_closing</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool wxMaxima::m_closing = false</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Did we tell maxima to close? </p>
-<p>If we didn't we respan an unexpectedly-closing maxima. </p>
-
-</div>
-</div>
 <a id="ae1d892081ac5bcea5dd45ad5bc15f8ff" name="ae1d892081ac5bcea5dd45ad5bc15f8ff"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae1d892081ac5bcea5dd45ad5bc15f8ff">&#9670;&#160;</a></span>m_gnuplotPopoutCheckProcess</h2>
 
@@ -2674,31 +2578,6 @@ interactively" script, started alongside m_gnuplotProcess purely to capture warn
 
 </div>
 </div>
-<a id="acffb5dad2ff2aae908c4334a281d6a3e" name="acffb5dad2ff2aae908c4334a281d6a3e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acffb5dad2ff2aae908c4334a281d6a3e">&#9670;&#160;</a></span>m_interruptChannel</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::unique_ptr&lt;<a class="el" href="classMaximaInterruptChannel.html">MaximaInterruptChannel</a>&gt; wxMaxima::m_interruptChannel</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>The second connection <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s Lisp opens so we can interrupt it. </p>
-<p>Only a Lisp with threads opens one, and only once it has connected; <a class="el" href="classMaximaProcessManager.html#a8136c36c72481c495ca5eaa38291ac06" title="Sends the running Maxima an interrupt (Ctrl+G / the interrupt button).">MaximaProcessManager::Interrupt()</a> falls back to SIGINT, or on MS Windows to GCL's shared memory, while there is none. </p>
-
-</div>
-</div>
 <a id="af2f87fb130139f85dc4fef01f7d9707c" name="af2f87fb130139f85dc4fef01f7d9707c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af2f87fb130139f85dc4fef01f7d9707c">&#9670;&#160;</a></span>m_maximaConnectWatchdogTimer</h2>
 
@@ -2742,8 +2621,8 @@ connection..." forever on macOS when the <a class="el" href="classMaxima.html" t
 
 </div>
 </div>
-<a id="a520d1fc61b8ce43169f51904c068056a" name="a520d1fc61b8ce43169f51904c068056a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a520d1fc61b8ce43169f51904c068056a">&#9670;&#160;</a></span>m_server</h2>
+<a id="ab0257b6c5008360e256bb21dca1f92ce" name="ab0257b6c5008360e256bb21dca1f92ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0257b6c5008360e256bb21dca1f92ce">&#9670;&#160;</a></span>m_session</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2752,18 +2631,18 @@ connection..." forever on macOS when the <a class="el" href="classMaxima.html" t
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::unique_ptr&lt;wxSocketServer, <a class="el" href="structwxMaxima_1_1ServerDeleter.html">ServerDeleter</a>&gt; wxMaxima::m_server</td>
+          <td class="memname">std::unique_ptr&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt; wxMaximaFrame::m_session = std::make_unique&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt;()</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">inherited</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>The server maxima connects to as client. </p>
-<p>The destructor of the server causes crashes if there are still pending events. Instead we need to call destroy. </p>
+<p>The state that belongs to the worksheet, not to the window (GH #2883) </p>
+<p>One per window for now; see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>. Declared before m_worksheet so that it already exists while the worksheet is built. </p>
 
 </div>
 </div>
