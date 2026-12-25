@@ -1,0 +1,169 @@
+// -*- mode: c++; c-file-style: "linux"; c-basic-offset: 2; indent-tabs-mode: nil -*-
+//
+//  Copyright (C) 2026 Gunter Königsmann <wxMaxima@physikbuch.de>
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software
+//  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+//
+//  SPDX-License-Identifier: GPL-2.0+
+
+/*! \file
+  The state of one worksheet's session: its Maxima, its evaluation, its file.
+
+  See WorksheetSession and Doxygen/WorksheetSession.md (GH #2883).
+*/
+
+#ifndef WORKSHEETSESSION_H
+#define WORKSHEETSESSION_H
+
+#include <cstddef>
+#include <memory>
+#include <wx/string.h>
+
+class Maxima;
+class MaximaInterruptChannel;
+class wxSocketServer;
+class wxProcess;
+class wxInputStream;
+class wxOutputStream;
+
+/*! Everything a window holds once per worksheet
+
+  Today a wxMaxima window holds exactly one worksheet, and the state that
+  belongs to it -- the Maxima process and its sockets, the evaluation queue,
+  what Maxima told us about itself, the file and its autosave -- lived in
+  wxMaxima and wxMaximaFrame, mixed with what belongs to the window (menus,
+  status bar, sidebars). This class is where the per-worksheet part is being
+  moved, one cluster at a time and without changing behaviour, so that a
+  window can later hold more than one worksheet (tabs) and a session can be
+  tested without a frame.
+
+  Doxygen/WorksheetSession.md lists every member of wxMaxima and
+  wxMaximaFrame and says which of them end up here, and which already have.
+  The frame owns exactly one session (wxMaximaFrame::Session()).
+
+  For now the members are reached the way they were before they moved: by the
+  frame and the classes peeled off it as friends, which is why they are listed
+  below. That is a step on the way, not the goal: once the state is here the
+  session gets a narrow interface back to its window (title, status bar,
+  notifications, questions), which is what lets it run without one in a test.
+*/
+class WorksheetSession
+{
+public:
+  WorksheetSession();
+  WorksheetSession(const WorksheetSession &) = delete;
+  WorksheetSession &operator=(const WorksheetSession &) = delete;
+  ~WorksheetSession();
+
+private:
+  friend class wxMaxima;
+  friend class wxMaximaFrame;
+  friend class MaximaProcessManager;
+  friend class MaximaEvaluator;
+  friend class MaximaResponseReader;
+  friend class MaximaCommandMenus;
+
+  /*! \name The Maxima process and its connection
+
+    Started, connected, authenticated and stopped by MaximaProcessManager.
+  */
+  ///@{
+  //! The socket Maxima talks to us over, once it has connected
+  std::unique_ptr<Maxima> m_client;
+  /*! The second connection Maxima's Lisp opens so we can interrupt it.
+
+    Only a Lisp with threads opens one, and only once it has connected;
+    MaximaProcessManager::Interrupt() falls back to SIGINT, or on MS Windows
+    to GCL's shared memory, while there is none.
+  */
+  std::unique_ptr<MaximaInterruptChannel> m_interruptChannel;
+  /*! The Right Way to delete a wxSocketServer
+
+    The destructor might delete the server before all pending server events have been
+    processed which leads to a crash.
+  */
+  struct ServerDeleter {
+    void operator()(wxSocketServer* server) const;
+  };
+  /*! The server maxima connects to as client
+
+    The destructor of the server causes
+    crashes if there are still pending events.
+    Instead we need to call destroy.
+  */
+  std::unique_ptr<wxSocketServer, ServerDeleter> m_server;
+  //! The Maxima process (or the script that starts it)
+  wxProcess *m_maximaProcess = nullptr;
+  //! The stdout of the maxima process
+  wxInputStream *m_maximaStdout = nullptr;
+  //! The stderr of the maxima process
+  wxInputStream *m_maximaStderr = nullptr;
+  //! The stdin of the maxima process. Normally unused (commands go over the
+  //! socket), but sbcl's low-level debugger (LDB) reads from here, so we keep
+  //! the stream to talk to LDB. See MaximaProcessManager::WriteToMaximaStdin.
+  wxOutputStream *m_maximaStdin = nullptr;
+  //! True while sbcl is stopped in its low-level debugger (LDB). Set from the
+  //! LDB banner on the process's stdout, cleared when the process ends. While
+  //! set, user input is sent to Maxima's stdin (LDB) instead of the socket.
+  bool m_inLDB = false;
+  //! The process id of maxima. Is determined by ReadFirstPrompt.
+  long m_pid = -1;
+  //! The real process id of maxima (might be a child of m_pid).
+  long m_maximaPid = -1;
+  //! The port the actual maxima process (not its wrapper script) runs at
+  int m_port = -1;
+  //! True if maxima has sent us the correct Auth string
+  bool m_maximaAuthenticated = false;
+  //! True if maxima has failed to authenticate and we therefore distrust its data.
+  bool m_discardAllData = false;
+  //! The string Maxima needs to know in order to prove to be the correct process
+  wxString m_maximaAuthString;
+  /*! Double the number of consecutive unsuccessful attempts to connect to the maxima server
+
+    Each prompt is deemed as but one hint for a working maxima while each crash counts twice
+    which hinders us from endlessly restarting in case maxima crashes, outputs something
+    seemingly sensible and crashes again.
+  */
+  int m_unsuccessfulConnectionAttempts = 11;
+  /*! Did we tell maxima to close?
+
+    If we didn't we respan an unexpectedly-closing maxima.
+  */
+  bool m_closing = false;
+  //! Do we expect the 1st prompt from maxima to appear?
+  bool m_first = true;
+  //! What Maxima has sent before its first prompt
+  wxString m_firstPromptBuffer;
+  //! On opening a new file we only need a new maxima process if the old one ever evaluated cells.
+  bool m_hasEvaluatedCells = false;
+  //! Have we already shown the "Maxima hasn't connected" warning this run?
+  bool m_maximaConnectWatchdogWarningShown = false;
+  //! The directory with maxima's temp files
+  wxString m_maximaTempDir;
+  //! The directory Maxima's HTML manual is in, as Maxima told us
+  wxString m_maximaHtmlDir;
+  //! The current working directory maxima's file I/O is relative to.
+  wxString m_CWD;
+  //! The number of Jiffies Maxima had used the last time we asked
+  long long m_maximaJiffies_old = 0;
+  //! The number of Jiffies the CPU had made the last time
+  long long m_cpuTotalJiffies_old = 0;
+  //! How many bytes did maxima send us until now?
+  std::size_t m_bytesFromMaxima = 0;
+  ///@}
+};
+
+#endif // WORKSHEETSESSION_H

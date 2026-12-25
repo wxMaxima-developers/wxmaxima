@@ -725,10 +725,10 @@ void wxMaximaFrame::UpdateStatusMaximaBusy() {
   if ((m_StatusMaximaBusy != m_StatusMaximaBusy_next) ||
       (m_forceStatusbarUpdate) ||
       (!m_bytesReadDisplayTimer.IsRunning() &&
-       (m_bytesFromMaxima != m_bytesFromMaxima_last) &&
+       (m_session->m_bytesFromMaxima != m_bytesFromMaxima_last) &&
        (m_StatusMaximaBusy_next == StatusBar::MaximaStatus::transferring))) {
     m_StatusMaximaBusy = m_StatusMaximaBusy_next;
-    m_statusBar->UpdateStatusMaximaBusy(m_StatusMaximaBusy, m_bytesFromMaxima);
+    m_statusBar->UpdateStatusMaximaBusy(m_StatusMaximaBusy, m_session->m_bytesFromMaxima);
 #if wxUSE_TASKBARICON
     if (m_trayIcon)
       m_trayIcon->UpdateStatus(m_StatusMaximaBusy);
@@ -757,7 +757,7 @@ void wxMaximaFrame::UpdateStatusMaximaBusy() {
         m_bytesFromMaxima_last = 0;
         break;
       case StatusBar::MaximaStatus::transferring:
-        m_bytesFromMaxima_last = m_bytesFromMaxima;
+        m_bytesFromMaxima_last = m_session->m_bytesFromMaxima;
         m_bytesReadDisplayTimer.StartOnce(300);
         break;
       case StatusBar::MaximaStatus::parsing:

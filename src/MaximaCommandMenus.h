@@ -38,6 +38,7 @@
 #include <wx/event.h>
 
 class wxMaxima;
+class WorksheetSession;
 
 /*! The menu-command handlers extracted from the wxMaxima god class.
 
@@ -48,7 +49,8 @@ class wxMaxima;
 class MaximaCommandMenus
 {
 public:
-  explicit MaximaCommandMenus(wxMaxima &wxm) : m_wxMaxima(wxm) {}
+  MaximaCommandMenus(wxMaxima &wxm, WorksheetSession &session)
+    : m_wxMaxima(wxm), m_session(session) {}
 
   //! Handles the "Plot" menu and its toolbar buttons (2D/3D plot wizards,
   //! plot-format wizard, animation autoplay/framerate).
@@ -142,6 +144,8 @@ private:
   //! The wxMaxima frame whose services (MenuCommand, wizards, worksheet) the
   //! handlers drive. Not owned; the frame owns this object.
   wxMaxima &m_wxMaxima;
+  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
+  WorksheetSession &m_session;
 };
 
 #endif // MAXIMACOMMANDMENUS_H

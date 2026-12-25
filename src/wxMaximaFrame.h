@@ -60,6 +60,7 @@
 #include "sidebars/AttachmentsSidebar.h"
 #include "StatusBar.h"
 #include "TrayIcon.h"
+#include "WorksheetSession.h"
 #include "sidebars/ButtonWrapSizer.h"
 #include "mcp/McpServer.h"
 #include "BuildConfig.h"
@@ -277,12 +278,6 @@ protected:
   std::vector<wxAcceleratorEntry> m_extraAccelerators;
   //! The (opt-in, off by default) MCP server -- see ReconcileMcpServer().
   std::unique_ptr<McpServer> m_mcpServer;
-  //! How many bytes did maxima send us until now?
-  std::size_t m_bytesFromMaxima = 0;
-  //! The process id of maxima. Is determined by ReadFirstPrompt.
-  long m_pid = -1;
-  //! The real process id of maxima (might be a child of m_pid).
-  long m_maximaPid = -1;
   //! The last name GetTempAutosavefileName() has returned.
   wxString m_tempfileName;
   //! Issued if a notification is closed.
@@ -301,8 +296,6 @@ protected:
   MainMenuBar *m_MenuBar = nullptr;
   //! The "demo" sub-menu
   wxMenu *m_demo_sub = nullptr;
-  //! The submenus for the various "demo" sub-submenus
-  std::vector<wxMenu *> m_demoSubs;
   //! The "view" menu
   wxMenu *m_viewMenu = nullptr;
   //! The gentran menu
@@ -385,6 +378,10 @@ public:
   bool McpSetSidebarVisible(const wxString &name, bool show);
 protected:
   Worksheet *GetWorksheet() const {return m_worksheet;}
+  //! The session of this window's worksheet (GH #2883, see WorksheetSession)
+  WorksheetSession &Session() {return *m_session;}
+  //! The session of this window's worksheet (GH #2883, see WorksheetSession)
+  const WorksheetSession &Session() const {return *m_session;}
 private:
   //! The names our dockable sidebars are identified with in the config
   std::unordered_map<int, wxString> m_sidebarNames;
@@ -463,13 +460,17 @@ protected:
   //! The number of commands left in the current of the evaluation queue item
   int m_commandsLeftInCurrentCell = 0;
 
-  //! Do we expect the 1st prompt from maxima to appear?
-  bool m_first = true;
 
   bool ToolbarIsShown();
 protected:
   //! The manager for dynamic screen layouts
   wxAuiManager m_manager;
+  /*! The state that belongs to the worksheet, not to the window (GH #2883)
+
+    One per window for now; see WorksheetSession. Declared before
+    m_worksheet so that it already exists while the worksheet is built.
+  */
+  std::unique_ptr<WorksheetSession> m_session = std::make_unique<WorksheetSession>();
   //! The worksheet itself
   Worksheet * const m_worksheet = nullptr;
   //! The history pane

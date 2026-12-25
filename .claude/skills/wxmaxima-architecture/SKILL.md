@@ -27,6 +27,16 @@ classes** (declared in `wxMaxima.h`), each owning one concern:
 So: **look in the friend class before `wxMaxima.cpp`.** The god class went from
 ~11,100 lines to ~3,700 this way.
 
+**The next arc: one session per worksheet (GH #2883).** The friend classes
+split `wxMaxima` by *concern*; they still hold no state of their own and reach
+everything through `m_wxMaxima`. GH #2883 splits along a second axis, *per
+window* versus *per worksheet*, moving the per-worksheet state into
+`WorksheetSession` (owned by the frame, `wxMaximaFrame::Session()`) one cluster
+per PR. `Doxygen/WorksheetSession.md` classifies every member of `wxMaxima` and
+`wxMaximaFrame` and lists the steps; read it, and keep it current, before
+moving a member or adding one. A new member that would exist once per tab
+belongs in the session, not the frame.
+
 `Worksheet` was split along a different axis - document state versus view - into
 `WorksheetDocument`, `WorksheetLayout` (see the `wxmaxima-layout` skill),
 `WorksheetExport`, `WorksheetSearch`, `WorksheetEvalQueue` and

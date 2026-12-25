@@ -193,6 +193,7 @@ set(SOURCE_FILES
     MaximaEvaluator.cpp
     MaximaFileIO.cpp
     MaximaOutputAppender.cpp
+    WorksheetSession.cpp
     LdbSupport.cpp
     WxMaximaManualAnchors.cpp
     MaximaProtocol.cpp

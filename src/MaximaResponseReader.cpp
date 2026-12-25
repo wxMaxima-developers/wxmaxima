@@ -226,8 +226,8 @@ void MaximaResponseReader::ReadLoadSymbols(const wxXmlDocument &data) {
 }
 
 void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
-  m_wxMaxima.m_firstPromptBuffer += data;
-  auto end = m_wxMaxima.m_firstPromptBuffer.Find(m_wxMaxima.m_firstPrompt);
+  m_session.m_firstPromptBuffer += data;
+  auto end = m_session.m_firstPromptBuffer.Find(m_wxMaxima.m_firstPrompt);
   if (end  == wxNOT_FOUND)
     return;
 
@@ -235,17 +235,17 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   // it before believing anything else it sent so far, pid= included, and
   // remove it, so the secret doesn't end up in the log below.
   {
-    std::string buffer(m_wxMaxima.m_firstPromptBuffer.utf8_str());
+    std::string buffer(m_session.m_firstPromptBuffer.utf8_str());
     const MaximaAuthLine authLine =
-      TakeMaximaAuthLine(buffer, std::string(m_wxMaxima.m_maximaAuthString.utf8_str()));
-    m_wxMaxima.m_firstPromptBuffer = wxString::FromUTF8(buffer);
+      TakeMaximaAuthLine(buffer, std::string(m_session.m_maximaAuthString.utf8_str()));
+    m_session.m_firstPromptBuffer = wxString::FromUTF8(buffer);
     switch (authLine) {
     case MaximaAuthLine::accepted:
       MaximaAuthenticated();
       break;
     case MaximaAuthLine::rejected:
       wxLogMessage(_("Cannot authenticate Maxima!"));
-      m_wxMaxima.m_firstPromptBuffer.Clear();
+      m_session.m_firstPromptBuffer.Clear();
       DistrustMaxima();
       return;
     case MaximaAuthLine::absent:
@@ -253,15 +253,15 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
       // (see ReadSuppressedOutput()) is what authenticates it.
       break;
     }
-    end = m_wxMaxima.m_firstPromptBuffer.Find(m_wxMaxima.m_firstPrompt);
+    end = m_session.m_firstPromptBuffer.Find(m_wxMaxima.m_firstPrompt);
     if (end == wxNOT_FOUND)
       return;
   }
 
-  m_wxMaxima.m_bytesFromMaxima = 0;
+  m_session.m_bytesFromMaxima = 0;
 
   int start = 0;
-  start = m_wxMaxima.m_firstPromptBuffer.Find(wxS("Maxima "));
+  start = m_session.m_firstPromptBuffer.Find(wxS("Maxima "));
   if (start == wxNOT_FOUND)
     start = 0;
   m_wxMaxima.m_evaluator.FirstOutput();
@@ -269,40 +269,40 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   m_wxMaxima.m_maximaBusy = false;
 
   // Wait for a line maxima informs us about it's process id in.
-  int s = m_wxMaxima.m_firstPromptBuffer.Find(wxS("pid="));
+  int s = m_session.m_firstPromptBuffer.Find(wxS("pid="));
   if (s != wxNOT_FOUND) {
     s += 4;
     int t =
-        s + m_wxMaxima.m_firstPromptBuffer.SubString(s, m_wxMaxima.m_firstPromptBuffer.Length()).Find(wxS("\n")) - 1;
+        s + m_session.m_firstPromptBuffer.SubString(s, m_session.m_firstPromptBuffer.Length()).Find(wxS("\n")) - 1;
 
     // Read this pid
     if (s < t)
-      if (!m_wxMaxima.m_firstPromptBuffer.SubString(s, t).ToLong(&m_wxMaxima.m_maximaPid))
+      if (!m_session.m_firstPromptBuffer.SubString(s, t).ToLong(&m_session.m_maximaPid))
         wxLogMessage(_("Cannot interpret the numeric value of pid %s"),
-                     m_wxMaxima.m_firstPromptBuffer.SubString(s, t));
+                     m_session.m_firstPromptBuffer.SubString(s, t));
   }
 
-  if (m_wxMaxima.m_pid > 0)
+  if (m_session.m_pid > 0)
     m_wxMaxima.m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, true);
 
-  m_wxMaxima.m_client->ClearFirstPrompt();
-  m_wxMaxima.m_first = false;
+  m_session.m_client->ClearFirstPrompt();
+  m_session.m_first = false;
   wxm::startup::Finish(wxS("Maxima's first prompt arrived: start-up complete"));
   m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
-  m_wxMaxima.m_closing = false; // when restarting maxima this is temporarily true
+  m_session.m_closing = false; // when restarting maxima this is temporarily true
 
-  wxString prompt_compact = m_wxMaxima.m_firstPromptBuffer.Left(
+  wxString prompt_compact = m_session.m_firstPromptBuffer.Left(
       start + static_cast<std::size_t>(end) + m_wxMaxima.m_firstPrompt.Length() - 1);
   prompt_compact.Replace(wxS("\n"), wxS("\u21b2"));
 
   wxLogMessage(_("Received maxima's first prompt: %s"), prompt_compact);
 
-  if (m_wxMaxima.m_maximaPid > 0)
-    wxLogMessage(_("Maxima's PID is %li"), m_wxMaxima.m_maximaPid);
+  if (m_session.m_maximaPid > 0)
+    wxLogMessage(_("Maxima's PID is %li"), m_session.m_maximaPid);
   else
-    wxLogMessage(_("Maxima's PID is %li"), m_wxMaxima.m_pid);
+    wxLogMessage(_("Maxima's PID is %li"), m_session.m_pid);
 
-  m_wxMaxima.m_firstPromptBuffer.Clear();
+  m_session.m_firstPromptBuffer.Clear();
 
   if (m_wxMaxima.m_evalOnStartup)
     // A batch run is waiting for exactly this prompt before it hands Maxima
@@ -324,7 +324,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
 }
 
 void MaximaResponseReader::ReadMiscText(const wxString &data) {
-  if(!m_wxMaxima.m_maximaAuthenticated)
+  if(!m_session.m_maximaAuthenticated)
     return;
 
   auto style = MC_TYPE_ASCIIMATHS;
@@ -407,17 +407,17 @@ void MaximaResponseReader::ReadMiscText(const wxString &data) {
 }
 
 void MaximaResponseReader::ReadSuppressedOutput(const wxString &data) {
-  if(m_wxMaxima.m_maximaAuthenticated)
+  if(m_session.m_maximaAuthenticated)
     return;
 
   // Note the "!= wxNOT_FOUND": wxNOT_FOUND is -1 and therefore truthy,
   // so testing Find()'s result as a bool accepts any key.
-  if(data.Find("<wxxml-key>" + m_wxMaxima.m_maximaAuthString + "</wxxml-key>") != wxNOT_FOUND) {
+  if(data.Find("<wxxml-key>" + m_session.m_maximaAuthString + "</wxxml-key>") != wxNOT_FOUND) {
     MaximaAuthenticated();
     // Cells the user queued while we waited for this weren't sent; see
     // MaximaEvaluator::TriggerEvaluation(). Before the first prompt
     // ReadFirstPrompt() starts them instead.
-    if (!m_wxMaxima.m_first && m_wxMaxima.GetWorksheet() &&
+    if (!m_session.m_first && m_wxMaxima.GetWorksheet() &&
         !m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty())
       m_wxMaxima.m_evaluator.TriggerEvaluation();
     return;
@@ -432,7 +432,7 @@ void MaximaResponseReader::ReadSuppressedOutput(const wxString &data) {
 
 void MaximaResponseReader::MaximaAuthenticated() {
   wxLogMessage(_("Maxima has authenticated!"));
-  m_wxMaxima.m_maximaAuthenticated = true;
+  m_session.m_maximaAuthenticated = true;
 }
 
 void MaximaResponseReader::DistrustMaxima() {
@@ -444,7 +444,7 @@ void MaximaResponseReader::DistrustMaxima() {
   // gate is already discarding by the time the (CallAfter-deferred) box
   // appears - which also keeps a second suppressOutput chunk from stacking a
   // second box.
-  m_wxMaxima.m_discardAllData = true;
+  m_session.m_discardAllData = true;
   m_wxMaxima.CallAfter([]{
     LoggingMessageBox(
                       _("Could not make sure that we talk to the maxima we started => "
@@ -568,7 +568,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
 
   wxLogMessage(_("Got a new input prompt!"));
   m_wxMaxima.m_maximaBusy = false;
-  m_wxMaxima.m_bytesFromMaxima = 0;
+  m_session.m_bytesFromMaxima = 0;
 
   // Maxima::ProcessData only fires an XML_PROMPT event once it has a complete
   // <PROMPT>...</PROMPT> tag, so the label extraction below may rely on data
@@ -580,8 +580,8 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
                                   data.Length() - m_wxMaxima.m_promptSuffix.Length() - 1);
 
   // If we got a prompt our connection to maxima was successful.
-  if (m_wxMaxima.m_unsuccessfulConnectionAttempts > 0)
-    m_wxMaxima.m_unsuccessfulConnectionAttempts--;
+  if (m_session.m_unsuccessfulConnectionAttempts > 0)
+    m_session.m_unsuccessfulConnectionAttempts--;
   label.Trim(true);
   label.Trim(false);
 
@@ -771,9 +771,9 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
 }
 
 void MaximaResponseReader::EnterLdbMode() {
-  if (m_wxMaxima.m_inLDB)
+  if (m_session.m_inLDB)
     return;
-  m_wxMaxima.m_inLDB = true;
+  m_session.m_inLDB = true;
   // Show the "stopped in a debugger" pictogram in the status bar.
   m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::debugging);
   m_wxMaxima.GetWorksheet()->SetNotification(
@@ -795,18 +795,18 @@ void MaximaResponseReader::ReadStdErr() {
   // here. We also want to surface anything that turns up if something is
   // severely broken. Hence we keep reading and reporting both streams.
 
-  if (m_wxMaxima.m_maximaProcess == nullptr)
+  if (m_session.m_maximaProcess == nullptr)
     return;
 
-  if (m_wxMaxima.m_maximaProcess->IsInputAvailable()) {
+  if (m_session.m_maximaProcess->IsInputAvailable()) {
     wxASSERT_MSG(
-                 m_wxMaxima.m_maximaStdout != nullptr,
+                 m_session.m_maximaStdout != nullptr,
                  wxS("Bug: Trying to read from maxima but don't have an input stream"));
-    if(m_wxMaxima.m_maximaStdout == nullptr)
+    if(m_session.m_maximaStdout == nullptr)
       return;
-    wxTextInputStream istrm(*m_wxMaxima.m_maximaStdout, wxS('\t'),
+    wxTextInputStream istrm(*m_session.m_maximaStdout, wxS('\t'),
                             wxConvAuto(wxFONTENCODING_UTF8));
-    wxString o = wxm::ReadWhatIsThere(istrm, *m_wxMaxima.m_maximaStdout);
+    wxString o = wxm::ReadWhatIsThere(istrm, *m_session.m_maximaStdout);
 
     wxString o_trimmed = o;
     o_trimmed.Trim();
@@ -821,21 +821,21 @@ void MaximaResponseReader::ReadStdErr() {
 
     o = _("Message from the stdout of Maxima: ") + o;
     if ((o_trimmed != wxEmptyString) &&
-        (!o_trimmed.StartsWith("Connecting Maxima to server on port")) && (!m_wxMaxima.m_first)) {
+        (!o_trimmed.StartsWith("Connecting Maxima to server on port")) && (!m_session.m_first)) {
       m_wxMaxima.m_outputAppender.DoRawConsoleAppend(o, MC_TYPE_DEFAULT);
       if (Maxima::GetPipeToStdErr())
         std::cerr << o;
     }
   }
-  if (m_wxMaxima.m_maximaProcess->IsErrorAvailable()) {
-    wxASSERT_MSG(m_wxMaxima.m_maximaStderr != nullptr,
+  if (m_session.m_maximaProcess->IsErrorAvailable()) {
+    wxASSERT_MSG(m_session.m_maximaStderr != nullptr,
                  wxS("Bug: Trying to read from maxima but don't have a error "
                      "input stream"));
-    if(m_wxMaxima.m_maximaStderr == nullptr)
+    if(m_session.m_maximaStderr == nullptr)
       return;
-    wxTextInputStream istrm(*m_wxMaxima.m_maximaStderr, wxS('\t'),
+    wxTextInputStream istrm(*m_session.m_maximaStderr, wxS('\t'),
                             wxConvAuto(wxFONTENCODING_UTF8));
-    wxString o = wxm::ReadWhatIsThere(istrm, *m_wxMaxima.m_maximaStderr);
+    wxString o = wxm::ReadWhatIsThere(istrm, *m_session.m_maximaStderr);
 
     wxString o_trimmed = o;
     o_trimmed.Trim();
@@ -844,7 +844,7 @@ void MaximaResponseReader::ReadStdErr() {
     // LDB commands to stderr. Show it as-is, but do NOT run it through the
     // normal error handling: AbortOnError / TriggerEvaluation drive the
     // control socket, which is dead while the Lisp is stopped in LDB.
-    if (m_wxMaxima.m_inLDB || LdbSupport::LooksLikeLdb(o)) {
+    if (m_session.m_inLDB || LdbSupport::LooksLikeLdb(o)) {
       EnterLdbMode();
       if (o_trimmed != wxEmptyString)
         m_wxMaxima.m_outputAppender.DoRawConsoleAppend(o, MC_TYPE_ERROR);
@@ -960,7 +960,7 @@ void MaximaResponseReader::VariableActionDisplay2d_Unicode(const wxString &value
 }
 
 void MaximaResponseReader::VariableActionTempDir(const wxString &value) {
-  m_wxMaxima.m_maximaTempDir = value;
+  m_session.m_maximaTempDir = value;
   wxLogMessage(_("Maxima uses temp directory %s"), value);
   if (!wxDirExists(value)) {
     // Sometimes people delete their temp dir
@@ -1012,7 +1012,7 @@ void MaximaResponseReader::VariableActionMaximaInfodir(const wxString &value) {
 }
 
 void MaximaResponseReader::VariableActionMaximaHtmldir(const wxString &value) {
-  m_wxMaxima.m_maximaHtmlDir = value;
+  m_session.m_maximaHtmlDir = value;
   wxFileName dir(value);
   dir.MakeAbsolute();
   wxString dir_canonical = dir.GetPath();
