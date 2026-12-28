@@ -295,6 +295,26 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_highlight_box_keeps_parens
     "a*box(b,highlight)*c;"
     "<p lisp=\"wxxml-paren\"><mrow><hl boxname=\"highlight\">")
 
+# wxcolor(expr, color) sends the colour as an attribute of the highlight tag
+# (a symbol argument becomes its name), and a coloured atom in a product
+# gets no parentheses: wxcolor() delimits nothing, so it needs exactly the
+# parentheses its contents would.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxcolor_tag
+    "a*wxcolor(b,blue)*c;"
+    "<h>\\*</h> *<mrow><hl boxname=\"highlight\" color=\"blue\"> *<mi[^>]*>b</mi> *</hl></mrow> *<h>\\*</h>")
+
+# ... while a coloured sum in a product keeps them, outside the colour.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxcolor_sum_gets_parens
+    "a*wxcolor(b+c,\"red\");"
+    "<p lisp=\"wxxml-paren\"> *<mrow><hl boxname=\"highlight\" color=\"red\">")
+
+# wxremcolor() takes the colours off again -- with a colour argument only
+# those in that colour, case-insensitively -- and the expression stays put
+# inside a sum the way box() does.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxremcolor
+    "e:wxcolor(x,blue)+wxcolor(y,\"Red\")+wxcolor(z)$ print(sconcat(\"all=\",string(wxremcolor(e))))$ print(sconcat(\"red=\",string(wxremcolor(e,red))))$ print(sconcat(\"kept=\",string(e)))$"
+    "all=z\\+y\\+x<.*red=wxcolor\\(z\\)\\+y\\+wxcolor\\(x,&quot;blue&quot;\\)<.*kept=wxcolor\\(z\\)\\+wxcolor\\(y,&quot;Red&quot;\\)\\+wxcolor\\(x,&quot;blue&quot;\\)<")
+
 # GH #640: with derivabbrev:true, diff(C,x) is drawn as a subscripted C_x,
 # which a product or a minus sign must not put in parentheses (Maxima's own
 # 2D display doesn't either) -- while an exponent still has to, or C_x^2
@@ -1151,11 +1171,20 @@ set(WXM_TEX_UNICODE_ONLY testbench_simple)
 # So one lualatex test, WXM_TEX_CACHE_WARMUP, fills the cache first and the
 # others wait for it (the fixture tex_luaotfload_cache). The export's preamble
 # is the same for every worksheet, so after it the others find every font
-# they load already cached. The cache lives in the build directory
-# (TEXMFCACHE), so that the tests neither write to the user's home nor depend
-# on whether it is writable (a package build's often isn't).
+# they load already cached. The cache lives in the build directory, so that
+# the tests neither write to the user's home nor depend on whether it is
+# writable (a package build's often isn't).
+#
+# That directory has to be TEXMFVAR, not just TEXMFCACHE. In TeX Live 2025
+# (not yet in 2023) LuaTeX applies openout_any (default "p", paranoid) to the
+# files Lua code writes, too, and an absolute path is only allowed under
+# TEXMFVAR or TEXMFOUTPUT. With only TEXMFCACHE pointing here, luaotfload
+# could create nothing there and every lualatex test stopped at once with "no
+# writeable cache path, quiting" (Debian sid, TeX Live 2025: GH #2806, after
+# the first fix). TEXMFCACHE is set as well, as its default puts TEXMFSYSVAR
+# first, which a test run as root could write to.
 set(WXM_TEX_CACHE_WARMUP texExportSample)
-set(wxm_tex_cache "${CMAKE_CURRENT_BINARY_DIR}/tex_export/texmf-cache")
+set(wxm_tex_cache "${CMAKE_CURRENT_BINARY_DIR}/tex_export/texmf-var")
 set(wxm_tex_export_files)
 foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
   list(APPEND wxm_tex_export_files automatic_test_files/${wxm_sheet}.wxm)
@@ -1194,7 +1223,7 @@ foreach(wxm_file IN LISTS wxm_tex_export_files)
         LABELS tex_export)
     if(wxm_engine STREQUAL "lualatex")
       set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
-          ENVIRONMENT "TEXMFCACHE=${wxm_tex_cache}")
+          ENVIRONMENT "TEXMFVAR=${wxm_tex_cache};TEXMFCACHE=${wxm_tex_cache}")
       if(wxm_sheet STREQUAL WXM_TEX_CACHE_WARMUP)
         set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
             FIXTURES_SETUP tex_luaotfload_cache)

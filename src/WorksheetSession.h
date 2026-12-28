@@ -78,6 +78,7 @@ private:
   friend class MaximaResponseReader;
   friend class MaximaCommandMenus;
   friend class MaximaOutputAppender;
+  friend class MaximaFileIO;
 
   /*! \name The Maxima process and its connection
 
@@ -306,6 +307,25 @@ private:
     anyway.
   */
   wxString m_gnuplotProbedCommand;
+  ///@}
+
+  /*! \name The file and its autosave
+
+    Opened and saved by MaximaFileIO.
+  */
+  ///@{
+  //! Has the worksheet been saved since it last changed?
+  bool m_fileSaved = true;
+  /*! The file to open once the frame is idle
+
+    Set between wxMaxima's constructor and the idle event that opens it, which
+    clears it before opening (see wxMaxima::OnIdle()).
+  */
+  wxString m_fileToOpen;
+  //! Is true if opening the file from the command line failed before updating the statusbar.
+  bool m_openInitialFileError = false;
+  //! The last name GetTempAutosavefileName() has returned.
+  wxString m_tempfileName;
   ///@}
 };
 

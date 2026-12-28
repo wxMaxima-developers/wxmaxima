@@ -229,6 +229,9 @@ void Cell::CopyCommonData(const Cell &cell) {
     m_toolTip = cell.m_toolTip;
 
   m_forceBreakLine = cell.m_forceBreakLine;
+  m_highlight = cell.m_highlight;
+  m_highlightRGBA = cell.m_highlightRGBA;
+  HighlightInnerCells();
   m_type = cell.m_type;
   SetStyle(cell.GetTextStyle());
   Hide(cell.m_isHidden);
@@ -1257,10 +1260,14 @@ wxString Cell::ListToMathML(bool startofline) const {
   bool const multiCell = m_next.get();
 
   // Export all cells
+  wxString color;
   for (const Cell &tmp : OnList(this)) {
     // Do we need to end a highlighting region?
-    if ((!tmp.m_highlight) && (highlight))
+    if (highlight &&
+        ((!tmp.m_highlight) || (tmp.GetHighlightColorString() != color))) {
       retval += wxS("</mrow>");
+      highlight = false;
+    }
 
     // Handle linebreaks
     if ((&tmp != this) && (tmp.HasHardLineBreak()))
@@ -1275,8 +1282,11 @@ wxString Cell::ListToMathML(bool startofline) const {
       retval += wxS("<mtext></mtext></mtd><mtd>");
 
     // Do we need to start a highlighting region?
-    if ((tmp.m_highlight) && (!highlight))
-      retval += wxS("<mrow mathcolor=\"red\">");
+    if ((tmp.m_highlight) && (!highlight)) {
+      color = tmp.GetHighlightColorString();
+      retval += wxS("<mrow mathcolor=\"") +
+        (color.IsEmpty() ? wxString(wxS("red")) : color) + wxS("\">");
+    }
     highlight = tmp.m_highlight;
 
     retval += tmp.ToMathML();
@@ -1503,18 +1513,26 @@ void Cell::SelectRectText(wxPoint WXUNUSED(one), wxPoint WXUNUSED(two)) {}
 void Cell::PasteFromClipboard(bool WXUNUSED(primary)) {}
 
 wxString Cell::ListToXML() const {
+  // Each run of cells highlighted in the same colour goes into one <hl>; a
+  // change of colour closes the run and opens the next one.
   bool highlight = false;
+  wxString color;
   wxString retval;
 
   for (const Cell &tmp : OnList(this)) {
-    if ((tmp.GetHighlight()) && (!highlight)) {
-      retval += wxS("<hl boxname=\"highlight\">\n");
-      highlight = true;
-    }
-
-    if ((!tmp.GetHighlight()) && (highlight)) {
+    if (highlight &&
+        ((!tmp.GetHighlight()) || (tmp.GetHighlightColorString() != color))) {
       retval += wxS("</hl>\n");
       highlight = false;
+    }
+
+    if ((tmp.GetHighlight()) && (!highlight)) {
+      color = tmp.GetHighlightColorString();
+      if (color.IsEmpty())
+        retval += wxS("<hl boxname=\"highlight\">\n");
+      else
+        retval += wxS("<hl boxname=\"highlight\" color=\"") + color + wxS("\">\n");
+      highlight = true;
     }
 
     retval += tmp.ToXML();
@@ -1666,6 +1684,8 @@ void Cell::BreakUpAndMark() const {
   if (!m_isBrokenIntoLines)
     {
       MakeBreakUpCells();
+      // The cells only the linear form shows ("sqrt(", "^", ...) are new.
+      HighlightInnerCells();
       Cell::BreakUp();
       ResetSize_Recursively();
       m_isBrokenIntoLines = true;
@@ -1689,10 +1709,59 @@ void Cell::UnbreakList() const {
     tmp.Unbreak();
 }
 
+void Cell::SetHighlight(bool highlight) {
+  m_highlight = highlight;
+  HighlightInnerCells();
+}
+
+void Cell::SetHighlight(bool highlight, const wxString &color) {
+  m_highlight = highlight;
+  m_highlightRGBA = 0;
+  if (highlight && !color.IsEmpty()) {
+    wxColour const parsed(color);
+    // A colour wx can't parse, or a fully transparent one (which would draw
+    // nothing at all), falls back to the highlight colour.
+    if (parsed.IsOk() && parsed.Alpha() != wxALPHA_TRANSPARENT)
+      m_highlightRGBA = parsed.GetRGBA();
+  }
+  HighlightInnerCells();
+}
+
+void Cell::HighlightInnerCells() const {
+  if (!m_highlight)
+    return;
+  for (const Cell &inner : OnInner(this))
+    for (const Cell &cell : OnList(&inner))
+      if (!cell.m_highlight) {
+        // The inner cells are this cell's own parts (the break-up cells are
+        // even mutable, for being made from const code), so how they are
+        // drawn is how this cell is drawn.
+        auto &part = const_cast<Cell &>(cell);
+        part.m_highlight = true;
+        part.m_highlightRGBA = m_highlightRGBA;
+        part.HighlightInnerCells();
+      }
+}
+
+wxColour Cell::GetHighlightColor() const {
+  wxColour color;
+  if (m_highlight && m_highlightRGBA != 0)
+    color.SetRGBA(m_highlightRGBA);
+  return color;
+}
+
+wxString Cell::GetHighlightColorString() const {
+  wxColour const color = GetHighlightColor();
+  if (!color.IsOk())
+    return {};
+  return color.GetAsString(wxC2S_HTML_SYNTAX);
+}
+
 wxColour Cell::GetForegroundColor() const {
   wxColour color;
   if (m_highlight)
-    color = m_configuration->GetColor(TS_HIGHLIGHT);
+    color = GetHighlightColor().IsOk() ? GetHighlightColor()
+      : m_configuration->GetColor(TS_HIGHLIGHT);
   else
     color = m_configuration->GetColor(GetTextStyle());
 
@@ -1747,7 +1816,8 @@ const wxString &Cell::GetValue() const { return wxm::emptyString; }
 void Cell::SetTextColor(wxDC *dc) {
   wxColour color;
   if (m_highlight) {
-    color = m_configuration->GetColor(TS_HIGHLIGHT);
+    color = GetHighlightColor().IsOk() ? GetHighlightColor()
+      : m_configuration->GetColor(TS_HIGHLIGHT);
   } else {
     switch (m_type) {
     case MC_TYPE_PROMPT:

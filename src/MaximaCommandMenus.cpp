@@ -1186,7 +1186,7 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == wxID_SAVEAS) {
     forceSave = true;
-    m_wxMaxima.m_fileSaved = false;
+    m_session.m_fileSaved = false;
     m_wxMaxima.m_fileIO.SaveFile(forceSave);
     // Seems like resetting the title on "file/save as" is a little bit
     // sluggish, otherwise.
@@ -1378,7 +1378,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_forget_answers){
     // The answers are saved with the worksheet, so forgetting them is a change.
     if (m_wxMaxima.GetWorksheet()->ForgetKnownAnswers() > 0)
-      m_wxMaxima.m_fileSaved = false;
+      m_session.m_fileSaved = false;
     return;
   }
   else if(event.GetId() == EventIDs::popid_auto_answer){
@@ -1400,7 +1400,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
         gc = gc->GetNext();
       }
     }
-    m_wxMaxima.m_fileSaved = false;
+    m_session.m_fileSaved = false;
     m_wxMaxima.GetWorksheet()->RequestRedraw();
     return;
   }

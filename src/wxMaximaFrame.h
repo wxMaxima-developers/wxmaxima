@@ -278,8 +278,6 @@ protected:
   std::vector<wxAcceleratorEntry> m_extraAccelerators;
   //! The (opt-in, off by default) MCP server -- see ReconcileMcpServer().
   std::unique_ptr<McpServer> m_mcpServer;
-  //! The last name GetTempAutosavefileName() has returned.
-  wxString m_tempfileName;
   //! Issued if a notification is closed.
   void OnNotificationClose(wxCommandEvent WXUNUSED(&event));
   //! The status bar

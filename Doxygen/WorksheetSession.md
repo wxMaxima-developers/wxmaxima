@@ -147,6 +147,11 @@ and `m_ipc`, which are built from the frame, and the helper objects.
 
 ### File and autosave (`MaximaFileIO`)
 
+**Moved into `WorksheetSession`** (step 3, last cluster), except
+`m_autoSaveTimer` and `m_fileIO` itself, whose event handler is still the
+frame. With this, step 3 is done: what is left per worksheet on the frame are
+the timers, the event ids and the helper objects (see "Things to settle").
+
 | Member | What it is |
 |---|---|
 | `m_fileSaved` (18), `m_fileToOpen`, `m_openInitialFileError` | the file and its state |
