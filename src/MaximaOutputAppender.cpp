@@ -47,7 +47,7 @@ void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type
   if (m_wxMaxima.GetWorksheet()->GetTree() == nullptr)
     m_wxMaxima.GetWorksheet()->InsertGroupCells(
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
-  m_wxMaxima.m_dispReadOut = false;
+  m_session.m_dispReadOut = false;
   GroupCell *tmp = m_wxMaxima.GetWorksheet()->GetWorkingGroup(true);
 
   if (tmp == nullptr) {
@@ -98,7 +98,7 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
     m_wxMaxima.GetWorksheet()->InsertGroupCells(
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
 
-  m_wxMaxima.m_dispReadOut = false;
+  m_session.m_dispReadOut = false;
   s.Replace(m_wxMaxima.m_promptSuffix, wxEmptyString);
 
   // If the string we have to append only contains whitespace we return
@@ -110,24 +110,24 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
   if (t.IsEmpty())
     return nullptr;
 
-  if (m_wxMaxima.m_maxOutputCellsPerCommand > 0) {
+  if (m_session.m_maxOutputCellsPerCommand > 0) {
     // If we already have output more lines than we are allowed, we inform the
     // user about this and return.
-    if (m_wxMaxima.m_outputCellsFromCurrentCommand == m_wxMaxima.m_maxOutputCellsPerCommand) {
+    if (m_session.m_outputCellsFromCurrentCommand == m_session.m_maxOutputCellsPerCommand) {
       {
         DoRawConsoleAppend(_("... [suppressed additional lines as the output "
                              "is longer than allowed in the wxMaxima configuration] "),
                            MC_TYPE_ERROR);
-        m_wxMaxima.m_outputCellsFromCurrentCommand++;
+        m_session.m_outputCellsFromCurrentCommand++;
       }
       return nullptr;
     } else {
-      m_wxMaxima.m_outputCellsFromCurrentCommand++;
+      m_session.m_outputCellsFromCurrentCommand++;
     }
 
     // If we already have output more lines than we are allowed to and we
     // already have informed the user about this we return immediately
-    if (m_wxMaxima.m_outputCellsFromCurrentCommand > m_wxMaxima.m_maxOutputCellsPerCommand)
+    if (m_session.m_outputCellsFromCurrentCommand > m_session.m_maxOutputCellsPerCommand)
       return nullptr;
   }
 
@@ -141,7 +141,7 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
 
     lastLine = DoRawConsoleAppend(std::move(s), type, opts);
   } else if (type == MC_TYPE_PROMPT) {
-    m_wxMaxima.m_lastPrompt = s;
+    m_session.m_lastPrompt = s;
 
     if (s.StartsWith(wxS("MAXIMA> "))) {
       s = s.Right(8);
@@ -161,7 +161,7 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
 
     if (tmp != nullptr) {
       m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
-      tmp->GetEditable()->SetErrorIndex(m_wxMaxima.m_commandIndex - 1);
+      tmp->GetEditable()->SetErrorIndex(m_session.m_commandIndex - 1);
       m_wxMaxima.m_evaluator.MarkErrorStatement(tmp);
     }
   } else if (type == MC_TYPE_WARNING) {

@@ -1862,7 +1862,7 @@ public:
   wxString MaximaHelpFormatName() const;
   /*! The command that sets Maxima's output_format_for_help accordingly
 
-    A :lisp-quiet one, as everything in wxMaxima::m_configCommands has to be:
+    A :lisp-quiet one, as everything in WorksheetSession::m_configCommands has to be:
     a plain Maxima statement would answer with a prompt of its own.
   */
   wxString MaximaHelpFormatCommand() const;

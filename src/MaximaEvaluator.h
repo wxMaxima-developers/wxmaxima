@@ -98,7 +98,7 @@ public:
   /*! Remembers where in its cell the command that is being sent starts.
 
     Also forgets everything about the previous command's output. The end of
-    the command is wxMaxima::m_commandIndex.
+    the command is WorksheetSession::m_commandIndex.
   */
   void StartCommand(long start);
 

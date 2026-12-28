@@ -257,16 +257,16 @@ void wxMaxima::ConfigChanged() {
 
   switch (m_configuration.ShowLength()) {
   case 0:
-    m_maxOutputCellsPerCommand = 600;
+    m_session->m_maxOutputCellsPerCommand = 600;
     break;
   case 1:
-    m_maxOutputCellsPerCommand = 1200;
+    m_session->m_maxOutputCellsPerCommand = 1200;
     break;
   case 2:
-    m_maxOutputCellsPerCommand = 5000;
+    m_session->m_maxOutputCellsPerCommand = 5000;
     break;
   case 3:
-    m_maxOutputCellsPerCommand = -1;
+    m_session->m_maxOutputCellsPerCommand = -1;
     break;
   }
   if(GetWorksheet())
@@ -284,25 +284,25 @@ void wxMaxima::ConfigChanged() {
   if (m_MenuBar)
     m_MenuBar->Enable(EventIDs::menu_scalablePlots, svgRendersText);
   if (svgRendersText && m_configuration.UseSVG())
-    m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg t)\n");
+    m_session->m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg t)\n");
   else
-    m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg nil)\n");
+    m_session->m_configCommands += wxS(":lisp-quiet (setq $wxplot_usesvg nil)\n");
   if (m_configuration.UsePngCairo())
-    m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo t)\n");
+    m_session->m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo t)\n");
   else
-    m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
+    m_session->m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
 
-  m_configCommands += wxS(":lisp-quiet (setq $wxsubscripts ") +
+  m_session->m_configCommands += wxS(":lisp-quiet (setq $wxsubscripts ") +
     m_configuration.GetAutosubscript_string() + wxS(")\n");
 
   // The options dialog may have changed where Maxima shows its help.
-  m_configCommands += m_configuration.MaximaHelpFormatCommand();
+  m_session->m_configCommands += m_configuration.MaximaHelpFormatCommand();
   UpdateHelpMenuChecks();
 
   // A few variables for additional debug info in wxbuild_info();
-  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxUserConfDir %s)\n"),
+  m_session->m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxUserConfDir %s)\n"),
                                        wxm::LispStringExpression(Dirstructure::Get()->UserConfDir()));
-  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxHelpDir %s)\n"),
+  m_session->m_configCommands += wxString::Format(wxS(":lisp-quiet (setq wxHelpDir %s)\n"),
                                        wxm::LispStringExpression(Dirstructure::Get()->HelpDir()));
 
   // The same paths, but as an actual Maxima struct (wxdirs@userconfdir, ...)
@@ -347,12 +347,12 @@ void wxMaxima::ConfigChanged() {
   wxdirsStatement += wxString::Format(wxS(", wxdirs@maximalocation: %s"),
                                       wxm::MaximaStringLiteral(Dirstructure::Get()->MaximaDefaultLocation()));
   wxdirsStatement += wxS(")$");
-  m_configCommands += wxString::Format(
+  m_session->m_configCommands += wxString::Format(
     wxS(":lisp-quiet (with-input-from-string (wxst %s) ")
     wxS("(meval (caddr (mread wxst 0))))\n"),
     wxm::LispStringExpression(wxdirsStatement));
 
-  m_configCommands += wxString::Format(wxS(":lisp-quiet (setq $wxplot_size '((mlist simp) %i %i))\n"),
+  m_session->m_configCommands += wxString::Format(wxS(":lisp-quiet (setq $wxplot_size '((mlist simp) %i %i))\n"),
                                        m_configuration.DefaultPlotWidth(),
                                        m_configuration.DefaultPlotHeight());
 
@@ -370,11 +370,11 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
                   wxDEFAULT_FRAME_STYLE),
     m_gnuplotcommand(wxS("gnuplot")),
     m_parser(&m_configuration),
-    m_maximaError(false), m_menuCommands(*this, *m_session),
+    m_menuCommands(*this, *m_session),
     m_responseReader(*this, *m_session),
     m_processManager(*this, *m_session), m_evaluator(*this, *m_session),
     m_fileIO(*this),
-    m_outputAppender(*this) {
+    m_outputAppender(*this, *m_session) {
 #if wxUSE_ON_FATAL_EXCEPTION && wxUSE_CRASHREPORT
   wxHandleFatalExceptions();
   wxLogMessage(_("Will try to generate a stack backtrace, if the program ever crashes"));
@@ -399,7 +399,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   m_gnuplot_process_id = wxWindow::NewControlId();
   m_maxima_process_id = wxWindow::NewControlId();
   config->Read(wxS("lastPath"), &m_lastPath);
-  m_lastPrompt.Clear();
+  m_session->m_lastPrompt.Clear();
 
   UpdateRecentDocuments();
   bool logwindow_shown;
@@ -1549,14 +1549,14 @@ void wxMaxima::SetCWD(wxString file) {
 
   if (workingDirectory != GetCWD()) {
     wxLogMessage(_("Telling maxima about the new working directory."));
-    m_configCommands +=
+    m_session->m_configCommands +=
       wxS(":lisp-quiet (setf $wxfilename ") + wxm::LispStringExpression(filenamestring) + wxS(")\n");
-    m_configCommands +=
+    m_session->m_configCommands +=
       wxS(":lisp-quiet (setf $wxdirname ") + wxm::LispStringExpression(dirname) + wxS(")\n");
 
-    m_configCommands +=
+    m_session->m_configCommands +=
       wxS(":lisp-quiet (wx-cd ") + wxm::LispStringExpression(filenamestring) + wxS(")\n");
-    if (m_ready) {
+    if (m_session->m_ready) {
       if (GetWorksheet() && (GetWorksheet()->GetEvaluationQueue().Empty()))
         StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
     }
@@ -1592,7 +1592,7 @@ void wxMaxima::ExitAfterEval(bool exitaftereval) {
   // the manual anchors -- interactive-only conveniences we skipped while batching.
   // (m_evaluator.AbortOnError() only calls this when we are NOT going to --exit-on-error, so
   // we really are becoming interactive here.)
-  if (m_exitAfterEval && !exitaftereval) {
+  if (m_session->m_exitAfterEval && !exitaftereval) {
     // If we leave batch mode we want to have the autocompletion symbols
     // and the variable list.
     m_evaluator.SendMaxima(wxS(":lisp-quiet (setf *wx-defer-queries* nil) ")
@@ -1606,7 +1606,7 @@ void wxMaxima::ExitAfterEval(bool exitaftereval) {
                                           m_configuration.GetMaximaVersion());
   }
   const bool wasUnattended = RunsUnattended();
-  m_exitAfterEval = exitaftereval;
+  m_session->m_exitAfterEval = exitaftereval;
   // A batch run that stopped on an error now waits for the user: the window
   // was shown without being activated (see RunsUnattended()), so bring it to
   // the front now.
@@ -1730,7 +1730,7 @@ void wxMaxima::ShowTip(bool force) {
   {
     wxConfigBase *config = wxConfig::Get();
     config->Read(wxS("ShowTips"), &ShowTips);
-    if ((!ShowTips && !force) || m_evalOnStartup)
+    if ((!ShowTips && !force) || m_session->m_evalOnStartup)
       return;
   }
 
@@ -2011,17 +2011,17 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         // document to inspect that only left an idle window nobody would
         // ever close (GH #2727: the corrupt_wxmx_smoke test hung on Debian
         // Sid, whose Maxima prints such a warning).
-        if (m_openInitialFileError && (m_exitAfterEval || !m_exportFiles.empty()))
+        if (m_openInitialFileError && (m_session->m_exitAfterEval || !m_exportFiles.empty()))
           wxm::ReportOnStderr(wxString::Format(_("Could not open %s (exit status %d)."),
                                                fileToOpen, static_cast<int>(EXIT_FILE_OPEN_FAILED)));
-        if (m_openInitialFileError && m_exitAfterEval) {
+        if (m_openInitialFileError && m_session->m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           GetWorksheet()->SetSaved(true);
           m_fileSaved = true;
           CallAfter([this]{Close(true);});
         }
         // Nor has an --export run: there is no document to export.
-        if (m_openInitialFileError && !m_exportFiles.empty() && !m_exitAfterEval) {
+        if (m_openInitialFileError && !m_exportFiles.empty() && !m_session->m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           m_exportsDone = true;
           GetWorksheet()->SetSaved(true);
@@ -2032,7 +2032,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         return;
       }
       else {
-        if (m_evalOnStartup && m_session->m_first) {
+        if (m_session->m_evalOnStartup && m_session->m_first) {
           // The Maxima we would hand the document to hasn't sent its first
           // prompt yet: it is either still starting up, or it is the
           // replacement for the one OpenFile() just killed. Sending the
@@ -2052,9 +2052,9 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
           m_updateEvaluationQueueLengthDisplay = false;
           return;
         }
-        if (m_evalOnStartup) {
+        if (m_session->m_evalOnStartup) {
           wxLogMessage(_("Starting evaluation of the document"));
-          m_evalOnStartup = false;
+          m_session->m_evalOnStartup = false;
           GetWorksheet()->AddDocumentToEvaluationQueue();
           EvaluationQueueLength(
                                 GetWorksheet()->GetEvaluationQueue().Size(),
@@ -2078,9 +2078,9 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
       }
     }
     
-    if (m_evalOnStartup && m_ready && (m_fileToOpen.IsEmpty())) {
+    if (m_session->m_evalOnStartup && m_session->m_ready && (m_fileToOpen.IsEmpty())) {
       wxLogMessage(_("Starting evaluation of the document"));
-      m_evalOnStartup = false;
+      m_session->m_evalOnStartup = false;
       EvaluationQueueLength(
                             GetWorksheet()->GetEvaluationQueue().Size(),
                             GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
@@ -2240,8 +2240,8 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   if (IsPerformanceMonitorShown())
     m_performanceSidebar->UpdateContents();
 
-  if (m_exitAfterEval && GetWorksheet()->GetEvaluationQueue().Empty() &&
-      m_fileToOpen.IsEmpty() && (!m_evalOnStartup))
+  if (m_session->m_exitAfterEval && GetWorksheet()->GetEvaluationQueue().Empty() &&
+      m_fileToOpen.IsEmpty() && (!m_session->m_evalOnStartup))
     {
       // This -- not a merely transient evaluation-queue-empty moment, which
       // can recur mid-run (e.g. between an auto-answered question and the
@@ -2252,7 +2252,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
       // m_exitOnError itself is process-wide and shared, so clearing that
       // instead would disable exit-on-error in every other window of a
       // --single_process run (the multithreadtest hang).
-      m_exitOnErrorArmed = false;
+      m_session->m_exitOnErrorArmed = false;
 
       // GH #2178: tally each image's CURRENT, final state -- not "did a
       // failure ever happen this session", which would also catch a stale
@@ -2303,8 +2303,8 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   // run changed nothing the user asked to keep. Waiting for Maxima's first
   // prompt as --screenshot does keeps --eval's start from being missed:
   // m_evalOnStartup only goes false once evaluation has been queued.
-  if (!m_exportFiles.empty() && !m_exportsDone && !m_exitAfterEval &&
-      m_session->m_client && !m_maximaBusy && !m_evalOnStartup &&
+  if (!m_exportFiles.empty() && !m_exportsDone && !m_session->m_exitAfterEval &&
+      m_session->m_client && !m_session->m_maximaBusy && !m_session->m_evalOnStartup &&
       m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
     RunCommandLineExports();
     GetWorksheet()->SetSaved(true);
@@ -2312,7 +2312,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     CallAfter([this]{Close(true);});
   }
   if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_session->m_client &&
-      !m_evalOnStartup && m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
+      !m_session->m_evalOnStartup && m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
     StartScreenshot();
 
   // If we reach this point wxMaxima truly is idle
@@ -2321,7 +2321,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
 }
 
 bool wxMaxima::ScreenshotSceneIdle() {
-  return !m_maximaBusy && GetWorksheet() &&
+  return !m_session->m_maximaBusy && GetWorksheet() &&
          GetWorksheet()->GetEvaluationQueue().Empty();
 }
 
@@ -3131,7 +3131,7 @@ void wxMaxima::OnTimerEvent(wxTimerEvent &event) {
       // stdin, so without m_inLDB the poll would stop and we would miss LDB's
       // prompt and command output.
       if ((m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) &&
-          ((cpuPercentage > 0) || (m_maximaBusy) || (m_session->m_inLDB)))
+          ((cpuPercentage > 0) || (m_session->m_maximaBusy) || (m_session->m_inLDB)))
         m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
     }
 
@@ -3644,16 +3644,16 @@ bool wxMaxima::SaveNecessary() {
 
 void wxMaxima::VarAddAllEvent(wxCommandEvent &WXUNUSED(event)) {
   wxString command = "\n:lisp-quiet (wx-add-all-variables)\n";
-  if ((!GetWorksheet()->GetEvaluationQueue().Empty()) || (m_maximaBusy) ||
+  if ((!GetWorksheet()->GetEvaluationQueue().Empty()) || (m_session->m_maximaBusy) ||
       (GetWorksheet()->QuestionPending()))
-    m_configCommands += command;
+    m_session->m_configCommands += command;
   else
     m_evaluator.SendMaxima(std::move(command));
 }
 
 void wxMaxima::VarReadEvent(wxCommandEvent &WXUNUSED(event)) {
   if(m_variablesPane)
-    m_varNamesToQuery = m_variablesPane->GetEscapedVarnames();
+    m_session->m_varNamesToQuery = m_variablesPane->GetEscapedVarnames();
   m_evaluator.QueryVariableValue();
 }
 

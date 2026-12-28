@@ -109,6 +109,10 @@ as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
 
 ### Evaluation (`MaximaEvaluator`)
 
+**Moved into `WorksheetSession`** (step 3, second cluster), except
+`m_fastResponseTimer` and `m_evaluator` itself, which still need the frame as
+their event handler. `MaximaOutputAppender` now gets the session as well.
+
 | Member | What it is |
 |---|---|
 | `m_configCommands` (30) | commands still to send |

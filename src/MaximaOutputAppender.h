@@ -38,11 +38,13 @@
 #include "cells/Cell.h" // CellType
 
 class wxMaxima;
+class WorksheetSession;
 class TextCell;
 
 class MaximaOutputAppender {
 public:
-  explicit MaximaOutputAppender(wxMaxima &wxm) : m_wxMaxima(wxm) {}
+  MaximaOutputAppender(wxMaxima &wxm, WorksheetSession &session)
+    : m_wxMaxima(wxm), m_session(session) {}
 
   //! Options controlling how an appended cell is laid out. A bit set.
   enum AppendOpt {
@@ -83,6 +85,8 @@ private:
   //! The wxMaxima frame whose services the appenders drive. Not owned; the
   //! frame owns this object.
   wxMaxima &m_wxMaxima;
+  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
+  WorksheetSession &m_session;
 };
 
 #endif // MAXIMAOUTPUTAPPENDER_H

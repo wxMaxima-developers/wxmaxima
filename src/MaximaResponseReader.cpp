@@ -266,7 +266,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
     start = 0;
   m_wxMaxima.m_evaluator.FirstOutput();
 
-  m_wxMaxima.m_maximaBusy = false;
+  m_session.m_maximaBusy = false;
 
   // Wait for a line maxima informs us about it's process id in.
   int s = m_session.m_firstPromptBuffer.Find(wxS("pid="));
@@ -304,7 +304,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
 
   m_session.m_firstPromptBuffer.Clear();
 
-  if (m_wxMaxima.m_evalOnStartup)
+  if (m_session.m_evalOnStartup)
     // A batch run is waiting for exactly this prompt before it hands Maxima
     // the document: wxMaxima::OnIdle() declined to do so while m_first was
     // still set. That code only runs while the queue-length display flag is
@@ -556,7 +556,7 @@ void MaximaResponseReader::ReadAsyncOutput(const wxString &data) {
 }
 
 void MaximaResponseReader::ReadPrompt(const wxString &data) {
-  m_wxMaxima.m_evalOnStartup = false;
+  m_session.m_evalOnStartup = false;
   if(!m_wxMaxima.GetWorksheet())
     return;
 
@@ -564,10 +564,10 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
 
   // Assume we don't have a question prompt
   m_wxMaxima.GetWorksheet()->QuestionPending(false);
-  m_wxMaxima.m_ready = true;
+  m_session.m_ready = true;
 
   wxLogMessage(_("Got a new input prompt!"));
-  m_wxMaxima.m_maximaBusy = false;
+  m_session.m_maximaBusy = false;
   m_session.m_bytesFromMaxima = 0;
 
   // Maxima::ProcessData only fires an XML_PROMPT event once it has a complete
@@ -617,11 +617,11 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
     // And we can remove one command from the evaluation queue.
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
 
-    m_wxMaxima.m_lastPrompt = label;
+    m_session.m_lastPrompt = label;
     // remove the event maxima has just processed from the evaluation queue
     // if we remove a command from the evaluation queue the next output line
     // will be the first from the next command.
-    m_wxMaxima.m_outputCellsFromCurrentCommand = 0;
+    m_session.m_outputCellsFromCurrentCommand = 0;
     if (m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty()) { // queue empty.
       // NOTE: exit-on-error is deliberately NOT disarmed here. The queue can
       // legitimately go empty more than once during a single, uninterrupted
@@ -638,7 +638,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       // well before the point that actually hung). The real "clean batch run
       // is done" disarm point is wxMaxima::OnIdle(), which additionally
       // requires m_fileToOpen and m_evalOnStartup to have settled.
-      if (m_wxMaxima.m_maximaError)
+      if (m_session.m_maximaError)
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
       else
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
@@ -658,7 +658,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       // Now that maxima is idle we can ask for the contents of its variables
       m_wxMaxima.m_evaluator.QueryVariableValue();
     } else { // we don't have an empty queue
-      m_wxMaxima.m_ready = false;
+      m_session.m_ready = false;
       m_wxMaxima.GetWorksheet()->RequestRedraw();
       m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::sending);
@@ -676,7 +676,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
     m_wxMaxima.GetWorksheet()->QuestionPending(true);
     // If the user answers a question additional output might be required even
     // if the question has been preceded by many lines.
-    m_wxMaxima.m_outputCellsFromCurrentCommand = 0;
+    m_session.m_outputCellsFromCurrentCommand = 0;
 
     // The question label must reach the output list BEFORE OpenQuestionCaret
     // appends the answer EditorCell to the same list - the other way around
@@ -692,7 +692,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
     // hang in #2183 (openMacFiles/tutorial_10Minutes/testbench_simple.wxmx
     // all provoke a Maxima question deep in a large worksheet). Log clearly
     // and exit with an error status instead of stalling.
-    if (m_wxMaxima.m_exitAfterEval && !autoAnswer) {
+    if (m_session.m_exitAfterEval && !autoAnswer) {
       wxLogMessage(_("Batch mode: Maxima asked a question with no scripted "
                      "answer available (\"%s\"). Halting, as documented for "
                      "--batch (exit code %d)."),
@@ -1160,7 +1160,7 @@ void MaximaResponseReader::VariableActionWxLoadFileName(const wxString &value) {
   m_wxMaxima.m_recentPackages.AddDocument(value);
   m_wxMaxima.UpdateRecentDocuments();
   wxLogMessage(_("Maxima has loaded the file %s."), value);
-  m_wxMaxima.m_updateAutocompletion = true;
+  m_session.m_updateAutocompletion = true;
 }
 
 void MaximaResponseReader::VariableActionEngineeringFormat(const wxString &value) {

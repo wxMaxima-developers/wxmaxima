@@ -39,7 +39,7 @@
 #include <memory>
 
 void MaximaEvaluator::FirstOutput() {
-  m_wxMaxima.m_lastPrompt = wxS("(%i1) ");
+  m_session.m_lastPrompt = wxS("(%i1) ");
   if(m_wxMaxima.GetWorksheet())
     m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
 }
@@ -57,7 +57,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
     if ((m_wxMaxima.m_xmlInspector) && (m_wxMaxima.IsPaneDisplayed(EventIDs::menu_pane_xmlInspector)))
       m_wxMaxima.m_xmlInspector->Add_ToMaxima(s);
 
-    m_wxMaxima.m_dispReadOut = false;
+    m_session.m_dispReadOut = false;
 
     if (addToHistory)
       m_wxMaxima.AddToHistory(s);
@@ -109,10 +109,10 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       // never get an answer that changes the status again.
       if (m_wxMaxima.GetWorksheet() && (m_wxMaxima.GetWorksheet()->GetWorkingGroup())) {
         if (!background)
-          m_wxMaxima.m_maximaError = false;
+          m_session.m_maximaError = false;
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
       } else {
-        if (m_wxMaxima.m_maximaError && background)
+        if (m_session.m_maximaError && background)
           m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
         else
           m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
@@ -141,7 +141,7 @@ bool MaximaEvaluator::QueryVariableValue() {
   if (m_wxMaxima.GetWorksheet() && (!m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty()))
     return false;
 
-  if (m_wxMaxima.m_maximaBusy)
+  if (m_session.m_maximaBusy)
     return false;
 
   if (m_wxMaxima.m_configuration.InLispMode())
@@ -150,22 +150,22 @@ bool MaximaEvaluator::QueryVariableValue() {
   if (m_wxMaxima.GetWorksheet() && (m_wxMaxima.GetWorksheet()->QuestionPending()))
     return false;
 
-  if (m_wxMaxima.m_varNamesToQuery.size() > 0) {
+  if (m_session.m_varNamesToQuery.size() > 0) {
     SendMaxima(wxS(":lisp-quiet (wx-query-variable ") +
                // The name may come from the worksheet file or an AI client.
-               wxm::LispStringExpression(m_wxMaxima.m_varNamesToQuery.back()) +
+               wxm::LispStringExpression(m_session.m_varNamesToQuery.back()) +
                wxS(")\n"), false, true);
-    m_wxMaxima.m_varNamesToQuery.pop_back();
+    m_session.m_varNamesToQuery.pop_back();
     return true;
   } else {
-    if (m_wxMaxima.m_readMaximaVariables) {
+    if (m_session.m_readMaximaVariables) {
       SendMaxima(wxS(":lisp-quiet (wx-print-gui-variables)\n"), false, true);
-      m_wxMaxima.m_readMaximaVariables = false;
+      m_session.m_readMaximaVariables = false;
     } else
       {
-        if(m_wxMaxima.m_updateAutocompletion)
+        if(m_session.m_updateAutocompletion)
           SendMaxima(wxS(":lisp-quiet (wxPrint_autocompletesymbols)\n"), false, true);
-        m_wxMaxima.m_updateAutocompletion = false;
+        m_session.m_updateAutocompletion = false;
       }
     if (m_wxMaxima.GetWorksheet() && (m_wxMaxima.m_variablesPane) &&
         (m_wxMaxima.m_variablesPane->GetEscapedVarnames().size() != 0))
@@ -178,16 +178,16 @@ bool MaximaEvaluator::QueryVariableValue() {
 bool MaximaEvaluator::AbortOnError() {
   // Maxima encountered an error.
   // The question is now if we want to try to send it something new to evaluate.
-  m_wxMaxima.m_maximaError = true;
+  m_session.m_maximaError = true;
   // Whether this is a --batch run, asked before the code below leaves batch
   // mode.
-  const bool batchRun = m_wxMaxima.m_exitAfterEval;
+  const bool batchRun = m_session.m_exitAfterEval;
 
   // An error normally drops a batch session into interactive use, so we leave
   // batch mode (m_wxMaxima.ExitAfterEval(false)) to re-enable the interactive-only work
   // (help anchors, autocomplete, ...). But with --exit-on-error we close instead
   // of becoming interactive (see below), so leaving batch mode would only flip
-  // m_wxMaxima.m_exitAfterEval to false and wrongly re-enable all that work -- whose
+  // m_session.m_exitAfterEval to false and wrongly re-enable all that work -- whose
   // background tasks then wedge the shutdown join (the multithreadtest CI hang).
   if (!m_wxMaxima.ExitOnErrorArmed())
     m_wxMaxima.ExitAfterEval(false);
@@ -358,7 +358,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
         // cell. Maxima then read the repeated answer as a statement of its
         // own, whose prompt made the queue skip a statement that was never
         // sent.
-        m_wxMaxima.m_maximaBusy = true;
+        m_session.m_maximaBusy = true;
         m_wxMaxima.GetWorksheet()->QuestionAnswered();
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
         m_wxMaxima.GetWorksheet()->SetHCaret(cell);
@@ -381,7 +381,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   if(!m_wxMaxima.GetWorksheet())
     return;
   // If evaluation is already running we don't have anything to do
-  if (m_wxMaxima.m_maximaBusy)
+  if (m_session.m_maximaBusy)
     {
       wxLogMessage(_("Not triggering evaluation as maxima is still busy!"));
       return;
@@ -407,7 +407,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   if (!tmp) {
     wxLogMessage(_("Evaluation ended, since evaluation queue is empty."));
     // Maxima is no more busy.
-    if (m_wxMaxima.m_maximaError)
+    if (m_session.m_maximaError)
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
     else
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
@@ -425,9 +425,9 @@ void MaximaEvaluator::TriggerEvaluation() {
     if ((m_wxMaxima.m_configuration.NotifyIfIdle()) && (m_wxMaxima.GetWorksheet()->GetTree() != nullptr))
       m_wxMaxima.GetWorksheet()->SetNotification(_("Maxima has finished calculating."));
 
-    if (m_wxMaxima.m_configCommands != wxEmptyString)
-      SendMaxima(m_wxMaxima.m_configCommands, false, true);
-    m_wxMaxima.m_configCommands.Clear();
+    if (m_session.m_configCommands != wxEmptyString)
+      SendMaxima(m_session.m_configCommands, false, true);
+    m_session.m_configCommands.Clear();
     QueryVariableValue();
     return; // empty queue
   }
@@ -453,7 +453,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   // mismatch is ordinary and expected -- a user editing a cell before its
   // turn comes up -- so it is intentionally not checked there; whatever the
   // cell now reads is simply what gets evaluated, same as always.
-  if (m_wxMaxima.m_exitAfterEval &&
+  if (m_session.m_exitAfterEval &&
       m_wxMaxima.GetWorksheet()->GetEvaluationQueue().HasIntegrityFailure()) {
     auto &evaluationQueue = m_wxMaxima.GetWorksheet()->GetEvaluationQueue();
     m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
@@ -519,7 +519,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     m_wxMaxima.GetWorksheet()->RequestRedraw(tmp);
   }
   wxString text = m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetCommand();
-  m_wxMaxima.m_commandIndex = m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetIndex();
+  m_session.m_commandIndex = m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetIndex();
   StartCommand(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetCommandStart());
   if ((text != wxEmptyString) && (text != wxS(";")) && (text != wxS("$"))) {
     std::size_t index;
@@ -544,31 +544,31 @@ void MaximaEvaluator::TriggerEvaluation() {
       // Highlight the statement that is about to be evaluated. The mark
       // disappears by itself once the working group is reset.
       if (tmp->GetEditable() && (m_commandStart >= 0) &&
-          (m_wxMaxima.m_commandIndex > m_commandStart))
+          (m_session.m_commandIndex > m_commandStart))
         m_wxMaxima.GetWorksheet()->GetDocumentCellPointers().SetEvaluatingStatement(
           tmp->GetEditable(), static_cast<std::size_t>(m_commandStart),
-          static_cast<std::size_t>(m_wxMaxima.m_commandIndex),
+          static_cast<std::size_t>(m_session.m_commandIndex),
           tmp->GetEditable()->GetValue());
-      tmp->GetPrompt()->SetValue(m_wxMaxima.m_lastPrompt);
+      tmp->GetPrompt()->SetValue(m_session.m_lastPrompt);
       tmp->ResetSize();
 
       wxLogMessage(_("Sending a new command to Maxima."));
       // Freshly computed right before every command, not just cached in
       // ConfigChanged(): the worksheet may have been resized, or its font
       // size changed, since the last cell was evaluated.
-      m_wxMaxima.m_configCommands += LinelConfigCommand();
+      m_session.m_configCommands += LinelConfigCommand();
       // Tell Maxima which cell these commands come from, so that a
       // background job started by them can name this cell when its output
       // eventually arrives -- by which time this cell will no longer be the
       // current one. No-op (an empty string) whenever Maxima already knows.
-      m_wxMaxima.m_configCommands += CellIdConfigCommand(tmp);
+      m_session.m_configCommands += CellIdConfigCommand(tmp);
       // Only send the config commands if they are not blank: an all-whitespace
       // (or empty) send results in a bare newline being transmitted, which a
       // normal maxima prompt ignores - but the maxima debugger prompt (dbm:N)
       // interprets an empty line as "repeat the last command", which e.g.
       // makes ":h" followed by ":continue" show the help text twice.
-      if (!MaximaProtocol::CommandIsBlank(m_wxMaxima.m_configCommands))
-        SendMaxima(m_wxMaxima.m_configCommands);
+      if (!MaximaProtocol::CommandIsBlank(m_session.m_configCommands))
+        SendMaxima(m_session.m_configCommands);
       SendMaxima(text, true);
       // Starts the "how long has Maxima been working on this specific
       // command" clock the MCP evaluation_status tool reports -- right here,
@@ -577,14 +577,14 @@ void MaximaEvaluator::TriggerEvaluation() {
       // comment for why it isn't started when the command is merely
       // tokenized).
       m_wxMaxima.GetWorksheet()->GetEvaluationQueue().MarkCommandSent();
-      m_wxMaxima.m_maximaBusy = true;
+      m_session.m_maximaBusy = true;
       // Now that we have sent a command we need to query all variable values
       // anew
       if(m_wxMaxima.m_variablesPane)
-        m_wxMaxima.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
+        m_session.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
       // And the gui is interested in a few variable names
-      m_wxMaxima.m_readMaximaVariables = true;
-      m_wxMaxima.m_configCommands.Clear();
+      m_session.m_readMaximaVariables = true;
+      m_session.m_configCommands.Clear();
 
       m_wxMaxima.EvaluationQueueLength(
                             m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
@@ -618,7 +618,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       // index counts the characters of the command, which needn't start
       // where the cell does (GH #289): convert it to a position in the cell.
       const wxString cellText = tmp->GetEditable()->ToString(true);
-      const long statementEnd = m_wxMaxima.m_commandIndex;
+      const long statementEnd = m_session.m_commandIndex;
       const long errorPos = EvaluationQueue::CommandPositionInCell(
         cellText, m_commandStart, statementEnd, index,
         &m_wxMaxima.m_configuration);
@@ -632,7 +632,7 @@ void MaximaEvaluator::TriggerEvaluation() {
                                            static_cast<std::size_t>(errorPos));
       }
       tmp->GetEditable()->SetCaretPosition(errorPos);
-      tmp->GetEditable()->SetErrorIndex((m_wxMaxima.m_commandIndex = errorPos) - 1);
+      tmp->GetEditable()->SetErrorIndex((m_session.m_commandIndex = errorPos) - 1);
 
       if (m_wxMaxima.GetWorksheet()->FollowEvaluation())
         m_wxMaxima.GetWorksheet()->SetSelection(nullptr);
@@ -642,7 +642,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       // AbortOnError() empties the evaluation queue if that is what the user
       // wants. If it isn't, only the command that can't be sent is skipped.
       if (!AbortOnError()) {
-        m_wxMaxima.m_outputCellsFromCurrentCommand = 0;
+        m_session.m_outputCellsFromCurrentCommand = 0;
         m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
         TriggerEvaluation();
       }
@@ -650,7 +650,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     }
   } else {
     wxLogMessage(_("Empty command => re-triggering evaluation"));
-    m_wxMaxima.m_outputCellsFromCurrentCommand = 0;
+    m_session.m_outputCellsFromCurrentCommand = 0;
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
     TriggerEvaluation();
   }
@@ -677,7 +677,7 @@ void MaximaEvaluator::MarkErrorStatement(GroupCell *cell) {
     return;
   if (m_errorGroup.get() == cell)
     return;
-  const long end = m_wxMaxima.m_commandIndex;
+  const long end = m_session.m_commandIndex;
   if ((m_commandStart < 0) || (end <= m_commandStart))
     return;
   m_errorGroup = cell;
@@ -693,7 +693,7 @@ void MaximaEvaluator::MarkSyntaxErrorSpot() {
   EditorCell *editor = m_errorGroup->GetEditable();
   if (editor == nullptr)
     return;
-  const long end = m_wxMaxima.m_commandIndex;
+  const long end = m_session.m_commandIndex;
   const auto spot = wxm::LocateSyntaxError(
     m_commandOutput, editor->ToString(true),
     wxm::TextRange{static_cast<std::size_t>(m_commandStart),
@@ -773,7 +773,7 @@ wxString MaximaEvaluator::LinelConfigCommand() const {
 
 void MaximaEvaluator::SetupVariables() {
   wxLogMessage(_("Sending maxima the info how to express 2d maths as XML"));
-  if (m_wxMaxima.m_exitAfterEval) {
+  if (m_session.m_exitAfterEval) {
     SendMaxima(":lisp-quiet (defvar *wx-defer-queries* t)\n");
   }
   wxMathML wxmathml(&m_wxMaxima.m_configuration);

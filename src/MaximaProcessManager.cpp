@@ -405,7 +405,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       // sbcl's low-level debugger reads its input from here.
       m_session.m_maximaStdin = m_session.m_maximaProcess->GetOutputStream();
       m_session.m_inLDB = false;
-      m_wxMaxima.m_lastPrompt = wxS("(%i1) ");
+      m_session.m_lastPrompt = wxS("(%i1) ");
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::wait_for_start);
       // Warn the user (GH #1182) if the process we just spawned is still
       // alive but never connects back to us within a few seconds.
@@ -456,12 +456,12 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   if(m_wxMaxima.GetWorksheet() && (m_wxMaxima.m_variablesPane))
     {
       m_wxMaxima.m_variablesPane->ResetValues();
-      m_wxMaxima.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
+      m_session.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
     }
-  m_wxMaxima.m_configCommands.Clear();
+  m_session.m_configCommands.Clear();
   // The new maxima process will be in its initial condition => mark it as such.
   m_session.m_hasEvaluatedCells = false;
-  m_wxMaxima.m_maximaError = false;
+  m_session.m_maximaError = false;
 
   if(m_wxMaxima.GetWorksheet())
     {
@@ -1192,13 +1192,13 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
   if (gnuplotMessage.Contains(wxS("pngcairo"))) {
     wxLogMessage(_("Using gnuplot's pngcairo driver for embedded plots"));
     if (!m_wxMaxima.m_configuration.UsePngCairo())
-      m_wxMaxima.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo t)\n");
+      m_session.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo t)\n");
     m_wxMaxima.m_configuration.UsePngCairo(true);
   } else {
     wxLogMessage(_("Using gnuplot's antialiassing-less png driver for embedded "
                    "plots as pngcairo could not be found"));
     if (m_wxMaxima.m_configuration.UsePngCairo())
-      m_wxMaxima.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
+      m_session.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
     m_wxMaxima.m_configuration.UsePngCairo(false);
   }
   m_wxMaxima.m_gnuplotTerminalQueryProcess->CloseOutput();
