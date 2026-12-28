@@ -297,6 +297,9 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>wxMaximaManualLoc
 const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> () const</td></tr>
 <tr class="memdesc:a139edd5b0ccf496ac7f17f3d54d15821"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of this window's worksheet (GH #2883, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>) <br /></td></tr>
 <tr class="separator:a139edd5b0ccf496ac7f17f3d54d15821"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9">CurrentSession</a> ()</td></tr>
+<tr class="memdesc:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of the worksheet the user is looking at.  <br /></td></tr>
+<tr class="separator:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fa9a081a2f10df7c5914a431418f146"><td class="memItemLeft" align="right" valign="top"><a id="a5fa9a081a2f10df7c5914a431418f146" name="a5fa9a081a2f10df7c5914a431418f146"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>DoGetBestClientSize</b> () const override</td></tr>
 <tr class="memdesc:a5fa9a081a2f10df7c5914a431418f146"><td class="mdescLeft">&#160;</td><td class="mdescRight">The default size for the window. <br /></td></tr>
@@ -554,6 +557,34 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 
 <p>Gives the menu entries the keyboard shortcuts the user chose (GH #490). </p>
 <p>Also rebuilds the frame's accelerator table without the key combinations the user gave a menu entry, so a user's shortcut always wins. Call again after the configuration has changed. </p>
+
+</div>
+</div>
+<a id="a8c8ed6b81ccb0a3d4b5b623df801e1a9" name="a8c8ed6b81ccb0a3d4b5b623df801e1a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c8ed6b81ccb0a3d4b5b623df801e1a9">&#9670;&#160;</a></span>CurrentSession()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp; wxMaximaFrame::CurrentSession </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The session of the worksheet the user is looking at. </p>
+<p>What a command meant for "this worksheet" (Interrupt, Evaluate, ...) has to act on. Today a window has exactly one worksheet, so this is <a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">Session()</a>; once a window can hold several (tabs, GH #2883) it is the one in front, while <a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">Session()</a> call sites still name a session of their own. Look it up when the command arrives, never keep the result. </p>
 
 </div>
 </div>

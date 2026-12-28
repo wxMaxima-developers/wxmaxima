@@ -519,8 +519,15 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnReplaceAll</b> (wxF
 <tr class="memitem:a38d67d29e2a899451459d93e7714b9e2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a38d67d29e2a899451459d93e7714b9e2">AddDrawParameter</a> (wxString cmd, int dimensionsOfNewDrawCommand=2)</td></tr>
 <tr class="memdesc:a38d67d29e2a899451459d93e7714b9e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a parameter to a draw command.  <br /></td></tr>
 <tr class="separator:a38d67d29e2a899451459d93e7714b9e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4dfc9339e684b4d9a6fe4b5a9e810871"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a4dfc9339e684b4d9a6fe4b5a9e810871">VarReadEvent</a> (wxCommandEvent &amp;event)</td></tr>
-<tr class="memdesc:a4dfc9339e684b4d9a6fe4b5a9e810871"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spawn the "configure" menu.  <br /></td></tr>
+<tr class="memitem:a99d18c0fa159691b15dc1a46a9a6afea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a99d18c0fa159691b15dc1a46a9a6afea">OnInterruptCurrentSession</a> (wxCommandEvent &amp;event)</td></tr>
+<tr class="memdesc:a99d18c0fa159691b15dc1a46a9a6afea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spawn the "configure" menu.  <br /></td></tr>
+<tr class="separator:a99d18c0fa159691b15dc1a46a9a6afea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af745078bbcd1abc483d68c4183697ad0"><td class="memItemLeft" align="right" valign="top"><a id="af745078bbcd1abc483d68c4183697ad0" name="af745078bbcd1abc483d68c4183697ad0"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>OnEvaluateCurrentSession</b> (wxCommandEvent &amp;event)</td></tr>
+<tr class="memdesc:af745078bbcd1abc483d68c4183697ad0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Menu "Evaluate": evaluates in <a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9" title="The session of the worksheet the user is looking at.">CurrentSession()</a> <br /></td></tr>
+<tr class="separator:af745078bbcd1abc483d68c4183697ad0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4dfc9339e684b4d9a6fe4b5a9e810871"><td class="memItemLeft" align="right" valign="top"><a id="a4dfc9339e684b4d9a6fe4b5a9e810871" name="a4dfc9339e684b4d9a6fe4b5a9e810871"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>VarReadEvent</b> (wxCommandEvent &amp;event)</td></tr>
 <tr class="separator:a4dfc9339e684b4d9a6fe4b5a9e810871"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e85cffaff14de4595889f050473c5e9"><td class="memItemLeft" align="right" valign="top"><a id="a8e85cffaff14de4595889f050473c5e9" name="a8e85cffaff14de4595889f050473c5e9"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>VarAddAllEvent</b> (wxCommandEvent &amp;event)</td></tr>
@@ -674,6 +681,9 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>wxMaximaManualLoc
 const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> () const</td></tr>
 <tr class="memdesc:a139edd5b0ccf496ac7f17f3d54d15821"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of this window's worksheet (GH #2883, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>) <br /></td></tr>
 <tr class="separator:a139edd5b0ccf496ac7f17f3d54d15821"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9">CurrentSession</a> ()</td></tr>
+<tr class="memdesc:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of the worksheet the user is looking at.  <br /></td></tr>
+<tr class="separator:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fa9a081a2f10df7c5914a431418f146"><td class="memItemLeft" align="right" valign="top"><a id="a5fa9a081a2f10df7c5914a431418f146" name="a5fa9a081a2f10df7c5914a431418f146"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>DoGetBestClientSize</b> () const override</td></tr>
 <tr class="memdesc:a5fa9a081a2f10df7c5914a431418f146"><td class="mdescLeft">&#160;</td><td class="mdescRight">The default size for the window. <br /></td></tr>
@@ -1147,6 +1157,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a8c8ed6b81ccb0a3d4b5b623df801e1a9" name="a8c8ed6b81ccb0a3d4b5b623df801e1a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c8ed6b81ccb0a3d4b5b623df801e1a9">&#9670;&#160;</a></span>CurrentSession()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp; wxMaximaFrame::CurrentSession </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The session of the worksheet the user is looking at. </p>
+<p>What a command meant for "this worksheet" (Interrupt, Evaluate, ...) has to act on. Today a window has exactly one worksheet, so this is <a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">Session()</a>; once a window can hold several (tabs, GH #2883) it is the one in front, while <a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">Session()</a> call sites still name a session of their own. Look it up when the command arrives, never keep the result. </p>
 
 </div>
 </div>
@@ -1895,6 +1933,36 @@ Idle event</h2>
 
 </div>
 </div>
+<a id="a99d18c0fa159691b15dc1a46a9a6afea" name="a99d18c0fa159691b15dc1a46a9a6afea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99d18c0fa159691b15dc1a46a9a6afea">&#9670;&#160;</a></span>OnInterruptCurrentSession()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::OnInterruptCurrentSession </td>
+          <td>(</td>
+          <td class="paramtype">wxCommandEvent &amp;&#160;</td>
+          <td class="paramname"><em>event</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Spawn the "configure" menu. </p>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000016">Todo:</a></b></dt><dd>Inform maxima about the new default plot window size. </dd></dl>
+<p>Trigger reading all variables from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> that are shown in the Variables sidebar Menu/toolbar "Interrupt": interrupts the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> of <a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9" title="The session of the worksheet the user is looking at.">CurrentSession()</a> </p>
+
+</div>
+</div>
 <a id="a631676fba885bf2e4ca0e85406532133" name="a631676fba885bf2e4ca0e85406532133"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a631676fba885bf2e4ca0e85406532133">&#9670;&#160;</a></span>ReplaceSuggestion()</h2>
 
@@ -2461,36 +2529,6 @@ Tips and help</h2>
 <hr  />
  <h2><a class="anchor" id="autotoc_md1385"></a>
 Plot Slider</h2>
-
-</div>
-</div>
-<a id="a4dfc9339e684b4d9a6fe4b5a9e810871" name="a4dfc9339e684b4d9a6fe4b5a9e810871"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4dfc9339e684b4d9a6fe4b5a9e810871">&#9670;&#160;</a></span>VarReadEvent()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void wxMaxima::VarReadEvent </td>
-          <td>(</td>
-          <td class="paramtype">wxCommandEvent &amp;&#160;</td>
-          <td class="paramname"><em>event</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Spawn the "configure" menu. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000016">Todo:</a></b></dt><dd>Inform maxima about the new default plot window size. </dd></dl>
-<p>Trigger reading all variables from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> that are shown in the Variables sidebar </p>
 
 </div>
 </div>
