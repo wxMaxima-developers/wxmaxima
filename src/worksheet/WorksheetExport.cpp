@@ -53,6 +53,7 @@
 #include <wx/dcmemory.h>
 #include <wx/file.h>
 #include <wx/filefn.h>
+#include <memory>
 #include <wx/filename.h>
 #include <wx/log.h>
 #include <wx/mstream.h>
@@ -912,14 +913,18 @@ WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
   if (!cells)
     return OutputFileResult::noOutput;
 
+  // The renderers are made on the heap: each carries a copy of the
+  // Configuration, and all four in one stack frame came to ~50 kB, more than
+  // PREfast allows (C6262).
   bool ok = false;
   switch (format) {
   case OutputFileFormat::png:
   case OutputFileFormat::jpeg:
   case OutputFileFormat::bmp:
   case OutputFileFormat::xpm: {
-    BitmapOut bitmap(configuration, std::move(cells), scale);
-    ok = (bitmap.ToFile(file) != wxDefaultSize);
+    auto bitmap =
+      std::make_unique<BitmapOut>(configuration, std::move(cells), scale);
+    ok = (bitmap->ToFile(file) != wxDefaultSize);
     break;
   }
   case OutputFileFormat::svg: {
@@ -927,25 +932,27 @@ WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
     // mustn't be mistaken for the new one.
     if (wxFileExists(file))
       wxRemoveFile(file);
-    const Svgout svg(configuration, std::move(cells), file, scale);
-    ok = svg.IsOk() && wxFileExists(file);
+    const auto svg =
+      std::make_unique<Svgout>(configuration, std::move(cells), file, scale);
+    ok = svg->IsOk() && wxFileExists(file);
     break;
   }
 #if wxUSE_ENH_METAFILE
   case OutputFileFormat::emf: {
     if (wxFileExists(file))
       wxRemoveFile(file);
-    const Emfout emf(configuration, std::move(cells), file);
-    ok = emf.IsOk() && wxFileExists(file);
+    const auto emf =
+      std::make_unique<Emfout>(configuration, std::move(cells), file);
+    ok = emf->IsOk() && wxFileExists(file);
     break;
   }
 #endif
   case OutputFileFormat::pdf: {
-    const Pdfout pdf(configuration, std::move(cells));
-    if (pdf.IsOk()) {
+    const auto pdf = std::make_unique<Pdfout>(configuration, std::move(cells));
+    if (pdf->IsOk()) {
       wxFile out;
       ok = out.Create(file, true) &&
-           out.Write(pdf.GetData().data(), pdf.GetData().size()) &&
+           out.Write(pdf->GetData().data(), pdf->GetData().size()) &&
            out.Close();
     }
     break;
