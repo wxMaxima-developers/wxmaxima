@@ -183,6 +183,7 @@ Maxima process and connection (&lt;tt&gt;MaximaProcessManager&lt;/tt&gt;)</h2>
 </table>
 <h2><a class="anchor" id="autotoc_md95"></a>
 Evaluation (&lt;tt&gt;MaximaEvaluator&lt;/tt&gt;)</h2>
+<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, second cluster), except <code>m_fastResponseTimer</code> and <code>m_evaluator</code> itself, which still need the frame as their event handler. <code><a class="el" href="classMaximaOutputAppender.html">MaximaOutputAppender</a></code> now gets the session as well.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Member   </th><th class="markdownTableHeadNone">What it is    </th></tr>
