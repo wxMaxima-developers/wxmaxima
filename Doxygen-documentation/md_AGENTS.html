@@ -848,10 +848,12 @@ Communication with Maxima</h2>
   because a plain 3-way git merge does not understand PO-file semantics and
   &lt;tt&gt;msgfmt --statistics&lt;/tt&gt; counts cannot tell "reverted to worse text" from
   "line wrapping changed." Compare msgid+msgctxt-keyed, not by line diff.
-  &lt;tt&gt;check_translations_not_wiped.py&lt;/tt&gt; does exactly that against &lt;tt&gt;origin/main&lt;/tt&gt;
-  on every push (wired into &lt;tt&gt;compile_ubuntu.yml&lt;/tt&gt; as its own fast,
-  standalone job, no build dependencies) and fails loudly if any
-  translation would go from non-empty to empty. It catches only "translated text disappeared entirely," not "translation is now provably worse."
+  &lt;tt&gt;check_translations_not_wiped.py&lt;/tt&gt; does exactly that on every push (wired
+  into &lt;tt&gt;compile_ubuntu.yml&lt;/tt&gt; as its own fast, standalone job, no build
+  dependencies) and fails loudly if any translation would go from non-empty
+  to empty. &lt;strong&gt;It compares with the branch's merge base with &lt;tt&gt;main&lt;/tt&gt;, not with
+  &lt;tt&gt;main&lt;/tt&gt; itself&lt;/strong&gt;: the weekly refresh below commits to &lt;tt&gt;main&lt;/tt&gt; directly, and
+  until 2026-12 every branch cut before a refresh went red there ("55 strings would disappear from wxMaxima.pot") without touching a catalogue. It catches only "translated text disappeared entirely," not "translation is now provably worse."
   &lt;strong&gt;It only compares msgids the current &lt;tt&gt;wxMaxima.pot&lt;/tt&gt; still contains.&lt;/strong&gt; A
   string deleted or reworded in the source leaves the template, and
   msgmerge then makes its entry obsolete or reuses the text as a fuzzy

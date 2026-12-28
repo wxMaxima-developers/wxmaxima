@@ -466,7 +466,7 @@ git</h3>
 <p>To compare worksheets side by side instead:</p>
 <div class="fragment"><div class="line">git config --global difftool.wxmxdiff.cmd &#39;wxmxdiff &quot;$LOCAL&quot; &quot;$REMOTE&quot;&#39;</div>
 <div class="line">git difftool -t wxmxdiff -- &#39;*.wxmx&#39;</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md492"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md491"></a>
 Mercurial</h3>
 <p>Mercurial's <code>extdiff</code> extension, which comes with it, can run both. Add to your <code>~/.hgrc</code>:</p>
 <div class="fragment"><div class="line">[extensions]</div>
@@ -477,7 +477,7 @@ Mercurial</h3>
 <div class="line">cmd.wxmtextdiff = wxmaxima</div>
 <div class="line">opts.wxmtextdiff = --textdiff</div>
 </div><!-- fragment --><p>Then <code>hg wxmtextdiff --per-file</code> prints what changed in the worksheets as text, and <code>hg wxmxdiff --per-file</code> shows them side by side. <code>--per-file</code> is needed when more than one file has changed: without it, <code>extdiff</code> hands the program two folders instead of two files.</p>
-<h3><a class="anchor" id="autotoc_md493"></a>
+<h3><a class="anchor" id="autotoc_md492"></a>
 TortoiseSVN and TortoiseGit</h3>
 <p>On Windows, Help &gt; Use as TortoiseSVN/Git diff tool makes <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> the program TortoiseSVN and TortoiseGit use for comparing <code>.wxmx</code> files.</p>
 <h2><a class="anchor" id="autotoc_md494"></a>
