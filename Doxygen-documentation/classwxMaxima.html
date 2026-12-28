@@ -74,7 +74,6 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
-<a href="#pub-attribs">Data Fields</a> &#124;
 <a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -104,13 +103,6 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:ab6afd24efcd1d85c6aac02040adf0a68"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68">TimerIDs</a> { <a class="el" href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a479837052cb219e9f46244eb65a298b2">KEYBOARD_INACTIVITY_TIMER_ID</a>
-, <a class="el" href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a747aeb5e353da593544ddd8c328a7f06">AUTO_SAVE_TIMER_ID</a>
-, <a class="el" href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68af81ee51de171b5f5c7da391081b0c678">MAXIMA_STDOUT_POLL_ID</a>
-, <a class="el" href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68a7f7a482fe180458dd5f52ad010704312">MAXIMA_CONNECT_WATCHDOG_ID</a>
- }</td></tr>
-<tr class="memdesc:ab6afd24efcd1d85c6aac02040adf0a68"><td class="mdescLeft">&#160;</td><td class="mdescRight">An enum of individual IDs for all timers this class handles.  <a href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68">More...</a><br /></td></tr>
-<tr class="separator:ab6afd24efcd1d85c6aac02040adf0a68"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a95a985202220a6392975ffe21c92cafa"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafa">ExitCode</a> : int { <br />
 &#160;&#160;<a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa4d7daa8c47689231a4e7d651c7558e37">EXIT_MAXIMA_ERROR</a> = 90
 , <a class="el" href="classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa79ef44494781ef42edac4a6309bf3071">EXIT_UNANSWERED_QUESTION</a> = 91
@@ -141,10 +133,17 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>EscapeFilenameFor
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnSysColourChanged</b> (wxSysColourChangedEvent &amp;event)</td></tr>
 <tr class="memdesc:a14c6769e34d09b9d289f304d0d1dde3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The OS switched between light and dark: let a worksheet that follows it follow (GH #2826). <br /></td></tr>
 <tr class="separator:a14c6769e34d09b9d289f304d0d1dde3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9b95a0c3d855f1a45bd2cff7e6edf7fe"><td class="memItemLeft" align="right" valign="top"><a id="a9b95a0c3d855f1a45bd2cff7e6edf7fe" name="a9b95a0c3d855f1a45bd2cff7e6edf7fe"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>OnTimerEvent</b> (wxTimerEvent &amp;event)</td></tr>
-<tr class="memdesc:a9b95a0c3d855f1a45bd2cff7e6edf7fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is triggered when a timer this class is responsible for requires. <br /></td></tr>
-<tr class="separator:a9b95a0c3d855f1a45bd2cff7e6edf7fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41bff6f2f822e6c75046e42703b4002f"><td class="memItemLeft" align="right" valign="top"><a id="a41bff6f2f822e6c75046e42703b4002f" name="a41bff6f2f822e6c75046e42703b4002f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMaximaStdoutPoll</b> ()</td></tr>
+<tr class="memdesc:a41bff6f2f822e6c75046e42703b4002f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> wrote to stderr and show its CPU load, while it works. <br /></td></tr>
+<tr class="separator:a41bff6f2f822e6c75046e42703b4002f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2eb68718023028d77184a4859ca7fe86"><td class="memItemLeft" align="right" valign="top"><a id="a2eb68718023028d77184a4859ca7fe86" name="a2eb68718023028d77184a4859ca7fe86"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMaximaConnectWatchdog</b> ()</td></tr>
+<tr class="memdesc:a2eb68718023028d77184a4859ca7fe86"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was started a few seconds ago: warn if it hasn't connected yet. <br /></td></tr>
+<tr class="separator:a2eb68718023028d77184a4859ca7fe86"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a88c67426d1692289627e3ba6fc47e924"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a88c67426d1692289627e3ba6fc47e924">OnAutoSaveTimer</a> ()</td></tr>
+<tr class="memdesc:a88c67426d1692289627e3ba6fc47e924"><td class="mdescLeft">&#160;</td><td class="mdescRight">The autosave interval or the keyboard-inactivity time has passed.  <br /></td></tr>
+<tr class="separator:a88c67426d1692289627e3ba6fc47e924"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a19ab7d30da525d3d704cce97fa9cae75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a19ab7d30da525d3d704cce97fa9cae75">ShowTip</a> (bool force)</td></tr>
 <tr class="separator:a19ab7d30da525d3d704cce97fa9cae75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a424f91348d992b5d78cef4150c4eb341"><td class="memItemLeft" align="right" valign="top"><a id="a424f91348d992b5d78cef4150c4eb341" name="a424f91348d992b5d78cef4150c4eb341"></a>
@@ -365,16 +364,6 @@ static int&#160;</td><td class="memItemRight" valign="bottom"><b>GetExitCode</b>
 <tr class="memitem:a26a749ee8a2ebb3ceb830ffddee88e2b"><td class="memItemLeft" align="right" valign="top"><a id="a26a749ee8a2ebb3ceb830ffddee88e2b" name="a26a749ee8a2ebb3ceb830ffddee88e2b"></a>
 static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>CountWindows</b> ()</td></tr>
 <tr class="separator:a26a749ee8a2ebb3ceb830ffddee88e2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Data Fields</h2></td></tr>
-<tr class="memitem:a53cec59ccdca65b3f4e629df76db0e01"><td class="memItemLeft" align="right" valign="top"><a id="a53cec59ccdca65b3f4e629df76db0e01" name="a53cec59ccdca65b3f4e629df76db0e01"></a>
-wxTimer&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaStdoutPollTimer</b></td></tr>
-<tr class="memdesc:a53cec59ccdca65b3f4e629df76db0e01"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> timer that polls for output from the maxima process. <br /></td></tr>
-<tr class="separator:a53cec59ccdca65b3f4e629df76db0e01"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af2f87fb130139f85dc4fef01f7d9707c"><td class="memItemLeft" align="right" valign="top">wxTimer&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#af2f87fb130139f85dc4fef01f7d9707c">m_maximaConnectWatchdogTimer</a></td></tr>
-<tr class="memdesc:af2f87fb130139f85dc4fef01f7d9707c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fires once, a few seconds after <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s process is started.  <br /></td></tr>
-<tr class="separator:af2f87fb130139f85dc4fef01f7d9707c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -1047,32 +1036,6 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 <tr><td class="fieldname"><a id="a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9" name="a95a985202220a6392975ffe21c92cafaabca9bb16ea591421e982745023c690a9"></a>EXIT_SCREENSHOT_FAILED&#160;</td><td class="fielddoc"><p>&ndash;screenshot could not show or save what it was asked for </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a95a985202220a6392975ffe21c92cafaa607d40eb45ef848f0c772ce352465245" name="a95a985202220a6392975ffe21c92cafaa607d40eb45ef848f0c772ce352465245"></a>EXIT_EXPORT_FAILED&#160;</td><td class="fielddoc"><p>An &ndash;export file could not be written, or its format is unknown. </p>
-</td></tr>
-</table>
-
-</div>
-</div>
-<a id="ab6afd24efcd1d85c6aac02040adf0a68" name="ab6afd24efcd1d85c6aac02040adf0a68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab6afd24efcd1d85c6aac02040adf0a68">&#9670;&#160;</a></span>TimerIDs</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum <a class="el" href="classwxMaxima.html#ab6afd24efcd1d85c6aac02040adf0a68">wxMaxima::TimerIDs</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>An enum of individual IDs for all timers this class handles. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ab6afd24efcd1d85c6aac02040adf0a68a479837052cb219e9f46244eb65a298b2" name="ab6afd24efcd1d85c6aac02040adf0a68a479837052cb219e9f46244eb65a298b2"></a>KEYBOARD_INACTIVITY_TIMER_ID&#160;</td><td class="fielddoc"><p>The keyboard was inactive long enough that we can attempt an auto-save. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ab6afd24efcd1d85c6aac02040adf0a68a747aeb5e353da593544ddd8c328a7f06" name="ab6afd24efcd1d85c6aac02040adf0a68a747aeb5e353da593544ddd8c328a7f06"></a>AUTO_SAVE_TIMER_ID&#160;</td><td class="fielddoc"><p>The time between two auto-saves has elapsed. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ab6afd24efcd1d85c6aac02040adf0a68af81ee51de171b5f5c7da391081b0c678" name="ab6afd24efcd1d85c6aac02040adf0a68af81ee51de171b5f5c7da391081b0c678"></a>MAXIMA_STDOUT_POLL_ID&#160;</td><td class="fielddoc"><p>We look if we got new data from maxima's stdout. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ab6afd24efcd1d85c6aac02040adf0a68a7f7a482fe180458dd5f52ad010704312" name="ab6afd24efcd1d85c6aac02040adf0a68a7f7a482fe180458dd5f52ad010704312"></a>MAXIMA_CONNECT_WATCHDOG_ID&#160;</td><td class="fielddoc"><p><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s process was started; has it connected back to us by now? </p>
 </td></tr>
 </table>
 
@@ -1878,6 +1841,26 @@ Menu and button events</h2>
 
 </div>
 </div>
+<a id="a88c67426d1692289627e3ba6fc47e924" name="a88c67426d1692289627e3ba6fc47e924"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88c67426d1692289627e3ba6fc47e924">&#9670;&#160;</a></span>OnAutoSaveTimer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::OnAutoSaveTimer </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The autosave interval or the keyboard-inactivity time has passed. </p>
+<p>Autosaves once both have. </p>
+
+</div>
+</div>
 <a id="a0526c00a10c9ee202d52857da8dd31b4" name="a0526c00a10c9ee202d52857da8dd31b4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0526c00a10c9ee202d52857da8dd31b4">&#9670;&#160;</a></span>OnIdle()</h2>
 
@@ -2514,24 +2497,6 @@ Plot Slider</h2>
 </div>
 </div>
 <h2 class="groupheader">Field Documentation</h2>
-<a id="af2f87fb130139f85dc4fef01f7d9707c" name="af2f87fb130139f85dc4fef01f7d9707c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af2f87fb130139f85dc4fef01f7d9707c">&#9670;&#160;</a></span>m_maximaConnectWatchdogTimer</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">wxTimer wxMaxima::m_maximaConnectWatchdogTimer</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Fires once, a few seconds after <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s process is started. </p>
-<p>If by then the process is still running but has never connected back to us (GH #1182 &ndash; reproducibly hangs at "Maxima started. Waiting for
-connection..." forever on macOS when the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> binary is quarantined by Gatekeeper, since a spawned, non-interactive child process can never answer a security prompt macOS may be silently blocking it on) this warns the user instead of leaving them looking at an unexplained, permanently stuck status message. </p>
-
-</div>
-</div>
 <a id="a0e8eaa35b0984d6d0ccd0ce166552d33" name="a0e8eaa35b0984d6d0ccd0ce166552d33"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0e8eaa35b0984d6d0ccd0ce166552d33">&#9670;&#160;</a></span>m_scheduleUpdateToc</h2>
 
