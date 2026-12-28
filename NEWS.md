@@ -1,5 +1,11 @@
 # Current development version
 
+- New: `wxoutputtofile("file.svg")` writes the output of the cell it runs
+  in into a file -- a formula or a plot as PNG, JPEG, BMP, XPM, SVG, EMF
+  (on Windows) or PDF, chosen by the file's extension, with an optional
+  `scale`. What Maxima can't do on its own: making a picture of its
+  results for a paper or a presentation from within the worksheet.
+
 - The manual points to Michel Gosse's TeXstudio macros, which run
   Maxima from inside a LaTeX document.
 - A build with unit tests compiles wxMaxima's sources once instead of

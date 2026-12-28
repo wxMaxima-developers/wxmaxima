@@ -229,6 +229,17 @@
 ;;   landscape  true for landscape pages (default: the page settings')
 (defun $wxworksheettopdf (filename &rest opts)
   (wxexport-emit "pdf" filename opts))
+;; wxoutputtofile("file.svg" [, scale=...])
+;;   Writes the output the cell that runs it has so far -- everything shown
+;;   above the command, labels included -- into a file. The extension picks
+;;   the format: .png, .jpg, .bmp, .xpm, .svg, .emf (Windows) or .pdf.
+;;   scale  the size factor of a bitmap or SVG (default: the bitmap scale of
+;;          the Export tab for bitmaps, 1 for SVG)
+;;   The request is handled after the output that came before it, since
+;;   wxMaxima reads Maxima's output in order. A plain Maxima, which has no
+;;   wxMaxima to render the output, leaves the command unevaluated.
+(defun $wxoutputtofile (filename &rest opts)
+  (wxexport-emit "output" filename opts))
 
 ;; Muffles compiler-notes where we don't want to drown in debug messages.
 (defmacro no-warning (form)

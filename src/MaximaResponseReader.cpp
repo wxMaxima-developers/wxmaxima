@@ -86,6 +86,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   bool wxmx = false;
   wxString documentclass;
   wxString documentclassOptions;
+  double scale = 0;
   PdfExport::Options pdfOptions;
   for (wxXmlNode *child = root->GetChildren(); child != nullptr;
        child = child->GetNext()) {
@@ -122,6 +123,18 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
         else
           pdfOptions.paper = paper;
       }
+      else if (key == wxS("scale")) {
+        double value = 0;
+        if (content.ToCDouble(&value) && (value > 0) && (value <= 16))
+          scale = value;
+        else
+          m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+            wxString::Format(
+              _("wxoutputtofile: the scale must be a number above 0 and up "
+                "to 16, not \"%s\"; using the default."),
+              content),
+            MC_TYPE_WARNING);
+      }
       else if (key == wxS("landscape"))
         pdfOptions.orientation = (content == wxS("true")) ? wxLANDSCAPE : wxPORTRAIT;
     }
@@ -141,6 +154,8 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
                                     wxmx);
   else if (type == wxS("pdf"))
     m_wxMaxima.ExportWorksheetToPdf(file, pdfOptions);
+  else if (type == wxS("output"))
+    m_wxMaxima.ExportCellOutputToFile(file, scale);
   else
     m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
       wxString::Format(

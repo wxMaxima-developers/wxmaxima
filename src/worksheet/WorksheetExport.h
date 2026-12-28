@@ -169,6 +169,39 @@ wxString SelectionToSelfContainedHTML(GroupCell *startGroup,
   private scratch directory couldn't be created.
 */
 wxString OutputToSelfContainedHTML(Cell *cells, Configuration *configuration);
+//! The file formats OutputToFile() can write, chosen by the file's extension
+enum class OutputFileFormat { unknown, png, jpeg, bmp, xpm, svg, emf, pdf };
+
+/*! The format OutputToFile() writes a file of this name in
+
+  Goes by the extension, ignoring its case: .png, .jpg/.jpeg, .bmp, .xpm,
+  .svg, .emf, .pdf. Returns OutputFileFormat::unknown for anything else, and
+  for .emf/.pdf where this wxMaxima can't write them (EMF only exists on
+  Windows, PDF needs wxPdfDocument): OutputToFile() then writes nothing.
+*/
+OutputFileFormat OutputFileFormatFor(const wxString &file);
+
+//! The extensions OutputFileFormatFor() knows on this build, for messages
+wxString OutputFileExtensions();
+
+//! What OutputToFile() achieved
+enum class OutputFileResult { ok, noOutput, unknownFormat, failed };
+
+/*! Render a cell's whole output, labels included, into a file (wxoutputtofile())
+
+  The output is rendered as "Copy as image"/"Save selection to file" render a
+  selection, with the light style set whatever the worksheet looks like:
+  bitmaps with BitmapOut, SVG with Svgout, EMF with Emfout and PDF with
+  Pdfout (a page cut to the output, the fonts embedded).
+
+  \param group  The cell whose output is written.
+  \param file   The file to (over)write. Its extension decides the format,
+                see OutputFileFormatFor().
+  \param scale  The scale of a bitmap or SVG; ignored for EMF and PDF.
+*/
+OutputFileResult OutputToFile(GroupCell *group, const wxString &file,
+                              double scale,
+                              const Configuration *const *configuration);
 } // namespace WorksheetExport
 
 #endif // WORKSHEETEXPORT_H

@@ -1070,6 +1070,8 @@ comme une formule, et chaque graphique la commande qui l’a créé. Les
 lecteurs d’écran ont besoin de connaître la langue du document pour le
 prononcer, ce à quoi sert l’option `language`.
 
+<div id="wxoutputtofile"></div>
+
 ## Graphiques
 
 La création de courbes (qui repose fondamentalement sur des éléments

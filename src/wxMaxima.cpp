@@ -2725,6 +2725,50 @@ void wxMaxima::ExportWorksheetToPdf(const wxString &filename,
   }
 }
 
+void wxMaxima::ExportCellOutputToFile(const wxString &filename,
+                                      double scale) {
+  Worksheet *const worksheet = GetWorksheet();
+  if (!worksheet)
+    return;
+  // The cell whose command asked for it: Maxima sends the request after
+  // the output of everything that ran before it, and items are handled in
+  // the order they arrive, so that output is in the cell by now.
+  GroupCell *const group = worksheet->GetInsertGroup();
+  StatusExportStart();
+  const auto result = worksheet->ExportOutputToFile(group, filename, scale);
+  switch (result) {
+  case WorksheetExport::OutputFileResult::ok:
+    StatusExportFinished();
+    StatusText(wxString::Format(_("Wrote the output to %s"), filename));
+    return;
+  case WorksheetExport::OutputFileResult::noOutput:
+    StatusExportFailed();
+    m_outputAppender.DoRawConsoleAppend(
+      _("wxoutputtofile: this cell has no output yet. Its output so far is "
+        "what is written: put wxoutputtofile() after the commands whose "
+        "results it should contain, and end those with \";\", not \"$\"."),
+      MC_TYPE_WARNING);
+    return;
+  case WorksheetExport::OutputFileResult::unknownFormat:
+    StatusExportFailed();
+    m_outputAppender.DoRawConsoleAppend(
+      wxString::Format(
+        _("wxoutputtofile: can't tell the format of \"%s\" from its "
+          "extension. Known extensions: %s."),
+        filename, WorksheetExport::OutputFileExtensions()),
+      MC_TYPE_ERROR);
+    break;
+  case WorksheetExport::OutputFileResult::failed:
+    StatusExportFailed();
+    m_outputAppender.DoRawConsoleAppend(
+      wxString::Format(_("wxoutputtofile: could not write \"%s\"."),
+                       filename),
+      MC_TYPE_ERROR);
+    break;
+  }
+  m_evaluator.AbortOnError();
+}
+
 void wxMaxima::ExportWorksheetToTex(const wxString &filename,
                                     const wxString &documentclass,
                                     const wxString &documentclassOptions,

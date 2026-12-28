@@ -1090,9 +1090,16 @@ a local TCP socket.
   translations of the surrounding text don't go fuzzy. When documenting a new
   wxMaxima command, add its anchor there and its name to
   `WxMaximaManualAnchors::Keywords()`; `test_WxMaximaManualAnchors` fails if the
-  two disagree, and also checks the committed English `info/wxmaxima.html`
-  (shipped to builds without pandoc), so regenerate that with the pandoc
-  command in `info/CMakeLists.txt`. Keywords Maxima's manual already documents
+  two disagree, also in every translated `info/wxmaxima.<lang>.md`, which only
+  get the new paragraph at the next translation refresh. So, as the one
+  exception to never editing a translated manual, add just the
+  `<div id="keyword"></div>` line and a blank line to each of them at the
+  matching place: that is what po4a writes for that paragraph anyway, so
+  the refresh leaves it as it is (done so for `wxoutputtofile`). It also
+  checks the committed English `info/wxmaxima.html` (shipped to builds
+  without pandoc), which lags behind the manual: regenerating it all brings
+  in a thousand lines of unrelated drift, so copy just the new section from
+  the build's `info/wxmaxima.html`, renaming its `cbN` code-block ids. Keywords Maxima's manual already documents
   (including `MaximaManual::AnchorAliasses()`, e.g. `wxdraw2d`) stay out of the
   list: Maxima's description of the wrapped command explains the arguments.
   **The test also wants the anchor in every translated `info/wxmaxima.<lang>.md`**,

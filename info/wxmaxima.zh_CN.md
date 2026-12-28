@@ -821,6 +821,8 @@ present as a formula, and each plot the command that created it. Screen
 readers need to know the document's language to pronounce it, which is what
 the `language` option is for.
 
+<div id="wxoutputtofile"></div>
+
 ## 绘图
 
 因为绘图功能与图形密切相关，所以图形用户界面理应为原始程序的绘图功能提供一些扩充内容。

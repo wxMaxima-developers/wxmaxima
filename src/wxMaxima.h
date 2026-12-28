@@ -494,6 +494,14 @@ protected:
   */
   void ExportWorksheetToPdf(const wxString &filename,
                             const PdfExport::Options &options);
+  /*! Write the output the cell being evaluated has so far into a file,
+      for wxoutputtofile()
+
+    \param filename The (absolute) target file; its extension decides the
+                    format (see WorksheetExport::OutputFileFormatFor()).
+    \param scale    The scale of a bitmap or SVG, 0 for the default.
+  */
+  void ExportCellOutputToFile(const wxString &filename, double scale);
 #ifdef __WXMSW__
   //! Register wxMaxima's own path as the .wxmx diff tool for TortoiseSVN/Git.
   void RegisterWxmxDiffTool();

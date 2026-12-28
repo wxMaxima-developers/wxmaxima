@@ -1988,6 +1988,36 @@ screen readers that understand MathML present as a formula, and each
 plot the command that created it. Screen readers need to know the
 document’s language to pronounce it, which is what the
 <code>language</code> option is for.</p>
+<div id="wxoutputtofile">
+
+</div>
+<p><code>wxoutputtofile()</code> writes the output of the cell it runs
+in into a file, as <strong>Edit → Save Selection to Image</strong> does
+with a selection. It is how to make a picture of a formula or a plot
+from within the worksheet, for a paper or a presentation, in a format
+<em>Maxima</em> itself can’t produce:</p>
+<div class="sourceCode" id="cbout1"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cbout1-1"><a href="#cbout1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">integrate</span>(<span class="dv">1</span>/(<span class="dv">1</span>+<span class="cn">x</span>^<span class="dv">3</span>), <span class="cn">x</span>);</span>
+<span id="cbout1-2"><a href="#cbout1-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.svg&quot;</span>)$</span></code></pre></div>
+<div class="sourceCode" id="cbout2"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cbout2-1"><a href="#cbout2-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(<span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>), <span class="cn">x</span>, <span class="dv">0</span>, <span class="dv">2</span>*<span class="va">%pi</span>))$</span>
+<span id="cbout2-2"><a href="#cbout2-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;sine.pdf&quot;</span>)$</span></code></pre></div>
+<p>The file holds everything the cell has output before the command ran,
+labels included: a result that ends in <code>$</code> isn’t shown and so
+isn’t written, either. The file name’s extension decides the format:
+<code>.png</code>, <code>.jpg</code>, <code>.bmp</code> and
+<code>.xpm</code> are bitmaps, <code>.svg</code> and, on Windows,
+<code>.emf</code> are scalable vector graphics, and <code>.pdf</code> is
+a PDF with a page as big as the output, whose fonts are embedded. A
+relative file name is interpreted relative to <em>Maxima</em>’s working
+directory, and a file that already exists is overwritten. The output is
+drawn in the light colours whatever the worksheet looks like, as when
+copying it. The optional <code>scale</code> option makes a bitmap or SVG
+bigger or smaller:</p>
+<div class="sourceCode" id="cbout3"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cbout3-1"><a href="#cbout3-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.png&quot;</span>, <span class="cn">scale</span>=<span class="dv">3</span>)$</span></code></pre></div>
+<p>Without it, bitmaps get the bitmap scale set in the Export tab of the
+configuration dialog.</p>
 <h2 data-number="3.4" id="plotting"><span
 class="header-section-number">3.4</span> Plotting</h2>
 <p>Plotting (having fundamentally to do with graphics) is a place where
