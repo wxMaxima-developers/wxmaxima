@@ -40,7 +40,7 @@
 
 void MaximaEvaluator::FirstOutput() {
   m_session.m_lastPrompt = wxS("(%i1) ");
-  if(m_wxMaxima.GetWorksheet())
+  if(m_session.GetWorksheet())
     m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
 }
 
@@ -51,8 +51,8 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
   std::size_t index;
   wxString parenthesisError = m_wxMaxima.GetUnmatchedParenthesisState(s, index);
   if (parenthesisError.IsEmpty()) {
-    if(m_wxMaxima.GetWorksheet())
-      s = m_wxMaxima.GetWorksheet()->UnicodeToMaxima(s);
+    if(m_session.GetWorksheet())
+      s = m_session.GetWorksheet()->UnicodeToMaxima(s);
 
     if ((m_wxMaxima.m_xmlInspector) && (m_wxMaxima.IsPaneDisplayed(EventIDs::menu_pane_xmlInspector)))
       m_wxMaxima.m_xmlInspector->Add_ToMaxima(s);
@@ -71,14 +71,14 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
     wxStringTokenizer commands(s, wxS(";$"));
     while (commands.HasMoreTokens()) {
       wxString line = commands.GetNextToken();
-      if(m_wxMaxima.GetWorksheet())
+      if(m_session.GetWorksheet())
         {
           if (m_wxMaxima.m_varRegEx.Matches(line))
-            m_wxMaxima.GetWorksheet()->AddSymbol(m_wxMaxima.m_varRegEx.GetMatch(line, 1));
+            m_session.GetWorksheet()->AddSymbol(m_wxMaxima.m_varRegEx.GetMatch(line, 1));
 
           if (m_wxMaxima.m_funRegEx.Matches(line)) {
             wxString funName = m_wxMaxima.m_funRegEx.GetMatch(line, 1);
-            m_wxMaxima.GetWorksheet()->AddSymbol(funName);
+            m_session.GetWorksheet()->AddSymbol(funName);
         /// Create a template from the input
         wxString args = m_wxMaxima.m_funRegEx.GetMatch(line, 2);
         wxStringTokenizer argTokens(args, wxS(","));
@@ -98,7 +98,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
           }
         }
         funName << wxS(")");
-          m_wxMaxima.GetWorksheet()->AddSymbol(funName, AutoComplete::tmplte);
+          m_session.GetWorksheet()->AddSymbol(funName, AutoComplete::tmplte);
 }
       }
     }
@@ -107,7 +107,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       // If there is no working group and we still are trying to send something
       // we are trying to change maxima's settings from the background and might
       // never get an answer that changes the status again.
-      if (m_wxMaxima.GetWorksheet() && (m_wxMaxima.GetWorksheet()->GetWorkingGroup())) {
+      if (m_session.GetWorksheet() && (m_session.GetWorksheet()->GetWorkingGroup())) {
         if (!background)
           m_session.m_maximaError = false;
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
@@ -126,10 +126,10 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
     m_session.m_outputAppender->DoRawConsoleAppend(_("Refusing to send cell to maxima: ") +
                        parenthesisError + wxS("\n"),
                        MC_TYPE_ERROR);
-    if(m_wxMaxima.GetWorksheet())
+    if(m_session.GetWorksheet())
       {
-        m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
-        m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
+        m_session.GetWorksheet()->SetWorkingGroup(nullptr);
+        m_session.GetWorksheet()->GetEvaluationQueue().Clear();
       }
   }
   if (!m_session.m_maximaStdoutPollTimer.IsRunning())
@@ -138,7 +138,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
 }
 
 bool MaximaEvaluator::QueryVariableValue() {
-  if (m_wxMaxima.GetWorksheet() && (!m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty()))
+  if (m_session.GetWorksheet() && (!m_session.GetWorksheet()->GetEvaluationQueue().Empty()))
     return false;
 
   if (m_session.m_maximaBusy)
@@ -147,7 +147,7 @@ bool MaximaEvaluator::QueryVariableValue() {
   if (m_wxMaxima.m_configuration.InLispMode())
     return false;
 
-  if (m_wxMaxima.GetWorksheet() && (m_wxMaxima.GetWorksheet()->QuestionPending()))
+  if (m_session.GetWorksheet() && (m_session.GetWorksheet()->QuestionPending()))
     return false;
 
   if (m_session.m_varNamesToQuery.size() > 0) {
@@ -167,7 +167,7 @@ bool MaximaEvaluator::QueryVariableValue() {
           SendMaxima(wxS(":lisp-quiet (wxPrint_autocompletesymbols)\n"), false, true);
         m_session.m_updateAutocompletion = false;
       }
-    if (m_wxMaxima.GetWorksheet() && (m_wxMaxima.m_variablesPane) &&
+    if (m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane) &&
         (m_wxMaxima.m_variablesPane->GetEscapedVarnames().size() != 0))
       m_wxMaxima.m_variablesPane->UpdateSize();
 
@@ -194,7 +194,7 @@ bool MaximaEvaluator::AbortOnError() {
   m_wxMaxima.EvalOnStartup(false);
 
   {
-    Worksheet *worksheet = m_wxMaxima.GetWorksheet();
+    Worksheet *worksheet = m_session.GetWorksheet();
     GroupCell *workingGroup = worksheet->GetWorkingGroup(true);
     auto &notification = worksheet->GetNotification();
     if (notification) {
@@ -219,7 +219,7 @@ bool MaximaEvaluator::AbortOnError() {
     // --logtostderr/stderr. Log the cell that was current when we aborted
     // (its input, and its output if the error already produced one) so the
     // reason survives into the CI log instead of only the exit code.
-    GroupCell *const errorGroup = m_wxMaxima.GetWorksheet()->GetWorkingGroup(true);
+    GroupCell *const errorGroup = m_session.GetWorksheet()->GetWorkingGroup(true);
     wxString errorText;
     if (errorGroup) {
       if (errorGroup->GetEditable())
@@ -233,10 +233,10 @@ bool MaximaEvaluator::AbortOnError() {
     m_wxMaxima.Close();
   }
   if (m_wxMaxima.m_configuration.GetAbortOnError()) {
-    m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
+    m_session.GetWorksheet()->GetEvaluationQueue().Clear();
     // Inform the user that the evaluation queue is empty.
     m_wxMaxima.EvaluationQueueLength(0);
-    m_wxMaxima.GetWorksheet()->ScrollToError();
+    m_session.GetWorksheet()->ScrollToError();
     return true;
   } else
     return false;
@@ -247,7 +247,7 @@ void MaximaEvaluator::ReportErrorOnStderr(bool batchRun) {
   // the label slot (an error usually has no label, so that is the message).
   wxString input;
   wxString message;
-  if (GroupCell *const group = m_wxMaxima.GetWorksheet()->GetWorkingGroup(true)) {
+  if (GroupCell *const group = m_session.GetWorksheet()->GetWorkingGroup(true)) {
     if (group->GetEditable())
       input = group->GetEditable()->ToString(true);
     if (group->GetLabel())
@@ -275,52 +275,52 @@ void MaximaEvaluator::ReportErrorOnStderr(bool batchRun) {
 }
 
 void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
-  if (m_wxMaxima.GetWorksheet() == nullptr)
+  if (m_session.GetWorksheet() == nullptr)
     return;
-  m_wxMaxima.GetWorksheet()->CloseAutoCompletePopup();
+  m_session.GetWorksheet()->CloseAutoCompletePopup();
 
   // While sbcl is stopped in its low-level debugger the user's input is an LDB
   // command, not Maxima code: send it to the process's stdin (the channel LDB
   // reads) rather than the control socket, and do not queue it for evaluation.
   if (m_session.m_inLDB) {
-    EditorCell *ldbEditor = m_wxMaxima.GetWorksheet()->GetActiveCell();
+    EditorCell *ldbEditor = m_session.GetWorksheet()->GetActiveCell();
     // The cursor may have wandered off the answer line; the LDB command is
     // then whatever the answer cell holds.
     if (!ldbEditor)
       ldbEditor =
-        m_wxMaxima.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell();
+        m_session.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell();
     if (ldbEditor) {
       const wxString cmd = ldbEditor->ToString(true);
       m_session.m_processManager->WriteToMaximaStdin(cmd);
       // Consume the input caret; LDB's reply (and its next "ldb>" prompt) will
       // arrive on stderr and open a fresh input line.
-      m_wxMaxima.GetWorksheet()->QuestionAnswered();
-      m_wxMaxima.GetWorksheet()->SetHCaret(ldbEditor->GetGroup());
+      m_session.GetWorksheet()->QuestionAnswered();
+      m_session.GetWorksheet()->SetHCaret(ldbEditor->GetGroup());
     }
     return;
   }
 
-  bool evaluating = !m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty();
+  bool evaluating = !m_session.GetWorksheet()->GetEvaluationQueue().Empty();
   if (!evaluating)
-    m_wxMaxima.GetWorksheet()->FollowEvaluation(true);
+    m_session.GetWorksheet()->FollowEvaluation(true);
 
-  EditorCell *editor = m_wxMaxima.GetWorksheet()->GetActiveCell();
-  if (m_wxMaxima.GetWorksheet()->QuestionPending() && m_wxMaxima.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell())
-    editor = m_wxMaxima.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell();
+  EditorCell *editor = m_session.GetWorksheet()->GetActiveCell();
+  if (m_session.GetWorksheet()->QuestionPending() && m_session.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell())
+    editor = m_session.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell();
 
   if (editor == nullptr) {
     GroupCell *group = nullptr;
-    if (m_wxMaxima.GetWorksheet()->HasCellsSelected()) {
+    if (m_session.GetWorksheet()->HasCellsSelected()) {
       // More than one cell is selected
-      m_wxMaxima.GetWorksheet()->AddSelectionToEvaluationQueue();
+      m_session.GetWorksheet()->AddSelectionToEvaluationQueue();
     }
     else
       {
-        if (m_wxMaxima.GetWorksheet()->HCaretActive()) {
-          group = m_wxMaxima.GetWorksheet()->GetHCaret();
+        if (m_session.GetWorksheet()->HCaretActive()) {
+          group = m_session.GetWorksheet()->GetHCaret();
           if (group == nullptr)
             // If the cursor is before the 1st cell of the worksheet hcaret reads nullptr.
-            group = m_wxMaxima.GetWorksheet()->GetTree();
+            group = m_session.GetWorksheet()->GetTree();
           else
             // The HCaret points to the cell before the horizontal cursor.
             group = group->GetNext();
@@ -329,7 +329,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
           while ((group != nullptr) &&
                  (!((group->GetEditable() != nullptr) &&
                     (group->GetEditable()->GetType() == MC_TYPE_INPUT)) &&
-                  (!m_wxMaxima.GetWorksheet()->GetEvaluationQueue().IsLastInQueue(group))))
+                  (!m_session.GetWorksheet()->GetEvaluationQueue().IsLastInQueue(group))))
             group = group->GetNext();
         }
         if ((group != nullptr) && (group->GetEditable() != nullptr) &&
@@ -345,11 +345,11 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
       // if active cell is part of a working group, we have a special
       // case - answering a question. Manually send answer to Maxima.
       GroupCell *cell = editor->GetGroup();
-      if (m_wxMaxima.GetWorksheet()->GCContainsCurrentQuestion(cell)) {
+      if (m_session.GetWorksheet()->GCContainsCurrentQuestion(cell)) {
         wxString answer = editor->ToString(true);
         // Add the answer to the current working cell or update the answer
         // that is stored within it.
-        cell->SetAnswer(m_wxMaxima.GetWorksheet()->GetLastQuestion(), answer);
+        cell->SetAnswer(m_session.GetWorksheet()->GetLastQuestion(), answer);
         SendMaxima(std::move(answer), true);
         // Maxima works on the statement again. Until its next prompt every
         // evaluation request is only queued -- and the question counts as
@@ -359,26 +359,26 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
         // own, whose prompt made the queue skip a statement that was never
         // sent.
         m_session.m_maximaBusy = true;
-        m_wxMaxima.GetWorksheet()->QuestionAnswered();
+        m_session.GetWorksheet()->QuestionAnswered();
         m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
-        m_wxMaxima.GetWorksheet()->SetHCaret(cell);
-        m_wxMaxima.GetWorksheet()->ScrollToCaret();
+        m_session.GetWorksheet()->SetHCaret(cell);
+        m_session.GetWorksheet()->ScrollToCaret();
       } else { // normally just add to queue (and mark the cell as no more
         // containing an error message)
-        m_wxMaxima.GetWorksheet()->GetErrorList().Remove(cell);
-        m_wxMaxima.GetWorksheet()->AddCellToEvaluationQueue(cell);
+        m_session.GetWorksheet()->GetErrorList().Remove(cell);
+        m_session.GetWorksheet()->AddCellToEvaluationQueue(cell);
       }
     } else { // no evaluate has been called on no active cell?
-    m_wxMaxima.GetWorksheet()->AddSelectionToEvaluationQueue();
+    m_session.GetWorksheet()->AddSelectionToEvaluationQueue();
   }
   // Inform the user about the length of the evaluation queue.
-  m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
-                        m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
+  m_wxMaxima.EvaluationQueueLength(m_session.GetWorksheet()->GetEvaluationQueue().Size(),
+                        m_session.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
   TriggerEvaluation();
 }
 
 void MaximaEvaluator::TriggerEvaluation() {
-  if(!m_wxMaxima.GetWorksheet())
+  if(!m_session.GetWorksheet())
     return;
   // If evaluation is already running we don't have anything to do
   if (m_session.m_maximaBusy)
@@ -388,7 +388,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     }
 
   // While we wait for an answer we cannot send new commands.
-  if (m_wxMaxima.GetWorksheet()->QuestionPending())
+  if (m_session.GetWorksheet()->QuestionPending())
     {
       wxLogMessage(_("Not triggering evaluation as maxima still asks a question!"));
       return;
@@ -403,7 +403,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     }
 
   // Maxima is connected. Let's test if the evaluation queue is empty.
-  GroupCell *const tmp = m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetCell();
+  GroupCell *const tmp = m_session.GetWorksheet()->GetEvaluationQueue().GetCell();
   if (!tmp) {
     wxLogMessage(_("Evaluation ended, since evaluation queue is empty."));
     // Maxima is no more busy.
@@ -418,12 +418,12 @@ void MaximaEvaluator::TriggerEvaluation() {
     // The cell from the last evaluation might still be shown in it's
     // "evaluating" state so let's refresh the console to update the display of
     // this.
-    m_wxMaxima.GetWorksheet()->RequestRedraw();
+    m_session.GetWorksheet()->RequestRedraw();
 
     // If the window isn't active we can inform the user that maxima in the
     // meantime has finished working.
-    if ((m_wxMaxima.m_configuration.NotifyIfIdle()) && (m_wxMaxima.GetWorksheet()->GetTree() != nullptr))
-      m_wxMaxima.GetWorksheet()->SetNotification(_("Maxima has finished calculating."));
+    if ((m_wxMaxima.m_configuration.NotifyIfIdle()) && (m_session.GetWorksheet()->GetTree() != nullptr))
+      m_session.GetWorksheet()->SetNotification(_("Maxima has finished calculating."));
 
     if (m_session.m_configCommands != wxEmptyString)
       SendMaxima(m_session.m_configCommands, false, true);
@@ -454,9 +454,9 @@ void MaximaEvaluator::TriggerEvaluation() {
   // turn comes up -- so it is intentionally not checked there; whatever the
   // cell now reads is simply what gets evaluated, same as always.
   if (m_session.m_exitAfterEval &&
-      m_wxMaxima.GetWorksheet()->GetEvaluationQueue().HasIntegrityFailure()) {
-    auto &evaluationQueue = m_wxMaxima.GetWorksheet()->GetEvaluationQueue();
-    m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
+      m_session.GetWorksheet()->GetEvaluationQueue().HasIntegrityFailure()) {
+    auto &evaluationQueue = m_session.GetWorksheet()->GetEvaluationQueue();
+    m_session.GetWorksheet()->GetErrorList().Add(tmp);
     m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
     auto cell = std::make_unique<TextCell>(
         tmp, &m_wxMaxima.m_configuration,
@@ -468,19 +468,19 @@ void MaximaEvaluator::TriggerEvaluation() {
     cell->SetType(MC_TYPE_ERROR);
     tmp->SetOutput(std::move(cell));
     evaluationQueue.Clear();
-    m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
-    m_wxMaxima.GetWorksheet()->RequestRedraw();
+    m_session.GetWorksheet()->SetWorkingGroup(nullptr);
+    m_session.GetWorksheet()->RequestRedraw();
     AbortOnError();
     return;
   }
 
   // Add a semicolon at the end of the cell, if needed.
   if (tmp->AddEnding())
-    m_wxMaxima.GetWorksheet()->GetEvaluationQueue().AddEnding();
+    m_session.GetWorksheet()->GetEvaluationQueue().AddEnding();
 
   // Display the evaluation queue's status.
-  m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
-                        m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
+  m_wxMaxima.EvaluationQueueLength(m_session.GetWorksheet()->GetEvaluationQueue().Size(),
+                        m_session.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
 
 
   // Maxima is connected, not asking a question and the queue contains an item.
@@ -491,7 +491,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   m_session.m_responseReader->ReadStdErr();
   m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 
-  if (m_wxMaxima.GetWorksheet()->GetEvaluationQueue().m_workingGroupChanged) {
+  if (m_session.GetWorksheet()->GetEvaluationQueue().m_workingGroupChanged) {
     // Clear the monitor that shows the xml representation of the output of the
     // current maxima command.
     if ((m_wxMaxima.m_xmlInspector) && (m_wxMaxima.IsPaneDisplayed(EventIDs::menu_pane_xmlInspector)))
@@ -499,28 +499,28 @@ void MaximaEvaluator::TriggerEvaluation() {
 
     // If the cell's output that we are about to remove contains the currently
     // selected cells we undo the selection.
-    if (m_wxMaxima.GetWorksheet()->GetSelectionStart()) {
-      if (m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup() == tmp)
-        m_wxMaxima.GetWorksheet()->ClearSelection();
+    if (m_session.GetWorksheet()->GetSelectionStart()) {
+      if (m_session.GetWorksheet()->GetSelectionStart()->GetGroup() == tmp)
+        m_session.GetWorksheet()->ClearSelection();
     }
-    if (m_wxMaxima.GetWorksheet()->GetSelectionEnd()) {
-      if (m_wxMaxima.GetWorksheet()->GetSelectionEnd()->GetGroup() == tmp)
-        m_wxMaxima.GetWorksheet()->ClearSelection();
+    if (m_session.GetWorksheet()->GetSelectionEnd()) {
+      if (m_session.GetWorksheet()->GetSelectionEnd()->GetGroup() == tmp)
+        m_session.GetWorksheet()->ClearSelection();
     }
     // Removing the old output pulls everything below this cell up, the cursor
     // too if the user is reading or typing further down.
-    m_wxMaxima.GetWorksheet()->KeepCursorStillOnScreen();
+    m_session.GetWorksheet()->KeepCursorStillOnScreen();
     tmp->RemoveOutput();
     // The errors the last evaluation found may be fixed now.
     if (tmp->GetEditable())
       tmp->GetEditable()->ClearErrorMarks();
-    m_wxMaxima.GetWorksheet()->RequestRecalculation(tmp);
+    m_session.GetWorksheet()->RequestRecalculation(tmp);
     // Only from this cell on: if it is below the view nothing visible changed.
-    m_wxMaxima.GetWorksheet()->RequestRedraw(tmp);
+    m_session.GetWorksheet()->RequestRedraw(tmp);
   }
-  wxString text = m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetCommand();
-  m_session.m_commandIndex = m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetIndex();
-  StartCommand(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetCommandStart());
+  wxString text = m_session.GetWorksheet()->GetEvaluationQueue().GetCommand();
+  m_session.m_commandIndex = m_session.GetWorksheet()->GetEvaluationQueue().GetIndex();
+  StartCommand(m_session.GetWorksheet()->GetEvaluationQueue().GetCommandStart());
   if ((text != wxEmptyString) && (text != wxS(";")) && (text != wxS("$"))) {
     std::size_t index;
     // Validate the SINGLE command we are about to send, in the lisp/maxima mode
@@ -532,20 +532,20 @@ void MaximaEvaluator::TriggerEvaluation() {
     wxString parenthesisError =
       m_wxMaxima.GetUnmatchedParenthesisState(text, index);
     if (parenthesisError.IsEmpty()) {
-      if (m_wxMaxima.GetWorksheet()->FollowEvaluation()) {
-        m_wxMaxima.GetWorksheet()->SetSelection(tmp);
-        if (!m_wxMaxima.GetWorksheet()->GetWorkingGroup()) {
-          m_wxMaxima.GetWorksheet()->SetHCaret(tmp);
-          m_wxMaxima.GetWorksheet()->ScrollToCaret();
+      if (m_session.GetWorksheet()->FollowEvaluation()) {
+        m_session.GetWorksheet()->SetSelection(tmp);
+        if (!m_session.GetWorksheet()->GetWorkingGroup()) {
+          m_session.GetWorksheet()->SetHCaret(tmp);
+          m_session.GetWorksheet()->ScrollToCaret();
         }
       }
 
-      m_wxMaxima.GetWorksheet()->SetWorkingGroup(tmp);
+      m_session.GetWorksheet()->SetWorkingGroup(tmp);
       // Highlight the statement that is about to be evaluated. The mark
       // disappears by itself once the working group is reset.
       if (tmp->GetEditable() && (m_commandStart >= 0) &&
           (m_session.m_commandIndex > m_commandStart))
-        m_wxMaxima.GetWorksheet()->GetDocumentCellPointers().SetEvaluatingStatement(
+        m_session.GetWorksheet()->GetDocumentCellPointers().SetEvaluatingStatement(
           tmp->GetEditable(), static_cast<std::size_t>(m_commandStart),
           static_cast<std::size_t>(m_session.m_commandIndex),
           tmp->GetEditable()->GetValue());
@@ -576,7 +576,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       // leaves for Maxima (see EvaluationQueue::MarkCommandSent()'s own
       // comment for why it isn't started when the command is merely
       // tokenized).
-      m_wxMaxima.GetWorksheet()->GetEvaluationQueue().MarkCommandSent();
+      m_session.GetWorksheet()->GetEvaluationQueue().MarkCommandSent();
       m_session.m_maximaBusy = true;
       // Now that we have sent a command we need to query all variable values
       // anew
@@ -587,8 +587,8 @@ void MaximaEvaluator::TriggerEvaluation() {
       m_session.m_configCommands.Clear();
 
       m_wxMaxima.EvaluationQueueLength(
-                            m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
-                            m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
+                            m_session.GetWorksheet()->GetEvaluationQueue().Size(),
+                            m_session.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
 
       text.Trim(false);
       if (!m_session.m_hasEvaluatedCells) {
@@ -601,7 +601,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       m_session.m_hasEvaluatedCells = true;
     } else {
       // Manually mark the current cell as the one that has caused an error.
-      m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
+      m_session.GetWorksheet()->GetErrorList().Add(tmp);
       // Inform the status bar about the error
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
       // Inform the user about the error (which automatically causes the
@@ -613,8 +613,8 @@ void MaximaEvaluator::TriggerEvaluation() {
       cell->SetType(MC_TYPE_ERROR);
       // Appended, so the output of the cell's earlier statements stays.
       tmp->AppendOutput(std::move(cell));
-      m_wxMaxima.GetWorksheet()->RequestRecalculation(tmp);
-      m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
+      m_session.GetWorksheet()->RequestRecalculation(tmp);
+      m_session.GetWorksheet()->SetWorkingGroup(nullptr);
       // index counts the characters of the command, which needn't start
       // where the cell does (GH #289): convert it to a position in the cell.
       const wxString cellText = tmp->GetEditable()->ToString(true);
@@ -634,24 +634,24 @@ void MaximaEvaluator::TriggerEvaluation() {
       tmp->GetEditable()->SetCaretPosition(errorPos);
       tmp->GetEditable()->SetErrorIndex((m_session.m_commandIndex = errorPos) - 1);
 
-      if (m_wxMaxima.GetWorksheet()->FollowEvaluation())
-        m_wxMaxima.GetWorksheet()->SetSelection(nullptr);
+      if (m_session.GetWorksheet()->FollowEvaluation())
+        m_session.GetWorksheet()->SetSelection(nullptr);
 
-      m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
-      m_wxMaxima.GetWorksheet()->RequestRedraw();
+      m_session.GetWorksheet()->SetWorkingGroup(nullptr);
+      m_session.GetWorksheet()->RequestRedraw();
       // AbortOnError() empties the evaluation queue if that is what the user
       // wants. If it isn't, only the command that can't be sent is skipped.
       if (!AbortOnError()) {
         m_session.m_outputCellsFromCurrentCommand = 0;
-        m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
+        m_session.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
         TriggerEvaluation();
       }
-      m_wxMaxima.GetWorksheet()->SetActiveCell(tmp->GetEditable());
+      m_session.GetWorksheet()->SetActiveCell(tmp->GetEditable());
     }
   } else {
     wxLogMessage(_("Empty command => re-triggering evaluation"));
     m_session.m_outputCellsFromCurrentCommand = 0;
-    m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
+    m_session.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
     TriggerEvaluation();
   }
 }
@@ -673,7 +673,7 @@ void MaximaEvaluator::AddCommandOutput(const wxString &text) {
 void MaximaEvaluator::MarkErrorStatement(GroupCell *cell) {
   if ((cell == nullptr) || (cell->GetEditable() == nullptr))
     return;
-  if (cell != m_wxMaxima.GetWorksheet()->GetWorkingGroup())
+  if (cell != m_session.GetWorksheet()->GetWorkingGroup())
     return;
   if (m_errorGroup.get() == cell)
     return;
@@ -684,7 +684,7 @@ void MaximaEvaluator::MarkErrorStatement(GroupCell *cell) {
   cell->GetEditable()->AddErrorStatement(static_cast<std::size_t>(m_commandStart),
                                          static_cast<std::size_t>(end));
   MarkSyntaxErrorSpot();
-  m_wxMaxima.GetWorksheet()->RequestRedraw(cell);
+  m_session.GetWorksheet()->RequestRedraw(cell);
 }
 
 void MaximaEvaluator::MarkSyntaxErrorSpot() {
@@ -708,12 +708,12 @@ void MaximaEvaluator::MarkSyntaxErrorSpot() {
   // it since.
   if (editor->ErrorIndexSet())
     editor->SetErrorIndex(spot->start);
-  else if ((m_wxMaxima.GetWorksheet()->GetActiveCell() == editor) &&
+  else if ((m_session.GetWorksheet()->GetActiveCell() == editor) &&
            (editor->GetCaretPosition() == static_cast<std::size_t>(end - 1))) {
     editor->SetCaretPosition(spot->start);
-    m_wxMaxima.GetWorksheet()->ScrollToCaret();
+    m_session.GetWorksheet()->ScrollToCaret();
   }
-  m_wxMaxima.GetWorksheet()->RequestRedraw(m_errorGroup.get());
+  m_session.GetWorksheet()->RequestRedraw(m_errorGroup.get());
 }
 
 wxString MaximaEvaluator::CellIdConfigCommand(GroupCell *cell) {
