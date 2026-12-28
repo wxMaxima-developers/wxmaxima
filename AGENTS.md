@@ -1090,7 +1090,9 @@ a local TCP socket.
   translations of the surrounding text don't go fuzzy. When documenting a new
   wxMaxima command, add its anchor there and its name to
   `WxMaximaManualAnchors::Keywords()`; `test_WxMaximaManualAnchors` fails if the
-  two disagree, and also checks the committed English `info/wxmaxima.html`
+  two disagree -- in both directions since 2026-12: `wxworksheettopdf` had an
+  anchor but no keyword, so the context menu offered no "Help on" for it --
+  and also checks the committed English `info/wxmaxima.html`
   (shipped to builds without pandoc), so regenerate that with the pandoc
   command in `info/CMakeLists.txt`. Keywords Maxima's manual already documents
   (including `MaximaManual::AnchorAliasses()`, e.g. `wxdraw2d`) stay out of the
