@@ -30,6 +30,10 @@
   The XML is what wxxml-wxcolor in wxMathML.lisp emits; no Maxima needed.
 */
 
+#include <string>
+#include <typeinfo>
+#include <vector>
+
 #include <wx/app.h>
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
@@ -63,6 +67,17 @@ const Cell *Find(const Cell *list, const wxString &text) {
         return found;
   }
   return nullptr;
+}
+
+//! Every cell of list that wouldn't be drawn in colour, its brackets included
+void CollectUncoloured(const Cell *list, const wxColour &colour,
+                       std::vector<std::string> &found) {
+  for (const Cell &cell : OnList(list)) {
+    if (cell.GetForegroundColor() != colour)
+      found.push_back(cell.ToString().ToStdString() + " (" + typeid(cell).name() + ")");
+    for (const Cell &inner : OnInner(&cell))
+      CollectUncoloured(&inner, colour, found);
+  }
 }
 } // namespace
 
@@ -162,6 +177,70 @@ SCENARIO("Parentheses around a coloured expression are not coloured") {
   REQUIRE(paren);
   CHECK_FALSE(paren->GetHighlight());
   CHECK(Find(output.get(), wxS("d"))->GetForegroundColor() == wxColour(wxS("red")));
+}
+
+SCENARIO("Brackets that belong to the coloured expression are coloured") {
+  // What wxxml sends for wxcolor(<expr>, "red"), the expression varying.
+  // Each container draws its brackets either as a glyph (a cell of its own,
+  // m_open/m_close) or, when they are tall, as lines with its own pen: both
+  // have to be red. The parser marks the cells it creates; the bracket cells
+  // the containers make themselves have to follow their container.
+  const char *const cases[] = {
+    // t + sin(X+1): the function's parentheses
+    R"(<v>t</v><mo>+</mo><fn><r><fnm>sin</fnm></r><r><p><v>X</v><mo>+</mo>)"
+    R"(<n>1</n></p></r></fn>)",
+    // a*(b+c)
+    R"(<v>a</v><h>*</h><p><v>b</v><mo>+</mo><v>c</v></p>)",
+    // sin(1/(x^2+1)): tall parentheses
+    R"(<fn><r><fnm>sin</fnm></r><r><p><f><r><n>1</n></r><r><e><r><v>x</v>)"
+    R"(</r><r><n>2</n></r></e><mo>+</mo><n>1</n></r></f></p></r></fn>)",
+    // [x, y]
+    R"(<mrow list="true"><t listdelim="true">[</t><v>x</v><mo>,</mo>)"
+    R"(<v>y</v><t listdelim="true">]</t></mrow>)",
+    // {x, y}
+    R"(<mrow set="true"><t listdelim="true">{</t><v>x</v><mo>,</mo>)"
+    R"(<v>y</v><t listdelim="true">}</t></mrow>)",
+    // abs(x+1)
+    R"(<a><v>x</v><mo>+</mo><n>1</n></a>)",
+    // matrix([1,2],[3,4])
+    R"(<tb><mtr><mtd><n>1</n></mtd><mtd><n>2</n></mtd></mtr><mtr><mtd>)"
+    R"(<n>3</n></mtd><mtd><n>4</n></mtd></mtr></tb>)",
+    // sqrt(x+1)
+    R"(<q><v>x</v><mo>+</mo><n>1</n></q>)",
+  };
+  const wxColour red(wxS("red"));
+  for (const char *expr : cases) {
+    CAPTURE(expr);
+    const std::string xml =
+      std::string(R"(<mth><mrow><hl boxname="highlight" color="red">)") +
+      expr + "</hl></mrow></mth>";
+    auto output = Parse(xml.c_str());
+    REQUIRE(output);
+    std::vector<std::string> uncoloured;
+    CollectUncoloured(output.get(), red, uncoloured);
+    CAPTURE(uncoloured);
+    CHECK(uncoloured.empty());
+    THEN("a copy keeps it") {
+      auto copy = output->CopyList(nullptr);
+      uncoloured.clear();
+      CollectUncoloured(copy.get(), red, uncoloured);
+      CAPTURE(uncoloured);
+      CHECK(uncoloured.empty());
+    }
+    THEN("so does the linear form a cell is broken into") {
+      // "sin(", "sqrt(", "abs(", ... only exist once the cell is broken up.
+      bool brokeOne = false;
+      for (Cell &cell : OnList(output.get()))
+        if (cell.BreakUp())
+          brokeOne = true;
+      if (brokeOne) {
+        uncoloured.clear();
+        CollectUncoloured(output.get(), red, uncoloured);
+        CAPTURE(uncoloured);
+        CHECK(uncoloured.empty());
+      }
+    }
+  }
 }
 
 SCENARIO("wxcolor() without a usable colour uses the highlight style") {

@@ -231,6 +231,7 @@ void Cell::CopyCommonData(const Cell &cell) {
   m_forceBreakLine = cell.m_forceBreakLine;
   m_highlight = cell.m_highlight;
   m_highlightRGBA = cell.m_highlightRGBA;
+  HighlightInnerCells();
   m_type = cell.m_type;
   SetStyle(cell.GetTextStyle());
   Hide(cell.m_isHidden);
@@ -1683,6 +1684,8 @@ void Cell::BreakUpAndMark() const {
   if (!m_isBrokenIntoLines)
     {
       MakeBreakUpCells();
+      // The cells only the linear form shows ("sqrt(", "^", ...) are new.
+      HighlightInnerCells();
       Cell::BreakUp();
       ResetSize_Recursively();
       m_isBrokenIntoLines = true;
@@ -1706,16 +1709,38 @@ void Cell::UnbreakList() const {
     tmp.Unbreak();
 }
 
+void Cell::SetHighlight(bool highlight) {
+  m_highlight = highlight;
+  HighlightInnerCells();
+}
+
 void Cell::SetHighlight(bool highlight, const wxString &color) {
   m_highlight = highlight;
   m_highlightRGBA = 0;
-  if (!highlight || color.IsEmpty())
+  if (highlight && !color.IsEmpty()) {
+    wxColour const parsed(color);
+    // A colour wx can't parse, or a fully transparent one (which would draw
+    // nothing at all), falls back to the highlight colour.
+    if (parsed.IsOk() && parsed.Alpha() != wxALPHA_TRANSPARENT)
+      m_highlightRGBA = parsed.GetRGBA();
+  }
+  HighlightInnerCells();
+}
+
+void Cell::HighlightInnerCells() const {
+  if (!m_highlight)
     return;
-  wxColour const parsed(color);
-  // A colour wx can't parse, or a fully transparent one (which would draw
-  // nothing at all), falls back to the highlight colour.
-  if (parsed.IsOk() && parsed.Alpha() != wxALPHA_TRANSPARENT)
-    m_highlightRGBA = parsed.GetRGBA();
+  for (const Cell &inner : OnInner(this))
+    for (const Cell &cell : OnList(&inner))
+      if (!cell.m_highlight) {
+        // The inner cells are this cell's own parts (the break-up cells are
+        // even mutable, for being made from const code), so how they are
+        // drawn is how this cell is drawn.
+        auto &part = const_cast<Cell &>(cell);
+        part.m_highlight = true;
+        part.m_highlightRGBA = m_highlightRGBA;
+        part.HighlightInnerCells();
+      }
 }
 
 wxColour Cell::GetHighlightColor() const {

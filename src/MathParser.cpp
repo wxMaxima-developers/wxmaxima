@@ -1490,6 +1490,14 @@ std::unique_ptr<Cell> MathParser::ParseTag(wxXmlNode *node, bool all, int depth)
       if (tree.GetLastAppended())
         ParseCommonAttrs(node, tree.GetLastAppended());
 
+      // Inside wxcolor()/box(..., highlight) every cell is coloured, also
+      // the containers whose parser forgot to say so (a FunCell, an
+      // ExptCell, ...). A cell that is coloured already came from an inner
+      // wxcolor(), whose colour wins.
+      if (m_highlight && tree.GetLastAppended() &&
+          !tree.GetLastAppended()->GetHighlight())
+        tree.GetLastAppended()->SetHighlight(true, m_highlightColor);
+
       // If our current cell begins with a minus and the last cell is a
       // multiplication sign we must not hide that sign.
       if ((last) && (tree.GetLastAppended())) {
