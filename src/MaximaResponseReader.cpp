@@ -1104,7 +1104,7 @@ void MaximaResponseReader::StartGnuplotTerminalQuery() {
   if (m_session.m_gnuplotTerminalQueryProcess)
     m_session.m_gnuplotTerminalQueryProcess->Detach();
   m_session.m_gnuplotTerminalQueryProcess =
-    new wxProcess(&m_wxMaxima, EventIDs::gnuplot_query_terminals_id);
+    new wxProcess(&m_wxMaxima, m_session.m_gnuplotQueryTerminalsId);
   m_session.m_gnuplotTerminalQueryProcess->Redirect();
   std::unique_ptr<wxExecuteEnv> env(new wxExecuteEnv);
   env->env = std::move(environment);

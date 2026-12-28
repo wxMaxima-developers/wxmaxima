@@ -665,8 +665,6 @@ protected:
 
   //! The first prompt maxima will output
   static wxString m_firstPrompt;
-  wxWindowIDRef m_gnuplot_process_id;
-  wxWindowIDRef m_maxima_process_id;
   //! Whether OnIdle() has run once, for the start-up time stamps (StartupTimes.h)
   bool m_startupIdleSeen = false;
   wxString m_lastPath;

@@ -33,6 +33,7 @@
 #include <vector>
 #include <wx/string.h>
 #include <wx/timer.h>
+#include <wx/windowid.h>
 
 class Maxima;
 class MaximaInterruptChannel;
@@ -208,6 +209,26 @@ private:
      down evaluating many simple commands in a row.
   */
   wxTimer m_fastResponseTimer;
+  ///@}
+
+  /*! \name Event ids
+
+    The ids of the events this session's sockets and processes send to the
+    frame. Each session reserves its own, so that the frame can tell whose
+    event it got once it shows several worksheets; until step 4 of GH #2883
+    the frame and EventIDs held one set for the whole window.
+  */
+  ///@{
+  //! wxEVT_SOCKET from m_server: Maxima connects
+  wxWindowIDRef m_serverSocketId;
+  //! wxEVT_END_PROCESS of m_maximaProcess
+  wxWindowIDRef m_maximaProcessId;
+  //! wxEVT_END_PROCESS of m_gnuplotProcess
+  wxWindowIDRef m_gnuplotProcessId;
+  //! wxEVT_END_PROCESS of m_gnuplotTerminalQueryProcess
+  wxWindowIDRef m_gnuplotQueryTerminalsId;
+  //! wxEVT_END_PROCESS of m_gnuplotPopoutCheckProcess
+  wxWindowIDRef m_gnuplotPopoutCheckId;
   ///@}
 
   /*! \name Evaluation

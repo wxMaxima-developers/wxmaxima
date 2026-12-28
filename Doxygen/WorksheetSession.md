@@ -88,16 +88,16 @@ in one process.
 
 ### Maxima process and connection (`MaximaProcessManager`)
 
-**Moved into `WorksheetSession`** (step 3, first cluster; the timers followed
-in step 4), except `m_maxima_process_id` and `m_processManager` itself, which still need the frame
-as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
+**Moved into `WorksheetSession`** (step 3, first cluster; the timers and the
+event ids followed in step 4), except `m_processManager` itself, which still
+needs the frame as its event handler. `MaximaProcessManager`, `MaximaEvaluator`,
 `MaximaResponseReader` and `MaximaCommandMenus` reach these members as
 `m_session.<member>`, the frame as `m_session-><member>`.
 
 | Member | What it is |
 |---|---|
 | `m_client` (27), `m_server` (39), `m_interruptChannel` | the sockets |
-| `m_maximaProcess` (28), `m_maximaStdout`, `m_maximaStderr`, `m_maximaStdin`, `m_maxima_process_id` | the process and its pipes |
+| `m_maximaProcess` (28), `m_maximaStdout`, `m_maximaStderr`, `m_maximaStdin`, `m_maximaProcessId`, `m_serverSocketId` | the process and its pipes |
 | `m_pid` (48), `m_maximaPid` (19), `m_port` (19) | process ids, port |
 | `m_maximaAuthenticated`, `m_discardAllData`, `m_maximaAuthString` | authentication |
 | `m_unsuccessfulConnectionAttempts`, `m_closing`, `m_first`, `m_firstPromptBuffer`, `m_hasEvaluatedCells` | connection state and restarts |
@@ -138,19 +138,20 @@ and `m_ipc`, which are built from the frame, and the helper objects.
 
 ### Gnuplot helpers
 
-**Moved into `WorksheetSession`** together with the cluster above, except
-`m_gnuplot_process_id`, the frame's event id for their end-of-process events.
+**Moved into `WorksheetSession`** together with the cluster above; their
+event ids followed in step 4.
 
 | Member | What it is |
 |---|---|
-| `m_gnuplotProcess`, `m_gnuplotTerminalQueryProcess`, `m_gnuplotPopoutCheckProcess`, `m_gnuplotPopoutCheckFile`, `m_gnuplot_process_id` | plots popped out of this worksheet, and the terminal probe of its gnuplot |
+| `m_gnuplotProcess`, `m_gnuplotTerminalQueryProcess`, `m_gnuplotPopoutCheckProcess`, `m_gnuplotPopoutCheckFile`, `m_gnuplotProcessId`, `m_gnuplotQueryTerminalsId`, `m_gnuplotPopoutCheckId` | plots popped out of this worksheet, and the terminal probe of its gnuplot |
 
 ### File and autosave (`MaximaFileIO`)
 
 **Moved into `WorksheetSession`** (step 3, last cluster; `m_autoSaveTimer`
 followed in step 4), except `m_fileIO` itself, whose event handler is still the
-frame. With this, step 3 is done: what is left per worksheet on the frame are
-the event ids and the helper objects (see "Things to settle").
+frame. With this, step 3 is done: what was left per worksheet on the frame
+were the event ids, which step 4 moved, and the helper objects (see "Things to
+settle").
 
 | Member | What it is |
 |---|---|
@@ -173,6 +174,15 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   keyboard-inactivity timer is bound the same way. The handlers still reach
   the session through `m_session`; once a window holds several sessions, the
   lambda binding a session's timers is the place that names the session.
+- **Settled in step 4: the event ids.** The end-of-process events of Maxima
+  and the gnuplot helpers, and the server socket's connection event, were
+  sent to the frame under ids held by the frame or by `EventIDs`, one set
+  per window. The session now reserves its own (`m_maximaProcessId`,
+  `m_serverSocketId`, ...), and the frame binds its handlers to those. The
+  processes keep the frame as their parent instead of being bound to
+  directly, on purpose: `wxProcess::Detach()` only cuts the link to the
+  parent, so a detached process that outlives the window would otherwise
+  still call a handler of the destroyed frame.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)
