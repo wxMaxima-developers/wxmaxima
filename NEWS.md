@@ -1,5 +1,7 @@
 # Current development version
 
+- Building again after editing the manual now regenerates its HTML, PDF
+  and EPUB versions; they used to stay as first built.
 - New: `wxoutputtofile("file.svg")` writes the output of the cell it runs
   in into a file -- a formula or a plot as PNG, JPEG, BMP, XPM, SVG, EMF
   (on Windows) or PDF, chosen by the file's extension, with an optional
