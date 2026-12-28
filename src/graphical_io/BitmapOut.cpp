@@ -29,6 +29,7 @@
 #include "cells/Cell.h"
 #include <memory>
 #include <wx/clipbrd.h>
+#include <wx/filename.h>
 // wxIMAGE_OPTION_PNG_DESCRIPTION
 #include <wx/imagpng.h>
 
@@ -173,14 +174,17 @@ wxSize BitmapOut::ToFile(const wxString &file) {
 #endif
 
   bool success = false;
-  if (file.EndsWith(wxS(".bmp")))
+  // Case doesn't matter: wxoutputtofile("Plot.PNG") is a PNG, not
+  // "Plot.PNG.png".
+  const wxString ext = wxFileName(file).GetExt().Lower();
+  if (ext == wxS("bmp"))
     success = img.SaveFile(file, wxBITMAP_TYPE_BMP);
-  else if (file.EndsWith(wxS(".xpm")))
+  else if (ext == wxS("xpm"))
     success = img.SaveFile(file, wxBITMAP_TYPE_XPM);
-  else if (file.EndsWith(wxS(".jpg")))
+  else if ((ext == wxS("jpg")) || (ext == wxS("jpeg")))
     success = img.SaveFile(file, wxBITMAP_TYPE_JPEG);
   else {
-    if (file.EndsWith(wxS(".png")))
+    if (ext == wxS("png"))
       success = img.SaveFile(file, wxBITMAP_TYPE_PNG);
     else
       success = img.SaveFile(file + wxS(".png"), wxBITMAP_TYPE_PNG);

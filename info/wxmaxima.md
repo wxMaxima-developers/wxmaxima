@@ -672,6 +672,28 @@ wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
 
 The PDF looks like a printout, on the paper, with the margins and the print scale, of the document's page settings (see "Page settings and the page view"). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also *tagged*: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries _Maxima_'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the `language` option is for.
 
+<div id="wxoutputtofile"></div>
+
+`wxoutputtofile()` writes the output of the cell it runs in into a file, as **Edit → Save Selection to Image** does with a selection. It is how to make a picture of a formula or a plot from within the worksheet, for a paper or a presentation, in a format _Maxima_ itself can't produce:
+
+```maxima
+integrate(1/(1+x^3), x);
+wxoutputtofile("integral.svg")$
+```
+
+```maxima
+wxdraw2d(explicit(sin(x), x, 0, 2*%pi))$
+wxoutputtofile("sine.pdf")$
+```
+
+The file holds everything the cell has output before the command ran, labels included: a result that ends in `$` isn't shown and so isn't written, either. The file name's extension decides the format: `.png`, `.jpg`, `.bmp` and `.xpm` are bitmaps, `.svg` and, on Windows, `.emf` are scalable vector graphics, and `.pdf` is a PDF with a page as big as the output, whose fonts are embedded. A relative file name is interpreted relative to _Maxima_'s working directory, and a file that already exists is overwritten. The output is drawn in the light colours whatever the worksheet looks like, as when copying it. The optional `scale` option makes a bitmap or SVG bigger or smaller:
+
+```maxima
+wxoutputtofile("integral.png", scale=3)$
+```
+
+Without it, bitmaps get the bitmap scale set in the Export tab of the configuration dialog.
+
 ## Plotting
 
 Plotting (having fundamentally to do with graphics) is a place where a graphical user interface will have to provide some extensions to the original program.

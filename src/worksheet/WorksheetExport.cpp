@@ -46,6 +46,8 @@
 #include "cells/ImgCellBase.h"
 #include "cells/MatrCell.h"
 #include "graphical_io/BitmapOut.h"
+#include "graphical_io/EMFout.h"
+#include "graphical_io/PDFout.h"
 #include "graphical_io/SVGout.h"
 #include <wx/base64.h>
 #include <wx/dcmemory.h>
@@ -854,6 +856,104 @@ std::unique_ptr<Cell> WorksheetExport::CopySelection(Cell *start, Cell *end,
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
+}
+
+WorksheetExport::OutputFileFormat
+WorksheetExport::OutputFileFormatFor(const wxString &file) {
+  const wxString ext = wxFileName(file).GetExt().Lower();
+  if (ext == wxS("png"))
+    return OutputFileFormat::png;
+  if ((ext == wxS("jpg")) || (ext == wxS("jpeg")))
+    return OutputFileFormat::jpeg;
+  if (ext == wxS("bmp"))
+    return OutputFileFormat::bmp;
+  if (ext == wxS("xpm"))
+    return OutputFileFormat::xpm;
+  if (ext == wxS("svg"))
+    return OutputFileFormat::svg;
+#if wxUSE_ENH_METAFILE
+  if (ext == wxS("emf"))
+    return OutputFileFormat::emf;
+#endif
+  if ((ext == wxS("pdf")) && Pdfout::Available())
+    return OutputFileFormat::pdf;
+  return OutputFileFormat::unknown;
+}
+
+wxString WorksheetExport::OutputFileExtensions() {
+  wxString extensions = wxS(".png, .jpg, .bmp, .xpm, .svg");
+#if wxUSE_ENH_METAFILE
+  extensions += wxS(", .emf");
+#endif
+  if (Pdfout::Available())
+    extensions += wxS(", .pdf");
+  return extensions;
+}
+
+WorksheetExport::OutputFileResult
+WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
+                              double scale,
+                              const Configuration *const *configuration) {
+  const OutputFileFormat format = OutputFileFormatFor(file);
+  if (format == OutputFileFormat::unknown)
+    return OutputFileResult::unknownFormat;
+  // The output list starts with the label slot (GetLabel(), which
+  // GetOutput() skips): starting there keeps the first output's label, and
+  // the first cell of a label-less disp() output, which sits in that slot.
+  Cell *const output = (group != nullptr) ? group->GetLabel() : nullptr;
+  if (output == nullptr)
+    return OutputFileResult::noOutput;
+  if (scale <= 0)
+    scale = 1;
+
+  // In draw-list order, as Worksheet::ExportSelectionOutputToDir() and the
+  // clipboard renderers copy: the order the cells are laid out in.
+  auto cells = CopySelection(output, nullptr, false);
+  if (!cells)
+    return OutputFileResult::noOutput;
+
+  bool ok = false;
+  switch (format) {
+  case OutputFileFormat::png:
+  case OutputFileFormat::jpeg:
+  case OutputFileFormat::bmp:
+  case OutputFileFormat::xpm: {
+    BitmapOut bitmap(configuration, std::move(cells), scale);
+    ok = (bitmap.ToFile(file) != wxDefaultSize);
+    break;
+  }
+  case OutputFileFormat::svg: {
+    // Svgout writes the file while rendering; an old file of that name
+    // mustn't be mistaken for the new one.
+    if (wxFileExists(file))
+      wxRemoveFile(file);
+    const Svgout svg(configuration, std::move(cells), file, scale);
+    ok = svg.IsOk() && wxFileExists(file);
+    break;
+  }
+#if wxUSE_ENH_METAFILE
+  case OutputFileFormat::emf: {
+    if (wxFileExists(file))
+      wxRemoveFile(file);
+    const Emfout emf(configuration, std::move(cells), file);
+    ok = emf.IsOk() && wxFileExists(file);
+    break;
+  }
+#endif
+  case OutputFileFormat::pdf: {
+    const Pdfout pdf(configuration, std::move(cells));
+    if (pdf.IsOk()) {
+      wxFile out;
+      ok = out.Create(file, true) &&
+           out.Write(pdf.GetData().data(), pdf.GetData().size()) &&
+           out.Close();
+    }
+    break;
+  }
+  default:
+    return OutputFileResult::unknownFormat;
+  }
+  return ok ? OutputFileResult::ok : OutputFileResult::failed;
 }
 
 wxSize WorksheetExport::CopyToFile(const wxString &file, Cell *start, Cell *end,

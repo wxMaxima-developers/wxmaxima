@@ -590,6 +590,21 @@ if(WXM_USE_WXPDFDOC)
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check-worksheettopdf.cmake)
 endif()
 
+# wxoutputtofile() through a real Maxima: the output of the cell that runs
+# it, as SVG, PNG and (with wxPdfDocument) PDF.
+if(WXM_USE_WXPDFDOC)
+    set(WXM_OUTPUTTOFILE_PDF ON)
+else()
+    set(WXM_OUTPUTTOFILE_PDF OFF)
+endif()
+add_test(
+    NAME wxoutputtofile_batch
+    COMMAND ${CMAKE_COMMAND}
+            -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+            -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
+            -DPDF=${WXM_OUTPUTTOFILE_PDF}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check-outputtofile.cmake)
+
 add_test(
     NAME multiple_batch_files
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/automatic_test_files
