@@ -1171,11 +1171,20 @@ set(WXM_TEX_UNICODE_ONLY testbench_simple)
 # So one lualatex test, WXM_TEX_CACHE_WARMUP, fills the cache first and the
 # others wait for it (the fixture tex_luaotfload_cache). The export's preamble
 # is the same for every worksheet, so after it the others find every font
-# they load already cached. The cache lives in the build directory
-# (TEXMFCACHE), so that the tests neither write to the user's home nor depend
-# on whether it is writable (a package build's often isn't).
+# they load already cached. The cache lives in the build directory, so that
+# the tests neither write to the user's home nor depend on whether it is
+# writable (a package build's often isn't).
+#
+# That directory has to be TEXMFVAR, not just TEXMFCACHE. In TeX Live 2025
+# (not yet in 2023) LuaTeX applies openout_any (default "p", paranoid) to the
+# files Lua code writes, too, and an absolute path is only allowed under
+# TEXMFVAR or TEXMFOUTPUT. With only TEXMFCACHE pointing here, luaotfload
+# could create nothing there and every lualatex test stopped at once with "no
+# writeable cache path, quiting" (Debian sid, TeX Live 2025: GH #2806, after
+# the first fix). TEXMFCACHE is set as well, as its default puts TEXMFSYSVAR
+# first, which a test run as root could write to.
 set(WXM_TEX_CACHE_WARMUP texExportSample)
-set(wxm_tex_cache "${CMAKE_CURRENT_BINARY_DIR}/tex_export/texmf-cache")
+set(wxm_tex_cache "${CMAKE_CURRENT_BINARY_DIR}/tex_export/texmf-var")
 set(wxm_tex_export_files)
 foreach(wxm_sheet IN LISTS WXM_TEX_EXPORT_WORKSHEETS)
   list(APPEND wxm_tex_export_files automatic_test_files/${wxm_sheet}.wxm)
@@ -1214,7 +1223,7 @@ foreach(wxm_file IN LISTS wxm_tex_export_files)
         LABELS tex_export)
     if(wxm_engine STREQUAL "lualatex")
       set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
-          ENVIRONMENT "TEXMFCACHE=${wxm_tex_cache}")
+          ENVIRONMENT "TEXMFVAR=${wxm_tex_cache};TEXMFCACHE=${wxm_tex_cache}")
       if(wxm_sheet STREQUAL WXM_TEX_CACHE_WARMUP)
         set_property(TEST tex_compile_${wxm_sheet}_${wxm_engine} APPEND PROPERTY
             FIXTURES_SETUP tex_luaotfload_cache)

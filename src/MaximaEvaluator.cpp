@@ -784,11 +784,11 @@ void MaximaEvaluator::SetupVariables() {
   // escaped. It used to be inserted raw (the escaped copy was never used), and
   // a later pass turned every backslash into a slash, so a gnuplot path
   // containing a quote produced a broken :lisp-quiet form.
-  if (wxFileExists(m_wxMaxima.m_gnuplotcommand)) {
+  if (wxFileExists(m_session.m_gnuplotcommand)) {
     SendMaxima(wxS("\n:lisp-quiet (setf $gnuplot_command ") +
-               wxm::LispStringExpression(m_wxMaxima.m_gnuplotcommand) + wxS(")\n"));
+               wxm::LispStringExpression(m_session.m_gnuplotcommand) + wxS(")\n"));
     wxLogMessage(_("Setting gnuplot_binary to %s"),
-                 m_wxMaxima.m_gnuplotcommand);
+                 m_session.m_gnuplotcommand);
   }
 #endif
 
