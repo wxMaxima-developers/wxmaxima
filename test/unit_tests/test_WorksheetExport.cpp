@@ -1342,8 +1342,14 @@ SCENARIO("wxoutputtofile() writes a cell's output into a file") {
       wxImage bigImg(big);
       REQUIRE(smallImg.IsOk());
       REQUIRE(bigImg.IsOk());
-      REQUIRE(bigImg.GetWidth() >= 2 * smallImg.GetWidth() - 4);
-      REQUIRE(bigImg.GetWidth() <= 2 * smallImg.GetWidth() + 4);
+      // Not exactly twice: text doesn't scale linearly (hinting and the
+      // rounding of every glyph advance to whole pixels differ between font
+      // sizes), which made one CI runner's output 934 px instead of 916.
+      // Five percent still tells scale 2 from scale 1 or 3.
+      const double ratio = static_cast<double>(bigImg.GetWidth()) /
+                           static_cast<double>(smallImg.GetWidth());
+      REQUIRE(ratio >= 1.9);
+      REQUIRE(ratio <= 2.1);
     }
   }
 
