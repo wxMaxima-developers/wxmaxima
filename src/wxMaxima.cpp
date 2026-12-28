@@ -368,17 +368,15 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
                    const wxPoint pos, const wxSize size)
   : wxMaximaFrame(parent, id, title, pos, size,
                   wxDEFAULT_FRAME_STYLE),
-    m_parser(&m_configuration),
     m_menuCommands(*this, *m_session),
-    m_responseReader(*this, *m_session),
-    m_processManager(*this, *m_session), m_evaluator(*this, *m_session),
-    m_fileIO(*this, *m_session),
-    m_outputAppender(*this, *m_session) {
+    m_fileIO(*this, *m_session) {
+  // Before anything else: from here on everything may use them.
+  m_session->CreateHelpers(*this, &m_configuration);
 #if wxUSE_ON_FATAL_EXCEPTION && wxUSE_CRASHREPORT
   wxHandleFatalExceptions();
   wxLogMessage(_("Will try to generate a stack backtrace, if the program ever crashes"));
 #endif
-  m_processManager.GnuplotCommandName(wxS("gnuplot"));
+  m_session->m_processManager->GnuplotCommandName(wxS("gnuplot"));
 
 
 
@@ -493,7 +491,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   }
 
   wxm::startup::Mark(wxS("wxMaxima's own window set up"));
-  if (!m_processManager.StartMaxima())
+  if (!m_session->m_processManager->StartMaxima())
     StatusText(_("Starting Maxima process failed"));
   wxm::startup::Mark(wxS("Maxima process started"));
 
@@ -608,7 +606,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
 #ifdef __WXMSW__
   Bind(wxEVT_MENU, &MaximaCommandMenus::HelpMenu, &m_menuCommands, EventIDs::menu_register_wxmx_difftool);
 #endif
-  Bind(wxEVT_MENU, &MaximaProcessManager::Interrupt, &m_processManager, EventIDs::menu_interrupt_id);
+  Bind(wxEVT_MENU, &MaximaProcessManager::Interrupt, m_session->m_processManager.get(), EventIDs::menu_interrupt_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, wxID_OPEN);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_batch_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_compare_files);
@@ -896,13 +894,13 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_emf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_rtf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_to_file);
-  Bind(wxEVT_TOOL, &MaximaProcessManager::Interrupt, &m_processManager, ToolBar::tb_interrupt);
+  Bind(wxEVT_TOOL, &MaximaProcessManager::Interrupt, m_session->m_processManager.get(), ToolBar::tb_interrupt);
   Bind(wxEVT_TOOL, &wxMaxima::OnTextFormat, this, ToolBar::tb_bold, ToolBar::tb_textcolor);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_startStop);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_start);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_stop);
   Bind(wxEVT_TOOL, &wxMaxima::OnFollow, this, ToolBar::tb_follow);
-  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, &m_processManager,
+  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, m_session->m_processManager.get(),
        m_session->m_serverSocketId);
   Bind(wxEVT_CLOSE_WINDOW, &wxMaxima::OnClose, this);
   Bind(wxEVT_QUERY_END_SESSION, &wxMaxima::OnClose, this);
@@ -912,16 +910,16 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   // than being bound to directly: Detach() then cuts a process loose from
   // the frame, so one that outlives the window can't call a handler that
   // is gone.
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, &m_processManager,
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, m_session->m_processManager.get(),
        m_session->m_maximaProcessId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, &m_processManager,
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, m_session->m_processManager.get(),
        m_session->m_gnuplotQueryTerminalsId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, &m_processManager,
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, m_session->m_processManager.get(),
        m_session->m_gnuplotProcessId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, &m_processManager,
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, m_session->m_processManager.get(),
        m_session->m_gnuplotPopoutCheckId);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditInputMenu, &m_menuCommands, EventIDs::popid_edit);
-  Bind(wxEVT_MENU, &MaximaEvaluator::EvaluateEvent, &m_evaluator, EventIDs::menu_evaluate);
+  Bind(wxEVT_MENU, &MaximaEvaluator::EvaluateEvent, m_session->m_evaluator.get(), EventIDs::menu_evaluate);
   Bind(wxEVT_MENU, &wxMaxima::VarReadEvent, this, EventIDs::popid_var_newVar);
   Bind(wxEVT_MENU, &wxMaxima::VarAddAllEvent, this, EventIDs::popid_var_addAll);
   Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_add_comment);
@@ -1234,7 +1232,7 @@ wxMaxima::~wxMaxima() {
   KillAndDetachProcess(m_session->m_gnuplotProcess);
 
   // Kill maxima
-  m_processManager.KillMaxima(false);
+  m_session->m_processManager->KillMaxima(false);
 
 
   // In debug mode: Create a file describing what we know about maxima commands
@@ -1359,6 +1357,10 @@ wxMaxima::~wxMaxima() {
         wxm::OnlyHiddenWindowsRemain(this))
       wxTheApp->ExitMainLoop();
   }
+
+  // Last, as they went when they were wxMaxima's last members: they refer
+  // to this window, so they must not outlive it.
+  m_session->DestroyHelpers();
 }
 
 #if wxUSE_DRAG_AND_DROP
@@ -1600,12 +1602,12 @@ void wxMaxima::ExitAfterEval(bool exitaftereval) {
   // We just left batch mode (an error dropped us into interactive use), so now
   // it's worth fetching the autocompletion symbols / variable list and compiling
   // the manual anchors -- interactive-only conveniences we skipped while batching.
-  // (m_evaluator.AbortOnError() only calls this when we are NOT going to --exit-on-error, so
+  // (m_session->m_evaluator->AbortOnError() only calls this when we are NOT going to --exit-on-error, so
   // we really are becoming interactive here.)
   if (m_session->m_exitAfterEval && !exitaftereval) {
     // If we leave batch mode we want to have the autocompletion symbols
     // and the variable list.
-    m_evaluator.SendMaxima(wxS(":lisp-quiet (setf *wx-defer-queries* nil) ")
+    m_session->m_evaluator->SendMaxima(wxS(":lisp-quiet (setf *wx-defer-queries* nil) ")
                wxS("(wxPrint_autocompletesymbols) ")
                wxS("(wx-print-variables) ")
                wxS("(wx-print-gui-variables)\n"));
@@ -1716,7 +1718,7 @@ void wxMaxima::ShowTroubleshootingDialog() {
   // Maxima names the gnuplot; a program that isn't one runs only if allowed.
   // Without a gnuplot the dialog reports the plot checks as failed.
   if (!inputs.runner.gnuplotCommand.IsEmpty() &&
-      !m_processManager.MayRunGnuplot(inputs.runner.gnuplotCommand))
+      !m_session->m_processManager->MayRunGnuplot(inputs.runner.gnuplotCommand))
     inputs.runner.gnuplotCommand.Clear();
   inputs.wxMaximaManual = wxMaximaManualLocation();
   if (GetWorksheet())
@@ -2069,7 +2071,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
           EvaluationQueueLength(
                                 GetWorksheet()->GetEvaluationQueue().Size(),
                                 GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-          m_evaluator.TriggerEvaluation();
+          m_session->m_evaluator->TriggerEvaluation();
           event.RequestMore();
           return;
         } else {
@@ -2094,7 +2096,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
       EvaluationQueueLength(
                             GetWorksheet()->GetEvaluationQueue().Size(),
                             GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-      m_evaluator.TriggerEvaluation();
+      m_session->m_evaluator->TriggerEvaluation();
       event.RequestMore();
       return;    
     }
@@ -2232,7 +2234,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     return;
   }
 
-  if (m_ipc.DrainQueue()) {
+  if (m_session->m_ipc->DrainQueue()) {
     event.RequestMore();
     return;
   }
@@ -2559,7 +2561,7 @@ void wxMaxima::RecordAnimation(wxWindow *window) {
     m_screenshotScene.animation.value(),
     [this, window] { return CaptureScreenshot(window); },
     [this] { return ScreenshotSceneIdle(); },
-    [this](bool hold) { m_processManager.HoldItems(hold); },
+    [this](bool hold) { m_session->m_processManager->HoldItems(hold); },
     [this](std::vector<wxm::ApngFrame> frames) {
       // Not from inside the recorder's own timer event: it is destroyed here.
       CallAfter([this, frames = std::move(frames)]() mutable {
@@ -2646,7 +2648,7 @@ void wxMaxima::MenuCommand(const wxString &cmd) {
   GetWorksheet()->OpenHCaret(cmd);
   GetWorksheet()->AddCellToEvaluationQueue(
                                         GetWorksheet()->GetActiveCell()->GetGroup());
-  m_evaluator.TriggerEvaluation();
+  m_session->m_evaluator->TriggerEvaluation();
   GetWorksheet()->RequestRedraw();
 }
 
@@ -2679,7 +2681,7 @@ void wxMaxima::ExportWorksheetToHtml(const wxString &filename,
   const Configuration::htmlExportFormat fmt =
     HtmlFlavorFromString(flavor, &known);
   if (!known)
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(
         _("wxworksheettohtml: unknown flavor \"%s\"; using native MathML. "
           "Known flavors: mathml, mathjax, svg, bitmap."),
@@ -2706,7 +2708,7 @@ void wxMaxima::ExportWorksheetToHtml(const wxString &filename,
     StatusText(wxString::Format(_("Exported the worksheet to %s"), filename));
   } else {
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxworksheettohtml: could not write \"%s\"."),
                        filename),
       MC_TYPE_ERROR);
@@ -2718,7 +2720,7 @@ void wxMaxima::ExportWorksheetToPdf(const wxString &filename,
   if (!GetWorksheet())
     return;
   if (!PdfExport::Available()) {
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       _("wxworksheettopdf: this wxMaxima was built without the PDF export."),
       MC_TYPE_ERROR);
     return;
@@ -2730,7 +2732,7 @@ void wxMaxima::ExportWorksheetToPdf(const wxString &filename,
     StatusText(wxString::Format(_("Exported the worksheet to %s"), filename));
   } else {
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxworksheettopdf: could not write \"%s\"."), filename),
       MC_TYPE_ERROR);
   }
@@ -2755,7 +2757,7 @@ void wxMaxima::ExportCellOutputToFile(const wxString &filename,
     return;
   case WorksheetExport::OutputFileResult::noOutput:
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       _("wxoutputtofile: this cell has no output yet. Its output so far is "
         "what is written: put wxoutputtofile() after the commands whose "
         "results it should contain, and end those with \";\", not \"$\"."),
@@ -2763,7 +2765,7 @@ void wxMaxima::ExportCellOutputToFile(const wxString &filename,
     return;
   case WorksheetExport::OutputFileResult::unknownFormat:
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(
         _("wxoutputtofile: can't tell the format of \"%s\" from its "
           "extension. Known extensions: %s."),
@@ -2772,13 +2774,13 @@ void wxMaxima::ExportCellOutputToFile(const wxString &filename,
     break;
   case WorksheetExport::OutputFileResult::failed:
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxoutputtofile: could not write \"%s\"."),
                        filename),
       MC_TYPE_ERROR);
     break;
   }
-  m_evaluator.AbortOnError();
+  m_session->m_evaluator->AbortOnError();
 }
 
 void wxMaxima::ExportWorksheetToTex(const wxString &filename,
@@ -2816,7 +2818,7 @@ void wxMaxima::ExportWorksheetToTex(const wxString &filename,
     StatusText(wxString::Format(_("Exported the worksheet to %s"), filename));
   } else {
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxworksheettotex: could not write \"%s\"."), filename),
       MC_TYPE_ERROR);
   }
@@ -3167,7 +3169,7 @@ double wxMaxima::GetMaximaCPUPercentage() {
 }
 
 void wxMaxima::OnMaximaStdoutPoll() {
-  m_responseReader.ReadStdErr();
+  m_session->m_responseReader->ReadStdErr();
 
   if (m_session->m_maximaProcess != nullptr) {
     // The atexit() of maxima informs us if the process dies. But it sometimes
@@ -3698,13 +3700,13 @@ void wxMaxima::VarAddAllEvent(wxCommandEvent &WXUNUSED(event)) {
       (GetWorksheet()->QuestionPending()))
     m_session->m_configCommands += command;
   else
-    m_evaluator.SendMaxima(std::move(command));
+    m_session->m_evaluator->SendMaxima(std::move(command));
 }
 
 void wxMaxima::VarReadEvent(wxCommandEvent &WXUNUSED(event)) {
   if(m_variablesPane)
     m_session->m_varNamesToQuery = m_variablesPane->GetEscapedVarnames();
-  m_evaluator.QueryVariableValue();
+  m_session->m_evaluator->QueryVariableValue();
 }
 
 //! Handle the evaluation event

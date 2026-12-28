@@ -123,7 +123,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::transmit);
     }
   } else {
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("Refusing to send cell to maxima: ") +
+    m_session.m_outputAppender->DoRawConsoleAppend(_("Refusing to send cell to maxima: ") +
                        parenthesisError + wxS("\n"),
                        MC_TYPE_ERROR);
     if(m_wxMaxima.GetWorksheet())
@@ -291,7 +291,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
         m_wxMaxima.GetWorksheet()->GetDocumentCellPointers().GetAnswerCell();
     if (ldbEditor) {
       const wxString cmd = ldbEditor->ToString(true);
-      m_wxMaxima.m_processManager.WriteToMaximaStdin(cmd);
+      m_session.m_processManager->WriteToMaximaStdin(cmd);
       // Consume the input caret; LDB's reply (and its next "ldb>" prompt) will
       // arrive on stderr and open a fresh input line.
       m_wxMaxima.GetWorksheet()->QuestionAnswered();
@@ -488,7 +488,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   // From now on we look every second if we got some output from a crashing
   // maxima: Is maxima is working correctly the stdout and stderr descriptors we
   // poll don't offer any data.
-  m_wxMaxima.m_responseReader.ReadStdErr();
+  m_session.m_responseReader->ReadStdErr();
   m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 
   if (m_wxMaxima.GetWorksheet()->GetEvaluationQueue().m_workingGroupChanged) {

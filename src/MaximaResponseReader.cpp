@@ -48,10 +48,10 @@ void MaximaResponseReader::ReadStatusBar(const wxXmlDocument &xmldoc) {
     m_wxMaxima.GetWorksheet()->SetCurrentTextCell(nullptr);
   if(!xmldoc.IsOk())
     {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("There was an error in the XML that should describe the status bar message.\n"
+      m_session.m_outputAppender->DoRawConsoleAppend(_("There was an error in the XML that should describe the status bar message.\n"
                            "Please report this as a bug to the wxMaxima project."),
                          MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
     }
   else
     {
@@ -68,11 +68,11 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   if (m_wxMaxima.GetWorksheet())
     m_wxMaxima.GetWorksheet()->SetCurrentTextCell(nullptr);
   if (!xmldoc.IsOk()) {
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+    m_session.m_outputAppender->DoRawConsoleAppend(
       _("There was an error in the XML describing a worksheet-export request.\n"
         "Please report this as a bug to the wxMaxima project."),
       MC_TYPE_ERROR);
-    m_wxMaxima.m_evaluator.AbortOnError();
+    m_session.m_evaluator->AbortOnError();
     return;
   }
 
@@ -115,7 +115,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
       else if (key == wxS("paper")) {
         const wxPaperSize paper = PdfExport::PaperFromName(content);
         if (paper == wxPAPER_NONE)
-          m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+          m_session.m_outputAppender->DoRawConsoleAppend(
             wxString::Format(
               _("wxworksheettopdf: unknown paper \"%s\"; using the document's "
                 "page settings. Known papers: a3, a4, a5, letter, legal."),
@@ -129,7 +129,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
         if (content.ToCDouble(&value) && (value > 0) && (value <= 16))
           scale = value;
         else
-          m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+          m_session.m_outputAppender->DoRawConsoleAppend(
             wxString::Format(
               _("wxoutputtofile: the scale must be a number above 0 and up "
                 "to 16, not \"%s\"; using the default."),
@@ -140,7 +140,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
         if ((content == wxS("true")) || (content == wxS("false")))
           labels = (content == wxS("true"));
         else
-          m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+          m_session.m_outputAppender->DoRawConsoleAppend(
             wxString::Format(
               _("wxoutputtofile: showlabels must be true or false, not \"%s\"; "
                 "writing the labels."),
@@ -153,7 +153,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   }
 
   if (file.IsEmpty()) {
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+    m_session.m_outputAppender->DoRawConsoleAppend(
       _("wxworksheettohtml/totex/topdf: no target file name was given."),
       MC_TYPE_WARNING);
     return;
@@ -169,7 +169,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   else if (type == wxS("output"))
     m_wxMaxima.ExportCellOutputToFile(file, scale, labels);
   else
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+    m_session.m_outputAppender->DoRawConsoleAppend(
       wxString::Format(
         _("Worksheet export of type \"%s\" is not supported yet."), type),
       MC_TYPE_WARNING);
@@ -220,10 +220,10 @@ void MaximaResponseReader::ReadManualTopicNames(const wxXmlDocument &xmldoc) {
     }
   else
     {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("There was an error in the XML that should describe the manual topics.\n"
+      m_session.m_outputAppender->DoRawConsoleAppend(_("There was an error in the XML that should describe the manual topics.\n"
                            "Please report this as a bug to the wxMaxima project."),
                          MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
     }
 }
 
@@ -240,10 +240,10 @@ void MaximaResponseReader::ReadMath(const wxXmlDocument &xml) {
   // Append everything from the "beginning of math" to the "end of math" marker
   // to the console
   if (m_wxMaxima.m_configuration.UseUserLabels()) {
-    m_wxMaxima.m_outputAppender.ConsoleAppend(xml, MC_TYPE_DEFAULT,
+    m_session.m_outputAppender->ConsoleAppend(xml, MC_TYPE_DEFAULT,
                   m_wxMaxima.GetWorksheet()->GetEvaluationQueue().GetUserLabel());
   } else {
-    m_wxMaxima.m_outputAppender.ConsoleAppend(xml, MC_TYPE_DEFAULT);
+    m_session.m_outputAppender->ConsoleAppend(xml, MC_TYPE_DEFAULT);
   }
 }
 
@@ -291,7 +291,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   start = m_session.m_firstPromptBuffer.Find(wxS("Maxima "));
   if (start == wxNOT_FOUND)
     start = 0;
-  m_wxMaxima.m_evaluator.FirstOutput();
+  m_session.m_evaluator->FirstOutput();
 
   m_session.m_maximaBusy = false;
 
@@ -347,7 +347,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
         (m_wxMaxima.GetWorksheet()->GetActiveCell() == nullptr))
       m_wxMaxima.GetWorksheet()->OpenNextOrCreateCell();
   } else
-    m_wxMaxima.m_evaluator.TriggerEvaluation();
+    m_session.m_evaluator->TriggerEvaluation();
 }
 
 void MaximaResponseReader::ReadMiscText(const wxString &data) {
@@ -419,15 +419,15 @@ void MaximaResponseReader::ReadMiscText(const wxString &data) {
   if (m_wxMaxima.GetWorksheet() && (!data.empty())) {
     // A syntax error's report may arrive in several pieces, and only all of
     // them together tell where the error is (GH #289).
-    m_wxMaxima.m_evaluator.AddCommandOutput(data);
+    m_session.m_evaluator->AddCommandOutput(data);
     // Text Maxima didn't mark as 2D ASCII-art maths may be broken into lines
     // (warnings, errors, status messages,...).
     m_wxMaxima.GetWorksheet()->SetCurrentTextCell(
-      m_wxMaxima.m_outputAppender.ConsoleAppend(
+      m_session.m_outputAppender->ConsoleAppend(
         data, style, MaximaOutputAppender::BreakableText));
-    m_wxMaxima.m_evaluator.MarkSyntaxErrorSpot();
+    m_session.m_evaluator->MarkSyntaxErrorSpot();
     if (style == MC_TYPE_ERROR)
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
   }
   if (m_wxMaxima.GetWorksheet() && (data.EndsWith("\n")))
     m_wxMaxima.GetWorksheet()->SetCurrentTextCell(nullptr);
@@ -446,7 +446,7 @@ void MaximaResponseReader::ReadSuppressedOutput(const wxString &data) {
     // ReadFirstPrompt() starts them instead.
     if (!m_session.m_first && m_wxMaxima.GetWorksheet() &&
         !m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty())
-      m_wxMaxima.m_evaluator.TriggerEvaluation();
+      m_session.m_evaluator->TriggerEvaluation();
     return;
   }
 
@@ -497,7 +497,7 @@ void MaximaResponseReader::ReadAsciiMath(const wxString &data) {
                                     data.Length() - endTag.Length() - 1);
 
   m_wxMaxima.GetWorksheet()->SetCurrentTextCell(nullptr);
-  m_wxMaxima.m_outputAppender.DoRawConsoleAppend(std::move(content), MC_TYPE_ASCIIMATHS);
+  m_session.m_outputAppender->DoRawConsoleAppend(std::move(content), MC_TYPE_ASCIIMATHS);
 }
 
 void MaximaResponseReader::ReadAsyncOutput(const wxString &data) {
@@ -563,12 +563,12 @@ void MaximaResponseReader::ReadAsyncOutput(const wxString &data) {
   wxXmlDocument xmldoc;
   wxStringInputStream xmlStream(wxS("<span>") + payload + wxS("</span>"));
   if (!xmldoc.Load(xmlStream)) {
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+    m_session.m_outputAppender->DoRawConsoleAppend(
       _("Asynchronous output from Maxima that could not be parsed."),
       MC_TYPE_ERROR);
     return;
   }
-  m_wxMaxima.m_outputAppender.ConsoleAppend(xmldoc, MC_TYPE_DEFAULT);
+  m_session.m_outputAppender->ConsoleAppend(xmldoc, MC_TYPE_DEFAULT);
 
   // Explicitly, because nothing else will. InsertLine() only asks for a
   // redraw and an AdjustSize(); the *recalculation* of a cell that gained
@@ -683,13 +683,13 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       m_wxMaxima.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
       m_wxMaxima.GetWorksheet()->RequestRedraw();
       // Now that maxima is idle we can ask for the contents of its variables
-      m_wxMaxima.m_evaluator.QueryVariableValue();
+      m_session.m_evaluator->QueryVariableValue();
     } else { // we don't have an empty queue
       m_session.m_ready = false;
       m_wxMaxima.GetWorksheet()->RequestRedraw();
       m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
       m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::sending);
-      m_wxMaxima.m_evaluator.TriggerEvaluation();
+      m_session.m_evaluator->TriggerEvaluation();
     }
 
     if (m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty()) {
@@ -734,7 +734,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       // Destroy(), so those repeats can't re-enter this branch and spam the
       // log before the window actually closes. KillMaxima() sets
       // m_discardAllData, which gates out exactly that further input.
-      m_wxMaxima.m_processManager.KillMaxima();
+      m_session.m_processManager->KillMaxima();
       m_wxMaxima.Close();
       return;
     }
@@ -745,9 +745,9 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
         options |= MaximaOutputAppender::AppendOpt::PromptToolTip;
 
       if (std::max(label.Find(m_wxMaxima.m_mathPrefix1), label.Find(m_wxMaxima.m_mathPrefix2)) >= 0)
-        m_wxMaxima.m_outputAppender.DoConsoleAppend(label, MC_TYPE_PROMPT, MaximaOutputAppender::AppendOpt(options));
+        m_session.m_outputAppender->DoConsoleAppend(label, MC_TYPE_PROMPT, MaximaOutputAppender::AppendOpt(options));
       else
-        m_wxMaxima.m_outputAppender.DoRawConsoleAppend(label, MC_TYPE_PROMPT, MaximaOutputAppender::AppendOpt(options));
+        m_session.m_outputAppender->DoRawConsoleAppend(label, MC_TYPE_PROMPT, MaximaOutputAppender::AppendOpt(options));
     }
 
     m_wxMaxima.GetWorksheet()->OpenQuestionCaret();
@@ -806,7 +806,7 @@ void MaximaResponseReader::EnterLdbMode() {
   m_wxMaxima.GetWorksheet()->SetNotification(
     _("Maxima has stopped in the debugger!"), wxICON_ERROR);
   wxLogMessage(_("Maxima's Lisp entered sbcl's low-level debugger (LDB)."));
-  m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+  m_session.m_outputAppender->DoRawConsoleAppend(
     _("Maxima's Lisp (sbcl) has stopped in its low-level debugger (LDB). "
       "The Lisp cannot continue; you can enter LDB commands - for example "
       "\"backtrace\" for a stack trace, or \"exit\" to quit it."),
@@ -849,7 +849,7 @@ void MaximaResponseReader::ReadStdErr() {
     o = _("Message from the stdout of Maxima: ") + o;
     if ((o_trimmed != wxEmptyString) &&
         (!o_trimmed.StartsWith("Connecting Maxima to server on port")) && (!m_session.m_first)) {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(o, MC_TYPE_DEFAULT);
+      m_session.m_outputAppender->DoRawConsoleAppend(o, MC_TYPE_DEFAULT);
       if (Maxima::GetPipeToStdErr())
         std::cerr << o;
     }
@@ -874,7 +874,7 @@ void MaximaResponseReader::ReadStdErr() {
     if (m_session.m_inLDB || LdbSupport::LooksLikeLdb(o)) {
       EnterLdbMode();
       if (o_trimmed != wxEmptyString)
-        m_wxMaxima.m_outputAppender.DoRawConsoleAppend(o, MC_TYPE_ERROR);
+        m_session.m_outputAppender->DoRawConsoleAppend(o, MC_TYPE_ERROR);
       if (Maxima::GetPipeToStdErr())
         std::cerr << o;
       // A trailing "ldb> " means LDB is waiting for a command. Give the user an
@@ -901,16 +901,16 @@ void MaximaResponseReader::ReadStdErr() {
     o = wxS("Message from maxima's stderr stream: ") + o;
 
     if (isError) {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(o, MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
-      m_wxMaxima.m_evaluator.TriggerEvaluation();
+      m_session.m_outputAppender->DoRawConsoleAppend(o, MC_TYPE_ERROR);
+      m_session.m_evaluator->AbortOnError();
+      m_session.m_evaluator->TriggerEvaluation();
       if(m_wxMaxima.GetWorksheet())
         m_wxMaxima.GetWorksheet()->GetErrorList().Add(m_wxMaxima.GetWorksheet()->GetWorkingGroup(true));
 
       if (Maxima::GetPipeToStdErr())
         std::cerr << o;
     } else
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(std::move(o), MC_TYPE_DEFAULT);
+      m_session.m_outputAppender->DoRawConsoleAppend(std::move(o), MC_TYPE_DEFAULT);
   }
 }
 
@@ -918,10 +918,10 @@ void MaximaResponseReader::ReadStdErr() {
 void MaximaResponseReader::ReadVariables(const wxXmlDocument &xmldoc) {
   if(!xmldoc.IsOk())
     {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("There was an error in the XML that should describe the contents of some variables.\n"
+      m_session.m_outputAppender->DoRawConsoleAppend(_("There was an error in the XML that should describe the contents of some variables.\n"
                            "Please report this as a bug to the wxMaxima project."),
                          MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
     }
   else
     {
@@ -962,8 +962,8 @@ void MaximaResponseReader::ReadVariables(const wxXmlDocument &xmldoc) {
       else
         wxLogMessage(_("Maxima has sent a new variable value."));
     }
-  m_wxMaxima.m_evaluator.TriggerEvaluation();
-  m_wxMaxima.m_evaluator.QueryVariableValue();
+  m_session.m_evaluator->TriggerEvaluation();
+  m_session.m_evaluator->QueryVariableValue();
 }
 
 void MaximaResponseReader::VariableActionSinnpiflag(const wxString &WXUNUSED(value)) {
@@ -1059,7 +1059,7 @@ void MaximaResponseReader::VariableActionMaximaHtmldir(const wxString &value) {
 }
 
 void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
-  m_wxMaxima.m_processManager.GnuplotCommandName(value);
+  m_session.m_processManager->GnuplotCommandName(value);
 
   // A Maxima restart re-sends gnuplot_command. If it resolves to the same
   // gnuplot we already probed, its capabilities haven't changed: skip the
@@ -1088,7 +1088,7 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
 #else
       const wxString current = m_session.m_gnuplotcommand;
 #endif
-      if ((current == queried) && m_wxMaxima.m_processManager.MayRunGnuplot(queried))
+      if ((current == queried) && m_session.m_processManager->MayRunGnuplot(queried))
         StartGnuplotTerminalQuery();
     });
     return;
@@ -1253,10 +1253,10 @@ void MaximaResponseReader::VariableActionOperators(const wxString &value) {
   }
   if(!xmldoc.IsOk())
     {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("There was an error in the XML that should contain the list of operators.\n"
+      m_session.m_outputAppender->DoRawConsoleAppend(_("There was an error in the XML that should contain the list of operators.\n"
                            "Please report this as a bug to the wxMaxima project."),
                          MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
     }
   else
     {
@@ -1294,10 +1294,10 @@ void MaximaResponseReader::ReadAddVariables(const wxXmlDocument &xmldoc) {
   wxLogMessage(_("Maxima sends us a new set of variables for the watch list."));
   if(!xmldoc.IsOk())
     {
-      m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("There was an error in the XML that should contain a list of watch variables.\n"
+      m_session.m_outputAppender->DoRawConsoleAppend(_("There was an error in the XML that should contain a list of watch variables.\n"
                            "Please report this as a bug to the wxMaxima project."),
                          MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
     }
   else
     {

@@ -321,7 +321,6 @@ private:
   //! If we use the command line option --maxima=<str>, this variable is not-empty and contains its name
   static wxString maxima_command_line_filename;
   //! The object that allows maxima to send us GUI events for testing purposes
-  MaximaIPC m_ipc{this};
   //! True if we want to exit if we encounter an error (process-wide command
   //! line switch; never cleared once set -- see ExitOnErrorArmed()).
   static bool m_exitOnError;
@@ -585,7 +584,7 @@ protected:
   void ShowTroubleshootingDialog();
   //    (uses guessConfiguration)
 
-  void ReadMaximaIPC(const wxString &data){m_ipc.ReadInputData(data);}
+  void ReadMaximaIPC(const wxString &data){m_session->m_ipc->ReadInputData(data);}
 
   /*! How much CPU time has been used by the system until now? Used by GetMaximaCPUPercentage.
 
@@ -676,7 +675,6 @@ protected:
   static wxRegEx m_funRegEx;
   static wxRegEx m_varRegEx;
   static wxRegEx m_sbclCompilationRegEx;
-  MathParser m_parser;
 private:
 
 #if wxUSE_DRAG_AND_DROP
@@ -716,27 +714,13 @@ private:
   //! relevant menu/button events. Holds a reference back to this frame
   //! (initialised in the constructor, where *this is unambiguously complete).
   MaximaCommandMenus m_menuCommands;
-  //! The Maxima-response (Read*) handlers peeled off this god class;
-  //! MaximaProcessManager::MaximaEvent dispatches each incoming chunk to them. Holds a
-  //! reference back to this frame (initialised in the constructor, where *this
-  //! is unambiguously complete).
-  MaximaResponseReader m_responseReader;
-  //! The Maxima process/socket lifecycle peeled off this god class. Holds a
-  //! reference back to this frame (initialised in the constructor, where *this
-  //! is unambiguously complete).
-  MaximaProcessManager m_processManager;
-  //! The evaluation-queue driver peeled off this god class. Holds a reference
-  //! back to this frame (initialised in the constructor, where *this is
-  //! unambiguously complete).
-  MaximaEvaluator m_evaluator;
   //! The worksheet file loaders/savers peeled off this god class. Holds a
   //! reference back to this frame (initialised in the constructor, where *this
   //! is unambiguously complete).
   MaximaFileIO m_fileIO;
-  //! The console output appenders peeled off this god class. Holds a reference
-  //! back to this frame (initialised in the constructor, where *this is
-  //! unambiguously complete).
-  MaximaOutputAppender m_outputAppender;
+  // The response reader, process manager, evaluator, output appender, parser
+  // and IPC handler belong to the worksheet's session (WorksheetSession's
+  // "Helpers"); each worksheet needs its own.
 };
 
 //! Apply the chosen light/dark appearance to the native application chrome

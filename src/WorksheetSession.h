@@ -37,6 +37,14 @@
 
 class Maxima;
 class MaximaInterruptChannel;
+class MaximaProcessManager;
+class MaximaEvaluator;
+class MaximaResponseReader;
+class MaximaOutputAppender;
+class MaximaIPC;
+class MathParser;
+class Configuration;
+class wxMaxima;
 class wxSocketServer;
 class wxProcess;
 class wxInputStream;
@@ -70,6 +78,20 @@ public:
   WorksheetSession(const WorksheetSession &) = delete;
   WorksheetSession &operator=(const WorksheetSession &) = delete;
   ~WorksheetSession();
+
+  /*! Creates the objects that run this session (see "Helpers" below).
+
+    They need the window this session is shown in, which only exists once
+    wxMaxima's own constructor runs -- after wxMaximaFrame's, which creates
+    the session -- so they can't be made in the session's constructor.
+  */
+  void CreateHelpers(wxMaxima &window, Configuration *configuration);
+  /*! Destroys the helpers again, in the reverse order they were made in.
+
+    Called from ~wxMaxima, so that they go while the window they refer to
+    is still whole, as they did when they were members of wxMaxima.
+  */
+  void DestroyHelpers();
 
 private:
   friend class wxMaxima;
@@ -229,6 +251,31 @@ private:
   wxWindowIDRef m_gnuplotQueryTerminalsId;
   //! wxEVT_END_PROCESS of m_gnuplotPopoutCheckProcess
   wxWindowIDRef m_gnuplotPopoutCheckId;
+  ///@}
+
+  /*! \name Helpers
+
+    The objects that run this session: they start and talk to its Maxima,
+    drive its evaluation queue and turn what Maxima says into cells. They
+    were members of wxMaxima until step 4 of GH #2883; a window showing
+    several worksheets needs one set per worksheet. Each still holds a
+    reference to the window, for the status bar, the sidebars and the
+    menus. Created by CreateHelpers(), so they are null before wxMaxima's
+    constructor and after its destructor.
+  */
+  ///@{
+  //! Turns the XML Maxima sends into cells
+  std::unique_ptr<MathParser> m_parser;
+  //! Executes the wxMaxima IPC commands Maxima sends
+  std::unique_ptr<MaximaIPC> m_ipc;
+  //! The handlers for the different kinds of output Maxima sends
+  std::unique_ptr<MaximaResponseReader> m_responseReader;
+  //! Starts, connects to and stops Maxima and gnuplot
+  std::unique_ptr<MaximaProcessManager> m_processManager;
+  //! Sends the evaluation queue to Maxima, one statement at a time
+  std::unique_ptr<MaximaEvaluator> m_evaluator;
+  //! Appends Maxima's console output to the worksheet
+  std::unique_ptr<MaximaOutputAppender> m_outputAppender;
   ///@}
 
   /*! \name Evaluation
