@@ -30,6 +30,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <vector>
 #include <wx/string.h>
 
 class Maxima;
@@ -75,6 +76,7 @@ private:
   friend class MaximaEvaluator;
   friend class MaximaResponseReader;
   friend class MaximaCommandMenus;
+  friend class MaximaOutputAppender;
 
   /*! \name The Maxima process and its connection
 
@@ -163,6 +165,46 @@ private:
   long long m_cpuTotalJiffies_old = 0;
   //! How many bytes did maxima send us until now?
   std::size_t m_bytesFromMaxima = 0;
+  ///@}
+
+  /*! \name Evaluation
+
+    Driven by MaximaEvaluator: what is still to be sent, where the queue
+    stands, and how this worksheet behaves in a batch run.
+  */
+  ///@{
+  //! All configuration commands we still have to send to maxima
+  wxString m_configCommands;
+  //! Do we want to evaluate the file after startup?
+  bool m_evalOnStartup = false;
+  //! Do we want to exit the program after the evaluation was successful?
+  bool m_exitAfterEval = false;
+  //! Still honour --exit-on-error? Cleared once this worksheet has drained its
+  //! own evaluation queue, so a clean batch run can exit normally without a
+  //! later stray error turning into an exit-on-error.
+  bool m_exitOnErrorArmed = true;
+  //! Can we display the "ready" prompt right now?
+  bool m_ready = false;
+  //! Is Maxima busy evaluating something?
+  bool m_maximaBusy = true;
+  //! Did the current command run into an error?
+  bool m_maximaError = false;
+  //! The last input prompt Maxima sent
+  wxString m_lastPrompt;
+  //! Where in the cell the command that is being evaluated ends
+  long m_commandIndex = -1;
+  //! The number of output cells the current command has produced so far.
+  long m_outputCellsFromCurrentCommand = 0;
+  //! The maximum number of lines per command we will display
+  long m_maxOutputCellsPerCommand = 0;
+  //! Is the status bar showing "reading Maxima's output"?
+  bool m_dispReadOut = false;
+  //! The variable names to query for the variables pane and for internal reasons
+  std::vector<wxString> m_varNamesToQuery;
+  //! Do we still have to ask Maxima for the variables in m_varNamesToQuery?
+  bool m_readMaximaVariables = false;
+  //! Do we have to ask Maxima for new autocompletion symbols?
+  bool m_updateAutocompletion = true;
   ///@}
 };
 

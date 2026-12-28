@@ -104,7 +104,7 @@ public:
     into an interactive session that never exits). Whether exit-on-error is
     still armed once a worksheet has drained its own queue is therefore tracked
     per worksheet, here. */
-  bool ExitOnErrorArmed() const { return m_exitOnError && m_exitOnErrorArmed; }
+  bool ExitOnErrorArmed() const { return m_exitOnError && m_session->m_exitOnErrorArmed; }
 
 #ifdef __WXMSW__
   /*! Re-point the .wxmx/.wxm/.mac file association at the running wxMaxima.
@@ -171,7 +171,7 @@ public:
   //! Do we want to evaluate the document on startup?
   void EvalOnStartup(bool eval)
     {
-      m_evalOnStartup = eval;
+      m_session->m_evalOnStartup = eval;
     }
 
   //! Do we want to exit the program after evaluation?
@@ -185,7 +185,7 @@ public:
     m_exitAfterEval accurate: a Maxima error only turns a batch session
     interactive when we are not going to --exit-on-error.
   */
-  bool IsInteractive() const { return !m_exitAfterEval; }
+  bool IsInteractive() const { return !m_session->m_exitAfterEval; }
 
   /*! Does this window run without anybody watching it (--batch or --export)?
 
@@ -195,7 +195,7 @@ public:
     Only if the run stops for the user (a Maxima error without
     --exit-on-error) is the window brought to the front.
   */
-  bool RunsUnattended() const { return m_exitAfterEval || !m_exportFiles.empty(); }
+  bool RunsUnattended() const { return m_session->m_exitAfterEval || !m_exportFiles.empty(); }
 
   /*! Gives the worksheet the keyboard focus, unless RunsUnattended()
 
@@ -345,20 +345,11 @@ private:
   //! True if we want to exit if we encounter an error (process-wide command
   //! line switch; never cleared once set -- see ExitOnErrorArmed()).
   static bool m_exitOnError;
-  //! Per-worksheet: still honour --exit-on-error? Cleared once this worksheet
-  //! has drained its own evaluation queue, so a clean batch run can exit
-  //! normally without a later stray error turning into an exit-on-error.
-  bool m_exitOnErrorArmed = true;
   //! Extra arguments wxMaxima's command line told us to pass to maxima
   static wxString m_extraMaximaArgs;
-  //! The variable names to query for the variables pane and for internal reasons
-  std::vector<wxString> m_varNamesToQuery;
 
   //! Is true if opening the file from the command line failed before updating the statusbar.
   bool m_openInitialFileError = false;
-  //! Do we need to update the menus + toolbars?
-  //! All configuration commands we still have to send to maxima
-  wxString m_configCommands;
   //! A RegEx that matches gnuplot errors.
   static wxRegEx m_gnuplotErrorRegex;
   //! This string allows us to detect when the string we search for has changed.
@@ -367,16 +358,6 @@ private:
   int m_oldFindFlags = 0;
   //! Was the last incremental search one for a regular expression?
   bool m_oldFindRegex = false;
-  //! The number of output cells the current command has produced so far.
-  long m_outputCellsFromCurrentCommand = 0;
-  //! The maximum number of lines per command we will display
-  long m_maxOutputCellsPerCommand = 0;
-  //! Do we want to evaluate the file after startup?
-  bool m_evalOnStartup = false;
-  //! Do we want to exit the program after the evaluation was successful?
-  bool m_exitAfterEval = false;
-  //! Can we display the "ready" prompt right now?
-  bool m_ready = false;
 
   /*! A human-readable presentation of eventual unmatched-parenthesis type errors
 
@@ -649,8 +630,6 @@ protected:
   wxString m_maximaVariable_display2d;
   wxString m_maximaVariable_altdisplay2d;
   wxString m_maximaVariable_engineeringFormat;
-  bool m_readMaximaVariables = false;
-  bool m_updateAutocompletion = true;
   /*! How much CPU time has been used by the system until now? Used by GetMaximaCPUPercentage.
 
     \return The CPU time elapsed in the same unit as GetMaximaCpuTime(); -1 means: Unable to determine this value.
@@ -731,10 +710,8 @@ protected:
 
   //! The first prompt maxima will output
   static wxString m_firstPrompt;
-  bool m_dispReadOut = false;               //!< what is displayed in statusbar
   wxWindowIDRef m_gnuplot_process_id;
   wxWindowIDRef m_maxima_process_id;
-  wxString m_lastPrompt;
   //! Whether OnIdle() has run once, for the start-up time stamps (StartupTimes.h)
   bool m_startupIdleSeen = false;
   wxString m_lastPath;
@@ -750,14 +727,11 @@ protected:
   //! The Char the current command starts at in the current WorkingGroup
   wxString m_gnuplotcommand_commandline;
 #endif
-  long m_commandIndex = -1;
   FindReplacePane::FindReplaceData m_findData;
   static wxRegEx m_funRegEx;
   static wxRegEx m_varRegEx;
   static wxRegEx m_sbclCompilationRegEx;
   MathParser m_parser;
-  bool m_maximaBusy = true;
-  bool m_maximaError = false;
 private:
   wxString m_fileToOpen;
   bool m_fourierLoaded = false;
