@@ -2829,6 +2829,15 @@ with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue.
 <code>wxremcolor(expr, color)</code> only the ones in that colour, in
 the same way as <code>rembox()</code> removes the frames
 <code>box()</code> adds.</p>
+<p><code>wxcolor(expr, color, once=true)</code> and
+<code>wxcolor(expr, once=true)</code> show <code>expr</code> in colour
+just once: as soon as the output of the command has been shown,
+<code>%</code> and the output label hold the expression without these
+colours, so the next calculation works with the plain expression, and
+<code>wxremcolor()</code> isn’t needed. A variable gets its value before
+anything is shown, though: after
+<code>a: wxcolor(x+1, red, once=true)$</code>, <code>a</code> keeps the
+colour.</p>
 <div id="wxtooltip">
 
 </div>
