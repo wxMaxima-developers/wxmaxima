@@ -1996,11 +1996,9 @@ In PDF/A-1 documents, which have to embed all fonts, the same embedding rules ap
 </dl>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><span class="comment">// A5 page (148 x 210 mm) in landscape</span></div>
 <div class="line"><a class="code hl_class" href="classwxPdfDocument.html">wxPdfDocument</a> pdf;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>(wxLANDSCAPE, 210, 148);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
+<div class="line">pdf.AddPage(wxLANDSCAPE, 210, 148);</div>
+<div class="line">pdf.SaveAsFile(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
 <div class="ttc" id="aclasswxPdfDocument_html"><div class="ttname"><a href="classwxPdfDocument.html">wxPdfDocument</a></div><div class="ttdoc">Class representing a PDF document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.h:176</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a1f9a36fb7ee1f809a498ecbfab410285"><div class="ttname"><a href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">wxPdfDocument::SaveAsFile</a></div><div class="ttdeci">virtual bool SaveAsFile(const wxString &amp;name=wxEmptyString)</div><div class="ttdoc">Saves the document to a file on disk.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2241</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_af931354bb12179d2cb240c4d48c250f5"><div class="ttname"><a href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">wxPdfDocument::AddPage</a></div><div class="ttdeci">virtual void AddPage(int orientation=-1, bool useDefaultPageSize=true)</div><div class="ttdoc">Adds a new page to the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:694</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -2048,11 +2046,11 @@ In PDF/A-1 documents, which have to embed all fonts, the same embedding rules ap
   </dd>
 </dl>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><a class="code hl_class" href="classwxPdfDocument.html">wxPdfDocument</a> pdf;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>(wxPORTRAIT,  wxPAPER_A4);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>(wxLANDSCAPE, wxPAPER_A4);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>(wxPORTRAIT,  wxPAPER_A3);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>(wxLANDSCAPE, wxPAPER_A3);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
+<div class="line">pdf.AddPage(wxPORTRAIT,  wxPAPER_A4);</div>
+<div class="line">pdf.AddPage(wxLANDSCAPE, wxPAPER_A4);</div>
+<div class="line">pdf.AddPage(wxPORTRAIT,  wxPAPER_A3);</div>
+<div class="line">pdf.AddPage(wxLANDSCAPE, wxPAPER_A3);</div>
+<div class="line">pdf.SaveAsFile(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -6476,25 +6474,17 @@ R: right align</li>
 <dl class="section return"><dt>Returns</dt><dd>int </dd></dl>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><span class="comment">// Measure the title to center it precisely and draw a coloured framed cell</span></div>
 <div class="line"><a class="code hl_class" href="classwxPdfDocument.html">wxPdfDocument</a> pdf;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>();</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">SetFont</a>(wxS(<span class="stringliteral">&quot;Helvetica&quot;</span>), wxS(<span class="stringliteral">&quot;B&quot;</span>), 15);</div>
+<div class="line">pdf.AddPage();</div>
+<div class="line">pdf.SetFont(wxS(<span class="stringliteral">&quot;Helvetica&quot;</span>), wxS(<span class="stringliteral">&quot;B&quot;</span>), 15);</div>
 <div class="line">wxString title = wxS(<span class="stringliteral">&quot;20000 Leagues Under the Seas&quot;</span>);</div>
-<div class="line"><span class="keywordtype">double</span> w = pdf.<a class="code hl_function" href="classwxPdfDocument.html#a3f9852310dec5e2b0a12f68a515cced7">GetStringWidth</a>(title) + 6;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#aa74c79eed96713dc1340ecca9bccfc8e">SetX</a>((210 - w) / 2);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2">SetDrawColour</a>(wxColour(0, 80, 180));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#ad3cfd0980c0714361e03fce415cca5f4">SetFillColour</a>(wxColour(230, 230, 0));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#abd05264ea43ee66b2e4191ca604a4863">SetTextColour</a>(wxColour(220, 50, 50));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6">SetLineWidth</a>(1);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">Cell</a>(w, 9, title, <a class="code hl_define" href="pdfproperties_8h.html#a6978c6dd2c8fd18e4497ba14e0faaef4">wxPDF_BORDER_FRAME</a>, 1, <a class="code hl_enumvalue" href="pdfproperties_8h.html#ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441">wxPDF_ALIGN_CENTER</a>, 1);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
-<div class="ttc" id="aclasswxPdfDocument_html_a2b5088a06845beb8c31c09dc61ecf3d6"><div class="ttname"><a href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6">wxPdfDocument::SetLineWidth</a></div><div class="ttdeci">virtual void SetLineWidth(double width)</div><div class="ttdoc">Defines the line width.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:845</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a3f9852310dec5e2b0a12f68a515cced7"><div class="ttname"><a href="classwxPdfDocument.html#a3f9852310dec5e2b0a12f68a515cced7">wxPdfDocument::GetStringWidth</a></div><div class="ttdeci">virtual double GetStringWidth(const wxString &amp;s, double charSpacing=0)</div><div class="ttdoc">Returns the length of a string in user unit.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1112</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a9b3235929a2014b2eb4a5cffe6cbe3b7"><div class="ttname"><a href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">wxPdfDocument::SetFont</a></div><div class="ttdeci">virtual bool SetFont(const wxString &amp;family, const wxString &amp;style=wxEmptyString, double size=0)</div><div class="ttdoc">Sets the font used to print character strings.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:903</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_aa74c79eed96713dc1340ecca9bccfc8e"><div class="ttname"><a href="classwxPdfDocument.html#aa74c79eed96713dc1340ecca9bccfc8e">wxPdfDocument::SetX</a></div><div class="ttdeci">virtual void SetX(double x)</div><div class="ttdoc">Defines the abscissa of the current position.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2554</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_aa918843278bbd146bba7aa5100e6f4f2"><div class="ttname"><a href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2">wxPdfDocument::SetDrawColour</a></div><div class="ttdeci">virtual void SetDrawColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for all drawing operations.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3077</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_abd05264ea43ee66b2e4191ca604a4863"><div class="ttname"><a href="classwxPdfDocument.html#abd05264ea43ee66b2e4191ca604a4863">wxPdfDocument::SetTextColour</a></div><div class="ttdeci">virtual void SetTextColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for text.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3285</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_ac80cfa0960299a4f685f709292a61024"><div class="ttname"><a href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">wxPdfDocument::Cell</a></div><div class="ttdeci">virtual void Cell(double w, double h=0., const wxString &amp;txt=wxEmptyString, int border=wxPDF_BORDER_NONE, int ln=0, int align=wxPDF_ALIGN_LEFT, int fill=0, const wxPdfLink &amp;link=wxPdfLink(-1))</div><div class="ttdoc">Prints a cell (rectangular area) with optional borders, background colour and character string.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1236</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_ad3cfd0980c0714361e03fce415cca5f4"><div class="ttname"><a href="classwxPdfDocument.html#ad3cfd0980c0714361e03fce415cca5f4">wxPdfDocument::SetFillColour</a></div><div class="ttdeci">virtual void SetFillColour(const unsigned char grayscale)</div><div class="ttdoc">Defines the colour used for all filling operations.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:3172</div></div>
+<div class="line"><span class="keywordtype">double</span> w = pdf.GetStringWidth(title) + 6;</div>
+<div class="line">pdf.SetX((210 - w) / 2);</div>
+<div class="line">pdf.SetDrawColour(wxColour(0, 80, 180));</div>
+<div class="line">pdf.SetFillColour(wxColour(230, 230, 0));</div>
+<div class="line">pdf.SetTextColour(wxColour(220, 50, 50));</div>
+<div class="line">pdf.SetLineWidth(1);</div>
+<div class="line">pdf.Cell(w, 9, title, <a class="code hl_define" href="pdfproperties_8h.html#a6978c6dd2c8fd18e4497ba14e0faaef4">wxPDF_BORDER_FRAME</a>, 1, <a class="code hl_enumvalue" href="pdfproperties_8h.html#ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441">wxPDF_ALIGN_CENTER</a>, 1);</div>
+<div class="line">pdf.SaveAsFile(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
 <div class="ttc" id="apdfproperties_8h_html_ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441"><div class="ttname"><a href="pdfproperties_8h.html#ae02120a658cc263ebee18759997539fcab2c4bdc3d930d139869951fa2c124441">wxPDF_ALIGN_CENTER</a></div><div class="ttdeci">@ wxPDF_ALIGN_CENTER</div><div class="ttdoc">Center alignment (or middle alignment for vertical)</div><div class="ttdef"><b>Definition:</b> pdfproperties.h:166</div></div>
 </div><!-- fragment --> </dd></dl>
 
@@ -8299,16 +8289,14 @@ or a combination of them. </td></tr>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><span class="comment">// Output a long passage of text with automatic line breaks</span></div>
 <div class="line"><span class="comment">// (justified by default)</span></div>
 <div class="line"><a class="code hl_class" href="classwxPdfDocument.html">wxPdfDocument</a> pdf;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>();</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">SetFont</a>(wxS(<span class="stringliteral">&quot;Times&quot;</span>), wxS(<span class="stringliteral">&quot;&quot;</span>), 12);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af5d7be7e00c323e6319806354f3955d3">MultiCell</a>(0, 5, longText);</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a8db0f9cbd771b36bb3194bb45875a55f">Ln</a>();</div>
+<div class="line">pdf.AddPage();</div>
+<div class="line">pdf.SetFont(wxS(<span class="stringliteral">&quot;Times&quot;</span>), wxS(<span class="stringliteral">&quot;&quot;</span>), 12);</div>
+<div class="line">pdf.MultiCell(0, 5, longText);</div>
+<div class="line">pdf.Ln();</div>
 <div class="line"><span class="comment">// Switch to italic for a closing note</span></div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7">SetFont</a>(wxS(<span class="stringliteral">&quot;&quot;</span>), wxS(<span class="stringliteral">&quot;I&quot;</span>));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#ac80cfa0960299a4f685f709292a61024">Cell</a>(0, 5, wxS(<span class="stringliteral">&quot;(end of excerpt)&quot;</span>));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
-<div class="ttc" id="aclasswxPdfDocument_html_a8db0f9cbd771b36bb3194bb45875a55f"><div class="ttname"><a href="classwxPdfDocument.html#a8db0f9cbd771b36bb3194bb45875a55f">wxPdfDocument::Ln</a></div><div class="ttdeci">virtual void Ln(double h=-1)</div><div class="ttdoc">Performs a line break.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2212</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_af5d7be7e00c323e6319806354f3955d3"><div class="ttname"><a href="classwxPdfDocument.html#af5d7be7e00c323e6319806354f3955d3">wxPdfDocument::MultiCell</a></div><div class="ttdeci">virtual int MultiCell(double w, double h, const wxString &amp;txt, int border=0, int align=wxPDF_ALIGN_JUSTIFY, int fill=0, int maxline=0)</div><div class="ttdoc">This method allows printing text with line breaks.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:1412</div></div>
+<div class="line">pdf.SetFont(wxS(<span class="stringliteral">&quot;&quot;</span>), wxS(<span class="stringliteral">&quot;I&quot;</span>));</div>
+<div class="line">pdf.Cell(0, 5, wxS(<span class="stringliteral">&quot;(end of excerpt)&quot;</span>));</div>
+<div class="line">pdf.SaveAsFile(wxS(<span class="stringliteral">&quot;output.pdf&quot;</span>));</div>
 </div><!-- fragment --> </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#a9b3235929a2014b2eb4a5cffe6cbe3b7" title="Sets the font used to print character strings.">SetFont()</a>, <a class="el" href="classwxPdfDocument.html#aa918843278bbd146bba7aa5100e6f4f2" title="Defines the colour used for all drawing operations.">SetDrawColour()</a>, <a class="el" href="classwxPdfDocument.html#ad3cfd0980c0714361e03fce415cca5f4" title="Defines the colour used for all filling operations.">SetFillColour()</a>, <a class="el" href="classwxPdfDocument.html#abd05264ea43ee66b2e4191ca604a4863" title="Defines the colour used for text.">SetTextColour()</a>, <a class="el" href="classwxPdfDocument.html#a2b5088a06845beb8c31c09dc61ecf3d6" title="Defines the line width.">SetLineWidth()</a>, <a class="el" href="classCell.html" title="The base class all cell types the worksheet can consist of are derived from.">Cell()</a>, <a class="el" href="classwxPdfDocument.html#af29daa6329c71397c3db0c1b8dd2465d" title="This method prints text from the current position.">Write()</a>, <a class="el" href="classwxPdfDocument.html#a184b87f8584113345daa22b8eebac93f" title="Enables or disables the automatic page breaking mode.">SetAutoPageBreak()</a> </dd></dl>
 
@@ -9552,9 +9540,9 @@ or a combination of them. </td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if successful, <code>false</code> otherwise </dd></dl>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><a class="code hl_class" href="classwxPdfDocument.html">wxPdfDocument</a> pdf;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>();</div>
+<div class="line">pdf.AddPage();</div>
 <div class="line"><span class="comment">// ... add content ...</span></div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;report.pdf&quot;</span>));</div>
+<div class="line">pdf.SaveAsFile(wxS(<span class="stringliteral">&quot;report.pdf&quot;</span>));</div>
 </div><!-- fragment --> </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#ae2936094e5293864e55b83089c403073" title="Terminates the PDF document.">Close()</a> </dd></dl>
 
@@ -13094,13 +13082,11 @@ It is also possible to pass an empty string. In that case, the current family is
   </dd>
 </dl>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><a class="code hl_class" href="classwxPdfDocument.html">wxPdfDocument</a> pdf;</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a16eb3759d3067ba9703a835af0fcc19a">SetTitle</a>(wxS(<span class="stringliteral">&quot;20000 Leagues Under the Seas&quot;</span>));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a59fb2a51659186a5410cc0cd21bcb4ea">SetAuthor</a>(wxS(<span class="stringliteral">&quot;Jules Verne&quot;</span>));</div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#af931354bb12179d2cb240c4d48c250f5">AddPage</a>();</div>
+<div class="line">pdf.SetTitle(wxS(<span class="stringliteral">&quot;20000 Leagues Under the Seas&quot;</span>));</div>
+<div class="line">pdf.SetAuthor(wxS(<span class="stringliteral">&quot;Jules Verne&quot;</span>));</div>
+<div class="line">pdf.AddPage();</div>
 <div class="line"><span class="comment">// ... add content ...</span></div>
-<div class="line">pdf.<a class="code hl_function" href="classwxPdfDocument.html#a1f9a36fb7ee1f809a498ecbfab410285">SaveAsFile</a>(wxS(<span class="stringliteral">&quot;book.pdf&quot;</span>));</div>
-<div class="ttc" id="aclasswxPdfDocument_html_a16eb3759d3067ba9703a835af0fcc19a"><div class="ttname"><a href="classwxPdfDocument.html#a16eb3759d3067ba9703a835af0fcc19a">wxPdfDocument::SetTitle</a></div><div class="ttdeci">virtual void SetTitle(const wxString &amp;title)</div><div class="ttdoc">Defines the title of the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2304</div></div>
-<div class="ttc" id="aclasswxPdfDocument_html_a59fb2a51659186a5410cc0cd21bcb4ea"><div class="ttname"><a href="classwxPdfDocument.html#a59fb2a51659186a5410cc0cd21bcb4ea">wxPdfDocument::SetAuthor</a></div><div class="ttdeci">virtual void SetAuthor(const wxString &amp;author)</div><div class="ttdoc">Defines the author of the document.</div><div class="ttdef"><b>Definition:</b> pdfdocument.cpp:2318</div></div>
+<div class="line">pdf.SaveAsFile(wxS(<span class="stringliteral">&quot;book.pdf&quot;</span>));</div>
 </div><!-- fragment --> </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classwxPdfDocument.html#a59fb2a51659186a5410cc0cd21bcb4ea" title="Defines the author of the document.">SetAuthor()</a>, <a class="el" href="classwxPdfDocument.html#a1356c33ad49c4f8d5e2647b4b093b252" title="Defines the creator of the document.">SetCreator()</a>, <a class="el" href="classwxPdfDocument.html#af4cf687ea40894375d8c0a1473cd0373" title="Associates keywords with the document,.">SetKeywords()</a>, <a class="el" href="classwxPdfDocument.html#ac7b1877897c9b2d9fd6e9dc83c50c291" title="Defines the subject of the document.">SetSubject()</a> </dd></dl>
 

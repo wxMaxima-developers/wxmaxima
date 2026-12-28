@@ -484,6 +484,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnKeyDown</b> (wxKeyE
 <tr class="memitem:af91b228d8ad11731df8c90416ab0ae61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#af91b228d8ad11731df8c90416ab0ae61">ExportWorksheetToPdf</a> (const wxString &amp;filename, const <a class="el" href="structPdfExport_1_1Options.html">PdfExport::Options</a> &amp;options)</td></tr>
 <tr class="memdesc:af91b228d8ad11731df8c90416ab0ae61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the worksheet to a tagged PDF file, for wxworksheettopdf()  <br /></td></tr>
 <tr class="separator:af91b228d8ad11731df8c90416ab0ae61"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1819b6311e87170f86a3dcbb37b1f724"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a1819b6311e87170f86a3dcbb37b1f724">ExportCellOutputToFile</a> (const wxString &amp;filename, double scale)</td></tr>
+<tr class="memdesc:a1819b6311e87170f86a3dcbb37b1f724"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output the cell being evaluated has so far into a file, for wxoutputtofile()  <br /></td></tr>
+<tr class="separator:a1819b6311e87170f86a3dcbb37b1f724"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a631676fba885bf2e4ca0e85406532133"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a631676fba885bf2e4ca0e85406532133">ReplaceSuggestion</a> (wxCommandEvent &amp;event)</td></tr>
 <tr class="memdesc:a631676fba885bf2e4ca0e85406532133"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes clicks on suggestions Make the menu item, toolbars and panes visible that should be visible right now.  <br /></td></tr>
 <tr class="separator:a631676fba885bf2e4ca0e85406532133"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1303,6 +1306,51 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 <p>Is THIS worksheet still set to exit on a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> error? </p>
 <p>m_exitOnError records the process-wide &ndash;exit-on-error command line switch and must never be cleared, or one window clearing it would disable exit-on-error for every other window of a &ndash;single_process run (the multithreadtest CI hang: the first worksheet to finish its evaluation queue reset the shared flag, so a later error in a second worksheet dropped it into an interactive session that never exits). Whether exit-on-error is still armed once a worksheet has drained its own queue is therefore tracked per worksheet, here. </p>
+
+</div>
+</div>
+<a id="a1819b6311e87170f86a3dcbb37b1f724" name="a1819b6311e87170f86a3dcbb37b1f724"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1819b6311e87170f86a3dcbb37b1f724">&#9670;&#160;</a></span>ExportCellOutputToFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::ExportCellOutputToFile </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>filename</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>scale</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Write the output the cell being evaluated has so far into a file, for wxoutputtofile() </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">filename</td><td>The (absolute) target file; its extension decides the format (see <a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7" title="The format OutputToFile() writes a file of this name in.">WorksheetExport::OutputFileFormatFor()</a>). </td></tr>
+    <tr><td class="paramname">scale</td><td>The scale of a bitmap or SVG, 0 for the default. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

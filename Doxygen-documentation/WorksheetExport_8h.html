@@ -74,6 +74,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">WorksheetExport.h File Reference</div></div>
 </div><!--header-->
@@ -96,12 +97,36 @@ Include dependency graph for WorksheetExport.h:</div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="WorksheetExport_8h__dep__incl.svg" width="100%" height="393"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="WorksheetExport_8h__dep__incl.svg" width="100%" height="514"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 </div>
 <p><a href="WorksheetExport_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a5a8b9b7930c78354d9db715eadb0f4b6"><td class="memItemLeft" align="right" valign="top"><a id="a5a8b9b7930c78354d9db715eadb0f4b6" name="a5a8b9b7930c78354d9db715eadb0f4b6"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a5a8b9b7930c78354d9db715eadb0f4b6">WorksheetExport::OutputFileFormat</a> { <br />
+&#160;&#160;<b>unknown</b>
+, <b>png</b>
+, <b>jpeg</b>
+, <b>bmp</b>
+, <br />
+&#160;&#160;<b>xpm</b>
+, <b>svg</b>
+, <b>emf</b>
+, <b>pdf</b>
+<br />
+ }</td></tr>
+<tr class="memdesc:a5a8b9b7930c78354d9db715eadb0f4b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file formats OutputToFile() can write, chosen by the file's extension. <br /></td></tr>
+<tr class="separator:a5a8b9b7930c78354d9db715eadb0f4b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aab72f0f1ca6e110e911808997f8f6d0b"><td class="memItemLeft" align="right" valign="top"><a id="aab72f0f1ca6e110e911808997f8f6d0b" name="aab72f0f1ca6e110e911808997f8f6d0b"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#aab72f0f1ca6e110e911808997f8f6d0b">WorksheetExport::OutputFileResult</a> { <b>ok</b>
+, <b>noOutput</b>
+, <b>unknownFormat</b>
+, <b>failed</b>
+ }</td></tr>
+<tr class="memdesc:aab72f0f1ca6e110e911808997f8f6d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">What OutputToFile() achieved. <br /></td></tr>
+<tr class="separator:aab72f0f1ca6e110e911808997f8f6d0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:af176cb310c6fd3c83973df2f0ccfb5aa"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#af176cb310c6fd3c83973df2f0ccfb5aa">WorksheetExport::ExportToHTML</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *tree, <a class="el" href="classConfiguration.html">Configuration</a> *configuration, const wxString &amp;file, <a class="el" href="classViewCellPointers.html">ViewCellPointers</a> *cellPointers, <a class="el" href="classGroupCell.html">GroupCell</a> *hCaret)</td></tr>
@@ -151,6 +176,16 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 <tr class="memitem:a0a7a0093d87a87444f34e39db5287968"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a0a7a0093d87a87444f34e39db5287968">WorksheetExport::OutputToSelfContainedHTML</a> (<a class="el" href="classCell.html">Cell</a> *<a class="el" href="WorksheetText_8cpp.html#a4641b0b8d477ea6acd8f4f7e79ee8fbc">cells</a>, <a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
 <tr class="memdesc:a0a7a0093d87a87444f34e39db5287968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a list of output cells as one self-contained HTML document (GH #2369)  <br /></td></tr>
 <tr class="separator:a0a7a0093d87a87444f34e39db5287968"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a36ec12486ee05fae956a54c8b6bd53a7"><td class="memItemLeft" align="right" valign="top">OutputFileFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7">WorksheetExport::OutputFileFormatFor</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:a36ec12486ee05fae956a54c8b6bd53a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The format <a class="el" href="WorksheetExport_8h.html#a3cfa6cf236630824192cb82c2ee4c442" title="Render a cell&#39;s whole output, labels included, into a file (wxoutputtofile())">OutputToFile()</a> writes a file of this name in.  <br /></td></tr>
+<tr class="separator:a36ec12486ee05fae956a54c8b6bd53a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae89ca411c988149a2030896a23bde7f9"><td class="memItemLeft" align="right" valign="top"><a id="ae89ca411c988149a2030896a23bde7f9" name="ae89ca411c988149a2030896a23bde7f9"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::OutputFileExtensions</b> ()</td></tr>
+<tr class="memdesc:ae89ca411c988149a2030896a23bde7f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The extensions <a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7" title="The format OutputToFile() writes a file of this name in.">OutputFileFormatFor()</a> knows on this build, for messages. <br /></td></tr>
+<tr class="separator:ae89ca411c988149a2030896a23bde7f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3cfa6cf236630824192cb82c2ee4c442"><td class="memItemLeft" align="right" valign="top">OutputFileResult&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a3cfa6cf236630824192cb82c2ee4c442">WorksheetExport::OutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, const <a class="el" href="classConfiguration.html">Configuration</a> *const *configuration)</td></tr>
+<tr class="memdesc:a3cfa6cf236630824192cb82c2ee4c442"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a cell's whole output, labels included, into a file (wxoutputtofile())  <br /></td></tr>
+<tr class="separator:a3cfa6cf236630824192cb82c2ee4c442"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Document serializers extracted from the <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a> class. </p>
@@ -384,6 +419,78 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 
 <p>Export the tree to a Typst document (GH #2687) </p>
 <p>Images go to a &lt;name&gt;_img directory beside it, as in the LaTeX export. </p>
+
+</div>
+</div>
+<a id="a36ec12486ee05fae956a54c8b6bd53a7" name="a36ec12486ee05fae956a54c8b6bd53a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a36ec12486ee05fae956a54c8b6bd53a7">&#9670;&#160;</a></span>OutputFileFormatFor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="WorksheetExport_8h.html#a5a8b9b7930c78354d9db715eadb0f4b6">WorksheetExport::OutputFileFormat</a> WorksheetExport::OutputFileFormatFor </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The format OutputToFile() writes a file of this name in. </p>
+<p>Goes by the extension, ignoring its case: .png, .jpg/.jpeg, .bmp, .xpm, .svg, .emf, .pdf. Returns OutputFileFormat::unknown for anything else, and for .emf/.pdf where this <a class="el" href="classwxMaxima.html">wxMaxima</a> can't write them (EMF only exists on Windows, PDF needs <a class="el" href="classwxPdfDocument.html" title="Class representing a PDF document.">wxPdfDocument</a>): OutputToFile() then writes nothing. </p>
+
+</div>
+</div>
+<a id="a3cfa6cf236630824192cb82c2ee4c442" name="a3cfa6cf236630824192cb82c2ee4c442"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cfa6cf236630824192cb82c2ee4c442">&#9670;&#160;</a></span>OutputToFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="WorksheetExport_8h.html#aab72f0f1ca6e110e911808997f8f6d0b">WorksheetExport::OutputFileResult</a> WorksheetExport::OutputToFile </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>group</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>scale</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classConfiguration.html">Configuration</a> *const *&#160;</td>
+          <td class="paramname"><em>configuration</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Render a cell's whole output, labels included, into a file (wxoutputtofile()) </p>
+<p>The output is rendered as "Copy as image"/"Save selection to file" render a selection, with the light style set whatever the worksheet looks like: bitmaps with <a class="el" href="classBitmapOut.html" title="Renders portions of the work sheet (including 2D maths) as bitmap.">BitmapOut</a>, SVG with <a class="el" href="classSvgout.html">Svgout</a>, EMF with Emfout and PDF with <a class="el" href="classPdfout.html" title="Renders a part of the worksheet as a PDF whose page is exactly as big as it.">Pdfout</a> (a page cut to the output, the fonts embedded).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">group</td><td>The cell whose output is written. </td></tr>
+    <tr><td class="paramname">file</td><td>The file to (over)write. Its extension decides the format, see OutputFileFormatFor(). </td></tr>
+    <tr><td class="paramname">scale</td><td>The scale of a bitmap or SVG; ignored for EMF and PDF. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
