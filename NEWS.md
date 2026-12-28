@@ -4,6 +4,9 @@
   Maxima from inside a LaTeX document.
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
+- New commands `wxcolor(expr, color)` and `wxremcolor(expr)`: like `box()`
+  and `rembox()`, but `wxcolor()` draws an expression in a colour instead of
+  framing it, and `wxremcolor()` takes the colours off again.
 - The LuaLaTeX export tests no longer all fail with TeX Live 2025, whose
   LuaTeX refuses to let luaotfload write its font cache into the build
   directory unless that directory is TEXMFVAR (GH #2806).

@@ -517,7 +517,7 @@ bool MatrCell::WrapStrings(wxCoord budget, AFontSize fontsize) const {
       auto cell = std::make_unique<TextCell>(m_group.get(), m_configuration,
                                              lineText, text->GetTextStyle());
       cell->ShowVerbatim();
-      cell->SetHighlight(text->GetHighlight());
+      cell->SetHighlight(text->GetHighlight(), text->GetHighlightColorString());
       cell->RecalculateList(fontsize);
       cells.emplace_back(std::move(cell));
     }

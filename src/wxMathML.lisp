@@ -712,12 +712,14 @@ Submit bug reports by following the 'New issue' link on that page."))
        (wxxml-d-abbrev-p x)))
 
 (defun wxxml-form-lbp (x)
-  (cond ((wxxml-form-is-highlight-only-box x) 10.)
+  (cond ((eq (caar x) '%wxcolor) (wxxml-wxcolor-inner-lbp x))
+	((wxxml-form-is-highlight-only-box x) 10.)
 	((wxxml-form-is-abbreviated-derivative x) 200.)
 	(t (wxxml-lbp (caar x)))))
 
 (defun wxxml-form-rbp (x)
-  (cond ((wxxml-form-is-highlight-only-box x) 10.)
+  (cond ((eq (caar x) '%wxcolor) (wxxml-wxcolor-inner-rbp x))
+	((wxxml-form-is-highlight-only-box x) 10.)
 	((wxxml-form-is-abbreviated-derivative x) 125.)
 	(t (wxxml-rbp (caar x)))))
 
@@ -924,6 +926,81 @@ Submit bug reports by following the 'New issue' link on that page."))
     (append l r))
   )
 ;; (caddr x) should return the optional argument
+
+;; wxcolor(expr) and wxcolor(expr, color) draw expr in a colour, and
+;; wxremcolor() takes the colour off again -- the counterparts of box() and
+;; rembox() for colour instead of a frame.  Without a colour, expr is drawn in
+;; the "Highlight" style's colour, as box(expr, highlight) is.  The colour is
+;; anything wxColour can parse: a name ("blue"), "#rrggbb" or "rgb(r,g,b)";
+;; one it can't parse falls back to the highlight colour.
+;;
+;; The expression is ((%wxcolor simp) expr [color]): already simplified, so
+;; it stays put inside sums and products the way a box does, and a noun, so
+;; that ev() and subst() can't run anything on it -- they only simplify its
+;; arguments again.  The colour is stored as a string (a symbol argument is
+;; turned into its name), so wxremcolor(e, blue) and wxremcolor(e, "blue")
+;; mean the same.
+;;
+;; On the wire it is <hl boxname="highlight" color="...">, the tag
+;; box(expr, highlight) produces: a wxMaxima that doesn't know the colour
+;; attribute (a .wxmx opened in an older version) still shows the expression
+;; highlighted, just in the default colour.
+(defun wx-color-name (color)
+  (if (stringp color) color ($sconcat color)))
+
+(defmfun $wxcolor (expr &optional (color nil color-p))
+  (if color-p
+      (list '(%wxcolor simp) expr (wx-color-name color))
+      (list '(%wxcolor simp) expr)))
+
+;; Lets a wxcolor() expression print as "wxcolor(...)" in Maxima's own
+;; output (string(), grind(), the terminal) rather than as "%wxcolor(...)".
+(setf (get '%wxcolor 'reversealias) '$wxcolor)
+
+;; Takes off every wxcolor(), or with a colour only the ones in that colour
+;; (compared without regard to case, as colour names are), keeping whatever
+;; they surround.  A CRE expression has no wxcolor() inside it, so it is
+;; left as it is.
+(defun wx-remcolor (e color)
+  (cond ((atom e) e)
+	((not (consp (car e))) e)
+	((eq (caar e) 'mrat) e)
+	((and (eq (caar e) '%wxcolor)
+	      (or (null color)
+		  (and (stringp (caddr e))
+		       (string-equal (caddr e) color))))
+	 (wx-remcolor (cadr e) color))
+	(t (simplify (cons (remove 'simp (car e))
+			   (mapcar #'(lambda (arg) (wx-remcolor arg color))
+				   (cdr e)))))))
+
+(defmfun $wxremcolor (expr &optional (color nil color-p))
+  (wx-remcolor expr (if color-p (wx-color-name color) nil)))
+
+;; The colour isn't a frame and delimits nothing, so whether wxcolor(expr)
+;; needs parentheses is whatever expr would need without it: these are the
+;; binding powers of the coloured expression.  The parentheses then stay
+;; uncoloured, outside the colour.
+(defun wxxml-wxcolor-inner-lbp (x)
+  (let ((in (nformat (cadr x))))
+    (if (atom in) 10000. (wxxml-form-lbp in))))
+
+(defun wxxml-wxcolor-inner-rbp (x)
+  (let ((in (nformat (cadr x))))
+    (if (atom in) 10000. (wxxml-form-rbp in))))
+
+(defun wxxml-wxcolor (x l r)
+  (let ((color (caddr x)))
+    (wxxml (cadr x)
+	   (append l
+		   (list (if color
+			     (format nil "<mrow><hl boxname=\"highlight\" color=\"~a\">"
+				     (wxxml-fix-string (wx-color-name color)))
+			     "<mrow><hl boxname=\"highlight\">")))
+	   (cons "</hl></mrow>" r)
+	   'mparen 'mparen)))
+
+(wx-defprop %wxcolor wxxml-wxcolor wxxml)
 
 (defun wxxml-mqapply (x l r)
   (setq l (wxxml (cadr x) (append l '("<fn>"))

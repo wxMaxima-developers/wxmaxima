@@ -292,6 +292,8 @@ private:
   CellPtr<GroupCell> m_group;
   Configuration *m_configuration = nullptr;
   bool m_highlight = false;
+  //! The colour wxcolor() asked for while m_highlight is set; empty = default
+  wxString m_highlightColor;
   //! Where to load images from. Empty: from the file system.
   AttachmentSource m_attachments;
 };
