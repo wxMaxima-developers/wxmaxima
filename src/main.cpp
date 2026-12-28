@@ -608,6 +608,9 @@ bool MyApp::OnInit() {
   wxArtProvider::Push(new wxMaximaArtProvider);
   // The value of a --language option that names no language we know of
   wxString unknownLanguageOption;
+  // A --language option asked for a translation that couldn't be loaded
+  // (no catalogue found, or the system lacks that language's locale)
+  bool requestedTranslationMissing = false;
   // Said only once the log window exists (see appearanceLogMsg below for why)
   wxString translationsLogMsg;
 #ifdef WXM_EMBED_HELP
@@ -691,6 +694,9 @@ bool MyApp::OnInit() {
       else {
         lang = static_cast<wxLanguage>(requested);
         Configuration::SetLanguageOverride(requested);
+        // English is what the program is written in: it has no catalogue.
+        requestedTranslationMissing =
+          !wxLocale::GetLanguageCanonicalName(lang).StartsWith(wxS("en"));
       }
     }
 
@@ -768,6 +774,10 @@ bool MyApp::OnInit() {
       }
     }
     wxTranslations::Get()->AddCatalog(wxS("wxMaxima"));
+    if (requestedTranslationMissing)
+      requestedTranslationMissing =
+        !wxLocale::IsAvailable(lang) ||
+        !wxTranslations::Get()->IsLoaded(wxS("wxMaxima"));
 #ifdef WXM_EMBED_TRANSLATIONS
     if (!embeddedTranslations->LoadedEmbedded().IsEmpty())
       translationsLogMsg = wxS("Translations: using the catalogue for ") +
@@ -940,6 +950,18 @@ bool MyApp::OnInit() {
     wxMaxima::Set_Maxima_Commandline_Filename(*cmdLine.maxima);
 
   if (cmdLine.screenshot) {
+    // A screenshot for a translated manual that shows the English user
+    // interface is worse than none: the manual falls back to the English
+    // image anyway, and a copy of it ships twice. That is what the
+    // screenshots workflow produced for weeks while its build lacked the
+    // catalogues.
+    if (requestedTranslationMissing) {
+      wxMessageOutput::Get()->Printf(
+          wxS("The translation --language asked for couldn't be loaded "
+              "(no wxMaxima.mo found, or no system locale for it); "
+              "not making an untranslated screenshot.\n"));
+      exit(1);
+    }
     RequestScreenshot(cmdLine.screenshot.value_or(wxString()));
     // The scene is evaluated, and nothing may wait for a click.
     evalOnStartup = true;
