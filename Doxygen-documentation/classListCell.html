@@ -427,14 +427,22 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetBrush</b> (wxDC *d
 <tr class="memitem:a2e49885d5ac867573f7487823cf01254"><td class="memItemLeft" align="right" valign="top"><a id="a2e49885d5ac867573f7487823cf01254" name="a2e49885d5ac867573f7487823cf01254"></a>
 wxColour&#160;</td><td class="memItemRight" valign="bottom"><b>GetForegroundColor</b> () const</td></tr>
 <tr class="separator:a2e49885d5ac867573f7487823cf01254"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a70c5319baaa2d9708429040a8eaf1c97"><td class="memItemLeft" align="right" valign="top"><a id="a70c5319baaa2d9708429040a8eaf1c97" name="a70c5319baaa2d9708429040a8eaf1c97"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>SetHighlight</b> (bool highlight)</td></tr>
-<tr class="memdesc:a70c5319baaa2d9708429040a8eaf1c97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark this cell as highlighted (e.G. being in a maxima box) <br /></td></tr>
+<tr class="memitem:a70c5319baaa2d9708429040a8eaf1c97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a70c5319baaa2d9708429040a8eaf1c97">SetHighlight</a> (bool highlight)</td></tr>
+<tr class="memdesc:a70c5319baaa2d9708429040a8eaf1c97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark this cell as highlighted (e.G.  <br /></td></tr>
 <tr class="separator:a70c5319baaa2d9708429040a8eaf1c97"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a53fcdb4994275d2f9e496d4f46c6026b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a53fcdb4994275d2f9e496d4f46c6026b">SetHighlight</a> (bool highlight, const wxString &amp;<a class="el" href="TextFormat_8cpp.html#a5d19687da6289573255d60466cf59072">color</a>)</td></tr>
+<tr class="memdesc:a53fcdb4994275d2f9e496d4f46c6026b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark this cell as highlighted in a given colour (wxcolor(expr, color))  <br /></td></tr>
+<tr class="separator:a53fcdb4994275d2f9e496d4f46c6026b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6e2065edfe492d029d139788a80c6bdd"><td class="memItemLeft" align="right" valign="top"><a id="a6e2065edfe492d029d139788a80c6bdd" name="a6e2065edfe492d029d139788a80c6bdd"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>GetHighlight</b> () const</td></tr>
 <tr class="memdesc:a6e2065edfe492d029d139788a80c6bdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this cell highlighted (e.G. inside a maxima box) <br /></td></tr>
 <tr class="separator:a6e2065edfe492d029d139788a80c6bdd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a884d286a930c505b3b6fcd299c503628"><td class="memItemLeft" align="right" valign="top">wxColour&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a884d286a930c505b3b6fcd299c503628">GetHighlightColor</a> () const</td></tr>
+<tr class="memdesc:a884d286a930c505b3b6fcd299c503628"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour wxcolor() gave this cell, or an invalid colour.  <br /></td></tr>
+<tr class="separator:a884d286a930c505b3b6fcd299c503628"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a744d5403292ace634eb3ba68c2ef262a"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a744d5403292ace634eb3ba68c2ef262a">GetHighlightColorString</a> () const</td></tr>
+<tr class="memdesc:a744d5403292ace634eb3ba68c2ef262a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The highlight colour as written into the XML ("#rrggbb")  <br /></td></tr>
+<tr class="separator:a744d5403292ace634eb3ba68c2ef262a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6cb012023c40ba183294299e8d20b531"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a6cb012023c40ba183294299e8d20b531">SetIsExponent</a> ()</td></tr>
 <tr class="memdesc:a6cb012023c40ba183294299e8d20b531"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell this cell to be an exponent.  <br /></td></tr>
 <tr class="separator:a6cb012023c40ba183294299e8d20b531"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -779,6 +787,9 @@ wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>BitmapFromSVG</b>
 <tr class="memitem:a006341264b9c3aa5b3d3d7afbfce4b64"><td class="memItemLeft" align="right" valign="top"><a id="a006341264b9c3aa5b3d3d7afbfce4b64" name="a006341264b9c3aa5b3d3d7afbfce4b64"></a>
 std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>MakeVisiblyInvalidCell</b> () const</td></tr>
 <tr class="separator:a006341264b9c3aa5b3d3d7afbfce4b64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8a6d17961dc4fd65a2deba29cada05f5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a8a6d17961dc4fd65a2deba29cada05f5">HighlightInnerCells</a> () const</td></tr>
+<tr class="memdesc:a8a6d17961dc4fd65a2deba29cada05f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give this cell's highlight to the inner cells that have none yet.  <br /></td></tr>
+<tr class="separator:a8a6d17961dc4fd65a2deba29cada05f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3674fadbc6fb3ac58bd603b386015b8c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a3674fadbc6fb3ac58bd603b386015b8c">FontsChanged</a> () const</td></tr>
 <tr class="memdesc:a3674fadbc6fb3ac58bd603b386015b8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">To be called if the font has changed.  <br /></td></tr>
 <tr class="separator:a3674fadbc6fb3ac58bd603b386015b8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -870,6 +881,9 @@ const wxString *&#160;</td><td class="memItemRight" valign="bottom"><b>m_toolTip
 <tr class="memitem:a3eb2e6722da69cfc99d7a379eaee8441"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classAFontSize.html">AFontSize</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a3eb2e6722da69cfc99d7a379eaee8441">m_fontSize_expected</a> = {}</td></tr>
 <tr class="memdesc:a3eb2e6722da69cfc99d7a379eaee8441"><td class="mdescLeft">&#160;</td><td class="mdescRight">The font size this cell's owner last dictated (via <a class="el" href="classCell.html#a8516e28f56a0a24b986b922d643245f9" title="Recalculate this cell at the font size its owner dictates.">RecalculateTracked()</a>).  <br /></td></tr>
 <tr class="separator:a3eb2e6722da69cfc99d7a379eaee8441"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8ba9a977899c75dd72a60f7c829d68c5"><td class="memItemLeft" align="right" valign="top">std::uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a8ba9a977899c75dd72a60f7c829d68c5">m_highlightRGBA</a> = 0</td></tr>
+<tr class="memdesc:a8ba9a977899c75dd72a60f7c829d68c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The colour wxcolor() asked for, as wxColour::GetRGBA() (0xAABBGGRR).  <br /></td></tr>
+<tr class="separator:a8ba9a977899c75dd72a60f7c829d68c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a81ed1262c5fd00767f90fc5e87f32778"><td class="memItemLeft" align="right" valign="top"><a id="a81ed1262c5fd00767f90fc5e87f32778" name="a81ed1262c5fd00767f90fc5e87f32778"></a>
 <a class="el" href="Cell_8h.html#accb32ccb3ff8f2c6736a6ebe544894fd">CellType</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_type</b> = MC_TYPE_DEFAULT</td></tr>
 <tr class="separator:a81ed1262c5fd00767f90fc5e87f32778"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2168,6 +2182,62 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 </div>
 </div>
+<a id="a884d286a930c505b3b6fcd299c503628" name="a884d286a930c505b3b6fcd299c503628"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a884d286a930c505b3b6fcd299c503628">&#9670;&#160;</a></span>GetHighlightColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxColour Cell::GetHighlightColor </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The colour wxcolor() gave this cell, or an invalid colour. </p>
+<p>Invalid if the cell isn't highlighted or is highlighted in the default highlight colour (TS_HIGHLIGHT). </p>
+
+</div>
+</div>
+<a id="a744d5403292ace634eb3ba68c2ef262a" name="a744d5403292ace634eb3ba68c2ef262a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a744d5403292ace634eb3ba68c2ef262a">&#9670;&#160;</a></span>GetHighlightColorString()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString Cell::GetHighlightColorString </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The highlight colour as written into the XML ("#rrggbb") </p>
+<p>Empty if the cell uses the default highlight colour. </p>
+
+</div>
+</div>
 <a id="a881f65fc72234af33762876646bb31bf" name="a881f65fc72234af33762876646bb31bf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a881f65fc72234af33762876646bb31bf">&#9670;&#160;</a></span>GetInfo()</h2>
 
@@ -2714,6 +2784,34 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <p>Hide this cell. See <a class="el" href="classCell.html#a135386822998257ed1de2a1aa6812163" title="Whether this cell is not to be drawn.">IsHidden()</a> for details. </p>
 
 <p>Reimplemented in <a class="el" href="classGroupCell.html#a02dab13af6158beb628cd2bb0be34a20">GroupCell</a>.</p>
+
+</div>
+</div>
+<a id="a8a6d17961dc4fd65a2deba29cada05f5" name="a8a6d17961dc4fd65a2deba29cada05f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a6d17961dc4fd65a2deba29cada05f5">&#9670;&#160;</a></span>HighlightInnerCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Cell::HighlightInnerCells </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Give this cell's highlight to the inner cells that have none yet. </p>
+<p><a class="el" href="classA.html">A</a> composite cell makes some cells of its own: the "(" and ")" glyphs of a <a class="el" href="classParenCell.html" title="The class that represents parenthesis that are wrapped around text.">ParenCell</a>, the brackets of a list, the "sqrt(" of a linear square root, and so on. The parser never sees those, so without this wxcolor(sin(x)) would draw the parentheses in the default colour while everything around them is coloured. Inner cells that are highlighted already keep their colour: an inner wxcolor() wins over an outer one. Does nothing if this cell isn't highlighted. </p>
 
 </div>
 </div>
@@ -3829,6 +3927,75 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 
 </div>
 </div>
+<a id="a70c5319baaa2d9708429040a8eaf1c97" name="a70c5319baaa2d9708429040a8eaf1c97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70c5319baaa2d9708429040a8eaf1c97">&#9670;&#160;</a></span>SetHighlight() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Cell::SetHighlight </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>highlight</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mark this cell as highlighted (e.G. </p>
+<p>being in a maxima box)</p>
+<p>Highlighting also reaches the cells this one draws as part of itself (see <a class="el" href="classCell.html#a8a6d17961dc4fd65a2deba29cada05f5" title="Give this cell&#39;s highlight to the inner cells that have none yet.">HighlightInnerCells()</a>). </p>
+
+</div>
+</div>
+<a id="a53fcdb4994275d2f9e496d4f46c6026b" name="a53fcdb4994275d2f9e496d4f46c6026b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53fcdb4994275d2f9e496d4f46c6026b">&#9670;&#160;</a></span>SetHighlight() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Cell::SetHighlight </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>highlight</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>color</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mark this cell as highlighted in a given colour (wxcolor(expr, color)) </p>
+<p>An empty or unparseable colour means the "Highlight" style's colour, as for box(expr, highlight) and a plain wxcolor(expr). </p>
+
+</div>
+</div>
 <a id="a6cb012023c40ba183294299e8d20b531" name="a6cb012023c40ba183294299e8d20b531"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6cb012023c40ba183294299e8d20b531">&#9670;&#160;</a></span>SetIsExponent()</h2>
 
@@ -3972,7 +4139,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 </div><div class="memdoc">
 
 <p>Allows to change the text a <a class="el" href="classTextCell.html" title="A Text cell.">TextCell</a> contains. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000004">Todo:</a></b></dt><dd>Do we ever use this function? </dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000002">Todo:</a></b></dt><dd>Do we ever use this function? </dd></dl>
 
 </div>
 </div>
@@ -4711,6 +4878,31 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_highlight</b>: 1 = 
 <object type="image/svg+xml" data="CellGeometry.svg" style="pointer-events: none;"></object>
 </div>
  
+</div>
+</div>
+<a id="a8ba9a977899c75dd72a60f7c829d68c5" name="a8ba9a977899c75dd72a60f7c829d68c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ba9a977899c75dd72a60f7c829d68c5">&#9670;&#160;</a></span>m_highlightRGBA</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t Cell::m_highlightRGBA = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The colour wxcolor() asked for, as wxColour::GetRGBA() (0xAABBGGRR). </p>
+<p>0 (transparent black) means "none": the cell is drawn in the "Highlight" style's colour if m_highlight is set. <a class="el" href="classA.html">A</a> packed integer rather than a wxColour, which would add 16 bytes to every cell (see test_CellSize). </p>
+
 </div>
 </div>
 <a id="a26dd1408ccf26fa099468b1cbe6cd3ca" name="a26dd1408ccf26fa099468b1cbe6cd3ca"></a>

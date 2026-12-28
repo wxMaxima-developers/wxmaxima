@@ -902,6 +902,13 @@ Hata bildirme</h2>
 <h2><a class="anchor" id="autotoc_md957"></a>
 Çıktıyı kırmızıyla işaretleme</h2>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'nın <code>box()</code> komutunun ikinci argümanı <code>highlight</code> metniyse, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> komutun argümanını kırmızı ön plan rengiyle yazdırır.</p>
+<div id="wxcolor"></div><p><code>wxcolor(expr, color)</code> draws <code>expr</code> in a colour of your choice, which can be a colour name (<code>blue</code>), <code>"#rrggbb"</code> or <code>"rgb(r,g,b)"</code>; <code>wxcolor(expr)</code> uses the colour of the "Highlight" style. Like <code>box()</code>, the coloured expression stays in place when it is part of a bigger one, so <code>2*wxcolor(x+1, green) + 3</code> keeps <code>x+1</code> together and green. Inner colours win over outer ones.</p>
+<p>To <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> a coloured expression is a unit of its own, as a boxed one is, so it isn't taken apart by commands like <code>expand()</code>. Without colours,</p>
+<div class="fragment"><div class="line">expand(((x_1+x_1)+1)^2+((x_2+x_2)+1)^2);</div>
+</div><!-- fragment --><p>returns <code>4*x_2^2+4*x_2+4*x_1^2+4*x_1+2</code>. With colours,</p>
+<div class="fragment"><div class="line">e: expand((wxcolor(x_1+x_1, red)+1)^2+(wxcolor(x_2+x_2, blue)+1)^2);</div>
+</div><!-- fragment --><p>keeps the coloured parts together: <code>wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2</code>, with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue. <code>wxremcolor(e)</code> returns the result without colours again.</p>
+<div id="wxremcolor"></div><p><code>wxremcolor(expr)</code> removes all the colours <code>wxcolor()</code> added to <code>expr</code>, and <code>wxremcolor(expr, color)</code> only the ones in that colour, in the same way as <code>rembox()</code> removes the frames <code>box()</code> adds.</p>
 <h2><a class="anchor" id="autotoc_md958"></a>
 Çıktının işlenmesi.</h2>
 <p><code>set_display()</code> ile <a class="el" href="classwxMaxima.html">wxMaxima</a>'nın çıktıyı nasıl işleyeceği ayarlanabilir.</p>

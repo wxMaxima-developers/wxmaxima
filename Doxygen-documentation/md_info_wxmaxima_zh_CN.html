@@ -75,26 +75,26 @@ $(function() {
 <div class="textblock"><p>WxMaxima 是计算机代数系统（CAS） <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的图形用户界面（GUI）。借助 WxMaxima 可以使用 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的全部功能。此外，它还为最常用的功能提供了方便的向导。本手册介绍了一些使 <a class="el" href="classwxMaxima.html">wxMaxima</a> 成为 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 最受欢迎的图形界面之一的功能。</p>
 <p><img src="./wxMaximaLogo.png" alt="wxMaxima 的 logo" class="inline"/></p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md1083"></a>
+<h1><a class="anchor" id="autotoc_md1111"></a>
 wxMaxima 简介</h1>
-<h2><a class="anchor" id="autotoc_md1085"></a>
+<h2><a class="anchor" id="autotoc_md1112"></a>
 &lt;em&gt;Maxima&lt;/em&gt; 与 wxMaxima</h2>
 <p>在开源领域，大型系统通常会被拆分为若干较小的项目，以便小型开发团队更容易管理。例如，一个光盘刻录程序会由一个真正负责刻录光盘的命令行工具和一个图形用户界面组成，后者让用户无需了解所有命令行开关、甚至完全不用命令行就能使用它。这种方式的一个优点是，投入到命令行程序中的开发工作可以被许多程序共享：同一个命令行刻录程序既可以用作文件管理器的“发送到光盘”插件，也可以用作音乐播放器的“刻录到光盘”功能，还可以用作 DVD 备份工具的刻录组件。另一个优点是，把一个大任务拆分为较小的部分，使开发者能够为同一个程序提供多种用户界面。</p>
 <p>一个像 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 这样的计算机代数系统（CAS，computer algebra system）也适合前述框架。Maxima 可以用作任意精度计算器程序的底层软件，也可以在更大计算系统中作为公式转换程序来帮助计算（例如 <a href="https://www.sagemath.org/">Sage</a>）。Maxima 也可以直接作为独立的计算系统使用，它可以通过命令行来访问。然而，在通常情况下，像 <a class="el" href="classwxMaxima.html">wxMaxima</a> 这样的用户界面是使用 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 的一种更有效的方法，特别是对于新手而言更是如此。</p>
-<h3><a class="anchor" id="autotoc_md1088"></a>
+<h3><a class="anchor" id="autotoc_md1113"></a>
 &lt;em&gt;Maxima&lt;/em&gt;</h3>
 <p><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 是一个功能齐全的计算机代数系统（CAS）。CAS 是一个程序，它可以通过对公式变形并找到问题的解来求解数学问题，而不是仅仅输出结果的数值。换言之，Maxima 可以作为一个计算器，给出变量的数值表示，也可以提供解析解。此外，它还提供了一系列数值分析方法，用于求解没有解析解的方程或方程组。</p>
 <p><img src="./maxima_screenshot.png" alt="Maxima 截图，命令行" class="inline"/></p>
 <p><em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的详尽文档可以 <a href="https://maxima.sourceforge.io/documentation.html">在互联网上获取</a>。其中一部分文档也可以通过 <a class="el" href="classwxMaxima.html">wxMaxima</a> 的帮助菜单访问。按下帮助键（在大多数系统上是 <code>F1</code> 键）时， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的上下文相关帮助会自动跳转到 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 手册中介绍光标所在命令的页面。</p>
-<h3><a class="anchor" id="autotoc_md1090"></a>
+<h3><a class="anchor" id="autotoc_md1114"></a>
 WxMaxima</h3>
 <p><em>WxMaxima</em> is a graphical user interface that provides the full functionality and flexibility of <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. WxMaxima offers users a graphical display and many features that make working with <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> easier. For example <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> allows one to export any cell’s contents (or, if that is needed, any part of a formula, as well) as text, as LaTeX or as MathML specification at a simple right-click. Indeed, an entire workbook can be exported, either as a HTML file, as a LaTeX file or as a Typst file. Documentation for <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em>, including workbooks to illustrate aspects of its use, is online at the <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help site</a>, as well as via the help menu.</p>
 <p><img src="./wxMaximaWindow.png" alt="wxMaxima 界面" class="inline"/></p>
 <p>在 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中输入的计算式是由 <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> 命令行工具在后台执行的。</p>
-<h2><a class="anchor" id="autotoc_md1094"></a>
+<h2><a class="anchor" id="autotoc_md1115"></a>
 工作簿基础</h2>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 的大部分功能一看就懂，但有些细节需要注意。 <a href="https://wxMaxima-developers.github.io/wxmaxima/help.html">这个网站</a> 提供了许多介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 各方面功能的工作簿。学习其中的一些（尤其是“10 分钟 _(wx)Maxima_ 教程”）有助于熟悉 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的内容以及如何使用 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 与 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 交互。本手册着重介绍 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 中那些不太直观、在线资料中也可能未涉及的方面。</p>
-<h3><a class="anchor" id="autotoc_md1097"></a>
+<h3><a class="anchor" id="autotoc_md1116"></a>
 工作簿的工作方式</h3>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 为数不多的非标准之处之一，是它把交给 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的数据组织成单元格，只有在用户要求时才对其求值（也就是发送给 <em>Maxima_）。对单元格求值时，该单元格中的所有命令（且仅限该单元格）会作为一批被求值。（这种说法并不完全准确：可以选中若干相邻的单元格一起求值，也可以让 _Maxima</em> 一次性对工作簿中的所有单元格求值。） <em>WxMaxima</em> 提交命令执行的方式初看可能有些陌生。但它大大简化了大型文档的处理（用户并不希望每次修改都自动触发整个文档的重新求值）。此外，这种方式也非常便于调试。</p>
 <p>如果输入文本到 <a class="el" href="classwxMaxima.html">wxMaxima</a> 中，则会自动创建一个新的工作簿单元格。可以在工具栏中选择此单元格的类型。如果创建了一个（数学）代码单元格，则可以将该单元格发送到 Maxima，这将使得计算结果显示在代码下方。下面显示了一对这样的命令：</p>
@@ -103,7 +103,7 @@ WxMaxima</h3>
 <p>除了（数学）输入单元格外，wxMaxima 中还可以使用文本单元格、图片单元格、标题单元格、节单元格和小节单元格等。每个单元格都有独立的撤消缓冲区，因此通过更改多个单元格的内容，然后逐步撤销不需要的更改来进行调试，是非常容易的。此外，工作簿本身有一个全局撤消缓冲区，可以撤消单元格编辑、添加和删除操作。</p>
 <p>下图显示了不同的单元格类型（标题单元格、节单元格、小节单元格、文本单元格、输入/输出单元格和图片单元格）：</p>
 <p><img src="./cell-example.png" alt="wxMaxima 的不同类型单元格" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1103"></a>
+<h3><a class="anchor" id="autotoc_md1117"></a>
 单元格</h3>
 <p>工作簿由单元格组成。WxMaxima 支持以下几种单元格类型：</p>
 <ul>
@@ -117,7 +117,7 @@ WxMaxima</h3>
 <p>当输入文本时，wxMaxima 的默认行为是自动创建一个数学单元格。可以使用“单元格”菜单、菜单中显示的热键或工具栏中的下拉列表创建其他类型的单元格。一旦创建了非数学单元格，输入到文档的任何内容都将被解释为文本。</p>
 <p>数学单元格中可以包含（C 风格的） <a href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">注释文本</a>，写法如下： <code>/* This comment will be ignored by <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> */</code></p>
 <p>“<code>/*</code>”表示注释的开始，“<code>*/</code>”表示注释的结束。</p>
-<h3><a class="anchor" id="autotoc_md1107"></a>
+<h3><a class="anchor" id="autotoc_md1118"></a>
 水平光标与垂直光标</h3>
 <p>如果用户试图选中一个完整的句子，文字处理软件会尝试把选区自动扩展到以单词边界开始和结束。同样，如果选中了不止一个单元格， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会把选区扩展到完整的单元格。</p>
 <p>不同寻常的是， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 通过定义两种光标来提供拖放的灵活性。 <em>WxMaxima</em> 会在需要时自动在两者之间切换：</p>
@@ -131,17 +131,17 @@ WxMaxima</h3>
 <p>The cell the cursor is in can be turned into another type with the keyboard: <code>CTRL</code>+<code>SHIFT</code>+<code>1</code> makes it a text cell, <code>2</code> to <code>7</code> make it a title, section, subsection, subsubsection, heading 5 or heading 6, the same numbers that insert these cells with <code>CTRL</code> alone, and <code>CTRL</code>+<code>SHIFT</code>+<code>ESC</code> makes it a code cell.</p>
 <p>在不同单元格之间移动时，也会看到（闪烁的）水平光标，可以在该位置向工作簿插入单元格（直接开始输入公式即可插入数学单元格，或者通过菜单插入其他类型的单元格）。</p>
 <p><img src="./horizontal-cursor-between-cells.png" alt="单元格之间（闪烁的）水平光标" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1115"></a>
+<h3><a class="anchor" id="autotoc_md1119"></a>
 将单元格发送给 Maxima</h3>
 <p>按下 <code>CTRL</code>+<code>ENTER</code>、 <code>SHIFT</code>+<code>ENTER</code> 或小键盘上的 <code>ENTER</code> 键，即可执行代码单元格中的命令。 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 默认在按下 <code>CTRL</code>+<code>ENTER</code> 或 <code>SHIFT</code>+<code>ENTER</code> 时发送命令，但也可以把 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 配置为按下 <code>ENTER</code> 即执行命令。</p>
 <p><img src="./EvaluateCell.png" alt="Typing a command into a new cell and sending it to Maxima with
 SHIFT+ENTER" class="inline"/></p>
-<h3><a class="anchor" id="autotoc_md1118"></a>
+<h3><a class="anchor" id="autotoc_md1120"></a>
 命令自动补全</h3>
 <p><em>WxMaxima</em> 具有自动补全功能，可通过菜单（单元格/自动补全）或按组合键 <code>CTRL</code>+<code>SPACE</code> 触发。自动补全会考虑上下文。例如，在 ezUnits 的单位说明中触发时，它会列出适用的单位。</p>
 <p><img src="./ezUnits.png" alt="ezUnits" class="inline"/></p>
 <p>除了补全文件名、单位名或当前的命令名、变量名之外，自动补全还能为大多数命令显示一个模板，指明该命令所需参数的类型（和含义）。要使用此功能，请按 <code>SHIFT</code>+<code>CTRL</code>+<code>SPACE</code> 或选择相应的菜单项（单元格/显示模板）。</p>
-<h4><a class="anchor" id="autotoc_md1120"></a>
+<h4><a class="anchor" id="autotoc_md1121"></a>
 希腊字母</h4>
 <p>计算机一般以 8 位值（8-bit）存储字符，所以最多可以储存 256 个不同字符。大部分语言中的所有字母、数字和控制符号（传输结束、字符串结束、为菜单绘制矩形的线条和边缘等）都符合该限制。</p>
 <p>然而，对大多数国家而言，所选的 256 个字符的代码页并不包含数学中常用的希腊字母等字符。为了克服这类限制，人们发明了 <a href="https://home.unicode.org/">Unicode</a>：这种编码让英文文本照常工作，同时又能使用远多于 256 个的字符。</p>
@@ -649,10 +649,10 @@ scalable plots" in the configuration dialog) the plot is drawn anew at every siz
 <h3><a class="anchor" id="autotoc_md1158"></a>
 更高质量的图形</h3>
 <p><em>Gnuplot</em> 似乎没有提供一种可移植的方法来判断它是否支持 Cairo 库提供的高质量位图输出。在 <em>Gnuplot</em> 编译时使用了该库的系统上，配置菜单中的 pngCairo 选项（可以用变量 <code>wxplot_pngcairo</code> 覆盖）会启用抗锯齿和额外的线型。如果在 <em>Gnuplot</em> 不支持的情况下设置了 <code>wxplot_pngCairo</code>，得到的将是错误消息而不是图形。</p>
-<h3><a class="anchor" id="autotoc_md1159"></a>
+<h3><a class="anchor" id="autotoc_md1160"></a>
 在交互式 &lt;em&gt;Gnuplot&lt;/em&gt; 窗口中打开内嵌图形</h3>
 <p>如果图形是用 <code>wxdraw</code> 类命令生成的（此功能不支持 <code>wxplot2d</code> 和 <code>wxplot3d</code>），并且底层 <em>Gnuplot</em> 项目的文件不是特别大， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会提供一个右键菜单，可以在交互式 <em>Gnuplot</em> 窗口中打开该图形。</p>
-<h3><a class="anchor" id="autotoc_md1160"></a>
+<h3><a class="anchor" id="autotoc_md1161"></a>
 在 &lt;tt&gt;plot&lt;/tt&gt; 窗口中打开 Gnuplot 的命令控制台</h3>
 <p>在 MS Windows 上有两个 Gnuplot 程序： <code>gnuplot.exe</code> 和 <code>wgnuplot.exe</code>。 可以在配置菜单中设置使用哪一个。 <code>wgnuplot.exe</code> 可以打开一个控制台窗口，在其中输入 <em>gnuplot</em> 命令，而 <code>gnuplot.exe</code> 没有这个功能。遗憾的是，使用 <code>wgnuplot.exe</code> 时，每次准备绘图都会使 <em>Gnuplot</em> 短暂地“抢走”键盘焦点。</p>
 <h3><a class="anchor" id="embedding-animations-into-the-spreadsheet"></a>
@@ -738,7 +738,7 @@ Incrustar animaciones en la hoja de trabajo</h3>
 <div class="line">        x,0,10</div>
 <div class="line">    )</div>
 <div class="line">)$</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1162"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1165"></a>
 同时在多个窗口中打开图形</h3>
 <p>这是 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的一个特性（在支持它的环境中），并不是由 <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 提供的，但有时会很方便。下面的例子来自 Mario Rodriguez 发到 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 邮件列表的一篇帖子：</p>
 <div class="fragment"><div class="line">load(draw);</div>
@@ -760,10 +760,10 @@ Incrustar animaciones en la hoja de trabajo</h3>
 <div class="line">    key=&quot;cos (x)&quot;,grid=[2,2],</div>
 <div class="line">    explicit(cos(x),x,0,2*%pi))</div>
 <div class="line">);</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1163"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md1166"></a>
 “使用 draw() 函数绘图”侧边栏</h3>
 <p>“使用 draw() 函数绘图”侧边栏中隐藏着一个简单的代码生成器，用它可以生成场景，从而利用 <em>maxima</em> 自带的 <em>draw</em> 程序包的一部分灵活性。</p>
-<h4><a class="anchor" id="autotoc_md1164"></a>
+<h4><a class="anchor" id="autotoc_md1167"></a>
 二维绘图</h4>
 <p>生成绘制二维场景的 <code>draw()</code> 命令的框架。之后需要用生成场景内容的命令来填充这个场景，例如使用“二维绘图”按钮下面几行中的按钮。</p>
 <p>“二维绘图”按钮的一个实用功能是，它可以把场景设置为动画，其中某个变量（默认是 <em>t</em> ）在每一帧中取不同的值：与静止的三维图形中的相同数据相比，运动的二维图形往往更容易解读。</p>
@@ -893,6 +893,13 @@ Incrustar animaciones en la hoja de trabajo</h3>
 <h2><a class="anchor" id="autotoc_md1187"></a>
 把输出标记为红色</h2>
 <p>如果 <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> 的 <code>box()</code> 命令的第二个参数是文本 <code>highlight</code>， <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 会用红色前景色显示它的参数。</p>
+<div id="wxcolor"></div><p><code>wxcolor(expr, color)</code> draws <code>expr</code> in a colour of your choice, which can be a colour name (<code>blue</code>), <code>"#rrggbb"</code> or <code>"rgb(r,g,b)"</code>; <code>wxcolor(expr)</code> uses the colour of the "Highlight" style. Like <code>box()</code>, the coloured expression stays in place when it is part of a bigger one, so <code>2*wxcolor(x+1, green) + 3</code> keeps <code>x+1</code> together and green. Inner colours win over outer ones.</p>
+<p>To <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> a coloured expression is a unit of its own, as a boxed one is, so it isn't taken apart by commands like <code>expand()</code>. Without colours,</p>
+<div class="fragment"><div class="line">expand(((x_1+x_1)+1)^2+((x_2+x_2)+1)^2);</div>
+</div><!-- fragment --><p>returns <code>4*x_2^2+4*x_2+4*x_1^2+4*x_1+2</code>. With colours,</p>
+<div class="fragment"><div class="line">e: expand((wxcolor(x_1+x_1, red)+1)^2+(wxcolor(x_2+x_2, blue)+1)^2);</div>
+</div><!-- fragment --><p>keeps the coloured parts together: <code>wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2</code>, with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue. <code>wxremcolor(e)</code> returns the result without colours again.</p>
+<div id="wxremcolor"></div><p><code>wxremcolor(expr)</code> removes all the colours <code>wxcolor()</code> added to <code>expr</code>, and <code>wxremcolor(expr, color)</code> only the ones in that colour, in the same way as <code>rembox()</code> removes the frames <code>box()</code> adds.</p>
 <h2><a class="anchor" id="autotoc_md1188"></a>
 输出渲染。</h2>
 <p>用 <code>set_display()</code> 可以设置 <a class="el" href="classwxMaxima.html">wxMaxima</a> 如何渲染输出。</p>
