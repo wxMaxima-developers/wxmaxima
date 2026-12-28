@@ -532,6 +532,10 @@ protected:
     \todo Inform maxima about the new default plot window size.
   */
   //! Trigger reading all variables from Maxima that are shown in the Variables sidebar
+  //! Menu/toolbar "Interrupt": interrupts the Maxima of CurrentSession()
+  void OnInterruptCurrentSession(wxCommandEvent &event);
+  //! Menu "Evaluate": evaluates in CurrentSession()
+  void OnEvaluateCurrentSession(wxCommandEvent &event);
   void VarReadEvent(wxCommandEvent &event);
   //! Trigger adding all variables to the variables sidebar
   void VarAddAllEvent(wxCommandEvent &event);
