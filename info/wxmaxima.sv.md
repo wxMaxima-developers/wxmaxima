@@ -1825,6 +1825,8 @@ result without colours again.
 `wxremcolor(expr, color)` only the ones in that colour, in the same way as
 `rembox()` removes the frames `box()` adds.
 
+`wxcolor(expr, color, once=true)` and `wxcolor(expr, once=true)` show `expr` in colour just once: as soon as the output of the command has been shown, `%` and the output label hold the expression without these colours, so the next calculation works with the plain expression, and `wxremcolor()` isn't needed. A variable gets its value before anything is shown, though: after `a: wxcolor(x+1, red, once=true)$`, `a` keeps the colour.
+
 <div id="wxtooltip"></div>
 
 `wxtooltip(expr, text)` returns `expr` unchanged and gives the output of the command it is part of a tooltip: resting the mouse on that output shows `text`, which can contain line breaks. The tooltip is a one-off that belongs to this one output only: `%`, the output label and every later calculation see the plain expression. So `a: wxtooltip(x+1, "a line")$` gives `a` the value `x+1`, and as nothing is shown, no tooltip appears at all. Output that `disp()` or `print()` show while the command runs doesn't get the tooltip either. If a command calls `wxtooltip()` more than once, the last text wins.

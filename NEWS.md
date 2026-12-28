@@ -18,6 +18,8 @@
 - New command `wxtooltip(expr, text)`: returns `expr` unchanged and gives
   the output of its command a tooltip showing `text`. The tooltip is a
   one-off: `%` and later calculations see the plain expression.
+- `wxcolor(expr, color, once=true)` colours an expression for one display
+  only: afterwards `%` and the output label hold it without that colour.
 - The LuaLaTeX export tests no longer all fail with TeX Live 2025, whose
   LuaTeX refuses to let luaotfload write its font cache into the build
   directory unless that directory is TEXMFVAR (GH #2806).

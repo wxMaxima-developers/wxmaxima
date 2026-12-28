@@ -315,6 +315,13 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_wxremcolor
     "e:wxcolor(x,blue)+wxcolor(y,\"Red\")+wxcolor(z)$ print(sconcat(\"all=\",string(wxremcolor(e))))$ print(sconcat(\"red=\",string(wxremcolor(e,red))))$ print(sconcat(\"kept=\",string(e)))$"
     "all=z\\+y\\+x<.*red=wxcolor\\(z\\)\\+y\\+wxcolor\\(x,&quot;blue&quot;\\)<.*kept=wxcolor\\(z\\)\\+wxcolor\\(y,&quot;Red&quot;\\)\\+wxcolor\\(x,&quot;blue&quot;\\)<")
 
+# wxcolor(expr, color, once=true) is shown in colour once: after the
+# display, % and the %o label hold the expression without that colour
+# (other colours stay), while a variable assigned before the display keeps it.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxcolor_once
+    "wxcolor(x,red,once=true)+wxcolor(y,blue); print(sconcat(\"pct=\",string(%),\"|lbl=\",string(%o1)))$ b:wxcolor(z,once=true)$ print(sconcat(\"b=\",string(b)))$"
+    "color=\"red\">.*pct=wxcolor\\(y,&quot;blue&quot;\\)\\+x\\|lbl=wxcolor\\(y,&quot;blue&quot;\\)\\+x<.*b=wxcolor\\(z,once = true\\)<")
+
 # wxtooltip(expr, text) gives the output of its command a tooltip: the
 # expression after the label is wrapped in <mrow tooltip="...">, with a line
 # break sent as a character reference (an XML parser would make a space of a

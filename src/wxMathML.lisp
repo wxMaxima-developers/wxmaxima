@@ -956,13 +956,44 @@ Submit bug reports by following the 'New issue' link on that page."))
 ;; box(expr, highlight) produces: a wxMaxima that doesn't know the colour
 ;; attribute (a .wxmx opened in an older version) still shows the expression
 ;; highlighted, just in the default colour.
+;;
+;; wxcolor(expr, color, once=true) colours expr for one display only: once
+;; the output of the command is shown, % and its %o label hold the
+;; expression without these colours (see wx-forget-once-colors).  Such an
+;; expression is ((%wxcolor simp) expr [color] ((mequal simp) $once t)), so
+;; it prints as wxcolor(x,"red",once=true) and reads back the same.
 (defun wx-color-name (color)
   (if (stringp color) color ($sconcat color)))
 
-(defmfun $wxcolor (expr &optional (color nil color-p))
-  (if color-p
-      (list '(%wxcolor simp) expr (wx-color-name color))
-      (list '(%wxcolor simp) expr)))
+(defun wx-once-option-p (arg)
+  (and (consp arg) (consp (car arg)) (eq (caar arg) 'mequal)
+       (eq (cadr arg) '$once)))
+
+;; The colour of a ((%wxcolor) ...) expression, or nil if it has none
+(defun wx-color-of (x)
+  (let ((arg (caddr x)))
+    (if (stringp arg) arg nil)))
+
+;; Whether a ((%wxcolor) ...) expression is to be shown only once
+(defun wx-color-once-p (x)
+  (some #'(lambda (arg) (and (wx-once-option-p arg) (eq (caddr arg) t)))
+	(cddr x)))
+
+(defmfun $wxcolor (expr &rest args)
+  (let ((color nil) (once nil))
+    (dolist (arg args)
+      (cond ((wx-once-option-p arg)
+	     (unless (member (caddr arg) '(t nil))
+	       (merror (intl:gettext "wxcolor: once must be true or false; found: ~M")
+		       (caddr arg)))
+	     (setq once (caddr arg)))
+	    ((and (null color) (not (and (consp arg) (consp (car arg))
+					 (eq (caar arg) 'mequal))))
+	     (setq color (wx-color-name arg)))
+	    (t (merror (intl:gettext "wxcolor: unexpected argument: ~M") arg))))
+    (append (list '(%wxcolor simp) expr)
+	    (if color (list color) nil)
+	    (if once (list '((mequal simp) $once t)) nil))))
 
 ;; Lets a wxcolor() expression print as "wxcolor(...)" in Maxima's own
 ;; output (string(), grind(), the terminal) rather than as "%wxcolor(...)".
@@ -970,16 +1001,18 @@ Submit bug reports by following the 'New issue' link on that page."))
 
 ;; Takes off every wxcolor(), or with a colour only the ones in that colour
 ;; (compared without regard to case, as colour names are), keeping whatever
-;; they surround.  A CRE expression has no wxcolor() inside it, so it is
+;; they surround; color :once only takes off the ones wxcolor(..., once=true)
+;; made.  A CRE expression has no wxcolor() inside it, so it is
 ;; left as it is.
 (defun wx-remcolor (e color)
   (cond ((atom e) e)
 	((not (consp (car e))) e)
 	((eq (caar e) 'mrat) e)
 	((and (eq (caar e) '%wxcolor)
-	      (or (null color)
-		  (and (stringp (caddr e))
-		       (string-equal (caddr e) color))))
+	      (cond ((null color) t)
+		    ((eq color :once) (wx-color-once-p e))
+		    (t (and (wx-color-of e)
+			    (string-equal (wx-color-of e) color)))))
 	 (wx-remcolor (cadr e) color))
 	(t (simplify (cons (remove 'simp (car e))
 			   (mapcar #'(lambda (arg) (wx-remcolor arg color))
@@ -1001,7 +1034,7 @@ Submit bug reports by following the 'New issue' link on that page."))
     (if (atom in) 10000. (wxxml-form-rbp in))))
 
 (defun wxxml-wxcolor (x l r)
-  (let ((color (caddr x)))
+  (let ((color (wx-color-of x)))
     (wxxml (cadr x)
 	   (append l
 		   (list (if color
@@ -1795,7 +1828,8 @@ Submit bug reports by following the 'New issue' link on that page."))
 ;; Converts an input prompt to XML
 (defun wxxml-mlable (x l r)
   (let ((tooltip (wx-take-tooltip (cadr x))))
-    (wxxml (caddr x)
+    (prog1
+     (wxxml (caddr x)
 	   (append l
 		   (if (cadr x)
 		       (list
@@ -1811,7 +1845,37 @@ Submit bug reports by following the 'New issue' link on that page."))
 				     (wxxml-fix-attribute tooltip)))
 		       nil))
 	   (if tooltip (cons "</mrow>" r) r)
-	   'mparen 'mparen)))
+	   'mparen 'mparen)
+     (wx-forget-once-colors (cadr x) (caddr x)))))
+
+;; wxcolor(..., once=true): once the output labelled label, value, has been
+;; converted for display, % and the label get value without the colours that
+;; were meant to be shown only once.  Maxima has assigned both before it
+;; displays the output (continue in macsys.lisp), so nothing overwrites them
+;; again.  Other labels (%t from ldisp()) and output that isn't the
+;; command's own keep what they show.  A variable the coloured expression was
+;; assigned to keeps the colours: it got its value before anything was shown.
+(defun wx-forget-once-colors (label value)
+  (when (and (wx-current-output-label-p label)
+	     (not (atom value))
+	     (wx-contains-once-color-p value))
+    (let ((plain (wx-remcolor value :once)))
+      (when (eq $% value) (setq $% plain))
+      (when (and (boundp label) (eq (symbol-value label) value))
+	(setf (symbol-value label) plain)))))
+
+(defun wx-contains-once-color-p (e)
+  (cond ((atom e) nil)
+	((not (consp (car e))) nil)
+	((eq (caar e) 'mrat) nil)
+	((and (eq (caar e) '%wxcolor) (wx-color-once-p e)) t)
+	(t (some #'wx-contains-once-color-p (cdr e)))))
+
+;; Whether label is the %o label of the command Maxima is working on
+(defun wx-current-output-label-p (label)
+  (and label (symbolp label)
+       (string= (symbol-name label)
+		(format nil "~a~d" (symbol-name $outchar) $linenum))))
 
 ;; wxtooltip(expr, text) returns expr unchanged and gives the output of the
 ;; command it is part of a tooltip that shows text when the mouse rests on
@@ -1840,10 +1904,9 @@ Submit bug reports by following the 'New issue' link on that page."))
 ;; for one, and forgets it.  disp(), print() and %t labels (ldisp()) don't
 ;; take it: only the command's own %o label does.
 (defun wx-take-tooltip (label)
-  (when (and *wx-tooltip* label (symbolp label)
+  (when (and *wx-tooltip*
 	     (eql *wx-tooltip-linenum* $linenum)
-	     (string= (symbol-name label)
-		      (format nil "~a~d" (symbol-name $outchar) $linenum)))
+	     (wx-current-output-label-p label))
     (prog1 *wx-tooltip*
       (setq *wx-tooltip* nil))))
 
