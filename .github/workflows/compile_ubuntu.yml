@@ -32,20 +32,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The catalogues are compared with the ones this branch started from
+      # (its merge base with main), not with main's current ones: the weekly
+      # catalogue refresh lands on main directly, so every branch cut before
+      # it would otherwise "lose" the strings and translations that refresh
+      # added, and turn red although it touched no catalogue. Full history,
+      # but without file contents (blob:none): git fetches only the few
+      # blobs the scripts read.
       - name: Checkout_git
         uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          filter: blob:none
       - name: check-translations-not-wiped
         run: |
-             git fetch --depth=1 origin main
+             git fetch --no-tags --filter=blob:none origin main
+             base=$(git merge-base HEAD origin/main)
+             echo "Comparing with $base, where this branch left main"
              pip install --quiet polib
              python3 -m unittest locales/wxMaxima/test_check_translations_not_wiped.py
-             python3 locales/wxMaxima/check_translations_not_wiped.py origin/main
+             python3 locales/wxMaxima/check_translations_not_wiped.py "$base"
              # The check above only compares msgids the committed template
              # still has, so a template that lost strings has to be caught
              # on its own.
-             git show origin/main:locales/wxMaxima/wxMaxima.pot > "$RUNNER_TEMP/base.pot"
+             git show "$base":locales/wxMaxima/wxMaxima.pot > "$RUNNER_TEMP/base.pot"
              python3 locales/wxMaxima/check_pot_not_truncated.py \
                  "$RUNNER_TEMP/base.pot" locales/wxMaxima/wxMaxima.pot
 
