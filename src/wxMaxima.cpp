@@ -606,7 +606,11 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
 #ifdef __WXMSW__
   Bind(wxEVT_MENU, &MaximaCommandMenus::HelpMenu, &m_menuCommands, EventIDs::menu_register_wxmx_difftool);
 #endif
-  Bind(wxEVT_MENU, &MaximaProcessManager::Interrupt, m_session->m_processManager.get(), EventIDs::menu_interrupt_id);
+  // Interrupt and Evaluate act on the worksheet the user is looking at.
+  // They look the session up when the command arrives instead of being
+  // bound to one session's helper, so that they follow once a window can
+  // hold several worksheets (GH #2883).
+  Bind(wxEVT_MENU, &wxMaxima::OnInterruptCurrentSession, this, EventIDs::menu_interrupt_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, wxID_OPEN);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_batch_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_compare_files);
@@ -894,7 +898,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_emf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_rtf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_to_file);
-  Bind(wxEVT_TOOL, &MaximaProcessManager::Interrupt, m_session->m_processManager.get(), ToolBar::tb_interrupt);
+  Bind(wxEVT_TOOL, &wxMaxima::OnInterruptCurrentSession, this, ToolBar::tb_interrupt);
   Bind(wxEVT_TOOL, &wxMaxima::OnTextFormat, this, ToolBar::tb_bold, ToolBar::tb_textcolor);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_startStop);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_start);
@@ -919,7 +923,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, m_session->m_processManager.get(),
        m_session->m_gnuplotPopoutCheckId);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditInputMenu, &m_menuCommands, EventIDs::popid_edit);
-  Bind(wxEVT_MENU, &MaximaEvaluator::EvaluateEvent, m_session->m_evaluator.get(), EventIDs::menu_evaluate);
+  Bind(wxEVT_MENU, &wxMaxima::OnEvaluateCurrentSession, this, EventIDs::menu_evaluate);
   Bind(wxEVT_MENU, &wxMaxima::VarReadEvent, this, EventIDs::popid_var_newVar);
   Bind(wxEVT_MENU, &wxMaxima::VarAddAllEvent, this, EventIDs::popid_var_addAll);
   Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_add_comment);
@@ -2870,7 +2874,7 @@ void wxMaxima::UpdateMenus() {
   m_MenuBar->Check(EventIDs::menu_page_view, GetWorksheet()->PageView());
   m_MenuBar->EnableItem(wxID_UNDO, GetWorksheet()->CanUndo());
   m_MenuBar->EnableItem(wxID_REDO, GetWorksheet()->CanRedo());
-  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, m_session->m_pid > 0);
+  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, CurrentSession().m_pid > 0);
   m_MenuBar->EnableItem(EventIDs::popid_comment_selection,
                         GetWorksheet()->GetActiveCell() &&
                         GetWorksheet()->GetActiveCell()->SelectionActive());
@@ -4365,3 +4369,11 @@ void MyApp::ShowLogWindow(bool show) {
     m_logWindow->Show(show);
 }
 std::unique_ptr<wxLogChain> MyApp::m_logChain;
+
+void wxMaxima::OnInterruptCurrentSession(wxCommandEvent &event) {
+  CurrentSession().m_processManager->Interrupt(event);
+}
+
+void wxMaxima::OnEvaluateCurrentSession(wxCommandEvent &event) {
+  CurrentSession().m_evaluator->EvaluateEvent(event);
+}

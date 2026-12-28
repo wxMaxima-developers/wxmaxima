@@ -189,9 +189,17 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   They still hold a reference to the window, which is fine: a session is shown
   in one window. `m_menuCommands` and `m_fileIO` stay with the window: the
   menus act on whichever worksheet is current, and opening a file will be
-  what makes a new one. The menu and toolbar entries bound to the process
-  manager and the evaluator (Interrupt, Evaluate) still name this session's;
-  once a window holds several, they have to ask for the current one.
+  what makes a new one.
+- **Settled in step 4: commands look up the current session.** Interrupt
+  (menu, toolbar, tray icon) and Evaluate used to be bound to this session's
+  process manager and evaluator. They now go through
+  `wxMaxima::OnInterruptCurrentSession()`/`OnEvaluateCurrentSession()`, which
+  ask `wxMaximaFrame::CurrentSession()` when the command arrives, and the
+  Interrupt menu entry is enabled by that session's Maxima. Today
+  `CurrentSession()` is `Session()`; with tabs it becomes the one in front.
+  Still open: `m_menuCommands` and `m_fileIO` were constructed with one
+  session and use it for every command, and the toolbar's busy state follows
+  the session that reports its status, not the one in front.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)
