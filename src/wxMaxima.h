@@ -129,19 +129,6 @@ public:
   //! Which additional maxima arguments did we get from the command line?
   static wxString ExtraMaximaArgs(){return m_extraMaximaArgs;}
 
-  //! An enum of individual IDs for all timers this class handles
-  enum TimerIDs
-  {
-    //! The keyboard was inactive long enough that we can attempt an auto-save.
-    KEYBOARD_INACTIVITY_TIMER_ID,
-    //! The time between two auto-saves has elapsed.
-    AUTO_SAVE_TIMER_ID,
-    //! We look if we got new data from maxima's stdout.
-    MAXIMA_STDOUT_POLL_ID,
-    //! Maxima's process was started; has it connected back to us by now?
-    MAXIMA_CONNECT_WATCHDOG_ID
-  };
-
 #ifdef wxHAS_POWER_EVENTS
   void OnPowerEvent(wxPowerEvent &event);
 #endif
@@ -149,23 +136,16 @@ public:
   //! follow (GH #2826).
   void OnSysColourChanged(wxSysColourChangedEvent &event);
 
-  //! Is triggered when a timer this class is responsible for requires
-  void OnTimerEvent(wxTimerEvent &event);
+  //! Read what Maxima wrote to stderr and show its CPU load, while it works
+  void OnMaximaStdoutPoll();
+  //! Maxima was started a few seconds ago: warn if it hasn't connected yet
+  void OnMaximaConnectWatchdog();
+  /*! The autosave interval or the keyboard-inactivity time has passed
 
-  //! A timer that polls for output from the maxima process.
-  wxTimer m_maximaStdoutPollTimer;
-
-  /*! Fires once, a few seconds after Maxima's process is started.
-
-    If by then the process is still running but has never connected back to
-    us (GH #1182 -- reproducibly hangs at "Maxima started. Waiting for
-    connection..." forever on macOS when the Maxima binary is quarantined by
-    Gatekeeper, since a spawned, non-interactive child process can never
-    answer a security prompt macOS may be silently blocking it on) this
-    warns the user instead of leaving them looking at an unexplained,
-    permanently stuck status message.
+    Autosaves once both have.
   */
-  wxTimer m_maximaConnectWatchdogTimer;
+  void OnAutoSaveTimer();
+
 
   void ShowTip(bool force);
   //! Do we want to evaluate the document on startup?
@@ -725,24 +705,6 @@ private:
   //! friendship.
   friend class MaximaOutputAppender;
 
-  /*! A timer that determines when to do the next autosave;
-
-    The actual autosave is triggered if both this timer is expired and the keyboard
-    has been inactive for >10s so the autosave won't cause the application to shortly
-    stop responding due to saving the file while the user is typing a word.
-
-    This timer is used in one-shot mode so in the unlikely case that saving needs more
-    time than this timer to expire the user still got a chance to do something against
-    it between two expirys.
-  */
-  wxTimer m_autoSaveTimer;
-
-  /* A timer that delays redraws while maxima evaluates
-
-     If we always start a redraw when maxima has nearly finished a command that slows
-     down evaluating many simple commands in a row.
-  */
-  wxTimer m_fastResponseTimer;
 
   //! Starts a single-shot of m_autoSaveTimer.
   void StartAutoSaveTimer();

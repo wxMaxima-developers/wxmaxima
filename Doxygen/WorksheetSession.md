@@ -88,8 +88,8 @@ in one process.
 
 ### Maxima process and connection (`MaximaProcessManager`)
 
-**Moved into `WorksheetSession`** (step 3, first cluster), except the timers,
-`m_maxima_process_id` and `m_processManager` itself, which still need the frame
+**Moved into `WorksheetSession`** (step 3, first cluster; the timers followed
+in step 4), except `m_maxima_process_id` and `m_processManager` itself, which still need the frame
 as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
 `MaximaResponseReader` and `MaximaCommandMenus` reach these members as
 `m_session.<member>`, the frame as `m_session-><member>`.
@@ -101,7 +101,7 @@ as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
 | `m_pid` (48), `m_maximaPid` (19), `m_port` (19) | process ids, port |
 | `m_maximaAuthenticated`, `m_discardAllData`, `m_maximaAuthString` | authentication |
 | `m_unsuccessfulConnectionAttempts`, `m_closing`, `m_first`, `m_firstPromptBuffer`, `m_hasEvaluatedCells` | connection state and restarts |
-| `m_maximaStdoutPollTimer`, `m_maximaConnectWatchdogTimer`, `m_maximaConnectWatchdogWarningShown` | timers (owned by the frame as event handler today) |
+| `m_maximaStdoutPollTimer`, `m_maximaConnectWatchdogTimer`, `m_maximaConnectWatchdogWarningShown` | timers (in the session since step 4, see below) |
 | `m_inLDB` | sbcl's low-level debugger |
 | `m_maximaTempDir`, `m_maximaHtmlDir`, `m_CWD` | directories Maxima uses |
 | `m_maximaJiffies_old`, `m_cpuTotalJiffies_old`, `m_bytesFromMaxima` | CPU and traffic statistics of this Maxima |
@@ -109,9 +109,9 @@ as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
 
 ### Evaluation (`MaximaEvaluator`)
 
-**Moved into `WorksheetSession`** (step 3, second cluster), except
-`m_fastResponseTimer` and `m_evaluator` itself, which still need the frame as
-their event handler. `MaximaOutputAppender` now gets the session as well.
+**Moved into `WorksheetSession`** (step 3, second cluster; `m_fastResponseTimer`
+followed in step 4), except `m_evaluator` itself, which still needs the frame as
+its event handler. `MaximaOutputAppender` now gets the session as well.
 
 | Member | What it is |
 |---|---|
@@ -160,12 +160,14 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
 
 ## Things to settle along the way
 
-- The timers are `wxTimer`s whose owner is the frame (it is the
-  `wxEvtHandler` that receives `wxEVT_TIMER`). They can move into the session
-  and keep the frame as their owner, as long as the timer ids stay unique per
-  frame -- which, with several sessions in one frame, they no longer are. Either
-  each session binds its own handlers to its timers, or it becomes an event
-  handler itself.
+- **Settled in step 4: the timers.** They were `wxTimer`s owned by the frame,
+  told apart by ids that are only unique per frame. Now the session holds them
+  without an owner, so each sends `wxEVT_TIMER` to itself, and wxMaxima's
+  constructor binds a handler to each timer object (`OnMaximaStdoutPoll()`,
+  `OnMaximaConnectWatchdog()`, `OnAutoSaveTimer()`). The worksheet's
+  keyboard-inactivity timer is bound the same way. The handlers still reach
+  the session through `m_session`; once a window holds several sessions, the
+  lambda binding a session's timers is the place that names the session.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

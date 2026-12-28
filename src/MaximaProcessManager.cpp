@@ -189,7 +189,7 @@ void MaximaProcessManager::OnMaximaConnect() {
 
   m_session.m_client = std::make_unique<Maxima>(m_session.m_server->Accept(false), &m_wxMaxima.m_configuration);
   if (m_session.m_client->IsConnected()) {
-    m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
+    m_session.m_maximaConnectWatchdogTimer.Stop();
     wxm::startup::Mark(wxS("Maxima connected"));
     m_session.m_client->Bind(EVT_MAXIMA, &MaximaProcessManager::MaximaEvent, this);
     m_wxMaxima.m_evaluator.SetupVariables();
@@ -325,7 +325,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       }
     }
 
-    m_wxMaxima.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
+    m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 
     wxString command = m_wxMaxima.GetCommand();
     if (!command.IsEmpty()) {
@@ -421,8 +421,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       // it as Maxima having failed to connect. Arming it only once we're
       // actually back at the event loop (hence genuinely idle and able to
       // process an incoming connection) measures the 5 seconds fairly.
-      wxMaxima *wxm = &m_wxMaxima;
-      wxm->CallAfter([wxm] { wxm->m_maximaConnectWatchdogTimer.StartOnce(5000); });
+      WorksheetSession *session = &m_session;
+      m_wxMaxima.CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
     } else {
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
       wxLogMessage(_("Cannot find a maxima binary and no binary chosen in the "
@@ -439,7 +439,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
 }
 
 void MaximaProcessManager::KillMaxima(bool logMessage) {
-  m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
+  m_session.m_maximaConnectWatchdogTimer.Stop();
   m_skipOutputUntilPrompt = false;
   m_skippedOutputItems = 0;
   if (logMessage && (m_session.m_closing || (m_session.m_maximaProcess == nullptr) || (m_session.m_pid > 0))) {

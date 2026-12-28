@@ -410,19 +410,22 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
 
   m_oldFindString.Clear();
   m_findData.LoadFromConfig();
+  // The timers have no owner, so each sends its wxEVT_TIMER to itself: no
+  // timer ids that would have to stay unique in this window once it holds
+  // several worksheets (GH #2883).
   if(GetWorksheet())
-    GetWorksheet()->KeyboardInactiveTimer().SetOwner(this,
-                                                     KEYBOARD_INACTIVITY_TIMER_ID);
-  m_maximaStdoutPollTimer.SetOwner(this, MAXIMA_STDOUT_POLL_ID);
-  m_maximaConnectWatchdogTimer.SetOwner(this, MAXIMA_CONNECT_WATCHDOG_ID);
-
-  m_autoSaveTimer.SetOwner(this, AUTO_SAVE_TIMER_ID);
+    GetWorksheet()->KeyboardInactiveTimer().Bind(
+      wxEVT_TIMER, [this](wxTimerEvent &) { OnAutoSaveTimer(); });
+  m_session->m_maximaStdoutPollTimer.Bind(
+    wxEVT_TIMER, [this](wxTimerEvent &) { OnMaximaStdoutPoll(); });
+  m_session->m_maximaConnectWatchdogTimer.Bind(
+    wxEVT_TIMER, [this](wxTimerEvent &) { OnMaximaConnectWatchdog(); });
+  m_session->m_autoSaveTimer.Bind(
+    wxEVT_TIMER, [this](wxTimerEvent &) { OnAutoSaveTimer(); });
   // Window size/position persistence is handled by wxPersistenceManager
   // (RegisterAndRestore in the constructor); the old EVT_SIZE/EVT_MOVE/
   // EVT_MAXIMIZE handlers only wrote "MainWindowPos/*" config keys nothing
   // ever read - on every resize/move event.
-
-  Bind(wxEVT_TIMER, &wxMaxima::OnTimerEvent, this);
 
   if(m_wizard)
     {
@@ -1172,7 +1175,7 @@ void wxMaxima::OnNewDemoFiles(wxCommandEvent &WXUNUSED(event))
 
 
 void wxMaxima::StartAutoSaveTimer() {
-  m_autoSaveTimer.StartOnce(60000 * m_configuration.AutosaveMinutes());
+  m_session->m_autoSaveTimer.StartOnce(60000 * m_configuration.AutosaveMinutes());
 }
 
 // Kill a child process wxMaxima launched (a gnuplot process) if it is still
@@ -2132,7 +2135,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
 
   GetWorksheet()->AdjustSize();
     
-  if (!m_fastResponseTimer.IsRunning()) {
+  if (!m_session->m_fastResponseTimer.IsRunning()) {
     bool requestMore = GetWorksheet()->RecalculateIfNeeded(true);
     GetWorksheet()->ScrollToCellIfNeeded();
     GetWorksheet()->ScrollToCaretIfNeeded();
@@ -3110,103 +3113,98 @@ double wxMaxima::GetMaximaCPUPercentage() {
   return retval;
 }
 
-void wxMaxima::OnTimerEvent(wxTimerEvent &event) {
-  switch (event.GetId()) {
-  case MAXIMA_STDOUT_POLL_ID:
-    m_responseReader.ReadStdErr();
+void wxMaxima::OnMaximaStdoutPoll() {
+  m_responseReader.ReadStdErr();
 
-    if (m_session->m_maximaProcess != nullptr) {
-      // The atexit() of maxima informs us if the process dies. But it sometimes
-      // doesn't do so if it dies due to an out of memory => Periodically check
-      // if it really lives.
-      if (!wxProcess::Exists(m_session->m_maximaProcess->GetPid())) {
+  if (m_session->m_maximaProcess != nullptr) {
+    // The atexit() of maxima informs us if the process dies. But it sometimes
+    // doesn't do so if it dies due to an out of memory => Periodically check
+    // if it really lives.
+    if (!wxProcess::Exists(m_session->m_maximaProcess->GetPid())) {
 //        OnMaximaClose();
-      }
-
-      double cpuPercentage = GetMaximaCPUPercentage();
-      m_statusBar->SetMaximaCPUPercentage(cpuPercentage);
-
-      // Keep polling while sbcl is stopped in LDB: it uses ~0 CPU waiting on
-      // stdin, so without m_inLDB the poll would stop and we would miss LDB's
-      // prompt and command output.
-      if ((m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) &&
-          ((cpuPercentage > 0) || (m_session->m_maximaBusy) || (m_session->m_inLDB)))
-        m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
     }
 
-    break;
-  case MAXIMA_CONNECT_WATCHDOG_ID: {
-    bool connected = m_session->m_client && m_session->m_client->IsConnected();
-    bool processAlive =
-      (m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) && wxProcess::Exists(m_session->m_pid);
-    if ((!connected) && processAlive && (!m_session->m_maximaConnectWatchdogWarningShown)) {
-      m_session->m_maximaConnectWatchdogWarningShown = true;
-      wxLogMessage(_("Maxima's process is running, but hasn't connected "
-                     "back to wxMaxima within 5 seconds."));
-      wxString command = GetCommand(false);
-      // Deferred: this timer can fire while a restart triggered from within
-      // another event handler is still in flight; no modal dialogs directly
-      // inside event handlers (see the similar CallAfter()s in
-      // MaximaProcessManager.cpp/StartMaxima()).
-      CallAfter([command = std::move(command)] {
-#if defined(__WXOSX__)
-        LoggingMessageBox(
-          wxString::Format(
-            _("Maxima has started, but hasn't connected to wxMaxima yet.\n"
-              "\n"
-              "On macOS this can happen if Gatekeeper has quarantined the "
-              "Maxima binary -- common if it wasn't installed via a signed "
-              "installer (e.g. via Homebrew): the process starts, but "
-              "macOS silently prevents it from actually running instead "
-              "of showing a security prompt, since a background process "
-              "spawned by wxMaxima can never answer one.\n"
-              "\n"
-              "Try running Maxima once directly from a Terminal:\n"
-              "\n"
-              "%s\n"
-              "\n"
-              "If macOS shows a security prompt there, allow it. "
-              "Otherwise you can remove the quarantine flag directly "
-              "with:\n"
-              "\n"
-              "xattr -d com.apple.quarantine %s\n"
-              "\n"
-              "Then restart wxMaxima. wxMaxima will keep waiting and "
-              "periodically retry in the meantime."),
-            command, command),
-          _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
-#else
-        LoggingMessageBox(
-          wxString::Format(
-            _("Maxima has started, but hasn't connected to wxMaxima "
-              "within 5 seconds.\n"
-              "\n"
-              "wxMaxima will keep waiting and periodically retry. If this "
-              "doesn't resolve itself, check the debug messages sidebar "
-              "(View > Show Debug Messages) for more detail, or check "
-              "whether an antivirus or firewall program is blocking the "
-              "connection -- wxMaxima and Maxima talk to each other over a "
-              "local (loopback) network socket on this same machine, but "
-              "some overeager security software blocks that kind of "
-              "inter-process communication too, not just traffic that "
-              "actually leaves the computer.\n"
-              "\n"
-              "Command: %s"),
-            command),
-          _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
-#endif
-      });
-    }
-    break;
+    double cpuPercentage = GetMaximaCPUPercentage();
+    m_statusBar->SetMaximaCPUPercentage(cpuPercentage);
+
+    // Keep polling while sbcl is stopped in LDB: it uses ~0 CPU waiting on
+    // stdin, so without m_inLDB the poll would stop and we would miss LDB's
+    // prompt and command output.
+    if ((m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) &&
+        ((cpuPercentage > 0) || (m_session->m_maximaBusy) || (m_session->m_inLDB)))
+      m_session->m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
   }
-  case KEYBOARD_INACTIVITY_TIMER_ID:
-  case AUTO_SAVE_TIMER_ID:
-    if ((!GetWorksheet()->KeyboardInactiveTimer().IsRunning()) &&
-        (!m_autoSaveTimer.IsRunning())) {
-      m_fileIO.AutoSave();
-      StartAutoSaveTimer();
-    }
-    break;
+}
+
+void wxMaxima::OnMaximaConnectWatchdog() {
+  bool connected = m_session->m_client && m_session->m_client->IsConnected();
+  bool processAlive =
+    (m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) && wxProcess::Exists(m_session->m_pid);
+  if ((!connected) && processAlive && (!m_session->m_maximaConnectWatchdogWarningShown)) {
+    m_session->m_maximaConnectWatchdogWarningShown = true;
+    wxLogMessage(_("Maxima's process is running, but hasn't connected "
+                   "back to wxMaxima within 5 seconds."));
+    wxString command = GetCommand(false);
+    // Deferred: this timer can fire while a restart triggered from within
+    // another event handler is still in flight; no modal dialogs directly
+    // inside event handlers (see the similar CallAfter()s in
+    // MaximaProcessManager.cpp/StartMaxima()).
+    CallAfter([command = std::move(command)] {
+#if defined(__WXOSX__)
+      LoggingMessageBox(
+        wxString::Format(
+          _("Maxima has started, but hasn't connected to wxMaxima yet.\n"
+            "\n"
+            "On macOS this can happen if Gatekeeper has quarantined the "
+            "Maxima binary -- common if it wasn't installed via a signed "
+            "installer (e.g. via Homebrew): the process starts, but "
+            "macOS silently prevents it from actually running instead "
+            "of showing a security prompt, since a background process "
+            "spawned by wxMaxima can never answer one.\n"
+            "\n"
+            "Try running Maxima once directly from a Terminal:\n"
+            "\n"
+            "%s\n"
+            "\n"
+            "If macOS shows a security prompt there, allow it. "
+            "Otherwise you can remove the quarantine flag directly "
+            "with:\n"
+            "\n"
+            "xattr -d com.apple.quarantine %s\n"
+            "\n"
+            "Then restart wxMaxima. wxMaxima will keep waiting and "
+            "periodically retry in the meantime."),
+          command, command),
+        _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
+#else
+      LoggingMessageBox(
+        wxString::Format(
+          _("Maxima has started, but hasn't connected to wxMaxima "
+            "within 5 seconds.\n"
+            "\n"
+            "wxMaxima will keep waiting and periodically retry. If this "
+            "doesn't resolve itself, check the debug messages sidebar "
+            "(View > Show Debug Messages) for more detail, or check "
+            "whether an antivirus or firewall program is blocking the "
+            "connection -- wxMaxima and Maxima talk to each other over a "
+            "local (loopback) network socket on this same machine, but "
+            "some overeager security software blocks that kind of "
+            "inter-process communication too, not just traffic that "
+            "actually leaves the computer.\n"
+            "\n"
+            "Command: %s"),
+          command),
+        _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
+#endif
+    });
+  }
+}
+
+void wxMaxima::OnAutoSaveTimer() {
+  if ((!GetWorksheet()->KeyboardInactiveTimer().IsRunning()) &&
+      (!m_session->m_autoSaveTimer.IsRunning())) {
+    m_fileIO.AutoSave();
+    StartAutoSaveTimer();
   }
 }
 

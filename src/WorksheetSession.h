@@ -32,6 +32,7 @@
 #include <memory>
 #include <vector>
 #include <wx/string.h>
+#include <wx/timer.h>
 
 class Maxima;
 class MaximaInterruptChannel;
@@ -165,6 +166,47 @@ private:
   long long m_cpuTotalJiffies_old = 0;
   //! How many bytes did maxima send us until now?
   std::size_t m_bytesFromMaxima = 0;
+  ///@}
+
+  /*! \name Timers
+
+    None of these timers has an owner: a wxTimer without one sends its
+    wxEVT_TIMER to itself, and wxMaxima binds a handler to each timer object
+    (see wxMaxima's constructor). So no timer needs an id that is unique in
+    its window, which several sessions in one window could not have
+    guaranteed.
+  */
+  ///@{
+  //! A timer that polls for output from the maxima process.
+  wxTimer m_maximaStdoutPollTimer;
+  /*! Fires once, a few seconds after Maxima's process is started.
+
+    If by then the process is still running but has never connected back to
+    us (GH #1182 -- reproducibly hangs at "Maxima started. Waiting for
+    connection..." forever on macOS when the Maxima binary is quarantined by
+    Gatekeeper, since a spawned, non-interactive child process can never
+    answer a security prompt macOS may be silently blocking it on) this
+    warns the user instead of leaving them looking at an unexplained,
+    permanently stuck status message.
+  */
+  wxTimer m_maximaConnectWatchdogTimer;
+  /*! A timer that determines when to do the next autosave;
+
+    The actual autosave is triggered if both this timer is expired and the keyboard
+    has been inactive for >10s so the autosave won't cause the application to shortly
+    stop responding due to saving the file while the user is typing a word.
+
+    This timer is used in one-shot mode so in the unlikely case that saving needs more
+    time than this timer to expire the user still got a chance to do something against
+    it between two expirys.
+  */
+  wxTimer m_autoSaveTimer;
+  /* A timer that delays redraws while maxima evaluates
+
+     If we always start a redraw when maxima has nearly finished a command that slows
+     down evaluating many simple commands in a row.
+  */
+  wxTimer m_fastResponseTimer;
   ///@}
 
   /*! \name Evaluation
