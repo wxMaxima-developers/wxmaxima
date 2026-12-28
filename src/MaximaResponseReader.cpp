@@ -88,6 +88,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   wxString documentclassOptions;
   double scale = 0;
   bool labels = true;
+  long width = 0;
   PdfExport::Options pdfOptions;
   for (wxXmlNode *child = root->GetChildren(); child != nullptr;
        child = child->GetNext()) {
@@ -136,6 +137,18 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
               content),
             MC_TYPE_WARNING);
       }
+      else if (key == wxS("width")) {
+        long value = 0;
+        if (content.ToLong(&value) && (value > 0) && (value <= 20000))
+          width = value;
+        else
+          m_session.m_outputAppender->DoRawConsoleAppend(
+            wxString::Format(
+              _("wxoutputtofile: the width must be a whole number of pixels "
+                "from 1 to 20000, not \"%s\"; ignoring it."),
+              content),
+            MC_TYPE_WARNING);
+      }
       else if (key == wxS("showlabels")) {
         if ((content == wxS("true")) || (content == wxS("false")))
           labels = (content == wxS("true"));
@@ -167,7 +180,8 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   else if (type == wxS("pdf"))
     m_wxMaxima.ExportWorksheetToPdf(file, pdfOptions);
   else if (type == wxS("output"))
-    m_wxMaxima.ExportCellOutputToFile(file, scale, labels);
+    m_wxMaxima.ExportCellOutputToFile(file, scale, labels,
+                                      static_cast<int>(width));
   else
     m_session.m_outputAppender->DoRawConsoleAppend(
       wxString::Format(
