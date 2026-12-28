@@ -1762,10 +1762,12 @@ public:
     \param scale The scale of a bitmap or an SVG, 0 for the default: the
                  bitmap scale of the configuration (Export tab) for bitmaps,
                  1 for SVG.
+    \param labels Whether the output's labels are written, too.
   */
   WorksheetExport::OutputFileResult ExportOutputToFile(GroupCell *group,
                                                        const wxString &file,
-                                                       double scale);
+                                                       double scale,
+                                                       bool labels = true);
 
   /*! Export the file to an html document
 

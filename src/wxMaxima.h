@@ -480,8 +480,10 @@ protected:
     \param filename The (absolute) target file; its extension decides the
                     format (see WorksheetExport::OutputFileFormatFor()).
     \param scale    The scale of a bitmap or SVG, 0 for the default.
+    \param labels   Whether the output's labels are written, too.
   */
-  void ExportCellOutputToFile(const wxString &filename, double scale);
+  void ExportCellOutputToFile(const wxString &filename, double scale,
+                              bool labels = true);
 #ifdef __WXMSW__
   //! Register wxMaxima's own path as the .wxmx diff tool for TortoiseSVN/Git.
   void RegisterWxmxDiffTool();

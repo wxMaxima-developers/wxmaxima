@@ -7,6 +7,7 @@
   (on Windows) or PDF, chosen by the file's extension, with an optional
   `scale`. What Maxima can't do on its own: making a picture of its
   results for a paper or a presentation from within the worksheet.
+  `showlabels=false` leaves out the `(%o1)` labels.
 
 - The manual points to Michel Gosse's TeXstudio macros, which run
   Maxima from inside a LaTeX document.
