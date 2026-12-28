@@ -613,7 +613,9 @@ Exporting the worksheet from within Maxima</h2>
 </div><!-- fragment --><p>The file holds everything the cell has output before the command ran, labels included: a result that ends in <code>$</code> isn't shown and so isn't written, either. The file name's extension decides the format: <code>.png</code>, <code>.jpg</code>, <code>.bmp</code> and <code>.xpm</code> are bitmaps, <code>.svg</code> and, on Windows, <code>.emf</code> are scalable vector graphics, and <code>.pdf</code> is a PDF with a page as big as the output, whose fonts are embedded. <a class="el" href="classA.html">A</a> relative file name is interpreted relative to <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>'s working directory, and a file that already exists is overwritten. The output is drawn in the light colours whatever the worksheet looks like, as when copying it. The optional <code>scale</code> option makes a bitmap or SVG bigger or smaller:</p>
 <div class="fragment"><div class="line">wxoutputtofile(&quot;integral.png&quot;, scale=3)$</div>
 </div><!-- fragment --><p>Without it, bitmaps get the bitmap scale set in the Export tab of the configuration dialog.</p>
-<h2><a class="anchor" id="autotoc_md620"></a>
+<p><code>showlabels=false</code> leaves out the labels such as <code>(o1)</code>, so that the file shows only the results, each still starting a line of its own:</p>
+<div class="fragment"><div class="line">wxoutputtofile(&quot;integral.svg&quot;, showlabels=false)$</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md620"></a>
 Plotting</h2>
 <p>Plotting (having fundamentally to do with graphics) is a place where a graphical user interface will have to provide some extensions to the original program.</p>
 <h3><a class="anchor" id="autotoc_md621"></a>

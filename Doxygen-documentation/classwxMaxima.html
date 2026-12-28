@@ -473,9 +473,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnKeyDown</b> (wxKeyE
 <tr class="memitem:af91b228d8ad11731df8c90416ab0ae61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#af91b228d8ad11731df8c90416ab0ae61">ExportWorksheetToPdf</a> (const wxString &amp;filename, const <a class="el" href="structPdfExport_1_1Options.html">PdfExport::Options</a> &amp;options)</td></tr>
 <tr class="memdesc:af91b228d8ad11731df8c90416ab0ae61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the worksheet to a tagged PDF file, for wxworksheettopdf()  <br /></td></tr>
 <tr class="separator:af91b228d8ad11731df8c90416ab0ae61"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1819b6311e87170f86a3dcbb37b1f724"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a1819b6311e87170f86a3dcbb37b1f724">ExportCellOutputToFile</a> (const wxString &amp;filename, double scale)</td></tr>
-<tr class="memdesc:a1819b6311e87170f86a3dcbb37b1f724"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output the cell being evaluated has so far into a file, for wxoutputtofile()  <br /></td></tr>
-<tr class="separator:a1819b6311e87170f86a3dcbb37b1f724"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad697a4e7d253d37315487eaf557cc6b1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#ad697a4e7d253d37315487eaf557cc6b1">ExportCellOutputToFile</a> (const wxString &amp;filename, double scale, bool labels=true)</td></tr>
+<tr class="memdesc:ad697a4e7d253d37315487eaf557cc6b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output the cell being evaluated has so far into a file, for wxoutputtofile()  <br /></td></tr>
+<tr class="separator:ad697a4e7d253d37315487eaf557cc6b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a631676fba885bf2e4ca0e85406532133"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a631676fba885bf2e4ca0e85406532133">ReplaceSuggestion</a> (wxCommandEvent &amp;event)</td></tr>
 <tr class="memdesc:a631676fba885bf2e4ca0e85406532133"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes clicks on suggestions Make the menu item, toolbars and panes visible that should be visible right now.  <br /></td></tr>
 <tr class="separator:a631676fba885bf2e4ca0e85406532133"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1266,8 +1266,8 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 </div>
 </div>
-<a id="a1819b6311e87170f86a3dcbb37b1f724" name="a1819b6311e87170f86a3dcbb37b1f724"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1819b6311e87170f86a3dcbb37b1f724">&#9670;&#160;</a></span>ExportCellOutputToFile()</h2>
+<a id="ad697a4e7d253d37315487eaf557cc6b1" name="ad697a4e7d253d37315487eaf557cc6b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad697a4e7d253d37315487eaf557cc6b1">&#9670;&#160;</a></span>ExportCellOutputToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1285,7 +1285,13 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">double&#160;</td>
-          <td class="paramname"><em>scale</em>&#160;</td>
+          <td class="paramname"><em>scale</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>labels</em> = <code>true</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1305,6 +1311,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
   <table class="params">
     <tr><td class="paramname">filename</td><td>The (absolute) target file; its extension decides the format (see <a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7" title="The format OutputToFile() writes a file of this name in.">WorksheetExport::OutputFileFormatFor()</a>). </td></tr>
     <tr><td class="paramname">scale</td><td>The scale of a bitmap or SVG, 0 for the default. </td></tr>
+    <tr><td class="paramname">labels</td><td>Whether the output's labels are written, too. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1732,7 +1739,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1380"></a>
+ <h2><a class="anchor" id="autotoc_md1387"></a>
 Getting configuration</h2>
 
 </div>
@@ -1830,7 +1837,7 @@ Getting configuration</h2>
 
 <p>Inserts command cmd into the worksheet. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1383"></a>
+ <h2><a class="anchor" id="autotoc_md1390"></a>
 Menu and button events</h2>
 
 </div>
@@ -1886,7 +1893,7 @@ Menu and button events</h2>
 <p>Moving the screen update to this function, as well, makes sure that if we get events faster than we can update the screen that doesn't cause lag, but causes screen updates for old events to be dropped if we already have new ones. This normally makes programs feel way more responsive.</p>
 <p>The worksheet is additionally refreshed by a timer task in case that th computer is too busy to ever reach the idle task at all.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1382"></a>
+ <h2><a class="anchor" id="autotoc_md1389"></a>
 Idle event</h2>
 
 </div>
@@ -2117,13 +2124,13 @@ Idle event</h2>
 <p>Set the current working directory file I/O from maxima is relative to. </p>
 <p>ServerEvent is triggered when maxima connects to the socket server.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1377"></a>
+ <h2><a class="anchor" id="autotoc_md1384"></a>
 Socket stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1378"></a>
+ <h2><a class="anchor" id="autotoc_md1385"></a>
 Maxima process stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1379"></a>
+ <h2><a class="anchor" id="autotoc_md1386"></a>
 Dealing with stuff read from the socket</h2>
 
 </div>
@@ -2155,7 +2162,7 @@ Dealing with stuff read from the socket</h2>
 <p>Gives the document page settings of its own, or (std::nullopt) makes it use the default ones: marks the document as changed and lays the page view out anew. </p>
 <p>See <a class="el" href="classConfiguration.html#ab44f3d79aedb1d712109650f1af9976f" title="The current document&#39;s own page settings, if it has any.">Configuration::DocumentPageSettings()</a>.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1384"></a>
+ <h2><a class="anchor" id="autotoc_md1391"></a>
 Menu and button events</h2>
 
 </div>
@@ -2259,7 +2266,7 @@ Menu and button events</h2>
       </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1381"></a>
+ <h2><a class="anchor" id="autotoc_md1388"></a>
 Tips and help</h2>
 
 </div>
@@ -2455,7 +2462,7 @@ Tips and help</h2>
 
 <p>Updates the slider to show the right frame. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1385"></a>
+ <h2><a class="anchor" id="autotoc_md1392"></a>
 Plot Slider</h2>
 
 </div>

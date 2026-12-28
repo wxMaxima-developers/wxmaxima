@@ -177,15 +177,18 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 <tr class="memdesc:a0a7a0093d87a87444f34e39db5287968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a list of output cells as one self-contained HTML document (GH #2369)  <br /></td></tr>
 <tr class="separator:a0a7a0093d87a87444f34e39db5287968"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a36ec12486ee05fae956a54c8b6bd53a7"><td class="memItemLeft" align="right" valign="top">OutputFileFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7">WorksheetExport::OutputFileFormatFor</a> (const wxString &amp;file)</td></tr>
-<tr class="memdesc:a36ec12486ee05fae956a54c8b6bd53a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The format <a class="el" href="WorksheetExport_8h.html#a3cfa6cf236630824192cb82c2ee4c442" title="Render a cell&#39;s whole output, labels included, into a file (wxoutputtofile())">OutputToFile()</a> writes a file of this name in.  <br /></td></tr>
+<tr class="memdesc:a36ec12486ee05fae956a54c8b6bd53a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The format <a class="el" href="WorksheetExport_8h.html#ab306c359d67a6f40c6217fb57bd9369e" title="Render a cell&#39;s whole output into a file (wxoutputtofile())">OutputToFile()</a> writes a file of this name in.  <br /></td></tr>
 <tr class="separator:a36ec12486ee05fae956a54c8b6bd53a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae89ca411c988149a2030896a23bde7f9"><td class="memItemLeft" align="right" valign="top"><a id="ae89ca411c988149a2030896a23bde7f9" name="ae89ca411c988149a2030896a23bde7f9"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::OutputFileExtensions</b> ()</td></tr>
 <tr class="memdesc:ae89ca411c988149a2030896a23bde7f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The extensions <a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7" title="The format OutputToFile() writes a file of this name in.">OutputFileFormatFor()</a> knows on this build, for messages. <br /></td></tr>
 <tr class="separator:ae89ca411c988149a2030896a23bde7f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3cfa6cf236630824192cb82c2ee4c442"><td class="memItemLeft" align="right" valign="top">OutputFileResult&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a3cfa6cf236630824192cb82c2ee4c442">WorksheetExport::OutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, const <a class="el" href="classConfiguration.html">Configuration</a> *const *configuration)</td></tr>
-<tr class="memdesc:a3cfa6cf236630824192cb82c2ee4c442"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a cell's whole output, labels included, into a file (wxoutputtofile())  <br /></td></tr>
-<tr class="separator:a3cfa6cf236630824192cb82c2ee4c442"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a313fcbe39a3d566a144e96e1992a5fd3"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a313fcbe39a3d566a144e96e1992a5fd3">WorksheetExport::CopyOutput</a> (<a class="el" href="classCell.html">Cell</a> *output, bool labels)</td></tr>
+<tr class="memdesc:a313fcbe39a3d566a144e96e1992a5fd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a cell's output for rendering, optionally without its labels.  <br /></td></tr>
+<tr class="separator:a313fcbe39a3d566a144e96e1992a5fd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab306c359d67a6f40c6217fb57bd9369e"><td class="memItemLeft" align="right" valign="top">OutputFileResult&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#ab306c359d67a6f40c6217fb57bd9369e">WorksheetExport::OutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, const <a class="el" href="classConfiguration.html">Configuration</a> *const *configuration, bool labels=true)</td></tr>
+<tr class="memdesc:ab306c359d67a6f40c6217fb57bd9369e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a cell's whole output into a file (wxoutputtofile())  <br /></td></tr>
+<tr class="separator:ab306c359d67a6f40c6217fb57bd9369e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Document serializers extracted from the <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a> class. </p>
@@ -226,6 +229,45 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 
 <p>Determine the (iN)/(oN) indices a fresh evaluation would assign. </p>
 <p>Fills cellMap with old-index -&gt; new-index so ExportToMAC can renumber references inside the exported code. </p>
+
+</div>
+</div>
+<a id="a313fcbe39a3d566a144e96e1992a5fd3" name="a313fcbe39a3d566a144e96e1992a5fd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a313fcbe39a3d566a144e96e1992a5fd3">&#9670;&#160;</a></span>CopyOutput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt; WorksheetExport::CopyOutput </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>output</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>labels</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy a cell's output for rendering, optionally without its labels. </p>
+<p>Copies in draw-list order, as CopySelection() does. Without labels, every <a class="el" href="classLabelCell.html" title="A label cell.">LabelCell</a> &ndash; the "(%o1)" in front of a result, or a user label &ndash; is left out; a forced line break it started moves to the cell that follows, so every result still starts a line of its own. <a class="el" href="classA.html">A</a> label-less disp() output's first cell also sits in the label slot, but isn't a <a class="el" href="classLabelCell.html" title="A label cell.">LabelCell</a>, and stays.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">output</td><td>The first cell of the output list (<a class="el" href="classGroupCell.html#a4dc3948ae91e73930ffc9ff74c050517" title="Returns the list of cells the output consists of, starting with the label.">GroupCell::GetLabel()</a>). </td></tr>
+    <tr><td class="paramname">labels</td><td>Whether to keep the labels. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The copy, or nullptr if nothing is left. </dd></dl>
 
 </div>
 </div>
@@ -443,8 +485,8 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 
 </div>
 </div>
-<a id="a3cfa6cf236630824192cb82c2ee4c442" name="a3cfa6cf236630824192cb82c2ee4c442"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3cfa6cf236630824192cb82c2ee4c442">&#9670;&#160;</a></span>OutputToFile()</h2>
+<a id="ab306c359d67a6f40c6217fb57bd9369e" name="ab306c359d67a6f40c6217fb57bd9369e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab306c359d67a6f40c6217fb57bd9369e">&#9670;&#160;</a></span>OutputToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -471,7 +513,13 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const <a class="el" href="classConfiguration.html">Configuration</a> *const *&#160;</td>
-          <td class="paramname"><em>configuration</em>&#160;</td>
+          <td class="paramname"><em>configuration</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>labels</em> = <code>true</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -481,13 +529,14 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
       </table>
 </div><div class="memdoc">
 
-<p>Render a cell's whole output, labels included, into a file (wxoutputtofile()) </p>
+<p>Render a cell's whole output into a file (wxoutputtofile()) </p>
 <p>The output is rendered as "Copy as image"/"Save selection to file" render a selection, with the light style set whatever the worksheet looks like: bitmaps with <a class="el" href="classBitmapOut.html" title="Renders portions of the work sheet (including 2D maths) as bitmap.">BitmapOut</a>, SVG with <a class="el" href="classSvgout.html">Svgout</a>, EMF with Emfout and PDF with <a class="el" href="classPdfout.html" title="Renders a part of the worksheet as a PDF whose page is exactly as big as it.">Pdfout</a> (a page cut to the output, the fonts embedded).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">group</td><td>The cell whose output is written. </td></tr>
     <tr><td class="paramname">file</td><td>The file to (over)write. Its extension decides the format, see OutputFileFormatFor(). </td></tr>
     <tr><td class="paramname">scale</td><td>The scale of a bitmap or SVG; ignored for EMF and PDF. </td></tr>
+    <tr><td class="paramname">labels</td><td>Whether the output's labels are written, too (see CopyOutput()). </td></tr>
   </table>
   </dd>
 </dl>
