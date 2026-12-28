@@ -940,10 +940,10 @@ void MaximaResponseReader::ReadVariables(const wxXmlDocument &xmldoc) {
 }
 
 void MaximaResponseReader::VariableActionSinnpiflag(const wxString &WXUNUSED(value)) {
-  m_wxMaxima.m_fourierLoaded = true;
+  m_session.m_fourierLoaded = true;
 }
 
-void MaximaResponseReader::VariableActionSinnpiflagUndefined() { m_wxMaxima.m_fourierLoaded = false; }
+void MaximaResponseReader::VariableActionSinnpiflagUndefined() { m_session.m_fourierLoaded = false; }
 
 void MaximaResponseReader::VariableActionUserDir(const wxString &value) {
   Dirstructure::Get()->UserConfDir(value);
@@ -1038,16 +1038,16 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
   // gnuplot we already probed, its capabilities haven't changed: skip the
   // probe process. ConfigChanged() pushes the cached UsePngCairo() answer to
   // the new Maxima regardless.
-  if (!m_wxMaxima.m_gnuplotProbedCommand.IsEmpty() &&
-      (m_wxMaxima.m_gnuplotcommand == m_wxMaxima.m_gnuplotProbedCommand)) {
+  if (!m_session.m_gnuplotProbedCommand.IsEmpty() &&
+      (m_session.m_gnuplotcommand == m_session.m_gnuplotProbedCommand)) {
     wxLogMessage(_("Not re-querying gnuplot's graphics drivers: same gnuplot as before."));
     return;
   }
 
 #ifdef __WINDOWS__
-  const wxString queried = m_wxMaxima.m_gnuplotcommand_commandline;
+  const wxString queried = m_session.m_gnuplotcommand_commandline;
 #else
-  const wxString queried = m_wxMaxima.m_gnuplotcommand;
+  const wxString queried = m_session.m_gnuplotcommand;
 #endif
   // A program that isn't gnuplot runs only once the user allowed it. Asked
   // later: this runs inside the handler for Maxima's data, where no modal
@@ -1057,9 +1057,9 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
     m_wxMaxima.CallAfter([this, queried] {
       // Maxima may have named another gnuplot in the meantime.
 #ifdef __WINDOWS__
-      const wxString current = m_wxMaxima.m_gnuplotcommand_commandline;
+      const wxString current = m_session.m_gnuplotcommand_commandline;
 #else
-      const wxString current = m_wxMaxima.m_gnuplotcommand;
+      const wxString current = m_session.m_gnuplotcommand;
 #endif
       if ((current == queried) && m_wxMaxima.m_processManager.MayRunGnuplot(queried))
         StartGnuplotTerminalQuery();
@@ -1086,21 +1086,21 @@ void MaximaResponseReader::StartGnuplotTerminalQuery() {
   // exits) instead of overwriting the pointer: its termination event would
   // otherwise be handled against the NEW process - reading the wrong streams
   // and deleting a wxProcess whose child is still running.
-  if (m_wxMaxima.m_gnuplotTerminalQueryProcess)
-    m_wxMaxima.m_gnuplotTerminalQueryProcess->Detach();
-  m_wxMaxima.m_gnuplotTerminalQueryProcess =
+  if (m_session.m_gnuplotTerminalQueryProcess)
+    m_session.m_gnuplotTerminalQueryProcess->Detach();
+  m_session.m_gnuplotTerminalQueryProcess =
     new wxProcess(&m_wxMaxima, EventIDs::gnuplot_query_terminals_id);
-  m_wxMaxima.m_gnuplotTerminalQueryProcess->Redirect();
+  m_session.m_gnuplotTerminalQueryProcess->Redirect();
   std::unique_ptr<wxExecuteEnv> env(new wxExecuteEnv);
   env->env = std::move(environment);
 #ifdef __WINDOWS__
   // On Windows the terminal-query uses the command-line gnuplot.exe
-  // (m_wxMaxima.m_gnuplotcommand_commandline, populated by GnuplotCommandName) rather than
+  // (m_session.m_gnuplotcommand_commandline, populated by GnuplotCommandName) rather than
   // the possibly-GUI "wgnuplot" so the query process exits on its own instead of
   // staying around until someone closes its terminal window.
-  const wxString gnuplotBinary = m_wxMaxima.m_gnuplotcommand_commandline;
+  const wxString gnuplotBinary = m_session.m_gnuplotcommand_commandline;
 #else
-  const wxString gnuplotBinary = m_wxMaxima.m_gnuplotcommand;
+  const wxString gnuplotBinary = m_session.m_gnuplotcommand;
 #endif
   // The path is quoted: gnuplot is typically installed below
   // "C:\Program Files", and wxExecute() splits an unquoted command line at the
@@ -1115,7 +1115,7 @@ void MaximaResponseReader::StartGnuplotTerminalQuery() {
     quotedBinary + wxS(" -e \"print GPVAL_TERMINALS\"");
   if (wxExecute(gnuplot_query,
                 wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
-                m_wxMaxima.m_gnuplotTerminalQueryProcess, env.get()) < 0)
+                m_session.m_gnuplotTerminalQueryProcess, env.get()) < 0)
     wxLogMessage(_("Cannot start gnuplot"));
 }
 
@@ -1166,7 +1166,7 @@ void MaximaResponseReader::VariableActionWxLoadFileName(const wxString &value) {
 void MaximaResponseReader::VariableActionEngineeringFormat(const wxString &value) {
   // The menu check mark is table-synced (MaximaMenuSync); the value is
   // additionally mirrored here so the menu handler can toggle it correctly.
-  m_wxMaxima.m_maximaVariable_engineeringFormat = value;
+  m_session.m_maximaVariable_engineeringFormat = value;
 }
 void MaximaResponseReader::VariableActionHtmlHelp(const wxString &value) {
   // Someone may have set output_format_for_help by hand: make whether it
@@ -1184,24 +1184,24 @@ void MaximaResponseReader::VariableActionHtmlHelp(const wxString &value) {
 }
 
 void MaximaResponseReader::VariableActionDisplay2D(const wxString &value) {
-  if (m_wxMaxima.m_maximaVariable_display2d != value) {
-    m_wxMaxima.m_maximaVariable_display2d = value;
+  if (m_session.m_maximaVariable_display2d != value) {
+    m_session.m_maximaVariable_display2d = value;
     UpdateDisplayMode();
   }
 }
 void MaximaResponseReader::VariableActionAltDisplay2D(const wxString &value) {
-  if (m_wxMaxima.m_maximaVariable_altdisplay2d != value) {
-    m_wxMaxima.m_maximaVariable_altdisplay2d = value;
+  if (m_session.m_maximaVariable_altdisplay2d != value) {
+    m_session.m_maximaVariable_altdisplay2d = value;
     UpdateDisplayMode();
   }
 }
 
 void MaximaResponseReader::UpdateDisplayMode() {
-  if (m_wxMaxima.m_maximaVariable_display2d == wxS("false")) {
+  if (m_session.m_maximaVariable_display2d == wxS("false")) {
     m_wxMaxima.m_configuration.DisplayMode(Configuration::display_1dASCII);
     m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_1D_ASCII, true);
   } else {
-    if (m_wxMaxima.m_maximaVariable_altdisplay2d == wxS("false")) {
+    if (m_session.m_maximaVariable_altdisplay2d == wxS("false")) {
       if(m_wxMaxima.m_configuration.Display2d_Unicode())
         {
           m_wxMaxima.m_configuration.DisplayMode(Configuration::display_2dUNICODE);

@@ -390,34 +390,6 @@ protected:
   static wxRegEx m_xmlOpeningTagName;
   //! Looks if this opening tag is actually complete.
   static wxRegEx m_xmlOpeningTag;
-  //! The gnuplot process info
-  wxProcess *m_gnuplotProcess = nullptr;
-  //! Info about the gnuplot process we start for querying the terminals it supports
-  wxProcess *m_gnuplotTerminalQueryProcess = nullptr;
-  /*! A second, hidden, headless gnuplot invocation of the same "Pop out
-    interactively" script, started alongside m_gnuplotProcess purely to
-    capture warnings/errors gnuplot prints while preparing the plot.
-
-    m_gnuplotProcess itself is never redirected: doing so would replace its
-    console's real stdin/stdout with pipes we own, silently breaking the
-    "type further gnuplot commands into the popped-out console" feature the
-    manual documents. This second process runs with `set term unknown` (no
-    display needed) and Redirect()ed streams instead, so it never shows a
-    window of its own - see OnGnuplotPopoutCheckClose().
-  */
-  wxProcess *m_gnuplotPopoutCheckProcess = nullptr;
-  //! The temp file m_gnuplotPopoutCheckProcess reads its script from; removed
-  //! once OnGnuplotPopoutCheckClose() has read back its output.
-  wxString m_gnuplotPopoutCheckFile;
-  /*! The gnuplot command whose terminal support we already probed.
-
-    Set when a terminal query completes. A Maxima restart re-sends
-    gnuplot_command; if it resolves to the same gnuplot as before, its
-    capabilities haven't changed and no new probe process is spawned - the
-    cached UsePngCairo() answer is pushed to the new Maxima by ConfigChanged()
-    anyway.
-  */
-  wxString m_gnuplotProbedCommand;
   //! Called when this window is focussed or defocussed.
   void OnFocus(wxFocusEvent &event);
   //! Called when this window is activated or deactivated
@@ -627,9 +599,6 @@ protected:
 
   void ReadMaximaIPC(const wxString &data){m_ipc.ReadInputData(data);}
 
-  wxString m_maximaVariable_display2d;
-  wxString m_maximaVariable_altdisplay2d;
-  wxString m_maximaVariable_engineeringFormat;
   /*! How much CPU time has been used by the system until now? Used by GetMaximaCPUPercentage.
 
     \return The CPU time elapsed in the same unit as GetMaximaCpuTime(); -1 means: Unable to determine this value.
@@ -718,15 +687,6 @@ protected:
   std::unique_ptr<wxPrintData> m_printData;
   bool m_fileSaved = true;
   static int m_exitCode;
-  //! Maxima's idea about gnuplot's location
-  wxString m_gnuplotcommand;
-#ifdef __WINDOWS__
-  // For Windows, store "gnuplot.exe", even if wgnuplot.exe is preferred.
-  // We query the terminals using: gnuplot -e "print GPVAL_TERMINALS"
-  // and that does only work with gnuplot, not wgnuplot.
-  //! The Char the current command starts at in the current WorkingGroup
-  wxString m_gnuplotcommand_commandline;
-#endif
   FindReplacePane::FindReplaceData m_findData;
   static wxRegEx m_funRegEx;
   static wxRegEx m_varRegEx;
@@ -734,7 +694,6 @@ protected:
   MathParser m_parser;
 private:
   wxString m_fileToOpen;
-  bool m_fourierLoaded = false;
 
 #if wxUSE_DRAG_AND_DROP
 

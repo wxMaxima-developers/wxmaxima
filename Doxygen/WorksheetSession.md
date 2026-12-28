@@ -125,6 +125,9 @@ their event handler. `MaximaOutputAppender` now gets the session as well.
 
 ### What Maxima told us (`MaximaResponseReader`, `MaximaOutputAppender`)
 
+**Moved into `WorksheetSession`** (step 3, third cluster), except `m_parser`
+and `m_ipc`, which are built from the frame, and the helper objects.
+
 | Member | What it is |
 |---|---|
 | `m_maximaVariable_display2d`, `m_maximaVariable_altdisplay2d`, `m_maximaVariable_engineeringFormat`, `m_fourierLoaded` | Maxima's variables |
@@ -134,6 +137,9 @@ their event handler. `MaximaOutputAppender` now gets the session as well.
 | `m_responseReader` (23), `m_outputAppender` (38) | the helper objects themselves |
 
 ### Gnuplot helpers
+
+**Moved into `WorksheetSession`** together with the cluster above, except
+`m_gnuplot_process_id`, the frame's event id for their end-of-process events.
 
 | Member | What it is |
 |---|---|
