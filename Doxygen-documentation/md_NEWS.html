@@ -73,6 +73,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
+<li>Building again after editing the manual now regenerates its HTML, PDF and EPUB versions; they used to stay as first built.</li>
 <li>New: <code>wxoutputtofile("file.svg")</code> writes the output of the cell it runs in into a file &ndash; a formula or a plot as PNG, JPEG, BMP, XPM, SVG, EMF (on Windows) or PDF, chosen by the file's extension, with an optional <code>scale</code>. What <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can't do on its own: making a picture of its results for a paper or a presentation from within the worksheet.</li>
 <li>The manual points to Michel Gosse's TeXstudio macros, which run <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> from inside a LaTeX document.</li>
 <li><a class="el" href="classA.html">A</a> build with unit tests compiles <a class="el" href="classwxMaxima.html">wxMaxima</a>'s sources once instead of twice: the program and the tests now link the same objects.</li>
