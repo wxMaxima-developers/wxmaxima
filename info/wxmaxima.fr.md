@@ -442,19 +442,29 @@ RTF. _WxMaxima_ propose donc plusieurs entrées dans le menu contextuel.
 
 **Édition → Coller du LaTeX/MathML comme code Maxima** (aussi dans le menu contextuel) convertit une formule du presse-papiers en commande _Maxima_, par exemple une formule copiée depuis un article, une page web ou un éditeur d’équations. Le LaTeX peut être accompagné ou non de `$…$`, `\(…\)` ou `\[…\]`, de sorte que `\int_0^1 \frac{\sin x}{x}\,dx` devient `integrate(sin(x)/x,x,0,1)`. La commande est placée à l’endroit du curseur, ou dans une nouvelle cellule de code. Le MathML collé dans une cellule de code avec le **Coller** ordinaire est converti de la même façon, puisque personne ne veut du XML dans une cellule de code. Si du MathML copié avec **Copier en MathML** est recollé, le résultat est la commande d’origine : _wxMaxima_ l’ajoute au MathML sous forme d’annotation.
 
-LaTeX et MathML décrivent l’apparence d’une formule, pas sa signification :
-la conversion doit donc l’interpréter. Sont comprises les fractions,
-racines, puissances, indices (`x_1` devient le nom `x_1`, `a_{n+1}`
-l’élément de tableau `a[n+1]`), fonctions avec ou sans parenthèses (`\sin
-2x`), `\frac{d}{dx}`, `f'(x)`, intégrales se terminant par `dx`, sommes et
-produits avec bornes, `\lim_{x\to 0}`, `|x|` et matrices. Un `e` est le
-nombre d’Euler, mais un `i` n’est l’unité imaginaire que s’il est en
-caractère droit (`\mathrm{i}`), car c’est plus souvent un indice. Un produit
-d’un nom et de parenthèses, comme `x(y+1)`, est pris pour un produit, sauf
-si le nom est `f`, `g`, `h` ou comporte plus d’une lettre. Tout ce qui n’a
-pas de signification unique, comme `\pm`, `\dots` ou du texte, n’est pas
-deviné : _wxMaxima_ indique plutôt ce qu’il n’a pas pu convertir. Vérifiez
-la commande avant de l’évaluer.
+LaTeX and MathML describe what a formula looks like, not what it means, so
+the conversion has to interpret it. Fractions, roots, powers, subscripts
+(`x_1` becomes the name `x_1`, `a_{n+1}` the array element `a[n+1]`),
+functions with or without parentheses (`\sin 2x`), `\frac{d}{dx}`, `f'(x)`,
+integrals ending in `dx`, sums and products with limits, `\lim_{x\to 0}`,
+`|x|` and matrices are understood. An `e` is Euler’s number, but an `i` is
+only the imaginary unit when set upright (`\mathrm{i}`), as it more often is
+an index. A product of a name and parentheses, like `x(y+1)`, is taken as a
+product unless the name is `f`, `g`, `h`, `\phi`, `\psi`, `\zeta`, `\Gamma`
+or longer than one letter. Anything without a single meaning, like `\pm`,
+`\dots` or text, isn’t guessed at: _wxMaxima_ says what it couldn’t convert
+instead. Check the command before evaluating it.
+
+### Using Maxima from TeXstudio
+
+For writing in LaTeX, Michel Gosse has written [macros for the TeXstudio
+editor](https://maxima-french-doc.fr/wp-content/uploads/2026/12/doc-macros-maxima-v2-en.pdf)
+that let _Maxima_ do the calculations without leaving the `.tex` file:
+select a _Maxima_ command and it is replaced by, or followed by, its result
+as LaTeX; select a plot command and it becomes a PNG image with the matching
+`\includegraphics`; select a LaTeX formula and it is calculated. Formulas
+are read by a port of the converter described in the previous section. The
+macros need TeXstudio and an installed _Maxima_, but not _wxMaxima_.
 
 ### Support Markdown
 
@@ -776,6 +786,86 @@ modifier le fichier `content.xml` avec un éditeur de texte ou remplacer une
 image corrompue, recompresser les fichiers, probablement renommer le `.zip`
 en `.wxmx` — et vous obtiendrez un autre fichier `wxmx` modifié.
 
+## Worksheets in version control
+
+A `.wxmx` file is a zip archive, so version control systems like git only
+see that it has changed, not what. _wxMaxima_ can show what changed in two
+ways:
+
+- **As text.** `wxmaxima --print-wxm sheet.wxmx` prints the worksheet as the
+  text of a `.wxm` file: the contents of all cells, without _Maxima_'s
+  output, the text formatting and attached files. `wxmaxima --textdiff
+  old.wxmx new.wxmx` prints the differences between two worksheets as a
+  unified diff. Neither opens a window or starts _Maxima_, so both also work
+  over ssh or in a script.
+- **Side by side.** `wxmxdiff old.wxmx new.wxmx`, or `wxmaxima --diff
+  old.wxmx new.wxmx`, opens the diff viewer.
+
+Those who prefer to keep the text in the repository instead can convert in
+both directions: `wxmaxima --export=sheet.wxm sheet.wxmx` writes the `.wxm`
+file, and `wxmaxima --export=sheet.wxmx sheet.wxm` turns a `.wxm` file back
+into a `.wxmx` file, again without a window or _Maxima_. That `.wxmx` file
+has no output until it is evaluated.
+
+On Windows, use `wxmaxima-cli`, which is installed next to `wxmaxima.exe`,
+for `--print-wxm` and `--textdiff`: a version control system doesn't
+reliably receive what the graphical `wxmaxima.exe` prints. Give its full
+path if _wxMaxima_'s folder isn't in your `PATH`.
+
+### git
+
+For security reasons, git never runs a program just because a repository
+names one, so every user tells git once how to turn a `.wxmx` file into
+text:
+
+```
+git config --global diff.wxmx.textconv "wxmaxima --print-wxm"
+```
+
+The repository then says which files that applies to, in its
+`.gitattributes` file, which is committed along with the worksheets:
+
+```
+*.wxmx -text -merge diff=wxmx
+```
+
+From then on `git diff`, `git show` and `git log -p` show the cells of a
+changed worksheet as text. A user who hasn't run the `git config` line still
+sees "Binary files differ", as before. Such a diff is for reading only: it
+can't be applied to a `.wxmx` file with `git apply`, and git can't merge two
+changed `.wxmx` files, which is what `-merge` tells it.
+
+To compare worksheets side by side instead:
+
+```
+git config --global difftool.wxmxdiff.cmd 'wxmxdiff "$LOCAL" "$REMOTE"'
+git difftool -t wxmxdiff -- '*.wxmx'
+```
+
+### Mercurial
+
+Mercurial's `extdiff` extension, which comes with it, can run both. Add to
+your `~/.hgrc`:
+
+```
+[extensions]
+extdiff =
+
+[extdiff]
+cmd.wxmxdiff = wxmxdiff
+cmd.wxmtextdiff = wxmaxima
+opts.wxmtextdiff = --textdiff
+```
+
+Then `hg wxmtextdiff --per-file` prints what changed in the worksheets as
+text, and `hg wxmxdiff --per-file` shows them side by side. `--per-file` is
+needed when more than one file has changed: without it, `extdiff` hands the
+program two folders instead of two files.
+
+### TortoiseSVN and TortoiseGit
+
+On Windows, Help > Use as TortoiseSVN/Git diff tool makes _wxMaxima_ the program TortoiseSVN and TortoiseGit use for comparing `.wxmx` files.
+
 ## Options pour la configuration
 
 Pour certaines variables courantes liées à la configuration, _wxMaxima_
@@ -1071,6 +1161,39 @@ lecteurs d’écran ont besoin de connaître la langue du document pour le
 prononcer, ce à quoi sert l’option `language`.
 
 <div id="wxoutputtofile"></div>
+
+`wxoutputtofile()` writes the output of the cell it runs in into a file, as
+**Edit → Save Selection to Image** does with a selection. It is how to make
+a picture of a formula or a plot from within the worksheet, for a paper or a
+presentation, in a format _Maxima_ itself can't produce:
+
+```maxima
+integrate(1/(1+x^3), x);
+wxoutputtofile("integral.svg")$
+```
+
+```maxima
+wxdraw2d(explicit(sin(x), x, 0, 2*%pi))$
+wxoutputtofile("sine.pdf")$
+```
+
+The file holds everything the cell has output before the command ran, labels
+included: a result that ends in `$` isn't shown and so isn't written,
+either. The file name's extension decides the format: `.png`, `.jpg`, `.bmp`
+and `.xpm` are bitmaps, `.svg` and, on Windows, `.emf` are scalable vector
+graphics, and `.pdf` is a PDF with a page as big as the output, whose fonts
+are embedded. A relative file name is interpreted relative to _Maxima_'s
+working directory, and a file that already exists is overwritten. The output
+is drawn in the light colours whatever the worksheet looks like, as when
+copying it. The optional `scale` option makes a bitmap or SVG bigger or
+smaller:
+
+```maxima
+wxoutputtofile("integral.png", scale=3)$
+```
+
+Without it, bitmaps get the bitmap scale set in the Export tab of the
+configuration dialog.
 
 ## Graphiques
 
@@ -1734,6 +1857,8 @@ Maxima qui permet une mise en forme plus flexible des matrices dans wxMaxima
   jamais, pas même dans la fenêtre qu’ouvre un double-clic, et `auto`, la
   valeur par défaut, ne les ombre que si la matrice est trop grande pour la
   fenêtre.
+- **`wrap=false`**: Keeps the strings of this matrix on one line even if the
+  matrix is too wide for the window (see below).
 
 Exemple :
 
@@ -1749,6 +1874,20 @@ tard, mise en forme, et une matrice terminée par `$` n’est pas affichée du
 tout. Une nouvelle matrice calculée à partir d’elle, par exemple en lui
 ajoutant quelque chose ou en la transposant, est à nouveau affichée
 normalement.
+
+A matrix that is used as a table, with long strings (comments, descriptions)
+among its entries, is first made to fit the window by wrapping those strings
+onto several lines, the way a web browser lays out a table: each column gets
+at least the width of its longest word, and the remaining room goes to the
+columns with the most text, so short columns stay as they are. Numbers,
+names and formulas are never broken. Only if the matrix doesn't fit even
+then is it treated like any other matrix that is too large, as described
+below. The same happens on paper, where strings are wrapped to the width of
+the page before a matrix is shrunk or split. Every other row and column of
+such a matrix is faintly shaded, so it is easy to see where a row
+ends. Copying, saving and exporting the matrix always give the strings
+unbroken, and `wx_matrix()`'s `wrap=false` option turns the wrapping off for
+one matrix.
 
 Une matrice ne peut pas être coupée en lignes comme une longue somme. Par
 défaut, wxMaxima omet donc les lignes et colonnes du milieu d’une matrice
@@ -1805,9 +1944,14 @@ avec un texte en rouge, si le second argument de la commande est le texte
 
 <div id="wxcolor"></div>
 
-`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be a colour name (`blue`), `"#rrggbb"` or `"rgb(r,g,b)"`; `wxcolor(expr)` uses the colour of the "Highlight" style. Like `box()`, the coloured expression stays in place when it is part of a bigger one, so `2*wxcolor(x+1, green) + 3` keeps `x+1` together and green. Inner colours win over outer ones.
+`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be
+a colour name (`blue`), `"#rrggbb"` or `"rgb(r,g,b)"`; `wxcolor(expr)` uses
+the colour of the "Highlight" style. Like `box()`, the coloured expression
+stays in place when it is part of a bigger one, so `2*wxcolor(x+1, green) +
+3` keeps `x+1` together and green. Inner colours win over outer ones.
 
-To _Maxima_ a coloured expression is a unit of its own, as a boxed one is, so it isn't taken apart by commands like `expand()`. Without colours,
+To _Maxima_ a coloured expression is a unit of its own, as a boxed one is,
+so it isn't taken apart by commands like `expand()`. Without colours,
 
 ```maxima
 expand(((x_1+x_1)+1)^2+((x_2+x_2)+1)^2);
@@ -1819,11 +1963,16 @@ returns `4*x_2^2+4*x_2+4*x_1^2+4*x_1+2`. With colours,
 e: expand((wxcolor(x_1+x_1, red)+1)^2+(wxcolor(x_2+x_2, blue)+1)^2);
 ```
 
-keeps the coloured parts together: `wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2`, with `2*x_1` drawn in red and `2*x_2` in blue. `wxremcolor(e)` returns the result without colours again.
+keeps the coloured parts together:
+`wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2`,
+with `2*x_1` drawn in red and `2*x_2` in blue. `wxremcolor(e)` returns the
+result without colours again.
 
 <div id="wxremcolor"></div>
 
-`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and `wxremcolor(expr, color)` only the ones in that colour, in the same way as `rembox()` removes the frames `box()` adds.
+`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and
+`wxremcolor(expr, color)` only the ones in that colour, in the same way as
+`rembox()` removes the frames `box()` adds.
 
 ## Rendu de la sortie.
 
@@ -2335,7 +2484,11 @@ certains arguments.
 - `-m` or `--maxima=<str>`:    allows specifying the location of the _maxima_ binary
 - `--enableipc`: Lets Maxima control wxMaxima via interprocess communications. Use this option with care.
 - `--screenshot=<file>`: Evaluate the file that is opened, save a screenshot as `<file>` once _Maxima_ is idle and exit. What the screenshot shows is read from the `[Screenshot]` group of the configuration file given by `--ini`. Used for making the screenshots in this manual; see `info/screenshots/README.md` in wxMaxima's source code.
-- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf` or `.mac`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--export=<file>`: Export the opened file to `<file>` and exit without saving it. The extension picks the format: `.html`, `.tex`, `.typ`, `.pdf`, `.mac`, `.wxm` or `.wxmx`. Can be given more than once, for example `wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx`. Together with `--batch` or `--eval` the file is evaluated before it is exported; `--batch` also saves it, as always. Without them, turning a `.wxm` into a `.wxmx` (`wxmaxima --export=sheet.wxmx sheet.wxm`) or a `.wxm`, or a `.wxmx` into a `.wxm`, opens no window and starts no Maxima, so it also works without a display. A relative `<file>` is relative to the current directory, not to the folder the worksheet is in.
+- `--print-wxm`: Print the worksheets named on the command line as the text of a `.wxm` file and exit, without opening a window or starting _Maxima_, so this works without a display, too. Files that are text already (`.wxm`, `.mac`) are printed as they are. See "Worksheets in version control".
+- `--textdiff`: Print the differences between the `.wxm` text of the two worksheets named on the command line as a unified diff, as `diff -u` prints it, and exit, without opening a window or starting _Maxima_. Exits with status 0 if there are no differences, 1 if there are some and 2 on trouble, as `diff` does.
+- `--output=<file>`: With `--print-wxm` or `--textdiff`: write to `<file>` instead of the standard output.
+- `--print-skill`: Print advice for AI assistants on writing good _Maxima_ and _wxMaxima_ code and exit. The output is an agent skill file, so `wxmaxima --print-skill > ~/.claude/skills/maxima/SKILL.md` (for example) teaches an AI tool that reads skills to derive results as equations and to put the numbers in only at the end, instead of using _Maxima_ as a calculator. Needs no display. An AI connected to _wxMaxima_'s MCP server gets the same advice from it.
 - `--wxmathml-lisp=<str>`:   Location of wxMathML.lisp (if not the built-in should be used, mainly for developers).
 
 Certains systèmes d'exploitation peuvent utiliser un tiret long (—) au lieu
