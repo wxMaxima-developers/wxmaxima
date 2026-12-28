@@ -50,6 +50,7 @@ const std::vector<wxString> &Keywords() {
     wxS("wx_matrix"),           wxS("wxbuild_info"),
     wxS("wxbug_report"),        wxS("wx_version_min"),
     wxS("wxcolor"),             wxS("wxremcolor"),
+    wxS("wxtooltip"),
     wxS("wxoutputtofile")
   };
   return keywords;

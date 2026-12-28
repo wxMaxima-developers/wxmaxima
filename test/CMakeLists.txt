@@ -315,6 +315,21 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_wxremcolor
     "e:wxcolor(x,blue)+wxcolor(y,\"Red\")+wxcolor(z)$ print(sconcat(\"all=\",string(wxremcolor(e))))$ print(sconcat(\"red=\",string(wxremcolor(e,red))))$ print(sconcat(\"kept=\",string(e)))$"
     "all=z\\+y\\+x<.*red=wxcolor\\(z\\)\\+y\\+wxcolor\\(x,&quot;blue&quot;\\)<.*kept=wxcolor\\(z\\)\\+wxcolor\\(y,&quot;Red&quot;\\)\\+wxcolor\\(x,&quot;blue&quot;\\)<")
 
+# wxtooltip(expr, text) gives the output of its command a tooltip: the
+# expression after the label is wrapped in <mrow tooltip="...">, with a line
+# break sent as a character reference (an XML parser would make a space of a
+# literal one) ...
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxtooltip_tag
+    "wxtooltip(x+1,sconcat(\"a<b\",ascii(10),\"c\"));"
+    "\\(%o1\\) </lbl><mrow tooltip=\"a&lt;b&#10;c\"><mi[^>]*>x</mi><mo>\\+</mo><mn>1</mn></mrow></math>")
+
+# ... but it is a one-off: what wxtooltip() returns is the plain expression,
+# and a command whose output isn't shown doesn't hand its tooltip on to the
+# next command's output.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxtooltip_one_off
+    "a:wxtooltip(x,\"t\")$ print(sconcat(\"val=\",string(a),\"=\",string(%)))$ y;"
+    "val=x=x<.*\\(%o3\\) </lbl><mi[^>]*>y</mi></math>")
+
 # GH #640: with derivabbrev:true, diff(C,x) is drawn as a subscripted C_x,
 # which a product or a minus sign must not put in parentheses (Maxima's own
 # 2D display doesn't either) -- while an exponent still has to, or C_x^2

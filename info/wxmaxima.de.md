@@ -1846,6 +1846,10 @@ result without colours again.
 `wxremcolor(expr, color)` only the ones in that colour, in the same way as
 `rembox()` removes the frames `box()` adds.
 
+<div id="wxtooltip"></div>
+
+`wxtooltip(expr, text)` returns `expr` unchanged and gives the output of the command it is part of a tooltip: resting the mouse on that output shows `text`, which can contain line breaks. The tooltip is a one-off that belongs to this one output only: `%`, the output label and every later calculation see the plain expression. So `a: wxtooltip(x+1, "a line")$` gives `a` the value `x+1`, and as nothing is shown, no tooltip appears at all. Output that `disp()` or `print()` show while the command runs doesn't get the tooltip either. If a command calls `wxtooltip()` more than once, the last text wins.
+
 ## Darstellung der Ausgabe.
 
 Mittels `set_display()` kann man angeben, wie wxMaxima die Ausgabe anzeigt.
