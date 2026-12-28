@@ -1124,6 +1124,14 @@ _WxMaxima_ provides a few functions that gather bug reporting information about 
 _Maxima_’s `box()` command causes _wxMaxima_ to print its argument with a red foreground, if
 the second argument to the command is the text `highlight`.
 
+<div id="wxcolor"></div>
+
+`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be a colour name (`blue`), `"#rrggbb"` or `"rgb(r,g,b)"`; `wxcolor(expr)` uses the colour of the "Highlight" style. Like `box()`, the coloured expression stays in place when it is part of a bigger one, so `2*wxcolor(x+1, green) + 3` keeps `x+1` together and green. Inner colours win over outer ones.
+
+<div id="wxremcolor"></div>
+
+`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and `wxremcolor(expr, color)` only the ones in that colour, in the same way as `rembox()` removes the frames `box()` adds.
+
 ## Output rendering.
 
 With `set_display()` one can set, how wxMaxima will render the output.

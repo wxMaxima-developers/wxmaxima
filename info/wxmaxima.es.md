@@ -1725,6 +1725,14 @@ La instrucción `box()` de _Maxima_ causa que _wxMaxima_ escriba su argumento
 con un fondo rojo, si el segundo argumento para la instrucción es el texto
 `resaltado`.
 
+<div id="wxcolor"></div>
+
+`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be a colour name (`blue`), `"#rrggbb"` or `"rgb(r,g,b)"`; `wxcolor(expr)` uses the colour of the "Highlight" style. Like `box()`, the coloured expression stays in place when it is part of a bigger one, so `2*wxcolor(x+1, green) + 3` keeps `x+1` together and green. Inner colours win over outer ones.
+
+<div id="wxremcolor"></div>
+
+`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and `wxremcolor(expr, color)` only the ones in that colour, in the same way as `rembox()` removes the frames `box()` adds.
+
 ## Representación de la salida.
 
 Con `set_display()` se puede elegir cómo representa wxMaxima la salida.

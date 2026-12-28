@@ -2,6 +2,9 @@
 
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
+- New commands `wxcolor(expr, color)` and `wxremcolor(expr)`: like `box()`
+  and `rembox()`, but `wxcolor()` draws an expression in a colour instead of
+  framing it, and `wxremcolor()` takes the colours off again.
 
 # 26.12.2
 

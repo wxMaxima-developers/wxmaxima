@@ -295,6 +295,26 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_highlight_box_keeps_parens
     "a*box(b,highlight)*c;"
     "<p lisp=\"wxxml-paren\"><mrow><hl boxname=\"highlight\">")
 
+# wxcolor(expr, color) sends the colour as an attribute of the highlight tag
+# (a symbol argument becomes its name), and a coloured atom in a product
+# gets no parentheses: wxcolor() delimits nothing, so it needs exactly the
+# parentheses its contents would.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxcolor_tag
+    "a*wxcolor(b,blue)*c;"
+    "<h>\\*</h> *<mrow><hl boxname=\"highlight\" color=\"blue\"> *<mi[^>]*>b</mi> *</hl></mrow> *<h>\\*</h>")
+
+# ... while a coloured sum in a product keeps them, outside the colour.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxcolor_sum_gets_parens
+    "a*wxcolor(b+c,\"red\");"
+    "<p lisp=\"wxxml-paren\"> *<mrow><hl boxname=\"highlight\" color=\"red\">")
+
+# wxremcolor() takes the colours off again -- with a colour argument only
+# those in that colour, case-insensitively -- and the expression stays put
+# inside a sum the way box() does.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxremcolor
+    "e:wxcolor(x,blue)+wxcolor(y,\"Red\")+wxcolor(z)$ print(sconcat(\"all=\",string(wxremcolor(e))))$ print(sconcat(\"red=\",string(wxremcolor(e,red))))$ print(sconcat(\"kept=\",string(e)))$"
+    "all=z\\+y\\+x<.*red=wxcolor\\(z\\)\\+y\\+wxcolor\\(x,&quot;blue&quot;\\)<.*kept=wxcolor\\(z\\)\\+wxcolor\\(y,&quot;Red&quot;\\)\\+wxcolor\\(x,&quot;blue&quot;\\)<")
+
 # GH #640: with derivabbrev:true, diff(C,x) is drawn as a subscripted C_x,
 # which a product or a minus sign must not put in parentheses (Maxima's own
 # 2D display doesn't either) -- while an exponent still has to, or C_x^2

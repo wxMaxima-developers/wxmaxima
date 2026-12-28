@@ -185,6 +185,7 @@ MathParser::MathParser(Configuration *cfg, AttachmentSource attachments)
       wxS("userdefinedlabel"),
       wxS("userdefined"),
       wxS("boxname"),
+      wxS("color"),
       wxS("diffstyle"),
       wxS("def"),
       wxS("interval"),
@@ -278,7 +279,7 @@ std::unique_ptr<Cell> MathParser::ParseRowTag(wxXmlNode *node, int depth) {
     auto cell =
       std::make_unique<ListCell>(m_group, m_configuration, std::move(inner));
     cell->SetType(m_ParserStyle);
-    cell->SetHighlight(m_highlight);
+    cell->SetHighlight(m_highlight, m_highlightColor);
     ParseCommonAttrs(node, cell);
     return cell;
   } else if (node->GetAttribute(wxS("set")) == wxS("true")) {
@@ -290,7 +291,7 @@ std::unique_ptr<Cell> MathParser::ParseRowTag(wxXmlNode *node, int depth) {
     auto cell =
       std::make_unique<SetCell>(m_group, m_configuration, std::move(inner));
     cell->SetType(m_ParserStyle);
-    cell->SetHighlight(m_highlight);
+    cell->SetHighlight(m_highlight, m_highlightColor);
     ParseCommonAttrs(node, cell);
     return cell;
   } else {
@@ -314,10 +315,16 @@ std::unique_ptr<Cell> MathParser::ParseHighlightTag(wxXmlNode *node, int depth) 
       wxString name = node->GetAttribute(boxName);
       if(name == wxS("highlight"))
         {
+          // box(expr, highlight) or wxcolor(expr [, color]): no frame, the
+          // contents are just drawn in a colour. An inner wxcolor() wins
+          // over an outer one, so its colour replaces ours while it lasts.
           bool highlight = m_highlight;
+          wxString highlightColor = m_highlightColor;
           m_highlight = true;
+          m_highlightColor = node->GetAttribute(wxS("color"));
           auto tmp = ParseTag(node->GetChildren(), true, depth);
           m_highlight = highlight;
+          m_highlightColor = highlightColor;
           return tmp;
         }
       else
@@ -862,6 +869,7 @@ std::unique_ptr<Cell> MathParser::ParseEditorTag(wxXmlNode *node, int WXUNUSED(d
 std::unique_ptr<Cell> MathParser::ParseFracTag(wxXmlNode *node, int depth) {
   auto fracStyle = m_FracStyle;
   auto highlight = m_highlight;
+  auto highlightColor = m_highlightColor;
 
   wxXmlNode *child = node->GetChildren();
   child = SkipWhitespaceNode(child);
@@ -872,7 +880,7 @@ std::unique_ptr<Cell> MathParser::ParseFracTag(wxXmlNode *node, int depth) {
   auto frac = std::make_unique<FracCell>(m_group, m_configuration,
                                          std::move(num), std::move(denom));
   frac->SetFracStyle(fracStyle);
-  frac->SetHighlight(highlight);
+  frac->SetHighlight(highlight, highlightColor);
   if (node->GetAttribute(wxS("line")) == wxS("no"))
     frac->SetFracStyle(FracCell::FC_CHOOSE);
   if (node->GetAttribute(wxS("diffstyle")) == wxS("yes"))
@@ -1031,12 +1039,13 @@ std::unique_ptr<Cell> MathParser::ParseAtTag(wxXmlNode *node, int depth) {
   child = SkipWhitespaceNode(child);
   auto base = HandleNullPointer(ParseTag(child, false, depth));
   auto highlight = m_highlight;
+  auto highlightColor = m_highlightColor;
   child = GetNextTag(child);
   auto index = HandleNullPointer(ParseTag(child, false, depth));
 
   auto at = std::make_unique<AtCell>(m_group, m_configuration, std::move(base),
                                      std::move(index));
-  at->SetHighlight(highlight);
+  at->SetHighlight(highlight, highlightColor);
   at->SetType(m_ParserStyle);
   ParseCommonAttrs(node, at);
   return at;
@@ -1128,7 +1137,7 @@ std::unique_ptr<Cell> MathParser::ParseText(wxXmlNode *node, TextStyle style, in
         cell->SetType(m_ParserStyle);
       }
       cell->SetStyle(style);
-      cell->SetHighlight(m_highlight);
+      cell->SetHighlight(m_highlight, m_highlightColor);
       if (tree)
         cell->ForceBreakLine(true);
       tree.Append(std::move(cell));
@@ -1203,7 +1212,7 @@ std::unique_ptr<Cell> MathParser::ParseCharCode(wxXmlNode *node, int WXUNUSED(de
     cell->SetValue(str);
     cell->SetType(m_ParserStyle);
     cell->SetStyle(TS_MATH);
-    cell->SetHighlight(m_highlight);
+    cell->SetHighlight(m_highlight, m_highlightColor);
   }
   ParseCommonAttrs(node, cell);
   return cell;
@@ -1217,7 +1226,7 @@ std::unique_ptr<Cell> MathParser::ParseSqrtTag(wxXmlNode *node, int depth) {
   auto cell =
     std::make_unique<SqrtCell>(m_group, m_configuration, std::move(inner));
   cell->SetType(m_ParserStyle);
-  cell->SetHighlight(m_highlight);
+  cell->SetHighlight(m_highlight, m_highlightColor);
   ParseCommonAttrs(node, cell);
   return cell;
 }
@@ -1230,7 +1239,7 @@ std::unique_ptr<Cell> MathParser::ParseAbsTag(wxXmlNode *node, int depth) {
   auto cell =
     std::make_unique<AbsCell>(m_group, m_configuration, std::move(inner));
   cell->SetType(m_ParserStyle);
-  cell->SetHighlight(m_highlight);
+  cell->SetHighlight(m_highlight, m_highlightColor);
   ParseCommonAttrs(node, cell);
   return cell;
 }
@@ -1243,7 +1252,7 @@ std::unique_ptr<Cell> MathParser::ParseConjugateTag(wxXmlNode *node, int depth) 
   auto cell = std::make_unique<ConjugateCell>(m_group, m_configuration,
                                               std::move(inner));
   cell->SetType(m_ParserStyle);
-  cell->SetHighlight(m_highlight);
+  cell->SetHighlight(m_highlight, m_highlightColor);
   ParseCommonAttrs(node, cell);
   return cell;
 }
@@ -1257,7 +1266,7 @@ std::unique_ptr<Cell> MathParser::ParseParenTag(wxXmlNode *node, int depth) {
   auto cell =
     std::make_unique<ParenCell>(m_group, m_configuration, std::move(inner));
   cell->SetType(m_ParserStyle);
-  cell->SetHighlight(m_highlight);
+  cell->SetHighlight(m_highlight, m_highlightColor);
   cell->SetStyle(TS_VARIABLE);
   if (node->GetAttribute(wxS("print")) == wxS("no"))
     cell->SetPrint(false);
@@ -1287,6 +1296,7 @@ std::unique_ptr<Cell> MathParser::ParseSumTag(wxXmlNode *node, int depth) {
   child = SkipWhitespaceNode(child);
   wxString type = node->GetAttribute(wxS("type"), wxS("sum"));
   auto highlight = m_highlight;
+  auto highlightColor = m_highlightColor;
 
   auto under = HandleNullPointer(ParseTag(child, false, depth));
   child = GetNextTag(child);
@@ -1305,7 +1315,7 @@ std::unique_ptr<Cell> MathParser::ParseSumTag(wxXmlNode *node, int depth) {
     sum = std::make_unique<SumCell>(m_group, m_configuration,
                                     std::move(under), std::move(over),
                                     std::move(base));
-  sum->SetHighlight(highlight);
+  sum->SetHighlight(highlight, highlightColor);
   sum->SetType(m_ParserStyle);
   sum->SetStyle(TS_VARIABLE);
   // GH #1536: wxxml-sum (wxMathML.lisp) already decided, from the real
@@ -1326,6 +1336,7 @@ std::unique_ptr<Cell> MathParser::ParseIntTag(wxXmlNode *node, int depth) {
   wxXmlNode *child = node->GetChildren();
   child = SkipWhitespaceNode(child);
   auto highlight = m_highlight;
+  auto highlightColor = m_highlightColor;
 
   wxString definiteAtt = node->GetAttribute(wxS("def"), wxS("true"));
   if (definiteAtt != wxS("true")) {
@@ -1351,14 +1362,14 @@ std::unique_ptr<Cell> MathParser::ParseIntTag(wxXmlNode *node, int depth) {
     in->SetIntStyle(IntCell::INT_DEF);
   }
   in->SetType(m_ParserStyle);
-  in->SetHighlight(highlight);
+  in->SetHighlight(highlight, highlightColor);
   ParseCommonAttrs(node, in);
   return in;
 }
 
 std::unique_ptr<Cell> MathParser::ParseTableTag(wxXmlNode *node, int depth) {
   auto matrix = std::make_unique<MatrCell>(m_group, m_configuration);
-  matrix->SetHighlight(m_highlight);
+  matrix->SetHighlight(m_highlight, m_highlightColor);
 
   if (node->GetAttribute(wxS("special"), wxS("false")) == wxS("true"))
     matrix->SetSpecialFlag(true);
@@ -1541,6 +1552,7 @@ std::unique_ptr<Cell> MathParser::ParseLine(wxString s, CellType style) {
   m_ParserStyle = style;
   m_FracStyle = FracCell::FC_NORMAL;
   m_highlight = false;
+  m_highlightColor.clear();
   std::unique_ptr<Cell> cell;
 
   size_t showLength;
@@ -1595,6 +1607,7 @@ std::unique_ptr<Cell> MathParser::ParseLine(const wxXmlDocument &xml, CellType s
   m_ParserStyle = style;
   m_FracStyle = FracCell::FC_NORMAL;
   m_highlight = false;
+  m_highlightColor.clear();
   std::unique_ptr<Cell> cell;
 
   wxXmlNode *doc = xml.GetRoot();

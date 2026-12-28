@@ -41,6 +41,7 @@
 #include <wx/access.h>
 #endif // wxUSE_ACCESSIBILITY
 #include <algorithm>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <vector>
@@ -783,8 +784,25 @@ public:
 
   //! Mark this cell as highlighted (e.G. being in a maxima box)
   void SetHighlight(bool highlight) { m_highlight = highlight; }
+  /*! Mark this cell as highlighted in a given colour (wxcolor(expr, color))
+
+    An empty or unparseable colour means the "Highlight" style's colour, as
+    for box(expr, highlight) and a plain wxcolor(expr).
+  */
+  void SetHighlight(bool highlight, const wxString &color);
   //! Is this cell highlighted (e.G. inside a maxima box)
   bool GetHighlight() const { return m_highlight; }
+  /*! The colour wxcolor() gave this cell, or an invalid colour.
+
+    Invalid if the cell isn't highlighted or is highlighted in the default
+    highlight colour (TS_HIGHLIGHT).
+  */
+  wxColour GetHighlightColor() const;
+  /*! The highlight colour as written into the XML ("#rrggbb")
+
+    Empty if the cell uses the default highlight colour.
+  */
+  wxString GetHighlightColorString() const;
 
   /*! Tell this cell to be an exponent
 
@@ -1406,6 +1424,14 @@ protected:
     were re-measured at the wrong size behind their owner's back.
   */
   mutable AFontSize m_fontSize_expected = {};
+
+  /*! The colour wxcolor() asked for, as wxColour::GetRGBA() (0xAABBGGRR).
+
+    0 (transparent black) means "none": the cell is drawn in the "Highlight"
+    style's colour if m_highlight is set. A packed integer rather than a
+    wxColour, which would add 16 bytes to every cell (see test_CellSize).
+  */
+  std::uint32_t m_highlightRGBA = 0;
 
 //** 1-byte objects (2 bytes)
 //**
