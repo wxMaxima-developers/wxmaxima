@@ -2601,15 +2601,7 @@ bool Worksheet::MatrixEntriesSelected() const {
 }
 
 wxString Worksheet::SelectionRTFBody(const Cell *cells, bool matrixEntries) {
-  if (!cells)
-    return {};
-  if (matrixEntries && !cells->GetNext())
-    if (const auto *matrix = dynamic_cast<const MatrCell *>(cells)) {
-      const wxString table = matrix->ToRTFTable();
-      if (!table.IsEmpty())
-        return table;
-    }
-  return cells->ListToRTF() + wxS("\\par\n");
+  return WorksheetExport::CellsRTFBody(cells, matrixEntries);
 }
 
 /***
@@ -2838,60 +2830,7 @@ wxString Worksheet::ConvertSelectionToMathML() const {
 }
 
 wxString Worksheet::CellsToMathML(const Cell *cells) {
-  if (!cells)
-    return {};
-
-  // The Maxima command goes along as an annotation, so pasting the MathML
-  // back into wxMaxima (or into anything else that understands Maxima)
-  // needs no guessing from the layout (GH #759, GH #760). Not for output
-  // with labels: "(%o1) x^2" isn't a command.
-  wxString annotation;
-  bool hasLabel = false;
-  for (const Cell &cell : OnList(cells))
-    if (cell.GetType() == MC_TYPE_LABEL)
-      hasLabel = true;
-  if (!hasLabel) {
-    const wxString maxima = cells->ListToString().Trim(true).Trim(false);
-    if (!maxima.IsEmpty())
-      annotation = wxS("<annotation encoding=\"application/x-maxima\">") +
-        Cell::XMLescape(maxima) + wxS("</annotation>");
-  }
-  wxString s = wxString(wxS("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n")) +
-    wxS("<semantics>") + cells->ListToMathML(true) + annotation +
-    wxS("</semantics>") + wxS("</math>");
-
-  // We might add indentation as additional eye candy to all but extremely long
-  // xml data chunks.
-  if (s.Length() < 1000000) {
-    // Load the string into a wxXmlDocument that later can be output with
-    // sensible indentation.
-    wxXmlDocument doc;
-    {
-      wxMemoryOutputStream ostream;
-      wxTextOutputStream txtstrm(ostream);
-      txtstrm.WriteString(s);
-      wxMemoryInputStream istream(ostream);
-      doc.Load(istream);
-    }
-
-    // If we failed to load the document the word processor will most probably
-    // fail, too. But we can still put it into the clipboard for debugging
-    // purposes.
-    if (doc.IsOk()) {
-      wxMemoryOutputStream ostream;
-      doc.Save(ostream);
-      s = wxString::FromUTF8(
-                             reinterpret_cast<char *>(ostream.GetOutputStreamBuffer()->GetBufferStart()),
-                             ostream.GetOutputStreamBuffer()->GetBufferSize());
-
-      // Now the string has a header we want to get rid of again.
-      auto pos = s.Find("\n");
-      wxASSERT(pos >= 0);
-      if(pos >= 0)
-        s = s.SubString(static_cast<std::size_t>(pos) + 1, s.Length());
-    }
-  }
-  return s;
+  return WorksheetExport::CellsToMathML(cells);
 }
 
 bool Worksheet::CanCopyCSV() const {
@@ -2903,9 +2842,7 @@ bool Worksheet::CanCopyCSV() const {
 }
 
 wxString Worksheet::CSVDelimiter() {
-  if (wxNumberFormatter::GetDecimalSeparator() == wxS(','))
-    return wxS("\t");
-  return wxS(",");
+  return WorksheetExport::CSVDelimiter();
 }
 
 wxString Worksheet::SelectionToCSV() const {
@@ -2988,19 +2925,10 @@ bool Worksheet::CopyMatlab() const {
   wxString result;
   if (auto block = CopySelectedMatrixBlock())
     result = block->ToMatlab();
-  else {
-    bool firstcell = true;
-    // The draw list, as in GetString(): a cell that is broken into lines is
-    // copied as the cells it is shown as.
-    for (const Cell &tmp : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
-      if (tmp.HasHardLineBreak() && !firstcell)
-        result += wxS("\n");
-      result += tmp.ToMatlab();
-      if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
-        break;
-      firstcell = false;
-    }
-  }
+  else
+    result = WorksheetExport::CellsToMatlab(
+      GetDocumentCellPointers().GetSelectionStart().get(),
+      GetDocumentCellPointers().GetSelectionEnd().get());
 
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
@@ -3028,22 +2956,14 @@ wxString Worksheet::SelectionToTypst() const {
   }
   // Part of an output: an equation. Unlike TeX's \tag{}, a label may share
   // it with what comes before, on a line of its own.
-  wxString math;
-  if (auto block = CopySelectedMatrixBlock())
-    math = block->ToTypst();
-  else
-    for (const Cell &tmp : OnList(start)) {
-      if ((!math.IsEmpty()) &&
-          ((tmp.GetTextStyle() == TS_LABEL) ||
-           (tmp.GetTextStyle() == TS_USERLABEL) || tmp.BreakLineHere()))
-        math += wxS(" \\ ");
-      math = wxm::typst::Join(math, tmp.ToTypst());
-      if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
-        break;
-    }
-  if (math.IsEmpty())
-    return {};
-  return wxS("$ ") + math + wxS(" $");
+  if (auto block = CopySelectedMatrixBlock()) {
+    const wxString math = block->ToTypst();
+    if (math.IsEmpty())
+      return {};
+    return wxS("$ ") + math + wxS(" $");
+  }
+  return WorksheetExport::CellsToTypst(start,
+                                       GetDocumentCellPointers().GetSelectionEnd().get());
 }
 
 bool Worksheet::CopyTypst() const {
@@ -3078,21 +2998,12 @@ bool Worksheet::CopyTeX() const {
     if (inMath)
       s = wxS("\\[");
   }
-  const std::size_t contentStart = s.Length();
   if (auto block = CopySelectedMatrixBlock())
     s += block->ToTeX();
   else
-    for (const Cell &tmp : OnList(start)) {
-      // A label starts an equation of its own (\tag{}s can't share one).
-      if ((start->GetType() != MC_TYPE_GROUP) &&
-          ((tmp.GetTextStyle() == TS_LABEL) ||
-           (tmp.GetTextStyle() == TS_USERLABEL)) &&
-          (s.Length() > contentStart))
-        s += wxS("\\]\n\\[");
-      s += tmp.ToTeX();
-      if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
-        break;
-    }
+    s += WorksheetExport::CellsToTeX(start,
+                                     GetDocumentCellPointers().GetSelectionEnd().get(),
+                                     start->GetType() != MC_TYPE_GROUP, false);
   if (inMath)
     s += wxS("\\]");
 
@@ -3117,17 +3028,10 @@ bool Worksheet::CopyText() const {
   wxString result;
   if (auto block = CopySelectedMatrixBlock())
     result = block->ToString();
-  else {
-    bool firstcell = true;
-    for (const Cell &tmp : OnList(GetDocumentCellPointers().GetSelectionStart().get())) {
-      if (tmp.HasHardLineBreak() && !firstcell)
-        result += wxS("\n");
-      result += tmp.ToString();
-      if (&tmp == GetDocumentCellPointers().GetSelectionEnd())
-        break;
-      firstcell = false;
-    }
-  }
+  else
+    result = WorksheetExport::CellsToText(
+      GetDocumentCellPointers().GetSelectionStart().get(),
+      GetDocumentCellPointers().GetSelectionEnd().get());
 
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
