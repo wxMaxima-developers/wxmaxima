@@ -1929,10 +1929,13 @@ tried without rebuilding.
   because a plain 3-way git merge does not understand PO-file semantics and
   `msgfmt --statistics` counts cannot tell "reverted to worse text" from
   "line wrapping changed." Compare msgid+msgctxt-keyed, not by line diff.
-  `check_translations_not_wiped.py` does exactly that against `origin/main`
-  on every push (wired into `compile_ubuntu.yml` as its own fast,
-  standalone job, no build dependencies) and fails loudly if any
-  translation would go from non-empty to empty. It catches only "translated
+  `check_translations_not_wiped.py` does exactly that on every push (wired
+  into `compile_ubuntu.yml` as its own fast, standalone job, no build
+  dependencies) and fails loudly if any translation would go from non-empty
+  to empty. **It compares with the branch's merge base with `main`, not with
+  `main` itself**: the weekly refresh below commits to `main` directly, and
+  until 2026-12 every branch cut before a refresh went red there ("55
+  strings would disappear from wxMaxima.pot") without touching a catalogue. It catches only "translated
   text disappeared entirely," not "translation is now provably worse."
   **It only compares msgids the current `wxMaxima.pot` still contains.** A
   string deleted or reworded in the source leaves the template, and
