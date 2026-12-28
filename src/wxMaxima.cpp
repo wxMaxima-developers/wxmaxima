@@ -372,7 +372,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
     m_menuCommands(*this, *m_session),
     m_responseReader(*this, *m_session),
     m_processManager(*this, *m_session), m_evaluator(*this, *m_session),
-    m_fileIO(*this),
+    m_fileIO(*this, *m_session),
     m_outputAppender(*this, *m_session) {
 #if wxUSE_ON_FATAL_EXCEPTION && wxUSE_CRASHREPORT
   wxHandleFatalExceptions();
@@ -476,7 +476,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   }
 #endif
 
-  m_fileToOpen = filename;
+  m_session->m_fileToOpen = filename;
   if (!initialWorksheetContents.IsEmpty()) {
     //  Convert the comment block to an array of lines
     // Blank lines count: they separate the paragraphs of a text cell.
@@ -1299,7 +1299,7 @@ wxMaxima::~wxMaxima() {
     wxTheClipboard->Flush();
     wxTheClipboard->Close();
   }
-  if (m_fileSaved)
+  if (m_session->m_fileSaved)
     RemoveTempAutosavefile();
 
   // If the floating Find and Replace dialog is still open, the pane in it uses
@@ -1988,15 +1988,15 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
                            m_commandsLeftInCurrentCell - 1);
       StatusText(statusLine, false);
     } else {
-      if (!m_fileToOpen.IsEmpty()) {
+      if (!m_session->m_fileToOpen.IsEmpty()) {
         // Clear the pending filename *before* opening it. m_fileIO.OpenFile() can pump
         // the event loop (Maxima startup, recalculation, …); if m_fileToOpen
         // were still set then, a re-entrant OnIdle would open the same file a
         // second time and the worksheet would show its contents twice. This was
         // visible on Windows when opening a .wxmx by double-clicking it.
-        const wxString fileToOpen = m_fileToOpen;
-        m_fileToOpen = wxEmptyString;
-        m_openInitialFileError = !m_fileIO.OpenFile(fileToOpen);
+        const wxString fileToOpen = m_session->m_fileToOpen;
+        m_session->m_fileToOpen = wxEmptyString;
+        m_session->m_openInitialFileError = !m_fileIO.OpenFile(fileToOpen);
         // A batch run whose input file won't open has nothing to do and should
         // report failure. (m_openInitialFileError is cleared again a few idle
         // cycles later, so the exit code has to be latched here.)
@@ -2010,21 +2010,21 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         // document to inspect that only left an idle window nobody would
         // ever close (GH #2727: the corrupt_wxmx_smoke test hung on Debian
         // Sid, whose Maxima prints such a warning).
-        if (m_openInitialFileError && (m_session->m_exitAfterEval || !m_exportFiles.empty()))
+        if (m_session->m_openInitialFileError && (m_session->m_exitAfterEval || !m_exportFiles.empty()))
           wxm::ReportOnStderr(wxString::Format(_("Could not open %s (exit status %d)."),
                                                fileToOpen, static_cast<int>(EXIT_FILE_OPEN_FAILED)));
-        if (m_openInitialFileError && m_session->m_exitAfterEval) {
+        if (m_session->m_openInitialFileError && m_session->m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           GetWorksheet()->SetSaved(true);
-          m_fileSaved = true;
+          m_session->m_fileSaved = true;
           CallAfter([this]{Close(true);});
         }
         // Nor has an --export run: there is no document to export.
-        if (m_openInitialFileError && !m_exportFiles.empty() && !m_session->m_exitAfterEval) {
+        if (m_session->m_openInitialFileError && !m_exportFiles.empty() && !m_session->m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           m_exportsDone = true;
           GetWorksheet()->SetSaved(true);
-          m_fileSaved = true;
+          m_session->m_fileSaved = true;
           CallAfter([this]{Close(true);});
         }
         event.RequestMore();
@@ -2064,7 +2064,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         } else {
           
           if (m_session->m_first) {
-            if (!m_openInitialFileError)
+            if (!m_session->m_openInitialFileError)
               StatusText(_("Welcome to wxMaxima"));
           } else {
             if (m_configuration.InLispMode())
@@ -2073,11 +2073,11 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
               StatusText(_("Maxima is ready for input."));
           }
         }
-        m_openInitialFileError = false;
+        m_session->m_openInitialFileError = false;
       }
     }
     
-    if (m_session->m_evalOnStartup && m_session->m_ready && (m_fileToOpen.IsEmpty())) {
+    if (m_session->m_evalOnStartup && m_session->m_ready && (m_session->m_fileToOpen.IsEmpty())) {
       wxLogMessage(_("Starting evaluation of the document"));
       m_session->m_evalOnStartup = false;
       EvaluationQueueLength(
@@ -2240,7 +2240,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     m_performanceSidebar->UpdateContents();
 
   if (m_session->m_exitAfterEval && GetWorksheet()->GetEvaluationQueue().Empty() &&
-      m_fileToOpen.IsEmpty() && (!m_session->m_evalOnStartup))
+      m_session->m_fileToOpen.IsEmpty() && (!m_session->m_evalOnStartup))
     {
       // This -- not a merely transient evaluation-queue-empty moment, which
       // can recur mid-run (e.g. between an auto-answered question and the
@@ -2304,14 +2304,14 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   // m_evalOnStartup only goes false once evaluation has been queued.
   if (!m_exportFiles.empty() && !m_exportsDone && !m_session->m_exitAfterEval &&
       m_session->m_client && !m_session->m_maximaBusy && !m_session->m_evalOnStartup &&
-      m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
+      m_session->m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
     RunCommandLineExports();
     GetWorksheet()->SetSaved(true);
-    m_fileSaved = true;
+    m_session->m_fileSaved = true;
     CallAfter([this]{Close(true);});
   }
   if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_session->m_client &&
-      !m_session->m_evalOnStartup && m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
+      !m_session->m_evalOnStartup && m_session->m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
     StartScreenshot();
 
   // If we reach this point wxMaxima truly is idle
@@ -2524,7 +2524,7 @@ void wxMaxima::TakeScreenshot(wxWindow *window, wxDialog *dialog) {
   // A screenshot changes nothing the user would want saved: close without
   // asking whether to save the evaluated scene.
   GetWorksheet()->SetSaved(true);
-  m_fileSaved = true;
+  m_session->m_fileSaved = true;
   CallAfter([this]{Close(true);});
 }
 
@@ -2588,7 +2588,7 @@ void wxMaxima::SaveAnimation(std::vector<wxm::ApngFrame> frames) {
     m_exitCode = EXIT_SCREENSHOT_FAILED;
   }
   GetWorksheet()->SetSaved(true);
-  m_fileSaved = true;
+  m_session->m_fileSaved = true;
   CallAfter([this]{Close(true);});
 }
 
@@ -2825,7 +2825,7 @@ void wxMaxima::UpdateMenus() {
                         GetWorksheet()->GetHCaret());
 
   m_MenuBar->EnableItem(EventIDs::menu_jumptoerror, !GetWorksheet()->GetErrorList().Empty());
-  m_MenuBar->EnableItem(wxID_SAVE, (!m_fileSaved));
+  m_MenuBar->EnableItem(wxID_SAVE, (!m_session->m_fileSaved));
 
   for(const auto &pane: GetSidebarNames())
     if(m_MenuBar->FindItem(pane.first) != nullptr)
@@ -2864,7 +2864,7 @@ void wxMaxima::UpdateToolBar() {
   GetWorksheet()->m_mainToolBar->CanRedo(GetWorksheet()->CanRedo());
   GetWorksheet()->m_mainToolBar->CanCopy(GetWorksheet()->CanCopy());
   GetWorksheet()->m_mainToolBar->CanCut(GetWorksheet()->CanCut());
-  GetWorksheet()->m_mainToolBar->CanSave((!m_fileSaved));
+  GetWorksheet()->m_mainToolBar->CanSave((!m_session->m_fileSaved));
   GetWorksheet()->m_mainToolBar->CanPrint(GetWorksheet()->GetTree() != nullptr);
   GetWorksheet()->m_mainToolBar->CanEvalTillHere(
                                               (GetWorksheet()->GetTree() != nullptr) && (GetWorksheet()->CanPaste()) &&
@@ -3617,7 +3617,7 @@ void wxMaxima::OnUnsavedDocument(wxCommandEvent &event) {
 
   if (wxFileExists(file)) {
     m_fileIO.OpenWXMXFile(file, GetWorksheet(), true);
-    m_tempfileName = std::move(file);
+    m_session->m_tempfileName = std::move(file);
     GetWorksheet()->SetCurrentFile(wxEmptyString);
     GetWorksheet()->SetSaved(false);
   } else
@@ -3637,7 +3637,7 @@ bool wxMaxima::SaveNecessary() {
   if (GetWorksheet()->GetCurrentFile().IsEmpty())
     return true;
 
-  return !m_fileSaved;
+  return !m_session->m_fileSaved;
 }
 
 
@@ -3781,10 +3781,10 @@ void wxMaxima::ResetTitle(bool saved, bool force) {
                     wxMaximaOperatingSystemDescription());
 #endif
   SetRepresentedFilename(GetWorksheet()->GetCurrentFile());
-  OSXSetModified((saved != m_fileSaved) || (force));
+  OSXSetModified((saved != m_session->m_fileSaved) || (force));
 
-  if ((saved != m_fileSaved) || (force)) {
-    m_fileSaved = saved;
+  if ((saved != m_session->m_fileSaved) || (force)) {
+    m_session->m_fileSaved = saved;
     if (GetWorksheet()->GetCurrentFile().Length() == 0) {
 #ifndef __WXOSX__
       if (saved)
@@ -3797,7 +3797,7 @@ void wxMaxima::ResetTitle(bool saved, bool force) {
       wxFileName::SplitPath(GetWorksheet()->GetCurrentFile(), nullptr, nullptr, &name,
                             &ext);
 #ifndef __WXOSX__
-      if (m_fileSaved)
+      if (m_session->m_fileSaved)
         SetTitle(TitlePreambleSep +
                  wxS(" [ ") + name + wxS(".") + ext + wxS(" ]"));
       else

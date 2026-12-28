@@ -210,7 +210,7 @@ public:
 
   //! Does this document need saving?
   bool DocumentSaved()
-    { return m_fileSaved; }
+    { return m_session->m_fileSaved; }
 
   //! Load an image from a file into the worksheet.
   void LoadImage(const wxString &file)
@@ -348,8 +348,6 @@ private:
   //! Extra arguments wxMaxima's command line told us to pass to maxima
   static wxString m_extraMaximaArgs;
 
-  //! Is true if opening the file from the command line failed before updating the statusbar.
-  bool m_openInitialFileError = false;
   //! A RegEx that matches gnuplot errors.
   static wxRegEx m_gnuplotErrorRegex;
   //! This string allows us to detect when the string we search for has changed.
@@ -685,7 +683,6 @@ protected:
   bool m_startupIdleSeen = false;
   wxString m_lastPath;
   std::unique_ptr<wxPrintData> m_printData;
-  bool m_fileSaved = true;
   static int m_exitCode;
   FindReplacePane::FindReplaceData m_findData;
   static wxRegEx m_funRegEx;
@@ -693,7 +690,6 @@ protected:
   static wxRegEx m_sbclCompilationRegEx;
   MathParser m_parser;
 private:
-  wxString m_fileToOpen;
 
 #if wxUSE_DRAG_AND_DROP
 
