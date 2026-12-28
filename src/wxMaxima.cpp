@@ -395,8 +395,6 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   // If maxima fails to come up directly on startup of wxMaxima there is no need
   // to retry.
   m_session->m_CWD.Clear();
-  m_gnuplot_process_id = wxWindow::NewControlId();
-  m_maxima_process_id = wxWindow::NewControlId();
   config->Read(wxS("lastPath"), &m_lastPath);
   m_session->m_lastPrompt.Clear();
 
@@ -904,14 +902,24 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_start);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_stop);
   Bind(wxEVT_TOOL, &wxMaxima::OnFollow, this, ToolBar::tb_follow);
-  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, &m_processManager);
+  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, &m_processManager,
+       m_session->m_serverSocketId);
   Bind(wxEVT_CLOSE_WINDOW, &wxMaxima::OnClose, this);
   Bind(wxEVT_QUERY_END_SESSION, &wxMaxima::OnClose, this);
   Bind(wxEVT_END_SESSION, &wxMaxima::OnClose, this);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, &m_processManager, m_maxima_process_id);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, &m_processManager, EventIDs::gnuplot_query_terminals_id);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, &m_processManager, m_gnuplot_process_id);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, &m_processManager, EventIDs::gnuplot_popout_check_id);
+  // The worksheet session's processes report their end under ids of the
+  // session's own (GH #2883). They keep the frame as their parent rather
+  // than being bound to directly: Detach() then cuts a process loose from
+  // the frame, so one that outlives the window can't call a handler that
+  // is gone.
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, &m_processManager,
+       m_session->m_maximaProcessId);
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, &m_processManager,
+       m_session->m_gnuplotQueryTerminalsId);
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, &m_processManager,
+       m_session->m_gnuplotProcessId);
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, &m_processManager,
+       m_session->m_gnuplotPopoutCheckId);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditInputMenu, &m_menuCommands, EventIDs::popid_edit);
   Bind(wxEVT_MENU, &MaximaEvaluator::EvaluateEvent, &m_evaluator, EventIDs::menu_evaluate);
   Bind(wxEVT_MENU, &wxMaxima::VarReadEvent, this, EventIDs::popid_var_newVar);

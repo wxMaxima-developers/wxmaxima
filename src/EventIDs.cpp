@@ -648,8 +648,6 @@ const wxWindowIDRef EventIDs::gentran_to_stdout(NewNamedId("gentran_to_stdout"))
 const wxWindowIDRef EventIDs::gentran_to_file(NewNamedId("gentran_to_file"));
 const wxWindowIDRef EventIDs::socket_client_id(NewNamedId("socket_client_id"));
 const wxWindowIDRef EventIDs::socket_server_id(NewNamedId("socket_server_id"));
-const wxWindowIDRef EventIDs::gnuplot_query_terminals_id(NewNamedId("gnuplot_query_terminals_id"));
-const wxWindowIDRef EventIDs::gnuplot_popout_check_id(NewNamedId("gnuplot_popout_check_id"));
 const wxWindowIDRef EventIDs::menu_additionalSymbols(NewNamedId("menu_additionalSymbols"));
 const wxWindowIDRef EventIDs::enable_unicodePane(NewNamedId("enable_unicodePane"));
 const wxWindowIDRef EventIDs::menu_showLatinGreekLookalikes(NewNamedId("menu_showLatinGreekLookalikes"));

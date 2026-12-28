@@ -27,10 +27,16 @@
 #include "Maxima.h"
 #include "MaximaInterruptChannel.h"
 #include <wx/socket.h>
+#include <wx/window.h>
 
 // Out of line, where Maxima and MaximaInterruptChannel are complete types,
 // which std::unique_ptr needs to delete them.
-WorksheetSession::WorksheetSession() = default;
+WorksheetSession::WorksheetSession()
+  : m_serverSocketId(wxWindow::NewControlId()),
+    m_maximaProcessId(wxWindow::NewControlId()),
+    m_gnuplotProcessId(wxWindow::NewControlId()),
+    m_gnuplotQueryTerminalsId(wxWindow::NewControlId()),
+    m_gnuplotPopoutCheckId(wxWindow::NewControlId()) {}
 WorksheetSession::~WorksheetSession() = default;
 
 void WorksheetSession::ServerDeleter::operator()(wxSocketServer *server) const {
