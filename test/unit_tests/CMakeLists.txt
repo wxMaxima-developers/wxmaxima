@@ -1639,6 +1639,17 @@ if(TARGET wxmTestApp)
     add_test(NAME HighlightColor
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_HighlightColor>")
 
+    # wxtooltip(expr, text): a tooltip on a plain <mrow> reaches every cell
+    # of the row and survives ToXML().
+    add_executable(test_OutputToolTip
+        test_OutputToolTip.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_OutputToolTip PUBLIC cxx_std_20)
+    target_link_libraries(test_OutputToolTip PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME OutputToolTip
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_OutputToolTip>")
+
     # Round-trip test for the mechanical scalar settings: guards that
     # ReadConfig() and the settings-write side share one key<->member table
     # (Configuration::ScalarConfigSettings) so a setting can never be written

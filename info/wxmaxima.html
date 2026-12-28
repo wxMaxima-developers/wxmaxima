@@ -2829,6 +2829,20 @@ with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue.
 <code>wxremcolor(expr, color)</code> only the ones in that colour, in
 the same way as <code>rembox()</code> removes the frames
 <code>box()</code> adds.</p>
+<div id="wxtooltip">
+
+</div>
+<p><code>wxtooltip(expr, text)</code> returns <code>expr</code>
+unchanged and gives the output of the command it is part of a tooltip:
+resting the mouse on that output shows <code>text</code>, which can
+contain line breaks. The tooltip is a one-off that belongs to this one
+output only: <code>%</code>, the output label and every later
+calculation see the plain expression. So
+<code>a: wxtooltip(x+1, "a line")$</code> gives <code>a</code> the value
+<code>x+1</code>, and as nothing is shown, no tooltip appears at all.
+Output that <code>disp()</code> or <code>print()</code> show while the
+command runs doesn’t get the tooltip either. If a command calls
+<code>wxtooltip()</code> more than once, the last text wins.</p>
 <h2 data-number="3.11" id="output-rendering."><span
 class="header-section-number">3.11</span> Output rendering.</h2>
 <p>With <code>set_display()</code> one can set, how wxMaxima will render

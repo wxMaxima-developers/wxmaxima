@@ -1794,16 +1794,70 @@ Submit bug reports by following the 'New issue' link on that page."))
 
 ;; Converts an input prompt to XML
 (defun wxxml-mlable (x l r)
-  (wxxml (caddr x)
-	 (append l
-		 (if (cadr x)
-		     (list
-		      (format nil "<lbl altCopy=\"~A\">(~A)~A </lbl>"
-			      (wxxml-alt-copy-text (cadr x))
-			      (wxxml-fix-string (format nil "~A" (stripdollar (maybe-invert-string-case (symbol-name (cadr x))))))
-			      *wxxml-mratp*))
-		     nil))
-	 r 'mparen 'mparen))
+  (let ((tooltip (wx-take-tooltip (cadr x))))
+    (wxxml (caddr x)
+	   (append l
+		   (if (cadr x)
+		       (list
+			(format nil "<lbl altCopy=\"~A\">(~A)~A </lbl>"
+				(wxxml-alt-copy-text (cadr x))
+				(wxxml-fix-string (format nil "~A" (stripdollar (maybe-invert-string-case (symbol-name (cadr x))))))
+				*wxxml-mratp*))
+		       nil)
+		   ;; <math> can't carry the tooltip itself: wxMaxima's tag
+		   ;; scanner only knows tags without attributes.
+		   (if tooltip
+		       (list (format nil "<mrow tooltip=\"~a\">"
+				     (wxxml-fix-attribute tooltip)))
+		       nil))
+	   (if tooltip (cons "</mrow>" r) r)
+	   'mparen 'mparen)))
+
+;; wxtooltip(expr, text) returns expr unchanged and gives the output of the
+;; command it is part of a tooltip that shows text when the mouse rests on
+;; it.  The tooltip is a one-off: it belongs to that one output line only.
+;; Nothing wxtooltip() returns carries it, so %o, a variable it is assigned
+;; to and every later calculation see the plain expression -- unlike
+;; wxcolor(), whose marker stays in the expression.  text may be any
+;; expression; one that isn't a string is shown in its 1D form.
+;;
+;; It only takes note of the text and of the command it was called from
+;; ($linenum); the output label %o<linenum> picks it up when it is
+;; displayed.  So output that isn't shown (a command ending in $) gets no
+;; tooltip, and the note can't stray to a later command, whose output has a
+;; higher number.  Called more than once in one command, the last text wins.
+(defvar *wx-tooltip* nil
+  "The tooltip wxtooltip() asked for, or nil.")
+(defvar *wx-tooltip-linenum* nil
+  "The number of the command wxtooltip() was called from.")
+
+(defmfun $wxtooltip (expr text)
+  (setq *wx-tooltip* (if (stringp text) text ($sconcat text))
+	*wx-tooltip-linenum* $linenum)
+  expr)
+
+;; Returns the tooltip for the output labelled label, if wxtooltip() asked
+;; for one, and forgets it.  disp(), print() and %t labels (ldisp()) don't
+;; take it: only the command's own %o label does.
+(defun wx-take-tooltip (label)
+  (when (and *wx-tooltip* label (symbolp label)
+	     (eql *wx-tooltip-linenum* $linenum)
+	     (string= (symbol-name label)
+		      (format nil "~a~d" (symbol-name $outchar) $linenum)))
+    (prog1 *wx-tooltip*
+      (setq *wx-tooltip* nil))))
+
+;; Like wxxml-fix-string, for the value of an XML attribute: an XML parser
+;; turns a line break inside an attribute into a space, so line breaks and
+;; tabs have to be sent as character references to arrive.
+(defun wxxml-fix-attribute (x)
+  (with-output-to-string (s)
+    (loop for c across (wxxml-fix-string x)
+	  do (case c
+	       (#\Newline (princ "&#10;" s))
+	       (#\Return (princ "&#13;" s))
+	       (#\Tab (princ "&#9;" s))
+	       (t (write-char c s))))))
 
 (wx-defprop mlable wxxml-mlable wxxml)
 (wx-defprop mlabel wxxml-mlable wxxml)

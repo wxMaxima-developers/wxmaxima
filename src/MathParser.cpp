@@ -295,9 +295,19 @@ std::unique_ptr<Cell> MathParser::ParseRowTag(wxXmlNode *node, int depth) {
     ParseCommonAttrs(node, cell);
     return cell;
   } else {
-    if (node->GetChildren())
-      return ParseTag(node->GetChildren(), true, depth);
-    return nullptr;
+    if (!node->GetChildren())
+      return nullptr;
+    auto cells = ParseTag(node->GetChildren(), true, depth);
+    // wxtooltip(): a plain <mrow> makes no cell of its own, it only
+    // groups a list of cells. So the tooltip it carries goes to each of
+    // them -- ParseTag() would only give it to the last one. Their inner
+    // cells needn't get it: hovering over a cell shows the innermost
+    // tooltip there is, and else the one of the cell containing it.
+    const wxString &toolTip = node->GetAttribute(wxS("tooltip"));
+    if (!toolTip.empty())
+      for (Cell &cell : OnList(cells.get()))
+        cell.SetToolTip(toolTip);
+    return cells;
   }
 }
 
