@@ -276,7 +276,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
     // guessing the directory here is the only way to get one process per
     // file opened rather than two.
     if (filename.IsEmpty())
-      filename = m_wxMaxima.m_fileToOpen;
+      filename = m_session.m_fileToOpen;
     if (!filename.IsEmpty()) {
       wxFileName dir(filename);
       dir.MakeAbsolute();

@@ -831,7 +831,7 @@ bool MaximaFileIO::SaveFile(bool forceSave) {
         return false;
       } else {
         m_wxMaxima.RemoveTempAutosavefile();
-        if (file != m_wxMaxima.m_tempfileName)
+        if (file != m_session.m_tempfileName)
           m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
       }
     } else {
@@ -849,7 +849,7 @@ bool MaximaFileIO::SaveFile(bool forceSave) {
       } else {
         m_wxMaxima.GetWorksheet()->SetSaved(true);
         m_wxMaxima.RemoveTempAutosavefile();
-        if (file != m_wxMaxima.m_tempfileName)
+        if (file != m_session.m_tempfileName)
           m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
       }
     }
@@ -894,7 +894,7 @@ bool MaximaFileIO::AutoSave() {
     return true;
 
   bool savedWas = m_wxMaxima.GetWorksheet()->IsSaved();
-  const wxString oldTempFile = m_wxMaxima.m_tempfileName;
+  const wxString oldTempFile = m_session.m_tempfileName;
   wxString oldFilename = m_wxMaxima.GetWorksheet()->GetCurrentFile();
 
   /* if the current filename is empty - the file was not saved under a given name - save it using a temporary file name */
@@ -912,7 +912,7 @@ bool MaximaFileIO::AutoSave() {
                            m_wxMaxima.GetWorksheet()->GetHCaret());
     if (saved) {
       wxFileName(tempFile).SetPermissions(wxPOSIX_USER_READ | wxPOSIX_USER_WRITE);
-      m_wxMaxima.m_tempfileName = tempFile;
+      m_session.m_tempfileName = tempFile;
       m_wxMaxima.GetWorksheet()->SetSaved(true);
       if (!oldTempFile.IsEmpty() && wxFileExists(oldTempFile)) {
         wxLogMessage(_("Trying to remove the old temp file %s"), oldTempFile);
