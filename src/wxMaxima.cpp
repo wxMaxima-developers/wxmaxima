@@ -368,7 +368,6 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
                    const wxPoint pos, const wxSize size)
   : wxMaximaFrame(parent, id, title, pos, size,
                   wxDEFAULT_FRAME_STYLE),
-    m_gnuplotcommand(wxS("gnuplot")),
     m_parser(&m_configuration),
     m_menuCommands(*this, *m_session),
     m_responseReader(*this, *m_session),
@@ -1219,9 +1218,9 @@ wxMaxima::~wxMaxima() {
   // The gnuplot processes wxMaxima started must not outlive it: kill any that
   // are still running (and sever the bond so a late event is not delivered to
   // the destroyed wxMaxima). See KillAndDetachProcess above.
-  KillAndDetachProcess(m_gnuplotTerminalQueryProcess);
-  KillAndDetachProcess(m_gnuplotPopoutCheckProcess);
-  KillAndDetachProcess(m_gnuplotProcess);
+  KillAndDetachProcess(m_session->m_gnuplotTerminalQueryProcess);
+  KillAndDetachProcess(m_session->m_gnuplotPopoutCheckProcess);
+  KillAndDetachProcess(m_session->m_gnuplotProcess);
 
   // Kill maxima
   m_processManager.KillMaxima(false);
@@ -1697,11 +1696,11 @@ void wxMaxima::ShowTroubleshootingDialog() {
 #endif
   wxMathML wxmathml(&m_configuration);
   inputs.runner.setupCommand = wxmathml.GetCmd();
-  inputs.runner.gnuplotCommand = m_gnuplotcommand;
+  inputs.runner.gnuplotCommand = m_session->m_gnuplotcommand;
 #ifdef __WINDOWS__
   // wgnuplot opens a window of its own; the command-line gnuplot doesn't.
-  if (!m_gnuplotcommand_commandline.IsEmpty())
-    inputs.runner.gnuplotCommand = m_gnuplotcommand_commandline;
+  if (!m_session->m_gnuplotcommand_commandline.IsEmpty())
+    inputs.runner.gnuplotCommand = m_session->m_gnuplotcommand_commandline;
 #endif
   // Maxima names the gnuplot; a program that isn't one runs only if allowed.
   // Without a gnuplot the dialog reports the plot checks as failed.
