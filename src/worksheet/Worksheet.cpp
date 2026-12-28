@@ -5003,6 +5003,34 @@ int Worksheet::ExportSelectionOutputToDir(const wxString &dir, bool svg) {
   return count;
 }
 
+WorksheetExport::OutputFileResult
+Worksheet::ExportOutputToFile(GroupCell *group, const wxString &file,
+                              double scale, bool labels) {
+  if ((group == nullptr) || !GetTree() || !GetTree()->Contains(group))
+    return WorksheetExport::OutputFileResult::noOutput;
+  if (scale <= 0) {
+    switch (WorksheetExport::OutputFileFormatFor(file)) {
+    case WorksheetExport::OutputFileFormat::png:
+    case WorksheetExport::OutputFileFormat::jpeg:
+    case WorksheetExport::OutputFileFormat::bmp:
+    case WorksheetExport::OutputFileFormat::xpm:
+      scale = m_configuration->BitmapScale();
+      break;
+    default:
+      scale = 1;
+    }
+  }
+  wxBusyCursor busy;
+  // Render all of it, not only what is on screen, as the HTML export does.
+  m_configuration->ClipToDrawRegion(false);
+  const auto result =
+    WorksheetExport::OutputToFile(group, file, scale, &m_configuration,
+                                  labels);
+  m_configuration->ClipToDrawRegion(true);
+  RequestRecalculation();
+  return result;
+}
+
 std::unique_ptr<Cell> Worksheet::CopySelection(bool asData) const {
   if (auto block = CopySelectedMatrixBlock())
     return block;

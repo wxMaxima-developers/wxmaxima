@@ -42,8 +42,12 @@ ninja -C build screenshots-localised   # all of them
 ```
 
 The system needs the language's locale (`locale -a`; on Debian and Ubuntu
-`sudo locale-gen de_DE.UTF-8`): without it wxWidgets doesn't load the
-translation, and the "translated" screenshots come out in English. The `screenshots` GitHub workflow has every locale, makes the English images and
+`sudo locale-gen de_DE.UTF-8`), and the build needs gettext for the
+catalogue, which `screenshots-<lang>` builds first. Without either,
+wxMaxima has no translation to show, and since 2026-12 it then refuses to
+make a `--language` screenshot instead of making an English one: the
+weekly workflow, which only built `wxmaxima`, had been proposing English
+images as every language's for weeks. The `screenshots` GitHub workflow has every locale, makes the English images and
 every set on one machine, so that they look alike, and opens a pull request
 with them.
 

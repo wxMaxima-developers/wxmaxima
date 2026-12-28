@@ -129,19 +129,6 @@ public:
   //! Which additional maxima arguments did we get from the command line?
   static wxString ExtraMaximaArgs(){return m_extraMaximaArgs;}
 
-  //! An enum of individual IDs for all timers this class handles
-  enum TimerIDs
-  {
-    //! The keyboard was inactive long enough that we can attempt an auto-save.
-    KEYBOARD_INACTIVITY_TIMER_ID,
-    //! The time between two auto-saves has elapsed.
-    AUTO_SAVE_TIMER_ID,
-    //! We look if we got new data from maxima's stdout.
-    MAXIMA_STDOUT_POLL_ID,
-    //! Maxima's process was started; has it connected back to us by now?
-    MAXIMA_CONNECT_WATCHDOG_ID
-  };
-
 #ifdef wxHAS_POWER_EVENTS
   void OnPowerEvent(wxPowerEvent &event);
 #endif
@@ -149,23 +136,16 @@ public:
   //! follow (GH #2826).
   void OnSysColourChanged(wxSysColourChangedEvent &event);
 
-  //! Is triggered when a timer this class is responsible for requires
-  void OnTimerEvent(wxTimerEvent &event);
+  //! Read what Maxima wrote to stderr and show its CPU load, while it works
+  void OnMaximaStdoutPoll();
+  //! Maxima was started a few seconds ago: warn if it hasn't connected yet
+  void OnMaximaConnectWatchdog();
+  /*! The autosave interval or the keyboard-inactivity time has passed
 
-  //! A timer that polls for output from the maxima process.
-  wxTimer m_maximaStdoutPollTimer;
-
-  /*! Fires once, a few seconds after Maxima's process is started.
-
-    If by then the process is still running but has never connected back to
-    us (GH #1182 -- reproducibly hangs at "Maxima started. Waiting for
-    connection..." forever on macOS when the Maxima binary is quarantined by
-    Gatekeeper, since a spawned, non-interactive child process can never
-    answer a security prompt macOS may be silently blocking it on) this
-    warns the user instead of leaving them looking at an unexplained,
-    permanently stuck status message.
+    Autosaves once both have.
   */
-  wxTimer m_maximaConnectWatchdogTimer;
+  void OnAutoSaveTimer();
+
 
   void ShowTip(bool force);
   //! Do we want to evaluate the document on startup?
@@ -210,7 +190,7 @@ public:
 
   //! Does this document need saving?
   bool DocumentSaved()
-    { return m_fileSaved; }
+    { return m_session->m_fileSaved; }
 
   //! Load an image from a file into the worksheet.
   void LoadImage(const wxString &file)
@@ -341,15 +321,12 @@ private:
   //! If we use the command line option --maxima=<str>, this variable is not-empty and contains its name
   static wxString maxima_command_line_filename;
   //! The object that allows maxima to send us GUI events for testing purposes
-  MaximaIPC m_ipc{this};
   //! True if we want to exit if we encounter an error (process-wide command
   //! line switch; never cleared once set -- see ExitOnErrorArmed()).
   static bool m_exitOnError;
   //! Extra arguments wxMaxima's command line told us to pass to maxima
   static wxString m_extraMaximaArgs;
 
-  //! Is true if opening the file from the command line failed before updating the statusbar.
-  bool m_openInitialFileError = false;
   //! A RegEx that matches gnuplot errors.
   static wxRegEx m_gnuplotErrorRegex;
   //! This string allows us to detect when the string we search for has changed.
@@ -390,34 +367,6 @@ protected:
   static wxRegEx m_xmlOpeningTagName;
   //! Looks if this opening tag is actually complete.
   static wxRegEx m_xmlOpeningTag;
-  //! The gnuplot process info
-  wxProcess *m_gnuplotProcess = nullptr;
-  //! Info about the gnuplot process we start for querying the terminals it supports
-  wxProcess *m_gnuplotTerminalQueryProcess = nullptr;
-  /*! A second, hidden, headless gnuplot invocation of the same "Pop out
-    interactively" script, started alongside m_gnuplotProcess purely to
-    capture warnings/errors gnuplot prints while preparing the plot.
-
-    m_gnuplotProcess itself is never redirected: doing so would replace its
-    console's real stdin/stdout with pipes we own, silently breaking the
-    "type further gnuplot commands into the popped-out console" feature the
-    manual documents. This second process runs with `set term unknown` (no
-    display needed) and Redirect()ed streams instead, so it never shows a
-    window of its own - see OnGnuplotPopoutCheckClose().
-  */
-  wxProcess *m_gnuplotPopoutCheckProcess = nullptr;
-  //! The temp file m_gnuplotPopoutCheckProcess reads its script from; removed
-  //! once OnGnuplotPopoutCheckClose() has read back its output.
-  wxString m_gnuplotPopoutCheckFile;
-  /*! The gnuplot command whose terminal support we already probed.
-
-    Set when a terminal query completes. A Maxima restart re-sends
-    gnuplot_command; if it resolves to the same gnuplot as before, its
-    capabilities haven't changed and no new probe process is spawned - the
-    cached UsePngCairo() answer is pushed to the new Maxima by ConfigChanged()
-    anyway.
-  */
-  wxString m_gnuplotProbedCommand;
   //! Called when this window is focussed or defocussed.
   void OnFocus(wxFocusEvent &event);
   //! Called when this window is activated or deactivated
@@ -524,6 +473,16 @@ protected:
   */
   void ExportWorksheetToPdf(const wxString &filename,
                             const PdfExport::Options &options);
+  /*! Write the output the cell being evaluated has so far into a file,
+      for wxoutputtofile()
+
+    \param filename The (absolute) target file; its extension decides the
+                    format (see WorksheetExport::OutputFileFormatFor()).
+    \param scale    The scale of a bitmap or SVG, 0 for the default.
+    \param labels   Whether the output's labels are written, too.
+  */
+  void ExportCellOutputToFile(const wxString &filename, double scale,
+                              bool labels = true);
 #ifdef __WXMSW__
   //! Register wxMaxima's own path as the .wxmx diff tool for TortoiseSVN/Git.
   void RegisterWxmxDiffTool();
@@ -573,6 +532,10 @@ protected:
     \todo Inform maxima about the new default plot window size.
   */
   //! Trigger reading all variables from Maxima that are shown in the Variables sidebar
+  //! Menu/toolbar "Interrupt": interrupts the Maxima of CurrentSession()
+  void OnInterruptCurrentSession(wxCommandEvent &event);
+  //! Menu "Evaluate": evaluates in CurrentSession()
+  void OnEvaluateCurrentSession(wxCommandEvent &event);
   void VarReadEvent(wxCommandEvent &event);
   //! Trigger adding all variables to the variables sidebar
   void VarAddAllEvent(wxCommandEvent &event);
@@ -625,11 +588,8 @@ protected:
   void ShowTroubleshootingDialog();
   //    (uses guessConfiguration)
 
-  void ReadMaximaIPC(const wxString &data){m_ipc.ReadInputData(data);}
+  void ReadMaximaIPC(const wxString &data){m_session->m_ipc->ReadInputData(data);}
 
-  wxString m_maximaVariable_display2d;
-  wxString m_maximaVariable_altdisplay2d;
-  wxString m_maximaVariable_engineeringFormat;
   /*! How much CPU time has been used by the system until now? Used by GetMaximaCPUPercentage.
 
     \return The CPU time elapsed in the same unit as GetMaximaCpuTime(); -1 means: Unable to determine this value.
@@ -710,31 +670,16 @@ protected:
 
   //! The first prompt maxima will output
   static wxString m_firstPrompt;
-  wxWindowIDRef m_gnuplot_process_id;
-  wxWindowIDRef m_maxima_process_id;
   //! Whether OnIdle() has run once, for the start-up time stamps (StartupTimes.h)
   bool m_startupIdleSeen = false;
   wxString m_lastPath;
   std::unique_ptr<wxPrintData> m_printData;
-  bool m_fileSaved = true;
   static int m_exitCode;
-  //! Maxima's idea about gnuplot's location
-  wxString m_gnuplotcommand;
-#ifdef __WINDOWS__
-  // For Windows, store "gnuplot.exe", even if wgnuplot.exe is preferred.
-  // We query the terminals using: gnuplot -e "print GPVAL_TERMINALS"
-  // and that does only work with gnuplot, not wgnuplot.
-  //! The Char the current command starts at in the current WorkingGroup
-  wxString m_gnuplotcommand_commandline;
-#endif
   FindReplacePane::FindReplaceData m_findData;
   static wxRegEx m_funRegEx;
   static wxRegEx m_varRegEx;
   static wxRegEx m_sbclCompilationRegEx;
-  MathParser m_parser;
 private:
-  wxString m_fileToOpen;
-  bool m_fourierLoaded = false;
 
 #if wxUSE_DRAG_AND_DROP
 
@@ -766,24 +711,6 @@ private:
   //! friendship.
   friend class MaximaOutputAppender;
 
-  /*! A timer that determines when to do the next autosave;
-
-    The actual autosave is triggered if both this timer is expired and the keyboard
-    has been inactive for >10s so the autosave won't cause the application to shortly
-    stop responding due to saving the file while the user is typing a word.
-
-    This timer is used in one-shot mode so in the unlikely case that saving needs more
-    time than this timer to expire the user still got a chance to do something against
-    it between two expirys.
-  */
-  wxTimer m_autoSaveTimer;
-
-  /* A timer that delays redraws while maxima evaluates
-
-     If we always start a redraw when maxima has nearly finished a command that slows
-     down evaluating many simple commands in a row.
-  */
-  wxTimer m_fastResponseTimer;
 
   //! Starts a single-shot of m_autoSaveTimer.
   void StartAutoSaveTimer();
@@ -791,27 +718,13 @@ private:
   //! relevant menu/button events. Holds a reference back to this frame
   //! (initialised in the constructor, where *this is unambiguously complete).
   MaximaCommandMenus m_menuCommands;
-  //! The Maxima-response (Read*) handlers peeled off this god class;
-  //! MaximaProcessManager::MaximaEvent dispatches each incoming chunk to them. Holds a
-  //! reference back to this frame (initialised in the constructor, where *this
-  //! is unambiguously complete).
-  MaximaResponseReader m_responseReader;
-  //! The Maxima process/socket lifecycle peeled off this god class. Holds a
-  //! reference back to this frame (initialised in the constructor, where *this
-  //! is unambiguously complete).
-  MaximaProcessManager m_processManager;
-  //! The evaluation-queue driver peeled off this god class. Holds a reference
-  //! back to this frame (initialised in the constructor, where *this is
-  //! unambiguously complete).
-  MaximaEvaluator m_evaluator;
   //! The worksheet file loaders/savers peeled off this god class. Holds a
   //! reference back to this frame (initialised in the constructor, where *this
   //! is unambiguously complete).
   MaximaFileIO m_fileIO;
-  //! The console output appenders peeled off this god class. Holds a reference
-  //! back to this frame (initialised in the constructor, where *this is
-  //! unambiguously complete).
-  MaximaOutputAppender m_outputAppender;
+  // The response reader, process manager, evaluator, output appender, parser
+  // and IPC handler belong to the worksheet's session (WorksheetSession's
+  // "Helpers"); each worksheet needs its own.
 };
 
 //! Apply the chosen light/dark appearance to the native application chrome

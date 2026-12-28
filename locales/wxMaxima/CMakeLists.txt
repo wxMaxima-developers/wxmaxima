@@ -99,6 +99,15 @@ if(GETTEXT_FOUND AND GETTEXT_MSGFMT_EXECUTABLE AND GETTEXT_MSGMERGE_EXECUTABLE)
               COMMENT "Copying ${LANG}.gmo to ${CMAKE_BINARY_DIR}/share/locale/${LANG}/LC_MESSAGES/wxMaxima.mo for ./wxmaxima_local")
     add_custom_target(copy_mo_file_${LANG}_for_wxmaxima_local ALL
               DEPENDS "${CMAKE_BINARY_DIR}/share/locale/${LANG}/LC_MESSAGES/wxMaxima.mo")
+    # The screenshots of a translated manual (info/CMakeLists.txt) run the
+    # wxmaxima just built, which finds its catalogue here. Without this
+    # dependency "ninja wxmaxima screenshots-<lang>", which is all the
+    # screenshots workflow builds, made English screenshots for every
+    # language. (info/ is configured before this directory, so the target
+    # exists by now.)
+    if(TARGET screenshots-${LANG})
+      add_dependencies(screenshots-${LANG} copy_mo_file_${LANG}_for_wxmaxima_local)
+    endif()
   endif()
 
 	add_custom_target(

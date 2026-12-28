@@ -53,7 +53,10 @@ const std::vector<wxString> &Keywords() {
     wxS("wxmaximaversion"),     wxS("wxwidgetsversion"),
     wxS("wxdirs"),              wxS("table_form"),
     wxS("wx_matrix"),           wxS("wxbuild_info"),
-    wxS("wxbug_report"),        wxS("wx_version_min")
+    wxS("wxbug_report"),        wxS("wx_version_min"),
+    wxS("wxcolor"),             wxS("wxremcolor"),
+    wxS("wxtooltip"),
+    wxS("wxoutputtofile")
   };
   return keywords;
 }

@@ -36,6 +36,7 @@
 #include <wx/string.h>
 
 class wxMaxima;
+class WorksheetSession;
 class Worksheet;
 class wxStringTokenizer;
 
@@ -106,6 +107,13 @@ private:
   //! The wxMaxima frame whose services the loaders/savers use. Not owned; the
   //! frame owns this object.
   wxMaxima &m_wxMaxima;
+  /*! The session of the worksheet the user is looking at
+
+    Looked up on every use rather than stored: the handlers act on whichever
+    worksheet is in front, which can change once a window holds several
+    (GH #2883, see wxMaximaFrame::CurrentSession()).
+  */
+  WorksheetSession &Session() const;
 };
 
 #endif // MAXIMAFILEIO_H

@@ -252,6 +252,10 @@ Several word processors and similar programs either recognize [MathML](https://w
 
 LaTeX and MathML describe what a formula looks like, not what it means, so the conversion has to interpret it. Fractions, roots, powers, subscripts (`x_1` becomes the name `x_1`, `a_{n+1}` the array element `a[n+1]`), functions with or without parentheses (`\sin 2x`), `\frac{d}{dx}`, `f'(x)`, integrals ending in `dx`, sums and products with limits, `\lim_{x\to 0}`, `|x|` and matrices are understood. An `e` is Euler’s number, but an `i` is only the imaginary unit when set upright (`\mathrm{i}`), as it more often is an index. A product of a name and parentheses, like `x(y+1)`, is taken as a product unless the name is `f`, `g`, `h`, `\phi`, `\psi`, `\zeta`, `\Gamma` or longer than one letter. Anything without a single meaning, like `\pm`, `\dots` or text, isn’t guessed at: _wxMaxima_ says what it couldn’t convert instead. Check the command before evaluating it.
 
+### Using Maxima from TeXstudio
+
+For writing in LaTeX, Michel Gosse has written [macros for the TeXstudio editor](https://maxima-french-doc.fr/wp-content/uploads/2026/12/doc-macros-maxima-v2-en.pdf) that let _Maxima_ do the calculations without leaving the `.tex` file: select a _Maxima_ command and it is replaced by, or followed by, its result as LaTeX; select a plot command and it becomes a PNG image with the matching `\includegraphics`; select a LaTeX formula and it is calculated. Formulas are read by a port of the converter described in the previous section. The macros need TeXstudio and an installed _Maxima_, but not _wxMaxima_.
+
 ### Markdown support
 
 _WxMaxima_ offers a set of standard [Markdown](https://en.wikipedia.org/wiki/Markdown) conventions that don’t collide with mathematical notation. One of these elements is bullet lists.
@@ -671,6 +675,34 @@ wxworksheettopdf("report.pdf", language="de", paper="letter", landscape=true)$
 | `landscape` | `false`, `true` (default: the orientation of the page settings)                          |
 
 The PDF looks like a printout, on the paper, with the margins and the print scale, of the document's page settings (see "Page settings and the page view"). Unlike a printout to a PDF printer, it keeps the text as text, in the worksheet's fonts, all of which are embedded in the file; characters that the worksheet's fonts lack, Greek letters and mathematical symbols for example, are taken from another installed font that has them. The PDF is also *tagged*: screen readers and other assistive technology can tell headings, text, code and formulas apart and read them in the right order. Each formula carries _Maxima_'s linear notation of it as its spoken description and its MathML, which screen readers that understand MathML present as a formula, and each plot the command that created it. Screen readers need to know the document's language to pronounce it, which is what the `language` option is for.
+
+<div id="wxoutputtofile"></div>
+
+`wxoutputtofile()` writes the output of the cell it runs in into a file, as **Edit → Save Selection to Image** does with a selection. It is how to make a picture of a formula or a plot from within the worksheet, for a paper or a presentation, in a format _Maxima_ itself can't produce:
+
+```maxima
+integrate(1/(1+x^3), x);
+wxoutputtofile("integral.svg")$
+```
+
+```maxima
+wxdraw2d(explicit(sin(x), x, 0, 2*%pi))$
+wxoutputtofile("sine.pdf")$
+```
+
+The file holds everything the cell has output before the command ran, labels included: a result that ends in `$` isn't shown and so isn't written, either. The file name's extension decides the format: `.png`, `.jpg`, `.bmp` and `.xpm` are bitmaps, `.svg` and, on Windows, `.emf` are scalable vector graphics, and `.pdf` is a PDF with a page as big as the output, whose fonts are embedded. A relative file name is interpreted relative to _Maxima_'s working directory, and a file that already exists is overwritten. The output is drawn in the light colours whatever the worksheet looks like, as when copying it. The optional `scale` option makes a bitmap or SVG bigger or smaller:
+
+```maxima
+wxoutputtofile("integral.png", scale=3)$
+```
+
+Without it, bitmaps get the bitmap scale set in the Export tab of the configuration dialog.
+
+`showlabels=false` leaves out the labels such as `(%o1)`, so that the file shows only the results, each still starting a line of its own:
+
+```maxima
+wxoutputtofile("integral.svg", showlabels=false)$
+```
 
 ## Plotting
 
@@ -1124,6 +1156,34 @@ _WxMaxima_ provides a few functions that gather bug reporting information about 
 
 _Maxima_’s `box()` command causes _wxMaxima_ to print its argument with a red foreground, if
 the second argument to the command is the text `highlight`.
+
+<div id="wxcolor"></div>
+
+`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be a colour name (`blue`), `"#rrggbb"` or `"rgb(r,g,b)"`; `wxcolor(expr)` uses the colour of the "Highlight" style. Like `box()`, the coloured expression stays in place when it is part of a bigger one, so `2*wxcolor(x+1, green) + 3` keeps `x+1` together and green. Inner colours win over outer ones.
+
+To _Maxima_ a coloured expression is a unit of its own, as a boxed one is, so it isn't taken apart by commands like `expand()`. Without colours,
+
+```maxima
+expand(((x_1+x_1)+1)^2+((x_2+x_2)+1)^2);
+```
+
+returns `4*x_2^2+4*x_2+4*x_1^2+4*x_1+2`. With colours,
+
+```maxima
+e: expand((wxcolor(x_1+x_1, red)+1)^2+(wxcolor(x_2+x_2, blue)+1)^2);
+```
+
+keeps the coloured parts together: `wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2`, with `2*x_1` drawn in red and `2*x_2` in blue. `wxremcolor(e)` returns the result without colours again.
+
+<div id="wxremcolor"></div>
+
+`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and `wxremcolor(expr, color)` only the ones in that colour, in the same way as `rembox()` removes the frames `box()` adds.
+
+`wxcolor(expr, color, once=true)` and `wxcolor(expr, once=true)` show `expr` in colour just once: as soon as the output of the command has been shown, `%` and the output label hold the expression without these colours, so the next calculation works with the plain expression, and `wxremcolor()` isn't needed. A variable gets its value before anything is shown, though: after `a: wxcolor(x+1, red, once=true)$`, `a` keeps the colour.
+
+<div id="wxtooltip"></div>
+
+`wxtooltip(expr, text)` returns `expr` unchanged and gives the output of the command it is part of a tooltip: resting the mouse on that output shows `text`, which can contain line breaks. The tooltip is a one-off that belongs to this one output only: `%`, the output label and every later calculation see the plain expression. So `a: wxtooltip(x+1, "a line")$` gives `a` the value `x+1`, and as nothing is shown, no tooltip appears at all. Output that `disp()` or `print()` show while the command runs doesn't get the tooltip either. If a command calls `wxtooltip()` more than once, the last text wins.
 
 ## Output rendering.
 

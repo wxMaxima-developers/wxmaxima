@@ -2620,6 +2620,9 @@ wxbarsplot
 wxboxplot
 wxbug_report
 wxbuild_info
+wxcolor(<expr>)
+wxcolor(<expr>, <color>)
+wxcolor(<expr>, <color>, once=true)
 wxcontour_plot
 wxdeclare_subscripted(<name>,<[false]>)
 wxdeclare_subscript(<subscript>,<[false]>)
@@ -2632,15 +2635,19 @@ wxfilename
 wxhistogram
 wximplicit_plot
 wxmaximaversion
+wxoutputtofile(<filename>)
 wxpiechart
 wxplot2d(<expr>,<x_range>)
 wxplot3d(<expr>,<x_range>,<y_range>)
 wxplot_pngcairo
 wxplot_size
 wxplot_usesvg
+wxremcolor(<expr>)
+wxremcolor(<expr>, <color>)
 wxscatterplot
 wxstatusbar(<string>)
 wxsubscripts
+wxtooltip(<expr>, <text>)
 wxwidgetsversion
 wxworksheettohtml(<filename>)
 wxworksheettotex(<filename>)

@@ -229,6 +229,20 @@
 ;;   landscape  true for landscape pages (default: the page settings')
 (defun $wxworksheettopdf (filename &rest opts)
   (wxexport-emit "pdf" filename opts))
+;; wxoutputtofile("file.svg" [, scale=..., showlabels=...])
+;;   Writes the output the cell that runs it has so far -- everything shown
+;;   above the command -- into a file. The extension picks
+;;   the format: .png, .jpg, .bmp, .xpm, .svg, .emf (Windows) or .pdf.
+;;   scale  the size factor of a bitmap or SVG (default: the bitmap scale of
+;;          the Export tab for bitmaps, 1 for SVG)
+;;   showlabels  false leaves out the (%o1) labels (default: true). Not
+;;               "labels": that is a Maxima variable, which would be
+;;               evaluated to the list of labels before we saw its name.
+;;   The request is handled after the output that came before it, since
+;;   wxMaxima reads Maxima's output in order. A plain Maxima, which has no
+;;   wxMaxima to render the output, leaves the command unevaluated.
+(defun $wxoutputtofile (filename &rest opts)
+  (wxexport-emit "output" filename opts))
 
 ;; Muffles compiler-notes where we don't want to drown in debug messages.
 (defmacro no-warning (form)
@@ -712,12 +726,14 @@ Submit bug reports by following the 'New issue' link on that page."))
        (wxxml-d-abbrev-p x)))
 
 (defun wxxml-form-lbp (x)
-  (cond ((wxxml-form-is-highlight-only-box x) 10.)
+  (cond ((eq (caar x) '%wxcolor) (wxxml-wxcolor-inner-lbp x))
+	((wxxml-form-is-highlight-only-box x) 10.)
 	((wxxml-form-is-abbreviated-derivative x) 200.)
 	(t (wxxml-lbp (caar x)))))
 
 (defun wxxml-form-rbp (x)
-  (cond ((wxxml-form-is-highlight-only-box x) 10.)
+  (cond ((eq (caar x) '%wxcolor) (wxxml-wxcolor-inner-rbp x))
+	((wxxml-form-is-highlight-only-box x) 10.)
 	((wxxml-form-is-abbreviated-derivative x) 125.)
 	(t (wxxml-rbp (caar x)))))
 
@@ -924,6 +940,114 @@ Submit bug reports by following the 'New issue' link on that page."))
     (append l r))
   )
 ;; (caddr x) should return the optional argument
+
+;; wxcolor(expr) and wxcolor(expr, color) draw expr in a colour, and
+;; wxremcolor() takes the colour off again -- the counterparts of box() and
+;; rembox() for colour instead of a frame.  Without a colour, expr is drawn in
+;; the "Highlight" style's colour, as box(expr, highlight) is.  The colour is
+;; anything wxColour can parse: a name ("blue"), "#rrggbb" or "rgb(r,g,b)";
+;; one it can't parse falls back to the highlight colour.
+;;
+;; The expression is ((%wxcolor simp) expr [color]): already simplified, so
+;; it stays put inside sums and products the way a box does, and a noun, so
+;; that ev() and subst() can't run anything on it -- they only simplify its
+;; arguments again.  The colour is stored as a string (a symbol argument is
+;; turned into its name), so wxremcolor(e, blue) and wxremcolor(e, "blue")
+;; mean the same.
+;;
+;; On the wire it is <hl boxname="highlight" color="...">, the tag
+;; box(expr, highlight) produces: a wxMaxima that doesn't know the colour
+;; attribute (a .wxmx opened in an older version) still shows the expression
+;; highlighted, just in the default colour.
+;;
+;; wxcolor(expr, color, once=true) colours expr for one display only: once
+;; the output of the command is shown, % and its %o label hold the
+;; expression without these colours (see wx-forget-once-colors).  Such an
+;; expression is ((%wxcolor simp) expr [color] ((mequal simp) $once t)), so
+;; it prints as wxcolor(x,"red",once=true) and reads back the same.
+(defun wx-color-name (color)
+  (if (stringp color) color ($sconcat color)))
+
+(defun wx-once-option-p (arg)
+  (and (consp arg) (consp (car arg)) (eq (caar arg) 'mequal)
+       (eq (cadr arg) '$once)))
+
+;; The colour of a ((%wxcolor) ...) expression, or nil if it has none
+(defun wx-color-of (x)
+  (let ((arg (caddr x)))
+    (if (stringp arg) arg nil)))
+
+;; Whether a ((%wxcolor) ...) expression is to be shown only once
+(defun wx-color-once-p (x)
+  (some #'(lambda (arg) (and (wx-once-option-p arg) (eq (caddr arg) t)))
+	(cddr x)))
+
+(defmfun $wxcolor (expr &rest args)
+  (let ((color nil) (once nil))
+    (dolist (arg args)
+      (cond ((wx-once-option-p arg)
+	     (unless (member (caddr arg) '(t nil))
+	       (merror (intl:gettext "wxcolor: once must be true or false; found: ~M")
+		       (caddr arg)))
+	     (setq once (caddr arg)))
+	    ((and (null color) (not (and (consp arg) (consp (car arg))
+					 (eq (caar arg) 'mequal))))
+	     (setq color (wx-color-name arg)))
+	    (t (merror (intl:gettext "wxcolor: unexpected argument: ~M") arg))))
+    (append (list '(%wxcolor simp) expr)
+	    (if color (list color) nil)
+	    (if once (list '((mequal simp) $once t)) nil))))
+
+;; Lets a wxcolor() expression print as "wxcolor(...)" in Maxima's own
+;; output (string(), grind(), the terminal) rather than as "%wxcolor(...)".
+(setf (get '%wxcolor 'reversealias) '$wxcolor)
+
+;; Takes off every wxcolor(), or with a colour only the ones in that colour
+;; (compared without regard to case, as colour names are), keeping whatever
+;; they surround; color :once only takes off the ones wxcolor(..., once=true)
+;; made.  A CRE expression has no wxcolor() inside it, so it is
+;; left as it is.
+(defun wx-remcolor (e color)
+  (cond ((atom e) e)
+	((not (consp (car e))) e)
+	((eq (caar e) 'mrat) e)
+	((and (eq (caar e) '%wxcolor)
+	      (cond ((null color) t)
+		    ((eq color :once) (wx-color-once-p e))
+		    (t (and (wx-color-of e)
+			    (string-equal (wx-color-of e) color)))))
+	 (wx-remcolor (cadr e) color))
+	(t (simplify (cons (remove 'simp (car e))
+			   (mapcar #'(lambda (arg) (wx-remcolor arg color))
+				   (cdr e)))))))
+
+(defmfun $wxremcolor (expr &optional (color nil color-p))
+  (wx-remcolor expr (if color-p (wx-color-name color) nil)))
+
+;; The colour isn't a frame and delimits nothing, so whether wxcolor(expr)
+;; needs parentheses is whatever expr would need without it: these are the
+;; binding powers of the coloured expression.  The parentheses then stay
+;; uncoloured, outside the colour.
+(defun wxxml-wxcolor-inner-lbp (x)
+  (let ((in (nformat (cadr x))))
+    (if (atom in) 10000. (wxxml-form-lbp in))))
+
+(defun wxxml-wxcolor-inner-rbp (x)
+  (let ((in (nformat (cadr x))))
+    (if (atom in) 10000. (wxxml-form-rbp in))))
+
+(defun wxxml-wxcolor (x l r)
+  (let ((color (wx-color-of x)))
+    (wxxml (cadr x)
+	   (append l
+		   (list (if color
+			     (format nil "<mrow><hl boxname=\"highlight\" color=\"~a\">"
+				     (wxxml-fix-string (wx-color-name color)))
+			     "<mrow><hl boxname=\"highlight\">")))
+	   (cons "</hl></mrow>" r)
+	   'mparen 'mparen)))
+
+(wx-defprop %wxcolor wxxml-wxcolor wxxml)
 
 (defun wxxml-mqapply (x l r)
   (setq l (wxxml (cadr x) (append l '("<fn>"))
@@ -1706,16 +1830,102 @@ Submit bug reports by following the 'New issue' link on that page."))
 
 ;; Converts an input prompt to XML
 (defun wxxml-mlable (x l r)
-  (wxxml (caddr x)
-	 (append l
-		 (if (cadr x)
-		     (list
-		      (format nil "<lbl altCopy=\"~A\">(~A)~A </lbl>"
-			      (wxxml-alt-copy-text (cadr x))
-			      (wxxml-fix-string (format nil "~A" (stripdollar (maybe-invert-string-case (symbol-name (cadr x))))))
-			      *wxxml-mratp*))
-		     nil))
-	 r 'mparen 'mparen))
+  (let ((tooltip (wx-take-tooltip (cadr x))))
+    (prog1
+     (wxxml (caddr x)
+	   (append l
+		   (if (cadr x)
+		       (list
+			(format nil "<lbl altCopy=\"~A\">(~A)~A </lbl>"
+				(wxxml-alt-copy-text (cadr x))
+				(wxxml-fix-string (format nil "~A" (stripdollar (maybe-invert-string-case (symbol-name (cadr x))))))
+				*wxxml-mratp*))
+		       nil)
+		   ;; <math> can't carry the tooltip itself: wxMaxima's tag
+		   ;; scanner only knows tags without attributes.
+		   (if tooltip
+		       (list (format nil "<mrow tooltip=\"~a\">"
+				     (wxxml-fix-attribute tooltip)))
+		       nil))
+	   (if tooltip (cons "</mrow>" r) r)
+	   'mparen 'mparen)
+     (wx-forget-once-colors (cadr x) (caddr x)))))
+
+;; wxcolor(..., once=true): once the output labelled label, value, has been
+;; converted for display, % and the label get value without the colours that
+;; were meant to be shown only once.  Maxima has assigned both before it
+;; displays the output (continue in macsys.lisp), so nothing overwrites them
+;; again.  Other labels (%t from ldisp()) and output that isn't the
+;; command's own keep what they show.  A variable the coloured expression was
+;; assigned to keeps the colours: it got its value before anything was shown.
+(defun wx-forget-once-colors (label value)
+  (when (and (wx-current-output-label-p label)
+	     (not (atom value))
+	     (wx-contains-once-color-p value))
+    (let ((plain (wx-remcolor value :once)))
+      (when (eq $% value) (setq $% plain))
+      (when (and (boundp label) (eq (symbol-value label) value))
+	(setf (symbol-value label) plain)))))
+
+(defun wx-contains-once-color-p (e)
+  (cond ((atom e) nil)
+	((not (consp (car e))) nil)
+	((eq (caar e) 'mrat) nil)
+	((and (eq (caar e) '%wxcolor) (wx-color-once-p e)) t)
+	(t (some #'wx-contains-once-color-p (cdr e)))))
+
+;; Whether label is the %o label of the command Maxima is working on.
+;; Built the way Maxima's makelabel builds it: outchar may be a string
+;; (outchar: ">"), and symbol-name of a string is a type error.
+(defun wx-current-output-label-p (label)
+  (and label (symbolp label)
+       (string= (symbol-name label)
+		(symbol-name ($concat '|| $outchar $linenum)))))
+
+;; wxtooltip(expr, text) returns expr unchanged and gives the output of the
+;; command it is part of a tooltip that shows text when the mouse rests on
+;; it.  The tooltip is a one-off: it belongs to that one output line only.
+;; Nothing wxtooltip() returns carries it, so %o, a variable it is assigned
+;; to and every later calculation see the plain expression -- unlike
+;; wxcolor(), whose marker stays in the expression.  text may be any
+;; expression; one that isn't a string is shown in its 1D form.
+;;
+;; It only takes note of the text and of the command it was called from
+;; ($linenum); the output label %o<linenum> picks it up when it is
+;; displayed.  So output that isn't shown (a command ending in $) gets no
+;; tooltip, and the note can't stray to a later command, whose output has a
+;; higher number.  Called more than once in one command, the last text wins.
+(defvar *wx-tooltip* nil
+  "The tooltip wxtooltip() asked for, or nil.")
+(defvar *wx-tooltip-linenum* nil
+  "The number of the command wxtooltip() was called from.")
+
+(defmfun $wxtooltip (expr text)
+  (setq *wx-tooltip* (if (stringp text) text ($sconcat text))
+	*wx-tooltip-linenum* $linenum)
+  expr)
+
+;; Returns the tooltip for the output labelled label, if wxtooltip() asked
+;; for one, and forgets it.  disp(), print() and %t labels (ldisp()) don't
+;; take it: only the command's own %o label does.
+(defun wx-take-tooltip (label)
+  (when (and *wx-tooltip*
+	     (eql *wx-tooltip-linenum* $linenum)
+	     (wx-current-output-label-p label))
+    (prog1 *wx-tooltip*
+      (setq *wx-tooltip* nil))))
+
+;; Like wxxml-fix-string, for the value of an XML attribute: an XML parser
+;; turns a line break inside an attribute into a space, so line breaks and
+;; tabs have to be sent as character references to arrive.
+(defun wxxml-fix-attribute (x)
+  (with-output-to-string (s)
+    (loop for c across (wxxml-fix-string x)
+	  do (case c
+	       (#\Newline (princ "&#10;" s))
+	       (#\Return (princ "&#13;" s))
+	       (#\Tab (princ "&#9;" s))
+	       (t (write-char c s))))))
 
 (wx-defprop mlable wxxml-mlable wxxml)
 (wx-defprop mlabel wxxml-mlable wxxml)

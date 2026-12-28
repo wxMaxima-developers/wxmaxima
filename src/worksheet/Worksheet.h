@@ -74,6 +74,7 @@
 #include "AutocompletePopup.h"
 #include "sidebars/UnicodeSidebar.h"
 #include "ToolBar.h"
+#include "WorksheetExport.h"
 #include <thread>
 
 /*! The canvas that contains the spreadsheet the whole program is about.
@@ -1750,6 +1751,23 @@ public:
     \return the number of image files written.
   */
   int ExportSelectionOutputToDir(const wxString &dir, bool svg);
+
+  /*! Write the output of a cell into a file (wxoutputtofile())
+
+    See WorksheetExport::OutputToFile(); this adds what the worksheet has to
+    do around it, as ExportSelectionOutputToDir() does.
+
+    \param group The cell whose output is written.
+    \param file  The file; its extension decides the format.
+    \param scale The scale of a bitmap or an SVG, 0 for the default: the
+                 bitmap scale of the configuration (Export tab) for bitmaps,
+                 1 for SVG.
+    \param labels Whether the output's labels are written, too.
+  */
+  WorksheetExport::OutputFileResult ExportOutputToFile(GroupCell *group,
+                                                       const wxString &file,
+                                                       double scale,
+                                                       bool labels = true);
 
   /*! Export the file to an html document
 

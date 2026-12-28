@@ -88,30 +88,28 @@ in one process.
 
 ### Maxima process and connection (`MaximaProcessManager`)
 
-**Moved into `WorksheetSession`** (step 3, first cluster), except the timers,
-`m_maxima_process_id` and `m_processManager` itself, which still need the frame
-as their event handler. `MaximaProcessManager`, `MaximaEvaluator`,
+**Moved into `WorksheetSession`** (step 3, first cluster; the timers, the
+event ids and `m_processManager` itself followed in step 4). `MaximaProcessManager`, `MaximaEvaluator`,
 `MaximaResponseReader` and `MaximaCommandMenus` reach these members as
 `m_session.<member>`, the frame as `m_session-><member>`.
 
 | Member | What it is |
 |---|---|
 | `m_client` (27), `m_server` (39), `m_interruptChannel` | the sockets |
-| `m_maximaProcess` (28), `m_maximaStdout`, `m_maximaStderr`, `m_maximaStdin`, `m_maxima_process_id` | the process and its pipes |
+| `m_maximaProcess` (28), `m_maximaStdout`, `m_maximaStderr`, `m_maximaStdin`, `m_maximaProcessId`, `m_serverSocketId` | the process and its pipes |
 | `m_pid` (48), `m_maximaPid` (19), `m_port` (19) | process ids, port |
 | `m_maximaAuthenticated`, `m_discardAllData`, `m_maximaAuthString` | authentication |
 | `m_unsuccessfulConnectionAttempts`, `m_closing`, `m_first`, `m_firstPromptBuffer`, `m_hasEvaluatedCells` | connection state and restarts |
-| `m_maximaStdoutPollTimer`, `m_maximaConnectWatchdogTimer`, `m_maximaConnectWatchdogWarningShown` | timers (owned by the frame as event handler today) |
+| `m_maximaStdoutPollTimer`, `m_maximaConnectWatchdogTimer`, `m_maximaConnectWatchdogWarningShown` | timers (in the session since step 4, see below) |
 | `m_inLDB` | sbcl's low-level debugger |
 | `m_maximaTempDir`, `m_maximaHtmlDir`, `m_CWD` | directories Maxima uses |
 | `m_maximaJiffies_old`, `m_cpuTotalJiffies_old`, `m_bytesFromMaxima` | CPU and traffic statistics of this Maxima |
-| `m_processManager` (29) | the helper object itself |
+| `m_processManager` (29) | the helper object itself (step 4, see "Helpers" below) |
 
 ### Evaluation (`MaximaEvaluator`)
 
-**Moved into `WorksheetSession`** (step 3, second cluster), except
-`m_fastResponseTimer` and `m_evaluator` itself, which still need the frame as
-their event handler. `MaximaOutputAppender` now gets the session as well.
+**Moved into `WorksheetSession`** (step 3, second cluster; `m_fastResponseTimer`
+and `m_evaluator` itself followed in step 4). `MaximaOutputAppender` now gets the session as well.
 
 | Member | What it is |
 |---|---|
@@ -121,9 +119,12 @@ their event handler. `MaximaOutputAppender` now gets the session as well.
 | `m_outputCellsFromCurrentCommand`, `m_maxOutputCellsPerCommand`, `m_dispReadOut` | output of the current command |
 | `m_varNamesToQuery`, `m_readMaximaVariables`, `m_updateAutocompletion` | variables to ask Maxima for |
 | `m_fastResponseTimer` | delays redraws while Maxima evaluates |
-| `m_evaluator` (40) | the helper object itself |
+| `m_evaluator` (40) | the helper object itself (step 4) |
 
 ### What Maxima told us (`MaximaResponseReader`, `MaximaOutputAppender`)
+
+**Moved into `WorksheetSession`** (step 3, third cluster; `m_parser`, `m_ipc`
+and the helper objects followed in step 4).
 
 | Member | What it is |
 |---|---|
@@ -131,15 +132,23 @@ their event handler. `MaximaOutputAppender` now gets the session as well.
 | `m_gnuplotcommand` (38), `m_gnuplotcommand_commandline`, `m_gnuplotProbedCommand` | which gnuplot this Maxima uses |
 | `m_parser` | turns Maxima's XML into cells for this worksheet |
 | `m_ipc` | Maxima driving the GUI in tests |
-| `m_responseReader` (23), `m_outputAppender` (38) | the helper objects themselves |
+| `m_responseReader` (23), `m_outputAppender` (38) | the helper objects themselves (step 4) |
 
 ### Gnuplot helpers
 
+**Moved into `WorksheetSession`** together with the cluster above; their
+event ids followed in step 4.
+
 | Member | What it is |
 |---|---|
-| `m_gnuplotProcess`, `m_gnuplotTerminalQueryProcess`, `m_gnuplotPopoutCheckProcess`, `m_gnuplotPopoutCheckFile`, `m_gnuplot_process_id` | plots popped out of this worksheet, and the terminal probe of its gnuplot |
+| `m_gnuplotProcess`, `m_gnuplotTerminalQueryProcess`, `m_gnuplotPopoutCheckProcess`, `m_gnuplotPopoutCheckFile`, `m_gnuplotProcessId`, `m_gnuplotQueryTerminalsId`, `m_gnuplotPopoutCheckId` | plots popped out of this worksheet, and the terminal probe of its gnuplot |
 
 ### File and autosave (`MaximaFileIO`)
+
+**Moved into `WorksheetSession`** (step 3, last cluster; `m_autoSaveTimer`
+followed in step 4), except `m_fileIO` itself, which stays with the window (see "Helpers" below).
+With this, step 3 is done: what was left per worksheet on the frame were the
+event ids and the helper objects, both moved in step 4.
 
 | Member | What it is |
 |---|---|
@@ -154,12 +163,45 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
 
 ## Things to settle along the way
 
-- The timers are `wxTimer`s whose owner is the frame (it is the
-  `wxEvtHandler` that receives `wxEVT_TIMER`). They can move into the session
-  and keep the frame as their owner, as long as the timer ids stay unique per
-  frame -- which, with several sessions in one frame, they no longer are. Either
-  each session binds its own handlers to its timers, or it becomes an event
-  handler itself.
+- **Settled in step 4: the timers.** They were `wxTimer`s owned by the frame,
+  told apart by ids that are only unique per frame. Now the session holds them
+  without an owner, so each sends `wxEVT_TIMER` to itself, and wxMaxima's
+  constructor binds a handler to each timer object (`OnMaximaStdoutPoll()`,
+  `OnMaximaConnectWatchdog()`, `OnAutoSaveTimer()`). The worksheet's
+  keyboard-inactivity timer is bound the same way. The handlers still reach
+  the session through `m_session`; once a window holds several sessions, the
+  lambda binding a session's timers is the place that names the session.
+- **Settled in step 4: the event ids.** The end-of-process events of Maxima
+  and the gnuplot helpers, and the server socket's connection event, were
+  sent to the frame under ids held by the frame or by `EventIDs`, one set
+  per window. The session now reserves its own (`m_maximaProcessId`,
+  `m_serverSocketId`, ...), and the frame binds its handlers to those. The
+  processes keep the frame as their parent instead of being bound to
+  directly, on purpose: `wxProcess::Detach()` only cuts the link to the
+  parent, so a detached process that outlives the window would otherwise
+  still call a handler of the destroyed frame.
+- **Settled in step 4: the helpers.** `m_parser`, `m_ipc`,
+  `m_responseReader`, `m_processManager`, `m_evaluator` and `m_outputAppender`
+  run one worksheet's Maxima, so each worksheet needs its own; the session
+  holds them now (`std::unique_ptr`s, made by `CreateHelpers()` at the start of
+  wxMaxima's constructor, since they need the window, and destroyed by
+  `DestroyHelpers()` at the end of its destructor, where they went before).
+  They still hold a reference to the window, which is fine: a session is shown
+  in one window. `m_menuCommands` and `m_fileIO` stay with the window: the
+  menus act on whichever worksheet is current, and opening a file will be
+  what makes a new one.
+- **Settled in step 4: commands look up the current session.** Interrupt
+  (menu, toolbar, tray icon) and Evaluate used to be bound to this session's
+  process manager and evaluator. They now go through
+  `wxMaxima::OnInterruptCurrentSession()`/`OnEvaluateCurrentSession()`, which
+  ask `wxMaximaFrame::CurrentSession()` when the command arrives, and the
+  Interrupt menu entry is enabled by that session's Maxima. Today
+  `CurrentSession()` is `Session()`; with tabs it becomes the one in front.
+  `m_menuCommands` and `m_fileIO` no longer hold a session either: their
+  `Session()` asks `CurrentSession()` on every use. Still open: the toolbar's
+  busy state follows the session that reports its status, not the one in
+  front; and a file being opened has to stay with the session it was opened
+  for even if the user switches worksheets while it loads.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

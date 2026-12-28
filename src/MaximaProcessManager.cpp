@@ -189,10 +189,10 @@ void MaximaProcessManager::OnMaximaConnect() {
 
   m_session.m_client = std::make_unique<Maxima>(m_session.m_server->Accept(false), &m_wxMaxima.m_configuration);
   if (m_session.m_client->IsConnected()) {
-    m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
+    m_session.m_maximaConnectWatchdogTimer.Stop();
     wxm::startup::Mark(wxS("Maxima connected"));
     m_session.m_client->Bind(EVT_MAXIMA, &MaximaProcessManager::MaximaEvent, this);
-    m_wxMaxima.m_evaluator.SetupVariables();
+    m_session.m_evaluator->SetupVariables();
   } else {
     wxLogMessage(_("Connection attempt, but connection failed."));
     m_session.m_unsuccessfulConnectionAttempts++;
@@ -252,7 +252,8 @@ bool MaximaProcessManager::StartServer() {
 
     return false;
   } else {
-    m_session.m_server->SetEventHandler(*m_wxMaxima.GetEventHandler());
+    m_session.m_server->SetEventHandler(*m_wxMaxima.GetEventHandler(),
+                                        m_session.m_serverSocketId);
     m_session.m_server->Notify(true);
     m_session.m_server->SetNotify(wxSOCKET_CONNECTION_FLAG);
     m_session.m_server->SetTimeout(30);
@@ -276,7 +277,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
     // guessing the directory here is the only way to get one process per
     // file opened rather than two.
     if (filename.IsEmpty())
-      filename = m_wxMaxima.m_fileToOpen;
+      filename = m_session.m_fileToOpen;
     if (!filename.IsEmpty()) {
       wxFileName dir(filename);
       dir.MakeAbsolute();
@@ -325,13 +326,13 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       }
     }
 
-    m_wxMaxima.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
+    m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 
     wxString command = m_wxMaxima.GetCommand();
     if (!command.IsEmpty()) {
       command.Append(wxString::Format(wxS(" -s %d "), (int)m_session.m_port));
 
-      m_session.m_maximaProcess = new wxProcess(&m_wxMaxima, m_wxMaxima.m_maxima_process_id);
+      m_session.m_maximaProcess = new wxProcess(&m_wxMaxima, m_session.m_maximaProcessId);
       m_session.m_maximaProcess->Redirect();
       //      m_session.m_maximaProcess->SetPriority(wxPRIORITY_MAX);
       m_session.m_first = true;
@@ -421,8 +422,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       // it as Maxima having failed to connect. Arming it only once we're
       // actually back at the event loop (hence genuinely idle and able to
       // process an incoming connection) measures the 5 seconds fairly.
-      wxMaxima *wxm = &m_wxMaxima;
-      wxm->CallAfter([wxm] { wxm->m_maximaConnectWatchdogTimer.StartOnce(5000); });
+      WorksheetSession *session = &m_session;
+      m_wxMaxima.CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
     } else {
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
       wxLogMessage(_("Cannot find a maxima binary and no binary chosen in the "
@@ -439,7 +440,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
 }
 
 void MaximaProcessManager::KillMaxima(bool logMessage) {
-  m_wxMaxima.m_maximaConnectWatchdogTimer.Stop();
+  m_session.m_maximaConnectWatchdogTimer.Stop();
   m_skipOutputUntilPrompt = false;
   m_skippedOutputItems = 0;
   if (logMessage && (m_session.m_closing || (m_session.m_maximaProcess == nullptr) || (m_session.m_pid > 0))) {
@@ -645,14 +646,14 @@ void MaximaProcessManager::OnMaximaClose(){
     }
 
     // Let's see if maxima has told us why this did happen.
-    m_wxMaxima.m_responseReader.ReadStdErr();
-    m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("\nMaxima exited...\n"), MC_TYPE_ERROR);
+    m_session.m_responseReader->ReadStdErr();
+    m_session.m_outputAppender->ConsoleAppend(wxS("\nMaxima exited...\n"), MC_TYPE_ERROR);
 
     if (m_session.m_unsuccessfulConnectionAttempts > 10)
-      m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("Restart Maxima with 'Maxima->Restart Maxima'.\n"),
+      m_session.m_outputAppender->ConsoleAppend(wxS("Restart Maxima with 'Maxima->Restart Maxima'.\n"),
                     MC_TYPE_ERROR);
     else {
-      m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("Trying to restart Maxima.\n"), MC_TYPE_ERROR);
+      m_session.m_outputAppender->ConsoleAppend(wxS("Trying to restart Maxima.\n"), MC_TYPE_ERROR);
       // Perhaps we shouldn't restart maxima again if it outputs a prompt and
       // crashes immediately after => Each prompt is deemed as but one hint
       // for a working maxima while each crash counts twice.
@@ -718,7 +719,7 @@ void MaximaProcessManager::OnItemTimer(wxTimerEvent &WXUNUSED(event)) {
 void MaximaProcessManager::ReportSkippedOutput() {
   m_skipOutputUntilPrompt = false;
   if (m_skippedOutputItems > 0)
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+    m_session.m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("(%li lines of output Maxima had already sent when "
                          "it was interrupted were not displayed.)"),
                        m_skippedOutputItems),
@@ -847,12 +848,12 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     // Read out stderr: We will do that in the background on a regular basis,
     // anyway. But if we do it manually now, too, the probability that things
     // are presented to the user in chronological order increases a bit.
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
     if(m_session.m_first)
-      m_wxMaxima.m_responseReader.ReadFirstPrompt(event.GetString());
+      m_session.m_responseReader->ReadFirstPrompt(event.GetString());
     else
-      m_wxMaxima.m_responseReader.ReadMiscText(event.GetString());
+      m_session.m_responseReader->ReadMiscText(event.GetString());
     break;
   case Maxima::STRING_FOR_XMLINSPECTOR:
     if(m_wxMaxima.m_xmlInspector)
@@ -864,14 +865,14 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       }
     break;
   case Maxima::XML_PROMPT:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadPrompt(event.GetString());
+    m_session.m_responseReader->ReadPrompt(event.GetString());
     break;
   case Maxima::XML_SUPPRESSOUTPUT:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadSuppressedOutput(event.GetString());
+    m_session.m_responseReader->ReadSuppressedOutput(event.GetString());
     break;
   case Maxima::XML_WXXMLSYMBOLS:
     {
@@ -879,7 +880,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadLoadSymbols(xmldoc);
+      m_session.m_responseReader->ReadLoadSymbols(xmldoc);
     }
     break;
   case Maxima::XML_VARIABLES:
@@ -888,7 +889,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadVariables(xmldoc);
+      m_session.m_responseReader->ReadVariables(xmldoc);
     }
     break;
   case Maxima::XML_WATCH_VARIABLES_ADD:
@@ -897,7 +898,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadAddVariables(xmldoc);
+      m_session.m_responseReader->ReadAddVariables(xmldoc);
     }
     break;
   case Maxima::XML_STATUSBAR:
@@ -906,7 +907,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadStatusBar(xmldoc);
+      m_session.m_responseReader->ReadStatusBar(xmldoc);
     }
     break;
   case Maxima::XML_WORKSHEET_EXPORT:
@@ -915,7 +916,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadWorksheetExport(xmldoc);
+      m_session.m_responseReader->ReadWorksheetExport(xmldoc);
     }
     break;
   case Maxima::XML_HTML_MANUAL_KEYWORDS:
@@ -924,7 +925,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadManualTopicNames(xmldoc);
+      m_session.m_responseReader->ReadManualTopicNames(xmldoc);
     }
     break;
   case Maxima::XML_MATHS:
@@ -933,24 +934,24 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadMath(xmldoc);
+      m_session.m_responseReader->ReadMath(xmldoc);
     }
     break;
   case Maxima::XML_TOOLONGMATHS:
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("(Config tells to suppress the output of long cells)"),
+    m_session.m_outputAppender->DoRawConsoleAppend(_("(Config tells to suppress the output of long cells)"),
                        MC_TYPE_WARNING);
     break;
   case Maxima::XML_WXXML_KEY: // TODO: Should the key be outside the SuppressOutput?
     break;
   case Maxima::XML_ASCIIMATH:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadAsciiMath(event.GetString());
+    m_session.m_responseReader->ReadAsciiMath(event.GetString());
     break;
   case Maxima::XML_ASYNC_OUTPUT:
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadAsyncOutput(event.GetString());
+    m_session.m_responseReader->ReadAsyncOutput(event.GetString());
     break;
   case Maxima::DATA_AVAILABLE:
     // Not handled right here: this event is processed together with all
@@ -961,14 +962,14 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       m_itemTimer.StartOnce(1);
     break;
   case Maxima::READ_PENDING:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
     break;
   case Maxima::WRITE_PENDING:
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::transmit);
     break;
   case Maxima::WRITE_ERROR:
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("Error writing to Maxima"), MC_TYPE_ERROR);
+    m_session.m_outputAppender->DoRawConsoleAppend(_("Error writing to Maxima"), MC_TYPE_ERROR);
     break;
   case Maxima::DISCONNECTED: {
     wxLogMessage(_("Connection to Maxima lost."));
@@ -1156,12 +1157,12 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
   // exactly that. So this handler must Skip() on every path and must never
   // delete the process; nulling our pointer is all the cleanup we own.
   event.Skip();
-  if (!m_wxMaxima.m_gnuplotTerminalQueryProcess)
+  if (!m_session.m_gnuplotTerminalQueryProcess)
     return;
   // Only handle the termination of the query we currently track: a stale
   // event from an older, superseded query (Maxima restart) must not make us
   // read the still-running current process's streams.
-  if (event.GetPid() != m_wxMaxima.m_gnuplotTerminalQueryProcess->GetPid())
+  if (event.GetPid() != m_session.m_gnuplotTerminalQueryProcess->GetPid())
     return;
   wxString gnuplotMessage;
   // Both streams exist because the query process was created with Redirect(),
@@ -1169,7 +1170,7 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
   // reports wxSTREAM_EOF, so a pipe stuck in a read-ERROR state would
   // otherwise keep the loop spinning (and the string growing) forever.
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotTerminalQueryProcess->GetInputStream();
+    wxInputStream *istream = m_session.m_gnuplotTerminalQueryProcess->GetInputStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1178,7 +1179,7 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
     }
   }
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotTerminalQueryProcess->GetErrorStream();
+    wxInputStream *istream = m_session.m_gnuplotTerminalQueryProcess->GetErrorStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1201,18 +1202,18 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
       m_session.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
     m_wxMaxima.m_configuration.UsePngCairo(false);
   }
-  m_wxMaxima.m_gnuplotTerminalQueryProcess->CloseOutput();
+  m_session.m_gnuplotTerminalQueryProcess->CloseOutput();
   // Drop our reference only - the Skip() above leaves the event unprocessed,
   // which makes wxProcess::OnTerminate delete the object itself.
-  m_wxMaxima.m_gnuplotTerminalQueryProcess = nullptr;
+  m_session.m_gnuplotTerminalQueryProcess = nullptr;
   // Remember which gnuplot we just probed so a Maxima restart with an
   // unchanged gnuplot doesn't probe again. The PID guard above ensures this
   // event belongs to the latest query, i.e. to the current m_gnuplotcommand.
-  m_wxMaxima.m_gnuplotProbedCommand = m_wxMaxima.m_gnuplotcommand;
+  m_session.m_gnuplotProbedCommand = m_session.m_gnuplotcommand;
 }
 
 void MaximaProcessManager::OnGnuplotClose(wxProcessEvent &event) {
-  m_wxMaxima.m_gnuplotProcess = nullptr;
+  m_session.m_gnuplotProcess = nullptr;
   wxLogMessage(_("Gnuplot has closed."));
   event.Skip();
 }
@@ -1222,13 +1223,13 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   // never delete the process ourselves - wxProcess::OnTerminate does that
   // for us as long as the event is left unprocessed.
   event.Skip();
-  if (!m_wxMaxima.m_gnuplotPopoutCheckProcess)
+  if (!m_session.m_gnuplotPopoutCheckProcess)
     return;
   // A new "Pop out interactively" click while an older check is still
   // running detaches the old one (see MaximaCommandMenus.cpp) rather than
   // overwriting the pointer, so a stale event here never reads the wrong
   // process's streams.
-  if (event.GetPid() != m_wxMaxima.m_gnuplotPopoutCheckProcess->GetPid())
+  if (event.GetPid() != m_session.m_gnuplotPopoutCheckProcess->GetPid())
     return;
 
   wxString gnuplotMessage;
@@ -1237,7 +1238,7 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   // reports wxSTREAM_EOF, so a pipe stuck in a read-ERROR state would
   // otherwise keep the loop spinning (and the string growing) forever.
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotPopoutCheckProcess->GetInputStream();
+    wxInputStream *istream = m_session.m_gnuplotPopoutCheckProcess->GetInputStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1246,7 +1247,7 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
     }
   }
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotPopoutCheckProcess->GetErrorStream();
+    wxInputStream *istream = m_session.m_gnuplotPopoutCheckProcess->GetErrorStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1280,11 +1281,11 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   gnuplotMessage.Trim(true);
   gnuplotMessage.Trim(false);
 
-  if (!m_wxMaxima.m_gnuplotPopoutCheckFile.IsEmpty() &&
-      wxFileExists(m_wxMaxima.m_gnuplotPopoutCheckFile))
-    wxRemoveFile(m_wxMaxima.m_gnuplotPopoutCheckFile);
-  m_wxMaxima.m_gnuplotPopoutCheckFile.Clear();
-  m_wxMaxima.m_gnuplotPopoutCheckProcess = nullptr;
+  if (!m_session.m_gnuplotPopoutCheckFile.IsEmpty() &&
+      wxFileExists(m_session.m_gnuplotPopoutCheckFile))
+    wxRemoveFile(m_session.m_gnuplotPopoutCheckFile);
+  m_session.m_gnuplotPopoutCheckFile.Clear();
+  m_session.m_gnuplotPopoutCheckProcess = nullptr;
 
   // A script that prepares a plot without errors normally produces no
   // (remaining, after the filtering above) output at all in gnuplot's
@@ -1352,8 +1353,8 @@ bool MaximaProcessManager::MayRunGnuplot(const wxString &command) {
 }
 
 void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
-  m_wxMaxima.m_gnuplotcommand = gnuplot;
-  if (!wxFileName(m_wxMaxima.m_gnuplotcommand).IsAbsolute()) {
+  m_session.m_gnuplotcommand = gnuplot;
+  if (!wxFileName(m_session.m_gnuplotcommand).IsAbsolute()) {
     wxPathList pathlist;
 
     // Add paths relative to the path of the wxMaxima executable
@@ -1405,68 +1406,68 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
         if(pos != wxNOT_FOUND)
           {
             wgnuplot = gnuplot.Left(pos) + wxS("w") + gnuplot.Right(gnuplot.Length() - pos);
-            if (!m_wxMaxima.m_gnuplotcommand.IsEmpty())
-              m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wgnuplot);
+            if (!m_session.m_gnuplotcommand.IsEmpty())
+              m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wgnuplot);
           }
       }
     else
       {
         wxLogMessage(_("Instructed to prefer gnuplot over wgnuplot"));
       }
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot);
-    m_wxMaxima.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot);
+    m_session.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
 
     if(m_wxMaxima.m_configuration.UseWGnuplot())
       {
         // If not successful, Find executable "wgnuplot.exe" in our list of paths
-        if (m_wxMaxima.m_gnuplotcommand.IsEmpty()) {
-          m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("wgnuplot.exe"));
-          m_wxMaxima.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+        if (m_session.m_gnuplotcommand.IsEmpty()) {
+          m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("wgnuplot.exe"));
+          m_session.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
         }
       }
     // If not successful, Find executable "gnuplot.exe" in our list of paths
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
     // If not successful, Find executable "gnuplot.bat" in our list of paths
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.bat"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.bat"));
 #endif
 #ifdef __WXOSX__
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot + wxS(".app"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot + wxS(".app"));
 #endif
     // If not successful, use the original command (better than empty for error
     // messages)
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty()) {
+    if (m_session.m_gnuplotcommand.IsEmpty()) {
 #ifdef __WXMSW__
       if(m_wxMaxima.m_configuration.UseWGnuplot())
         {
-          m_wxMaxima.m_gnuplotcommand = wgnuplot;
+          m_session.m_gnuplotcommand = wgnuplot;
           wxLogMessage(_("Gnuplot not found, using the default: %s"), wgnuplot);
         }
       else
         {
-          m_wxMaxima.m_gnuplotcommand = gnuplot;
+          m_session.m_gnuplotcommand = gnuplot;
           wxLogMessage(_("Gnuplot not found, using the default: %s"), gnuplot);
         }
 #endif
     } else {
-      wxLogMessage(_("Gnuplot found at: %s"), m_wxMaxima.m_gnuplotcommand);
+      wxLogMessage(_("Gnuplot found at: %s"), m_session.m_gnuplotcommand);
 #ifdef __WINDOWS__
-      wxLogMessage(_("Gnuplot (command line) found at: %s"), m_wxMaxima.m_gnuplotcommand_commandline);
+      wxLogMessage(_("Gnuplot (command line) found at: %s"), m_session.m_gnuplotcommand_commandline);
 #endif
     }
   }
-  if (m_wxMaxima.m_gnuplotcommand.Contains(" ") && (!m_wxMaxima.m_gnuplotcommand.StartsWith("\"")) &&
-      (!m_wxMaxima.m_gnuplotcommand.StartsWith("\'")))
-    m_wxMaxima.m_gnuplotcommand = "\"" + m_wxMaxima.m_gnuplotcommand + "\"";
+  if (m_session.m_gnuplotcommand.Contains(" ") && (!m_session.m_gnuplotcommand.StartsWith("\"")) &&
+      (!m_session.m_gnuplotcommand.StartsWith("\'")))
+    m_session.m_gnuplotcommand = "\"" + m_session.m_gnuplotcommand + "\"";
   // Rendering a plot for the LaTeX export needs no window.
 #ifdef __WINDOWS__
-  if (!m_wxMaxima.m_gnuplotcommand_commandline.IsEmpty())
-    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand_commandline);
+  if (!m_session.m_gnuplotcommand_commandline.IsEmpty())
+    m_wxMaxima.m_configuration.GnuplotCommand(m_session.m_gnuplotcommand_commandline);
   else
 #endif
-    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand);
+    m_wxMaxima.m_configuration.GnuplotCommand(m_session.m_gnuplotcommand);
 }
 

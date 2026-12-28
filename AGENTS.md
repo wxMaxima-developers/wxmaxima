@@ -1092,11 +1092,23 @@ a local TCP socket.
   `WxMaximaManualAnchors::Keywords()`; `test_WxMaximaManualAnchors` fails if the
   two disagree -- in both directions since 2026-12: `wxworksheettopdf` had an
   anchor but no keyword, so the context menu offered no "Help on" for it --
-  and also checks the committed English `info/wxmaxima.html`
-  (shipped to builds without pandoc), so regenerate that with the pandoc
-  command in `info/CMakeLists.txt`. Keywords Maxima's manual already documents
+  also in every translated `info/wxmaxima.<lang>.md`, which only
+  get the new paragraph at the next translation refresh. So, as the one
+  exception to never editing a translated manual, add just the
+  `<div id="keyword"></div>` line and a blank line to each of them at the
+  matching place: that is what po4a writes for that paragraph anyway, so
+  the refresh leaves it as it is (done so for `wxoutputtofile`). It also
+  checks the committed English `info/wxmaxima.html` (shipped to builds
+  without pandoc), which lags behind the manual: regenerating it all brings
+  in a thousand lines of unrelated drift, so copy just the new section from
+  the build's `info/wxmaxima.html`, renaming its `cbN` code-block ids. Keywords Maxima's manual already documents
   (including `MaximaManual::AnchorAliasses()`, e.g. `wxdraw2d`) stay out of the
   list: Maxima's description of the wrapped command explains the arguments.
+  **The test also wants the anchor in every translated `info/wxmaxima.<lang>.md`**,
+  which only the weekly po4a job writes. So a new keyword has to add, by
+  hand, exactly what po4a will produce there: the anchor and the new English
+  paragraphs, at the same place (wxcolor/wxremcolor did this, 2026-12). The
+  next weekly run then only rewraps them.
 - **SVG goes through `wxBitmapBundle::FromSVG()`, and its `GetBitmap()`
   sets a scale factor.** The vendored nanoSVG copy is gone (2026-10). A
   bundle's `GetBitmap(size)` returns a bitmap whose scale factor is
@@ -1919,10 +1931,13 @@ tried without rebuilding.
   because a plain 3-way git merge does not understand PO-file semantics and
   `msgfmt --statistics` counts cannot tell "reverted to worse text" from
   "line wrapping changed." Compare msgid+msgctxt-keyed, not by line diff.
-  `check_translations_not_wiped.py` does exactly that against `origin/main`
-  on every push (wired into `compile_ubuntu.yml` as its own fast,
-  standalone job, no build dependencies) and fails loudly if any
-  translation would go from non-empty to empty. It catches only "translated
+  `check_translations_not_wiped.py` does exactly that on every push (wired
+  into `compile_ubuntu.yml` as its own fast, standalone job, no build
+  dependencies) and fails loudly if any translation would go from non-empty
+  to empty. **It compares with the branch's merge base with `main`, not with
+  `main` itself**: the weekly refresh below commits to `main` directly, and
+  until 2026-12 every branch cut before a refresh went red there ("55
+  strings would disappear from wxMaxima.pot") without touching a catalogue. It catches only "translated
   text disappeared entirely," not "translation is now provably worse."
   **It only compares msgids the current `wxMaxima.pot` still contains.** A
   string deleted or reworded in the source leaves the template, and

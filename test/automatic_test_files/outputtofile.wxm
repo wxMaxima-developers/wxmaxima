@@ -1,0 +1,12 @@
+/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/
+/* [ Created with wxMaxima version 26.12.2-dev ] [ escaping: word joiner ] */
+/* [wxMaxima: input   start ] */
+integrate(1/(1+x^3), x);
+wxoutputtofile("outputtofile_out.svg")$
+wxoutputtofile("outputtofile_out.png", scale=2)$
+wxoutputtofile("outputtofile_nolabels.svg", showlabels=false)$
+/* [wxMaxima: input   end   ] */
+/* [wxMaxima: input   start ] */
+wxdraw2d(explicit(sin(x), x, 0, 6))$
+wxoutputtofile("outputtofile_plot.pdf")$
+/* [wxMaxima: input   end   ] */

@@ -278,8 +278,6 @@ protected:
   std::vector<wxAcceleratorEntry> m_extraAccelerators;
   //! The (opt-in, off by default) MCP server -- see ReconcileMcpServer().
   std::unique_ptr<McpServer> m_mcpServer;
-  //! The last name GetTempAutosavefileName() has returned.
-  wxString m_tempfileName;
   //! Issued if a notification is closed.
   void OnNotificationClose(wxCommandEvent WXUNUSED(&event));
   //! The status bar
@@ -382,6 +380,15 @@ protected:
   WorksheetSession &Session() {return *m_session;}
   //! The session of this window's worksheet (GH #2883, see WorksheetSession)
   const WorksheetSession &Session() const {return *m_session;}
+  /*! The session of the worksheet the user is looking at
+
+    What a command meant for "this worksheet" (Interrupt, Evaluate, ...)
+    has to act on. Today a window has exactly one worksheet, so this is
+    Session(); once a window can hold several (tabs, GH #2883) it is the
+    one in front, while Session() call sites still name a session of their
+    own. Look it up when the command arrives, never keep the result.
+  */
+  WorksheetSession &CurrentSession() {return *m_session;}
 private:
   //! The names our dockable sidebars are identified with in the config
   std::unordered_map<int, wxString> m_sidebarNames;

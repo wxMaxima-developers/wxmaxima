@@ -368,18 +368,15 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
                    const wxPoint pos, const wxSize size)
   : wxMaximaFrame(parent, id, title, pos, size,
                   wxDEFAULT_FRAME_STYLE),
-    m_gnuplotcommand(wxS("gnuplot")),
-    m_parser(&m_configuration),
-    m_menuCommands(*this, *m_session),
-    m_responseReader(*this, *m_session),
-    m_processManager(*this, *m_session), m_evaluator(*this, *m_session),
-    m_fileIO(*this),
-    m_outputAppender(*this, *m_session) {
+    m_menuCommands(*this),
+    m_fileIO(*this) {
+  // Before anything else: from here on everything may use them.
+  m_session->CreateHelpers(*this, &m_configuration);
 #if wxUSE_ON_FATAL_EXCEPTION && wxUSE_CRASHREPORT
   wxHandleFatalExceptions();
   wxLogMessage(_("Will try to generate a stack backtrace, if the program ever crashes"));
 #endif
-  m_processManager.GnuplotCommandName(wxS("gnuplot"));
+  m_session->m_processManager->GnuplotCommandName(wxS("gnuplot"));
 
 
 
@@ -396,8 +393,6 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   // If maxima fails to come up directly on startup of wxMaxima there is no need
   // to retry.
   m_session->m_CWD.Clear();
-  m_gnuplot_process_id = wxWindow::NewControlId();
-  m_maxima_process_id = wxWindow::NewControlId();
   config->Read(wxS("lastPath"), &m_lastPath);
   m_session->m_lastPrompt.Clear();
 
@@ -411,19 +406,22 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
 
   m_oldFindString.Clear();
   m_findData.LoadFromConfig();
+  // The timers have no owner, so each sends its wxEVT_TIMER to itself: no
+  // timer ids that would have to stay unique in this window once it holds
+  // several worksheets (GH #2883).
   if(GetWorksheet())
-    GetWorksheet()->KeyboardInactiveTimer().SetOwner(this,
-                                                     KEYBOARD_INACTIVITY_TIMER_ID);
-  m_maximaStdoutPollTimer.SetOwner(this, MAXIMA_STDOUT_POLL_ID);
-  m_maximaConnectWatchdogTimer.SetOwner(this, MAXIMA_CONNECT_WATCHDOG_ID);
-
-  m_autoSaveTimer.SetOwner(this, AUTO_SAVE_TIMER_ID);
+    GetWorksheet()->KeyboardInactiveTimer().Bind(
+      wxEVT_TIMER, [this](wxTimerEvent &) { OnAutoSaveTimer(); });
+  m_session->m_maximaStdoutPollTimer.Bind(
+    wxEVT_TIMER, [this](wxTimerEvent &) { OnMaximaStdoutPoll(); });
+  m_session->m_maximaConnectWatchdogTimer.Bind(
+    wxEVT_TIMER, [this](wxTimerEvent &) { OnMaximaConnectWatchdog(); });
+  m_session->m_autoSaveTimer.Bind(
+    wxEVT_TIMER, [this](wxTimerEvent &) { OnAutoSaveTimer(); });
   // Window size/position persistence is handled by wxPersistenceManager
   // (RegisterAndRestore in the constructor); the old EVT_SIZE/EVT_MOVE/
   // EVT_MAXIMIZE handlers only wrote "MainWindowPos/*" config keys nothing
   // ever read - on every resize/move event.
-
-  Bind(wxEVT_TIMER, &wxMaxima::OnTimerEvent, this);
 
   if(m_wizard)
     {
@@ -477,7 +475,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   }
 #endif
 
-  m_fileToOpen = filename;
+  m_session->m_fileToOpen = filename;
   if (!initialWorksheetContents.IsEmpty()) {
     //  Convert the comment block to an array of lines
     // Blank lines count: they separate the paragraphs of a text cell.
@@ -493,7 +491,7 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   }
 
   wxm::startup::Mark(wxS("wxMaxima's own window set up"));
-  if (!m_processManager.StartMaxima())
+  if (!m_session->m_processManager->StartMaxima())
     StatusText(_("Starting Maxima process failed"));
   wxm::startup::Mark(wxS("Maxima process started"));
 
@@ -608,7 +606,11 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
 #ifdef __WXMSW__
   Bind(wxEVT_MENU, &MaximaCommandMenus::HelpMenu, &m_menuCommands, EventIDs::menu_register_wxmx_difftool);
 #endif
-  Bind(wxEVT_MENU, &MaximaProcessManager::Interrupt, &m_processManager, EventIDs::menu_interrupt_id);
+  // Interrupt and Evaluate act on the worksheet the user is looking at.
+  // They look the session up when the command arrives instead of being
+  // bound to one session's helper, so that they follow once a window can
+  // hold several worksheets (GH #2883).
+  Bind(wxEVT_MENU, &wxMaxima::OnInterruptCurrentSession, this, EventIDs::menu_interrupt_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, wxID_OPEN);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_batch_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_compare_files);
@@ -896,22 +898,32 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_emf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_as_rtf);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_copy_to_file);
-  Bind(wxEVT_TOOL, &MaximaProcessManager::Interrupt, &m_processManager, ToolBar::tb_interrupt);
+  Bind(wxEVT_TOOL, &wxMaxima::OnInterruptCurrentSession, this, ToolBar::tb_interrupt);
   Bind(wxEVT_TOOL, &wxMaxima::OnTextFormat, this, ToolBar::tb_bold, ToolBar::tb_textcolor);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_startStop);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_start);
   Bind(wxEVT_TOOL, &MaximaCommandMenus::FileMenu, &m_menuCommands, ToolBar::tb_animation_stop);
   Bind(wxEVT_TOOL, &wxMaxima::OnFollow, this, ToolBar::tb_follow);
-  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, &m_processManager);
+  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, m_session->m_processManager.get(),
+       m_session->m_serverSocketId);
   Bind(wxEVT_CLOSE_WINDOW, &wxMaxima::OnClose, this);
   Bind(wxEVT_QUERY_END_SESSION, &wxMaxima::OnClose, this);
   Bind(wxEVT_END_SESSION, &wxMaxima::OnClose, this);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, &m_processManager, m_maxima_process_id);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, &m_processManager, EventIDs::gnuplot_query_terminals_id);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, &m_processManager, m_gnuplot_process_id);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, &m_processManager, EventIDs::gnuplot_popout_check_id);
+  // The worksheet session's processes report their end under ids of the
+  // session's own (GH #2883). They keep the frame as their parent rather
+  // than being bound to directly: Detach() then cuts a process loose from
+  // the frame, so one that outlives the window can't call a handler that
+  // is gone.
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, m_session->m_processManager.get(),
+       m_session->m_maximaProcessId);
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, m_session->m_processManager.get(),
+       m_session->m_gnuplotQueryTerminalsId);
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, m_session->m_processManager.get(),
+       m_session->m_gnuplotProcessId);
+  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, m_session->m_processManager.get(),
+       m_session->m_gnuplotPopoutCheckId);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditInputMenu, &m_menuCommands, EventIDs::popid_edit);
-  Bind(wxEVT_MENU, &MaximaEvaluator::EvaluateEvent, &m_evaluator, EventIDs::menu_evaluate);
+  Bind(wxEVT_MENU, &wxMaxima::OnEvaluateCurrentSession, this, EventIDs::menu_evaluate);
   Bind(wxEVT_MENU, &wxMaxima::VarReadEvent, this, EventIDs::popid_var_newVar);
   Bind(wxEVT_MENU, &wxMaxima::VarAddAllEvent, this, EventIDs::popid_var_addAll);
   Bind(wxEVT_MENU, &MaximaCommandMenus::OnInsertMenu, &m_menuCommands, EventIDs::menu_add_comment);
@@ -1173,7 +1185,7 @@ void wxMaxima::OnNewDemoFiles(wxCommandEvent &WXUNUSED(event))
 
 
 void wxMaxima::StartAutoSaveTimer() {
-  m_autoSaveTimer.StartOnce(60000 * m_configuration.AutosaveMinutes());
+  m_session->m_autoSaveTimer.StartOnce(60000 * m_configuration.AutosaveMinutes());
 }
 
 // Kill a child process wxMaxima launched (a gnuplot process) if it is still
@@ -1219,12 +1231,12 @@ wxMaxima::~wxMaxima() {
   // The gnuplot processes wxMaxima started must not outlive it: kill any that
   // are still running (and sever the bond so a late event is not delivered to
   // the destroyed wxMaxima). See KillAndDetachProcess above.
-  KillAndDetachProcess(m_gnuplotTerminalQueryProcess);
-  KillAndDetachProcess(m_gnuplotPopoutCheckProcess);
-  KillAndDetachProcess(m_gnuplotProcess);
+  KillAndDetachProcess(m_session->m_gnuplotTerminalQueryProcess);
+  KillAndDetachProcess(m_session->m_gnuplotPopoutCheckProcess);
+  KillAndDetachProcess(m_session->m_gnuplotProcess);
 
   // Kill maxima
-  m_processManager.KillMaxima(false);
+  m_session->m_processManager->KillMaxima(false);
 
 
   // In debug mode: Create a file describing what we know about maxima commands
@@ -1300,7 +1312,7 @@ wxMaxima::~wxMaxima() {
     wxTheClipboard->Flush();
     wxTheClipboard->Close();
   }
-  if (m_fileSaved)
+  if (m_session->m_fileSaved)
     RemoveTempAutosavefile();
 
   // If the floating Find and Replace dialog is still open, the pane in it uses
@@ -1349,6 +1361,10 @@ wxMaxima::~wxMaxima() {
         wxm::OnlyHiddenWindowsRemain(this))
       wxTheApp->ExitMainLoop();
   }
+
+  // Last, as they went when they were wxMaxima's last members: they refer
+  // to this window, so they must not outlive it.
+  m_session->DestroyHelpers();
 }
 
 #if wxUSE_DRAG_AND_DROP
@@ -1590,12 +1606,12 @@ void wxMaxima::ExitAfterEval(bool exitaftereval) {
   // We just left batch mode (an error dropped us into interactive use), so now
   // it's worth fetching the autocompletion symbols / variable list and compiling
   // the manual anchors -- interactive-only conveniences we skipped while batching.
-  // (m_evaluator.AbortOnError() only calls this when we are NOT going to --exit-on-error, so
+  // (m_session->m_evaluator->AbortOnError() only calls this when we are NOT going to --exit-on-error, so
   // we really are becoming interactive here.)
   if (m_session->m_exitAfterEval && !exitaftereval) {
     // If we leave batch mode we want to have the autocompletion symbols
     // and the variable list.
-    m_evaluator.SendMaxima(wxS(":lisp-quiet (setf *wx-defer-queries* nil) ")
+    m_session->m_evaluator->SendMaxima(wxS(":lisp-quiet (setf *wx-defer-queries* nil) ")
                wxS("(wxPrint_autocompletesymbols) ")
                wxS("(wx-print-variables) ")
                wxS("(wx-print-gui-variables)\n"));
@@ -1697,16 +1713,16 @@ void wxMaxima::ShowTroubleshootingDialog() {
 #endif
   wxMathML wxmathml(&m_configuration);
   inputs.runner.setupCommand = wxmathml.GetCmd();
-  inputs.runner.gnuplotCommand = m_gnuplotcommand;
+  inputs.runner.gnuplotCommand = m_session->m_gnuplotcommand;
 #ifdef __WINDOWS__
   // wgnuplot opens a window of its own; the command-line gnuplot doesn't.
-  if (!m_gnuplotcommand_commandline.IsEmpty())
-    inputs.runner.gnuplotCommand = m_gnuplotcommand_commandline;
+  if (!m_session->m_gnuplotcommand_commandline.IsEmpty())
+    inputs.runner.gnuplotCommand = m_session->m_gnuplotcommand_commandline;
 #endif
   // Maxima names the gnuplot; a program that isn't one runs only if allowed.
   // Without a gnuplot the dialog reports the plot checks as failed.
   if (!inputs.runner.gnuplotCommand.IsEmpty() &&
-      !m_processManager.MayRunGnuplot(inputs.runner.gnuplotCommand))
+      !m_session->m_processManager->MayRunGnuplot(inputs.runner.gnuplotCommand))
     inputs.runner.gnuplotCommand.Clear();
   inputs.wxMaximaManual = wxMaximaManualLocation();
   if (GetWorksheet())
@@ -1989,15 +2005,15 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
                            m_commandsLeftInCurrentCell - 1);
       StatusText(statusLine, false);
     } else {
-      if (!m_fileToOpen.IsEmpty()) {
+      if (!m_session->m_fileToOpen.IsEmpty()) {
         // Clear the pending filename *before* opening it. m_fileIO.OpenFile() can pump
         // the event loop (Maxima startup, recalculation, …); if m_fileToOpen
         // were still set then, a re-entrant OnIdle would open the same file a
         // second time and the worksheet would show its contents twice. This was
         // visible on Windows when opening a .wxmx by double-clicking it.
-        const wxString fileToOpen = m_fileToOpen;
-        m_fileToOpen = wxEmptyString;
-        m_openInitialFileError = !m_fileIO.OpenFile(fileToOpen);
+        const wxString fileToOpen = m_session->m_fileToOpen;
+        m_session->m_fileToOpen = wxEmptyString;
+        m_session->m_openInitialFileError = !m_fileIO.OpenFile(fileToOpen);
         // A batch run whose input file won't open has nothing to do and should
         // report failure. (m_openInitialFileError is cleared again a few idle
         // cycles later, so the exit code has to be latched here.)
@@ -2011,21 +2027,21 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
         // document to inspect that only left an idle window nobody would
         // ever close (GH #2727: the corrupt_wxmx_smoke test hung on Debian
         // Sid, whose Maxima prints such a warning).
-        if (m_openInitialFileError && (m_session->m_exitAfterEval || !m_exportFiles.empty()))
+        if (m_session->m_openInitialFileError && (m_session->m_exitAfterEval || !m_exportFiles.empty()))
           wxm::ReportOnStderr(wxString::Format(_("Could not open %s (exit status %d)."),
                                                fileToOpen, static_cast<int>(EXIT_FILE_OPEN_FAILED)));
-        if (m_openInitialFileError && m_session->m_exitAfterEval) {
+        if (m_session->m_openInitialFileError && m_session->m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           GetWorksheet()->SetSaved(true);
-          m_fileSaved = true;
+          m_session->m_fileSaved = true;
           CallAfter([this]{Close(true);});
         }
         // Nor has an --export run: there is no document to export.
-        if (m_openInitialFileError && !m_exportFiles.empty() && !m_session->m_exitAfterEval) {
+        if (m_session->m_openInitialFileError && !m_exportFiles.empty() && !m_session->m_exitAfterEval) {
           m_exitCode = EXIT_FILE_OPEN_FAILED;
           m_exportsDone = true;
           GetWorksheet()->SetSaved(true);
-          m_fileSaved = true;
+          m_session->m_fileSaved = true;
           CallAfter([this]{Close(true);});
         }
         event.RequestMore();
@@ -2059,13 +2075,13 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
           EvaluationQueueLength(
                                 GetWorksheet()->GetEvaluationQueue().Size(),
                                 GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-          m_evaluator.TriggerEvaluation();
+          m_session->m_evaluator->TriggerEvaluation();
           event.RequestMore();
           return;
         } else {
           
           if (m_session->m_first) {
-            if (!m_openInitialFileError)
+            if (!m_session->m_openInitialFileError)
               StatusText(_("Welcome to wxMaxima"));
           } else {
             if (m_configuration.InLispMode())
@@ -2074,17 +2090,17 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
               StatusText(_("Maxima is ready for input."));
           }
         }
-        m_openInitialFileError = false;
+        m_session->m_openInitialFileError = false;
       }
     }
     
-    if (m_session->m_evalOnStartup && m_session->m_ready && (m_fileToOpen.IsEmpty())) {
+    if (m_session->m_evalOnStartup && m_session->m_ready && (m_session->m_fileToOpen.IsEmpty())) {
       wxLogMessage(_("Starting evaluation of the document"));
       m_session->m_evalOnStartup = false;
       EvaluationQueueLength(
                             GetWorksheet()->GetEvaluationQueue().Size(),
                             GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-      m_evaluator.TriggerEvaluation();
+      m_session->m_evaluator->TriggerEvaluation();
       event.RequestMore();
       return;    
     }
@@ -2133,7 +2149,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
 
   GetWorksheet()->AdjustSize();
     
-  if (!m_fastResponseTimer.IsRunning()) {
+  if (!m_session->m_fastResponseTimer.IsRunning()) {
     bool requestMore = GetWorksheet()->RecalculateIfNeeded(true);
     GetWorksheet()->ScrollToCellIfNeeded();
     GetWorksheet()->ScrollToCaretIfNeeded();
@@ -2222,7 +2238,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     return;
   }
 
-  if (m_ipc.DrainQueue()) {
+  if (m_session->m_ipc->DrainQueue()) {
     event.RequestMore();
     return;
   }
@@ -2241,7 +2257,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     m_performanceSidebar->UpdateContents();
 
   if (m_session->m_exitAfterEval && GetWorksheet()->GetEvaluationQueue().Empty() &&
-      m_fileToOpen.IsEmpty() && (!m_session->m_evalOnStartup))
+      m_session->m_fileToOpen.IsEmpty() && (!m_session->m_evalOnStartup))
     {
       // This -- not a merely transient evaluation-queue-empty moment, which
       // can recur mid-run (e.g. between an auto-answered question and the
@@ -2305,14 +2321,14 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
   // m_evalOnStartup only goes false once evaluation has been queued.
   if (!m_exportFiles.empty() && !m_exportsDone && !m_session->m_exitAfterEval &&
       m_session->m_client && !m_session->m_maximaBusy && !m_session->m_evalOnStartup &&
-      m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
+      m_session->m_fileToOpen.IsEmpty() && GetWorksheet()->GetEvaluationQueue().Empty()) {
     RunCommandLineExports();
     GetWorksheet()->SetSaved(true);
-    m_fileSaved = true;
+    m_session->m_fileSaved = true;
     CallAfter([this]{Close(true);});
   }
   if (!m_screenshotFile.IsEmpty() && !m_screenshotStarted && m_session->m_client &&
-      !m_session->m_evalOnStartup && m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
+      !m_session->m_evalOnStartup && m_session->m_fileToOpen.IsEmpty() && ScreenshotSceneIdle())
     StartScreenshot();
 
   // If we reach this point wxMaxima truly is idle
@@ -2525,7 +2541,7 @@ void wxMaxima::TakeScreenshot(wxWindow *window, wxDialog *dialog) {
   // A screenshot changes nothing the user would want saved: close without
   // asking whether to save the evaluated scene.
   GetWorksheet()->SetSaved(true);
-  m_fileSaved = true;
+  m_session->m_fileSaved = true;
   CallAfter([this]{Close(true);});
 }
 
@@ -2549,7 +2565,7 @@ void wxMaxima::RecordAnimation(wxWindow *window) {
     m_screenshotScene.animation.value(),
     [this, window] { return CaptureScreenshot(window); },
     [this] { return ScreenshotSceneIdle(); },
-    [this](bool hold) { m_processManager.HoldItems(hold); },
+    [this](bool hold) { m_session->m_processManager->HoldItems(hold); },
     [this](std::vector<wxm::ApngFrame> frames) {
       // Not from inside the recorder's own timer event: it is destroyed here.
       CallAfter([this, frames = std::move(frames)]() mutable {
@@ -2589,7 +2605,7 @@ void wxMaxima::SaveAnimation(std::vector<wxm::ApngFrame> frames) {
     m_exitCode = EXIT_SCREENSHOT_FAILED;
   }
   GetWorksheet()->SetSaved(true);
-  m_fileSaved = true;
+  m_session->m_fileSaved = true;
   CallAfter([this]{Close(true);});
 }
 
@@ -2636,7 +2652,7 @@ void wxMaxima::MenuCommand(const wxString &cmd) {
   GetWorksheet()->OpenHCaret(cmd);
   GetWorksheet()->AddCellToEvaluationQueue(
                                         GetWorksheet()->GetActiveCell()->GetGroup());
-  m_evaluator.TriggerEvaluation();
+  m_session->m_evaluator->TriggerEvaluation();
   GetWorksheet()->RequestRedraw();
 }
 
@@ -2669,7 +2685,7 @@ void wxMaxima::ExportWorksheetToHtml(const wxString &filename,
   const Configuration::htmlExportFormat fmt =
     HtmlFlavorFromString(flavor, &known);
   if (!known)
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(
         _("wxworksheettohtml: unknown flavor \"%s\"; using native MathML. "
           "Known flavors: mathml, mathjax, svg, bitmap."),
@@ -2696,7 +2712,7 @@ void wxMaxima::ExportWorksheetToHtml(const wxString &filename,
     StatusText(wxString::Format(_("Exported the worksheet to %s"), filename));
   } else {
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxworksheettohtml: could not write \"%s\"."),
                        filename),
       MC_TYPE_ERROR);
@@ -2708,7 +2724,7 @@ void wxMaxima::ExportWorksheetToPdf(const wxString &filename,
   if (!GetWorksheet())
     return;
   if (!PdfExport::Available()) {
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       _("wxworksheettopdf: this wxMaxima was built without the PDF export."),
       MC_TYPE_ERROR);
     return;
@@ -2720,10 +2736,55 @@ void wxMaxima::ExportWorksheetToPdf(const wxString &filename,
     StatusText(wxString::Format(_("Exported the worksheet to %s"), filename));
   } else {
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxworksheettopdf: could not write \"%s\"."), filename),
       MC_TYPE_ERROR);
   }
+}
+
+void wxMaxima::ExportCellOutputToFile(const wxString &filename,
+                                      double scale, bool labels) {
+  Worksheet *const worksheet = GetWorksheet();
+  if (!worksheet)
+    return;
+  // The cell whose command asked for it: Maxima sends the request after
+  // the output of everything that ran before it, and items are handled in
+  // the order they arrive, so that output is in the cell by now.
+  GroupCell *const group = worksheet->GetInsertGroup();
+  StatusExportStart();
+  const auto result = worksheet->ExportOutputToFile(group, filename, scale,
+                                                      labels);
+  switch (result) {
+  case WorksheetExport::OutputFileResult::ok:
+    StatusExportFinished();
+    StatusText(wxString::Format(_("Wrote the output to %s"), filename));
+    return;
+  case WorksheetExport::OutputFileResult::noOutput:
+    StatusExportFailed();
+    m_session->m_outputAppender->DoRawConsoleAppend(
+      _("wxoutputtofile: this cell has no output yet. Its output so far is "
+        "what is written: put wxoutputtofile() after the commands whose "
+        "results it should contain, and end those with \";\", not \"$\"."),
+      MC_TYPE_WARNING);
+    return;
+  case WorksheetExport::OutputFileResult::unknownFormat:
+    StatusExportFailed();
+    m_session->m_outputAppender->DoRawConsoleAppend(
+      wxString::Format(
+        _("wxoutputtofile: can't tell the format of \"%s\" from its "
+          "extension. Known extensions: %s."),
+        filename, WorksheetExport::OutputFileExtensions()),
+      MC_TYPE_ERROR);
+    break;
+  case WorksheetExport::OutputFileResult::failed:
+    StatusExportFailed();
+    m_session->m_outputAppender->DoRawConsoleAppend(
+      wxString::Format(_("wxoutputtofile: could not write \"%s\"."),
+                       filename),
+      MC_TYPE_ERROR);
+    break;
+  }
+  m_session->m_evaluator->AbortOnError();
 }
 
 void wxMaxima::ExportWorksheetToTex(const wxString &filename,
@@ -2761,7 +2822,7 @@ void wxMaxima::ExportWorksheetToTex(const wxString &filename,
     StatusText(wxString::Format(_("Exported the worksheet to %s"), filename));
   } else {
     StatusExportFailed();
-    m_outputAppender.DoRawConsoleAppend(
+    m_session->m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("wxworksheettotex: could not write \"%s\"."), filename),
       MC_TYPE_ERROR);
   }
@@ -2813,7 +2874,7 @@ void wxMaxima::UpdateMenus() {
   m_MenuBar->Check(EventIDs::menu_page_view, GetWorksheet()->PageView());
   m_MenuBar->EnableItem(wxID_UNDO, GetWorksheet()->CanUndo());
   m_MenuBar->EnableItem(wxID_REDO, GetWorksheet()->CanRedo());
-  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, m_session->m_pid > 0);
+  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, CurrentSession().m_pid > 0);
   m_MenuBar->EnableItem(EventIDs::popid_comment_selection,
                         GetWorksheet()->GetActiveCell() &&
                         GetWorksheet()->GetActiveCell()->SelectionActive());
@@ -2826,7 +2887,7 @@ void wxMaxima::UpdateMenus() {
                         GetWorksheet()->GetHCaret());
 
   m_MenuBar->EnableItem(EventIDs::menu_jumptoerror, !GetWorksheet()->GetErrorList().Empty());
-  m_MenuBar->EnableItem(wxID_SAVE, (!m_fileSaved));
+  m_MenuBar->EnableItem(wxID_SAVE, (!m_session->m_fileSaved));
 
   for(const auto &pane: GetSidebarNames())
     if(m_MenuBar->FindItem(pane.first) != nullptr)
@@ -2865,7 +2926,7 @@ void wxMaxima::UpdateToolBar() {
   GetWorksheet()->m_mainToolBar->CanRedo(GetWorksheet()->CanRedo());
   GetWorksheet()->m_mainToolBar->CanCopy(GetWorksheet()->CanCopy());
   GetWorksheet()->m_mainToolBar->CanCut(GetWorksheet()->CanCut());
-  GetWorksheet()->m_mainToolBar->CanSave((!m_fileSaved));
+  GetWorksheet()->m_mainToolBar->CanSave((!m_session->m_fileSaved));
   GetWorksheet()->m_mainToolBar->CanPrint(GetWorksheet()->GetTree() != nullptr);
   GetWorksheet()->m_mainToolBar->CanEvalTillHere(
                                               (GetWorksheet()->GetTree() != nullptr) && (GetWorksheet()->CanPaste()) &&
@@ -3111,103 +3172,98 @@ double wxMaxima::GetMaximaCPUPercentage() {
   return retval;
 }
 
-void wxMaxima::OnTimerEvent(wxTimerEvent &event) {
-  switch (event.GetId()) {
-  case MAXIMA_STDOUT_POLL_ID:
-    m_responseReader.ReadStdErr();
+void wxMaxima::OnMaximaStdoutPoll() {
+  m_session->m_responseReader->ReadStdErr();
 
-    if (m_session->m_maximaProcess != nullptr) {
-      // The atexit() of maxima informs us if the process dies. But it sometimes
-      // doesn't do so if it dies due to an out of memory => Periodically check
-      // if it really lives.
-      if (!wxProcess::Exists(m_session->m_maximaProcess->GetPid())) {
+  if (m_session->m_maximaProcess != nullptr) {
+    // The atexit() of maxima informs us if the process dies. But it sometimes
+    // doesn't do so if it dies due to an out of memory => Periodically check
+    // if it really lives.
+    if (!wxProcess::Exists(m_session->m_maximaProcess->GetPid())) {
 //        OnMaximaClose();
-      }
-
-      double cpuPercentage = GetMaximaCPUPercentage();
-      m_statusBar->SetMaximaCPUPercentage(cpuPercentage);
-
-      // Keep polling while sbcl is stopped in LDB: it uses ~0 CPU waiting on
-      // stdin, so without m_inLDB the poll would stop and we would miss LDB's
-      // prompt and command output.
-      if ((m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) &&
-          ((cpuPercentage > 0) || (m_session->m_maximaBusy) || (m_session->m_inLDB)))
-        m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
     }
 
-    break;
-  case MAXIMA_CONNECT_WATCHDOG_ID: {
-    bool connected = m_session->m_client && m_session->m_client->IsConnected();
-    bool processAlive =
-      (m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) && wxProcess::Exists(m_session->m_pid);
-    if ((!connected) && processAlive && (!m_session->m_maximaConnectWatchdogWarningShown)) {
-      m_session->m_maximaConnectWatchdogWarningShown = true;
-      wxLogMessage(_("Maxima's process is running, but hasn't connected "
-                     "back to wxMaxima within 5 seconds."));
-      wxString command = GetCommand(false);
-      // Deferred: this timer can fire while a restart triggered from within
-      // another event handler is still in flight; no modal dialogs directly
-      // inside event handlers (see the similar CallAfter()s in
-      // MaximaProcessManager.cpp/StartMaxima()).
-      CallAfter([command = std::move(command)] {
-#if defined(__WXOSX__)
-        LoggingMessageBox(
-          wxString::Format(
-            _("Maxima has started, but hasn't connected to wxMaxima yet.\n"
-              "\n"
-              "On macOS this can happen if Gatekeeper has quarantined the "
-              "Maxima binary -- common if it wasn't installed via a signed "
-              "installer (e.g. via Homebrew): the process starts, but "
-              "macOS silently prevents it from actually running instead "
-              "of showing a security prompt, since a background process "
-              "spawned by wxMaxima can never answer one.\n"
-              "\n"
-              "Try running Maxima once directly from a Terminal:\n"
-              "\n"
-              "%s\n"
-              "\n"
-              "If macOS shows a security prompt there, allow it. "
-              "Otherwise you can remove the quarantine flag directly "
-              "with:\n"
-              "\n"
-              "xattr -d com.apple.quarantine %s\n"
-              "\n"
-              "Then restart wxMaxima. wxMaxima will keep waiting and "
-              "periodically retry in the meantime."),
-            command, command),
-          _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
-#else
-        LoggingMessageBox(
-          wxString::Format(
-            _("Maxima has started, but hasn't connected to wxMaxima "
-              "within 5 seconds.\n"
-              "\n"
-              "wxMaxima will keep waiting and periodically retry. If this "
-              "doesn't resolve itself, check the debug messages sidebar "
-              "(View > Show Debug Messages) for more detail, or check "
-              "whether an antivirus or firewall program is blocking the "
-              "connection -- wxMaxima and Maxima talk to each other over a "
-              "local (loopback) network socket on this same machine, but "
-              "some overeager security software blocks that kind of "
-              "inter-process communication too, not just traffic that "
-              "actually leaves the computer.\n"
-              "\n"
-              "Command: %s"),
-            command),
-          _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
-#endif
-      });
-    }
-    break;
+    double cpuPercentage = GetMaximaCPUPercentage();
+    m_statusBar->SetMaximaCPUPercentage(cpuPercentage);
+
+    // Keep polling while sbcl is stopped in LDB: it uses ~0 CPU waiting on
+    // stdin, so without m_inLDB the poll would stop and we would miss LDB's
+    // prompt and command output.
+    if ((m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) &&
+        ((cpuPercentage > 0) || (m_session->m_maximaBusy) || (m_session->m_inLDB)))
+      m_session->m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
   }
-  case KEYBOARD_INACTIVITY_TIMER_ID:
-  case AUTO_SAVE_TIMER_ID:
-    if ((!GetWorksheet()->KeyboardInactiveTimer().IsRunning()) &&
-        (!m_autoSaveTimer.IsRunning())) {
-      m_fileIO.AutoSave();
-      StartAutoSaveTimer();
-    }
-    break;
+}
+
+void wxMaxima::OnMaximaConnectWatchdog() {
+  bool connected = m_session->m_client && m_session->m_client->IsConnected();
+  bool processAlive =
+    (m_session->m_maximaProcess != nullptr) && (m_session->m_pid > 0) && wxProcess::Exists(m_session->m_pid);
+  if ((!connected) && processAlive && (!m_session->m_maximaConnectWatchdogWarningShown)) {
+    m_session->m_maximaConnectWatchdogWarningShown = true;
+    wxLogMessage(_("Maxima's process is running, but hasn't connected "
+                   "back to wxMaxima within 5 seconds."));
+    wxString command = GetCommand(false);
+    // Deferred: this timer can fire while a restart triggered from within
+    // another event handler is still in flight; no modal dialogs directly
+    // inside event handlers (see the similar CallAfter()s in
+    // MaximaProcessManager.cpp/StartMaxima()).
+    CallAfter([command = std::move(command)] {
+#if defined(__WXOSX__)
+      LoggingMessageBox(
+        wxString::Format(
+          _("Maxima has started, but hasn't connected to wxMaxima yet.\n"
+            "\n"
+            "On macOS this can happen if Gatekeeper has quarantined the "
+            "Maxima binary -- common if it wasn't installed via a signed "
+            "installer (e.g. via Homebrew): the process starts, but "
+            "macOS silently prevents it from actually running instead "
+            "of showing a security prompt, since a background process "
+            "spawned by wxMaxima can never answer one.\n"
+            "\n"
+            "Try running Maxima once directly from a Terminal:\n"
+            "\n"
+            "%s\n"
+            "\n"
+            "If macOS shows a security prompt there, allow it. "
+            "Otherwise you can remove the quarantine flag directly "
+            "with:\n"
+            "\n"
+            "xattr -d com.apple.quarantine %s\n"
+            "\n"
+            "Then restart wxMaxima. wxMaxima will keep waiting and "
+            "periodically retry in the meantime."),
+          command, command),
+        _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
+#else
+      LoggingMessageBox(
+        wxString::Format(
+          _("Maxima has started, but hasn't connected to wxMaxima "
+            "within 5 seconds.\n"
+            "\n"
+            "wxMaxima will keep waiting and periodically retry. If this "
+            "doesn't resolve itself, check the debug messages sidebar "
+            "(View > Show Debug Messages) for more detail, or check "
+            "whether an antivirus or firewall program is blocking the "
+            "connection -- wxMaxima and Maxima talk to each other over a "
+            "local (loopback) network socket on this same machine, but "
+            "some overeager security software blocks that kind of "
+            "inter-process communication too, not just traffic that "
+            "actually leaves the computer.\n"
+            "\n"
+            "Command: %s"),
+          command),
+        _("Maxima isn't connecting"), wxOK | wxICON_INFORMATION);
+#endif
+    });
+  }
+}
+
+void wxMaxima::OnAutoSaveTimer() {
+  if ((!GetWorksheet()->KeyboardInactiveTimer().IsRunning()) &&
+      (!m_session->m_autoSaveTimer.IsRunning())) {
+    m_fileIO.AutoSave();
+    StartAutoSaveTimer();
   }
 }
 
@@ -3618,7 +3674,7 @@ void wxMaxima::OnUnsavedDocument(wxCommandEvent &event) {
 
   if (wxFileExists(file)) {
     m_fileIO.OpenWXMXFile(file, GetWorksheet(), true);
-    m_tempfileName = std::move(file);
+    m_session->m_tempfileName = std::move(file);
     GetWorksheet()->SetCurrentFile(wxEmptyString);
     GetWorksheet()->SetSaved(false);
   } else
@@ -3638,7 +3694,7 @@ bool wxMaxima::SaveNecessary() {
   if (GetWorksheet()->GetCurrentFile().IsEmpty())
     return true;
 
-  return !m_fileSaved;
+  return !m_session->m_fileSaved;
 }
 
 
@@ -3648,13 +3704,13 @@ void wxMaxima::VarAddAllEvent(wxCommandEvent &WXUNUSED(event)) {
       (GetWorksheet()->QuestionPending()))
     m_session->m_configCommands += command;
   else
-    m_evaluator.SendMaxima(std::move(command));
+    m_session->m_evaluator->SendMaxima(std::move(command));
 }
 
 void wxMaxima::VarReadEvent(wxCommandEvent &WXUNUSED(event)) {
   if(m_variablesPane)
     m_session->m_varNamesToQuery = m_variablesPane->GetEscapedVarnames();
-  m_evaluator.QueryVariableValue();
+  m_session->m_evaluator->QueryVariableValue();
 }
 
 //! Handle the evaluation event
@@ -3782,10 +3838,10 @@ void wxMaxima::ResetTitle(bool saved, bool force) {
                     wxMaximaOperatingSystemDescription());
 #endif
   SetRepresentedFilename(GetWorksheet()->GetCurrentFile());
-  OSXSetModified((saved != m_fileSaved) || (force));
+  OSXSetModified((saved != m_session->m_fileSaved) || (force));
 
-  if ((saved != m_fileSaved) || (force)) {
-    m_fileSaved = saved;
+  if ((saved != m_session->m_fileSaved) || (force)) {
+    m_session->m_fileSaved = saved;
     if (GetWorksheet()->GetCurrentFile().Length() == 0) {
 #ifndef __WXOSX__
       if (saved)
@@ -3798,7 +3854,7 @@ void wxMaxima::ResetTitle(bool saved, bool force) {
       wxFileName::SplitPath(GetWorksheet()->GetCurrentFile(), nullptr, nullptr, &name,
                             &ext);
 #ifndef __WXOSX__
-      if (m_fileSaved)
+      if (m_session->m_fileSaved)
         SetTitle(TitlePreambleSep +
                  wxS(" [ ") + name + wxS(".") + ext + wxS(" ]"));
       else
@@ -4313,3 +4369,11 @@ void MyApp::ShowLogWindow(bool show) {
     m_logWindow->Show(show);
 }
 std::unique_ptr<wxLogChain> MyApp::m_logChain;
+
+void wxMaxima::OnInterruptCurrentSession(wxCommandEvent &event) {
+  CurrentSession().m_processManager->Interrupt(event);
+}
+
+void wxMaxima::OnEvaluateCurrentSession(wxCommandEvent &event) {
+  CurrentSession().m_evaluator->EvaluateEvent(event);
+}

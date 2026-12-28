@@ -99,6 +99,10 @@ if(PANDOC)
 	function(generate_wxmaxima_documentation_html FILEBASENAME)
 		add_custom_command(
 			OUTPUT ${FILEBASENAME}.html
+			# The .md is written at configure time (a copy, or po4a's
+			# translation): without naming it, a changed manual never
+			# reached the html once it had been built.
+			DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.md" "${CMAKE_CURRENT_SOURCE_DIR}/header.html"
 			COMMAND ${PANDOC} ${FILEBASENAME}.md -t html5 "--include-in-header=${CMAKE_CURRENT_SOURCE_DIR}/header.html" -o ${FILEBASENAME}.html --number-sections --table-of-contents --standalone --css=wxmaxima.css --metadata title="WxMaxima"
 			COMMAND ${REMOVE_HTML5SHIV}
 			COMMENT "Generating ${FILEBASENAME}.html")
@@ -153,6 +157,7 @@ if(PANDOC)
 		# literal ` reaches the LaTeX: an unpaired backtick in the manual.
 		add_custom_command(
 			OUTPUT ${FILEBASENAME}.pdf
+			DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.md"
 			COMMAND ${PANDOC} ${FILEBASENAME}.md -t latex-smart -o ${FILEBASENAME}.pdf -M lang=${PDFLANG} -V 'mainfont:NotoSerif-Regular.ttf' -V 'sansfont:NotoSans-Regular.ttf' -V 'monofont:NotoSansMono-Regular.ttf' -V 'mathfont:NotoSansMath-Regular.ttf' ${CJK_ARGS} --number-sections --table-of-contents --standalone --metadata title="wxMaxima" --pdf-engine=${WXMAXIMA_LATEX_COMMAND}
 			COMMENT "Generating ${FILEBASENAME}.pdf")
 		add_custom_target(build_${FILEBASENAME}.pdf DEPENDS ${FILEBASENAME}.pdf)
@@ -164,6 +169,7 @@ if(PANDOC)
 	function(generate_wxmaxima_documentation_epub FILEBASENAME)
 		add_custom_command(
 			OUTPUT ${FILEBASENAME}.epub
+			DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${FILEBASENAME}.md"
 			COMMAND ${PANDOC} ${FILEBASENAME}.md -t epub -o ${FILEBASENAME}.epub --number-sections --table-of-contents --standalone --css=wxmaxima.css --metadata title="wxMaxima"
 			COMMENT "Generating ${FILEBASENAME}.epub")
 		add_custom_target(build_${FILEBASENAME}.epub DEPENDS ${FILEBASENAME}.epub)

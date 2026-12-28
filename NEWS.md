@@ -1,9 +1,31 @@
 # Current development version
 
+- Building again after editing the manual now regenerates its HTML, PDF
+  and EPUB versions; they used to stay as first built.
+- New: `wxoutputtofile("file.svg")` writes the output of the cell it runs
+  in into a file -- a formula or a plot as PNG, JPEG, BMP, XPM, SVG, EMF
+  (on Windows) or PDF, chosen by the file's extension, with an optional
+  `scale`. What Maxima can't do on its own: making a picture of its
+  results for a paper or a presentation from within the worksheet.
+  `showlabels=false` leaves out the `(%o1)` labels.
+
+- The manual points to Michel Gosse's TeXstudio macros, which run
+  Maxima from inside a LaTeX document.
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
 - The right-click menu offers "Help on" for `wxworksheettopdf()` and
   `wxplot_usesvg`, too.
+- New commands `wxcolor(expr, color)` and `wxremcolor(expr)`: like `box()`
+  and `rembox()`, but `wxcolor()` draws an expression in a colour instead of
+  framing it, and `wxremcolor()` takes the colours off again.
+- New command `wxtooltip(expr, text)`: returns `expr` unchanged and gives
+  the output of its command a tooltip showing `text`. The tooltip is a
+  one-off: `%` and later calculations see the plain expression.
+- `wxcolor(expr, color, once=true)` colours an expression for one display
+  only: afterwards `%` and the output label hold it without that colour.
+- The LuaLaTeX export tests no longer all fail with TeX Live 2025, whose
+  LuaTeX refuses to let luaotfload write its font cache into the build
+  directory unless that directory is TEXMFVAR (GH #2806).
 
 # 26.12.2
 

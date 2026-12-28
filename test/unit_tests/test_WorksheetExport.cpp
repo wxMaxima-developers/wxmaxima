@@ -60,6 +60,7 @@
 #include <wx/zipstrm.h>
 #include <wx/zstream.h>
 
+#include "cells/LabelCell.h"
 #include "Configuration.h"
 #include "Image.h"
 #include "MathParser.h"
@@ -68,6 +69,7 @@
 #include "AttachmentSource.h"
 #include "worksheet/Worksheet.h"
 #include "worksheet/WorksheetExport.h"
+#include "graphical_io/PDFout.h"
 #include "cells/GroupCell.h"
 #include "cells/AnimationCell.h"
 #include <wx/base64.h>
@@ -1240,6 +1242,199 @@ SCENARIO("Per-cell output export writes one image file per selected output") {
   }
 
   g_ws->ClearSelection();
+}
+
+SCENARIO("wxoutputtofile() picks the format by the file's extension") {
+  using WorksheetExport::OutputFileFormat;
+  using WorksheetExport::OutputFileFormatFor;
+  REQUIRE(OutputFileFormatFor(wxS("a.png")) == OutputFileFormat::png);
+  REQUIRE(OutputFileFormatFor(wxS("/x/a.PNG")) == OutputFileFormat::png);
+  REQUIRE(OutputFileFormatFor(wxS("a.jpg")) == OutputFileFormat::jpeg);
+  REQUIRE(OutputFileFormatFor(wxS("a.JPEG")) == OutputFileFormat::jpeg);
+  REQUIRE(OutputFileFormatFor(wxS("a.bmp")) == OutputFileFormat::bmp);
+  REQUIRE(OutputFileFormatFor(wxS("a.xpm")) == OutputFileFormat::xpm);
+  REQUIRE(OutputFileFormatFor(wxS("a.svg")) == OutputFileFormat::svg);
+  REQUIRE(OutputFileFormatFor(wxS("a.pdf")) ==
+          (Pdfout::Available() ? OutputFileFormat::pdf
+                               : OutputFileFormat::unknown));
+#if wxUSE_ENH_METAFILE
+  REQUIRE(OutputFileFormatFor(wxS("a.emf")) == OutputFileFormat::emf);
+#else
+  REQUIRE(OutputFileFormatFor(wxS("a.emf")) == OutputFileFormat::unknown);
+#endif
+  // No extension, an unknown one, or a dot in a directory name only
+  REQUIRE(OutputFileFormatFor(wxS("a")) == OutputFileFormat::unknown);
+  REQUIRE(OutputFileFormatFor(wxS("a.txt")) == OutputFileFormat::unknown);
+  REQUIRE(OutputFileFormatFor(wxS("a.svg/b")) == OutputFileFormat::unknown);
+}
+
+//! The first group cell of the worksheet that has output, and one without
+static void FindGroupsWithAndWithoutOutput(GroupCell **with,
+                                           GroupCell **without) {
+  *with = nullptr;
+  *without = nullptr;
+  for (auto &group : OnList(g_ws->GetTree())) {
+    if ((group.GetLabel() != nullptr) && (*with == nullptr) &&
+        (group.GetGroupType() == GC_TYPE_CODE))
+      *with = &group;
+    if ((group.GetLabel() == nullptr) && (*without == nullptr))
+      *without = &group;
+  }
+}
+
+//! The first bytes of a file
+static std::string FileStart(const wxString &path, std::size_t length) {
+  return ReadBinaryFile(path).substr(0, length);
+}
+
+SCENARIO("wxoutputtofile() writes a cell's output into a file") {
+  BuildDocumentOnce();
+  GroupCell *withOutput = nullptr;
+  GroupCell *withoutOutput = nullptr;
+  FindGroupsWithAndWithoutOutput(&withOutput, &withoutOutput);
+  REQUIRE(withOutput != nullptr);
+  REQUIRE(withoutOutput != nullptr);
+  const wxString dir = MakeExportDir(wxS("outputtofile"));
+  using WorksheetExport::OutputFileResult;
+
+  WHEN("it is written as a bitmap, an SVG or a PDF") {
+    // file name -> what the file has to start with
+    std::vector<std::pair<wxString, std::string>> files = {
+      {wxS("out.png"), std::string("\x89PNG", 4)},
+      {wxS("out.JPG"), std::string("\xFF\xD8", 2)},
+      {wxS("out.bmp"), std::string("BM")},
+      {wxS("out.svg"), std::string("<?xml")}};
+    if (Pdfout::Available())
+      files.emplace_back(wxS("out.pdf"), std::string("%PDF-"));
+    for (const auto &file : files) {
+      const wxString path = dir + wxS("/") + file.first;
+      wxRemoveFile(path);
+      INFO("file: " << file.first.utf8_string());
+      // The file is there, in that format...
+      REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0) ==
+              OutputFileResult::ok);
+      REQUIRE(wxFileExists(path));
+      REQUIRE(FileStart(path, file.second.size()) == file.second);
+      // ...and there is no "out.JPG.png" next to it
+      REQUIRE_FALSE(wxFileExists(path + wxS(".png")));
+    }
+  }
+
+  WHEN("an SVG is written") {
+    const wxString path = dir + wxS("/content.svg");
+    REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0) ==
+            OutputFileResult::ok);
+    THEN("it is a whole SVG document") {
+      const wxString svg = ReadTextFile(path);
+      REQUIRE(svg.Contains(wxS("<svg")));
+      REQUIRE(svg.Contains(wxS("</svg>")));
+    }
+  }
+
+  WHEN("it is copied without its labels (showlabels=false)") {
+    Cell *const output = withOutput->GetLabel();
+    REQUIRE(output != nullptr);
+    const auto withLabels = WorksheetExport::CopyOutput(output, true);
+    const auto withoutLabels = WorksheetExport::CopyOutput(output, false);
+    REQUIRE(withLabels);
+    REQUIRE(withoutLabels);
+    // Labels, and the cells after them that start a result
+    std::size_t labelCount = 0;
+    std::size_t resultsAfterLabels = 0;
+    bool afterLabel = false;
+    for (const Cell &cell : OnList(withLabels.get())) {
+      const bool isLabel = dynamic_cast<const LabelCell *>(&cell) != nullptr;
+      if (afterLabel && !isLabel)
+        ++resultsAfterLabels;
+      afterLabel = isLabel && cell.HasHardLineBreak();
+      if (isLabel)
+        ++labelCount;
+    }
+    std::size_t withoutCount = 0;
+    std::size_t hardBreaks = 0;
+    bool anyLabel = false;
+    for (const Cell &cell : OnList(withoutLabels.get())) {
+      ++withoutCount;
+      anyLabel = anyLabel || (dynamic_cast<const LabelCell *>(&cell) != nullptr);
+      if (cell.HasHardLineBreak())
+        ++hardBreaks;
+    }
+    std::size_t withCount = 0;
+    for (const Cell &cell : OnList(withLabels.get())) {
+      (void)cell;
+      ++withCount;
+    }
+    THEN("the labels, and only they, are gone") {
+      REQUIRE(labelCount > 0);
+      REQUIRE_FALSE(anyLabel);
+      REQUIRE(withoutCount == withCount - labelCount);
+    }
+    THEN("every result still starts a line of its own") {
+      REQUIRE(hardBreaks >= resultsAfterLabels);
+    }
+    THEN("the file is written") {
+      const wxString path = dir + wxS("/nolabels.svg");
+      REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0, false) ==
+              OutputFileResult::ok);
+      const wxString svg = ReadTextFile(path);
+      REQUIRE(svg.Contains(wxS("</svg>")));
+    }
+  }
+
+  WHEN("a bitmap is written at twice the scale") {
+    const wxString small = dir + wxS("/scale1.png");
+    const wxString big = dir + wxS("/scale2.png");
+    REQUIRE(g_ws->ExportOutputToFile(withOutput, small, 1) ==
+            OutputFileResult::ok);
+    REQUIRE(g_ws->ExportOutputToFile(withOutput, big, 2) ==
+            OutputFileResult::ok);
+    THEN("it is about twice as wide") {
+      wxImage smallImg(small);
+      wxImage bigImg(big);
+      REQUIRE(smallImg.IsOk());
+      REQUIRE(bigImg.IsOk());
+      // Not exactly twice: text doesn't scale linearly (hinting and the
+      // rounding of every glyph advance to whole pixels differ between font
+      // sizes), which made one CI runner's output 934 px instead of 916.
+      // Five percent still tells scale 2 from scale 1 or 3.
+      const double ratio = static_cast<double>(bigImg.GetWidth()) /
+                           static_cast<double>(smallImg.GetWidth());
+      REQUIRE(ratio >= 1.9);
+      REQUIRE(ratio <= 2.1);
+    }
+  }
+
+  WHEN("the extension names no format wxMaxima can write") {
+    const wxString path = dir + wxS("/out.txt");
+    wxRemoveFile(path);
+    THEN("nothing is written") {
+      REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0) ==
+              OutputFileResult::unknownFormat);
+      REQUIRE_FALSE(wxFileExists(path));
+      REQUIRE_FALSE(wxFileExists(path + wxS(".png")));
+    }
+  }
+
+  WHEN("the cell has no output") {
+    const wxString path = dir + wxS("/nothing.png");
+    wxRemoveFile(path);
+    THEN("nothing is written") {
+      REQUIRE(g_ws->ExportOutputToFile(withoutOutput, path, 0) ==
+              OutputFileResult::noOutput);
+      REQUIRE(g_ws->ExportOutputToFile(nullptr, path, 0) ==
+              OutputFileResult::noOutput);
+      REQUIRE_FALSE(wxFileExists(path));
+    }
+  }
+
+  WHEN("the directory doesn't exist") {
+    const wxString path = dir + wxS("/no/such/dir/out.png");
+    THEN("it says that it failed") {
+      wxLogNull noLog; // wxImage::SaveFile() complains, too
+      REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0) ==
+              OutputFileResult::failed);
+    }
+  }
 }
 
 SCENARIO("An animation exports to LaTeX as \\animategraphics and compiles") {

@@ -2453,20 +2453,20 @@ void wxMaximaFrame::ReReadConfig() {
 void wxMaximaFrame::RegisterAutoSaveFile() {
   ReReadConfig();
   if(GetWorksheet())
-    GetWorksheet()->UnsavedDocuments().AddDocument(m_tempfileName);
+    GetWorksheet()->UnsavedDocuments().AddDocument(m_session->m_tempfileName);
   ReReadConfig();
 }
 
 void wxMaximaFrame::RemoveTempAutosavefile() {
-  if (m_tempfileName != wxEmptyString) {
+  if (m_session->m_tempfileName != wxEmptyString) {
     // Don't delete the file if we have opened it and haven't saved it under a
     // different name yet.
-    if ((!!GetWorksheet()) && wxFileExists(m_tempfileName) &&
-        (m_tempfileName != GetWorksheet()->GetCurrentFile())) {
-      wxRemoveFile(m_tempfileName);
+    if ((!!GetWorksheet()) && wxFileExists(m_session->m_tempfileName) &&
+        (m_session->m_tempfileName != GetWorksheet()->GetCurrentFile())) {
+      wxRemoveFile(m_session->m_tempfileName);
     }
   }
-  m_tempfileName.Clear();
+  m_session->m_tempfileName.Clear();
 }
 
 bool wxMaximaFrame::IsPaneDisplayed(int id) {
