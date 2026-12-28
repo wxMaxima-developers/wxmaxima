@@ -2,6 +2,9 @@
 
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
+- The LuaLaTeX export tests no longer all fail with TeX Live 2025, whose
+  LuaTeX refuses to let luaotfload write its font cache into the build
+  directory unless that directory is TEXMFVAR (GH #2806).
 
 # 26.12.2
 
