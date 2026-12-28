@@ -698,6 +698,12 @@ wxoutputtofile("integral.png", scale=3)$
 
 Without it, bitmaps get the bitmap scale set in the Export tab of the configuration dialog.
 
+`showlabels=false` leaves out the labels such as `(%o1)`, so that the file shows only the results, each still starting a line of its own:
+
+```maxima
+wxoutputtofile("integral.svg", showlabels=false)$
+```
+
 ## Plotting
 
 Plotting (having fundamentally to do with graphics) is a place where a graphical user interface will have to provide some extensions to the original program.

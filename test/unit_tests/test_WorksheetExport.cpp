@@ -60,6 +60,7 @@
 #include <wx/zipstrm.h>
 #include <wx/zstream.h>
 
+#include "cells/LabelCell.h"
 #include "Configuration.h"
 #include "Image.h"
 #include "MathParser.h"
@@ -1326,6 +1327,56 @@ SCENARIO("wxoutputtofile() writes a cell's output into a file") {
     THEN("it is a whole SVG document") {
       const wxString svg = ReadTextFile(path);
       REQUIRE(svg.Contains(wxS("<svg")));
+      REQUIRE(svg.Contains(wxS("</svg>")));
+    }
+  }
+
+  WHEN("it is copied without its labels (showlabels=false)") {
+    Cell *const output = withOutput->GetLabel();
+    REQUIRE(output != nullptr);
+    const auto withLabels = WorksheetExport::CopyOutput(output, true);
+    const auto withoutLabels = WorksheetExport::CopyOutput(output, false);
+    REQUIRE(withLabels);
+    REQUIRE(withoutLabels);
+    // Labels, and the cells after them that start a result
+    std::size_t labelCount = 0;
+    std::size_t resultsAfterLabels = 0;
+    bool afterLabel = false;
+    for (const Cell &cell : OnList(withLabels.get())) {
+      const bool isLabel = dynamic_cast<const LabelCell *>(&cell) != nullptr;
+      if (afterLabel && !isLabel)
+        ++resultsAfterLabels;
+      afterLabel = isLabel && cell.HasHardLineBreak();
+      if (isLabel)
+        ++labelCount;
+    }
+    std::size_t withoutCount = 0;
+    std::size_t hardBreaks = 0;
+    bool anyLabel = false;
+    for (const Cell &cell : OnList(withoutLabels.get())) {
+      ++withoutCount;
+      anyLabel = anyLabel || (dynamic_cast<const LabelCell *>(&cell) != nullptr);
+      if (cell.HasHardLineBreak())
+        ++hardBreaks;
+    }
+    std::size_t withCount = 0;
+    for (const Cell &cell : OnList(withLabels.get())) {
+      (void)cell;
+      ++withCount;
+    }
+    THEN("the labels, and only they, are gone") {
+      REQUIRE(labelCount > 0);
+      REQUIRE_FALSE(anyLabel);
+      REQUIRE(withoutCount == withCount - labelCount);
+    }
+    THEN("every result still starts a line of its own") {
+      REQUIRE(hardBreaks >= resultsAfterLabels);
+    }
+    THEN("the file is written") {
+      const wxString path = dir + wxS("/nolabels.svg");
+      REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0, false) ==
+              OutputFileResult::ok);
+      const wxString svg = ReadTextFile(path);
       REQUIRE(svg.Contains(wxS("</svg>")));
     }
   }

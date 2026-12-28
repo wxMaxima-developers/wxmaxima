@@ -5005,7 +5005,7 @@ int Worksheet::ExportSelectionOutputToDir(const wxString &dir, bool svg) {
 
 WorksheetExport::OutputFileResult
 Worksheet::ExportOutputToFile(GroupCell *group, const wxString &file,
-                              double scale) {
+                              double scale, bool labels) {
   if ((group == nullptr) || !GetTree() || !GetTree()->Contains(group))
     return WorksheetExport::OutputFileResult::noOutput;
   if (scale <= 0) {
@@ -5024,7 +5024,8 @@ Worksheet::ExportOutputToFile(GroupCell *group, const wxString &file,
   // Render all of it, not only what is on screen, as the HTML export does.
   m_configuration->ClipToDrawRegion(false);
   const auto result =
-    WorksheetExport::OutputToFile(group, file, scale, &m_configuration);
+    WorksheetExport::OutputToFile(group, file, scale, &m_configuration,
+                                  labels);
   m_configuration->ClipToDrawRegion(true);
   RequestRecalculation();
   return result;

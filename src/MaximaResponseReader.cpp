@@ -87,6 +87,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   wxString documentclass;
   wxString documentclassOptions;
   double scale = 0;
+  bool labels = true;
   PdfExport::Options pdfOptions;
   for (wxXmlNode *child = root->GetChildren(); child != nullptr;
        child = child->GetNext()) {
@@ -135,6 +136,17 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
               content),
             MC_TYPE_WARNING);
       }
+      else if (key == wxS("showlabels")) {
+        if ((content == wxS("true")) || (content == wxS("false")))
+          labels = (content == wxS("true"));
+        else
+          m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+            wxString::Format(
+              _("wxoutputtofile: showlabels must be true or false, not \"%s\"; "
+                "writing the labels."),
+              content),
+            MC_TYPE_WARNING);
+      }
       else if (key == wxS("landscape"))
         pdfOptions.orientation = (content == wxS("true")) ? wxLANDSCAPE : wxPORTRAIT;
     }
@@ -155,7 +167,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   else if (type == wxS("pdf"))
     m_wxMaxima.ExportWorksheetToPdf(file, pdfOptions);
   else if (type == wxS("output"))
-    m_wxMaxima.ExportCellOutputToFile(file, scale);
+    m_wxMaxima.ExportCellOutputToFile(file, scale, labels);
   else
     m_session.m_outputAppender->DoRawConsoleAppend(
       wxString::Format(

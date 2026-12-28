@@ -40,6 +40,7 @@
 #include "cells/AnimationCell.h"
 #include "cells/AttachmentCell.h"
 #include "cells/CellList.h"
+#include "cells/LabelCell.h"
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
 #include "cells/ImgCell.h"
@@ -891,10 +892,45 @@ wxString WorksheetExport::OutputFileExtensions() {
   return extensions;
 }
 
+std::unique_ptr<Cell> WorksheetExport::CopyOutput(Cell *output, bool labels) {
+  if (output == nullptr)
+    return nullptr;
+  if (labels)
+    return CopySelection(output, nullptr, false);
+  CellListBuilder<> copy;
+  bool breakPending = false;
+  for (const Cell &tmp : OnDrawList(output)) {
+    // Copied first and then dropped, rather than tested before copying:
+    // clang's analyzer reads a failed dynamic_cast<>(&tmp) as "tmp might be
+    // a null reference" and then reports the Copy() call. A label is cheap
+    // to copy.
+    auto cell = tmp.Copy(tmp.GetGroup());
+    if (!cell)
+      continue;
+    if (dynamic_cast<const LabelCell *>(cell.get()) != nullptr) {
+      breakPending = breakPending || cell->HasHardLineBreak();
+      continue;
+    }
+    if (breakPending)
+      cell->ForceBreakLine(true);
+    breakPending = false;
+    copy.Append(std::move(cell));
+  }
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wredundant-move"
+#endif
+  return std::move(copy);
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
+}
+
 WorksheetExport::OutputFileResult
 WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
                               double scale,
-                              const Configuration *const *configuration) {
+                              const Configuration *const *configuration,
+                              bool labels) {
   const OutputFileFormat format = OutputFileFormatFor(file);
   if (format == OutputFileFormat::unknown)
     return OutputFileResult::unknownFormat;
@@ -909,7 +945,7 @@ WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
 
   // In draw-list order, as Worksheet::ExportSelectionOutputToDir() and the
   // clipboard renderers copy: the order the cells are laid out in.
-  auto cells = CopySelection(output, nullptr, false);
+  auto cells = CopyOutput(output, labels);
   if (!cells)
     return OutputFileResult::noOutput;
 
