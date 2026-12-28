@@ -17,7 +17,8 @@ cmake_minimum_required(VERSION 3.16)
 set(svg "${WORKDIR}/outputtofile_out.svg")
 set(png "${WORKDIR}/outputtofile_out.png")
 set(pdf "${WORKDIR}/outputtofile_plot.pdf")
-file(REMOVE "${svg}" "${png}" "${pdf}")
+set(nolabels "${WORKDIR}/outputtofile_nolabels.svg")
+file(REMOVE "${svg}" "${png}" "${pdf}" "${nolabels}")
 execute_process(
   COMMAND "${WXMAXIMA}" --batch --exit-on-error outputtofile.wxm
   WORKING_DIRECTORY "${WORKDIR}"
@@ -28,7 +29,7 @@ if(NOT result EQUAL 0)
   message(FATAL_ERROR "The batch run failed (${result}):\n${output}")
 endif()
 
-foreach(f "${svg}" "${png}")
+foreach(f "${svg}" "${png}" "${nolabels}")
   if(NOT EXISTS "${f}")
     message(FATAL_ERROR "wxoutputtofile() wrote no ${f}:\n${output}")
   endif()
@@ -51,6 +52,18 @@ if(NOT svgtext MATCHES "atan")
 endif()
 if(svgtext MATCHES "<image")
   message(FATAL_ERROR "outputtofile_out.svg contains an image, though its cell has none")
+endif()
+
+# showlabels=false: the same result, without the "(%o1)" in front of it
+if(NOT svgtext MATCHES "%o1")
+  message(FATAL_ERROR "outputtofile_out.svg shows no label, though labels are on")
+endif()
+file(READ "${nolabels}" nolabelstext)
+if(NOT nolabelstext MATCHES "atan")
+  message(FATAL_ERROR "outputtofile_nolabels.svg doesn't show the cell's output:\n${nolabelstext}")
+endif()
+if(nolabelstext MATCHES "%o1")
+  message(FATAL_ERROR "outputtofile_nolabels.svg shows a label, though showlabels=false")
 endif()
 
 if(PDF)

@@ -187,7 +187,21 @@ wxString OutputFileExtensions();
 //! What OutputToFile() achieved
 enum class OutputFileResult { ok, noOutput, unknownFormat, failed };
 
-/*! Render a cell's whole output, labels included, into a file (wxoutputtofile())
+/*! Copy a cell's output for rendering, optionally without its labels
+
+  Copies in draw-list order, as CopySelection() does. Without labels, every
+  LabelCell -- the "(%o1)" in front of a result, or a user label -- is left
+  out; a forced line break it started moves to the cell that follows, so
+  every result still starts a line of its own. A label-less disp() output's
+  first cell also sits in the label slot, but isn't a LabelCell, and stays.
+
+  \param output The first cell of the output list (GroupCell::GetLabel()).
+  \param labels Whether to keep the labels.
+  \return The copy, or nullptr if nothing is left.
+*/
+std::unique_ptr<Cell> CopyOutput(Cell *output, bool labels);
+
+/*! Render a cell's whole output into a file (wxoutputtofile())
 
   The output is rendered as "Copy as image"/"Save selection to file" render a
   selection, with the light style set whatever the worksheet looks like:
@@ -198,10 +212,13 @@ enum class OutputFileResult { ok, noOutput, unknownFormat, failed };
   \param file   The file to (over)write. Its extension decides the format,
                 see OutputFileFormatFor().
   \param scale  The scale of a bitmap or SVG; ignored for EMF and PDF.
+  \param labels Whether the output's labels are written, too
+                (see CopyOutput()).
 */
 OutputFileResult OutputToFile(GroupCell *group, const wxString &file,
                               double scale,
-                              const Configuration *const *configuration);
+                              const Configuration *const *configuration,
+                              bool labels = true);
 } // namespace WorksheetExport
 
 #endif // WORKSHEETEXPORT_H
