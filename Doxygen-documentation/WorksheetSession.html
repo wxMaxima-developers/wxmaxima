@@ -156,14 +156,14 @@ Per window</h1>
 Per worksheet</h1>
 <h2><a class="anchor" id="autotoc_md94"></a>
 Maxima process and connection (&lt;tt&gt;MaximaProcessManager&lt;/tt&gt;)</h2>
-<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, first cluster; the timers followed in step 4), except <code>m_maxima_process_id</code> and <code>m_processManager</code> itself, which still need the frame as their event handler. <code><a class="el" href="classMaximaProcessManager.html" title="The Maxima process/socket lifecycle extracted from the wxMaxima god class.">MaximaProcessManager</a></code>, <code><a class="el" href="classMaximaEvaluator.html" title="The evaluation-queue driver / command protocol extracted from wxMaxima.">MaximaEvaluator</a></code>, <code><a class="el" href="classMaximaResponseReader.html" title="The Maxima-response handlers extracted from the wxMaxima god class.">MaximaResponseReader</a></code> and <code><a class="el" href="classMaximaCommandMenus.html" title="The menu-command handlers extracted from the wxMaxima god class.">MaximaCommandMenus</a></code> reach these members as <code>m_session.&lt;member&gt;</code>, the frame as <code>m_session-&gt;&lt;member&gt;</code>.</p>
+<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, first cluster; the timers and the event ids followed in step 4), except <code>m_processManager</code> itself, which still needs the frame as its event handler. <code><a class="el" href="classMaximaProcessManager.html" title="The Maxima process/socket lifecycle extracted from the wxMaxima god class.">MaximaProcessManager</a></code>, <code><a class="el" href="classMaximaEvaluator.html" title="The evaluation-queue driver / command protocol extracted from wxMaxima.">MaximaEvaluator</a></code>, <code><a class="el" href="classMaximaResponseReader.html" title="The Maxima-response handlers extracted from the wxMaxima god class.">MaximaResponseReader</a></code> and <code><a class="el" href="classMaximaCommandMenus.html" title="The menu-command handlers extracted from the wxMaxima god class.">MaximaCommandMenus</a></code> reach these members as <code>m_session.&lt;member&gt;</code>, the frame as <code>m_session-&gt;&lt;member&gt;</code>.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Member   </th><th class="markdownTableHeadNone">What it is    </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>m_client</code> (27), <code>m_server</code> (39), <code>m_interruptChannel</code>   </td><td class="markdownTableBodyNone">the sockets    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>m_maximaProcess</code> (28), <code>m_maximaStdout</code>, <code>m_maximaStderr</code>, <code>m_maximaStdin</code>, <code>m_maxima_process_id</code>   </td><td class="markdownTableBodyNone">the process and its pipes    </td></tr>
+<td class="markdownTableBodyNone"><code>m_maximaProcess</code> (28), <code>m_maximaStdout</code>, <code>m_maximaStderr</code>, <code>m_maximaStdin</code>, <code>m_maximaProcessId</code>, <code>m_serverSocketId</code>   </td><td class="markdownTableBodyNone">the process and its pipes    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>m_pid</code> (48), <code>m_maximaPid</code> (19), <code>m_port</code> (19)   </td><td class="markdownTableBodyNone">process ids, port    </td></tr>
 <tr class="markdownTableRowEven">
@@ -221,16 +221,17 @@ What Maxima told us (&lt;tt&gt;MaximaResponseReader&lt;/tt&gt;, &lt;tt&gt;Maxima
 </table>
 <h2><a class="anchor" id="autotoc_md97"></a>
 Gnuplot helpers</h2>
-<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> together with the cluster above, except <code>m_gnuplot_process_id</code>, the frame's event id for their end-of-process events.</p>
+<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> together with the cluster above; their event ids followed in step 4.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Member   </th><th class="markdownTableHeadNone">What it is    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>m_gnuplotProcess</code>, <code>m_gnuplotTerminalQueryProcess</code>, <code>m_gnuplotPopoutCheckProcess</code>, <code>m_gnuplotPopoutCheckFile</code>, <code>m_gnuplot_process_id</code>   </td><td class="markdownTableBodyNone">plots popped out of this worksheet, and the terminal probe of its gnuplot   </td></tr>
+<td class="markdownTableBodyNone"><code>m_gnuplotProcess</code>, <code>m_gnuplotTerminalQueryProcess</code>, <code>m_gnuplotPopoutCheckProcess</code>, <code>m_gnuplotPopoutCheckFile</code>, <code>m_gnuplotProcessId</code>, <code>m_gnuplotQueryTerminalsId</code>, <code>m_gnuplotPopoutCheckId</code>   </td><td class="markdownTableBodyNone">plots popped out of this worksheet, and the terminal probe of its gnuplot   </td></tr>
 </table>
 <h2><a class="anchor" id="autotoc_md98"></a>
 File and autosave (&lt;tt&gt;MaximaFileIO&lt;/tt&gt;)</h2>
-<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, last cluster; <code>m_autoSaveTimer</code> followed in step 4), except <code>m_fileIO</code> itself, whose event handler is still the frame. With this, step 3 is done: what is left per worksheet on the frame are the event ids and the helper objects (see "Things to settle").</p>
+<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, last cluster; <code>m_autoSaveTimer</code> followed in step 4), except <code>m_fileIO</code> itself, whose event handler is still the frame. With this, step 3 is done: what was left per worksheet on the frame were the event ids, which step 4 moved, and the helper objects (see "Things to
+settle").</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Member   </th><th class="markdownTableHeadNone">What it is    </th></tr>
@@ -248,6 +249,7 @@ Removed while making this list</h1>
 Things to settle along the way</h1>
 <ul>
 <li><b>Settled in step 4: the timers.</b> They were <code>wxTimer</code>s owned by the frame, told apart by ids that are only unique per frame. Now the session holds them without an owner, so each sends <code>wxEVT_TIMER</code> to itself, and <a class="el" href="classwxMaxima.html">wxMaxima</a>'s constructor binds a handler to each timer object (<code>OnMaximaStdoutPoll()</code>, <code>OnMaximaConnectWatchdog()</code>, <code>OnAutoSaveTimer()</code>). The worksheet's keyboard-inactivity timer is bound the same way. The handlers still reach the session through <code>m_session</code>; once a window holds several sessions, the lambda binding a session's timers is the place that names the session.</li>
+<li><b>Settled in step 4: the event ids.</b> The end-of-process events of <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> and the gnuplot helpers, and the server socket's connection event, were sent to the frame under ids held by the frame or by <code><a class="el" href="classEventIDs.html" title="The class that contains all event IDs wxMaxima needs.">EventIDs</a></code>, one set per window. The session now reserves its own (<code>m_maximaProcessId</code>, <code>m_serverSocketId</code>, ...), and the frame binds its handlers to those. The processes keep the frame as their parent instead of being bound to directly, on purpose: <code>wxProcess::Detach()</code> only cuts the link to the parent, so a detached process that outlives the window would otherwise still call a handler of the destroyed frame.</li>
 <li><code><a class="el" href="classHistory.html" title="This class generates a pane containing the last commands that were issued.">History</a></code> collects the commands typed into the window. With tabs it could stay shared or follow the worksheet.</li>
 <li>The status-bar copies of the queue length (<code>m_EvaluationQueueLength</code>, ...) must be refreshed when the current worksheet changes. </li>
 </ul>
