@@ -140,7 +140,7 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
         if ((content == wxS("true")) || (content == wxS("false")))
           labels = (content == wxS("true"));
         else
-          m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+          m_session.m_outputAppender->DoRawConsoleAppend(
             wxString::Format(
               _("wxoutputtofile: showlabels must be true or false, not \"%s\"; "
                 "writing the labels."),
