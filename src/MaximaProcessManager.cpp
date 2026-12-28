@@ -276,7 +276,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
     // guessing the directory here is the only way to get one process per
     // file opened rather than two.
     if (filename.IsEmpty())
-      filename = m_wxMaxima.m_fileToOpen;
+      filename = m_session.m_fileToOpen;
     if (!filename.IsEmpty()) {
       wxFileName dir(filename);
       dir.MakeAbsolute();
@@ -1156,12 +1156,12 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
   // exactly that. So this handler must Skip() on every path and must never
   // delete the process; nulling our pointer is all the cleanup we own.
   event.Skip();
-  if (!m_wxMaxima.m_gnuplotTerminalQueryProcess)
+  if (!m_session.m_gnuplotTerminalQueryProcess)
     return;
   // Only handle the termination of the query we currently track: a stale
   // event from an older, superseded query (Maxima restart) must not make us
   // read the still-running current process's streams.
-  if (event.GetPid() != m_wxMaxima.m_gnuplotTerminalQueryProcess->GetPid())
+  if (event.GetPid() != m_session.m_gnuplotTerminalQueryProcess->GetPid())
     return;
   wxString gnuplotMessage;
   // Both streams exist because the query process was created with Redirect(),
@@ -1169,7 +1169,7 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
   // reports wxSTREAM_EOF, so a pipe stuck in a read-ERROR state would
   // otherwise keep the loop spinning (and the string growing) forever.
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotTerminalQueryProcess->GetInputStream();
+    wxInputStream *istream = m_session.m_gnuplotTerminalQueryProcess->GetInputStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1178,7 +1178,7 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
     }
   }
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotTerminalQueryProcess->GetErrorStream();
+    wxInputStream *istream = m_session.m_gnuplotTerminalQueryProcess->GetErrorStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1201,18 +1201,18 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
       m_session.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
     m_wxMaxima.m_configuration.UsePngCairo(false);
   }
-  m_wxMaxima.m_gnuplotTerminalQueryProcess->CloseOutput();
+  m_session.m_gnuplotTerminalQueryProcess->CloseOutput();
   // Drop our reference only - the Skip() above leaves the event unprocessed,
   // which makes wxProcess::OnTerminate delete the object itself.
-  m_wxMaxima.m_gnuplotTerminalQueryProcess = nullptr;
+  m_session.m_gnuplotTerminalQueryProcess = nullptr;
   // Remember which gnuplot we just probed so a Maxima restart with an
   // unchanged gnuplot doesn't probe again. The PID guard above ensures this
   // event belongs to the latest query, i.e. to the current m_gnuplotcommand.
-  m_wxMaxima.m_gnuplotProbedCommand = m_wxMaxima.m_gnuplotcommand;
+  m_session.m_gnuplotProbedCommand = m_session.m_gnuplotcommand;
 }
 
 void MaximaProcessManager::OnGnuplotClose(wxProcessEvent &event) {
-  m_wxMaxima.m_gnuplotProcess = nullptr;
+  m_session.m_gnuplotProcess = nullptr;
   wxLogMessage(_("Gnuplot has closed."));
   event.Skip();
 }
@@ -1222,13 +1222,13 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   // never delete the process ourselves - wxProcess::OnTerminate does that
   // for us as long as the event is left unprocessed.
   event.Skip();
-  if (!m_wxMaxima.m_gnuplotPopoutCheckProcess)
+  if (!m_session.m_gnuplotPopoutCheckProcess)
     return;
   // A new "Pop out interactively" click while an older check is still
   // running detaches the old one (see MaximaCommandMenus.cpp) rather than
   // overwriting the pointer, so a stale event here never reads the wrong
   // process's streams.
-  if (event.GetPid() != m_wxMaxima.m_gnuplotPopoutCheckProcess->GetPid())
+  if (event.GetPid() != m_session.m_gnuplotPopoutCheckProcess->GetPid())
     return;
 
   wxString gnuplotMessage;
@@ -1237,7 +1237,7 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   // reports wxSTREAM_EOF, so a pipe stuck in a read-ERROR state would
   // otherwise keep the loop spinning (and the string growing) forever.
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotPopoutCheckProcess->GetInputStream();
+    wxInputStream *istream = m_session.m_gnuplotPopoutCheckProcess->GetInputStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1246,7 +1246,7 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
     }
   }
   {
-    wxInputStream *istream = m_wxMaxima.m_gnuplotPopoutCheckProcess->GetErrorStream();
+    wxInputStream *istream = m_session.m_gnuplotPopoutCheckProcess->GetErrorStream();
     wxASSERT(istream);
     if (istream) {
       wxTextInputStream textin(*istream);
@@ -1280,11 +1280,11 @@ void MaximaProcessManager::OnGnuplotPopoutCheckClose(wxProcessEvent &event) {
   gnuplotMessage.Trim(true);
   gnuplotMessage.Trim(false);
 
-  if (!m_wxMaxima.m_gnuplotPopoutCheckFile.IsEmpty() &&
-      wxFileExists(m_wxMaxima.m_gnuplotPopoutCheckFile))
-    wxRemoveFile(m_wxMaxima.m_gnuplotPopoutCheckFile);
-  m_wxMaxima.m_gnuplotPopoutCheckFile.Clear();
-  m_wxMaxima.m_gnuplotPopoutCheckProcess = nullptr;
+  if (!m_session.m_gnuplotPopoutCheckFile.IsEmpty() &&
+      wxFileExists(m_session.m_gnuplotPopoutCheckFile))
+    wxRemoveFile(m_session.m_gnuplotPopoutCheckFile);
+  m_session.m_gnuplotPopoutCheckFile.Clear();
+  m_session.m_gnuplotPopoutCheckProcess = nullptr;
 
   // A script that prepares a plot without errors normally produces no
   // (remaining, after the filtering above) output at all in gnuplot's
@@ -1352,8 +1352,8 @@ bool MaximaProcessManager::MayRunGnuplot(const wxString &command) {
 }
 
 void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
-  m_wxMaxima.m_gnuplotcommand = gnuplot;
-  if (!wxFileName(m_wxMaxima.m_gnuplotcommand).IsAbsolute()) {
+  m_session.m_gnuplotcommand = gnuplot;
+  if (!wxFileName(m_session.m_gnuplotcommand).IsAbsolute()) {
     wxPathList pathlist;
 
     // Add paths relative to the path of the wxMaxima executable
@@ -1405,68 +1405,68 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
         if(pos != wxNOT_FOUND)
           {
             wgnuplot = gnuplot.Left(pos) + wxS("w") + gnuplot.Right(gnuplot.Length() - pos);
-            if (!m_wxMaxima.m_gnuplotcommand.IsEmpty())
-              m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wgnuplot);
+            if (!m_session.m_gnuplotcommand.IsEmpty())
+              m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wgnuplot);
           }
       }
     else
       {
         wxLogMessage(_("Instructed to prefer gnuplot over wgnuplot"));
       }
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot);
-    m_wxMaxima.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot);
+    m_session.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
 
     if(m_wxMaxima.m_configuration.UseWGnuplot())
       {
         // If not successful, Find executable "wgnuplot.exe" in our list of paths
-        if (m_wxMaxima.m_gnuplotcommand.IsEmpty()) {
-          m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("wgnuplot.exe"));
-          m_wxMaxima.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+        if (m_session.m_gnuplotcommand.IsEmpty()) {
+          m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("wgnuplot.exe"));
+          m_session.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
         }
       }
     // If not successful, Find executable "gnuplot.exe" in our list of paths
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
     // If not successful, Find executable "gnuplot.bat" in our list of paths
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.bat"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(wxS("gnuplot.bat"));
 #endif
 #ifdef __WXOSX__
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty())
-      m_wxMaxima.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot + wxS(".app"));
+    if (m_session.m_gnuplotcommand.IsEmpty())
+      m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot + wxS(".app"));
 #endif
     // If not successful, use the original command (better than empty for error
     // messages)
-    if (m_wxMaxima.m_gnuplotcommand.IsEmpty()) {
+    if (m_session.m_gnuplotcommand.IsEmpty()) {
 #ifdef __WXMSW__
       if(m_wxMaxima.m_configuration.UseWGnuplot())
         {
-          m_wxMaxima.m_gnuplotcommand = wgnuplot;
+          m_session.m_gnuplotcommand = wgnuplot;
           wxLogMessage(_("Gnuplot not found, using the default: %s"), wgnuplot);
         }
       else
         {
-          m_wxMaxima.m_gnuplotcommand = gnuplot;
+          m_session.m_gnuplotcommand = gnuplot;
           wxLogMessage(_("Gnuplot not found, using the default: %s"), gnuplot);
         }
 #endif
     } else {
-      wxLogMessage(_("Gnuplot found at: %s"), m_wxMaxima.m_gnuplotcommand);
+      wxLogMessage(_("Gnuplot found at: %s"), m_session.m_gnuplotcommand);
 #ifdef __WINDOWS__
-      wxLogMessage(_("Gnuplot (command line) found at: %s"), m_wxMaxima.m_gnuplotcommand_commandline);
+      wxLogMessage(_("Gnuplot (command line) found at: %s"), m_session.m_gnuplotcommand_commandline);
 #endif
     }
   }
-  if (m_wxMaxima.m_gnuplotcommand.Contains(" ") && (!m_wxMaxima.m_gnuplotcommand.StartsWith("\"")) &&
-      (!m_wxMaxima.m_gnuplotcommand.StartsWith("\'")))
-    m_wxMaxima.m_gnuplotcommand = "\"" + m_wxMaxima.m_gnuplotcommand + "\"";
+  if (m_session.m_gnuplotcommand.Contains(" ") && (!m_session.m_gnuplotcommand.StartsWith("\"")) &&
+      (!m_session.m_gnuplotcommand.StartsWith("\'")))
+    m_session.m_gnuplotcommand = "\"" + m_session.m_gnuplotcommand + "\"";
   // Rendering a plot for the LaTeX export needs no window.
 #ifdef __WINDOWS__
-  if (!m_wxMaxima.m_gnuplotcommand_commandline.IsEmpty())
-    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand_commandline);
+  if (!m_session.m_gnuplotcommand_commandline.IsEmpty())
+    m_wxMaxima.m_configuration.GnuplotCommand(m_session.m_gnuplotcommand_commandline);
   else
 #endif
-    m_wxMaxima.m_configuration.GnuplotCommand(m_wxMaxima.m_gnuplotcommand);
+    m_wxMaxima.m_configuration.GnuplotCommand(m_session.m_gnuplotcommand);
 }
 

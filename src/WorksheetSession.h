@@ -77,6 +77,7 @@ private:
   friend class MaximaResponseReader;
   friend class MaximaCommandMenus;
   friend class MaximaOutputAppender;
+  friend class MaximaFileIO;
 
   /*! \name The Maxima process and its connection
 
@@ -205,6 +206,84 @@ private:
   bool m_readMaximaVariables = false;
   //! Do we have to ask Maxima for new autocompletion symbols?
   bool m_updateAutocompletion = true;
+  ///@}
+
+  /*! \name What Maxima told us about itself
+
+    Read by MaximaResponseReader from Maxima's answers.
+  */
+  ///@{
+  //! Maxima's display2d, as it last told us
+  wxString m_maximaVariable_display2d;
+  //! Maxima's *alt-display2d*, as it last told us
+  wxString m_maximaVariable_altdisplay2d;
+  //! Maxima's engineering_format_floats, as it last told us
+  wxString m_maximaVariable_engineeringFormat;
+  //! Is sinnpiflag defined (it is once Maxima has loaded the fourier package)?
+  bool m_fourierLoaded = false;
+  //! Maxima's idea about gnuplot's location
+  wxString m_gnuplotcommand = wxS("gnuplot");
+#ifdef __WINDOWS__
+  // For Windows, store "gnuplot.exe", even if wgnuplot.exe is preferred.
+  // We query the terminals using: gnuplot -e "print GPVAL_TERMINALS"
+  // and that does only work with gnuplot, not wgnuplot.
+  wxString m_gnuplotcommand_commandline;
+#endif
+  ///@}
+
+  /*! \name Gnuplot processes started for this worksheet
+
+    Plots popped out of it and the probe of its gnuplot's terminals.
+    ~wxMaxima() kills and detaches the processes.
+  */
+  ///@{
+  //! The gnuplot process info
+  wxProcess *m_gnuplotProcess = nullptr;
+  //! Info about the gnuplot process we start for querying the terminals it supports
+  wxProcess *m_gnuplotTerminalQueryProcess = nullptr;
+  /*! A second, hidden, headless gnuplot invocation of the same "Pop out
+    interactively" script, started alongside m_gnuplotProcess purely to
+    capture warnings/errors gnuplot prints while preparing the plot.
+
+    m_gnuplotProcess itself is never redirected: doing so would replace its
+    console's real stdin/stdout with pipes we own, silently breaking the
+    "type further gnuplot commands into the popped-out console" feature the
+    manual documents. This second process runs with `set term unknown` (no
+    display needed) and Redirect()ed streams instead, so it never shows a
+    window of its own - see OnGnuplotPopoutCheckClose().
+  */
+  wxProcess *m_gnuplotPopoutCheckProcess = nullptr;
+  //! The temp file m_gnuplotPopoutCheckProcess reads its script from; removed
+  //! once OnGnuplotPopoutCheckClose() has read back its output.
+  wxString m_gnuplotPopoutCheckFile;
+  /*! The gnuplot command whose terminal support we already probed.
+
+    Set when a terminal query completes. A Maxima restart re-sends
+    gnuplot_command; if it resolves to the same gnuplot as before, its
+    capabilities haven't changed and no new probe process is spawned - the
+    cached UsePngCairo() answer is pushed to the new Maxima by ConfigChanged()
+    anyway.
+  */
+  wxString m_gnuplotProbedCommand;
+  ///@}
+
+  /*! \name The file and its autosave
+
+    Opened and saved by MaximaFileIO.
+  */
+  ///@{
+  //! Has the worksheet been saved since it last changed?
+  bool m_fileSaved = true;
+  /*! The file to open once the frame is idle
+
+    Set between wxMaxima's constructor and the idle event that opens it, which
+    clears it before opening (see wxMaxima::OnIdle()).
+  */
+  wxString m_fileToOpen;
+  //! Is true if opening the file from the command line failed before updating the statusbar.
+  bool m_openInitialFileError = false;
+  //! The last name GetTempAutosavefileName() has returned.
+  wxString m_tempfileName;
   ///@}
 };
 

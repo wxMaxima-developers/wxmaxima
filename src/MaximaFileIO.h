@@ -36,6 +36,7 @@
 #include <wx/string.h>
 
 class wxMaxima;
+class WorksheetSession;
 class Worksheet;
 class wxStringTokenizer;
 
@@ -48,7 +49,8 @@ class wxStringTokenizer;
 class MaximaFileIO
 {
 public:
-  explicit MaximaFileIO(wxMaxima &wxm) : m_wxMaxima(wxm) {}
+  MaximaFileIO(wxMaxima &wxm, WorksheetSession &session)
+    : m_wxMaxima(wxm), m_session(session) {}
 
   //! Loads a Maxima/xMaxima batch file (.mac/.out) into the worksheet.
   bool OpenMACFile(const wxString &file, Worksheet *document,
@@ -106,6 +108,8 @@ private:
   //! The wxMaxima frame whose services the loaders/savers use. Not owned; the
   //! frame owns this object.
   wxMaxima &m_wxMaxima;
+  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
+  WorksheetSession &m_session;
 };
 
 #endif // MAXIMAFILEIO_H

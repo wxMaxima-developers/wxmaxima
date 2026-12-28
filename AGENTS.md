@@ -1102,6 +1102,11 @@ a local TCP socket.
   the build's `info/wxmaxima.html`, renaming its `cbN` code-block ids. Keywords Maxima's manual already documents
   (including `MaximaManual::AnchorAliasses()`, e.g. `wxdraw2d`) stay out of the
   list: Maxima's description of the wrapped command explains the arguments.
+  **The test also wants the anchor in every translated `info/wxmaxima.<lang>.md`**,
+  which only the weekly po4a job writes. So a new keyword has to add, by
+  hand, exactly what po4a will produce there: the anchor and the new English
+  paragraphs, at the same place (wxcolor/wxremcolor did this, 2026-12). The
+  next weekly run then only rewraps them.
 - **SVG goes through `wxBitmapBundle::FromSVG()`, and its `GetBitmap()`
   sets a scale factor.** The vendored nanoSVG copy is gone (2026-10). A
   bundle's `GetBitmap(size)` returns a bitmap whose scale factor is

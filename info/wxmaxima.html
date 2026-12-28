@@ -146,16 +146,20 @@ class="toc-section-number">2.2.11</span> Links in text cells</a></li>
 id="toc-bold-italic-underlined-and-struck-through-text"><span
 class="toc-section-number">2.2.12</span> Bold, italic, underlined and
 struck-through text</a></li>
+<li><a href="#attached-files" id="toc-attached-files"><span
+class="toc-section-number">2.2.13</span> Attached files</a></li>
 <li><a href="#hotkeys" id="toc-hotkeys"><span
-class="toc-section-number">2.2.13</span> Hotkeys</a></li>
+class="toc-section-number">2.2.14</span> Hotkeys</a></li>
 <li><a href="#exploring-output-with-the-keyboard"
 id="toc-exploring-output-with-the-keyboard"><span
-class="toc-section-number">2.2.14</span> Exploring output with the
+class="toc-section-number">2.2.15</span> Exploring output with the
 keyboard</a></li>
 <li><a href="#raw-tex-in-the-tex-export"
 id="toc-raw-tex-in-the-tex-export"><span
-class="toc-section-number">2.2.15</span> Raw TeX in the TeX
+class="toc-section-number">2.2.16</span> Raw TeX in the TeX
 export</a></li>
+<li><a href="#typst-export" id="toc-typst-export"><span
+class="toc-section-number">2.2.17</span> Typst export</a></li>
 </ul></li>
 <li><a href="#file-formats" id="toc-file-formats"><span
 class="toc-section-number">2.3</span> File Formats</a>
@@ -167,32 +171,51 @@ class="toc-section-number">2.3.2</span> .wxm</a></li>
 <li><a href="#wxmx" id="toc-wxmx"><span
 class="toc-section-number">2.3.3</span> .wxmx</a></li>
 </ul></li>
+<li><a href="#worksheets-in-version-control"
+id="toc-worksheets-in-version-control"><span
+class="toc-section-number">2.4</span> Worksheets in version control</a>
+<ul>
+<li><a href="#git" id="toc-git"><span
+class="toc-section-number">2.4.1</span> git</a></li>
+<li><a href="#mercurial" id="toc-mercurial"><span
+class="toc-section-number">2.4.2</span> Mercurial</a></li>
+<li><a href="#tortoisesvn-and-tortoisegit"
+id="toc-tortoisesvn-and-tortoisegit"><span
+class="toc-section-number">2.4.3</span> TortoiseSVN and
+TortoiseGit</a></li>
+</ul></li>
 <li><a href="#configuration-options"
 id="toc-configuration-options"><span
-class="toc-section-number">2.4</span> Configuration options</a>
+class="toc-section-number">2.5</span> Configuration options</a>
 <ul>
+<li><a href="#show-labels" id="toc-show-labels"><span
+class="toc-section-number">2.5.1</span> Show labels</a></li>
 <li><a href="#default-animation-framerate"
 id="toc-default-animation-framerate"><span
-class="toc-section-number">2.4.1</span> Default animation
+class="toc-section-number">2.5.2</span> Default animation
 framerate</a></li>
 <li><a href="#default-plot-size-for-new-maxima-sessions"
 id="toc-default-plot-size-for-new-maxima-sessions"><span
-class="toc-section-number">2.4.2</span> Default plot size for new
+class="toc-section-number">2.5.3</span> Default plot size for new
 <em>maxima</em> sessions</a></li>
 <li><a href="#match-parenthesis-in-text-controls"
 id="toc-match-parenthesis-in-text-controls"><span
-class="toc-section-number">2.4.3</span> Match parenthesis in text
+class="toc-section-number">2.5.4</span> Match parenthesis in text
 controls</a></li>
 <li><a href="#dont-save-the-worksheet-automatically"
 id="toc-dont-save-the-worksheet-automatically"><span
-class="toc-section-number">2.4.4</span> Don’t save the worksheet
+class="toc-section-number">2.5.5</span> Don’t save the worksheet
 automatically</a></li>
 <li><a href="#arranging-the-toolbar"
 id="toc-arranging-the-toolbar"><span
-class="toc-section-number">2.4.5</span> Arranging the toolbar</a></li>
+class="toc-section-number">2.5.6</span> Arranging the toolbar</a></li>
+<li><a href="#page-settings-and-the-page-view"
+id="toc-page-settings-and-the-page-view"><span
+class="toc-section-number">2.5.7</span> Page settings and the page
+view</a></li>
 <li><a href="#where-is-the-configuration-saved"
 id="toc-where-is-the-configuration-saved"><span
-class="toc-section-number">2.4.6</span> Where is the configuration
+class="toc-section-number">2.5.8</span> Where is the configuration
 saved?</a></li>
 </ul></li>
 </ul></li>
@@ -221,31 +244,35 @@ worksheet</a></li>
 id="toc-making-embedded-plots-bigger-or-smaller"><span
 class="toc-section-number">3.4.2</span> Making embedded plots bigger or
 smaller</a></li>
+<li><a href="#looking-at-a-plot-at-full-screen-size"
+id="toc-looking-at-a-plot-at-full-screen-size"><span
+class="toc-section-number">3.4.3</span> Looking at a plot at full screen
+size</a></li>
 <li><a href="#better-quality-plots" id="toc-better-quality-plots"><span
-class="toc-section-number">3.4.3</span> Better quality plots</a></li>
+class="toc-section-number">3.4.4</span> Better quality plots</a></li>
 <li><a href="#opening-embedded-plots-in-interactive-gnuplot-windows"
 id="toc-opening-embedded-plots-in-interactive-gnuplot-windows"><span
-class="toc-section-number">3.4.4</span> Opening embedded plots in
+class="toc-section-number">3.4.5</span> Opening embedded plots in
 interactive <em>Gnuplot</em> windows</a></li>
 <li><a href="#opening-gnuplots-command-console-in-plot-windows"
 id="toc-opening-gnuplots-command-console-in-plot-windows"><span
-class="toc-section-number">3.4.5</span> Opening Gnuplot’s command
+class="toc-section-number">3.4.6</span> Opening Gnuplot’s command
 console in <code>plot</code> windows</a></li>
 <li><a href="#embedding-animations-into-the-spreadsheet"
 id="toc-embedding-animations-into-the-spreadsheet"><span
-class="toc-section-number">3.4.6</span> Embedding animations into the
+class="toc-section-number">3.4.7</span> Embedding animations into the
 spreadsheet</a></li>
 <li><a href="#opening-multiple-plots-in-contemporaneous-windows"
 id="toc-opening-multiple-plots-in-contemporaneous-windows"><span
-class="toc-section-number">3.4.7</span> Opening multiple plots in
+class="toc-section-number">3.4.8</span> Opening multiple plots in
 contemporaneous windows</a></li>
 <li><a href="#the-plot-using-draw-side-pane"
 id="toc-the-plot-using-draw-side-pane"><span
-class="toc-section-number">3.4.8</span> The “Plot using draw” side
+class="toc-section-number">3.4.9</span> The “Plot using draw” side
 pane</a></li>
 <li><a href="#modify-font-and-font-size-for-plots"
 id="toc-modify-font-and-font-size-for-plots"><span
-class="toc-section-number">3.4.9</span> Modify font and font size for
+class="toc-section-number">3.4.10</span> Modify font and font size for
 plots</a></li>
 </ul></li>
 <li><a href="#embedding-graphics" id="toc-embedding-graphics"><span
@@ -486,9 +513,9 @@ users a graphical display and many features that make working with
 export any cell’s contents (or, if that is needed, any part of a
 formula, as well) as text, as LaTeX or as MathML specification at a
 simple right-click. Indeed, an entire workbook can be exported, either
-as a HTML file or as a LaTeX file. Documentation for <em>wxMaxima</em>,
-including workbooks to illustrate aspects of its use, is online at the
-<em>wxMaxima</em> <a
+as a HTML file, as a LaTeX file or as a Typst file. Documentation for
+<em>wxMaxima</em>, including workbooks to illustrate aspects of its use,
+is online at the <em>wxMaxima</em> <a
 href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help
 site</a>, as well as via the help menu.</p>
 <figure id="img_wxMaximaWindow">
@@ -640,6 +667,12 @@ the <kbd>ENTER</kbd> key on the keypad. The <em>wxMaxima</em> default is
 to enter commands when either <kbd>CTRL</kbd>+<kbd>ENTER</kbd> or
 <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> is entered, but <em>wxMaxima</em> can
 be configured to execute commands in response to <kbd>ENTER</kbd>.</p>
+<figure id="img_EvaluateCell">
+<img src="./EvaluateCell.png"
+alt="Typing a command into a new cell and sending it to Maxima with SHIFT+ENTER" />
+<figcaption aria-hidden="true">Typing a command into a new cell and
+sending it to Maxima with SHIFT+ENTER</figcaption>
+</figure>
 <h3 data-number="2.2.5" id="command-autocompletion"><span
 class="header-section-number">2.2.5</span> Command autocompletion</h3>
 <p><em>WxMaxima</em> contains an autocompletion feature that is
@@ -1190,11 +1223,12 @@ understood. An <code>e</code> is Euler’s number, but an <code>i</code>
 is only the imaginary unit when set upright (<code>\mathrm{i}</code>),
 as it more often is an index. A product of a name and parentheses, like
 <code>x(y+1)</code>, is taken as a product unless the name is
-<code>f</code>, <code>g</code>, <code>h</code> or longer than one
-letter. Anything without a single meaning, like <code>\pm</code>,
-<code>\dots</code> or text, isn’t guessed at: <em>wxMaxima</em> says
-what it couldn’t convert instead. Check the command before evaluating
-it.</p>
+<code>f</code>, <code>g</code>, <code>h</code>, <code>\phi</code>,
+<code>\psi</code>, <code>\zeta</code>, <code>\Gamma</code> or longer
+than one letter. Anything without a single meaning, like
+<code>\pm</code>, <code>\dots</code> or text, isn’t guessed at:
+<em>wxMaxima</em> says what it couldn’t convert instead. Check the
+command before evaluating it.</p>
 <h3 data-number="2.2.10" id="markdown-support"><span
 class="header-section-number">2.2.10</span> Markdown support</h3>
 <p><em>WxMaxima</em> offers a set of standard <a
@@ -1272,8 +1306,63 @@ of wxMaxima show colored text in its normal color.</p>
 of <em>wxMaxima</em> open such a file without the formatting but keep
 all of the text. <code>.wxm</code> files, the exports and the clipboard
 contain the text without its formatting.</p>
-<h3 data-number="2.2.13" id="hotkeys"><span
-class="header-section-number">2.2.13</span> Hotkeys</h3>
+<h3 data-number="2.2.13" id="attached-files"><span
+class="header-section-number">2.2.13</span> Attached files</h3>
+<p><strong>Cell → Attach File…</strong> attaches a file of any kind – a
+PDF, a spreadsheet, measured data – to the worksheet, as a cell of its
+own after the cursor. The file is saved inside the <code>.wxmx</code>
+file, so it travels with the worksheet. Double-clicking the attachment
+opens it with the program your system uses for its type; right-clicking
+it offers “Open Attachment” and “Save Attachment As…”. Files that might
+be programs or scripts (<code>.exe</code>, <code>.sh</code>,
+<code>.js</code>, macro-enabled Office files, disk images, files without
+an extension, …) are not opened, only saved, as a worksheet can come
+from anybody. On Windows, a file opened or saved from a downloaded
+worksheet keeps the mark that it came from the internet, so e.g. Office
+still opens it in Protected View. Text typed into the line below the
+attachment is its caption.</p>
+<p>Dropping a file onto the worksheet attaches it, too, at the place it
+was dropped. Worksheets (<code>.wxm</code>, <code>.wxmx</code>,
+<code>.mac</code>) dropped there are opened instead, and images
+(<code>.png</code>, <code>.jpg</code>, <code>.gif</code>,
+<code>.svg</code>, …) become image cells. An animated GIF or animated
+PNG (APNG) becomes an animation. An animation plays all its frames at
+one speed, so an APNG frame that is meant to show longer than the others
+is repeated. Holding <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on macOS) while
+dropping attaches every file, those included; holding <kbd>Shift</kbd>
+inserts the file’s name as text, which is also what dropping a
+<code>.txt</code> file does.</p>
+<p>Dragging files with the right mouse button instead shows a menu when
+they are dropped, which asks whether to attach them, insert their names,
+or – if they all are worksheets or all images – open them or insert them
+as images. Whether this works depends on the program the files are
+dragged from and on the system: Windows’ Explorer drags with the right
+button, but on macOS and under Wayland the keys above are the way to
+choose.</p>
+<p>The sidebar <em>View → Sidebars → Attachments and Plots</em> lists
+every file attached to the worksheet, with its size, and below that
+thumbnails of all its plots and images, folded-away ones included.
+Clicking an entry selects it in the worksheet and scrolls there,
+unfolding its section if it was folded. Double-clicking an attached file
+opens it; double-clicking a thumbnail shows the plot enlarged.
+Right-clicking an entry offers “Open Attachment” and “Save Attachment
+As…” for a file, “Copy”, “Save Image…”, “Show Enlarged” (and “Copy
+Animation” for an animation) for a plot, and for both “Copy File Name”
+if the file name is known, “Copy File Path” if the full path of an
+image’s file is known and the worksheet is set to save it, and “Copy
+position (UUID)”. A section without entries is hidden. The sidebar only
+does any work while it is open.</p>
+<p>Older versions of <em>wxMaxima</em> (26.12 and before) open such a
+worksheet and show a text cell instead of the attachment, which names
+the file and says that it cannot be opened there. If such a version
+saves the worksheet, the file is lost and only that text remains; to
+warn about this, they say the worksheet “was saved using a newer version
+of wxMaxima” when opening it. <code>.wxm</code> and <code>.mac</code>
+files cannot contain the file at all: they get the same text, as a
+comment. The HTML export contains the file as a link that downloads it;
+the other exports only name it.</p>
+<h3 data-number="2.2.14" id="hotkeys"><span
+class="header-section-number">2.2.14</span> Hotkeys</h3>
 <p>Most hotkeys can be found in the text of the respective menus. Since
 they are actually taken from the menu text and thus can be customized by
 the translations of <em>wxMaxima</em> to match the needs of users of the
@@ -1287,8 +1376,15 @@ complete cell.</li>
 auto-completion mechanism.</li>
 <li><kbd>SHIFT</kbd>+<kbd>SPACE</kbd> inserts a non-breaking space.</li>
 </ul>
-<h3 data-number="2.2.14" id="exploring-output-with-the-keyboard"><span
-class="header-section-number">2.2.14</span> Exploring output with the
+<p>Any menu entry can be given a keyboard shortcut of your own, or have
+its shortcut taken away, in the “Keyboard shortcuts” tab of the
+configuration dialog (Edit -&gt; Configure): double-click the entry and
+press the keys. A shortcut has to contain <kbd>Ctrl</kbd> or
+<kbd>Alt</kbd> or be a function key. Your shortcut wins over one another
+menu entry had by default, which then loses it, and the menus show
+it.</p>
+<h3 data-number="2.2.15" id="exploring-output-with-the-keyboard"><span
+class="header-section-number">2.2.15</span> Exploring output with the
 keyboard</h3>
 <p>A cell’s output can be selected, and explored part by part, without a
 mouse:</p>
@@ -1317,13 +1413,30 @@ the selected entry into a block of entries.</li>
 right-click menu for the selection, so it can be copied in any
 format.</li>
 </ul>
-<h3 data-number="2.2.15" id="raw-tex-in-the-tex-export"><span
-class="header-section-number">2.2.15</span> Raw TeX in the TeX
+<h3 data-number="2.2.16" id="raw-tex-in-the-tex-export"><span
+class="header-section-number">2.2.16</span> Raw TeX in the TeX
 export</h3>
 <p>If a text cell begins with <code>TeX:</code> the TeX export contains
 the literal text that follows the <code>TeX:</code> marker. Using this
 feature allows the entry of TeX markup within the <em>wxMaxima</em>
 workbook.</p>
+<h3 data-number="2.2.17" id="typst-export"><span
+class="header-section-number">2.2.17</span> Typst export</h3>
+<p><a href="https://typst.app">Typst</a> is a typesetting system whose
+formula syntax is similar to LaTeX’s, but shorter. <strong>File →
+Export</strong> can write a worksheet as a Typst (<code>.typ</code>)
+file, and <strong>Edit → Copy as Typst</strong> (also in the right-click
+menu) copies the selection: part of an output becomes a formula between
+<code>$ … $</code>, whole cells become what the export makes of them.
+The exported document defines two small functions, <code>wxinput</code>
+and <code>wxoutput</code>, that put the prompts and labels beside the
+input and the output; changing them changes the look of every cell.
+Plots and images are written into a folder named after the document,
+with <code>_img</code> appended; an animation shows its first frame.</p>
+<p>Typst reads a name of several letters as one variable, so names like
+<code>abc</code> are exported as strings (<code>"abc"</code>), which
+Typst sets upright, and functions it doesn’t know as
+<code>op("asinh")</code>.</p>
 <h2 data-number="2.3" id="file-formats"><span
 class="header-section-number">2.3</span> File Formats</h2>
 <p>The material that is developed in a <em>wxMaxima</em> session can be
@@ -1425,6 +1538,9 @@ wxMaxima files: <code>text/x-wxmathml</code></li>
 wxmx file format</li>
 <li>Images (e.g. png, jpeg): inline plots which were produced in the
 wxMaxima session and included images.</li>
+<li><code>attachments/</code>: files attached to the worksheet (see
+“Attached files”), each in a folder of its own, under its original
+name.</li>
 <li><code>content.xml</code>: a XML document, which contains the various
 cells of your document in XML format.</li>
 </ul>
@@ -1434,8 +1550,84 @@ rename it before to a <code>zip</code>-file), maybe make changes in the
 image, zip the files again, probably rename the <code>zip</code> to a
 <code>wxmx</code>-file - and you get another modified
 <code>wxmx</code>-file.</p>
-<h2 data-number="2.4" id="configuration-options"><span
-class="header-section-number">2.4</span> Configuration options</h2>
+<h2 data-number="2.4" id="worksheets-in-version-control"><span
+class="header-section-number">2.4</span> Worksheets in version
+control</h2>
+<p>A <code>.wxmx</code> file is a zip archive, so version control
+systems like git only see that it has changed, not what.
+<em>wxMaxima</em> can show what changed in two ways:</p>
+<ul>
+<li><strong>As text.</strong>
+<code>wxmaxima --print-wxm sheet.wxmx</code> prints the worksheet as the
+text of a <code>.wxm</code> file: the contents of all cells, without
+<em>Maxima</em>’s output, the text formatting and attached files.
+<code>wxmaxima --textdiff old.wxmx new.wxmx</code> prints the
+differences between two worksheets as a unified diff. Neither opens a
+window or starts <em>Maxima</em>, so both also work over ssh or in a
+script.</li>
+<li><strong>Side by side.</strong>
+<code>wxmxdiff old.wxmx new.wxmx</code>, or
+<code>wxmaxima --diff old.wxmx new.wxmx</code>, opens the diff
+viewer.</li>
+</ul>
+<p>Those who prefer to keep the text in the repository instead can
+convert in both directions:
+<code>wxmaxima --export=sheet.wxm sheet.wxmx</code> writes the
+<code>.wxm</code> file, and
+<code>wxmaxima --export=sheet.wxmx sheet.wxm</code> turns a
+<code>.wxm</code> file back into a <code>.wxmx</code> file, again
+without a window or <em>Maxima</em>. That <code>.wxmx</code> file has no
+output until it is evaluated.</p>
+<p>On Windows, use <code>wxmaxima-cli</code>, which is installed next to
+<code>wxmaxima.exe</code>, for <code>--print-wxm</code> and
+<code>--textdiff</code>: a version control system doesn’t reliably
+receive what the graphical <code>wxmaxima.exe</code> prints. Give its
+full path if <em>wxMaxima</em>’s folder isn’t in your
+<code>PATH</code>.</p>
+<h3 data-number="2.4.1" id="git"><span
+class="header-section-number">2.4.1</span> git</h3>
+<p>For security reasons, git never runs a program just because a
+repository names one, so every user tells git once how to turn a
+<code>.wxmx</code> file into text:</p>
+<pre><code>git config --global diff.wxmx.textconv &quot;wxmaxima --print-wxm&quot;</code></pre>
+<p>The repository then says which files that applies to, in its
+<code>.gitattributes</code> file, which is committed along with the
+worksheets:</p>
+<pre><code>*.wxmx -text -merge diff=wxmx</code></pre>
+<p>From then on <code>git diff</code>, <code>git show</code> and
+<code>git log -p</code> show the cells of a changed worksheet as text. A
+user who hasn’t run the <code>git config</code> line still sees “Binary
+files differ”, as before. Such a diff is for reading only: it can’t be
+applied to a <code>.wxmx</code> file with <code>git apply</code>, and
+git can’t merge two changed <code>.wxmx</code> files, which is what
+<code>-merge</code> tells it.</p>
+<p>To compare worksheets side by side instead:</p>
+<pre><code>git config --global difftool.wxmxdiff.cmd &#39;wxmxdiff &quot;$LOCAL&quot; &quot;$REMOTE&quot;&#39;
+git difftool -t wxmxdiff -- &#39;*.wxmx&#39;</code></pre>
+<h3 data-number="2.4.2" id="mercurial"><span
+class="header-section-number">2.4.2</span> Mercurial</h3>
+<p>Mercurial’s <code>extdiff</code> extension, which comes with it, can
+run both. Add to your <code>~/.hgrc</code>:</p>
+<pre><code>[extensions]
+extdiff =
+
+[extdiff]
+cmd.wxmxdiff = wxmxdiff
+cmd.wxmtextdiff = wxmaxima
+opts.wxmtextdiff = --textdiff</code></pre>
+<p>Then <code>hg wxmtextdiff --per-file</code> prints what changed in
+the worksheets as text, and <code>hg wxmxdiff --per-file</code> shows
+them side by side. <code>--per-file</code> is needed when more than one
+file has changed: without it, <code>extdiff</code> hands the program two
+folders instead of two files.</p>
+<h3 data-number="2.4.3" id="tortoisesvn-and-tortoisegit"><span
+class="header-section-number">2.4.3</span> TortoiseSVN and
+TortoiseGit</h3>
+<p>On Windows, Help &gt; Use as TortoiseSVN/Git diff tool makes
+<em>wxMaxima</em> the program TortoiseSVN and TortoiseGit use for
+comparing <code>.wxmx</code> files.</p>
+<h2 data-number="2.5" id="configuration-options"><span
+class="header-section-number">2.5</span> Configuration options</h2>
 <p>For some common configuration variables <em>wxMaxima</em> offers two
 ways of configuring:</p>
 <ul>
@@ -1450,16 +1642,38 @@ as shown below.</li>
 alt="wxMaxima configuration 1" />
 <figcaption aria-hidden="true">wxMaxima configuration 1</figcaption>
 </figure>
-<h3 data-number="2.4.1" id="default-animation-framerate"><span
-class="header-section-number">2.4.1</span> Default animation
+<h3 data-number="2.5.1" id="show-labels"><span
+class="header-section-number">2.5.1</span> Show labels</h3>
+<p>The <strong>Show labels</strong> option in <strong>Edit → Configure →
+Worksheet</strong> controls the labels shown beside input and output
+lines. Maxima’s automatic labels look like <code>(%i1)</code> and
+<code>(%o1)</code>. If a command starts with a descriptive name followed
+by <code>:</code>, for example <code>expr: a*x^2+b*x+c;</code>, wxMaxima
+can show that name as a user-defined label instead.</p>
+<p>The available choices are:</p>
+<ul>
+<li><strong>Automatic labels (%i1, %o1,…):</strong> always show Maxima’s
+automatic labels.</li>
+<li><strong>User-defined labels if available:</strong> show a
+descriptive name when the input provides one and an automatic label
+otherwise.</li>
+<li><strong>Only user-defined labels:</strong> show labels derived from
+input variable names, not automatic labels.</li>
+<li><strong>Never:</strong> hide input and output labels.</li>
+</ul>
+<p>To restore the standard Maxima worksheet prompts after using
+user-defined labels, select <strong>Automatic labels (%i1,
+%o1,…)</strong>.</p>
+<h3 data-number="2.5.2" id="default-animation-framerate"><span
+class="header-section-number">2.5.2</span> Default animation
 framerate</h3>
 <p>The animation framerate that is used for new animations is kept in
 the variable <code>wxanimate_framerate</code>. The initial value this
 variable will contain in a new worksheet can be changed using the
 configuration dialogue.</p>
-<h3 data-number="2.4.2"
+<h3 data-number="2.5.3"
 id="default-plot-size-for-new-maxima-sessions"><span
-class="header-section-number">2.4.2</span> Default plot size for new
+class="header-section-number">2.5.3</span> Default plot size for new
 <em>maxima</em> sessions</h3>
 <p>After the next start, plots embedded into the worksheet will be
 created with this size if the value of <code>wxplot_size</code> isn’t
@@ -1467,15 +1681,15 @@ changed by <em>maxima</em>.</p>
 <p>In order to set the plot size of a single graph only use the
 following notation can be used that sets a variable’s value for one
 command only:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>   <span class="cn">explicit</span>(</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>^<span class="dv">2</span>,</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>   )</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>), <span class="cn">wxplot_size</span>=[<span class="dv">480</span>,<span class="dv">480</span>]$</span></code></pre></div>
-<h3 data-number="2.4.3" id="match-parenthesis-in-text-controls"><span
-class="header-section-number">2.4.3</span> Match parenthesis in text
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>   <span class="cn">explicit</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>^<span class="dv">2</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>   )</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>), <span class="cn">wxplot_size</span>=[<span class="dv">480</span>,<span class="dv">480</span>]$</span></code></pre></div>
+<h3 data-number="2.5.4" id="match-parenthesis-in-text-controls"><span
+class="header-section-number">2.5.4</span> Match parenthesis in text
 controls</h3>
 <p>This option enables two things:</p>
 <ul>
@@ -1487,8 +1701,8 @@ the cursor past it instead.</li>
 <li>If text is selected if any of these keys is pressed the selected
 text will be put between the matched signs.</li>
 </ul>
-<h3 data-number="2.4.4" id="dont-save-the-worksheet-automatically"><span
-class="header-section-number">2.4.4</span> Don’t save the worksheet
+<h3 data-number="2.5.5" id="dont-save-the-worksheet-automatically"><span
+class="header-section-number">2.5.5</span> Don’t save the worksheet
 automatically</h3>
 <p>If this option is set, the file where the worksheet is will be
 overwritten only the request of the user. In case of a crash/power
@@ -1500,8 +1714,8 @@ cellphone app:</p>
 <li>Files are saved automatically on exit</li>
 <li>And the file will automatically be saved every 3 minutes.</li>
 </ul>
-<h3 data-number="2.4.5" id="arranging-the-toolbar"><span
-class="header-section-number">2.4.5</span> Arranging the toolbar</h3>
+<h3 data-number="2.5.6" id="arranging-the-toolbar"><span
+class="header-section-number">2.5.6</span> Arranging the toolbar</h3>
 <p>The toolbar is made of sections, like the “Open” and “Save” buttons,
 the evaluation buttons or the drop-down list that sets the type of a
 cell. The “Toolbar” tab of the configuration dialog lists them in the
@@ -1510,8 +1724,28 @@ select it and press “Up” or “Down”, to move it, and uncheck it to hide
 it. The flexible space pushes every section after it to the right edge
 of the window. “Default order” restores the original arrangement.
 Sections can also be shown or hidden by right-clicking the toolbar.</p>
-<h3 data-number="2.4.6" id="where-is-the-configuration-saved"><span
-class="header-section-number">2.4.6</span> Where is the configuration
+<h3 data-number="2.5.7" id="page-settings-and-the-page-view"><span
+class="header-section-number">2.5.7</span> Page settings and the page
+view</h3>
+<p>The “Page settings” tab of the configuration dialog sets the paper
+the worksheet is printed and exported to PDF on: its size and
+orientation, the margins (in millimetres) and the print scale, which
+makes everything on paper bigger or smaller. Its “Default” tab is what
+every document is printed with; its “This document” tab, which
+<strong>Edit → Page Settings…</strong> opens on its own, can give the
+current document settings of its own instead. These are saved in the
+document’s <code>.wxmx</code> file, so the document is printed on the
+same paper wherever it is opened (a <code>.wxm</code> file doesn’t keep
+them).</p>
+<p><strong>View → Page View</strong> shows the worksheet the way it will
+be printed: it becomes as wide as the printable part of the page, so
+lines break where they will on paper, a matrix too large for the page is
+shrunk or split as it will be when printed, images get the size they
+will have on paper, and a dashed line marks where each page ends. The
+page view can be switched on and off at any time; it stays on for the
+next window opened.</p>
+<h3 data-number="2.5.8" id="where-is-the-configuration-saved"><span
+class="header-section-number">2.5.8</span> Where is the configuration
 saved?</h3>
 <p>If you are using Unix/Linux, the configuration information will be
 saved in a file <code>.wxMaxima</code> in your home directory (if you
@@ -1598,15 +1832,15 @@ use <code>wxstatusbar()</code> even in libraries that might be used with
 plain <em>Maxima</em> (as opposed to <em>wxMaxima</em>): If
 <em>wxMaxima</em> isn’t present the <code>wxstatusbar()</code> command
 will just be left unevaluated.</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* Tell the user how far we got */</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wxstatusbar</span>(<span class="fu">concat</span>(<span class="st">&quot;Pass &quot;</span>,<span class="cn">i</span>)),</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* (sleep n) is a Lisp function, which can be used */</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* with the character &quot;?&quot; before. It delays the */</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* program execution (here: for 3 seconds) */</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* Tell the user how far we got */</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wxstatusbar</span>(<span class="fu">concat</span>(<span class="st">&quot;Pass &quot;</span>,<span class="cn">i</span>)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* (sleep n) is a Lisp function, which can be used */</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* with the character &quot;?&quot; before. It delays the */</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* program execution (here: for 3 seconds) */</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <h2 data-number="3.3"
 id="exporting-the-worksheet-from-within-maxima"><span
 class="header-section-number">3.3</span> Exporting the worksheet from
@@ -1620,9 +1854,9 @@ which is convenient for scripted or batch export. Like
 <code>wxstatusbar()</code> it is safe to use in code that might also run
 in plain (console) <em>Maxima</em>: if <em>wxMaxima</em> isn’t present
 the command is simply left unevaluated.</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>)$</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>, <span class="cn">flavor</span>=<span class="st">&quot;svg&quot;</span>, <span class="cn">wxmx</span>=<span class="kw">true</span>)$</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>)$</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>, <span class="cn">flavor</span>=<span class="st">&quot;svg&quot;</span>, <span class="cn">wxmx</span>=<span class="kw">true</span>)$</span></code></pre></div>
 <p>A relative file name is interpreted relative to <em>Maxima</em>’s
 working directory. The optional keyword options are:</p>
 <table>
@@ -1656,7 +1890,8 @@ working directory. The optional keyword options are:</p>
 named after the HTML file, with <code>_htmlimg</code> appended. If
 “Embed images into the .html file” is checked in the Export tab of the
 configuration dialog, they are embedded into the HTML file instead, so
-it can be mailed as a single file.</p>
+it can be mailed as a single file. Animations are written as animated
+PNGs, which every current web browser plays.</p>
 <p>The <code>flavor</code> values match the equation formats offered by
 the graphical <strong>File → Export</strong> dialog: <code>mathml</code>
 produces a self-contained page that needs no internet connection,
@@ -1668,9 +1903,9 @@ equation to an image.</p>
 </div>
 <p>The companion command <code>wxworksheettotex()</code> exports to a
 LaTeX (<code>.tex</code>) file the same way:</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>)$</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>, <span class="cn">documentclass</span>=<span class="st">&quot;report&quot;</span>, <span class="cn">documentclassoptions</span>=<span class="st">&quot;12pt,a4paper&quot;</span>)$</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>)$</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>, <span class="cn">documentclass</span>=<span class="st">&quot;report&quot;</span>, <span class="cn">documentclassoptions</span>=<span class="st">&quot;12pt,a4paper&quot;</span>)$</span></code></pre></div>
 <table>
 <colgroup>
 <col style="width: 24%" />
@@ -1700,9 +1935,9 @@ class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb13-1"><a h
 <p><code>wxworksheettopdf()</code> exports the worksheet to a PDF file,
 as <strong>File → Export</strong> does when a <code>.pdf</code> file is
 chosen:</p>
-<div class="sourceCode" id="cb14"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>)$</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>, <span class="cn">language</span>=<span class="st">&quot;de&quot;</span>, <span class="cn">paper</span>=<span class="st">&quot;letter&quot;</span>, <span class="cn">landscape</span>=<span class="kw">true</span>)$</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>)$</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>, <span class="cn">language</span>=<span class="st">&quot;de&quot;</span>, <span class="cn">paper</span>=<span class="st">&quot;letter&quot;</span>, <span class="cn">landscape</span>=<span class="kw">true</span>)$</span></code></pre></div>
 <table>
 <colgroup>
 <col style="width: 11%" />
@@ -1728,29 +1963,31 @@ menus)</td>
 </tr>
 <tr class="odd">
 <td><code>paper</code></td>
-<td><code>a4</code> (default), <code>a3</code>, <code>a5</code>,
-<code>letter</code> or <code>legal</code></td>
+<td><code>a4</code>, <code>a3</code>, <code>a5</code>,
+<code>letter</code> or <code>legal</code> (default: the paper of the
+page settings)</td>
 </tr>
 <tr class="even">
 <td><code>landscape</code></td>
-<td><code>false</code> (default), <code>true</code></td>
+<td><code>false</code>, <code>true</code> (default: the orientation of
+the page settings)</td>
 </tr>
 </tbody>
 </table>
-<p>The PDF looks like a printout, with the print scale and margins set
-in the configuration dialog (the margins are taken as millimetres).
-Unlike a printout to a PDF printer, it keeps the text as text, in the
-worksheet’s fonts, all of which are embedded in the file; characters
-that the worksheet’s fonts lack, Greek letters and mathematical symbols
-for example, are taken from another installed font that has them. The
-PDF is also <em>tagged</em>: screen readers and other assistive
-technology can tell headings, text, code and formulas apart and read
-them in the right order. Each formula carries <em>Maxima</em>’s linear
-notation of it as its spoken description and its MathML, which screen
-readers that understand MathML present as a formula, and each plot the
-command that created it. Screen readers need to know the document’s
-language to pronounce it, which is what the <code>language</code> option
-is for.</p>
+<p>The PDF looks like a printout, on the paper, with the margins and the
+print scale, of the document’s page settings (see “Page settings and the
+page view”). Unlike a printout to a PDF printer, it keeps the text as
+text, in the worksheet’s fonts, all of which are embedded in the file;
+characters that the worksheet’s fonts lack, Greek letters and
+mathematical symbols for example, are taken from another installed font
+that has them. The PDF is also <em>tagged</em>: screen readers and other
+assistive technology can tell headings, text, code and formulas apart
+and read them in the right order. Each formula carries <em>Maxima</em>’s
+linear notation of it as its spoken description and its MathML, which
+screen readers that understand MathML present as a formula, and each
+plot the command that created it. Screen readers need to know the
+document’s language to pronounce it, which is what the
+<code>language</code> option is for.</p>
 <div id="wxoutputtofile">
 
 </div>
@@ -1901,27 +2138,27 @@ default size plots created which sets the starting value of
 respect this variable that specifies the size of a plot in pixels. It
 can always be queried or used to set the size of the following
 plots:</p>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot_size</span>:[<span class="dv">1200</span>,<span class="dv">800</span>]$</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot_size</span>:[<span class="dv">1200</span>,<span class="dv">800</span>]$</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <p>If the size of only one plot is to be changed <em>Maxima</em>
 provides a canonical way to change an attribute only for the current
 cell. In this usage the specification
 <code>wxplot_size = [value1, value2]</code> is appended to the
 <code>wxdraw2d(  )</code> command, and is not part of the
 <code>wxdraw2d</code> command.</p>
-<div class="sourceCode" id="cb16"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">800</span>]$</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">800</span>]$</span></code></pre></div>
 <p>Setting the size of embedded plot with <code>wxplot_size</code> works
 for embedded plots using e.g. <code>wxplot</code>, <code>wxdraw</code>,
 <code>wxcontour_plot</code> and <code>wximplicit_plot</code> commands
@@ -1937,13 +2174,13 @@ that means it no longer fits on the screen, or smaller than that, the
 variable <code>wxplot_scale</code> (default: <code>1</code>) tells
 <em>wxMaxima</em> to show it that many times as large as it would
 otherwise:</p>
-<div class="sourceCode" id="cb17"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_scale</span>=<span class="dv">2</span>$</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_scale</span>=<span class="dv">2</span>$</span></code></pre></div>
 <p>Unlike a bigger <code>wxplot_size</code>, which makes the text and
 lines of a plot smaller in relation to the plot,
 <code>wxplot_scale</code> makes everything larger, the text included.
@@ -1961,15 +2198,45 @@ shrunk to fit into the window, which makes its text tiny again,
 <code>wxplot_scale='native</code> tells <em>wxMaxima</em> to show it at
 exactly the size <code>wxplot_size</code> asks for, even if that is
 wider than the window:</p>
-<div class="sourceCode" id="cb18"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">10</span>*<span class="cn">x</span>)*<span class="fu">exp</span>(-<span class="cn">x</span>/<span class="dv">3</span>),</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">300</span>],<span class="cn">wxplot_scale</span>=<span class="do">&#39;</span><span class="cn">native</span>$</span></code></pre></div>
-<h3 data-number="3.4.3" id="better-quality-plots"><span
-class="header-section-number">3.4.3</span> Better quality plots</h3>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">10</span>*<span class="cn">x</span>)*<span class="fu">exp</span>(-<span class="cn">x</span>/<span class="dv">3</span>),</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">300</span>],<span class="cn">wxplot_scale</span>=<span class="do">&#39;</span><span class="cn">native</span>$</span></code></pre></div>
+<h3 data-number="3.4.3" id="looking-at-a-plot-at-full-screen-size"><span
+class="header-section-number">3.4.3</span> Looking at a plot at full
+screen size</h3>
+<p>Double-clicking a plot – or any other image, or an animation – opens
+it in a window of its own that shows nothing but the plot, as large as
+the window allows, without the worksheet, its sidebars or toolbars;
+right-clicking it offers the same as “Show Enlarged”. Resizing the
+window resizes the plot, keeping its proportions. The buttons above the
+plot choose how it fills the window: <em>Fit window</em> (<em>F</em>)
+shows all of it, <em>Fit width</em> (<em>W</em>) makes it as wide as the
+window, to be scrolled up and down, and <em>Fit height</em> (<em>H</em>)
+as tall as the window, to be scrolled sideways – which is what a plot
+much wider than high, like a long time series, needs; there the mouse
+wheel scrolls sideways, too. The status bar says how much the plot is
+enlarged. Enlarging a plot cannot show more than was computed: a curve
+consists of the points Maxima computed it at, which <code>nticks</code>
+and <code>adapt_depth</code> (for surfaces <code>grid</code>, or
+<code>xu_grid</code> and <code>yv_grid</code> with <code>draw</code>)
+decide, so a curve that looks jagged when enlarged needs to be plotted
+again with a larger value; the status bar says so when the plot is
+enlarged noticeably. <em>F11</em> or a double-click into that window
+switch it to full screen and back; <em>Escape</em> leaves full screen,
+and pressed again closes the window. If <em>wxMaxima</em> shows plots as
+scalable vector graphics (see “Create scalable plots” in the
+configuration dialog) the plot is drawn anew at every size, so it stays
+sharp even at full screen; a bitmap plot is enlarged, which gets blurry.
+The window shows a copy of the plot – for an animation, of the frame
+that was shown when it was opened –, so it is unaffected when the plot
+is re-evaluated or deleted, and several such windows can be open at
+once.</p>
+<h3 data-number="3.4.4" id="better-quality-plots"><span
+class="header-section-number">3.4.4</span> Better quality plots</h3>
 <p><em>Gnuplot</em> doesn’t seem to provide a portable way of
 determining whether it supports the high-quality bitmap output that the
 Cairo library provides. On systems where <em>Gnuplot</em> is compiled to
@@ -1978,18 +2245,18 @@ can be overridden by the variable <code>wxplot_pngcairo</code>) enables
 support for antialiasing and additional line styles. If
 <code>wxplot_pngCairo</code> is set without <em>Gnuplot</em> supporting
 this the result will be error messages instead of graphics.</p>
-<h3 data-number="3.4.4"
+<h3 data-number="3.4.5"
 id="opening-embedded-plots-in-interactive-gnuplot-windows"><span
-class="header-section-number">3.4.4</span> Opening embedded plots in
+class="header-section-number">3.4.5</span> Opening embedded plots in
 interactive <em>Gnuplot</em> windows</h3>
 <p>If a plot was generated using the <code>wxdraw</code>-type commands
 (<code>wxplot2d</code> and <code>wxplot3d</code> isn’t supported by this
 feature) and the file size of the underlying <em>Gnuplot</em> project
 isn’t way too high <em>wxMaxima</em> offers a right-click menu that
 allows to open the plot in an interactive <em>Gnuplot</em> window.</p>
-<h3 data-number="3.4.5"
+<h3 data-number="3.4.6"
 id="opening-gnuplots-command-console-in-plot-windows"><span
-class="header-section-number">3.4.5</span> Opening Gnuplot’s command
+class="header-section-number">3.4.6</span> Opening Gnuplot’s command
 console in <code>plot</code> windows</h3>
 <p>On MS Windows, there are two Gnuplot programs,
 <code>gnuplot.exe</code> and <code>wgnuplot.exe</code>. You can
@@ -1999,9 +2266,9 @@ window, where <em>gnuplot</em> commands can be entered into,
 <code>gnuplot.exe</code> does not offer this possibility. Unfortunately,
 <code>wgnuplot.exe</code> causes <em>Gnuplot</em> to “steal” the
 keyboard focus for a short time every time a plot is prepared.</p>
-<h3 data-number="3.4.6"
+<h3 data-number="3.4.7"
 id="embedding-animations-into-the-spreadsheet"><span
-class="header-section-number">3.4.6</span> Embedding animations into the
+class="header-section-number">3.4.7</span> Embedding animations into the
 spreadsheet</h3>
 <p>3D diagrams tend to make it hard to read quantitative data. A viable
 alternative might be to assign the 3rd parameter to the mouse wheel. The
@@ -2010,54 +2277,60 @@ alternative might be to assign the 3rd parameter to the mouse wheel. The
 switch between them by moving the slider on top of the screen.
 <em>WxMaxima</em> allows to export this animation as an animated
 gif.</p>
+<p>Right-clicking an animation and choosing “Save Animation…” saves it
+either as an animated PNG (APNG) or as an animated GIF, chosen by the
+file type in the dialog. An animated PNG keeps every colour and partial
+transparency, while a GIF is limited to 256 colours; every current web
+browser plays both. A program that doesn’t know animated PNGs shows the
+frame the animation currently displays.</p>
 <p>The first two arguments for <code>with_slider_draw</code> are the
 name of the variable that is stepped between the plots and a list of the
 values of these variable. The arguments that follow are the ordinary
 arguments for <code>wxdraw2d</code>:</p>
-<div class="sourceCode" id="cb19"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">10</span>],</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>,<span class="st">&quot;Hz&quot;</span>),</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">2</span>*<span class="va">%pi</span>*<span class="cn">f</span>*<span class="cn">x</span>),</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">1</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    ),<span class="cn">grid</span>=<span class="kw">true</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">10</span>],</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>,<span class="st">&quot;Hz&quot;</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">2</span>*<span class="va">%pi</span>*<span class="cn">f</span>*<span class="cn">x</span>),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">1</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    ),<span class="cn">grid</span>=<span class="kw">true</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
 <p>The same functionality for 3D plots is accessible as
 <code>with_slider_draw3d</code>, which allows for rotating 3d plots:</p>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    α,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">360</span>,<span class="dv">3</span>),</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,α],</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="fu">sin</span>(<span class="cn">y</span>),</span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,-π,π,</span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,-π,π</span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    α,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">360</span>,<span class="dv">3</span>),</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,α],</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="fu">sin</span>(<span class="cn">y</span>),</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,-π,π,</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,-π,π</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <p>If the general shape of the plot is what matters it might suffice to
 move the plot just a little bit in order to make its 3D nature available
 to the intuition:</p>
-<div class="sourceCode" id="cb21"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">t</span>,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="fl">.05</span>*π),</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,<span class="dv">30+5</span>*<span class="fu">sin</span>(<span class="cn">t</span>)],</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="cn">y</span>^<span class="dv">2</span>,</span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π,</span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π</span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">t</span>,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="fl">.05</span>*π),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,<span class="dv">30+5</span>*<span class="fu">sin</span>(<span class="cn">t</span>)],</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="cn">y</span>^<span class="dv">2</span>,</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π,</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <p><code>with_slider_draw</code> and <code>with_slider_draw3d</code>
 make each frame out of a single 2D or 3D scene.
 <code>with_slider_draw_bare</code> instead hands the arguments that
@@ -2065,18 +2338,18 @@ follow the variable and its values to a plain <code>draw</code> command.
 Each frame can therefore consist of several <code>gr2d</code> and
 <code>gr3d</code> scenes, and <code>draw</code>’s global options like
 <code>columns</code> or <code>dimensions</code> can be used as well:</p>
-<div class="sourceCode" id="cb22"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw_bare</span>(</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>],</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">columns</span>=<span class="dv">2</span>,</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr2d</span>(</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>),</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr3d</span>(</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>)*<span class="fu">cos</span>(<span class="cn">y</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="cn">y</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw_bare</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>],</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">columns</span>=<span class="dv">2</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr2d</span>(</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr3d</span>(</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>)*<span class="fu">cos</span>(<span class="cn">y</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="cn">y</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
 <p>Like <code>with_slider_draw</code>,
 <code>with_slider_draw_bare</code> accepts
 <code>file_name="name"</code>, which saves the animation as
@@ -2104,74 +2377,74 @@ written when the command is evaluated in wxMaxima.</p>
 rate chosen in the configuration of <em>wxMaxima</em>. To set the speed
 at an individual animation is played back the variable
 <code>wxanimate_framerate</code> can be used:</p>
-<div class="sourceCode" id="cb23"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate</span>(<span class="cn">a</span>, <span class="dv">10</span>,</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>), [<span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span>]), <span class="cn">wxanimate_framerate</span>=<span class="dv">6</span>$</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate</span>(<span class="cn">a</span>, <span class="dv">10</span>,</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>), [<span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span>]), <span class="cn">wxanimate_framerate</span>=<span class="dv">6</span>$</span></code></pre></div>
 <p>The animation functions use <em>Maxima</em>’s <code>makelist</code>
 command and therefore share the pitfall that the slider variable’s value
 is substituted into the expression only if the variable is directly
 visible in the expression. Therefore the following example will
 fail:</p>
-<div class="sourceCode" id="cb24"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">a</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">a</span>)),</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="cn">f</span>,<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span>)</span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">a</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">a</span>)),</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="cn">f</span>,<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <p>If <em>Maxima</em> is explicitly asked to substitute the slider’s
 value plotting works fine instead:</p>
-<div class="sourceCode" id="cb25"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">b</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">b</span>)),</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">subst</span>(<span class="cn">a</span>=<span class="cn">b</span>,<span class="cn">f</span>),</span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
-<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
-<h3 data-number="3.4.7"
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">b</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">b</span>)),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">subst</span>(<span class="cn">a</span>=<span class="cn">b</span>,<span class="cn">f</span>),</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<h3 data-number="3.4.8"
 id="opening-multiple-plots-in-contemporaneous-windows"><span
-class="header-section-number">3.4.7</span> Opening multiple plots in
+class="header-section-number">3.4.8</span> Opening multiple plots in
 contemporaneous windows</h3>
 <p>While not being provided by <em>wxMaxima</em> this feature of
 <em>Maxima</em> (on setups that support it) sometimes comes in handily.
 The following example comes from a post from Mario Rodriguez to the
 <em>Maxima</em> mailing list:</p>
-<div class="sourceCode" id="cb26"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="fu">draw</span>);</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* Parabola in window #1 */</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">1</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* Parabola in window #2 */</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">2</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* Paraboloid in window #3 */</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="fu">draw3d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">3</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>+<span class="cn">y</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>,<span class="cn">y</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="fu">draw</span>);</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* Parabola in window #1 */</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">1</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* Parabola in window #2 */</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">2</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* Paraboloid in window #3 */</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="fu">draw3d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">3</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>+<span class="cn">y</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>,<span class="cn">y</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span></code></pre></div>
 <p>Plotting multiple plots in the same window is possible, too (the same
 is possible in command line Maxima with the standard <code>draw()</code>
 command):</p>
-<div class="sourceCode" id="cb27"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw</span>(</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;sin (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>)),</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;cos (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">cos</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>))</span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
-<h3 data-number="3.4.8" id="the-plot-using-draw-side-pane"><span
-class="header-section-number">3.4.8</span> The “Plot using draw” side
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw</span>(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;sin (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>)),</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;cos (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">cos</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>))</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<h3 data-number="3.4.9" id="the-plot-using-draw-side-pane"><span
+class="header-section-number">3.4.9</span> The “Plot using draw” side
 pane</h3>
 <p>The “Plot using draw” sidebar hides a simple code generator that
 allows generating scenes that make use of some of the flexibility of the
 <em>draw</em> package <em>maxima</em> comes with.</p>
-<h4 data-number="3.4.8.1" id="d"><span
-class="header-section-number">3.4.8.1</span> 2D</h4>
+<h4 data-number="3.4.9.1" id="d"><span
+class="header-section-number">3.4.9.1</span> 2D</h4>
 <p>Generates the skeleton of a <code>draw()</code> command that draws a
 2D scene. This scene later has to be filled with commands that generate
 the scene’s contents, for example by using the buttons in the rows below
@@ -2180,88 +2453,88 @@ the “2D” button.</p>
 scene as an animation in which a variable (by default it is <em>t</em>)
 has a different value in each frame: Often a moving 2D plot allows
 easier interpretation than the same data in a non-moving 3D one.</p>
-<h4 data-number="3.4.8.2" id="d-1"><span
-class="header-section-number">3.4.8.2</span> 3D</h4>
+<h4 data-number="3.4.9.2" id="d-1"><span
+class="header-section-number">3.4.9.2</span> 3D</h4>
 <p>Generates the skeleton of a <code>draw()</code> command that draws a
 3D scene. If neither a 2D nor a 3D scene is set up, all of the other
 buttons set up a 2D scene that contains the command the button
 generates.</p>
-<h4 data-number="3.4.8.3" id="expression"><span
-class="header-section-number">3.4.8.3</span> Expression</h4>
+<h4 data-number="3.4.9.3" id="expression"><span
+class="header-section-number">3.4.9.3</span> Expression</h4>
 <p>Appends a standard plot of an expression like <code>sin(x)</code>,
 <code>x*sin(x)</code> or <code>x^2+2*x-4</code> to the
 <code>draw()</code> command the cursor currently is in. If there is no
 draw command a 2D scene with the plot is generated. Each scene can be
 filled with any number of plots.</p>
-<h4 data-number="3.4.8.4" id="implicit-plot"><span
-class="header-section-number">3.4.8.4</span> Implicit plot</h4>
+<h4 data-number="3.4.9.4" id="implicit-plot"><span
+class="header-section-number">3.4.9.4</span> Implicit plot</h4>
 <p>Tries to find all points an expression like <code>y=sin(x)</code>,
 <code>y*sin(x)=3</code> or <code>x^2+y^2=4</code> is true at and plots
 the resulting curve in the <code>draw()</code> command the cursor
 currently is in. If there is no draw command a 2D scene with the plot is
 generated.</p>
-<h4 data-number="3.4.8.5" id="parametric-plot"><span
-class="header-section-number">3.4.8.5</span> Parametric plot</h4>
+<h4 data-number="3.4.9.5" id="parametric-plot"><span
+class="header-section-number">3.4.9.5</span> Parametric plot</h4>
 <p>Steps a variable from a lower limit to an upper limit and uses two
 expressions like <code>t*sin(t)</code> and <code>t*cos(t)</code> for
 generating the x, y (and in 3D plots also z) coordinates of a curve that
 is put into the current draw command.</p>
-<h4 data-number="3.4.8.6" id="points"><span
-class="header-section-number">3.4.8.6</span> Points</h4>
+<h4 data-number="3.4.9.6" id="points"><span
+class="header-section-number">3.4.9.6</span> Points</h4>
 <p>Draws many points that can optionally be joined. The coordinates of
 the points are taken from a list of lists, a 2D array or one list or
 array for each axis.</p>
-<h4 data-number="3.4.8.7" id="diagram-title"><span
-class="header-section-number">3.4.8.7</span> Diagram title</h4>
+<h4 data-number="3.4.9.7" id="diagram-title"><span
+class="header-section-number">3.4.9.7</span> Diagram title</h4>
 <p>Draws a title on the upper end of the diagram,</p>
-<h4 data-number="3.4.8.8" id="axis"><span
-class="header-section-number">3.4.8.8</span> Axis</h4>
+<h4 data-number="3.4.9.8" id="axis"><span
+class="header-section-number">3.4.9.8</span> Axis</h4>
 <p>Sets up the axis.</p>
-<h4 data-number="3.4.8.9" id="contour"><span
-class="header-section-number">3.4.8.9</span> Contour</h4>
+<h4 data-number="3.4.9.9" id="contour"><span
+class="header-section-number">3.4.9.9</span> Contour</h4>
 <p>(Only for 3D plots): Adds contour lines similar to the ones one can
 find in a map of a mountain to the plot commands that follow in the
 current <code>draw()</code> command and/or to the ground plane of the
 diagram. Alternatively, this wizard allows skipping drawing the curves
 entirely only showing the contour plot.</p>
-<h4 data-number="3.4.8.10" id="plot-name"><span
-class="header-section-number">3.4.8.10</span> Plot name</h4>
+<h4 data-number="3.4.9.10" id="plot-name"><span
+class="header-section-number">3.4.9.10</span> Plot name</h4>
 <p>Adds a legend entry showing the next plot’s name to the legend of the
 diagram. An empty name disables generating legend entries for the
 following plots.</p>
-<h4 data-number="3.4.8.11" id="line-colour"><span
-class="header-section-number">3.4.8.11</span> Line colour</h4>
+<h4 data-number="3.4.9.11" id="line-colour"><span
+class="header-section-number">3.4.9.11</span> Line colour</h4>
 <p>Sets the line colour for the following plots the current draw command
 contains.</p>
-<h4 data-number="3.4.8.12" id="fill-colour"><span
-class="header-section-number">3.4.8.12</span> Fill colour</h4>
+<h4 data-number="3.4.9.12" id="fill-colour"><span
+class="header-section-number">3.4.9.12</span> Fill colour</h4>
 <p>Sets the fill colour for the following plots the current draw command
 contains.</p>
-<h4 data-number="3.4.8.13" id="grid"><span
-class="header-section-number">3.4.8.13</span> Grid</h4>
+<h4 data-number="3.4.9.13" id="grid"><span
+class="header-section-number">3.4.9.13</span> Grid</h4>
 <p>Pops up a wizard that allows to set up grid lines.</p>
-<h4 data-number="3.4.8.14" id="accuracy"><span
-class="header-section-number">3.4.8.14</span> Accuracy</h4>
+<h4 data-number="3.4.9.14" id="accuracy"><span
+class="header-section-number">3.4.9.14</span> Accuracy</h4>
 <p>Allows to select an adequate point in the speed vs. accuracy tradeoff
 that is part of any plot program.</p>
-<h3 data-number="3.4.9" id="modify-font-and-font-size-for-plots"><span
-class="header-section-number">3.4.9</span> Modify font and font size for
-plots</h3>
+<h3 data-number="3.4.10" id="modify-font-and-font-size-for-plots"><span
+class="header-section-number">3.4.10</span> Modify font and font size
+for plots</h3>
 <p>Especially when you use a high resolution display, the default font
 size might be very small. For the <code>draw</code>-based commands, you
 can set the font / font size using options like <code>font=...</code>,
 <code>font_size=...</code>, e.g.:</p>
-<div class="sourceCode" id="cb28"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font</span>=<span class="st">&quot;Helvetica&quot;</span>,</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font_size</span>=<span class="dv">30</span>,</span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>     <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>));</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font</span>=<span class="st">&quot;Helvetica&quot;</span>,</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font_size</span>=<span class="dv">30</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>     <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>));</span></code></pre></div>
 <p>For the <code>plot</code>-commands (e.g. <code>wxplot2d</code>,
 <code>wxplot3d</code>) font sizes and fonts can be set using the
 <code>gnuplot_preamble</code> command, e.g.:</p>
-<div class="sourceCode" id="cb29"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot2d</span>(<span class="fu">sin</span>(<span class="cn">x</span>),[<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>],</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>         [<span class="cn">gnuplot_preamble</span>, <span class="st">&quot;set tics font \&quot;</span><span class="cn">Arial</span>, <span class="dv">30</span>\<span class="st">&quot;; set xlabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;; set ylabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;;&quot;</span>]);</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot2d</span>(<span class="fu">sin</span>(<span class="cn">x</span>),[<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>],</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>         [<span class="cn">gnuplot_preamble</span>, <span class="st">&quot;set tics font \&quot;</span><span class="cn">Arial</span>, <span class="dv">30</span>\<span class="st">&quot;; set xlabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;; set ylabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;;&quot;</span>]);</span></code></pre></div>
 <p>This sets the font for the numbers to Arial with size 30, the size
 for the xlabel and ylabel font to 20 (with the default font).</p>
 <p>Read the Maxima and Gnuplot documentation for further information.
@@ -2275,8 +2548,8 @@ in a <em>wxMaxima</em> project can be done as easily as per
 drag-and-drop. But sometimes (for example if an image’s contents might
 change later on in a session) it is better to tell the file to load the
 image on evaluation:</p>
-<div class="sourceCode" id="cb30"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="cn">show_image</span>(<span class="st">&quot;man.png&quot;</span>);</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="cn">show_image</span>(<span class="st">&quot;man.png&quot;</span>);</span></code></pre></div>
 <h2 data-number="3.6" id="startup-files"><span
 class="header-section-number">3.6</span> Startup files</h2>
 <p>The config dialogue of <em>wxMaxima</em> offers to edit two files
@@ -2336,6 +2609,13 @@ is.</li>
 <li><code>wxplot_pngcairo</code> tells whether <em>wxMaxima</em> tries
 to use <em>Gnuplot</em>’s pngcairo terminal that provides more line
 styles and a better overall graphics quality.</li>
+<li><code>wxplot_usesvg</code> tells whether new embedded plots are made
+as scalable vector graphics (SVG) instead of bitmaps. Its start value is
+the “Create scalable plots” option of the configuration dialog, which is
+off by default; <em>Plot/Scalable plots</em> switches it for the current
+session. SVG plots stay sharp at any zoom factor, but the SVG renderer
+cannot draw every plot, and a build whose renderer cannot draw text
+offers neither the option nor the menu entry.</li>
 <li><code>wxplot_size</code> defines the resolution of embedded
 plots.</li>
 <li><code>wxchangedir</code>: On most operating systems
@@ -2384,13 +2664,13 @@ output routine. The input is a list of one or more lists. Like the
 “print” command, this command displays output even when ended with a
 dollar sign. Ending the command with a semicolon results in the same
 table along with a “done” statement.</p>
-<div class="sourceCode" id="cb31"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cn">table_form</span>(</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    [</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">1</span>,<span class="dv">2</span>],</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">3</span>,<span class="dv">4</span>]</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="cn">table_form</span>(</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">1</span>,<span class="dv">2</span>],</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">3</span>,<span class="dv">4</span>]</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <p>As the next example shows, the lists that are assembled by the
 <code>table_form</code> command can be created before the command is
 executed.</p>
@@ -2441,9 +2721,9 @@ matrix on one line even if the matrix is too wide for the window (see
 below).</li>
 </ul>
 <p>Example:</p>
-<div class="sourceCode" id="cb32"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wx_matrix</span>(<span class="fu">matrix</span>([<span class="st">&quot;Name&quot;</span>, <span class="st">&quot;Value&quot;</span>], [<span class="st">&quot;X&quot;</span>, <span class="dv">10</span>], [<span class="st">&quot;Y&quot;</span>, <span class="dv">20</span>]),</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>          <span class="cn">lines</span>=<span class="kw">true</span>, <span class="cn">rownames</span>=<span class="kw">true</span>, <span class="cn">colnames</span>=<span class="kw">true</span>, <span class="cn">parenstyle</span>=<span class="cn">square</span>);</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wx_matrix</span>(<span class="fu">matrix</span>([<span class="st">&quot;Name&quot;</span>, <span class="st">&quot;Value&quot;</span>], [<span class="st">&quot;X&quot;</span>, <span class="dv">10</span>], [<span class="st">&quot;Y&quot;</span>, <span class="dv">20</span>]),</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>          <span class="cn">lines</span>=<span class="kw">true</span>, <span class="cn">rownames</span>=<span class="kw">true</span>, <span class="cn">colnames</span>=<span class="kw">true</span>, <span class="cn">parenstyle</span>=<span class="cn">square</span>);</span></code></pre></div>
 <p><code>wx_matrix()</code> doesn’t display anything itself: it returns
 the matrix with the formatting attached, which is used whenever that
 value is displayed. So it can be stored in a variable and displayed
@@ -2457,13 +2737,13 @@ out a table: each column gets at least the width of its longest word,
 and the remaining room goes to the columns with the most text, so short
 columns stay as they are. Numbers, names and formulas are never broken.
 Only if the matrix doesn’t fit even then is it treated like any other
-matrix that is too large, as described below. The same happens on
-paper, where strings are wrapped to the width of the page before a
-matrix is shrunk or split. Every other row and column of such a matrix
-is faintly shaded, so it is easy to see where a row ends. Copying,
-saving and exporting the matrix always give the strings unbroken, and <code>wx_matrix()</code>’s
-<code>wrap=false</code> option turns the wrapping off for one
-matrix.</p>
+matrix that is too large, as described below. The same happens on paper,
+where strings are wrapped to the width of the page before a matrix is
+shrunk or split. Every other row and column of such a matrix is faintly
+shaded, so it is easy to see where a row ends. Copying, saving and
+exporting the matrix always give the strings unbroken, and
+<code>wx_matrix()</code>’s <code>wrap=false</code> option turns the
+wrapping off for one matrix.</p>
 <p>A matrix cannot be broken into lines the way a long sum can. So by
 default wxMaxima leaves out the middle rows and columns of a matrix that
 is too large for the window and marks the gap with <code>⋯</code>,
@@ -2485,12 +2765,18 @@ what is shown on screen and printed: copying, saving and exporting the
 matrix always include every entry. <code>wx_matrix()</code>’s
 <code>oversized</code> option overrides that option for a single matrix;
 a matrix it asks to scroll is still elided on paper, and exporting a
-matrix as an image still always shows all of it. Double-clicking a
-matrix that is elided or shown in a scrolling box opens a window of its
-own that shows all of it; the window can be resized and scrolled, and
-<em>Escape</em> closes it. <em>Ctrl+F</em> in that window searches the
-matrix: each match selects the entry it is in and scrolls it into view,
-and searching again steps on to the next matching entry.</p>
+matrix as an image still always shows all of it. On paper – printing and
+the PDF export – a matrix that is drawn in full but is too wide for the
+page is shrunk to fit it, though not below 60% of its size; one that
+would have to shrink further is split into blocks of columns printed one
+below the other, each headed with the numbers of its columns. A matrix
+taller than a page continues on the next page between two of its rows.
+Double-clicking a matrix that is elided or shown in a scrolling box
+opens a window of its own that shows all of it; the window can be
+resized and scrolled, and <em>Escape</em> closes it. <em>Ctrl+F</em> in
+that window searches the matrix: each match selects the entry it is in
+and scrolls it into view, and searching again steps on to the next
+matching entry.</p>
 <h2 data-number="3.9" id="bug-reporting"><span
 class="header-section-number">3.9</span> Bug reporting</h2>
 <div id="wxbuild_info">
@@ -2512,6 +2798,37 @@ red</h2>
 <p><em>Maxima</em>’s <code>box()</code> command causes <em>wxMaxima</em>
 to print its argument with a red foreground, if the second argument to
 the command is the text <code>highlight</code>.</p>
+<div id="wxcolor">
+
+</div>
+<p><code>wxcolor(expr, color)</code> draws <code>expr</code> in a colour
+of your choice, which can be a colour name (<code>blue</code>),
+<code>"#rrggbb"</code> or <code>"rgb(r,g,b)"</code>;
+<code>wxcolor(expr)</code> uses the colour of the “Highlight” style.
+Like <code>box()</code>, the coloured expression stays in place when it
+is part of a bigger one, so <code>2*wxcolor(x+1, green) + 3</code> keeps
+<code>x+1</code> together and green. Inner colours win over outer
+ones.</p>
+<p>To <em>Maxima</em> a coloured expression is a unit of its own, as a
+boxed one is, so it isn’t taken apart by commands like
+<code>expand()</code>. Without colours,</p>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">expand</span>(((<span class="cn">x_1</span>+<span class="cn">x_1</span>)<span class="dv">+1</span>)^<span class="dv">2</span>+((<span class="cn">x_2</span>+<span class="cn">x_2</span>)<span class="dv">+1</span>)^<span class="dv">2</span>);</span></code></pre></div>
+<p>returns <code>4*x_2^2+4*x_2+4*x_1^2+4*x_1+2</code>. With colours,</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="cn">e</span>: <span class="fu">expand</span>((<span class="cn">wxcolor</span>(<span class="cn">x_1</span>+<span class="cn">x_1</span>, <span class="cn">red</span>)<span class="dv">+1</span>)^<span class="dv">2</span>+(<span class="cn">wxcolor</span>(<span class="cn">x_2</span>+<span class="cn">x_2</span>, <span class="cn">blue</span>)<span class="dv">+1</span>)^<span class="dv">2</span>);</span></code></pre></div>
+<p>keeps the coloured parts together:
+<code>wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2</code>,
+with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue.
+<code>wxremcolor(e)</code> returns the result without colours again.</p>
+<div id="wxremcolor">
+
+</div>
+<p><code>wxremcolor(expr)</code> removes all the colours
+<code>wxcolor()</code> added to <code>expr</code>, and
+<code>wxremcolor(expr, color)</code> only the ones in that colour, in
+the same way as <code>rembox()</code> removes the frames
+<code>box()</code> adds.</p>
 <h2 data-number="3.11" id="output-rendering."><span
 class="header-section-number">3.11</span> Output rendering.</h2>
 <p>With <code>set_display()</code> one can set, how wxMaxima will render
@@ -2617,14 +2934,14 @@ attempts to typeset a only partially completed equation. There is a
 <code>disp</code> command, though, that will provide debug output
 immediately and without waiting for the current <em>Maxima</em> command
 to finish:</p>
-<div class="sourceCode" id="cb34"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">disp</span>(<span class="cn">i</span>),</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* (sleep n) is a Lisp function, which can be used */</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* with the character &quot;?&quot; before. It delays the */</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* program execution (here: for 3 seconds) */</span></span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>   ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">disp</span>(<span class="cn">i</span>),</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* (sleep n) is a Lisp function, which can be used */</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* with the character &quot;?&quot; before. It delays the */</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* program execution (here: for 3 seconds) */</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>   ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
 <p>Alternatively one can look for the <code>wxstatusbar()</code> command
 above.</p>
 <h2 data-number="5.5"
@@ -2686,8 +3003,8 @@ issued recently.</li>
 <li>If nothing else helps <em>Maxima</em> contains a replay
 feature:</li>
 </ul>
-<div class="sourceCode" id="cb35"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">playback</span>();</span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">playback</span>();</span></code></pre></div>
 <h2 data-number="5.8"
 id="wxmaxima-starts-up-with-the-message-maxima-process-terminated."><span
 class="header-section-number">5.8</span> <em>WxMaxima</em> starts up
@@ -2738,14 +3055,14 @@ class="header-section-number">5.12</span> <em>WxMaxima</em> halts when
 <em>Maxima</em> processes Greek characters or Umlauts</h2>
 <p>If your <em>Maxima</em> is based on SBCL the following lines have to
 be added to your <code>.sbclrc</code>:</p>
-<div class="sourceCode" id="cb36"><pre
-class="sourceCode commonlisp"><code class="sourceCode commonlisp"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>(<span class="kw">setf</span> sb-impl::*default-external-format* :utf-8)</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode commonlisp"><code class="sourceCode commonlisp"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>(<span class="kw">setf</span> sb-impl::*default-external-format* :utf-8)</span></code></pre></div>
 <p>The folder where this file has to be placed is system- and
 installation-specific. But any SBCL-based <em>Maxima</em> that already
 has evaluated a cell in the current session will happily tell where it
 can be found after getting the following command:</p>
-<div class="sourceCode" id="cb37"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>:<span class="cn">lisp</span> (<span class="cn">sb</span>-<span class="cn">impl</span>::<span class="cn">userinit</span>-<span class="cn">pathname</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>:<span class="cn">lisp</span> (<span class="cn">sb</span>-<span class="cn">impl</span>::<span class="cn">userinit</span>-<span class="cn">pathname</span>)</span></code></pre></div>
 <h2 data-number="5.13"
 id="note-concerning-wayland-recent-linuxbsd-distributions"><span
 class="header-section-number">5.13</span> Note concerning Wayland
@@ -2796,44 +3113,44 @@ class="header-section-number">5.17</span> Can I make <em>wxMaxima</em>
 output both image files and embedded plots at once?</h2>
 <p>The worksheet embeds <code>.png</code> files. <em>WxMaxima</em>
 allows the user to specify where they should be generated:</p>
-<div class="sourceCode" id="cb38"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">file_name</span>=<span class="st">&quot;test&quot;</span>,  <span class="co">/* extension .png automatically added */</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">file_name</span>=<span class="st">&quot;test&quot;</span>,  <span class="co">/* extension .png automatically added */</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
 <p>If a different format is to be used, it is easier to generate the
 images and then import them into the worksheet again:</p>
-<div class="sourceCode" id="cb39"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;draw&quot;</span>);</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>(</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">draw</span>(</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">append</span>(</span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>            [</span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>                <span class="cn">terminal</span>=<span class="cn">pngcairo</span>,</span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>                <span class="cn">dimensions</span>=<span class="cn">wxplot_size</span>,</span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>                <span class="cn">file_name</span>=<span class="cn">name</span></span>
-<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>            ],</span>
-<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>            <span class="cn">contents</span></span>
-<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    <span class="cn">show_image</span>(<span class="fu">printf</span>(<span class="kw">false</span>,<span class="st">&quot;~a.png&quot;</span>,<span class="cn">name</span>))</span>
-<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>);</span>
-<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
-<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>    <span class="cn">pngdraw</span>(<span class="cn">name</span>,<span class="cn">gr2d</span>(<span class="cn">contents</span>));</span>
-<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="st">&quot;Test&quot;</span>,</span>
-<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
-<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;draw&quot;</span>);</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">draw</span>(</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">append</span>(</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>            [</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>                <span class="cn">terminal</span>=<span class="cn">pngcairo</span>,</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>                <span class="cn">dimensions</span>=<span class="cn">wxplot_size</span>,</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>                <span class="cn">file_name</span>=<span class="cn">name</span></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>            ],</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>            <span class="cn">contents</span></span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>    <span class="cn">show_image</span>(<span class="fu">printf</span>(<span class="kw">false</span>,<span class="st">&quot;~a.png&quot;</span>,<span class="cn">name</span>))</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>    <span class="cn">pngdraw</span>(<span class="cn">name</span>,<span class="cn">gr2d</span>(<span class="cn">contents</span>));</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="st">&quot;Test&quot;</span>,</span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
 <h2 data-number="5.18"
 id="can-i-set-the-aspect-ratio-of-an-embedded-plot"><span
 class="header-section-number">5.18</span> Can I set the aspect ratio of
 an embedded plot?</h2>
 <p>Use the variable <code>wxplot_size</code>:</p>
-<div class="sourceCode" id="cb40"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1000</span>,<span class="dv">1000</span>];</span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1000</span>,<span class="dv">1000</span>];</span></code></pre></div>
 <h2 data-number="5.19"
 id="after-upgrading-to-macos-13.1-plot-andor-draw-commands-output-error-messages-like"><span
 class="header-section-number">5.19</span> After upgrading to MacOS 13.1
@@ -2906,8 +3223,8 @@ text fit on a LaTeX page?</h2>
 using the respective field in the config dialogue
 (“Export”-&gt;“Additional lines for the TeX preamble”), to set borders
 of 1cm):</p>
-<div class="sourceCode" id="cb43"><pre
-class="sourceCode latex"><code class="sourceCode latex"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">\usepackage</span>[left=1cm,right=1cm,top=1cm,bottom=1cm]{<span class="ex">geometry</span>}</span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode latex"><code class="sourceCode latex"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="bu">\usepackage</span>[left=1cm,right=1cm,top=1cm,bottom=1cm]{<span class="ex">geometry</span>}</span></code></pre></div>
 <h2 data-number="6.2" id="is-there-a-dark-mode"><span
 class="header-section-number">6.2</span> Is there a dark mode?</h2>
 <p>If wxWidgets is new enough, <em>wxMaxima</em> will automatically be
@@ -2990,11 +3307,11 @@ neither <code>true</code> nor <code>false</code>. So a plain
 these versions, too. A worksheet that has to work with them as well can
 compare the result with <code>true</code>, which gives
 <code>false</code> there:</p>
-<div class="sourceCode" id="cb44"><pre
-class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> <span class="cn">wx_version_min</span>(<span class="st">&quot;26.09.0&quot;</span>) = <span class="kw">true</span> <span class="kw">then</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wx_matrix</span>(<span class="cn">M</span>, <span class="cn">oversized</span>=<span class="cn">scroll</span>)</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="kw">else</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">M</span>;</span></code></pre></div>
+<div class="sourceCode" id="cb50"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> <span class="cn">wx_version_min</span>(<span class="st">&quot;26.09.0&quot;</span>) = <span class="kw">true</span> <span class="kw">then</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wx_matrix</span>(<span class="cn">M</span>, <span class="cn">oversized</span>=<span class="cn">scroll</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="kw">else</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">M</span>;</span></code></pre></div>
 <h2 data-number="6.7" id="help-i-can-not-save-my-document"><span
 class="header-section-number">6.7</span> Help! I can not save my
 document!</h2>
@@ -3026,7 +3343,10 @@ be stopped if <em>wxMaxima</em> detects that <em>Maxima</em> has output
 an error and will exit if <em>Maxima</em> asks a question no scripted
 answer exists for: Mathematics is somewhat interactive by nature so a
 completely interaction-free batch processing cannot always be
-guaranteed.</li>
+guaranteed. After an error <em>wxMaxima</em> stays open, so that the
+user can look at it; a script that runs <em>wxMaxima</em> unattended
+should therefore also pass <code>--exit-on-error</code>. Both the error
+and the question are also written to stderr.</li>
 <li><code>-d</code> or <code>--diff</code>: Compare 2 or 3 files
 side-by-side using the Diff viewer.</li>
 <li><code>--single_process</code>: Open all worksheets from within the
@@ -3037,8 +3357,8 @@ the main thread.</li>
 messages to stderr, too.</li>
 <li><code>--pipe</code>: Pipe messages from Maxima to stderr.</li>
 <li><code>--debug</code>: Enable costly debug checks.</li>
-<li><code>--exit-on-error</code>: Close the program on any maxima
-error.</li>
+<li><code>--exit-on-error</code>: Close the program with exit status 90
+on any maxima error.</li>
 <li><code>--language=&lt;lang&gt;</code>: Use this language for the user
 interface instead of the one configured in the settings, for example
 <code>de</code>, <code>pt_BR</code> or <code>zh_CN</code>. The setting
@@ -3062,6 +3382,44 @@ opened, save a screenshot as <code>&lt;file&gt;</code> once
 the <code>[Screenshot]</code> group of the configuration file given by
 <code>--ini</code>. Used for making the screenshots in this manual; see
 <code>info/screenshots/README.md</code> in wxMaxima’s source code.</li>
+<li><code>--export=&lt;file&gt;</code>: Export the opened file to
+<code>&lt;file&gt;</code> and exit without saving it. The extension
+picks the format: <code>.html</code>, <code>.tex</code>,
+<code>.typ</code>, <code>.pdf</code>, <code>.mac</code>,
+<code>.wxm</code> or <code>.wxmx</code>. Can be given more than once,
+for example
+<code>wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx</code>.
+Together with <code>--batch</code> or <code>--eval</code> the file is
+evaluated before it is exported; <code>--batch</code> also saves it, as
+always. Without them, turning a <code>.wxm</code> into a
+<code>.wxmx</code> (<code>wxmaxima --export=sheet.wxmx sheet.wxm</code>)
+or a <code>.wxm</code>, or a <code>.wxmx</code> into a
+<code>.wxm</code>, opens no window and starts no Maxima, so it also
+works without a display. A relative <code>&lt;file&gt;</code> is
+relative to the current directory, not to the folder the worksheet is
+in.</li>
+<li><code>--print-wxm</code>: Print the worksheets named on the command
+line as the text of a <code>.wxm</code> file and exit, without opening a
+window or starting <em>Maxima</em>, so this works without a display,
+too. Files that are text already (<code>.wxm</code>, <code>.mac</code>)
+are printed as they are. See “Worksheets in version control”.</li>
+<li><code>--textdiff</code>: Print the differences between the
+<code>.wxm</code> text of the two worksheets named on the command line
+as a unified diff, as <code>diff -u</code> prints it, and exit, without
+opening a window or starting <em>Maxima</em>. Exits with status 0 if
+there are no differences, 1 if there are some and 2 on trouble, as
+<code>diff</code> does.</li>
+<li><code>--output=&lt;file&gt;</code>: With <code>--print-wxm</code> or
+<code>--textdiff</code>: write to <code>&lt;file&gt;</code> instead of
+the standard output.</li>
+<li><code>--print-skill</code>: Print advice for AI assistants on
+writing good <em>Maxima</em> and <em>wxMaxima</em> code and exit. The
+output is an agent skill file, so
+<code>wxmaxima --print-skill &gt; ~/.claude/skills/maxima/SKILL.md</code>
+(for example) teaches an AI tool that reads skills to derive results as
+equations and to put the numbers in only at the end, instead of using
+<em>Maxima</em> as a calculator. Needs no display. An AI connected to
+<em>wxMaxima</em>’s MCP server gets the same advice from it.</li>
 <li><code>--wxmathml-lisp=&lt;str&gt;</code>: Location of wxMathML.lisp
 (if not the built-in should be used, mainly for developers).</li>
 </ul>
@@ -3086,6 +3444,10 @@ opened.</li>
 loaded.</li>
 <li><code>95</code>: An image in the worksheet could not be decoded
 (only checked with <code>--debug</code>).</li>
+<li><code>96</code>: <code>--screenshot</code> could not show or save
+what it was asked for.</li>
+<li><code>97</code>: <code>--export</code> could not write a file, or
+doesn’t know the format its name asks for.</li>
 </ul>
 <hr />
 <h1 data-number="8"

@@ -208,7 +208,7 @@ void MaximaCommandMenus::CatalogWizard(wxCommandEvent &event) {
   m_wxMaxima.GetWorksheet()->CloseAutoCompletePopup();
 
   wxm::WizardContext context;
-  context.fourierLoaded = m_wxMaxima.m_fourierLoaded;
+  context.fourierLoaded = m_session.m_fourierLoaded;
   if (!m_wxMaxima.m_configuration.FontRendersChar(L'\u222B', *wxNORMAL_FONT))
     context.integralSign = wxS("integrate");
   const auto spec = wxm::FindWizard(event.GetId(), context);
@@ -287,12 +287,12 @@ void MaximaCommandMenus::NumericalMenu(wxCommandEvent &event) {
       m_wxMaxima.MenuCommand(cmd);
     }
   else if(event.GetId() == EventIDs::menu_engineeringFormat){
-    if ((m_wxMaxima.m_maximaVariable_engineeringFormat != wxS("true")) &&
-        (m_wxMaxima.m_maximaVariable_engineeringFormat != wxS("false")))
+    if ((m_session.m_maximaVariable_engineeringFormat != wxS("true")) &&
+        (m_session.m_maximaVariable_engineeringFormat != wxS("false")))
       m_wxMaxima.MenuCommand(wxS("load(\"engineering-format\")$"));
-    if (m_wxMaxima.m_maximaVariable_engineeringFormat == wxS("true"))
+    if (m_session.m_maximaVariable_engineeringFormat == wxS("true"))
       m_wxMaxima.MenuCommand(wxS("engineering_format_floats:false$"));
-    if (m_wxMaxima.m_maximaVariable_engineeringFormat == wxS("false"))
+    if (m_session.m_maximaVariable_engineeringFormat == wxS("false"))
       m_wxMaxima.MenuCommand(wxS("engineering_format_floats:true$"));
   }
 }
@@ -1186,7 +1186,7 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == wxID_SAVEAS) {
     forceSave = true;
-    m_wxMaxima.m_fileSaved = false;
+    m_session.m_fileSaved = false;
     m_wxMaxima.m_fileIO.SaveFile(forceSave);
     // Seems like resetting the title on "file/save as" is a little bit
     // sluggish, otherwise.
@@ -1378,7 +1378,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_forget_answers){
     // The answers are saved with the worksheet, so forgetting them is a change.
     if (m_wxMaxima.GetWorksheet()->ForgetKnownAnswers() > 0)
-      m_wxMaxima.m_fileSaved = false;
+      m_session.m_fileSaved = false;
     return;
   }
   else if(event.GetId() == EventIDs::popid_auto_answer){
@@ -1400,7 +1400,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
         gc = gc->GetNext();
       }
     }
-    m_wxMaxima.m_fileSaved = false;
+    m_session.m_fileSaved = false;
     m_wxMaxima.GetWorksheet()->RequestRedraw();
     return;
   }
@@ -1773,7 +1773,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     }
 
     // Maxima names the gnuplot; a program that isn't one runs only if allowed.
-    if (!m_wxMaxima.m_processManager.MayRunGnuplot(m_wxMaxima.m_gnuplotcommand))
+    if (!m_wxMaxima.m_processManager.MayRunGnuplot(m_session.m_gnuplotcommand))
       return;
 
     wxString gnuplot_popout_tempfilename = wxFileName::CreateTempFileName("wxmaxima_gnuplot_popout_");
@@ -1791,7 +1791,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
 
     // Execute gnuplot
     std::vector<char *> argv;
-    wxCharBuffer commandnamebuffer = m_wxMaxima.m_gnuplotcommand.mb_str();
+    wxCharBuffer commandnamebuffer = m_session.m_gnuplotcommand.mb_str();
     argv.push_back(commandnamebuffer.data());
     wxCharBuffer urlbuffer = wxString(gnuplot_popout_tempfilename).mb_str();
     argv.push_back(urlbuffer.data());
@@ -1800,10 +1800,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     argv.push_back(nullptr);
 
     wxLogMessage(_("Running %s on the file %s: "), commandnamebuffer, urlbuffer);
-    m_wxMaxima.m_gnuplotProcess = new wxProcess(&m_wxMaxima, m_wxMaxima.m_gnuplot_process_id);
+    m_session.m_gnuplotProcess = new wxProcess(&m_wxMaxima, m_wxMaxima.m_gnuplot_process_id);
     if (wxExecute(argv.data(),
                   wxEXEC_ASYNC | wxEXEC_SHOW_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
-                  m_wxMaxima.m_gnuplotProcess) < 0)
+                  m_session.m_gnuplotProcess) < 0)
       wxLogMessage(_("Cannot start gnuplot"));
 
     /* Also run the same script headlessly, with `set term unknown` instead
@@ -1838,21 +1838,21 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
       // makes it delete itself once its own child exits - the same pattern
       // MaximaResponseReader::VariableActionGnuplotCommand uses for
       // m_gnuplotTerminalQueryProcess.
-      if (m_wxMaxima.m_gnuplotPopoutCheckProcess)
-        m_wxMaxima.m_gnuplotPopoutCheckProcess->Detach();
-      m_wxMaxima.m_gnuplotPopoutCheckFile = gnuplot_popout_checkfilename;
-      m_wxMaxima.m_gnuplotPopoutCheckProcess =
+      if (m_session.m_gnuplotPopoutCheckProcess)
+        m_session.m_gnuplotPopoutCheckProcess->Detach();
+      m_session.m_gnuplotPopoutCheckFile = gnuplot_popout_checkfilename;
+      m_session.m_gnuplotPopoutCheckProcess =
         new wxProcess(&m_wxMaxima, EventIDs::gnuplot_popout_check_id);
-      m_wxMaxima.m_gnuplotPopoutCheckProcess->Redirect();
+      m_session.m_gnuplotPopoutCheckProcess->Redirect();
       std::vector<char *> checkArgv;
-      wxCharBuffer checkCommandnamebuffer = m_wxMaxima.m_gnuplotcommand.mb_str();
+      wxCharBuffer checkCommandnamebuffer = m_session.m_gnuplotcommand.mb_str();
       checkArgv.push_back(checkCommandnamebuffer.data());
       wxCharBuffer checkUrlbuffer = wxString(gnuplot_popout_checkfilename).mb_str();
       checkArgv.push_back(checkUrlbuffer.data());
       checkArgv.push_back(nullptr);
       if (wxExecute(checkArgv.data(),
                     wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
-                    m_wxMaxima.m_gnuplotPopoutCheckProcess) < 0)
+                    m_session.m_gnuplotPopoutCheckProcess) < 0)
         wxLogMessage(_("Cannot start the headless gnuplot warnings check"));
     }
   }

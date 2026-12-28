@@ -252,6 +252,10 @@ Several word processors and similar programs either recognize [MathML](https://w
 
 LaTeX and MathML describe what a formula looks like, not what it means, so the conversion has to interpret it. Fractions, roots, powers, subscripts (`x_1` becomes the name `x_1`, `a_{n+1}` the array element `a[n+1]`), functions with or without parentheses (`\sin 2x`), `\frac{d}{dx}`, `f'(x)`, integrals ending in `dx`, sums and products with limits, `\lim_{x\to 0}`, `|x|` and matrices are understood. An `e` is Euler’s number, but an `i` is only the imaginary unit when set upright (`\mathrm{i}`), as it more often is an index. A product of a name and parentheses, like `x(y+1)`, is taken as a product unless the name is `f`, `g`, `h`, `\phi`, `\psi`, `\zeta`, `\Gamma` or longer than one letter. Anything without a single meaning, like `\pm`, `\dots` or text, isn’t guessed at: _wxMaxima_ says what it couldn’t convert instead. Check the command before evaluating it.
 
+### Using Maxima from TeXstudio
+
+For writing in LaTeX, Michel Gosse has written [macros for the TeXstudio editor](https://maxima-french-doc.fr/wp-content/uploads/2026/12/doc-macros-maxima-v2-en.pdf) that let _Maxima_ do the calculations without leaving the `.tex` file: select a _Maxima_ command and it is replaced by, or followed by, its result as LaTeX; select a plot command and it becomes a PNG image with the matching `\includegraphics`; select a LaTeX formula and it is calculated. Formulas are read by a port of the converter described in the previous section. The macros need TeXstudio and an installed _Maxima_, but not _wxMaxima_.
+
 ### Markdown support
 
 _WxMaxima_ offers a set of standard [Markdown](https://en.wikipedia.org/wiki/Markdown) conventions that don’t collide with mathematical notation. One of these elements is bullet lists.
@@ -1145,6 +1149,28 @@ _WxMaxima_ provides a few functions that gather bug reporting information about 
 
 _Maxima_’s `box()` command causes _wxMaxima_ to print its argument with a red foreground, if
 the second argument to the command is the text `highlight`.
+
+<div id="wxcolor"></div>
+
+`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be a colour name (`blue`), `"#rrggbb"` or `"rgb(r,g,b)"`; `wxcolor(expr)` uses the colour of the "Highlight" style. Like `box()`, the coloured expression stays in place when it is part of a bigger one, so `2*wxcolor(x+1, green) + 3` keeps `x+1` together and green. Inner colours win over outer ones.
+
+To _Maxima_ a coloured expression is a unit of its own, as a boxed one is, so it isn't taken apart by commands like `expand()`. Without colours,
+
+```maxima
+expand(((x_1+x_1)+1)^2+((x_2+x_2)+1)^2);
+```
+
+returns `4*x_2^2+4*x_2+4*x_1^2+4*x_1+2`. With colours,
+
+```maxima
+e: expand((wxcolor(x_1+x_1, red)+1)^2+(wxcolor(x_2+x_2, blue)+1)^2);
+```
+
+keeps the coloured parts together: `wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2`, with `2*x_1` drawn in red and `2*x_2` in blue. `wxremcolor(e)` returns the result without colours again.
+
+<div id="wxremcolor"></div>
+
+`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and `wxremcolor(expr, color)` only the ones in that colour, in the same way as `rembox()` removes the frames `box()` adds.
 
 ## Output rendering.
 

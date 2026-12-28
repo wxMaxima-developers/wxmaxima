@@ -41,6 +41,7 @@
 #include <wx/access.h>
 #endif // wxUSE_ACCESSIBILITY
 #include <algorithm>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <vector>
@@ -781,10 +782,31 @@ public:
                                Cell *closeCell, const Cell *contents) const;
   wxColour GetForegroundColor() const;
 
-  //! Mark this cell as highlighted (e.G. being in a maxima box)
-  void SetHighlight(bool highlight) { m_highlight = highlight; }
+  /*! Mark this cell as highlighted (e.G. being in a maxima box)
+
+    Highlighting also reaches the cells this one draws as part of itself
+    (see HighlightInnerCells()).
+  */
+  void SetHighlight(bool highlight);
+  /*! Mark this cell as highlighted in a given colour (wxcolor(expr, color))
+
+    An empty or unparseable colour means the "Highlight" style's colour, as
+    for box(expr, highlight) and a plain wxcolor(expr).
+  */
+  void SetHighlight(bool highlight, const wxString &color);
   //! Is this cell highlighted (e.G. inside a maxima box)
   bool GetHighlight() const { return m_highlight; }
+  /*! The colour wxcolor() gave this cell, or an invalid colour.
+
+    Invalid if the cell isn't highlighted or is highlighted in the default
+    highlight colour (TS_HIGHLIGHT).
+  */
+  wxColour GetHighlightColor() const;
+  /*! The highlight colour as written into the XML ("#rrggbb")
+
+    Empty if the cell uses the default highlight colour.
+  */
+  wxString GetHighlightColorString() const;
 
   /*! Tell this cell to be an exponent
 
@@ -1393,6 +1415,17 @@ protected:
     list starting at this cell (the widths summed up to the first line break). */
   mutable CachedInteger<wxCoord> m_cachedLineWidth;
 protected:
+  /*! Give this cell's highlight to the inner cells that have none yet
+
+    A composite cell makes some cells of its own: the "(" and ")" glyphs of
+    a ParenCell, the brackets of a list, the "sqrt(" of a linear square
+    root, and so on. The parser never sees those, so without this
+    wxcolor(sin(x)) would draw the parentheses in the default colour while
+    everything around them is coloured. Inner cells that are highlighted
+    already keep their colour: an inner wxcolor() wins over an outer one.
+    Does nothing if this cell isn't highlighted.
+  */
+  void HighlightInnerCells() const;
 //** 2-byte objects (2 bytes)
 //**
   //! The font size is smaller in super- and subscripts.
@@ -1406,6 +1439,14 @@ protected:
     were re-measured at the wrong size behind their owner's back.
   */
   mutable AFontSize m_fontSize_expected = {};
+
+  /*! The colour wxcolor() asked for, as wxColour::GetRGBA() (0xAABBGGRR).
+
+    0 (transparent black) means "none": the cell is drawn in the "Highlight"
+    style's colour if m_highlight is set. A packed integer rather than a
+    wxColour, which would add 16 bytes to every cell (see test_CellSize).
+  */
+  std::uint32_t m_highlightRGBA = 0;
 
 //** 1-byte objects (2 bytes)
 //**
