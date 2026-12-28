@@ -230,6 +230,7 @@ Gnuplot helpers</h2>
 </table>
 <h2><a class="anchor" id="autotoc_md98"></a>
 File and autosave (&lt;tt&gt;MaximaFileIO&lt;/tt&gt;)</h2>
+<p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, last cluster), except <code>m_autoSaveTimer</code> and <code>m_fileIO</code> itself, whose event handler is still the frame. With this, step 3 is done: what is left per worksheet on the frame are the timers, the event ids and the helper objects (see "Things to settle").</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Member   </th><th class="markdownTableHeadNone">What it is    </th></tr>
