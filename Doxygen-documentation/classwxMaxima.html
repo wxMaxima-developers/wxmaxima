@@ -699,34 +699,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>ToolbarIsShown</b> ()
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:ab2ada78cc8f90525096b7ece964078d1"><td class="memItemLeft" align="right" valign="top"><a id="ab2ada78cc8f90525096b7ece964078d1" name="ab2ada78cc8f90525096b7ece964078d1"></a>
-wxProcess *&#160;</td><td class="memItemRight" valign="bottom"><b>m_gnuplotProcess</b> = nullptr</td></tr>
-<tr class="memdesc:ab2ada78cc8f90525096b7ece964078d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The gnuplot process info. <br /></td></tr>
-<tr class="separator:ab2ada78cc8f90525096b7ece964078d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac57d86df2f36cc8707282576fc84d870"><td class="memItemLeft" align="right" valign="top"><a id="ac57d86df2f36cc8707282576fc84d870" name="ac57d86df2f36cc8707282576fc84d870"></a>
-wxProcess *&#160;</td><td class="memItemRight" valign="bottom"><b>m_gnuplotTerminalQueryProcess</b> = nullptr</td></tr>
-<tr class="memdesc:ac57d86df2f36cc8707282576fc84d870"><td class="mdescLeft">&#160;</td><td class="mdescRight">Info about the gnuplot process we start for querying the terminals it supports. <br /></td></tr>
-<tr class="separator:ac57d86df2f36cc8707282576fc84d870"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae1d892081ac5bcea5dd45ad5bc15f8ff"><td class="memItemLeft" align="right" valign="top">wxProcess *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#ae1d892081ac5bcea5dd45ad5bc15f8ff">m_gnuplotPopoutCheckProcess</a> = nullptr</td></tr>
-<tr class="memdesc:ae1d892081ac5bcea5dd45ad5bc15f8ff"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> second, hidden, headless gnuplot invocation of the same "Pop out
-interactively" script, started alongside m_gnuplotProcess purely to capture warnings/errors gnuplot prints while preparing the plot.  <br /></td></tr>
-<tr class="separator:ae1d892081ac5bcea5dd45ad5bc15f8ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af900fcb67f4e33fc45be355e4718df94"><td class="memItemLeft" align="right" valign="top"><a id="af900fcb67f4e33fc45be355e4718df94" name="af900fcb67f4e33fc45be355e4718df94"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_gnuplotPopoutCheckFile</b></td></tr>
-<tr class="memdesc:af900fcb67f4e33fc45be355e4718df94"><td class="mdescLeft">&#160;</td><td class="mdescRight">The temp file m_gnuplotPopoutCheckProcess reads its script from; removed once OnGnuplotPopoutCheckClose() has read back its output. <br /></td></tr>
-<tr class="separator:af900fcb67f4e33fc45be355e4718df94"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acff0b225bbd01c1f3a2609fecf901a87"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#acff0b225bbd01c1f3a2609fecf901a87">m_gnuplotProbedCommand</a></td></tr>
-<tr class="memdesc:acff0b225bbd01c1f3a2609fecf901a87"><td class="mdescLeft">&#160;</td><td class="mdescRight">The gnuplot command whose terminal support we already probed.  <br /></td></tr>
-<tr class="separator:acff0b225bbd01c1f3a2609fecf901a87"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6929eb614d2970cffb77574e127d58ab"><td class="memItemLeft" align="right" valign="top"><a id="a6929eb614d2970cffb77574e127d58ab" name="a6929eb614d2970cffb77574e127d58ab"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaVariable_display2d</b></td></tr>
-<tr class="separator:a6929eb614d2970cffb77574e127d58ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a18fb98f5def550c8d2a20674e1abe6b3"><td class="memItemLeft" align="right" valign="top"><a id="a18fb98f5def550c8d2a20674e1abe6b3" name="a18fb98f5def550c8d2a20674e1abe6b3"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaVariable_altdisplay2d</b></td></tr>
-<tr class="separator:a18fb98f5def550c8d2a20674e1abe6b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa1b8e2f6dfe2eec1c09d0d0871a09057"><td class="memItemLeft" align="right" valign="top"><a id="aa1b8e2f6dfe2eec1c09d0d0871a09057" name="aa1b8e2f6dfe2eec1c09d0d0871a09057"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_maximaVariable_engineeringFormat</b></td></tr>
-<tr class="separator:aa1b8e2f6dfe2eec1c09d0d0871a09057"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0e8eaa35b0984d6d0ccd0ce166552d33"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a0e8eaa35b0984d6d0ccd0ce166552d33">m_scheduleUpdateToc</a> = false</td></tr>
 <tr class="memdesc:a0e8eaa35b0984d6d0ccd0ce166552d33"><td class="mdescLeft">&#160;</td><td class="mdescRight">True = schedule an update of the table of contents.  <br /></td></tr>
 <tr class="separator:a0e8eaa35b0984d6d0ccd0ce166552d33"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -749,10 +721,6 @@ std::unique_ptr&lt; wxPrintData &gt;&#160;</td><td class="memItemRight" valign="
 <tr class="memitem:a9223dfe66d8c14b86b446b533a5fe6da"><td class="memItemLeft" align="right" valign="top"><a id="a9223dfe66d8c14b86b446b533a5fe6da" name="a9223dfe66d8c14b86b446b533a5fe6da"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_fileSaved</b> = true</td></tr>
 <tr class="separator:a9223dfe66d8c14b86b446b533a5fe6da"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae4b0ef16e901c44866fee1b5074e0e72"><td class="memItemLeft" align="right" valign="top"><a id="ae4b0ef16e901c44866fee1b5074e0e72" name="ae4b0ef16e901c44866fee1b5074e0e72"></a>
-wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_gnuplotcommand</b></td></tr>
-<tr class="memdesc:ae4b0ef16e901c44866fee1b5074e0e72"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s idea about gnuplot's location. <br /></td></tr>
-<tr class="separator:ae4b0ef16e901c44866fee1b5074e0e72"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1804c9c6228d7fd2b2aad619d059fe77"><td class="memItemLeft" align="right" valign="top"><a id="a1804c9c6228d7fd2b2aad619d059fe77" name="a1804c9c6228d7fd2b2aad619d059fe77"></a>
 <a class="el" href="classFindReplacePane_1_1FindReplaceData.html">FindReplacePane::FindReplaceData</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_findData</b></td></tr>
 <tr class="separator:a1804c9c6228d7fd2b2aad619d059fe77"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2505,57 +2473,6 @@ Plot Slider</h2>
 </div>
 </div>
 <h2 class="groupheader">Field Documentation</h2>
-<a id="ae1d892081ac5bcea5dd45ad5bc15f8ff" name="ae1d892081ac5bcea5dd45ad5bc15f8ff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1d892081ac5bcea5dd45ad5bc15f8ff">&#9670;&#160;</a></span>m_gnuplotPopoutCheckProcess</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">wxProcess* wxMaxima::m_gnuplotPopoutCheckProcess = nullptr</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p><a class="el" href="classA.html">A</a> second, hidden, headless gnuplot invocation of the same "Pop out
-interactively" script, started alongside m_gnuplotProcess purely to capture warnings/errors gnuplot prints while preparing the plot. </p>
-<p>m_gnuplotProcess itself is never redirected: doing so would replace its console's real stdin/stdout with pipes we own, silently breaking the "type further gnuplot commands into the popped-out console" feature the manual documents. This second process runs with <code>set term unknown</code> (no display needed) and Redirect()ed streams instead, so it never shows a window of its own - see OnGnuplotPopoutCheckClose(). </p>
-
-</div>
-</div>
-<a id="acff0b225bbd01c1f3a2609fecf901a87" name="acff0b225bbd01c1f3a2609fecf901a87"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acff0b225bbd01c1f3a2609fecf901a87">&#9670;&#160;</a></span>m_gnuplotProbedCommand</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">wxString wxMaxima::m_gnuplotProbedCommand</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>The gnuplot command whose terminal support we already probed. </p>
-<p>Set when a terminal query completes. <a class="el" href="classA.html">A</a> <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> restart re-sends gnuplot_command; if it resolves to the same gnuplot as before, its capabilities haven't changed and no new probe process is spawned - the cached UsePngCairo() answer is pushed to the new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> by <a class="el" href="classwxMaxima.html#af2f5e80d2d27151a20ffc5efd641bc4e" title="Is called on start and whenever the configuration changes.">ConfigChanged()</a> anyway. </p>
-
-</div>
-</div>
 <a id="af2f87fb130139f85dc4fef01f7d9707c" name="af2f87fb130139f85dc4fef01f7d9707c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af2f87fb130139f85dc4fef01f7d9707c">&#9670;&#160;</a></span>m_maximaConnectWatchdogTimer</h2>
 

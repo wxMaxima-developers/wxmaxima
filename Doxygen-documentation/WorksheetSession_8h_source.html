@@ -174,9 +174,27 @@ $(function() {
 <div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>  std::vector&lt;wxString&gt; m_varNamesToQuery;</div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  <span class="keywordtype">bool</span> m_readMaximaVariables = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>  <span class="keywordtype">bool</span> m_updateAutocompletion = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>};</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="preprocessor">#endif </span><span class="comment">// WORKSHEETSESSION_H</span></div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> </div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>  wxString m_maximaVariable_display2d;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  wxString m_maximaVariable_altdisplay2d;</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>  wxString m_maximaVariable_engineeringFormat;</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>  <span class="keywordtype">bool</span> m_fourierLoaded = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>  wxString m_gnuplotcommand = wxS(<span class="stringliteral">&quot;gnuplot&quot;</span>);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span><span class="preprocessor">#ifdef __WINDOWS__</span></div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>  <span class="comment">// For Windows, store &quot;gnuplot.exe&quot;, even if wgnuplot.exe is preferred.</span></div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>  <span class="comment">// We query the terminals using: gnuplot -e &quot;print GPVAL_TERMINALS&quot;</span></div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>  <span class="comment">// and that does only work with gnuplot, not wgnuplot.</span></div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>  wxString m_gnuplotcommand_commandline;</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span> </div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  wxProcess *m_gnuplotProcess = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  wxProcess *m_gnuplotTerminalQueryProcess = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>  wxProcess *m_gnuplotPopoutCheckProcess = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>  wxString m_gnuplotPopoutCheckFile;</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  wxString m_gnuplotProbedCommand;</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>};</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span> </div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span><span class="preprocessor">#endif </span><span class="comment">// WORKSHEETSESSION_H</span></div>
 <div class="ttc" id="aclassMaximaCommandMenus_html"><div class="ttname"><a href="classMaximaCommandMenus.html">MaximaCommandMenus</a></div><div class="ttdoc">The menu-command handlers extracted from the wxMaxima god class.</div><div class="ttdef"><b>Definition:</b> MaximaCommandMenus.h:50</div></div>
 <div class="ttc" id="aclassMaximaEvaluator_html"><div class="ttname"><a href="classMaximaEvaluator.html">MaximaEvaluator</a></div><div class="ttdoc">The evaluation-queue driver / command protocol extracted from wxMaxima.</div><div class="ttdef"><b>Definition:</b> MaximaEvaluator.h:52</div></div>
 <div class="ttc" id="aclassMaximaInterruptChannel_html"><div class="ttname"><a href="classMaximaInterruptChannel.html">MaximaInterruptChannel</a></div><div class="ttdoc">A second connection from Maxima's Lisp that interrupts its computation.</div><div class="ttdef"><b>Definition:</b> MaximaInterruptChannel.h:55</div></div>
