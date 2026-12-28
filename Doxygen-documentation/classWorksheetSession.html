@@ -90,6 +90,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2936a0a6542433273df15ad339388409"><td class="memItemLeft" align="right" valign="top"><a id="a2936a0a6542433273df15ad339388409" name="a2936a0a6542433273df15ad339388409"></a>
 <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;)=delete</td></tr>
 <tr class="separator:a2936a0a6542433273df15ad339388409"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a199885ffef13c3f59b08afc4e8a496f5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a199885ffef13c3f59b08afc4e8a496f5">CreateHelpers</a> (<a class="el" href="classwxMaxima.html">wxMaxima</a> &amp;window, <a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
+<tr class="memdesc:a199885ffef13c3f59b08afc4e8a496f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the objects that run this session (see "Helpers" below).  <br /></td></tr>
+<tr class="separator:a199885ffef13c3f59b08afc4e8a496f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a493d03e12a658aec4f10798d058a3192"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a493d03e12a658aec4f10798d058a3192">DestroyHelpers</a> ()</td></tr>
+<tr class="memdesc:a493d03e12a658aec4f10798d058a3192"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the helpers again, in the reverse order they were made in.  <br /></td></tr>
+<tr class="separator:a493d03e12a658aec4f10798d058a3192"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -123,7 +129,59 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 <p>Today a <a class="el" href="classwxMaxima.html">wxMaxima</a> window holds exactly one worksheet, and the state that belongs to it &ndash; the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process and its sockets, the evaluation queue, what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> told us about itself, the file and its autosave &ndash; lived in <a class="el" href="classwxMaxima.html">wxMaxima</a> and <a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a>, mixed with what belongs to the window (menus, status bar, sidebars). This class is where the per-worksheet part is being moved, one cluster at a time and without changing behaviour, so that a window can later hold more than one worksheet (tabs) and a session can be tested without a frame.</p>
 <p>Doxygen/WorksheetSession.md lists every member of <a class="el" href="classwxMaxima.html">wxMaxima</a> and <a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a> and says which of them end up here, and which already have. The frame owns exactly one session (<a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">wxMaximaFrame::Session()</a>).</p>
 <p>For now the members are reached the way they were before they moved: by the frame and the classes peeled off it as friends, which is why they are listed below. That is a step on the way, not the goal: once the state is here the session gets a narrow interface back to its window (title, status bar, notifications, questions), which is what lets it run without one in a test. </p>
-</div><hr/>The documentation for this class was generated from the following files:<ul>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a199885ffef13c3f59b08afc4e8a496f5" name="a199885ffef13c3f59b08afc4e8a496f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a199885ffef13c3f59b08afc4e8a496f5">&#9670;&#160;</a></span>CreateHelpers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void WorksheetSession::CreateHelpers </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classwxMaxima.html">wxMaxima</a> &amp;&#160;</td>
+          <td class="paramname"><em>window</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>configuration</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Creates the objects that run this session (see "Helpers" below). </p>
+<p>They need the window this session is shown in, which only exists once <a class="el" href="classwxMaxima.html">wxMaxima</a>'s own constructor runs &ndash; after <a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a>'s, which creates the session &ndash; so they can't be made in the session's constructor. </p>
+
+</div>
+</div>
+<a id="a493d03e12a658aec4f10798d058a3192" name="a493d03e12a658aec4f10798d058a3192"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a493d03e12a658aec4f10798d058a3192">&#9670;&#160;</a></span>DestroyHelpers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void WorksheetSession::DestroyHelpers </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Destroys the helpers again, in the reverse order they were made in. </p>
+<p>Called from ~wxMaxima, so that they go while the window they refer to is still whole, as they did when they were members of <a class="el" href="classwxMaxima.html">wxMaxima</a>. </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/<a class="el" href="WorksheetSession_8h_source.html">WorksheetSession.h</a></li>
 <li>src/<a class="el" href="WorksheetSession_8cpp.html">WorksheetSession.cpp</a></li>
 </ul>

@@ -5,15 +5,15 @@
  -->
 <!-- Title: src/MaximaEvaluator.h Pages: 1 -->
 <svg width="1522pt" height="192pt"
- viewBox="0.00 0.00 1521.58 192.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ viewBox="0.00 0.00 1521.66 192.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 188)">
 <title>src/MaximaEvaluator.h</title>
 <!-- Node1 -->
 <g id="node1" class="node">
 <title>Node1</title>
 <g id="a_node1"><a xlink:title="Drives the evaluation of the worksheet: it pulls cells off the evaluation queue, sends their commands...">
-<polygon fill="#999999" stroke="#666666" points="309,-184 181,-184 181,-165 309,-165 309,-184"/>
-<text text-anchor="middle" x="245" y="-172" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaEvaluator.h</text>
+<polygon fill="#999999" stroke="#666666" points="540,-184 412,-184 412,-165 540,-165 540,-184"/>
+<text text-anchor="middle" x="476" y="-172" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaEvaluator.h</text>
 </a>
 </g>
 </g>
@@ -29,8 +29,8 @@
 <!-- Node1&#45;&gt;Node2 -->
 <g id="edge1" class="edge">
 <title>Node1&#45;&gt;Node2</title>
-<path fill="none" stroke="#63b8ff" d="M222.45,-159.59C185.8,-136.97 114.36,-92.88 84.09,-74.2"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="220.63,-162.57 230.97,-164.84 224.3,-156.61 220.63,-162.57"/>
+<path fill="none" stroke="#63b8ff" d="M433.9,-162.3C352.47,-140.64 175.05,-93.44 102.2,-74.07"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="433.24,-165.75 443.8,-164.94 435.04,-158.98 433.24,-165.75"/>
 </g>
 <!-- Node3 -->
 <g id="node3" class="node">
@@ -44,195 +44,210 @@
 <!-- Node1&#45;&gt;Node3 -->
 <g id="edge2" class="edge">
 <title>Node1&#45;&gt;Node3</title>
-<path fill="none" stroke="#63b8ff" d="M245,-154.48C245,-130.84 245,-91.5 245,-74.16"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="241.5,-154.66 245,-164.66 248.5,-154.66 241.5,-154.66"/>
+<path fill="none" stroke="#63b8ff" d="M448.34,-160.57C400.51,-138.21 303.63,-92.91 263.28,-74.05"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="446.95,-163.78 457.49,-164.84 449.91,-157.44 446.95,-163.78"/>
 </g>
 <!-- Node4 -->
 <g id="node4" class="node">
 <title>Node4</title>
-<g id="a_node4"><a xlink:href="wxMaxima_8h.html" target="_top" xlink:title="This file declares the class wxMaxima that contains most of the program&#39;s logic.">
-<polygon fill="white" stroke="#666666" points="695.5,-129 598.5,-129 598.5,-110 695.5,-110 695.5,-129"/>
-<text text-anchor="middle" x="647" y="-117" font-family="Helvetica,sans-Serif" font-size="10.00">src/wxMaxima.h</text>
+<g id="a_node4"><a xlink:href="WorksheetSession_8cpp.html" target="_top" xlink:title="The state of one worksheet&#39;s session; see WorksheetSession.h.">
+<polygon fill="white" stroke="#666666" points="763.5,-129 620.5,-129 620.5,-110 763.5,-110 763.5,-129"/>
+<text text-anchor="middle" x="692" y="-117" font-family="Helvetica,sans-Serif" font-size="10.00">src/WorksheetSession.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node4 -->
 <g id="edge3" class="edge">
 <title>Node1&#45;&gt;Node4</title>
-<path fill="none" stroke="#63b8ff" d="M319.32,-163.7C400.67,-152.98 528.78,-136.09 598.26,-126.93"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="318.6,-160.27 309.14,-165.04 319.51,-167.21 318.6,-160.27"/>
-</g>
-<!-- Node4&#45;&gt;Node2 -->
-<g id="edge5" class="edge">
-<title>Node4&#45;&gt;Node2</title>
-<path fill="none" stroke="#63b8ff" d="M588.12,-113.58C494.89,-105.73 307.62,-89.62 149,-74 146.12,-73.72 143.18,-73.42 140.2,-73.12"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="587.94,-117.08 598.2,-114.43 588.53,-110.11 587.94,-117.08"/>
-</g>
-<!-- Node4&#45;&gt;Node3 -->
-<g id="edge7" class="edge">
-<title>Node4&#45;&gt;Node3</title>
-<path fill="none" stroke="#63b8ff" d="M587.99,-110.72C513.75,-100.93 386.68,-84.18 309.8,-74.04"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="587.74,-114.22 598.11,-112.05 588.65,-107.28 587.74,-114.22"/>
+<path fill="none" stroke="#63b8ff" d="M520.57,-162.56C561.02,-152.64 619.87,-138.2 657.02,-129.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="519.58,-159.2 510.7,-164.98 521.25,-166 519.58,-159.2"/>
 </g>
 <!-- Node5 -->
 <g id="node5" class="node">
 <title>Node5</title>
-<g id="a_node5"><a xlink:href="MaximaCommandMenus_8cpp.html" target="_top" xlink:title="Implementation of the menu&#45;command handlers extracted from wxMaxima &#45; see MaximaCommandMenus....">
+<g id="a_node5"><a xlink:href="wxMaxima_8h.html" target="_top" xlink:title="This file declares the class wxMaxima that contains most of the program&#39;s logic.">
+<polygon fill="white" stroke="#666666" points="602.5,-129 505.5,-129 505.5,-110 602.5,-110 602.5,-129"/>
+<text text-anchor="middle" x="554" y="-117" font-family="Helvetica,sans-Serif" font-size="10.00">src/wxMaxima.h</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node5 -->
+<g id="edge4" class="edge">
+<title>Node1&#45;&gt;Node5</title>
+<path fill="none" stroke="#63b8ff" d="M497.12,-159.15C511.21,-149.57 529.29,-137.29 541.24,-129.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="494.84,-156.47 488.53,-164.98 498.77,-162.26 494.84,-156.47"/>
+</g>
+<!-- Node5&#45;&gt;Node2 -->
+<g id="edge6" class="edge">
+<title>Node5&#45;&gt;Node2</title>
+<path fill="none" stroke="#63b8ff" d="M495.42,-112.09C406.11,-102.31 236.2,-83.7 140.34,-73.2"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="495.05,-115.57 505.38,-113.18 495.82,-108.61 495.05,-115.57"/>
+</g>
+<!-- Node5&#45;&gt;Node3 -->
+<g id="edge8" class="edge">
+<title>Node5&#45;&gt;Node3</title>
+<path fill="none" stroke="#63b8ff" d="M495.25,-108.42C437.18,-98.46 349.29,-83.39 294.62,-74.01"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="494.93,-111.92 505.38,-110.16 496.11,-105.02 494.93,-111.92"/>
+</g>
+<!-- Node6 -->
+<g id="node6" class="node">
+<title>Node6</title>
+<g id="a_node6"><a xlink:href="MaximaCommandMenus_8cpp.html" target="_top" xlink:title="Implementation of the menu&#45;command handlers extracted from wxMaxima &#45; see MaximaCommandMenus....">
 <polygon fill="white" stroke="#666666" points="828,-74 652,-74 652,-55 828,-55 828,-74"/>
 <text text-anchor="middle" x="740" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaCommandMenus.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node5 -->
-<g id="edge4" class="edge">
-<title>Node4&#45;&gt;Node5</title>
-<path fill="none" stroke="#63b8ff" d="M670.75,-104.97C687.75,-95.28 710.13,-82.52 724.79,-74.17"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="668.9,-101.99 661.94,-109.98 672.36,-108.07 668.9,-101.99"/>
+<!-- Node5&#45;&gt;Node6 -->
+<g id="edge5" class="edge">
+<title>Node5&#45;&gt;Node6</title>
+<path fill="none" stroke="#63b8ff" d="M593.71,-107.18C628.5,-97.27 678.29,-83.08 709.88,-74.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="592.54,-103.88 583.88,-109.98 594.46,-110.61 592.54,-103.88"/>
 </g>
-<!-- Node6 -->
-<g id="node6" class="node">
-<title>Node6</title>
-<g id="a_node6"><a xlink:href="MaximaFileIO_8cpp.html" target="_top" xlink:title="Implements the worksheet file loaders/savers extracted from the wxMaxima god class.">
+<!-- Node7 -->
+<g id="node7" class="node">
+<title>Node7</title>
+<g id="a_node7"><a xlink:href="MaximaFileIO_8cpp.html" target="_top" xlink:title="Implements the worksheet file loaders/savers extracted from the wxMaxima god class.">
 <polygon fill="white" stroke="#666666" points="968,-74 846,-74 846,-55 968,-55 968,-74"/>
 <text text-anchor="middle" x="907" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaFileIO.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node6 -->
-<g id="edge6" class="edge">
-<title>Node4&#45;&gt;Node6</title>
-<path fill="none" stroke="#63b8ff" d="M698.8,-107.94C747.54,-98.01 819.61,-83.31 864.9,-74.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="697.87,-104.56 688.77,-109.98 699.27,-111.42 697.87,-104.56"/>
+<!-- Node5&#45;&gt;Node7 -->
+<g id="edge7" class="edge">
+<title>Node5&#45;&gt;Node7</title>
+<path fill="none" stroke="#63b8ff" d="M612.95,-109.65C678.98,-99.74 785.25,-83.78 850.33,-74.01"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="612.08,-106.24 602.71,-111.19 613.12,-113.16 612.08,-106.24"/>
 </g>
-<!-- Node7 -->
-<g id="node7" class="node">
-<title>Node7</title>
-<g id="a_node7"><a xlink:href="MaximaProcessManager_8cpp.html" target="_top" xlink:title="Implements the Maxima process/socket lifecycle extracted from the wxMaxima god class.">
+<!-- Node8 -->
+<g id="node8" class="node">
+<title>Node8</title>
+<g id="a_node8"><a xlink:href="MaximaProcessManager_8cpp.html" target="_top" xlink:title="Implements the Maxima process/socket lifecycle extracted from the wxMaxima god class.">
 <polygon fill="white" stroke="#666666" points="1159.5,-74 986.5,-74 986.5,-55 1159.5,-55 1159.5,-74"/>
 <text text-anchor="middle" x="1073" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaProcessManager.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node7 -->
-<g id="edge8" class="edge">
-<title>Node4&#45;&gt;Node7</title>
-<path fill="none" stroke="#63b8ff" d="M706.02,-111.16C784.16,-101.44 921.68,-84.33 1004.37,-74.04"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="705.36,-107.71 695.87,-112.42 706.22,-114.66 705.36,-107.71"/>
+<!-- Node5&#45;&gt;Node8 -->
+<g id="edge9" class="edge">
+<title>Node5&#45;&gt;Node8</title>
+<path fill="none" stroke="#63b8ff" d="M612.78,-109.98C697.32,-100.07 877.77,-83.27 986.18,-73.37"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="612.22,-106.52 602.71,-111.18 613.06,-113.47 612.22,-106.52"/>
 </g>
-<!-- Node8 -->
-<g id="node8" class="node">
-<title>Node8</title>
-<g id="a_node8"><a xlink:href="MaximaResponseReader_8cpp.html" target="_top" xlink:title="Implements the Maxima&#45;response handlers extracted from the wxMaxima god class.">
+<!-- Node9 -->
+<g id="node9" class="node">
+<title>Node9</title>
+<g id="a_node9"><a xlink:href="MaximaResponseReader_8cpp.html" target="_top" xlink:title="Implements the Maxima&#45;response handlers extracted from the wxMaxima god class.">
 <polygon fill="white" stroke="#666666" points="1352.5,-74 1177.5,-74 1177.5,-55 1352.5,-55 1352.5,-74"/>
 <text text-anchor="middle" x="1265" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaResponseReader.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node8 -->
-<g id="edge9" class="edge">
-<title>Node4&#45;&gt;Node8</title>
-<path fill="none" stroke="#63b8ff" d="M705.73,-113.56C802.36,-105.41 1000.92,-88.61 1169,-74 1171.75,-73.76 1174.55,-73.52 1177.37,-73.27"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="705.25,-110.08 695.58,-114.41 705.84,-117.06 705.25,-110.08"/>
+<!-- Node5&#45;&gt;Node9 -->
+<g id="edge10" class="edge">
+<title>Node5&#45;&gt;Node9</title>
+<path fill="none" stroke="#63b8ff" d="M612.72,-110.02C860.4,-84.22 924.91,-92.69 1169,-74 1171.75,-73.79 1174.55,-73.57 1177.37,-73.35"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="612.28,-106.55 602.7,-111.07 613.01,-113.51 612.28,-106.55"/>
 </g>
-<!-- Node9 -->
-<g id="node9" class="node">
-<title>Node9</title>
-<g id="a_node9"><a xlink:href="EditorCell_8cpp.html" target="_top" xlink:title="This file defines the class EditorCell.">
+<!-- Node10 -->
+<g id="node10" class="node">
+<title>Node10</title>
+<g id="a_node10"><a xlink:href="EditorCell_8cpp.html" target="_top" xlink:title="This file defines the class EditorCell.">
 <polygon fill="white" stroke="#666666" points="1497.5,-74 1370.5,-74 1370.5,-55 1497.5,-55 1497.5,-74"/>
 <text text-anchor="middle" x="1434" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/cells/EditorCell.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node9 -->
-<g id="edge10" class="edge">
-<title>Node4&#45;&gt;Node9</title>
-<path fill="none" stroke="#63b8ff" d="M705.88,-115.94C828.25,-110.38 1118.87,-95.9 1362,-74 1364.76,-73.75 1367.57,-73.48 1370.42,-73.2"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="705.45,-112.46 695.62,-116.4 705.77,-119.45 705.45,-112.46"/>
+<!-- Node5&#45;&gt;Node10 -->
+<g id="edge11" class="edge">
+<title>Node5&#45;&gt;Node10</title>
+<path fill="none" stroke="#63b8ff" d="M613.12,-110.01C945.93,-78.25 1032.83,-101.3 1362,-74 1364.76,-73.77 1367.58,-73.52 1370.42,-73.25"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="612.31,-106.57 602.69,-111.01 612.98,-113.54 612.31,-106.57"/>
 </g>
-<!-- Node10 -->
-<g id="node10" class="node">
-<title>Node10</title>
-<g id="a_node10"><a xlink:href="main_8cpp.html" target="_top" xlink:title="The file that defines the starting point of the program.">
+<!-- Node11 -->
+<g id="node11" class="node">
+<title>Node11</title>
+<g id="a_node11"><a xlink:href="main_8cpp.html" target="_top" xlink:title="The file that defines the starting point of the program.">
 <polygon fill="white" stroke="#666666" points="1112.5,-19 1033.5,-19 1033.5,0 1112.5,0 1112.5,-19"/>
 <text text-anchor="middle" x="1073" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">src/main.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node10 -->
-<g id="edge11" class="edge">
-<title>Node4&#45;&gt;Node10</title>
-<path fill="none" stroke="#63b8ff" d="M705.81,-117.65C895.33,-114.65 1479.42,-103.04 1507,-74 1562.45,-15.61 1230.05,-10.36 1112.81,-10.3"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="705.7,-114.16 695.75,-117.81 705.81,-121.15 705.7,-114.16"/>
+<!-- Node5&#45;&gt;Node11 -->
+<g id="edge12" class="edge">
+<title>Node5&#45;&gt;Node11</title>
+<path fill="none" stroke="#63b8ff" d="M612.94,-110.37C723.72,-105.68 1473.87,-108.49 1507,-74 1562.79,-15.93 1230.16,-10.47 1112.84,-10.32"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="612.46,-106.89 602.69,-110.98 612.88,-113.88 612.46,-106.89"/>
 </g>
-<!-- Node11 -->
-<g id="node11" class="node">
-<title>Node11</title>
-<g id="a_node11"><a xlink:href="main_8h.html" target="_top" xlink:title="This file declares the class wxMaxima that contains most of the program&#39;s logic.">
+<!-- Node12 -->
+<g id="node12" class="node">
+<title>Node12</title>
+<g id="a_node12"><a xlink:href="main_8h.html" target="_top" xlink:title="This file declares the class wxMaxima that contains most of the program&#39;s logic.">
 <polygon fill="white" stroke="#666666" points="456,-74 388,-74 388,-55 456,-55 456,-74"/>
 <text text-anchor="middle" x="422" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/main.h</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node11 -->
-<g id="edge12" class="edge">
-<title>Node4&#45;&gt;Node11</title>
-<path fill="none" stroke="#63b8ff" d="M600.93,-107.65C557.97,-97.53 494.87,-82.66 456.22,-73.56"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="600.31,-111.1 610.85,-109.98 601.92,-104.28 600.31,-111.1"/>
+<!-- Node5&#45;&gt;Node12 -->
+<g id="edge13" class="edge">
+<title>Node5&#45;&gt;Node12</title>
+<path fill="none" stroke="#63b8ff" d="M523.27,-106.16C498.83,-96.35 465.26,-82.87 443.59,-74.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="522.21,-109.51 532.79,-109.98 524.82,-103.01 522.21,-109.51"/>
 </g>
-<!-- Node13 -->
-<g id="node13" class="node">
-<title>Node13</title>
-<g id="a_node13"><a xlink:href="wxMaxima_8cpp.html" target="_top" xlink:title="This file defines the contents of the class wxMaxima that contains most of the program&#39;s logic.">
+<!-- Node14 -->
+<g id="node14" class="node">
+<title>Node14</title>
+<g id="a_node14"><a xlink:href="wxMaxima_8cpp.html" target="_top" xlink:title="This file defines the contents of the class wxMaxima that contains most of the program&#39;s logic.">
 <polygon fill="white" stroke="#666666" points="414,-19 306,-19 306,0 414,0 414,-19"/>
 <text text-anchor="middle" x="360" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">src/wxMaxima.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node13 -->
-<g id="edge17" class="edge">
-<title>Node4&#45;&gt;Node13</title>
-<path fill="none" stroke="#63b8ff" d="M587.96,-115.86C518.63,-111.56 409.25,-100.66 379,-74 363.11,-60 360.25,-33.32 359.89,-19.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="588.11,-119.37 598.3,-116.47 588.52,-112.38 588.11,-119.37"/>
+<!-- Node5&#45;&gt;Node14 -->
+<g id="edge18" class="edge">
+<title>Node5&#45;&gt;Node14</title>
+<path fill="none" stroke="#63b8ff" d="M494.76,-117.77C457.05,-114.18 409.71,-103.45 379,-74 363.72,-59.34 360.59,-32.95 360.04,-19.27"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="494.87,-121.29 505.11,-118.6 495.43,-114.31 494.87,-121.29"/>
 </g>
-<!-- Node14 -->
-<g id="node14" class="node">
-<title>Node14</title>
-<g id="a_node14"><a xlink:href="Worksheet_8cpp.html" target="_top" xlink:title="This file defines the class Worksheet.">
+<!-- Node15 -->
+<g id="node15" class="node">
+<title>Node15</title>
+<g id="a_node15"><a xlink:href="Worksheet_8cpp.html" target="_top" xlink:title="This file defines the class Worksheet.">
 <polygon fill="white" stroke="#666666" points="634,-74 474,-74 474,-55 634,-55 634,-74"/>
 <text text-anchor="middle" x="554" y="-62" font-family="Helvetica,sans-Serif" font-size="10.00">src/worksheet/Worksheet.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node14 -->
-<g id="edge16" class="edge">
-<title>Node4&#45;&gt;Node14</title>
-<path fill="none" stroke="#63b8ff" d="M623.25,-104.97C606.25,-95.28 583.87,-82.52 569.21,-74.17"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="621.64,-108.07 632.06,-109.98 625.1,-101.99 621.64,-108.07"/>
+<!-- Node5&#45;&gt;Node15 -->
+<g id="edge17" class="edge">
+<title>Node5&#45;&gt;Node15</title>
+<path fill="none" stroke="#63b8ff" d="M554,-99.66C554,-90.93 554,-80.99 554,-74.09"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="550.5,-99.75 554,-109.75 557.5,-99.75 550.5,-99.75"/>
 </g>
-<!-- Node11&#45;&gt;Node10 -->
-<g id="edge14" class="edge">
-<title>Node11&#45;&gt;Node10</title>
+<!-- Node12&#45;&gt;Node11 -->
+<g id="edge15" class="edge">
+<title>Node12&#45;&gt;Node11</title>
 <path fill="none" stroke="#63b8ff" d="M466.31,-54.99C685.96,-25.9 937.58,-15.05 1033.35,-11.73"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="465.65,-51.55 456.2,-56.35 466.58,-58.49 465.65,-51.55"/>
 </g>
-<!-- Node12 -->
-<g id="node12" class="node">
-<title>Node12</title>
-<g id="a_node12"><a xlink:href="MaximaManual_8cpp.html" target="_top" xlink:title="This file defines the class MaximaManual.">
+<!-- Node13 -->
+<g id="node13" class="node">
+<title>Node13</title>
+<g id="a_node13"><a xlink:href="MaximaManual_8cpp.html" target="_top" xlink:title="This file defines the class MaximaManual.">
 <polygon fill="white" stroke="#666666" points="562,-19 432,-19 432,0 562,0 562,-19"/>
 <text text-anchor="middle" x="497" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">src/MaximaManual.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node11&#45;&gt;Node12 -->
-<g id="edge13" class="edge">
-<title>Node11&#45;&gt;Node12</title>
+<!-- Node12&#45;&gt;Node13 -->
+<g id="edge14" class="edge">
+<title>Node12&#45;&gt;Node13</title>
 <path fill="none" stroke="#63b8ff" d="M442.31,-49.15C455.86,-39.57 473.24,-27.29 484.73,-19.17"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="440.2,-46.36 434.05,-54.98 444.24,-52.07 440.2,-46.36"/>
 </g>
-<!-- Node11&#45;&gt;Node13 -->
-<g id="edge15" class="edge">
-<title>Node11&#45;&gt;Node13</title>
+<!-- Node12&#45;&gt;Node14 -->
+<g id="edge16" class="edge">
+<title>Node12&#45;&gt;Node14</title>
 <path fill="none" stroke="#63b8ff" d="M404.25,-48.32C393.19,-38.87 379.37,-27.06 370.14,-19.17"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="402.16,-51.15 412.04,-54.98 406.71,-45.83 402.16,-51.15"/>
 </g>
