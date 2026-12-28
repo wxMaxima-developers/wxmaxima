@@ -49,8 +49,7 @@ class WorksheetSession;
 class MaximaCommandMenus
 {
 public:
-  MaximaCommandMenus(wxMaxima &wxm, WorksheetSession &session)
-    : m_wxMaxima(wxm), m_session(session) {}
+  explicit MaximaCommandMenus(wxMaxima &wxm) : m_wxMaxima(wxm) {}
 
   //! Handles the "Plot" menu and its toolbar buttons (2D/3D plot wizards,
   //! plot-format wizard, animation autoplay/framerate).
@@ -144,8 +143,13 @@ private:
   //! The wxMaxima frame whose services (MenuCommand, wizards, worksheet) the
   //! handlers drive. Not owned; the frame owns this object.
   wxMaxima &m_wxMaxima;
-  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
-  WorksheetSession &m_session;
+  /*! The session of the worksheet the user is looking at
+
+    Looked up on every use rather than stored: the handlers act on whichever
+    worksheet is in front, which can change once a window holds several
+    (GH #2883, see wxMaximaFrame::CurrentSession()).
+  */
+  WorksheetSession &Session() const;
 };
 
 #endif // MAXIMACOMMANDMENUS_H

@@ -368,8 +368,8 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
                    const wxPoint pos, const wxSize size)
   : wxMaximaFrame(parent, id, title, pos, size,
                   wxDEFAULT_FRAME_STYLE),
-    m_menuCommands(*this, *m_session),
-    m_fileIO(*this, *m_session) {
+    m_menuCommands(*this),
+    m_fileIO(*this) {
   // Before anything else: from here on everything may use them.
   m_session->CreateHelpers(*this, &m_configuration);
 #if wxUSE_ON_FATAL_EXCEPTION && wxUSE_CRASHREPORT

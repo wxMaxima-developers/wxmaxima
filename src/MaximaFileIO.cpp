@@ -82,7 +82,7 @@ bool MaximaFileIO::OpenMACFile(const wxString &file, Worksheet *document,
   if (clearDocument) {
     if(m_wxMaxima.GetWorksheet())
       m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-    m_session.m_processManager->StartMaxima();
+    Session().m_processManager->StartMaxima();
     m_wxMaxima.ResetTitle(true, true);
     document->SetSaved(true);
   } else {
@@ -144,7 +144,7 @@ bool MaximaFileIO::OpenWXMFile(const wxString &file, Worksheet *document,
     document->ClearDocument();
     if(m_wxMaxima.GetWorksheet())
       m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-    m_session.m_processManager->StartMaxima();
+    Session().m_processManager->StartMaxima();
   }
 
   document->InsertGroupCells(
@@ -263,7 +263,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
       document->ClearDocument();
       if(m_wxMaxima.GetWorksheet())
         m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-      m_session.m_processManager->StartMaxima();
+      Session().m_processManager->StartMaxima();
 
       m_wxMaxima.ResetTitle(true, true);
       document->SetSaved(true);
@@ -477,7 +477,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
     document->ClearDocument();
     if(m_wxMaxima.GetWorksheet())
       m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-    m_session.m_processManager->StartMaxima();
+    Session().m_processManager->StartMaxima();
     long int zoom = 100;
     if (!(doczoom.ToLong(&zoom)))
       zoom = 100;
@@ -600,7 +600,7 @@ bool MaximaFileIO::OpenXML(const wxString &file, Worksheet *document) {
   document->ClearDocument();
   if(m_wxMaxima.GetWorksheet())
     m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-  m_session.m_processManager->StartMaxima();
+  Session().m_processManager->StartMaxima();
   document->InsertGroupCells(
                              std::move(tree)); // this also requests a recalculate
   m_wxMaxima.ResetTitle(true, true);
@@ -831,7 +831,7 @@ bool MaximaFileIO::SaveFile(bool forceSave) {
         return false;
       } else {
         m_wxMaxima.RemoveTempAutosavefile();
-        if (file != m_session.m_tempfileName)
+        if (file != Session().m_tempfileName)
           m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
       }
     } else {
@@ -849,7 +849,7 @@ bool MaximaFileIO::SaveFile(bool forceSave) {
       } else {
         m_wxMaxima.GetWorksheet()->SetSaved(true);
         m_wxMaxima.RemoveTempAutosavefile();
-        if (file != m_session.m_tempfileName)
+        if (file != Session().m_tempfileName)
           m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
       }
     }
@@ -894,7 +894,7 @@ bool MaximaFileIO::AutoSave() {
     return true;
 
   bool savedWas = m_wxMaxima.GetWorksheet()->IsSaved();
-  const wxString oldTempFile = m_session.m_tempfileName;
+  const wxString oldTempFile = Session().m_tempfileName;
   wxString oldFilename = m_wxMaxima.GetWorksheet()->GetCurrentFile();
 
   /* if the current filename is empty - the file was not saved under a given name - save it using a temporary file name */
@@ -912,7 +912,7 @@ bool MaximaFileIO::AutoSave() {
                            m_wxMaxima.GetWorksheet()->GetHCaret());
     if (saved) {
       wxFileName(tempFile).SetPermissions(wxPOSIX_USER_READ | wxPOSIX_USER_WRITE);
-      m_session.m_tempfileName = tempFile;
+      Session().m_tempfileName = tempFile;
       m_wxMaxima.GetWorksheet()->SetSaved(true);
       if (!oldTempFile.IsEmpty() && wxFileExists(oldTempFile)) {
         wxLogMessage(_("Trying to remove the old temp file %s"), oldTempFile);
@@ -939,3 +939,7 @@ bool MaximaFileIO::AutoSave() {
   return savedWas;
 }
 
+
+WorksheetSession &MaximaFileIO::Session() const {
+  return m_wxMaxima.CurrentSession();
+}

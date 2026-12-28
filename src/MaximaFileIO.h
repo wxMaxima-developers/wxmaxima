@@ -49,8 +49,7 @@ class wxStringTokenizer;
 class MaximaFileIO
 {
 public:
-  MaximaFileIO(wxMaxima &wxm, WorksheetSession &session)
-    : m_wxMaxima(wxm), m_session(session) {}
+  explicit MaximaFileIO(wxMaxima &wxm) : m_wxMaxima(wxm) {}
 
   //! Loads a Maxima/xMaxima batch file (.mac/.out) into the worksheet.
   bool OpenMACFile(const wxString &file, Worksheet *document,
@@ -108,8 +107,13 @@ private:
   //! The wxMaxima frame whose services the loaders/savers use. Not owned; the
   //! frame owns this object.
   wxMaxima &m_wxMaxima;
-  //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
-  WorksheetSession &m_session;
+  /*! The session of the worksheet the user is looking at
+
+    Looked up on every use rather than stored: the handlers act on whichever
+    worksheet is in front, which can change once a window holds several
+    (GH #2883, see wxMaximaFrame::CurrentSession()).
+  */
+  WorksheetSession &Session() const;
 };
 
 #endif // MAXIMAFILEIO_H
