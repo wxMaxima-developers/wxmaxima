@@ -337,6 +337,13 @@ wxm_add_wxmathml_test(check-wxMathML.lisp_wxtooltip_one_off
     "a:wxtooltip(x,\"t\")$ print(sconcat(\"val=\",string(a),\"=\",string(%)))$ y;"
     "val=x=x<.*\\(%o3\\) </lbl><mi[^>]*>y</mi></math>")
 
+# ... and still works when outchar is a string, as Maxima allows: finding the
+# command's own output label used symbol-name on outchar, a type error for a
+# string, which broke every output with such an outchar.
+wxm_add_wxmathml_test(check-wxMathML.lisp_wxtooltip_string_outchar
+    "outchar:\">\"$ wxtooltip(x,\"t\");"
+    "\\(&gt;2\\) </lbl><mrow tooltip=\"t\"><mi[^>]*>x</mi></mrow></math>")
+
 # GH #640: with derivabbrev:true, diff(C,x) is drawn as a subscripted C_x,
 # which a product or a minus sign must not put in parentheses (Maxima's own
 # 2D display doesn't either) -- while an exponent still has to, or C_x^2

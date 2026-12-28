@@ -1874,11 +1874,13 @@ Submit bug reports by following the 'New issue' link on that page."))
 	((and (eq (caar e) '%wxcolor) (wx-color-once-p e)) t)
 	(t (some #'wx-contains-once-color-p (cdr e)))))
 
-;; Whether label is the %o label of the command Maxima is working on
+;; Whether label is the %o label of the command Maxima is working on.
+;; Built the way Maxima's makelabel builds it: outchar may be a string
+;; (outchar: ">"), and symbol-name of a string is a type error.
 (defun wx-current-output-label-p (label)
   (and label (symbolp label)
        (string= (symbol-name label)
-		(format nil "~a~d" (symbol-name $outchar) $linenum))))
+		(symbol-name ($concat '|| $outchar $linenum)))))
 
 ;; wxtooltip(expr, text) returns expr unchanged and gives the output of the
 ;; command it is part of a tooltip that shows text when the mouse rests on
