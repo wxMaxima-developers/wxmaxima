@@ -132,9 +132,9 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
         m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
       }
   }
-  if (!m_wxMaxima.m_maximaStdoutPollTimer.IsRunning())
+  if (!m_session.m_maximaStdoutPollTimer.IsRunning())
     m_wxMaxima.m_statusBar->SetMaximaCPUPercentage(-1);
-  m_wxMaxima.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
+  m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 }
 
 bool MaximaEvaluator::QueryVariableValue() {
@@ -414,7 +414,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     // Inform the user that the evaluation queue length now is 0.
     m_wxMaxima.EvaluationQueueLength(0);
     // Now we want to start to display things immediately again
-    m_wxMaxima.m_fastResponseTimer.Stop();
+    m_session.m_fastResponseTimer.Stop();
     // The cell from the last evaluation might still be shown in it's
     // "evaluating" state so let's refresh the console to update the display of
     // this.
@@ -489,7 +489,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   // maxima: Is maxima is working correctly the stdout and stderr descriptors we
   // poll don't offer any data.
   m_wxMaxima.m_responseReader.ReadStdErr();
-  m_wxMaxima.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
+  m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 
   if (m_wxMaxima.GetWorksheet()->GetEvaluationQueue().m_workingGroupChanged) {
     // Clear the monitor that shows the xml representation of the output of the
