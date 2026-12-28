@@ -1773,7 +1773,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     }
 
     // Maxima names the gnuplot; a program that isn't one runs only if allowed.
-    if (!m_wxMaxima.m_processManager.MayRunGnuplot(m_session.m_gnuplotcommand))
+    if (!m_session.m_processManager->MayRunGnuplot(m_session.m_gnuplotcommand))
       return;
 
     wxString gnuplot_popout_tempfilename = wxFileName::CreateTempFileName("wxmaxima_gnuplot_popout_");
@@ -2423,7 +2423,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
           (m_wxMaxima.GetWorksheet()->GetTree()->Contains(SelectionStart))) {
         m_wxMaxima.GetWorksheet()->AddSectionToEvaluationQueue(
                                                  m_wxMaxima.m_tableOfContents->RightClickedOn());
-        m_wxMaxima.m_evaluator.TriggerEvaluation();
+        m_session.m_evaluator->TriggerEvaluation();
       }
   }
   else if(event.GetId() == EventIDs::popid_ToggleTOCshowsSectionNumbers){
@@ -2476,31 +2476,31 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       }
       if (group) {
         m_wxMaxima.GetWorksheet()->AddSectionToEvaluationQueue(group);
-        m_wxMaxima.m_evaluator.TriggerEvaluation();
+        m_session.m_evaluator->TriggerEvaluation();
       }
     }
   else if((event.GetId() == EventIDs::popid_evaluate) ||
           (event.GetId() == ToolBar::tb_eval)){
     wxCommandEvent *dummy = new wxCommandEvent;
-    m_wxMaxima.m_evaluator.EvaluateEvent(*dummy);
+    m_session.m_evaluator->EvaluateEvent(*dummy);
   }
   else if(event.GetId() == ToolBar::tb_evaluate_rest){
     m_wxMaxima.GetWorksheet()->AddRestToEvaluationQueue();
     m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
                           m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-    m_wxMaxima.m_evaluator.TriggerEvaluation();
+    m_session.m_evaluator->TriggerEvaluation();
   }
   else if(event.GetId() == ToolBar::tb_evaltillhere){
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
     if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
-      m_wxMaxima.m_processManager.StartMaxima();
+      m_session.m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddDocumentTillHereToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
     m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
                           m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-    m_wxMaxima.m_evaluator.TriggerEvaluation();
+    m_session.m_evaluator->TriggerEvaluation();
   }
   else if(event.GetId() == EventIDs::popid_copy_matlab){
     if (m_wxMaxima.GetWorksheet()->CanCopy())
@@ -2824,7 +2824,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_session.m_unsuccessfulConnectionAttempts = 0;
-    m_wxMaxima.m_processManager.StartMaxima(true);
+    m_session.m_processManager->StartMaxima(true);
   }
   else if(event.GetId() == EventIDs::menu_soft_restart){
     m_wxMaxima.MenuCommand(wxS("kill(all);"));
@@ -3588,36 +3588,36 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
     if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
-      m_wxMaxima.m_processManager.StartMaxima();
+      m_session.m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddDocumentToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
     m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
                           m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-    m_wxMaxima.m_evaluator.TriggerEvaluation();
+    m_session.m_evaluator->TriggerEvaluation();
   }
   else if(event.GetId() == EventIDs::menu_evaluate_all) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
     if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
-      m_wxMaxima.m_processManager.StartMaxima();
+      m_session.m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddEntireDocumentToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
     m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
                           m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-    m_wxMaxima.m_evaluator.TriggerEvaluation();
+    m_session.m_evaluator->TriggerEvaluation();
   }
   else if(event.GetId() == ToolBar::tb_evaltillhere) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
     if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
-      m_wxMaxima.m_processManager.StartMaxima();
+      m_session.m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddDocumentTillHereToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
     m_wxMaxima.EvaluationQueueLength(m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Size(),
                           m_wxMaxima.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
-    m_wxMaxima.m_evaluator.TriggerEvaluation();
+    m_session.m_evaluator->TriggerEvaluation();
   }
   else if(event.GetId() == EventIDs::menu_clear_var){
     m_wxMaxima.CommandWiz(_("Delete variable(s)"), wxEmptyString, wxEmptyString,

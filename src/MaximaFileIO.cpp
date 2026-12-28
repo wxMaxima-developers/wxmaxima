@@ -82,7 +82,7 @@ bool MaximaFileIO::OpenMACFile(const wxString &file, Worksheet *document,
   if (clearDocument) {
     if(m_wxMaxima.GetWorksheet())
       m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-    m_wxMaxima.m_processManager.StartMaxima();
+    m_session.m_processManager->StartMaxima();
     m_wxMaxima.ResetTitle(true, true);
     document->SetSaved(true);
   } else {
@@ -144,7 +144,7 @@ bool MaximaFileIO::OpenWXMFile(const wxString &file, Worksheet *document,
     document->ClearDocument();
     if(m_wxMaxima.GetWorksheet())
       m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-    m_wxMaxima.m_processManager.StartMaxima();
+    m_session.m_processManager->StartMaxima();
   }
 
   document->InsertGroupCells(
@@ -263,7 +263,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
       document->ClearDocument();
       if(m_wxMaxima.GetWorksheet())
         m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-      m_wxMaxima.m_processManager.StartMaxima();
+      m_session.m_processManager->StartMaxima();
 
       m_wxMaxima.ResetTitle(true, true);
       document->SetSaved(true);
@@ -477,7 +477,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
     document->ClearDocument();
     if(m_wxMaxima.GetWorksheet())
       m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-    m_wxMaxima.m_processManager.StartMaxima();
+    m_session.m_processManager->StartMaxima();
     long int zoom = 100;
     if (!(doczoom.ToLong(&zoom)))
       zoom = 100;
@@ -600,7 +600,7 @@ bool MaximaFileIO::OpenXML(const wxString &file, Worksheet *document) {
   document->ClearDocument();
   if(m_wxMaxima.GetWorksheet())
     m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
-  m_wxMaxima.m_processManager.StartMaxima();
+  m_session.m_processManager->StartMaxima();
   document->InsertGroupCells(
                              std::move(tree)); // this also requests a recalculate
   m_wxMaxima.ResetTitle(true, true);

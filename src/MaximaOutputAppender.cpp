@@ -56,10 +56,10 @@ void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type
   }
   if(tmp != nullptr)
     {
-      m_wxMaxima.m_parser.SetUserLabel(userLabel);
-      m_wxMaxima.m_parser.SetGroup(m_wxMaxima.GetWorksheet()->GetInsertGroup());
-      std::unique_ptr<Cell> cell(m_wxMaxima.m_parser.ParseLine(xml, type));
-      m_wxMaxima.m_parser.SetGroup(nullptr);
+      m_session.m_parser->SetUserLabel(userLabel);
+      m_session.m_parser->SetGroup(m_wxMaxima.GetWorksheet()->GetInsertGroup());
+      std::unique_ptr<Cell> cell(m_session.m_parser->ParseLine(xml, type));
+      m_session.m_parser->SetGroup(nullptr);
       if (!cell)
         {
           // Same contract as DoConsoleAppend: a parse failure must be visible,
@@ -67,7 +67,7 @@ void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type
           DoRawConsoleAppend(_("There was an error in the XML maxima has generated.\n"
                                "Please report this as a bug to the wxMaxima project."),
                              MC_TYPE_ERROR);
-          m_wxMaxima.m_evaluator.AbortOnError();
+          m_session.m_evaluator->AbortOnError();
           return;
         }
       // The former second argument `(AppendOpt::DefaultOpt & AppendOpt::NewLine)
@@ -162,7 +162,7 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
     if (tmp != nullptr) {
       m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
       tmp->GetEditable()->SetErrorIndex(m_session.m_commandIndex - 1);
-      m_wxMaxima.m_evaluator.MarkErrorStatement(tmp);
+      m_session.m_evaluator->MarkErrorStatement(tmp);
     }
   } else if (type == MC_TYPE_WARNING) {
     lastLine = DoRawConsoleAppend(std::move(s), MC_TYPE_WARNING, opts);
@@ -187,17 +187,17 @@ void MaximaOutputAppender::DoConsoleAppend(wxString s, CellType type, AppendOpt 
 
   s.Replace(wxS("\n"), wxS(" "), true);
 
-  m_wxMaxima.m_parser.SetUserLabel(userLabel);
-  m_wxMaxima.m_parser.SetGroup(m_wxMaxima.GetWorksheet()->GetInsertGroup());
-  std::unique_ptr<Cell> cell(m_wxMaxima.m_parser.ParseLine(std::move(s), type));
-  m_wxMaxima.m_parser.SetGroup(nullptr);
+  m_session.m_parser->SetUserLabel(userLabel);
+  m_session.m_parser->SetGroup(m_wxMaxima.GetWorksheet()->GetInsertGroup());
+  std::unique_ptr<Cell> cell(m_session.m_parser->ParseLine(std::move(s), type));
+  m_session.m_parser->SetGroup(nullptr);
 
   if (!cell)
     {
       DoRawConsoleAppend(_("There was an error in the XML maxima has generated.\n"
                            "Please report this as a bug to the wxMaxima project."),
                          MC_TYPE_ERROR);
-      m_wxMaxima.m_evaluator.AbortOnError();
+      m_session.m_evaluator->AbortOnError();
       return;
     }
 

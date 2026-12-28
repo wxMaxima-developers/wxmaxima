@@ -192,7 +192,7 @@ void MaximaProcessManager::OnMaximaConnect() {
     m_session.m_maximaConnectWatchdogTimer.Stop();
     wxm::startup::Mark(wxS("Maxima connected"));
     m_session.m_client->Bind(EVT_MAXIMA, &MaximaProcessManager::MaximaEvent, this);
-    m_wxMaxima.m_evaluator.SetupVariables();
+    m_session.m_evaluator->SetupVariables();
   } else {
     wxLogMessage(_("Connection attempt, but connection failed."));
     m_session.m_unsuccessfulConnectionAttempts++;
@@ -646,14 +646,14 @@ void MaximaProcessManager::OnMaximaClose(){
     }
 
     // Let's see if maxima has told us why this did happen.
-    m_wxMaxima.m_responseReader.ReadStdErr();
-    m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("\nMaxima exited...\n"), MC_TYPE_ERROR);
+    m_session.m_responseReader->ReadStdErr();
+    m_session.m_outputAppender->ConsoleAppend(wxS("\nMaxima exited...\n"), MC_TYPE_ERROR);
 
     if (m_session.m_unsuccessfulConnectionAttempts > 10)
-      m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("Restart Maxima with 'Maxima->Restart Maxima'.\n"),
+      m_session.m_outputAppender->ConsoleAppend(wxS("Restart Maxima with 'Maxima->Restart Maxima'.\n"),
                     MC_TYPE_ERROR);
     else {
-      m_wxMaxima.m_outputAppender.ConsoleAppend(wxS("Trying to restart Maxima.\n"), MC_TYPE_ERROR);
+      m_session.m_outputAppender->ConsoleAppend(wxS("Trying to restart Maxima.\n"), MC_TYPE_ERROR);
       // Perhaps we shouldn't restart maxima again if it outputs a prompt and
       // crashes immediately after => Each prompt is deemed as but one hint
       // for a working maxima while each crash counts twice.
@@ -719,7 +719,7 @@ void MaximaProcessManager::OnItemTimer(wxTimerEvent &WXUNUSED(event)) {
 void MaximaProcessManager::ReportSkippedOutput() {
   m_skipOutputUntilPrompt = false;
   if (m_skippedOutputItems > 0)
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(
+    m_session.m_outputAppender->DoRawConsoleAppend(
       wxString::Format(_("(%li lines of output Maxima had already sent when "
                          "it was interrupted were not displayed.)"),
                        m_skippedOutputItems),
@@ -848,12 +848,12 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     // Read out stderr: We will do that in the background on a regular basis,
     // anyway. But if we do it manually now, too, the probability that things
     // are presented to the user in chronological order increases a bit.
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
     if(m_session.m_first)
-      m_wxMaxima.m_responseReader.ReadFirstPrompt(event.GetString());
+      m_session.m_responseReader->ReadFirstPrompt(event.GetString());
     else
-      m_wxMaxima.m_responseReader.ReadMiscText(event.GetString());
+      m_session.m_responseReader->ReadMiscText(event.GetString());
     break;
   case Maxima::STRING_FOR_XMLINSPECTOR:
     if(m_wxMaxima.m_xmlInspector)
@@ -865,14 +865,14 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       }
     break;
   case Maxima::XML_PROMPT:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadPrompt(event.GetString());
+    m_session.m_responseReader->ReadPrompt(event.GetString());
     break;
   case Maxima::XML_SUPPRESSOUTPUT:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadSuppressedOutput(event.GetString());
+    m_session.m_responseReader->ReadSuppressedOutput(event.GetString());
     break;
   case Maxima::XML_WXXMLSYMBOLS:
     {
@@ -880,7 +880,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadLoadSymbols(xmldoc);
+      m_session.m_responseReader->ReadLoadSymbols(xmldoc);
     }
     break;
   case Maxima::XML_VARIABLES:
@@ -889,7 +889,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadVariables(xmldoc);
+      m_session.m_responseReader->ReadVariables(xmldoc);
     }
     break;
   case Maxima::XML_WATCH_VARIABLES_ADD:
@@ -898,7 +898,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadAddVariables(xmldoc);
+      m_session.m_responseReader->ReadAddVariables(xmldoc);
     }
     break;
   case Maxima::XML_STATUSBAR:
@@ -907,7 +907,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadStatusBar(xmldoc);
+      m_session.m_responseReader->ReadStatusBar(xmldoc);
     }
     break;
   case Maxima::XML_WORKSHEET_EXPORT:
@@ -916,7 +916,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadWorksheetExport(xmldoc);
+      m_session.m_responseReader->ReadWorksheetExport(xmldoc);
     }
     break;
   case Maxima::XML_HTML_MANUAL_KEYWORDS:
@@ -925,7 +925,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadManualTopicNames(xmldoc);
+      m_session.m_responseReader->ReadManualTopicNames(xmldoc);
     }
     break;
   case Maxima::XML_MATHS:
@@ -934,24 +934,24 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
       m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-      m_wxMaxima.m_responseReader.ReadMath(xmldoc);
+      m_session.m_responseReader->ReadMath(xmldoc);
     }
     break;
   case Maxima::XML_TOOLONGMATHS:
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("(Config tells to suppress the output of long cells)"),
+    m_session.m_outputAppender->DoRawConsoleAppend(_("(Config tells to suppress the output of long cells)"),
                        MC_TYPE_WARNING);
     break;
   case Maxima::XML_WXXML_KEY: // TODO: Should the key be outside the SuppressOutput?
     break;
   case Maxima::XML_ASCIIMATH:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadAsciiMath(event.GetString());
+    m_session.m_responseReader->ReadAsciiMath(event.GetString());
     break;
   case Maxima::XML_ASYNC_OUTPUT:
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
-    m_wxMaxima.m_responseReader.ReadAsyncOutput(event.GetString());
+    m_session.m_responseReader->ReadAsyncOutput(event.GetString());
     break;
   case Maxima::DATA_AVAILABLE:
     // Not handled right here: this event is processed together with all
@@ -962,14 +962,14 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       m_itemTimer.StartOnce(1);
     break;
   case Maxima::READ_PENDING:
-    m_wxMaxima.m_responseReader.ReadStdErr();
+    m_session.m_responseReader->ReadStdErr();
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
     break;
   case Maxima::WRITE_PENDING:
     m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::transmit);
     break;
   case Maxima::WRITE_ERROR:
-    m_wxMaxima.m_outputAppender.DoRawConsoleAppend(_("Error writing to Maxima"), MC_TYPE_ERROR);
+    m_session.m_outputAppender->DoRawConsoleAppend(_("Error writing to Maxima"), MC_TYPE_ERROR);
     break;
   case Maxima::DISCONNECTED: {
     wxLogMessage(_("Connection to Maxima lost."));

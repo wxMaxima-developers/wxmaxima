@@ -26,6 +26,12 @@
 #include "WorksheetSession.h"
 #include "Maxima.h"
 #include "MaximaInterruptChannel.h"
+#include "MathParser.h"
+#include "MaximaEvaluator.h"
+#include "MaximaIPC.h"
+#include "MaximaOutputAppender.h"
+#include "MaximaProcessManager.h"
+#include "MaximaResponseReader.h"
 #include <wx/socket.h>
 #include <wx/window.h>
 
@@ -37,7 +43,27 @@ WorksheetSession::WorksheetSession()
     m_gnuplotProcessId(wxWindow::NewControlId()),
     m_gnuplotQueryTerminalsId(wxWindow::NewControlId()),
     m_gnuplotPopoutCheckId(wxWindow::NewControlId()) {}
-WorksheetSession::~WorksheetSession() = default;
+WorksheetSession::~WorksheetSession() { DestroyHelpers(); }
+
+void WorksheetSession::CreateHelpers(wxMaxima &window,
+                                     Configuration *configuration) {
+  // The order they were declared in when they were members of wxMaxima.
+  m_ipc = std::make_unique<MaximaIPC>(&window);
+  m_parser = std::make_unique<MathParser>(configuration);
+  m_responseReader = std::make_unique<MaximaResponseReader>(window, *this);
+  m_processManager = std::make_unique<MaximaProcessManager>(window, *this);
+  m_evaluator = std::make_unique<MaximaEvaluator>(window, *this);
+  m_outputAppender = std::make_unique<MaximaOutputAppender>(window, *this);
+}
+
+void WorksheetSession::DestroyHelpers() {
+  m_outputAppender.reset();
+  m_evaluator.reset();
+  m_processManager.reset();
+  m_responseReader.reset();
+  m_parser.reset();
+  m_ipc.reset();
+}
 
 void WorksheetSession::ServerDeleter::operator()(wxSocketServer *server) const {
   server->Destroy(); // Destroy() calls Close() automatically.
