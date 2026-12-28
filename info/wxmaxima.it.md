@@ -1017,6 +1017,8 @@ present as a formula, and each plot the command that created it. Screen
 readers need to know the document's language to pronounce it, which is what
 the `language` option is for.
 
+<div id="wxoutputtofile"></div>
+
 ## Grafici
 
 Fare diagrammi (che ha fondamentalmente a che fare con la grafica) è un
