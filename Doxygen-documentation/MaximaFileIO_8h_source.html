@@ -110,42 +110,41 @@ $(function() {
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="classMaximaFileIO.html">   49</a></span><span class="keyword">class </span><a class="code hl_class" href="classMaximaFileIO.html">MaximaFileIO</a></div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>{</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <a class="code hl_class" href="classMaximaFileIO.html">MaximaFileIO</a>(<a class="code hl_class" href="classwxMaxima.html">wxMaxima</a> &amp;wxm, <a class="code hl_class" href="classWorksheetSession.html">WorksheetSession</a> &amp;session)</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    : m_wxMaxima(wxm), m_session(session) {}</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a8f86bc6905f88f3a1607b1d4ad6140fb">OpenMACFile</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document,</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>                   <span class="keywordtype">bool</span> clearDocument = <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a942684f2f0749a4112836f76111bedf4">OpenWXMFile</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document,</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>                   <span class="keywordtype">bool</span> clearDocument = <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a9e985335d59dad67627e306d16c4e852">OpenWXMXFile</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document,</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>                    <span class="keywordtype">bool</span> clearDocument = <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a889f75f29e0caf354b52ae3feecdfdfa">OpenXML</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document);</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a80cf9d2b488d2beb597495eba57036e1">CheckWXMXVersion</a>(<span class="keyword">const</span> wxString &amp;docversion);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  wxString <a class="code hl_function" href="classMaximaFileIO.html#a4511f9bf60fee32302210ac8ea8cf090">ReadPotentiallyUnclosedTag</a>(wxStringTokenizer &amp;lines,</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>                                      <span class="keyword">const</span> wxString&amp; firstLine, <span class="keywordtype">int</span> depth = 0);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a084dab48c065dd0919a95fc154b96cb2">OpenFile</a>(<span class="keyword">const</span> wxString &amp;file, <span class="keyword">const</span> wxString &amp;command = {});</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#aa0207cc354d122c0525fa2499ca06268">SaveFile</a>(<span class="keywordtype">bool</span> forceSave = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#ab93eb7a241a47d7573cc47310269aad4">AutoSave</a>();</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="keywordtype">void</span> ReportSaveFailed();</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  <span class="keywordtype">void</span> NotifyAutoSaveFailed();</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  <span class="keywordtype">bool</span> m_saveFailedBoxPending = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>  <a class="code hl_class" href="classwxMaxima.html">wxMaxima</a> &amp;m_wxMaxima;</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  <a class="code hl_class" href="classWorksheetSession.html">WorksheetSession</a> &amp;m_session;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>};</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="preprocessor">#endif </span><span class="comment">// MAXIMAFILEIO_H</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="keyword">explicit</span> <a class="code hl_class" href="classMaximaFileIO.html">MaximaFileIO</a>(<a class="code hl_class" href="classwxMaxima.html">wxMaxima</a> &amp;wxm) : m_wxMaxima(wxm) {}</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a8f86bc6905f88f3a1607b1d4ad6140fb">OpenMACFile</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document,</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>                   <span class="keywordtype">bool</span> clearDocument = <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a942684f2f0749a4112836f76111bedf4">OpenWXMFile</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document,</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>                   <span class="keywordtype">bool</span> clearDocument = <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a9e985335d59dad67627e306d16c4e852">OpenWXMXFile</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document,</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>                    <span class="keywordtype">bool</span> clearDocument = <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a889f75f29e0caf354b52ae3feecdfdfa">OpenXML</a>(<span class="keyword">const</span> wxString &amp;file, <a class="code hl_class" href="classWorksheet.html">Worksheet</a> *document);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a80cf9d2b488d2beb597495eba57036e1">CheckWXMXVersion</a>(<span class="keyword">const</span> wxString &amp;docversion);</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  wxString <a class="code hl_function" href="classMaximaFileIO.html#a4511f9bf60fee32302210ac8ea8cf090">ReadPotentiallyUnclosedTag</a>(wxStringTokenizer &amp;lines,</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>                                      <span class="keyword">const</span> wxString&amp; firstLine, <span class="keywordtype">int</span> depth = 0);</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#a084dab48c065dd0919a95fc154b96cb2">OpenFile</a>(<span class="keyword">const</span> wxString &amp;file, <span class="keyword">const</span> wxString &amp;command = {});</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#aa0207cc354d122c0525fa2499ca06268">SaveFile</a>(<span class="keywordtype">bool</span> forceSave = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classMaximaFileIO.html#ab93eb7a241a47d7573cc47310269aad4">AutoSave</a>();</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  <span class="keywordtype">void</span> ReportSaveFailed();</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordtype">void</span> NotifyAutoSaveFailed();</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span> </div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  <span class="keywordtype">bool</span> m_saveFailedBoxPending = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  <a class="code hl_class" href="classwxMaxima.html">wxMaxima</a> &amp;m_wxMaxima;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  <a class="code hl_class" href="classWorksheetSession.html">WorksheetSession</a> &amp;Session() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>};</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="preprocessor">#endif </span><span class="comment">// MAXIMAFILEIO_H</span></div>
 <div class="ttc" id="aclassMaximaFileIO_html"><div class="ttname"><a href="classMaximaFileIO.html">MaximaFileIO</a></div><div class="ttdoc">The worksheet file loaders/savers extracted from the wxMaxima god class.</div><div class="ttdef"><b>Definition:</b> MaximaFileIO.h:50</div></div>
 <div class="ttc" id="aclassMaximaFileIO_html_a084dab48c065dd0919a95fc154b96cb2"><div class="ttname"><a href="classMaximaFileIO.html#a084dab48c065dd0919a95fc154b96cb2">MaximaFileIO::OpenFile</a></div><div class="ttdeci">bool OpenFile(const wxString &amp;file, const wxString &amp;command={})</div><div class="ttdoc">Opens a file: picks the loader by extension (or hands the file to Maxima via load()/batch()/demo() fo...</div><div class="ttdef"><b>Definition:</b> MaximaFileIO.cpp:620</div></div>
 <div class="ttc" id="aclassMaximaFileIO_html_a4511f9bf60fee32302210ac8ea8cf090"><div class="ttname"><a href="classMaximaFileIO.html#a4511f9bf60fee32302210ac8ea8cf090">MaximaFileIO::ReadPotentiallyUnclosedTag</a></div><div class="ttdeci">wxString ReadPotentiallyUnclosedTag(wxStringTokenizer &amp;lines, const wxString &amp;firstLine, int depth=0)</div><div class="ttdoc">Reassembles a cell whose closing XML tag went missing in a damaged .wxmx, used by OpenWXMXFile's reco...</div><div class="ttdef"><b>Definition:</b> MaximaFileIO.cpp:179</div></div>
