@@ -2,6 +2,8 @@
 
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
+- The right-click menu offers "Help on" for `wxworksheettopdf()` and
+  `wxplot_usesvg`, too.
 
 # 26.12.2
 

@@ -1268,6 +1268,7 @@ show_image("man.png");
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` ：告诉 Maxima 是否应将包含下划线的变量名（例如
   `R_150`）转换为带下标的变量名。有关自动转换哪些变量名的详细信息，请参见 `wxdeclare_subscript`。

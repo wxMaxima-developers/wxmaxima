@@ -1040,6 +1040,7 @@ These files are in the Maxima user directory (usually `%USERPROFILE%/maxima` in 
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` tells _Maxima_ if it should convert variable names that contain an underscore (`R_150` or the like) into subscripted variables. See `wxdeclare_subscript` for details which variable names are automatically converted.
 - `wxfilename`: This variable contains the name of the file currently opened in _wxMaxima_.

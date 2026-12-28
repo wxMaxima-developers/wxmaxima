@@ -1552,6 +1552,7 @@ ubicación puede averiguarse con la instrucción: `maxima_userdir;`
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - ‘wxsubscripts’ le dice a _Maxima_ si debería convertir los nombres de
   variables que contengan un guión bajo (‘R_150’ o lo similar) en variables

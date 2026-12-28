@@ -1513,6 +1513,7 @@ komutla öğrenebilirsiniz: `maxima_userdir;`
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts`, _Maxima_ öğesine alt çizgi (` R_150` veya benzeri) içeren
   değişken adlarını abone değişkenlere dönüştürüp dönüştürmeyeceğini

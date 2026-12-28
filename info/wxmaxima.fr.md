@@ -1619,6 +1619,7 @@ sinon). Vous pouvez connaître leur emplacement avec la commande :
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` indique à _Maxima_ s'il doit convertir les noms de
   variables contenant un tiret bas (`R_150` ou similaire) en variables avec

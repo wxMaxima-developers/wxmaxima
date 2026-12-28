@@ -1487,6 +1487,7 @@ kommandot `maxima_userdir;`.
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` anger om _Maxima_ ska omvandla variabelnamn med
   understreck, till exempel `R_150`, till variabler med nedsänkta index. Se

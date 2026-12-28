@@ -33,11 +33,16 @@ const std::vector<wxString> &Keywords() {
   // (wxdraw2d(), wxhistogram(), with_slider_draw(), ...) MaximaManual already
   // leads to the description of the Maxima command they wrap, which is where
   // their arguments are explained.
+  //
+  // A keyword missing here gets no "Help on" entry in the context menu, even
+  // if the manual has its anchor; test_WxMaximaManualAnchors checks both
+  // directions.
   static const std::vector<wxString> keywords = {
     wxS("wxsubscripts"),        wxS("wxdeclare_subscript"),
     wxS("wxdeclare_subscripted"),
     wxS("wxstatusbar"),         wxS("wxworksheettohtml"),
-    wxS("wxworksheettotex"),    wxS("wxplot2d"),
+    wxS("wxworksheettotex"),    wxS("wxworksheettopdf"),
+    wxS("wxplot2d"),            wxS("wxplot_usesvg"),
     wxS("wxplot3d"),            wxS("wximplicit_plot"),
     wxS("wxcontour_plot"),      wxS("wxplot_size"),
     wxS("wxplot_scale"),
