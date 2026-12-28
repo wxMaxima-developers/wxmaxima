@@ -1,5 +1,7 @@
 # Current development version
 
+- The manual points to Michel Gosse's TeXstudio macros, which run
+  Maxima from inside a LaTeX document.
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
 
