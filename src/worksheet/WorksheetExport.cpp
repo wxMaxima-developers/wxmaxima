@@ -893,16 +893,24 @@ wxString WorksheetExport::OutputFileExtensions() {
 }
 
 std::unique_ptr<Cell> WorksheetExport::CopyOutput(Cell *output, bool labels) {
+  if (output == nullptr)
+    return nullptr;
   if (labels)
     return CopySelection(output, nullptr, false);
   CellListBuilder<> copy;
   bool breakPending = false;
   for (const Cell &tmp : OnDrawList(output)) {
-    if (dynamic_cast<const LabelCell *>(&tmp) != nullptr) {
-      breakPending = breakPending || tmp.HasHardLineBreak();
+    // Copied first and then dropped, rather than tested before copying:
+    // clang's analyzer reads a failed dynamic_cast<>(&tmp) as "tmp might be
+    // a null reference" and then reports the Copy() call. A label is cheap
+    // to copy.
+    auto cell = tmp.Copy(tmp.GetGroup());
+    if (!cell)
+      continue;
+    if (dynamic_cast<const LabelCell *>(cell.get()) != nullptr) {
+      breakPending = breakPending || cell->HasHardLineBreak();
       continue;
     }
-    auto cell = tmp.Copy(tmp.GetGroup());
     if (breakPending)
       cell->ForceBreakLine(true);
     breakPending = false;
