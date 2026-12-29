@@ -220,6 +220,16 @@ wxString CellsToText(const Cell *start, const Cell *end);
 */
 wxString CellsToMatlab(const Cell *start, const Cell *end);
 
+/*! The FriCAS code of the cells from start to end (wxm::MaximaToFriCAS())
+
+  If start is a GroupCell, every group cell from start to end: a code
+  cell's input and its output, and other cells' text as FriCAS comments.
+  Otherwise part of an output, one statement per output line. Labels,
+  plots and animations are left out, error and warning messages become
+  comments.
+*/
+wxString CellsToFriCAS(const Cell *start, const Cell *end);
+
 //! The file formats OutputToFile() can write, chosen by the file's extension
 enum class OutputFileFormat {
   unknown, png, jpeg, bmp, xpm, svg, emf, pdf,

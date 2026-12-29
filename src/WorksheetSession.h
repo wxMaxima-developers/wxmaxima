@@ -32,11 +32,13 @@
 #include <memory>
 #include <vector>
 #include <wx/string.h>
+#include <wx/regex.h>
 #include <wx/timer.h>
 #include <wx/windowid.h>
 
 class Maxima;
 class Worksheet;
+class Configuration;
 class SessionWindow;
 class MaximaInterruptChannel;
 class MaximaProcessManager;
@@ -106,6 +108,16 @@ public:
   //! Tells the session which worksheet it runs. Called by the window.
   void SetWorksheet(Worksheet *worksheet) {m_worksheet = worksheet;}
 
+  /*! The settings this session works with
+
+    For now that is the window's one configuration, shared by every
+    worksheet it shows; who owns it is step 6 of GH #2883. The helpers
+    reach it here so that this decision is made in one place.
+  */
+  Configuration &GetConfiguration() const {return *m_configuration;}
+  //! Tells the session which settings it uses. Called by the window.
+  void SetConfiguration(Configuration *configuration) {m_configuration = configuration;}
+
   /*! The window this session is shown in, as far as the session may use it
 
     See SessionWindow. Set by the window when it creates the session.
@@ -128,6 +140,8 @@ private:
   Worksheet *m_worksheet = nullptr;
   //! See Window()
   SessionWindow *m_window = nullptr;
+  //! See GetConfiguration()
+  Configuration *m_configuration = nullptr;
 
   /*! \name The Maxima process and its connection
 
@@ -200,6 +214,32 @@ private:
   bool m_first = true;
   //! What Maxima has sent before its first prompt
   wxString m_firstPromptBuffer;
+
+  /*! \name What Maxima's output looks like
+
+    The same for every session: wxMathML.lisp marks prompts and maths this
+    way. They used to be members of wxMaxima.
+  */
+  //! @{
+  //! A marker for the start of maths
+  static const wxString m_mathPrefix1;
+  //! Another marker for the start of maths
+  static const wxString m_mathPrefix2;
+  //! The marker for the start of an input prompt
+  static const wxString m_promptPrefix;
+  //! The marker for the end of an input prompt
+  static const wxString m_promptSuffix;
+  //! The first prompt Maxima will output
+  static const wxString m_firstPrompt;
+  //! A command that defines a function, for autocompletion
+  static wxRegEx m_funRegEx;
+  //! A command that assigns a variable, for autocompletion
+  static wxRegEx m_varRegEx;
+  //! SBCL saying it compiles a file
+  static wxRegEx m_sbclCompilationRegEx;
+  //! A gnuplot error message
+  static wxRegEx m_gnuplotErrorRegex;
+  //! @}
   //! On opening a new file we only need a new maxima process if the old one ever evaluated cells.
   bool m_hasEvaluatedCells = false;
   //! Have we already shown the "Maxima hasn't connected" warning this run?

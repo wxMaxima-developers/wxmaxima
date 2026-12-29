@@ -327,8 +327,6 @@ private:
   //! Extra arguments wxMaxima's command line told us to pass to maxima
   static wxString m_extraMaximaArgs;
 
-  //! A RegEx that matches gnuplot errors.
-  static wxRegEx m_gnuplotErrorRegex;
   //! This string allows us to detect when the string we search for has changed.
   wxString m_oldFindString;
   //! This string allows us to detect when the string we search for has changed.
@@ -650,16 +648,6 @@ protected:
       return m_session->m_CWD;
     }
 
-  //! A marker for the start of maths
-  static wxString m_mathPrefix1;
-  //! A marker for the start of maths
-  static wxString m_mathPrefix2;
-  //! The marker for the start of a input prompt
-  static wxString m_promptPrefix;
-public:
-  //! The marker for the end of a input prompt
-  const static wxString m_promptSuffix;
-protected:
   /*! True = schedule an update of the table of contents
 
     used by UpdateTableOfContents() and the idle task.
@@ -672,17 +660,12 @@ protected:
   //! Is called when something requests an update of the table of contents
   void OnUpdateTOCEvent(wxCommandEvent &event);
 
-  //! The first prompt maxima will output
-  static wxString m_firstPrompt;
   //! Whether OnIdle() has run once, for the start-up time stamps (StartupTimes.h)
   bool m_startupIdleSeen = false;
   wxString m_lastPath;
   std::unique_ptr<wxPrintData> m_printData;
   static int m_exitCode;
   FindReplacePane::FindReplaceData m_findData;
-  static wxRegEx m_funRegEx;
-  static wxRegEx m_varRegEx;
-  static wxRegEx m_sbclCompilationRegEx;
 private:
 
 #if wxUSE_DRAG_AND_DROP

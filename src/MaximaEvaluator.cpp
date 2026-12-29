@@ -54,13 +54,12 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
     if(m_session.GetWorksheet())
       s = m_session.GetWorksheet()->UnicodeToMaxima(s);
 
-    if ((m_wxMaxima.m_xmlInspector) && (m_wxMaxima.IsPaneDisplayed(EventIDs::menu_pane_xmlInspector)))
-      m_wxMaxima.m_xmlInspector->Add_ToMaxima(s);
+    m_session.Window().XmlInspectorToMaxima(s);
 
     m_session.m_dispReadOut = false;
 
     if (addToHistory)
-      m_wxMaxima.AddToHistory(s);
+      m_session.Window().AddToHistory(s);
 
     if (s.StartsWith(wxS(":lisp ")) || s.StartsWith(wxS(":lisp\n")))
       s.Replace(wxS("\n"), wxS(" "));
@@ -73,14 +72,14 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       wxString line = commands.GetNextToken();
       if(m_session.GetWorksheet())
         {
-          if (m_wxMaxima.m_varRegEx.Matches(line))
-            m_session.GetWorksheet()->AddSymbol(m_wxMaxima.m_varRegEx.GetMatch(line, 1));
+          if (m_session.m_varRegEx.Matches(line))
+            m_session.GetWorksheet()->AddSymbol(m_session.m_varRegEx.GetMatch(line, 1));
 
-          if (m_wxMaxima.m_funRegEx.Matches(line)) {
-            wxString funName = m_wxMaxima.m_funRegEx.GetMatch(line, 1);
+          if (m_session.m_funRegEx.Matches(line)) {
+            wxString funName = m_session.m_funRegEx.GetMatch(line, 1);
             m_session.GetWorksheet()->AddSymbol(funName);
         /// Create a template from the input
-        wxString args = m_wxMaxima.m_funRegEx.GetMatch(line, 2);
+        wxString args = m_session.m_funRegEx.GetMatch(line, 2);
         wxStringTokenizer argTokens(args, wxS(","));
         funName << wxS("(");
         int count = 0;
@@ -144,7 +143,7 @@ bool MaximaEvaluator::QueryVariableValue() {
   if (m_session.m_maximaBusy)
     return false;
 
-  if (m_wxMaxima.m_configuration.InLispMode())
+  if (m_session.GetConfiguration().InLispMode())
     return false;
 
   if (m_session.GetWorksheet() && (m_session.GetWorksheet()->QuestionPending()))
@@ -167,9 +166,8 @@ bool MaximaEvaluator::QueryVariableValue() {
           SendMaxima(wxS(":lisp-quiet (wxPrint_autocompletesymbols)\n"), false, true);
         m_session.m_updateAutocompletion = false;
       }
-    if (m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane) &&
-        (m_wxMaxima.m_variablesPane->GetEscapedVarnames().size() != 0))
-      m_wxMaxima.m_variablesPane->UpdateSize();
+    if (m_session.GetWorksheet())
+      m_session.Window().UpdateWatchedVariablesSize();
 
     return false;
   }
@@ -232,7 +230,7 @@ bool MaximaEvaluator::AbortOnError() {
     wxMaxima::m_exitCode = wxMaxima::EXIT_MAXIMA_ERROR;
     m_wxMaxima.Close();
   }
-  if (m_wxMaxima.m_configuration.GetAbortOnError()) {
+  if (m_session.GetConfiguration().GetAbortOnError()) {
     m_session.GetWorksheet()->GetEvaluationQueue().Clear();
     // Inform the user that the evaluation queue is empty.
     m_session.Window().EvaluationQueueLength(0);
@@ -340,7 +338,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
 
   if (editor != nullptr) // The cursor is in an active cell
     {
-      if (editor->GetType() == MC_TYPE_INPUT && (!m_wxMaxima.m_configuration.InLispMode()))
+      if (editor->GetType() == MC_TYPE_INPUT && (!m_session.GetConfiguration().InLispMode()))
         editor->AddEnding();
       // if active cell is part of a working group, we have a special
       // case - answering a question. Manually send answer to Maxima.
@@ -422,7 +420,7 @@ void MaximaEvaluator::TriggerEvaluation() {
 
     // If the window isn't active we can inform the user that maxima in the
     // meantime has finished working.
-    if ((m_wxMaxima.m_configuration.NotifyIfIdle()) && (m_session.GetWorksheet()->GetTree() != nullptr))
+    if ((m_session.GetConfiguration().NotifyIfIdle()) && (m_session.GetWorksheet()->GetTree() != nullptr))
       m_session.GetWorksheet()->SetNotification(_("Maxima has finished calculating."));
 
     if (m_session.m_configCommands != wxEmptyString)
@@ -459,7 +457,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     m_session.GetWorksheet()->GetErrorList().Add(tmp);
     m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
     auto cell = std::make_unique<TextCell>(
-        tmp, &m_wxMaxima.m_configuration,
+        tmp, &m_session.GetConfiguration(),
         _("Refusing to evaluate cell: its text changed between being "
           "queued and being evaluated (see GH #2196).\nQueued as: ") +
             evaluationQueue.GetIntegrityFailureEnqueuedText() +
@@ -494,8 +492,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   if (m_session.GetWorksheet()->GetEvaluationQueue().m_workingGroupChanged) {
     // Clear the monitor that shows the xml representation of the output of the
     // current maxima command.
-    if ((m_wxMaxima.m_xmlInspector) && (m_wxMaxima.IsPaneDisplayed(EventIDs::menu_pane_xmlInspector)))
-      m_wxMaxima.m_xmlInspector->Clear();
+    m_session.Window().XmlInspectorClear();
 
     // If the cell's output that we are about to remove contains the currently
     // selected cells we undo the selection.
@@ -580,8 +577,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       m_session.m_maximaBusy = true;
       // Now that we have sent a command we need to query all variable values
       // anew
-      if(m_wxMaxima.m_variablesPane)
-        m_session.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
+      m_session.m_varNamesToQuery = m_session.Window().WatchedVariableNames();
       // And the gui is interested in a few variable names
       m_session.m_readMaximaVariables = true;
       m_session.m_configCommands.Clear();
@@ -607,7 +603,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       // Inform the user about the error (which automatically causes the
       // worksheet to the cell we marked as erroneous a few seconds ago.
       auto cell =
-        std::make_unique<TextCell>(tmp, &m_wxMaxima.m_configuration,
+        std::make_unique<TextCell>(tmp, &m_session.GetConfiguration(),
                                    _("Refusing to send cell to maxima: ") +
                                    parenthesisError + wxS("\n"));
       cell->SetType(MC_TYPE_ERROR);
@@ -621,7 +617,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       const long statementEnd = m_session.m_commandIndex;
       const long errorPos = EvaluationQueue::CommandPositionInCell(
         cellText, m_commandStart, statementEnd, index,
-        &m_wxMaxima.m_configuration);
+        &m_session.GetConfiguration());
       if ((m_commandStart >= 0) && (statementEnd > m_commandStart)) {
         tmp->GetEditable()->AddErrorStatement(
           static_cast<std::size_t>(m_commandStart),
@@ -734,7 +730,7 @@ wxString MaximaEvaluator::CellIdConfigCommand(GroupCell *cell) {
   // started from a Lisp-mode cell simply inherits the id of the last cell
   // that could announce itself -- which is the closest thing to correct
   // that is available while Maxima cannot be told anything at all.
-  if (m_wxMaxima.m_configuration.InLispMode())
+  if (m_session.GetConfiguration().InLispMode())
     return wxEmptyString;
 
   // Cell::GetUUID() is lazy: a cell that has never been asked for one has
@@ -765,10 +761,10 @@ wxString MaximaEvaluator::LinelConfigCommand() const {
   // Skip it while wxMaxima believes Maxima is in that raw Lisp mode; the
   // worksheet's width hasn't gone stale in the meantime, so it will simply
   // be sent again once evaluation returns to plain Maxima commands.
-  if (m_wxMaxima.m_configuration.InLispMode())
+  if (m_session.GetConfiguration().InLispMode())
     return wxEmptyString;
   return wxString::Format(wxS(":lisp-quiet (setq $linel %ld)\n"),
-                          m_wxMaxima.m_configuration.GetAsciiArtColumns());
+                          m_session.GetConfiguration().GetAsciiArtColumns());
 }
 
 void MaximaEvaluator::SetupVariables() {
@@ -776,7 +772,7 @@ void MaximaEvaluator::SetupVariables() {
   if (m_session.m_exitAfterEval) {
     SendMaxima(":lisp-quiet (defvar *wx-defer-queries* t)\n");
   }
-  wxMathML wxmathml(&m_wxMaxima.m_configuration);
+  wxMathML wxmathml(&m_session.GetConfiguration());
   SendMaxima(wxmathml.GetCmd());
 
 #if defined(__WXOSX__)
@@ -792,7 +788,7 @@ void MaximaEvaluator::SetupVariables() {
   }
 #endif
 
-  SendMaxima(m_wxMaxima.m_configuration.MaximaHelpFormatCommand());
+  SendMaxima(m_session.GetConfiguration().MaximaHelpFormatCommand());
   // Ask a Lisp that has threads to open a second connection we can interrupt
   // it through; see MaximaInterruptChannel. Guarded by fboundp, since
   // --wxmathml-lisp may load an older wxMathML.lisp that doesn't define it.
@@ -851,11 +847,11 @@ void MaximaEvaluator::SetupVariables() {
                  wxmaximaversion_lisp +
                  "\")) (ignore-errors (setf (symbol-value "
                  "'*lisp-quiet-suppressed-prompt*) \"" +
-                 m_wxMaxima.m_promptPrefix + "(%i1)" + m_wxMaxima.m_promptSuffix + "\"))\n"));
+                 m_session.m_promptPrefix + "(%i1)" + m_session.m_promptSuffix + "\"))\n"));
   wxLogMessage(_("Setting prompt and help format"));
   SendMaxima(wxS(":lisp-quiet (setf *prompt-suffix* \"") +
-             m_wxMaxima.m_promptSuffix + wxS("\") (setf *prompt-prefix* \"") +
-             m_wxMaxima.m_promptPrefix +
+             m_session.m_promptSuffix + wxS("\") (setf *prompt-prefix* \"") +
+             m_session.m_promptPrefix +
              wxS("\") (setf $in_netmath nil) (setf $show_openplot t) ") +
              wxS("\n"));
 

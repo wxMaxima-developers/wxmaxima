@@ -46,7 +46,7 @@ void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type
   // that can contain it we need to create such a cell.
   if (m_session.GetWorksheet()->GetTree() == nullptr)
     m_session.GetWorksheet()->InsertGroupCells(
-                                  std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
+                                  std::make_unique<GroupCell>(&m_session.GetConfiguration(), GC_TYPE_CODE));
   m_session.m_dispReadOut = false;
   GroupCell *tmp = m_session.GetWorksheet()->GetWorkingGroup(true);
 
@@ -96,10 +96,10 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
   // that can contain it we need to create such a cell.
   if (m_session.GetWorksheet()->GetTree() == nullptr)
     m_session.GetWorksheet()->InsertGroupCells(
-                                  std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
+                                  std::make_unique<GroupCell>(&m_session.GetConfiguration(), GC_TYPE_CODE));
 
   m_session.m_dispReadOut = false;
-  s.Replace(m_wxMaxima.m_promptSuffix, wxEmptyString);
+  s.Replace(m_session.m_promptSuffix, wxEmptyString);
 
   // If the string we have to append only contains whitespace we return
   // immediately.
@@ -230,7 +230,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
   // that can contain it we need to create such a cell.
   if (m_session.GetWorksheet()->GetTree() == nullptr)
     m_session.GetWorksheet()->InsertGroupCells(
-                                  std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
+                                  std::make_unique<GroupCell>(&m_session.GetConfiguration(), GC_TYPE_CODE));
 
   bool scrollToCaret =
     (!m_session.GetWorksheet()->FollowEvaluation() && m_session.GetWorksheet()->CaretVisibleIs());
@@ -244,7 +244,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
 
   if (type == MC_TYPE_MAIN_PROMPT) {
     auto owned = std::make_unique<LabelCell>(
-                                             group, &m_wxMaxima.m_configuration, s,
+                                             group, &m_session.GetConfiguration(), s,
                                              TS_MAIN_PROMPT);
     owned->SetType(type);
     owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
@@ -252,7 +252,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     m_session.GetWorksheet()->InsertLine(std::move(owned), true);
   } else if (type == MC_TYPE_PROMPT) {
     auto owned = std::make_unique<TextCell>(
-                                             group, &m_wxMaxima.m_configuration, s,
+                                             group, &m_session.GetConfiguration(), s,
                                              TS_OTHER_PROMPT);
     owned->SetType(type);
     owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
@@ -275,7 +275,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     // A new cell holding piece number i of a line.
     const auto newPiece = [this, type, opts, group](const wxString &text, size_t i) {
       auto owned = std::make_unique<TextCell>(group,
-                                              &m_wxMaxima.m_configuration, text);
+                                              &m_session.GetConfiguration(), text);
       owned->SetType(type);
       owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
       if (i > 0)
@@ -324,9 +324,9 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     while (tokens.HasMoreTokens()) {
       wxString token = tokens.GetNextToken();
       // Move endless streams of compilation messages to the status bar...
-      if (m_wxMaxima.m_sbclCompilationRegEx.Matches(token)) {
+      if (m_session.m_sbclCompilationRegEx.Matches(token)) {
         wxString fileName = std::move(token);
-        m_wxMaxima.m_sbclCompilationRegEx.Replace(&fileName, wxS("\\1"));
+        m_session.m_sbclCompilationRegEx.Replace(&fileName, wxS("\\1"));
         m_session.Window().StatusText(
                    wxString::Format(_("Compiling %s"), fileName));
       } else {

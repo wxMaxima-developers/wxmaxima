@@ -33,6 +33,7 @@
 #include "CellPointers.h"
 #include "Dirstructure.h"
 #include "MarkDown.h"
+#include "MaximaToFriCAS.h"
 #include "UrlDetection.h"
 #include "TypstMarkup.h"
 #include "Version.h"
@@ -1029,6 +1030,96 @@ wxString WorksheetExport::CellsToMatlab(const Cell *start, const Cell *end) {
       break;
     firstcell = false;
   }
+  return result;
+}
+
+namespace {
+//! Each line of text as a FriCAS comment
+wxString FriCASComment(const wxString &text) {
+  wxString result;
+  for (wxString line : wxSplit(text, '\n', '\0')) {
+    line.Trim();
+    result += line.IsEmpty() ? wxString(wxS("--")) : wxS("-- ") + line;
+    result += wxS("\n");
+  }
+  return result;
+}
+
+/*! The FriCAS code of output cells, one statement per output line
+
+  Each line of an output is a value of its own (or a message), so each is
+  translated on its own: joined, two results would read as one product.
+*/
+wxString OutputToFriCAS(const Cell *start, const Cell *end) {
+  wxString result;
+  wxString line;
+  bool message = false;
+  const auto flush = [&]() {
+    line.Trim().Trim(false);
+    if (!line.IsEmpty()) {
+      if (message)
+        result += FriCASComment(line);
+      else {
+        const wxString code = wxm::MaximaToFriCAS(line);
+        if (!code.IsEmpty())
+          result += code + wxS("\n");
+      }
+    }
+    line.clear();
+    message = false;
+  };
+  bool firstCell = true;
+  for (const Cell &tmp : OnDrawList(start)) {
+    if (tmp.HasHardLineBreak() && !firstCell)
+      flush();
+    firstCell = false;
+    const CellType type = tmp.GetType();
+    const TextStyle style = tmp.GetTextStyle();
+    const bool isLabel = (type == MC_TYPE_LABEL) || (type == MC_TYPE_MAIN_PROMPT) ||
+      (style == TS_LABEL) || (style == TS_USERLABEL) ||
+      (style == TS_MAIN_PROMPT) || (style == TS_OTHER_PROMPT);
+    // A plot or an animation isn't code; its "<< Graphics >>" stand-in
+    // would read as a comparison.
+    const bool isPicture = (type == MC_TYPE_IMAGE) || (type == MC_TYPE_SLIDE);
+    if ((type == MC_TYPE_ERROR) || (type == MC_TYPE_WARNING) ||
+        (style == TS_ERROR) || (style == TS_WARNING))
+      message = true;
+    if (!isLabel && !isPicture)
+      line += tmp.ToString();
+    if (&tmp == end)
+      break;
+  }
+  flush();
+  return result;
+}
+} // namespace
+
+wxString WorksheetExport::CellsToFriCAS(const Cell *start, const Cell *end) {
+  if (start == nullptr)
+    return {};
+  wxString result;
+  if (start->GetType() != MC_TYPE_GROUP)
+    result = OutputToFriCAS(start, end);
+  else
+    for (const Cell &cell : OnList(start)) {
+      const auto &group = dynamic_cast<const GroupCell &>(cell);
+      const EditorCell *input = group.GetEditable();
+      if (group.GetGroupType() == GC_TYPE_CODE) {
+        if (input != nullptr) {
+          const wxString code = wxm::MaximaToFriCAS(input->GetValue());
+          if (!code.IsEmpty())
+            result += code + wxS("\n");
+        }
+        if ((group.GetOutput() != nullptr) && !group.IsHidden())
+          result += OutputToFriCAS(group.GetOutput(), nullptr);
+      } else if ((input != nullptr) && !input->GetValue().IsEmpty())
+        // Text, headings and image captions
+        result += FriCASComment(input->GetValue());
+      if (&cell == end)
+        break;
+    }
+  if (result.EndsWith(wxS("\n")))
+    result.RemoveLast();
   return result;
 }
 

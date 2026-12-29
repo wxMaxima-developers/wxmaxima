@@ -343,6 +343,10 @@ A cell's output can be selected, and explored part by part, without a mouse:
 
 If a text cell begins with `TeX:` the TeX export contains the literal text that follows the `TeX:` marker. Using this feature allows the entry of TeX markup within the _wxMaxima_ workbook.
 
+### Copying for FriCAS
+
+[FriCAS](https://fricas.github.io) is another free computer algebra system, which may solve an integral or a limit _Maxima_ can't, or the other way round. **Edit → Copy for FriCAS** (also in the right-click menu) copies the selection as FriCAS code, ready to be pasted into a FriCAS session: part of an output becomes one FriCAS expression per line, whole cells their input, their output and their text, as FriCAS comments. Much of the two languages is alike (`%pi`, `%e`, `%i`, `^`, `sqrt()`, lists, ...); what differs in simple ways is translated: `x:1` becomes `x := 1`, `f(x):=x^2` becomes `f(x) == x^2`, `inf` becomes `%plusInfinity`, `diff()` becomes `D()`, `integrate(f,x,0,1)` becomes `integrate(f, x = 0..1)`, `matrix([1,2],[3,4])` becomes `matrix([[1,2], [3,4]])`, and a statement ending in `$` ends in a `;`. This is not a translator for whole _Maxima_ programs: a function FriCAS doesn't know is copied under its _Maxima_ name, so that FriCAS complains about it instead of calculating something else, and loops, `block()` and the like are copied as they are.
+
 ### Typst export
 
 [Typst](https://typst.app) is a typesetting system whose formula syntax is similar to LaTeX's, but shorter. **File → Export** can write a worksheet as a Typst (`.typ`) file, and **Edit → Copy as Typst** (also in the right-click menu) copies the selection: part of an output becomes a formula between `$ … $`, whole cells become what the export makes of them. The exported document defines two small functions, `wxinput` and `wxoutput`, that put the prompts and labels beside the input and the output; changing them changes the look of every cell. Plots and images are written into a folder named after the document, with `_img` appended; an animation shows its first frame.

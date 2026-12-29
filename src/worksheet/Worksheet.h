@@ -1648,6 +1648,13 @@ public:
 
   //! Copy a Matlab representation of the current selection to the clipboard
   bool CopyMatlab() const;
+  /*! Copy the selection as FriCAS code (wxm::MaximaToFriCAS())
+
+    The simple things only: see MaximaToFriCAS.h for what is translated.
+  */
+  bool CopyFriCAS() const;
+  //! The FriCAS code CopyFriCAS() puts on the clipboard
+  wxString SelectionToFriCAS() const;
 
   //! Copy the selected matrix, or block of one, to the clipboard as CSV
   bool CopyCSV() const;

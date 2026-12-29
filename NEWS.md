@@ -2,6 +2,10 @@
 
 - "Copy for Octave/Matlab" on whole cells copied nothing; it now copies
   their output, and the text of text cells and headings as comments.
+- New: "Copy for FriCAS" in the Edit menu and the right-click menu copies
+  the selection as code for the FriCAS computer algebra system, translating
+  what is easy to get right (assignments, `inf`, `diff()`, the limits of
+  `integrate()`/`sum()`/`limit()`, matrices, ...).
 - Building again after editing the manual now regenerates its HTML, PDF
   and EPUB versions; they used to stay as first built.
 - New: `wxoutputtofile("file.svg")` writes the output of the cell it runs

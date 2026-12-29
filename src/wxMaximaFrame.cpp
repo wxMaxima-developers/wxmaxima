@@ -86,6 +86,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_recentPackages(wxS("packages")) {
   m_session->SetWorksheet(m_worksheet);
   m_session->SetWindow(this);
+  m_session->SetConfiguration(&m_configuration);
   wxm::startup::Mark(wxS("frame, worksheet and history constructed"));
   SetupMenu();
   wxm::startup::Mark(wxS("menus built"));
@@ -893,6 +894,9 @@ void wxMaximaFrame::SetupEditMenu() {
   m_EditMenu->Append(
                      EventIDs::menu_copy_matlab_from_worksheet, _("Copy for Octave/Matlab"),
                      _("Copy selection from document in Matlab format"), wxITEM_NORMAL);
+  m_EditMenu->Append(
+                     EventIDs::menu_copy_fricas_from_worksheet, _("Copy for FriCAS"),
+                     _("Copy selection from document as FriCAS code"), wxITEM_NORMAL);
   m_EditMenu->Append(EventIDs::menu_copy_tex_from_worksheet, _("Copy as LaTeX"),
                      _("Copy selection from document in LaTeX format"),
                      wxITEM_NORMAL);
@@ -2802,4 +2806,51 @@ bool wxMaximaFrame::McpSetSidebarVisible(const wxString &name, bool show) {
 void wxMaximaFrame::ShowToolBar(bool show) {
   m_manager.GetPane(wxS("toolbar")).Show(show);
   AuiManagerUpdate();
+}
+
+std::vector<wxString> wxMaximaFrame::WatchedVariableNames() {
+  if (!m_variablesPane)
+    return {};
+  return m_variablesPane->GetEscapedVarnames();
+}
+
+void wxMaximaFrame::ResetWatchedVariableValues() {
+  if (m_variablesPane)
+    m_variablesPane->ResetValues();
+}
+
+void wxMaximaFrame::WatchedVariableValue(const wxString &name,
+                                         const wxString &value) {
+  if (m_variablesPane)
+    m_variablesPane->VariableValue(name, value);
+}
+
+void wxMaximaFrame::WatchedVariableUndefined(const wxString &name) {
+  if (m_variablesPane)
+    m_variablesPane->VariableUndefined(name);
+}
+
+void wxMaximaFrame::AddWatchedVariable(const wxString &name) {
+  if (m_variablesPane)
+    m_variablesPane->AddWatch(name);
+}
+
+void wxMaximaFrame::UpdateWatchedVariablesSize() {
+  if (m_variablesPane && !m_variablesPane->GetEscapedVarnames().empty())
+    m_variablesPane->UpdateSize();
+}
+
+void wxMaximaFrame::XmlInspectorToMaxima(const wxString &text) {
+  if (m_xmlInspector && IsPaneDisplayed(EventIDs::menu_pane_xmlInspector))
+    m_xmlInspector->Add_ToMaxima(text);
+}
+
+void wxMaximaFrame::XmlInspectorFromMaxima(const wxString &text) {
+  if (m_xmlInspector)
+    m_xmlInspector->Add_FromMaxima(text);
+}
+
+void wxMaximaFrame::XmlInspectorClear() {
+  if (m_xmlInspector && IsPaneDisplayed(EventIDs::menu_pane_xmlInspector))
+    m_xmlInspector->Clear();
 }
