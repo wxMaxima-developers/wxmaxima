@@ -617,6 +617,21 @@ Exporting the worksheet from within Maxima</h2>
 <div class="fragment"><div class="line">wxoutputtofile(&quot;integral.svg&quot;, showlabels=false)$</div>
 </div><!-- fragment --><p><code>width</code> gives the width in pixels instead of a scale, which is easier when a web page or a document has room for a picture of a particular size. The height follows from the output. <a class="el" href="classA.html">A</a> bitmap is laid out for the size and then resampled by the last few pixels, so that it is exactly that wide; an SVG declares that width (at 96 pixels per inch, as web browsers count them) and stays scalable. EMF and PDF files ignore <code>width</code> and <code>scale</code>: a PDF is as big as the output on paper.</p>
 <div class="fragment"><div class="line">wxoutputtofile(&quot;integral.png&quot;, width=800)$</div>
+</div><!-- fragment --><p>The other formats the <b>Copy as</b> entries of the right-click menu offer can be written, too, as what that entry would copy:</p>
+<ul>
+<li><code>.tex</code>: LaTeX, each result an equation of its own between <code>\[</code> and <code>\]</code>, ready for <code>\input{}</code>;</li>
+<li><code>.typ</code>: Typst;</li>
+<li><code>.txt</code>: plain text, as <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> would read it back;</li>
+<li><code>.m</code>: Octave or Matlab code;</li>
+<li><code>.csv</code>: the values of a matrix, for a spreadsheet. The output has to contain exactly one matrix, and its labels don't go into the file;</li>
+<li><code>.mml</code>: MathML;</li>
+<li><code>.rtf</code>: RTF, which word processors open with the maths as equations;</li>
+<li><code>.html</code> or <code>.htm</code>: a web page that contains its pictures, so it works on its own;</li>
+<li><code>.gif</code>: an animated GIF of an animation, made for example with <code>with_slider_draw()</code>. The output has to contain exactly one animation.</li>
+</ul>
+<p>Text files are written as UTF-8.</p>
+<div class="fragment"><div class="line">matrix([1,2],[3,4]);</div>
+<div class="line">wxoutputtofile(&quot;matrix.csv&quot;)$</div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md620"></a>
 Plotting</h2>
 <p>Plotting (having fundamentally to do with graphics) is a place where a graphical user interface will have to provide some extensions to the original program.</p>
