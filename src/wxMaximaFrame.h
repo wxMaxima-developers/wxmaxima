@@ -175,8 +175,14 @@ public:
   void TogglePaneVisibility(int id);
 
   //! Adds a command to the list  of recently used maxima commands
-  void AddToHistory(const wxString &cmd)
+  void AddToHistory(const wxString &cmd) override
     { m_history->AddToHistory(cmd); }
+  //! SessionWindow: a new Maxima process started
+  void HistoryMaximaSessionStart() override
+    { if (m_history) m_history->MaximaSessionStart(); }
+  //! SessionWindow: where the history is saved
+  void HistorySavePlace(const wxString &directory) override
+    { m_history->SetSavePlace(directory); }
 
   /*! Inform the user about the length of the evaluation queue.
 

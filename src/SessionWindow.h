@@ -43,8 +43,8 @@
 
   So far it covers what the session reports: Maxima's state, the evaluation
   queue, the network activity and messages for the status bar; the
-  variables the user watches in the Variables sidebar; and the traffic the
-  XML inspector shows. More is to follow (step 4 of GH #2883); until then
+  variables the user watches in the Variables sidebar; the traffic the
+  XML inspector shows; and the command history. More is to follow (step 4 of GH #2883); until then
   the helpers still reach the window directly for the rest.
 
   wxMaximaFrame implements it.
@@ -123,6 +123,17 @@ public:
   virtual void XmlInspectorFromMaxima(const wxString &text) = 0;
   //! A new evaluation started: clears what the inspector shows, if it is displayed
   virtual void XmlInspectorClear() = 0;
+  //! @}
+
+  /*! \name The history of commands sent to Maxima (the History sidebar)
+  */
+  //! @{
+  //! A command was sent to Maxima
+  virtual void AddToHistory(const wxString &cmd) = 0;
+  //! A new Maxima process started, so that the history can mark where
+  virtual void HistoryMaximaSessionStart() = 0;
+  //! Where the history is saved: Maxima's user directory
+  virtual void HistorySavePlace(const wxString &directory) = 0;
   //! @}
 };
 

@@ -99,7 +99,7 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
                                   std::make_unique<GroupCell>(&m_session.GetConfiguration(), GC_TYPE_CODE));
 
   m_session.m_dispReadOut = false;
-  s.Replace(m_wxMaxima.m_promptSuffix, wxEmptyString);
+  s.Replace(m_session.m_promptSuffix, wxEmptyString);
 
   // If the string we have to append only contains whitespace we return
   // immediately.
@@ -324,9 +324,9 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     while (tokens.HasMoreTokens()) {
       wxString token = tokens.GetNextToken();
       // Move endless streams of compilation messages to the status bar...
-      if (m_wxMaxima.m_sbclCompilationRegEx.Matches(token)) {
+      if (m_session.m_sbclCompilationRegEx.Matches(token)) {
         wxString fileName = std::move(token);
-        m_wxMaxima.m_sbclCompilationRegEx.Replace(&fileName, wxS("\\1"));
+        m_session.m_sbclCompilationRegEx.Replace(&fileName, wxS("\\1"));
         m_session.Window().StatusText(
                    wxString::Format(_("Compiling %s"), fileName));
       } else {
