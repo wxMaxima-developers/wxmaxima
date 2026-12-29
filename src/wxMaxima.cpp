@@ -2743,7 +2743,7 @@ void wxMaxima::ExportWorksheetToPdf(const wxString &filename,
 }
 
 void wxMaxima::ExportCellOutputToFile(const wxString &filename,
-                                      double scale, bool labels) {
+                                      double scale, bool labels, int width) {
   Worksheet *const worksheet = GetWorksheet();
   if (!worksheet)
     return;
@@ -2753,7 +2753,7 @@ void wxMaxima::ExportCellOutputToFile(const wxString &filename,
   GroupCell *const group = worksheet->GetInsertGroup();
   StatusExportStart();
   const auto result = worksheet->ExportOutputToFile(group, filename, scale,
-                                                      labels);
+                                                      labels, width);
   switch (result) {
   case WorksheetExport::OutputFileResult::ok:
     StatusExportFinished();

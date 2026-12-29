@@ -51,6 +51,21 @@ public:
   wxSize Render(std::unique_ptr<Cell> &&tree);
 
   wxSize GetSize() const { return m_size; }
+  //! The size in the SVG's own units, its viewBox, which the scale doesn't change
+  wxSize GetViewBoxSize() const { return m_isOk ? m_cmn.GetSize() : wxDefaultSize; }
+  /*! The scale that makes an SVG with this viewBox width display as wide as
+      widthPx CSS pixels (96 per inch).
+
+    The scale doesn't change the layout or the viewBox, only the resolution
+    the file declares (20 x scale dots per inch, see Layout()), and with it
+    the width and height attributes a browser or office program shows the
+    picture at.
+  */
+  static double ScaleForDisplayWidth(int viewBoxWidth, int widthPx) {
+    return viewBoxWidth * 96.0 / (resolutionPerScale * widthPx);
+  }
+  //! The resolution the SVG declares at scale 1, in dots per inch
+  static constexpr double resolutionPerScale = 20;
   bool IsOk() const { return m_isOk; }
 
   //! Copies the svg representation of the list of cells that was passed to SetData()

@@ -704,6 +704,12 @@ Without it, bitmaps get the bitmap scale set in the Export tab of the configurat
 wxoutputtofile("integral.svg", showlabels=false)$
 ```
 
+`width` gives the width in pixels instead of a scale, which is easier when a web page or a document has room for a picture of a particular size. The height follows from the output. A bitmap is laid out for the size and then resampled by the last few pixels, so that it is exactly that wide; an SVG declares that width (at 96 pixels per inch, as web browsers count them) and stays scalable. EMF and PDF files ignore `width` and `scale`: a PDF is as big as the output on paper.
+
+```maxima
+wxoutputtofile("integral.png", width=800)$
+```
+
 ## Plotting
 
 Plotting (having fundamentally to do with graphics) is a place where a graphical user interface will have to provide some extensions to the original program.

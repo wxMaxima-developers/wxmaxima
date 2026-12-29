@@ -1763,11 +1763,14 @@ public:
                  bitmap scale of the configuration (Export tab) for bitmaps,
                  1 for SVG.
     \param labels Whether the output's labels are written, too.
+    \param width  If > 0, the width in pixels of a bitmap or SVG, in place
+                  of scale (see WorksheetExport::OutputToFile()).
   */
   WorksheetExport::OutputFileResult ExportOutputToFile(GroupCell *group,
                                                        const wxString &file,
                                                        double scale,
-                                                       bool labels = true);
+                                                       bool labels = true,
+                                                       int width = 0);
 
   /*! Export the file to an html document
 

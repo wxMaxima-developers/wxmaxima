@@ -27,6 +27,8 @@
 
 #include "BitmapOut.h"
 #include "cells/Cell.h"
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <wx/clipbrd.h>
 #include <wx/filename.h>
@@ -155,9 +157,16 @@ void BitmapOut::Draw() {
   m_cmn.Draw(m_tree.get());
 }
 
-wxSize BitmapOut::ToFile(const wxString &file) {
+wxSize BitmapOut::ToFile(const wxString &file, int width) {
   // Assign a resolution to the bitmap.
   wxImage img = m_bmp.ConvertToImage();
+  if ((width > 0) && img.IsOk() && (img.GetWidth() > 0) &&
+      (img.GetWidth() != width)) {
+    const int height = std::max(
+      1, static_cast<int>(std::lround(static_cast<double>(img.GetHeight()) *
+                                      width / img.GetWidth())));
+    img.Rescale(width, height, wxIMAGE_QUALITY_HIGH);
+  }
   int resolution = m_cmn.GetScreenConfig().GetRecalcDC()->GetPPI().x;
   img.SetOption(wxIMAGE_OPTION_RESOLUTION, resolution * m_cmn.GetScale());
 

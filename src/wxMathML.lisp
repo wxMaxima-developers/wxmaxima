@@ -229,12 +229,14 @@
 ;;   landscape  true for landscape pages (default: the page settings')
 (defun $wxworksheettopdf (filename &rest opts)
   (wxexport-emit "pdf" filename opts))
-;; wxoutputtofile("file.svg" [, scale=..., showlabels=...])
+;; wxoutputtofile("file.svg" [, scale=..., width=..., showlabels=...])
 ;;   Writes the output the cell that runs it has so far -- everything shown
 ;;   above the command -- into a file. The extension picks
 ;;   the format: .png, .jpg, .bmp, .xpm, .svg, .emf (Windows) or .pdf.
 ;;   scale  the size factor of a bitmap or SVG (default: the bitmap scale of
 ;;          the Export tab for bitmaps, 1 for SVG)
+;;   width  the width of a bitmap or SVG in pixels, in place of scale
+;;          (exactly for a bitmap, about for an SVG; not for EMF or PDF)
 ;;   showlabels  false leaves out the (%o1) labels (default: true). Not
 ;;               "labels": that is a Maxima variable, which would be
 ;;               evaluated to the list of labels before we saw its name.
