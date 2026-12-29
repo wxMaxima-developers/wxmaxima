@@ -29,6 +29,8 @@
 #define SESSIONWINDOW_H
 
 #include "StatusBar.h"
+#include "Configuration.h"
+#include "graphical_io/PdfExport.h"
 #include <wx/string.h>
 #include <vector>
 
@@ -44,10 +46,12 @@
   So far it covers what the session reports: Maxima's state, the evaluation
   queue, the network activity and messages for the status bar; the
   variables the user watches in the Variables sidebar; the traffic the
-  XML inspector shows; and the command history. More is to follow (step 4 of GH #2883); until then
-  the helpers still reach the window directly for the rest.
+  XML inspector shows; the command history; the menus and toolbar that
+  reflect Maxima's state; help; and the worksheet exports Maxima asks
+  for.
 
-  wxMaximaFrame implements it.
+  wxMaximaFrame implements it; wxMaxima, its subclass, the parts that need
+  its own state (menus, toolbar, exports).
 */
 class SessionWindow
 {
@@ -134,6 +138,43 @@ public:
   virtual void HistoryMaximaSessionStart() = 0;
   //! Where the history is saved: Maxima's user directory
   virtual void HistorySavePlace(const wxString &directory) = 0;
+  //! @}
+
+  /*! \name Menus and toolbar that reflect Maxima's state
+  */
+  //! @{
+  //! Enables or disables Maxima > Interrupt
+  virtual void EnableInterrupt(bool enable) = 0;
+  //! Maxima's state changed: enable and disable menu items and tools to match
+  virtual void UpdateMenusAndToolBar() = 0;
+  //! Maxima reported a variable's value: check menu items that mirror it
+  virtual void MaximaVariableChanged(const wxString &name, const wxString &value) = 0;
+  //! Shows which way Maxima now displays maths, in View > Display equations
+  virtual void DisplayModeChanged(Configuration::mathDisplayMode mode) = 0;
+  //! Where help goes changed: update the Help menu's check marks
+  virtual void HelpSettingsChanged() = 0;
+  //! Maxima loaded a package: add it to the recently loaded packages
+  virtual void PackageLoaded(const wxString &file) = 0;
+  //! @}
+
+  //! Maxima's ? or describe() asks for these topics of the manual
+  virtual void ShowManualTopics(const std::vector<wxString> &topics) = 0;
+
+  /*! \name Exports Maxima asks for (wxworksheettohtml() and friends)
+
+    See wxMaxima::ExportWorksheetToHtml() and the others for the parameters.
+  */
+  //! @{
+  virtual void ExportWorksheetToHtml(const wxString &filename, const wxString &flavor,
+                                     bool embedWxmx) = 0;
+  virtual void ExportWorksheetToTex(const wxString &filename,
+                                    const wxString &documentclass,
+                                    const wxString &documentclassOptions,
+                                    bool embedWorksheet) = 0;
+  virtual void ExportWorksheetToPdf(const wxString &filename,
+                                    const PdfExport::Options &options) = 0;
+  virtual void ExportCellOutputToFile(const wxString &filename, double scale,
+                                      bool labels = true, int width = 0) = 0;
   //! @}
 };
 

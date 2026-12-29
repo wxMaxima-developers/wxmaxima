@@ -450,7 +450,7 @@ protected:
     \param embedWxmx Whether to embed a downloadable .wxmx copy of the session.
   */
   void ExportWorksheetToHtml(const wxString &filename, const wxString &flavor,
-                             bool embedWxmx);
+                             bool embedWxmx) override;
 
   /*! Export the current worksheet to a LaTeX file (driven by wxworksheettotex).
 
@@ -463,14 +463,14 @@ protected:
   void ExportWorksheetToTex(const wxString &filename,
                             const wxString &documentclass,
                             const wxString &documentclassOptions,
-                            bool embedWorksheet);
+                            bool embedWorksheet) override;
   /*! Export the worksheet to a tagged PDF file, for wxworksheettopdf()
 
     \param filename The (absolute) target file.
     \param options  Title, language and paper, see PdfExport::Options
   */
   void ExportWorksheetToPdf(const wxString &filename,
-                            const PdfExport::Options &options);
+                            const PdfExport::Options &options) override;
   /*! Write the output the cell being evaluated has so far into a file,
       for wxoutputtofile()
 
@@ -482,7 +482,11 @@ protected:
                     of scale.
   */
   void ExportCellOutputToFile(const wxString &filename, double scale,
-                              bool labels = true, int width = 0);
+                              bool labels = true, int width = 0) override;
+  //! SessionWindow: updates the menus and the toolbar
+  void UpdateMenusAndToolBar() override {UpdateToolBar(); UpdateMenus();}
+  //! SessionWindow: shows the manual's topics in the help sidebar or a browser
+  void ShowManualTopics(const std::vector<wxString> &topics) override;
 #ifdef __WXMSW__
   //! Register wxMaxima's own path as the .wxmx diff tool for TortoiseSVN/Git.
   void RegisterWxmxDiffTool();

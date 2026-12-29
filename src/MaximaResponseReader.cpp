@@ -173,15 +173,15 @@ void MaximaResponseReader::ReadWorksheetExport(const wxXmlDocument &xmldoc) {
   }
 
   if (type == wxS("html"))
-    m_wxMaxima.ExportWorksheetToHtml(file, flavor, wxmx);
+    m_session.Window().ExportWorksheetToHtml(file, flavor, wxmx);
   else if (type == wxS("tex"))
-    m_wxMaxima.ExportWorksheetToTex(file, documentclass, documentclassOptions,
-                                    wxmx);
+    m_session.Window().ExportWorksheetToTex(file, documentclass, documentclassOptions,
+                                            wxmx);
   else if (type == wxS("pdf"))
-    m_wxMaxima.ExportWorksheetToPdf(file, pdfOptions);
+    m_session.Window().ExportWorksheetToPdf(file, pdfOptions);
   else if (type == wxS("output"))
-    m_wxMaxima.ExportCellOutputToFile(file, scale, labels,
-                                      static_cast<int>(width));
+    m_session.Window().ExportCellOutputToFile(file, scale, labels,
+                                              static_cast<int>(width));
   else
     m_session.m_outputAppender->DoRawConsoleAppend(
       wxString::Format(
@@ -215,21 +215,7 @@ void MaximaResponseReader::ReadManualTopicNames(const wxXmlDocument &xmldoc) {
         if (topics.empty())
           wxLogMessage(_("No topics found in topic flag"));
         else
-          {
-            // Maxima's ? goes where all other help goes: the sidebar, or
-            // else a browser (which can only show one of the topics).
-#ifdef USE_WEBVIEW
-            if (m_session.GetConfiguration().InternalHelpBrowser()) {
-              m_wxMaxima.m_helpPane->SelectKeywords(topics);
-              // wxMaxima hides the base wxMaximaFrame::ShowPane(int, bool) overload
-              // with its own ShowPane(wxCommandEvent&); qualify to reach the base
-              // one (as the menu handlers do) - a bare call fails to compile in the
-              // USE_WEBVIEW build.
-              m_wxMaxima.wxMaximaFrame::ShowPane(EventIDs::menu_pane_help);
-            } else
-#endif
-              m_wxMaxima.ShowMaximaHelp(topics.front());
-          }
+          m_session.Window().ShowManualTopics(topics);
       }
     }
   else
@@ -324,7 +310,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   }
 
   if (m_session.m_pid > 0)
-    m_wxMaxima.m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, true);
+    m_session.Window().EnableInterrupt(true);
 
   m_session.m_client->ClearFirstPrompt();
   m_session.m_first = false;
@@ -958,7 +944,7 @@ void MaximaResponseReader::ReadVariables(const wxXmlDocument &xmldoc) {
           if (value.StartsWith("\"") && value.EndsWith("\""))
             value = value.SubString(1, value.Length() - 2);
 
-          SyncMenusToMaximaVariable(m_wxMaxima.GetMenuBar(), update.m_name, value);
+          m_session.Window().MaximaVariableChanged(update.m_name, value);
           auto varFunc = m_variableReadActions.find(update.m_name);
           if (varFunc != m_variableReadActions.end())
             std::invoke(varFunc->second, this, value);
@@ -1198,8 +1184,7 @@ void MaximaResponseReader::VariableActionInterruptChannelAvailable(const wxStrin
                    "system provides, which on MS Windows may fail."));
 }
 void MaximaResponseReader::VariableActionWxLoadFileName(const wxString &value) {
-  m_wxMaxima.m_recentPackages.AddDocument(value);
-  m_wxMaxima.UpdateRecentDocuments();
+  m_session.Window().PackageLoaded(value);
   wxLogMessage(_("Maxima has loaded the file %s."), value);
   m_session.m_updateAutocompletion = true;
 }
@@ -1221,7 +1206,7 @@ void MaximaResponseReader::VariableActionHtmlHelp(const wxString &value) {
     m_session.GetConfiguration().MaximaHelpInConsole(false);
   else
     return;
-  m_wxMaxima.UpdateHelpMenuChecks();
+  m_session.Window().HelpSettingsChanged();
 }
 
 void MaximaResponseReader::VariableActionDisplay2D(const wxString &value) {
@@ -1240,20 +1225,20 @@ void MaximaResponseReader::VariableActionAltDisplay2D(const wxString &value) {
 void MaximaResponseReader::UpdateDisplayMode() {
   if (m_session.m_maximaVariable_display2d == wxS("false")) {
     m_session.GetConfiguration().DisplayMode(Configuration::display_1dASCII);
-    m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_1D_ASCII, true);
+    m_session.Window().DisplayModeChanged(Configuration::display_1dASCII);
   } else {
     if (m_session.m_maximaVariable_altdisplay2d == wxS("false")) {
       if(m_session.GetConfiguration().Display2d_Unicode())
         {
           m_session.GetConfiguration().DisplayMode(Configuration::display_2dUNICODE);
-          m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_2D_UNICODE, true);
+          m_session.Window().DisplayModeChanged(Configuration::display_2dUNICODE);
         } else {
         m_session.GetConfiguration().DisplayMode(Configuration::display_2dASCII);
-        m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_2D_ASCII, true);
+        m_session.Window().DisplayModeChanged(Configuration::display_2dASCII);
       }
     } else {
       m_session.GetConfiguration().DisplayMode(Configuration::display_2d);
-      m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_graphics, true);
+      m_session.Window().DisplayModeChanged(Configuration::display_2d);
     }
   }
 }

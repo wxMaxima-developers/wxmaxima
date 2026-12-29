@@ -177,6 +177,16 @@ public:
   //! Adds a command to the list  of recently used maxima commands
   void AddToHistory(const wxString &cmd) override
     { m_history->AddToHistory(cmd); }
+  //! SessionWindow: Maxima > Interrupt
+  void EnableInterrupt(bool enable) override;
+  //! SessionWindow: menu items that mirror a Maxima variable
+  void MaximaVariableChanged(const wxString &name, const wxString &value) override;
+  //! SessionWindow: View > Display equations
+  void DisplayModeChanged(Configuration::mathDisplayMode mode) override;
+  //! SessionWindow: the Help menu's check marks
+  void HelpSettingsChanged() override {UpdateHelpMenuChecks();}
+  //! SessionWindow: the recently loaded packages
+  void PackageLoaded(const wxString &file) override;
   //! SessionWindow: a new Maxima process started
   void HistoryMaximaSessionStart() override
     { if (m_history) m_history->MaximaSessionStart(); }
