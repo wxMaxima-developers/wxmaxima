@@ -71,6 +71,16 @@ and every package would carry it once per language (rpmlint fails the RPM
 on that, `files-duplicated-waste`). The translated text of the manual itself is
 untouched: `info/wxmaxima.<lang>.md` keeps pointing at `./<name>.png`.
 
+The committed HTML manuals (`info/wxmaxima.<lang>.html`, for builds without
+pandoc) are different: the weekly translation refresh bakes the paths into
+them, and a picture this workflow adds or drops later would leave them
+naming a file that isn't there. So the workflow's `sync_html_manuals` step
+rewrites their references to match `info/<lang>/`
+(`info/SyncManualPictures.cmake`) and commits them with the pictures, and
+the ctest `manual-pictures-in-step` fails if the two ever disagree. After
+adding or removing a picture by hand, run
+`cmake -DINFO_DIR=info -P info/SyncManualPictures.cmake`.
+
 A scene's worksheet is English unless there is a translated one in
 `scenes/<lang>/<name>.wxm` (or `.wxmx`), which `--language=<lang>` then uses
 instead. The settings (`<name>.ini`) are shared by all languages.
