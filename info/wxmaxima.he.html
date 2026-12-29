@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>WxMaxima</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="wxmaxima.css" />
+  <link rel="icon" type="image/svg+xml" href="wxmaxima.svg" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">WxMaxima</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#המדריך-למשתמש-של-wxmaxima"
+id="toc-המדריך-למשתמש-של-wxmaxima"><span
+class="toc-section-number">1</span> המדריך למשתמש של wxMaxima</a></li>
+<li><a href="#מבוא-לwxmaxima" id="toc-מבוא-לwxmaxima"><span
+class="toc-section-number">2</span> מבוא ל־wxMaxima</a>
+<ul>
+<li><a href="#maxima-וwxmaxima" id="toc-maxima-וwxmaxima"><span
+class="toc-section-number">2.1</span> <em>Maxima</em> ו־wxMaxima</a>
+<ul>
+<li><a href="#maxima" id="toc-maxima"><span
+class="toc-section-number">2.1.1</span> <em>Maxima</em></a></li>
+<li><a href="#wxmaxima" id="toc-wxmaxima"><span
+class="toc-section-number">2.1.2</span> WxMaxima</a></li>
+</ul></li>
+<li><a href="#יסודות-גיליון-העבודה" id="toc-יסודות-גיליון-העבודה"><span
+class="toc-section-number">2.2</span> יסודות גיליון העבודה</a>
+<ul>
+<li><a href="#גישת-גיליון-העבודה" id="toc-גישת-גיליון-העבודה"><span
+class="toc-section-number">2.2.1</span> גישת גיליון העבודה</a></li>
+<li><a href="#תאים" id="toc-תאים"><span
+class="toc-section-number">2.2.2</span> תאים</a></li>
+<li><a href="#סמן-אופקי-וסמן-אנכי" id="toc-סמן-אופקי-וסמן-אנכי"><span
+class="toc-section-number">2.2.3</span> סמן אופקי וסמן אנכי</a></li>
+<li><a href="#שליחת-תאים-אל-maxima" id="toc-שליחת-תאים-אל-maxima"><span
+class="toc-section-number">2.2.4</span> שליחת תאים אל Maxima</a></li>
+<li><a href="#השלמה-אוטומטית-של-פקודות"
+id="toc-השלמה-אוטומטית-של-פקודות"><span
+class="toc-section-number">2.2.5</span> השלמה אוטומטית של
+פקודות</a></li>
+<li><a href="#החלפת-תווי-unicode" id="toc-החלפת-תווי-unicode"><span
+class="toc-section-number">2.2.6</span> החלפת תווי Unicode</a></li>
+<li><a href="#חלוניות-צד" id="toc-חלוניות-צד"><span
+class="toc-section-number">2.2.7</span> חלוניות צד</a></li>
+<li><a href="#פלט-mathml" id="toc-פלט-mathml"><span
+class="toc-section-number">2.2.8</span> פלט MathML</a></li>
+<li><a href="#pasting-latex-or-mathml-formulas"
+id="toc-pasting-latex-or-mathml-formulas"><span
+class="toc-section-number">2.2.9</span> Pasting LaTeX or MathML
+formulas</a></li>
+<li><a href="#using-maxima-from-texstudio"
+id="toc-using-maxima-from-texstudio"><span
+class="toc-section-number">2.2.10</span> Using Maxima from
+TeXstudio</a></li>
+<li><a href="#תמיכה-בmarkdown" id="toc-תמיכה-בmarkdown"><span
+class="toc-section-number">2.2.11</span> תמיכה ב־Markdown</a></li>
+<li><a href="#links-in-text-cells" id="toc-links-in-text-cells"><span
+class="toc-section-number">2.2.12</span> Links in text cells</a></li>
+<li><a href="#bold-italic-underlined-and-struck-through-text"
+id="toc-bold-italic-underlined-and-struck-through-text"><span
+class="toc-section-number">2.2.13</span> Bold, italic, underlined and
+struck-through text</a></li>
+<li><a href="#attached-files" id="toc-attached-files"><span
+class="toc-section-number">2.2.14</span> Attached files</a></li>
+<li><a href="#מקשי-קיצור" id="toc-מקשי-קיצור"><span
+class="toc-section-number">2.2.15</span> מקשי קיצור</a></li>
+<li><a href="#exploring-output-with-the-keyboard"
+id="toc-exploring-output-with-the-keyboard"><span
+class="toc-section-number">2.2.16</span> Exploring output with the
+keyboard</a></li>
+<li><a href="#tex-גולמי-בייצוא-לtex"
+id="toc-tex-גולמי-בייצוא-לtex"><span
+class="toc-section-number">2.2.17</span> ‏TeX גולמי בייצוא ל־TeX</a></li>
+<li><a href="#typst-export" id="toc-typst-export"><span
+class="toc-section-number">2.2.18</span> Typst export</a></li>
+</ul></li>
+<li><a href="#תבניות-קבצים" id="toc-תבניות-קבצים"><span
+class="toc-section-number">2.3</span> תבניות קבצים</a>
+<ul>
+<li><a href="#mac" id="toc-mac"><span
+class="toc-section-number">2.3.1</span> .mac</a></li>
+<li><a href="#wxm" id="toc-wxm"><span
+class="toc-section-number">2.3.2</span> .wxm</a></li>
+<li><a href="#wxmx" id="toc-wxmx"><span
+class="toc-section-number">2.3.3</span> .wxmx</a></li>
+</ul></li>
+<li><a href="#worksheets-in-version-control"
+id="toc-worksheets-in-version-control"><span
+class="toc-section-number">2.4</span> Worksheets in version control</a>
+<ul>
+<li><a href="#git" id="toc-git"><span
+class="toc-section-number">2.4.1</span> git</a></li>
+<li><a href="#mercurial" id="toc-mercurial"><span
+class="toc-section-number">2.4.2</span> Mercurial</a></li>
+<li><a href="#tortoisesvn-and-tortoisegit"
+id="toc-tortoisesvn-and-tortoisegit"><span
+class="toc-section-number">2.4.3</span> TortoiseSVN and
+TortoiseGit</a></li>
+</ul></li>
+<li><a href="#אפשרויות-הגדרה" id="toc-אפשרויות-הגדרה"><span
+class="toc-section-number">2.5</span> אפשרויות הגדרה</a>
+<ul>
+<li><a href="#show-labels" id="toc-show-labels"><span
+class="toc-section-number">2.5.1</span> Show labels</a></li>
+<li><a href="#קצב-פריימים-ברירת-מחדל-להנפשות"
+id="toc-קצב-פריימים-ברירת-מחדל-להנפשות"><span
+class="toc-section-number">2.5.2</span> קצב פריימים ברירת מחדל
+להנפשות</a></li>
+<li><a href="#גודל-גרף-ברירת-מחדל-להפעלות-חדשות-של-maxima"
+id="toc-גודל-גרף-ברירת-מחדל-להפעלות-חדשות-של-maxima"><span
+class="toc-section-number">2.5.3</span> גודל גרף ברירת מחדל להפעלות
+חדשות של <em>maxima</em></a></li>
+<li><a href="#התאמת-סוגריים-בשדות-טקסט"
+id="toc-התאמת-סוגריים-בשדות-טקסט"><span
+class="toc-section-number">2.5.4</span> התאמת סוגריים בשדות
+טקסט</a></li>
+<li><a href="#לא-לשמור-את-גיליון-העבודה-אוטומטית"
+id="toc-לא-לשמור-את-גיליון-העבודה-אוטומטית"><span
+class="toc-section-number">2.5.5</span> לא לשמור את גיליון העבודה
+אוטומטית</a></li>
+<li><a href="#arranging-the-toolbar"
+id="toc-arranging-the-toolbar"><span
+class="toc-section-number">2.5.6</span> Arranging the toolbar</a></li>
+<li><a href="#page-settings-and-the-page-view"
+id="toc-page-settings-and-the-page-view"><span
+class="toc-section-number">2.5.7</span> Page settings and the page
+view</a></li>
+<li><a href="#היכן-נשמרות-ההגדרות" id="toc-היכן-נשמרות-ההגדרות"><span
+class="toc-section-number">2.5.8</span> היכן נשמרות ההגדרות?</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#הרחבות-לmaxima" id="toc-הרחבות-לmaxima"><span
+class="toc-section-number">3</span> הרחבות ל־<em>Maxima</em></a>
+<ul>
+<li><a href="#משתנים-עם-כתב-תחתי" id="toc-משתנים-עם-כתב-תחתי"><span
+class="toc-section-number">3.1</span> משתנים עם כתב תחתי</a></li>
+<li><a href="#משוב-למשתמש-בשורת-המצב"
+id="toc-משוב-למשתמש-בשורת-המצב"><span
+class="toc-section-number">3.2</span> משוב למשתמש בשורת המצב</a></li>
+<li><a href="#ייצוא-גיליון-העבודה-מתוך-maxima"
+id="toc-ייצוא-גיליון-העבודה-מתוך-maxima"><span
+class="toc-section-number">3.3</span> ייצוא גיליון העבודה מתוך
+Maxima</a></li>
+<li><a href="#גרפים" id="toc-גרפים"><span
+class="toc-section-number">3.4</span> גרפים</a>
+<ul>
+<li><a href="#הטמעת-גרף-בגיליון-העבודה"
+id="toc-הטמעת-גרף-בגיליון-העבודה"><span
+class="toc-section-number">3.4.1</span> הטמעת גרף בגיליון
+העבודה</a></li>
+<li><a href="#הגדלה-או-הקטנה-של-גרפים-מוטבעים"
+id="toc-הגדלה-או-הקטנה-של-גרפים-מוטבעים"><span
+class="toc-section-number">3.4.2</span> הגדלה או הקטנה של גרפים
+מוטבעים</a></li>
+<li><a href="#looking-at-a-plot-at-full-screen-size"
+id="toc-looking-at-a-plot-at-full-screen-size"><span
+class="toc-section-number">3.4.3</span> Looking at a plot at full screen
+size</a></li>
+<li><a href="#גרפים-באיכות-טובה-יותר"
+id="toc-גרפים-באיכות-טובה-יותר"><span
+class="toc-section-number">3.4.4</span> גרפים באיכות טובה יותר</a></li>
+<li><a href="#פתיחת-גרפים-מוטבעים-בחלונות-gnuplot-אינטראקטיביים"
+id="toc-פתיחת-גרפים-מוטבעים-בחלונות-gnuplot-אינטראקטיביים"><span
+class="toc-section-number">3.4.5</span> פתיחת גרפים מוטבעים בחלונות
+<em>Gnuplot</em> אינטראקטיביים</a></li>
+<li><a href="#פתיחת-מסוף-הפקודות-של-gnuplot-בחלונות-plot"
+id="toc-פתיחת-מסוף-הפקודות-של-gnuplot-בחלונות-plot"><span
+class="toc-section-number">3.4.6</span> פתיחת מסוף הפקודות של Gnuplot
+בחלונות <code>plot</code></a></li>
+<li><a href="#embedding-animations-into-the-spreadsheet"
+id="toc-embedding-animations-into-the-spreadsheet"><span
+class="toc-section-number">3.4.7</span> הטמעת הנפשות בגיליון
+העבודה</a></li>
+<li><a href="#פתיחת-כמה-גרפים-בחלונות-בוזמניים"
+id="toc-פתיחת-כמה-גרפים-בחלונות-בוזמניים"><span
+class="toc-section-number">3.4.8</span> פתיחת כמה גרפים בחלונות
+בו־זמניים</a></li>
+<li><a href="#חלונית-הצד-plot-using-draw"
+id="toc-חלונית-הצד-plot-using-draw"><span
+class="toc-section-number">3.4.9</span> חלונית הצד “Plot using
+draw”</a></li>
+<li><a href="#שינוי-הגופן-וגודל-הגופן-בגרפים"
+id="toc-שינוי-הגופן-וגודל-הגופן-בגרפים"><span
+class="toc-section-number">3.4.10</span> שינוי הגופן וגודל הגופן
+בגרפים</a></li>
+</ul></li>
+<li><a href="#הטמעת-גרפיקה" id="toc-הטמעת-גרפיקה"><span
+class="toc-section-number">3.5</span> הטמעת גרפיקה</a></li>
+<li><a href="#קובצי-הפעלה" id="toc-קובצי-הפעלה"><span
+class="toc-section-number">3.6</span> קובצי הפעלה</a></li>
+<li><a href="#משתנים-מיוחדים-wx" id="toc-משתנים-מיוחדים-wx"><span
+class="toc-section-number">3.7</span> משתנים מיוחדים wx…</a></li>
+<li><a href="#הצגה-מעוצבת-של-פלט-דוממדי"
+id="toc-הצגה-מעוצבת-של-פלט-דוממדי"><span
+class="toc-section-number">3.8</span> הצגה מעוצבת של פלט
+דו־ממדי</a></li>
+<li><a href="#דיווח-על-באגים" id="toc-דיווח-על-באגים"><span
+class="toc-section-number">3.9</span> דיווח על באגים</a></li>
+<li><a href="#סימון-פלט-על-ידי-ציורו-באדום"
+id="toc-סימון-פלט-על-ידי-ציורו-באדום"><span
+class="toc-section-number">3.10</span> סימון פלט על ידי ציורו
+באדום</a></li>
+<li><a href="#הצגת-הפלט." id="toc-הצגת-הפלט."><span
+class="toc-section-number">3.11</span> הצגת הפלט.</a></li>
+</ul></li>
+<li><a href="#תפריט-העזרה" id="toc-תפריט-העזרה"><span
+class="toc-section-number">4</span> תפריט העזרה</a></li>
+<li><a href="#פתרון-בעיות" id="toc-פתרון-בעיות"><span
+class="toc-section-number">5</span> פתרון בעיות</a>
+<ul>
+<li><a href="#the-troubleshooting-dialog"
+id="toc-the-troubleshooting-dialog"><span
+class="toc-section-number">5.1</span> The troubleshooting
+dialog</a></li>
+<li><a href="#אין-אפשרות-להתחבר-אל-maxima"
+id="toc-אין-אפשרות-להתחבר-אל-maxima"><span
+class="toc-section-number">5.2</span> אין אפשרות להתחבר אל
+<em>Maxima</em></a></li>
+<li><a href="#איך-להציל-נתונים-מקובץ-.wxmx-פגום"
+id="toc-איך-להציל-נתונים-מקובץ-.wxmx-פגום"><span
+class="toc-section-number">5.3</span> איך להציל נתונים מקובץ ‎.wxmx
+פגום</a></li>
+<li><a
+href="#אני-רוצה-שמידע-לניפוי-שגיאות-יוצג-על-המסך-לפני-שהפקודה-שלי-מסתיימת"
+id="toc-אני-רוצה-שמידע-לניפוי-שגיאות-יוצג-על-המסך-לפני-שהפקודה-שלי-מסתיימת"><span
+class="toc-section-number">5.4</span> אני רוצה שמידע לניפוי שגיאות יוצג
+על המסך לפני שהפקודה שלי מסתיימת</a></li>
+<li><a href="#הגרף-מציג-רק-מעטפה-ריקה-וסגורה-עם-הודעת-שגיאה"
+id="toc-הגרף-מציג-רק-מעטפה-ריקה-וסגורה-עם-הודעת-שגיאה"><span
+class="toc-section-number">5.5</span> הגרף מציג רק מעטפה ריקה וסגורה עם
+הודעת שגיאה</a></li>
+<li><a href="#שרטוט-הנפשה-מסתיים-בerror-undefined-variable"
+id="toc-שרטוט-הנפשה-מסתיים-בerror-undefined-variable"><span
+class="toc-section-number">5.6</span> שרטוט הנפשה מסתיים ב־“error:
+undefined variable”</a></li>
+<li><a href="#איבדתי-תוכן-של-תא-והביטול-לא-זוכר-אותו"
+id="toc-איבדתי-תוכן-של-תא-והביטול-לא-זוכר-אותו"><span
+class="toc-section-number">5.7</span> איבדתי תוכן של תא והביטול לא זוכר
+אותו</a></li>
+<li><a href="#wxmaxima-מופעל-עם-ההודעה-maxima-process-terminated."
+id="toc-wxmaxima-מופעל-עם-ההודעה-maxima-process-terminated."><span
+class="toc-section-number">5.8</span> ‏<em>WxMaxima</em> מופעל עם ההודעה
+“Maxima process terminated.”</a></li>
+<li><a href="#maxima-מחשבת-לנצח-ואינה-מגיבה-לקלט"
+id="toc-maxima-מחשבת-לנצח-ואינה-מגיבה-לקלט"><span
+class="toc-section-number">5.9</span> ‏Maxima מחשבת לנצח ואינה מגיבה
+לקלט</a></li>
+<li><a href="#לגרסת-maxima-המבוססת-על-sbcl-שלי-נגמר-הזיכרון"
+id="toc-לגרסת-maxima-המבוססת-על-sbcl-שלי-נגמר-הזיכרון"><span
+class="toc-section-number">5.10</span> לגרסת <em>Maxima</em> המבוססת על
+SBCL שלי נגמר הזיכרון</a></li>
+<li><a href="#הקלט-לפעמים-איטי-או-מתעלם-ממקשים-בubuntu"
+id="toc-הקלט-לפעמים-איטי-או-מתעלם-ממקשים-בubuntu"><span
+class="toc-section-number">5.11</span> הקלט לפעמים איטי או מתעלם ממקשים
+ב־Ubuntu</a></li>
+<li><a href="#wxmaxima-נעצר-כשmaxima-מעבדת-אותיות-יווניות-או-אומלאוטים"
+id="toc-wxmaxima-נעצר-כשmaxima-מעבדת-אותיות-יווניות-או-אומלאוטים"><span
+class="toc-section-number">5.12</span> ‏<em>WxMaxima</em> נעצר
+כש־<em>Maxima</em> מעבדת אותיות יווניות או אומלאוטים</a></li>
+<li><a href="#הערה-בנוגע-לwayland-הפצות-linuxbsd-עדכניות"
+id="toc-הערה-בנוגע-לwayland-הפצות-linuxbsd-עדכניות"><span
+class="toc-section-number">5.13</span> הערה בנוגע ל־Wayland (הפצות
+Linux/BSD עדכניות)</a></li>
+<li><a href="#שורת-התפריטים-נעלמת-בkde-plasma"
+id="toc-שורת-התפריטים-נעלמת-בkde-plasma"><span
+class="toc-section-number">5.14</span> שורת התפריטים נעלמת ב־KDE
+Plasma</a></li>
+<li><a href="#מדוע-דפדפן-המדריך-המשולב-אינו-מוצע-במחשב-הwindows-שלי"
+id="toc-מדוע-דפדפן-המדריך-המשולב-אינו-מוצע-במחשב-הwindows-שלי"><span
+class="toc-section-number">5.15</span> מדוע דפדפן המדריך המשולב אינו
+מוצע במחשב ה־Windows שלי?</a></li>
+<li><a href="#מדוע-דפדפן-המדריך-החיצוני-אינו-עובד-במחשב-הlinux-שלי"
+id="toc-מדוע-דפדפן-המדריך-החיצוני-אינו-עובד-במחשב-הlinux-שלי"><span
+class="toc-section-number">5.16</span> מדוע דפדפן המדריך החיצוני אינו
+עובד במחשב ה־Linux שלי?</a></li>
+<li><a
+href="#האם-אפשר-לגרום-לwxmaxima-להפיק-גם-קובצי-תמונה-וגם-גרפים-מוטבעים-בבת-אחת"
+id="toc-האם-אפשר-לגרום-לwxmaxima-להפיק-גם-קובצי-תמונה-וגם-גרפים-מוטבעים-בבת-אחת"><span
+class="toc-section-number">5.17</span> האם אפשר לגרום
+ל־<em>wxMaxima</em> להפיק גם קובצי תמונה וגם גרפים מוטבעים בבת
+אחת?</a></li>
+<li><a href="#האם-אפשר-לקבוע-את-יחס-הרוחבגובה-של-גרף-מוטבע"
+id="toc-האם-אפשר-לקבוע-את-יחס-הרוחבגובה-של-גרף-מוטבע"><span
+class="toc-section-number">5.18</span> האם אפשר לקבוע את יחס הרוחב־גובה
+של גרף מוטבע?</a></li>
+<li><a
+href="#אחרי-שדרוג-לmacos-13.1-פקודות-plot-ואו-draw-מפיקות-הודעות-שגיאה-כמו"
+id="toc-אחרי-שדרוג-לmacos-13.1-פקודות-plot-ואו-draw-מפיקות-הודעות-שגיאה-כמו"><span
+class="toc-section-number">5.19</span> אחרי שדרוג ל־MacOS 13.1, פקודות
+plot ו/או draw מפיקות הודעות שגיאה כמו</a></li>
+<li><a
+href="#on-macos-plot2d-or-draw-open-no-window-but-print-broken-pipe"
+id="toc-on-macos-plot2d-or-draw-open-no-window-but-print-broken-pipe"><span
+class="toc-section-number">5.20</span> On MacOS <code>plot2d</code> or
+<code>draw</code> open no window, but print “Broken pipe”</a></li>
+<li><a href="#רישום-יומן" id="toc-רישום-יומן"><span
+class="toc-section-number">5.21</span> רישום יומן</a></li>
+</ul></li>
+<li><a href="#שאלות-נפוצות" id="toc-שאלות-נפוצות"><span
+class="toc-section-number">6</span> שאלות נפוצות</a>
+<ul>
+<li><a href="#האם-יש-דרך-להכניס-יותר-טקסט-לעמוד-latex"
+id="toc-האם-יש-דרך-להכניס-יותר-טקסט-לעמוד-latex"><span
+class="toc-section-number">6.1</span> האם יש דרך להכניס יותר טקסט לעמוד
+LaTeX?</a></li>
+<li><a href="#האם-יש-מצב-כהה" id="toc-האם-יש-מצב-כהה"><span
+class="toc-section-number">6.2</span> האם יש מצב כהה?</a></li>
+<li><a href="#wxmaxima-נתקע-לפעמים-לכמה-שניות-פעם-אחת-בדקה-הראשונה"
+id="toc-wxmaxima-נתקע-לפעמים-לכמה-שניות-פעם-אחת-בדקה-הראשונה"><span
+class="toc-section-number">6.3</span> ‏<em>WxMaxima</em> נתקע לפעמים לכמה
+שניות, פעם אחת בדקה הראשונה</a></li>
+<li><a
+href="#במיוחד-בבדיקת-הגדרות-אזוריות-חדשות-מופיעה-תיבת-הודעה-locale-xx_yy-can-not-be-set"
+id="toc-במיוחד-בבדיקת-הגדרות-אזוריות-חדשות-מופיעה-תיבת-הודעה-locale-xx_yy-can-not-be-set"><span
+class="toc-section-number">6.4</span> במיוחד בבדיקת הגדרות אזוריות
+חדשות, מופיעה תיבת הודעה “locale ’xx_YY’ can not be set”</a></li>
+<li><a
+href="#איך-אפשר-להשתמש-בסימנים-למספרים-ממשיים-למספרים-טבעיים-ℝ-ℕ-וכו"
+id="toc-איך-אפשר-להשתמש-בסימנים-למספרים-ממשיים-למספרים-טבעיים-ℝ-ℕ-וכו"><span
+class="toc-section-number">6.5</span> איך אפשר להשתמש בסימנים למספרים
+ממשיים, למספרים טבעיים (ℝ, ℕ) וכו’?</a></li>
+<li><a
+href="#איך-סקריפט-של-maxima-יכול-לדעת-אם-הוא-רץ-תחת-wxmaxima-או-תחת-maxima-של-שורת-הפקודה"
+id="toc-איך-סקריפט-של-maxima-יכול-לדעת-אם-הוא-רץ-תחת-wxmaxima-או-תחת-maxima-של-שורת-הפקודה"><span
+class="toc-section-number">6.6</span> איך סקריפט של Maxima יכול לדעת אם
+הוא רץ תחת wxMaxima או תחת Maxima של שורת הפקודה?</a>
+<ul>
+<li><a href="#is-wxmaxima-new-enough-for-this-worksheet"
+id="toc-is-wxmaxima-new-enough-for-this-worksheet"><span
+class="toc-section-number">6.6.1</span> Is wxMaxima new enough for this
+worksheet?</a></li>
+</ul></li>
+<li><a href="#הצילו-אני-לא-מצליח-לשמור-את-המסמך-שלי"
+id="toc-הצילו-אני-לא-מצליח-לשמור-את-המסמך-שלי"><span
+class="toc-section-number">6.7</span> הצילו! אני לא מצליח לשמור את המסמך
+שלי!</a></li>
+</ul></li>
+<li><a href="#ארגומנטים-של-שורת-הפקודה"
+id="toc-ארגומנטים-של-שורת-הפקודה"><span
+class="toc-section-number">7</span> ארגומנטים של שורת הפקודה</a></li>
+<li><a href="#על-התוכנה-ועל-תרומה-לwxmaxima"
+id="toc-על-התוכנה-ועל-תרומה-לwxmaxima"><span
+class="toc-section-number">8</span> על התוכנה ועל תרומה
+ל־wxMaxima</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="המדריך-למשתמש-של-wxmaxima"><span
+class="header-section-number">1</span> המדריך למשתמש של wxMaxima</h1>
+<p>WxMaxima הוא ממשק משתמש גרפי (GUI) עבור מערכת האלגברה הממוחשבת (CAS)
+<em>Maxima</em>. ‏WxMaxima מאפשר להשתמש בכל הפונקציות של <em>Maxima</em>.
+בנוסף, הוא מספק אשפים נוחים לגישה לתכונות הנפוצות ביותר. מדריך זה מתאר
+חלק מהתכונות שהופכות את wxMaxima לאחד הממשקים הגרפיים הפופולריים ביותר
+עבור <em>Maxima</em>.</p>
+<figure id="img_wxMaximaLogo">
+<img src="./wxMaximaLogo.png" alt="הסמל של wxMaxima" />
+<figcaption aria-hidden="true">הסמל של wxMaxima</figcaption>
+</figure>
+<hr />
+<h1 data-number="2" id="מבוא-לwxmaxima"><span
+class="header-section-number">2</span> מבוא ל־wxMaxima</h1>
+<h2 data-number="2.1" id="maxima-וwxmaxima"><span
+class="header-section-number">2.1</span> <em>Maxima</em> ו־wxMaxima</h2>
+<p>בעולם הקוד הפתוח מקובל לפצל מערכות גדולות לפרויקטים קטנים יותר, שקל
+יותר לקבוצות קטנות של מפתחים לטפל בהם. לדוגמה, תוכנה לצריבת תקליטורים
+תורכב מכלי שורת פקודה שצורב בפועל את התקליטור, ומממשק משתמש גרפי שמאפשר
+להשתמש בו בלי ללמוד את כל מתגי שורת הפקודה, ולמעשה בלי להשתמש בשורת
+הפקודה כלל. יתרון אחד של גישה זו הוא שעבודת הפיתוח שהושקעה בתוכנת שורת
+הפקודה יכולה לשמש תוכנות רבות: אותה תוכנת צריבה לשורת הפקודה יכולה לשמש
+תוסף “שליחה לתקליטור” במנהל קבצים, את פונקציית “צריבה לתקליטור” בנגן
+מוזיקה, ואת רכיב הצריבה בכלי לגיבוי DVD. יתרון נוסף הוא שפיצול משימה
+גדולה אחת לחלקים קטנים יותר מאפשר למפתחים לספק כמה ממשקי משתמש לאותה
+תוכנה.</p>
+<p>מערכת אלגברה ממוחשבת (CAS) כמו <em>Maxima</em> משתלבת היטב במסגרת זו.
+מערכת כזו יכולה לספק את הלוגיקה שמאחורי מחשבון בדיוק שרירותי, או לבצע
+המרות אוטומטיות של נוסחאות ברקע של מערכת גדולה יותר (למשל <a
+href="https://www.sagemath.org/">Sage</a>). לחלופין, אפשר להשתמש בה
+ישירות כמערכת עצמאית. אל <em>Maxima</em> אפשר לגשת דרך שורת פקודה. אולם
+לעיתים קרובות ממשק כמו <em>wxMaxima</em> מתגלה כדרך יעילה יותר לעבוד עם
+התוכנה, במיוחד למשתמשים חדשים.</p>
+<h3 data-number="2.1.1" id="maxima"><span
+class="header-section-number">2.1.1</span> <em>Maxima</em></h3>
+<p><em>Maxima</em> היא מערכת אלגברה ממוחשבת (CAS) מלאה. מערכת כזו היא
+תוכנה שיכולה לפתור בעיות מתמטיות על ידי סידור מחדש של נוסחאות ומציאת
+נוסחה שפותרת את הבעיה, ולא רק על ידי הצגת הערך המספרי של התוצאה. במילים
+אחרות, <em>Maxima</em> יכולה לשמש מחשבון שנותן ייצוגים מספריים של
+משתנים, והיא יכולה גם לספק פתרונות אנליטיים. בנוסף, היא מציעה מגוון
+שיטות נומריות לניתוח משוואות או מערכות משוואות שאי אפשר לפתור
+אנליטית.</p>
+<figure id="img_maxima_screenshot">
+<img src="./maxima_screenshot.png"
+alt="צילום מסך של Maxima, שורת הפקודה" />
+<figcaption aria-hidden="true">צילום מסך של Maxima, שורת
+הפקודה</figcaption>
+</figure>
+<p>תיעוד מקיף של <em>Maxima</em> <a
+href="https://maxima.sourceforge.io/documentation.html">זמין
+באינטרנט</a>. חלק מתיעוד זה זמין גם בתפריט העזרה של wxMaxima. לחיצה על
+מקש העזרה (ברוב המערכות המקש <kbd>F1</kbd>) גורמת לעזרה התלוית־ההקשר של
+<em>wxMaxima</em> לקפוץ אוטומטית לדף המדריך של <em>Maxima</em> עבור
+הפקודה שבמיקום הסמן.</p>
+<h3 data-number="2.1.2" id="wxmaxima"><span
+class="header-section-number">2.1.2</span> WxMaxima</h3>
+<p><em>WxMaxima</em> is a graphical user interface that provides the
+full functionality and flexibility of <em>Maxima</em>. WxMaxima offers
+users a graphical display and many features that make working with
+<em>Maxima</em> easier. For example <em>wxMaxima</em> allows one to
+export any cell’s contents (or, if that is needed, any part of a
+formula, as well) as text, as LaTeX or as MathML specification at a
+simple right-click. Indeed, an entire workbook can be exported, either
+as a HTML file, as a LaTeX file or as a Typst file. Documentation for
+<em>wxMaxima</em>, including workbooks to illustrate aspects of its use,
+is online at the <em>wxMaxima</em> <a
+href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help
+site</a>, as well as via the help menu.</p>
+<figure id="img_wxMaximaWindow">
+<img src="./wxMaximaWindow.png" alt="החלון של wxMaxima" />
+<figcaption aria-hidden="true">החלון של wxMaxima</figcaption>
+</figure>
+<p>החישובים שמוזנים בתוך <em>wxMaxima</em> מבוצעים ברקע על ידי כלי שורת
+הפקודה <em>Maxima</em>.</p>
+<h2 data-number="2.2" id="יסודות-גיליון-העבודה"><span
+class="header-section-number">2.2</span> יסודות גיליון העבודה</h2>
+<p>חלק גדול מ־<em>wxMaxima</em> מובן מאליו, אבל כמה פרטים דורשים תשומת
+לב. <a
+href="https://wxMaxima-developers.github.io/wxmaxima/help.html">באתר
+זה</a> יש מספר גיליונות עבודה שעוסקים בהיבטים שונים של
+<em>wxMaxima</em>. מעבר על חלק מהם (במיוחד “10 minute
+<em>(wx)Maxima</em> tutorial”) ישפר את ההיכרות הן עם התוכן של
+<em>Maxima</em> והן עם השימוש ב־<em>wxMaxima</em> לעבודה מול
+<em>Maxima</em>. מדריך זה מתרכז בתיאור היבטים של <em>wxMaxima</em>
+שכנראה אינם מובנים מאליהם ושייתכן שאינם מכוסים בחומר המקוון.</p>
+<h3 data-number="2.2.1" id="גישת-גיליון-העבודה"><span
+class="header-section-number">2.2.1</span> גישת גיליון העבודה</h3>
+<p>אחד הדברים המעטים שאינם סטנדרטיים ב־<em>wxMaxima</em> הוא שהוא מארגן
+את הנתונים עבור <em>Maxima</em> בתאים, שמוערכים (כלומר: נשלחים אל
+<em>Maxima</em>) רק כשהמשתמש מבקש זאת. כשתא מוערך, כל הפקודות שבאותו תא,
+ורק בו, מוערכות כאצווה. (המשפט הקודם אינו מדויק לגמרי: אפשר לבחור קבוצה
+של תאים סמוכים ולהעריך אותם יחד. כמו כן, אפשר להורות ל־<em>Maxima</em>
+להעריך את כל התאים בגיליון העבודה במעבר אחד.) הגישה של <em>WxMaxima</em>
+להגשת פקודות לביצוע עשויה להרגיש לא מוכרת במבט ראשון. עם זאת, היא מקלה
+מאוד על עבודה עם מסמכים גדולים (שבהם המשתמש אינו רוצה שכל שינוי יגרום
+אוטומטית להערכה מחדש של המסמך כולו). בנוסף, גישה זו נוחה מאוד לניפוי
+שגיאות.</p>
+<p>כשמקלידים טקסט בתוך <em>wxMaxima</em>, נוצר אוטומטית תא חדש בגיליון
+העבודה. את סוג התא אפשר לבחור בסרגל הכלים. אם נוצר תא קוד, אפשר לשלוח
+אותו אל <em>Maxima</em>, ואז תוצאת החישוב מוצגת מתחת לקוד. זוג פקודות
+כזה מוצג להלן.</p>
+<figure id="img_InputCell">
+<img src="./InputCell.png" alt="תא קלט/פלט" />
+<figcaption aria-hidden="true">תא קלט/פלט</figcaption>
+</figure>
+<p>בעת הערכת התוכן של תא קלט, <em>Maxima</em> מקצה לקלט תווית (שמוצגת
+כברירת מחדל באדום ומזוהה לפי <code>%i</code>), שבאמצעותה אפשר להפנות
+אליו בהמשך ההפעלה של <em>wxMaxima</em>. גם הפלט ש־<em>Maxima</em> מפיקה
+מקבל תווית שמתחילה ב־<code>%o</code>, והיא מוסתרת כברירת מחדל, אלא אם
+המשתמש נותן לפלט שם. במקרה זה מוצגת כברירת מחדל התווית שהגדיר המשתמש. עם
+זאת, התווית בסגנון <code>%o</code> ש־<em>Maxima</em> יוצרת אוטומטית תהיה
+זמינה גם היא.</p>
+<p>מלבד תאי הקלט, <em>wxMaxima</em> מאפשר תאי טקסט לתיעוד, תאי תמונה,
+תאי כותרת, תאי פרק ותאי סעיף. לכל תא יש מאגר ביטולים משלו, כך שקל למדי
+לנפות שגיאות על ידי שינוי ערכים בכמה תאים ואז ביטול הדרגתי של השינויים
+המיותרים. בנוסף, לגיליון העבודה עצמו יש מאגר ביטולים כללי שיכול לבטל
+עריכות, הוספות ומחיקות של תאים.</p>
+<p>האיור שלהלן מציג סוגי תאים שונים (תאי כותרת, תאי סעיף, תאי תת־סעיף,
+תאי טקסט, תאי קלט/פלט ותאי תמונה).</p>
+<figure id="img_cell-example">
+<img src="./cell-example.png" alt="דוגמה לתאים שונים של wxMaxima" />
+<figcaption aria-hidden="true">דוגמה לתאים שונים של
+wxMaxima</figcaption>
+</figure>
+<h3 data-number="2.2.2" id="תאים"><span
+class="header-section-number">2.2.2</span> תאים</h3>
+<p>גיליון העבודה מאורגן בתאים. ‏WxMaxima מכיר את סוגי התאים הבאים:</p>
+<ul>
+<li>תאי מתמטיקה, שמכילים שורה אחת או יותר של קלט עבור
+<em>Maxima</em>.</li>
+<li>פלט מ־<em>Maxima</em>, או שאלה ממנה.</li>
+<li>תאי תמונה.</li>
+<li>תאי טקסט, שאפשר להשתמש בהם למשל לתיעוד.</li>
+<li>כותרת, סעיף או תת־סעיף. אפשר להשתמש ב־6 רמות שונות של כותרות.</li>
+<li>מעברי עמוד.</li>
+</ul>
+<p>ההתנהגות של <em>wxMaxima</em> כברירת מחדל כשמקלידים טקסט היא ליצור
+אוטומטית תא מתמטיקה. תאים מסוגים אחרים אפשר ליצור דרך התפריט Cell, בעזרת
+מקשי הקיצור שמוצגים בתפריט, או דרך הרשימה הנפתחת בסרגל הכלים. אחרי שנוצר
+תא שאינו תא מתמטיקה, כל מה שמוקלד בו מתפרש כטקסט.</p>
+<p><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">טקסט
+הערה</a> (בסגנון C) יכול להיות חלק מתא מתמטיקה באופן הבא:
+<code>/* This comment will be ignored by Maxima */</code></p>
+<p>“<code>/*</code>” מסמן את תחילת ההערה, ו־“<code>*/</code>” את
+סופה.</p>
+<h3 data-number="2.2.3" id="סמן-אופקי-וסמן-אנכי"><span
+class="header-section-number">2.2.3</span> סמן אופקי וסמן אנכי</h3>
+<p>כשהמשתמש מנסה לבחור משפט שלם, מעבד תמלילים ינסה להרחיב את הבחירה כך
+שתתחיל ותסתיים אוטומטית בגבול של מילה. באופן דומה, אם נבחר יותר מתא אחד,
+<em>wxMaxima</em> ירחיב את הבחירה לתאים שלמים.</p>
+<p>מה שאינו סטנדרטי הוא ש־<em>wxMaxima</em> מספק גמישות בגרירה ושחרור על
+ידי הגדרת שני סוגי סמנים. ‏<em>WxMaxima</em> יעבור ביניהם אוטומטית לפי
+הצורך:</p>
+<ul>
+<li>הסמן מצויר אופקית אם מזיזים אותו לרווח שבין שני תאים או לוחצים
+שם.</li>
+<li>סמן אנכי שפועל בתוך תא. סמן זה מופעל כשמזיזים את הסמן לתוך תא בעזרת
+מצביע העכבר או מקשי החיצים, והוא פועל בדומה לסמן בעורך טקסט.</li>
+</ul>
+<p>כשמפעילים את wxMaxima רואים רק את הסמן האופקי המהבהב. אם מתחילים
+להקליד, נוצר אוטומטית תא מתמטיקה והסמן הופך לסמן אנכי רגיל (יוצג חץ
+ימינה בתור “שורת הנחיה”, ואחרי הערכת תא המתמטיקה
+(<kbd>CTRL</kbd>+<kbd>ENTER</kbd>) יוצגו התוויות, למשל
+<code>(%i1)</code>, <code>(%o1)</code>).</p>
+<figure id="img_horizontal_cursor_only">
+<img src="./horizontal-cursor-only.png"
+alt="הסמן האופקי (המהבהב) אחרי הפעלת wxMaxima" />
+<figcaption aria-hidden="true">הסמן האופקי (המהבהב) אחרי הפעלת
+wxMaxima</figcaption>
+</figure>
+<p>כשמתחילים ליצור את גיליון העבודה, ייתכן שתרצו ליצור סוג תא אחר (דרך
+התפריט “Cell”), למשל תא כותרת או תא טקסט שמתאר מה עומדים לעשות.</p>
+<p>The cell the cursor is in can be turned into another type with the
+keyboard: <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd> makes it a text
+cell, <kbd>2</kbd> to <kbd>7</kbd> make it a title, section, subsection,
+subsubsection, heading 5 or heading 6, the same numbers that insert
+these cells with <kbd>CTRL</kbd> alone, and
+<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ESC</kbd> makes it a code
+cell.</p>
+<p>כשמנווטים בין התאים השונים רואים גם את הסמן האופקי (המהבהב), שבמקומו
+אפשר להוסיף תא לגיליון העבודה (תא מתמטיקה, פשוט על ידי התחלת הקלדת
+הנוסחה, או סוג תא אחר דרך התפריט).</p>
+<figure id="img_horizontal_cursor_between_cells">
+<img src="./horizontal-cursor-between-cells.png"
+alt="הסמן האופקי (המהבהב) בין תאים" />
+<figcaption aria-hidden="true">הסמן האופקי (המהבהב) בין
+תאים</figcaption>
+</figure>
+<h3 data-number="2.2.4" id="שליחת-תאים-אל-maxima"><span
+class="header-section-number">2.2.4</span> שליחת תאים אל Maxima</h3>
+<p>הפקודה שבתא קוד מבוצעת בלחיצה על <kbd>CTRL</kbd>+<kbd>ENTER</kbd>,
+‏<kbd>SHIFT</kbd>+<kbd>ENTER</kbd> או על המקש <kbd>ENTER</kbd> שבלוח
+המקשים המספרי. ברירת המחדל של <em>wxMaxima</em> היא לשלוח פקודות
+כשלוחצים על <kbd>CTRL</kbd>+<kbd>ENTER</kbd> או על
+<kbd>SHIFT</kbd>+<kbd>ENTER</kbd>, אבל אפשר להגדיר את <em>wxMaxima</em>
+כך שיבצע פקודות בלחיצה על <kbd>ENTER</kbd>.</p>
+<figure id="img_EvaluateCell">
+<img src="./EvaluateCell.png"
+alt="Typing a command into a new cell and sending it to Maxima with SHIFT+ENTER" />
+<figcaption aria-hidden="true">Typing a command into a new cell and
+sending it to Maxima with SHIFT+ENTER</figcaption>
+</figure>
+<h3 data-number="2.2.5" id="השלמה-אוטומטית-של-פקודות"><span
+class="header-section-number">2.2.5</span> השלמה אוטומטית של פקודות</h3>
+<p>‏<em>WxMaxima</em> כולל תכונת השלמה אוטומטית שמופעלת מהתפריט
+(Cell/Complete Word) או לחלופין בצירוף המקשים
+<kbd>CTRL</kbd>+<kbd>SPACE</kbd>. ההשלמה האוטומטית תלוית הקשר. לדוגמה,
+אם היא מופעלת בתוך הגדרת יחידה של ezUnits, היא תציע רשימה של יחידות
+מתאימות.</p>
+<figure id="img_ezUnits">
+<img src="./ezUnits.png" alt="ezUnits" />
+<figcaption aria-hidden="true">ezUnits</figcaption>
+</figure>
+<p>מלבד השלמת שם קובץ, שם יחידה או שם הפקודה או המשתנה הנוכחיים, ההשלמה
+האוטומטית יכולה להציג תבנית לרוב הפקודות, שמציינת את הסוג (והמשמעות) של
+הפרמטרים שהתוכנה מצפה להם. כדי להפעיל תכונה זו לחצו
+<kbd>SHIFT</kbd>+<kbd>CTRL</kbd>+<kbd>SPACE</kbd> או בחרו בפריט התפריט
+המתאים (Cell/Show Template).</p>
+<h4 data-number="2.2.5.1" id="אותיות-יווניות"><span
+class="header-section-number">2.2.5.1</span> אותיות יווניות</h4>
+<p>באופן מסורתי מחשבים אחסנו תווים בערכים של 8 סיביות. כך אפשר לייצג לכל
+היותר 256 תווים שונים. כל האותיות, הספרות וסימני הבקרה (סוף שידור, סוף
+מחרוזת, קווים ופינות לציור מלבנים של תפריטים <em>וכו’</em>.) של כמעט כל
+שפה נכנסים במגבלה זו.</p>
+<p>אולם ברוב המדינות, דף הקוד של 256 התווים שנבחר אינו כולל דברים כמו
+אותיות יווניות, שמשמשות לעיתים קרובות במתמטיקה. כדי להתגבר על מגבלה מסוג
+זה הומצא <a href="https://home.unicode.org/">Unicode</a>: קידוד שבו טקסט
+באנגלית עובד כרגיל, אבל אפשר להשתמש ביותר מ־256 תווים.</p>
+<p>התוכנה <em>Maxima</em> תומכת ב־Unicode אם היא הודרה במהדר Lisp שתומך
+ב־Unicode או שאינו מתעניין בקידוד הגופן. מכיוון שסביר שלפחות אחד משני
+התנאים האלה מתקיים, <em>WxMaxima</em> מספק דרך להקליד אותיות יווניות
+מהמקלדת:</p>
+<ul>
+<li>אפשר להקליד אות יוונית בלחיצה על המקש <kbd>ESC</kbd> ואז להתחיל
+להקליד את שם האות היוונית.</li>
+<li>לחלופין אפשר להקליד אותה בלחיצה על <kbd>ESC</kbd>, אות אחת (או שתיים
+עבור האות היוונית אומיקרון) ושוב <kbd>ESC</kbd>. במקרה זה נתמכות האותיות
+הבאות:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">מקש</th>
+<th style="text-align: center;">אות יוונית</th>
+<th style="text-align: center;">מקש</th>
+<th style="text-align: center;">אות יוונית</th>
+<th style="text-align: center;">מקש</th>
+<th style="text-align: center;">אות יוונית</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">a</td>
+<td style="text-align: center;">alpha</td>
+<td style="text-align: center;">i</td>
+<td style="text-align: center;">iota</td>
+<td style="text-align: center;">r</td>
+<td style="text-align: center;">rho</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">b</td>
+<td style="text-align: center;">beta</td>
+<td style="text-align: center;">k</td>
+<td style="text-align: center;">kappa</td>
+<td style="text-align: center;">s</td>
+<td style="text-align: center;">sigma</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">g</td>
+<td style="text-align: center;">gamma</td>
+<td style="text-align: center;">l</td>
+<td style="text-align: center;">lambda</td>
+<td style="text-align: center;">t</td>
+<td style="text-align: center;">tau</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">d</td>
+<td style="text-align: center;">delta</td>
+<td style="text-align: center;">m</td>
+<td style="text-align: center;">mu</td>
+<td style="text-align: center;">u</td>
+<td style="text-align: center;">upsilon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">e</td>
+<td style="text-align: center;">epsilon</td>
+<td style="text-align: center;">n</td>
+<td style="text-align: center;">nu</td>
+<td style="text-align: center;">f</td>
+<td style="text-align: center;">phi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">z</td>
+<td style="text-align: center;">zeta</td>
+<td style="text-align: center;">x</td>
+<td style="text-align: center;">xi</td>
+<td style="text-align: center;">c</td>
+<td style="text-align: center;">chi</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">h</td>
+<td style="text-align: center;">eta</td>
+<td style="text-align: center;">om</td>
+<td style="text-align: center;">omicron</td>
+<td style="text-align: center;">y</td>
+<td style="text-align: center;">psi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">q</td>
+<td style="text-align: center;">theta</td>
+<td style="text-align: center;">p</td>
+<td style="text-align: center;">pi</td>
+<td style="text-align: center;">o</td>
+<td style="text-align: center;">omega</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A</td>
+<td style="text-align: center;">Alpha</td>
+<td style="text-align: center;">I</td>
+<td style="text-align: center;">Iota</td>
+<td style="text-align: center;">R</td>
+<td style="text-align: center;">Rho</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">Beta</td>
+<td style="text-align: center;">K</td>
+<td style="text-align: center;">Kappa</td>
+<td style="text-align: center;">S</td>
+<td style="text-align: center;">Sigma</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">G</td>
+<td style="text-align: center;">Gamma</td>
+<td style="text-align: center;">L</td>
+<td style="text-align: center;">Lambda</td>
+<td style="text-align: center;">T</td>
+<td style="text-align: center;">Tau</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">D</td>
+<td style="text-align: center;">Delta</td>
+<td style="text-align: center;">M</td>
+<td style="text-align: center;">Mu</td>
+<td style="text-align: center;">U</td>
+<td style="text-align: center;">Upsilon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">E</td>
+<td style="text-align: center;">Epsilon</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Nu</td>
+<td style="text-align: center;">P</td>
+<td style="text-align: center;">Phi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">Zeta</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">Xi</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: center;">Chi</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">H</td>
+<td style="text-align: center;">Eta</td>
+<td style="text-align: center;">Om</td>
+<td style="text-align: center;">Omicron</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Psi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">T</td>
+<td style="text-align: center;">Theta</td>
+<td style="text-align: center;">P</td>
+<td style="text-align: center;">Pi</td>
+<td style="text-align: center;">O</td>
+<td style="text-align: center;">Omega</td>
+</tr>
+</tbody>
+</table>
+<p>אפשר גם להשתמש בחלונית הצד “Greek letters” כדי להקליד את האותיות
+היווניות.</p>
+<h5 data-number="2.2.5.1.1" id="שימו-לב-תווים-דומים-במראה"><span
+class="header-section-number">2.2.5.1.1</span> שימו לב: תווים דומים
+במראה</h5>
+<p>כמה אותיות לטיניות נראות כמו אותיות יווניות, למשל האות הלטינית “A”
+והאות היוונית “אלפא”. אף שהן נראות זהות, אלה שני תווי Unicode שונים,
+שמיוצגים בנקודות קוד (מספרים) שונות.</p>
+<p>זה עלול ליצור בעיה אם מציבים ערך במשתנה A ובהמשך משתמשים באות היוונית
+אלפא כדי לעשות משהו עם המשתנה הזה, במיוחד בתדפיסים. גם לאות היוונית מיו
+(שמשמשת גם כתחילית למיקרו) יש שתי נקודות קוד שונות ב־Unicode.</p>
+<p>לכן בחלונית הצד “Greek letters” יש אפשרות שבה תווים דומים במראה אינם
+זמינים (אפשר לשנות זאת דרך תפריט הלחיצה הימנית).</p>
+<p>אותו מנגנון מאפשר גם להקליד כמה סימנים מתמטיים שונים:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>מקשים להקלדה</th>
+<th>סימן מתמטי</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>hbar</td>
+<td>קבוע פלאנק: האות h עם קו אופקי מעליה</td>
+</tr>
+<tr class="even">
+<td>Hbar</td>
+<td>האות H עם קו אופקי מעליה</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>בריבוע</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>בחזקת שלוש</td>
+</tr>
+<tr class="odd">
+<td>/2</td>
+<td>1/2</td>
+</tr>
+<tr class="even">
+<td>partial</td>
+<td>סימן הנגזרת החלקית (ה־d של dx/dt)</td>
+</tr>
+<tr class="odd">
+<td>integral</td>
+<td>סימן האינטגרל</td>
+</tr>
+<tr class="even">
+<td>sq</td>
+<td>שורש ריבועי</td>
+</tr>
+<tr class="odd">
+<td>ii</td>
+<td>היחידה המדומה</td>
+</tr>
+<tr class="even">
+<td>ee</td>
+<td>איבר</td>
+</tr>
+<tr class="odd">
+<td>in</td>
+<td>שייך ל־</td>
+</tr>
+<tr class="even">
+<td>impl implies</td>
+<td>גורר</td>
+</tr>
+<tr class="odd">
+<td>inf</td>
+<td>אינסוף</td>
+</tr>
+<tr class="even">
+<td>empty</td>
+<td>הקבוצה הריקה</td>
+</tr>
+<tr class="odd">
+<td>TB</td>
+<td>משולש גדול ימינה</td>
+</tr>
+<tr class="even">
+<td>tb</td>
+<td>משולש קטן ימינה</td>
+</tr>
+<tr class="odd">
+<td>and</td>
+<td>וגם (and)</td>
+</tr>
+<tr class="even">
+<td>or</td>
+<td>או (or)</td>
+</tr>
+<tr class="odd">
+<td>xor</td>
+<td>או בלעדי (xor)</td>
+</tr>
+<tr class="even">
+<td>nand</td>
+<td>לא־וגם (nand)</td>
+</tr>
+<tr class="odd">
+<td>nor</td>
+<td>לא־או (nor)</td>
+</tr>
+<tr class="even">
+<td>equiv</td>
+<td>שקול ל־</td>
+</tr>
+<tr class="odd">
+<td>not</td>
+<td>שלילה (not)</td>
+</tr>
+<tr class="even">
+<td>union</td>
+<td>איחוד</td>
+</tr>
+<tr class="odd">
+<td>inter</td>
+<td>חיתוך</td>
+</tr>
+<tr class="even">
+<td>subseteq</td>
+<td>תת־קבוצה או שווה</td>
+</tr>
+<tr class="odd">
+<td>subset</td>
+<td>תת־קבוצה ממש</td>
+</tr>
+<tr class="even">
+<td>notsubseteq</td>
+<td>לא תת־קבוצה או שווה</td>
+</tr>
+<tr class="odd">
+<td>notsubset</td>
+<td>לא תת־קבוצה ממש</td>
+</tr>
+<tr class="even">
+<td>approx</td>
+<td>שווה בקירוב</td>
+</tr>
+<tr class="odd">
+<td>propto</td>
+<td>פרופורציוני ל־</td>
+</tr>
+<tr class="even">
+<td>neq != /= or #</td>
+<td>שונה מ־</td>
+</tr>
+<tr class="odd">
+<td>+/- or pm</td>
+<td>סימן פלוס/מינוס</td>
+</tr>
+<tr class="even">
+<td>&lt;= or leq</td>
+<td>קטן או שווה</td>
+</tr>
+<tr class="odd">
+<td>&gt;= or geq</td>
+<td>גדול או שווה</td>
+</tr>
+<tr class="even">
+<td>&lt;&lt; or ll</td>
+<td>קטן בהרבה מ־</td>
+</tr>
+<tr class="odd">
+<td>&gt;&gt; or gg</td>
+<td>גדול בהרבה מ־</td>
+</tr>
+<tr class="even">
+<td>qed</td>
+<td>סוף ההוכחה</td>
+</tr>
+<tr class="odd">
+<td>nabla</td>
+<td>אופרטור נאבלה</td>
+</tr>
+<tr class="even">
+<td>sum</td>
+<td>סימן הסכום</td>
+</tr>
+<tr class="odd">
+<td>prod</td>
+<td>סימן המכפלה</td>
+</tr>
+<tr class="even">
+<td>exists</td>
+<td>סימן “קיים”</td>
+</tr>
+<tr class="odd">
+<td>nexists</td>
+<td>סימן “לא קיים”</td>
+</tr>
+<tr class="even">
+<td>parallel</td>
+<td>סימן מקביל</td>
+</tr>
+<tr class="odd">
+<td>perp</td>
+<td>סימן מאונך</td>
+</tr>
+<tr class="even">
+<td>leadsto</td>
+<td>סימן “מוביל ל־”</td>
+</tr>
+<tr class="odd">
+<td>-&gt;</td>
+<td>חץ ימינה</td>
+</tr>
+<tr class="even">
+<td>–&gt;</td>
+<td>חץ ארוך ימינה</td>
+</tr>
+</tbody>
+</table>
+<p>אפשר גם להשתמש בחלונית הצד “Symbols” כדי להקליד את הסימנים המתמטיים
+האלה.</p>
+<p>אם סימן מיוחד אינו ברשימה, אפשר להקליד כל תו Unicode בלחיצה על
+<kbd>ESC</kbd> [מספר התו (בבסיס הקסדצימלי)] <kbd>ESC</kbd>. בנוסף,
+לחלונית הצד “Symbols” יש תפריט לחיצה ימנית שמאפשר להציג רשימה של כל
+סימני ה־Unicode הזמינים, שאפשר להוסיף לסרגל כלים זה או לגיליון
+העבודה.</p>
+<p><kbd>ESC</kbd><kbd>6</kbd><kbd>1</kbd><kbd>ESC</kbd> therefore
+results in an <code>a</code>. While you type the number, the list of
+symbols shows the character it stands for and its Unicode name.</p>
+<p>If the number also is the beginning of a symbol’s name
+(<code>be</code> could be the start of <code>beta</code>, or the
+character ¾ with the number <code>be</code>), the name wins. A leading
+<code>0</code> or <code>u+</code> makes it a number:
+<kbd>ESC</kbd><code>u+be</code><kbd>ESC</kbd> and
+<kbd>ESC</kbd><code>00be</code><kbd>ESC</kbd> both result in a
+<code>¾</code>.</p>
+<p>A letter with an accent that Unicode has no character of its own for,
+like a t with a bar on top of it, is a letter followed by a “combining”
+accent:
+<kbd>t</kbd><kbd>ESC</kbd><kbd>3</kbd><kbd>0</kbd><kbd>4</kbd><kbd>ESC</kbd>
+results in <code>t̄</code>, which <em>Maxima</em> treats as a variable
+name like any other.</p>
+<p>Symbols one needs often can be added to the “Symbols” sidebar in the
+“Options” tab of the configuration dialog (Edit -&gt; Configure), where
+they can also be given a keyboard shortcut. A letter with accents counts
+as one symbol there and gets one button. The Greek letters and the
+symbols the sidebars show anyway can be given a keyboard shortcut there,
+too, or by right-clicking their button in the sidebar. A shortcut has to
+contain <kbd>Ctrl</kbd> or <kbd>Alt</kbd> or be a function key, and
+types its symbol while the worksheet has the keyboard focus. The
+configuration dialog warns if a menu entry already uses the same
+keys.</p>
+<p>שימו לב שלרוב הסימנים האלה (למעט בעיקר הסימנים הלוגיים) אין משמעות
+מיוחדת בתוך <em>Maxima</em>, ולכן הם יתפרשו כתווים רגילים. אם
+<em>Maxima</em> הודרה ב־Lisp שאינו תומך בתווי Unicode, הם עלולים לגרום
+להודעת שגיאה.</p>
+<p>ייתכן, למשל, שאותיות יווניות או סימנים מתמטיים אינם כלולים בגופן
+שנבחר, ואז אי אפשר להציג אותם. כדי לפתור בעיה זו, בחרו גופנים אחרים
+(דרך: עריכה -&gt; Configure -&gt; Style).</p>
+<h3 data-number="2.2.6" id="החלפת-תווי-unicode"><span
+class="header-section-number">2.2.6</span> החלפת תווי Unicode</h3>
+<p>wxMaxima will replace several Unicode characters with their
+respective Maxima expressions, e.g. <code>²</code> with <code>^2</code>,
+<code>³</code> with <code>^3</code>, <code>≠</code> with <code>#</code>
+or <code>≤</code> with <code>&lt;=</code>.</p>
+<p>Unicode characters that stand for a Maxima name are instead defined
+as <em>Maxima</em> aliases of that name when wxMaxima starts
+<em>Maxima</em>: <code>π</code> for <code>%pi</code>, <code>ⅈ</code> for
+<code>%i</code>, <code>ⅇ</code> for <code>%e</code>, <code>∞</code> for
+<code>inf</code>, the (mathematical) Sigma sign (which is not the same
+Unicode character as the corresponding Greek letter) for
+<code>sum</code>, <code>∏</code> for <code>product</code>,
+<code>∫</code> for <code>integrate</code>, the square root sign for
+<code>sqrt</code> and <code>⋀</code>, <code>⋁</code>, <code>⊻</code>,
+<code>⊼</code>, <code>⊽</code>, <code>⇒</code>, <code>⇔</code> and
+<code>¬</code> for <code>and</code>, <code>or</code>, <code>xor</code>,
+<code>nand</code>, <code>nor</code>, <code>implies</code>,
+<code>equiv</code> and <code>not</code>. This means they work in files
+loaded by <code>batch()</code> or <code>load()</code>, too, and
+<code>aliases</code> lists the names they stand for. As <em>Maxima</em>
+reads these characters as letters they need to be separated from
+neighbouring names by spaces in such a file: <code>a⋀b</code> is a
+variable name, <code>a ⋀ b</code> means <code>a and b</code>. In an
+input cell wxMaxima adds these spaces automatically. It also puts
+parenthesis around a number or a variable that directly follows the
+square root sign, so <code>√2</code> means <code>sqrt(2)</code>.</p>
+<p>ב־Unicode יש כמה שברים “נפוצים” שמקודדים כל אחד בנקודת קוד אחת:
+<code>¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝, ⅞</code></p>
+<p>‏wxMaxima יחליף אותם בייצוגים שלהם ב־Maxima, למשל <code>(1/4)</code>,
+לפני שהקלט נשלח אל Maxima. יש גם את <code>⅟</code>, שיוחלף
+ב־<code>1/</code>, ואת <code>↉</code> (שמשמש בבייסבול), שיוחלף
+ב־<code>(0/3)</code>.</p>
+<p>מומלץ להשתמש ב<strong>קוד Maxima</strong> (ולא בנקודות קוד Unicode
+אלה) בתאי קלט (הנימוק: (א) ייתכן שהגופן שמשמש לקלט מתמטי אינו מכיל אותם;
+(ב) אם שומרים את המסמך כקובץ <code>wxm</code>, בדרך כלל אפשר לקרוא אותו
+ב־Maxima (של שורת הפקודה), אבל ההחלפות האלה כמובן לא יעבדו ב־Maxima של
+שורת הפקודה); אבל הם עשויים להופיע אם גוזרים ומדביקים נוסחה ממסמך
+אחר.</p>
+<h3 data-number="2.2.7" id="חלוניות-צד"><span
+class="header-section-number">2.2.7</span> חלוניות צד</h3>
+<p>דרך חלוניות הצד אפשר לגשת לקיצורי דרך לפקודות החשובות ביותר של
+<em>Maxima</em>, לדברים כמו תוכן עניינים, לחלונות עם הודעות ניפוי שגיאות
+או להיסטוריה של הפקודות האחרונות שבוצעו. אפשר להפעיל אותן דרך התפריט
+“תצוגה”. את כולן אפשר להעביר למקומות אחרים בתוך החלון של
+<em>wxMaxima</em> או מחוצה לו. חלונית שימושית נוספת היא זו שמאפשרת
+להקליד אותיות יווניות בעזרת העכבר.</p>
+<figure id="img_SidePanes">
+<img src="./SidePanes.png" alt="דוגמה לחלוניות צד שונות" />
+<figcaption aria-hidden="true">דוגמה לחלוניות צד שונות</figcaption>
+</figure>
+<p>בחלונית הצד “תוכן עניינים” אפשר להעלות או להוריד את הרמה של כותרת
+פשוט בלחיצה עליה בכפתור הימני של העכבר ובחירת סוג הכותרת הגבוה או הנמוך
+הבא.</p>
+<figure id="Sidepane-TOC-convert-headings">
+<img src="./Sidepane-TOC-convert-headings.png"
+alt="העלאה או הורדה של רמת כותרות בחלונית הצד של תוכן העניינים" />
+<figcaption aria-hidden="true">העלאה או הורדה של רמת כותרות בחלונית הצד
+של תוכן העניינים</figcaption>
+</figure>
+<h3 data-number="2.2.8" id="פלט-mathml"><span
+class="header-section-number">2.2.8</span> פלט MathML</h3>
+<p>כמה מעבדי תמלילים ותוכנות דומות מזהים קלט <a
+href="https://www.w3.org/Math/">MathML</a> ומוסיפים אותו אוטומטית
+כמשוואה דו־ממדית שניתנת לעריכה, או (כמו LibreOffice) כוללים עורך משוואות
+שמציע תכונת “ייבוא MathML מהלוח”. אחרים תומכים במתמטיקה של RTF. לכן
+<em>WxMaxima</em> מציע כמה פריטים בתפריט הלחיצה הימנית.</p>
+<h3 data-number="2.2.9" id="pasting-latex-or-mathml-formulas"><span
+class="header-section-number">2.2.9</span> Pasting LaTeX or MathML
+formulas</h3>
+<p><strong>Edit → Paste LaTeX/MathML as Maxima Code</strong> (also in
+the right-click menu) converts a formula from the clipboard into a
+<em>Maxima</em> command, for example one copied from a paper, a web page
+or an equation editor. LaTeX may come with or without <code>$…$</code>,
+<code>\(…\)</code> or <code>\[…\]</code> around it, so
+<code>\int_0^1 \frac{\sin x}{x}\,dx</code> becomes
+<code>integrate(sin(x)/x,x,0,1)</code>. The command goes where the
+cursor is, or into a new code cell. MathML pasted into a code cell with
+the ordinary <strong>Paste</strong> is converted the same way, since
+nobody wants the XML in a code cell. If MathML copied with <strong>Copy
+as MathML</strong> is pasted back, the result is the original command:
+<em>wxMaxima</em> adds it to the MathML as an annotation.</p>
+<p>LaTeX and MathML describe what a formula looks like, not what it
+means, so the conversion has to interpret it. Fractions, roots, powers,
+subscripts (<code>x_1</code> becomes the name <code>x_1</code>,
+<code>a_{n+1}</code> the array element <code>a[n+1]</code>), functions
+with or without parentheses (<code>\sin 2x</code>),
+<code>\frac{d}{dx}</code>, <code>f'(x)</code>, integrals ending in
+<code>dx</code>, sums and products with limits,
+<code>\lim_{x\to 0}</code>, <code>|x|</code> and matrices are
+understood. An <code>e</code> is Euler’s number, but an <code>i</code>
+is only the imaginary unit when set upright (<code>\mathrm{i}</code>),
+as it more often is an index. A product of a name and parentheses, like
+<code>x(y+1)</code>, is taken as a product unless the name is
+<code>f</code>, <code>g</code>, <code>h</code>, <code>\phi</code>,
+<code>\psi</code>, <code>\zeta</code>, <code>\Gamma</code> or longer
+than one letter. Anything without a single meaning, like
+<code>\pm</code>, <code>\dots</code> or text, isn’t guessed at:
+<em>wxMaxima</em> says what it couldn’t convert instead. Check the
+command before evaluating it.</p>
+<h3 data-number="2.2.10" id="using-maxima-from-texstudio"><span
+class="header-section-number">2.2.10</span> Using Maxima from
+TeXstudio</h3>
+<p>For writing in LaTeX, Michel Gosse has written <a
+href="https://maxima-french-doc.fr/wp-content/uploads/2026/12/doc-macros-maxima-v2-en.pdf">macros
+for the TeXstudio editor</a> that let <em>Maxima</em> do the
+calculations without leaving the <code>.tex</code> file: select a
+<em>Maxima</em> command and it is replaced by, or followed by, its
+result as LaTeX; select a plot command and it becomes a PNG image with
+the matching <code>\includegraphics</code>; select a LaTeX formula and
+it is calculated. Formulas are read by a port of the converter described
+in the previous section. The macros need TeXstudio and an installed
+<em>Maxima</em>, but not <em>wxMaxima</em>.</p>
+<h3 data-number="2.2.11" id="תמיכה-בmarkdown"><span
+class="header-section-number">2.2.11</span> תמיכה ב־Markdown</h3>
+<p>‏<em>WxMaxima</em> מציע קבוצה של מוסכמות <a
+href="https://en.wikipedia.org/wiki/Markdown">Markdown</a> סטנדרטיות
+שאינן מתנגשות עם סימון מתמטי. אחד הרכיבים האלה הוא רשימות תבליטים.</p>
+<pre class="text"><code>טקסט רגיל
+ * פריט אחד, רמת הזחה 1
+ * פריט נוסף ברמת הזחה 1
+   * פריט ברמת הזחה שנייה
+   * פריט שני ברמת ההזחה השנייה
+ * פריט שלישי ברמת ההזחה הראשונה
+טקסט רגיל</code></pre>
+<p>‏<em>WxMaxima</em> יזהה טקסט שמתחיל בתווי <code>&gt;</code>
+כציטוט:</p>
+<pre class="text"><code>טקסט רגיל
+&gt; ציטוט ציטוט ציטוט ציטוט
+&gt; ציטוט ציטוט ציטוט ציטוט
+&gt; ציטוט ציטוט ציטוט ציטוט
+טקסט רגיל</code></pre>
+<p>פלט ה־TeX וה־HTML של <em>wxMaxima</em> יזהה גם את <code>=&gt;</code>
+ויחליף אותו בסימן ה־Unicode המתאים:</p>
+<pre class="text"><code>cogito =&gt; sum.</code></pre>
+<p>סימנים נוספים שייצוא ה־HTML וה־TeX מזהה הם <code>&lt;=</code>
+ו־<code>&gt;=</code> להשוואות, חץ כפול דו־כיווני
+(<code>&lt;=&gt;</code>), חיצים בעלי ראש אחד (<code>&lt;-&gt;</code>,
+<code>-&gt;</code> ו־<code>&lt;-</code>), ו־<code>+/-</code> כסימן
+המתאים. בפלט TeX מזוהים גם <code>&lt;&lt;</code>
+ו־<code>&gt;&gt;</code>.</p>
+<h3 data-number="2.2.12" id="links-in-text-cells"><span
+class="header-section-number">2.2.12</span> Links in text cells</h3>
+<p>A web address in a text cell that starts with <code>http://</code>,
+<code>https://</code> or <code>mailto:</code> is shown as a link. Since
+clicking into a text cell places the cursor there, a link is followed by
+<kbd>CTRL</kbd>+clicking it (<kbd>CMD</kbd>+clicking on macOS), or by
+right-clicking it and choosing “Open Link”; hovering over it shows where
+it leads. The HTML export turns it into a link, the TeX export into a
+<code>\url{}</code>. Links are always recognized from the text itself,
+so nothing about them is stored in the file.</p>
+<p>Links in a code cell’s comments (<code>/* ... */</code>) work the
+same way. Elsewhere in code, for example inside a string, an address is
+Maxima syntax and is not a link.</p>
+<p>The same goes for web addresses in <em>Maxima</em>’s output, for
+example in a string printed by
+<code>print("See https://wxmaxima-developers.github.io/wxmaxima/")</code>:
+<kbd>CTRL</kbd>+clicking the address or choosing “Open Link” from its
+context menu opens it, while a plain click still selects the output.</p>
+<h3 data-number="2.2.13"
+id="bold-italic-underlined-and-struck-through-text"><span
+class="header-section-number">2.2.13</span> Bold, italic, underlined and
+struck-through text</h3>
+<p>Text in a text cell, a title or a section heading can be made bold,
+italic, underlined or struck through. Select the text and press the
+respective button in the toolbar; pressing the button again removes that
+formatting from the selection. With nothing selected the button switches
+the formatting on or off for what is typed next. The buttons are hidden
+by right-clicking the toolbar and unchecking “Text formatting buttons”.
+Code cells cannot be formatted: their colors already show the syntax of
+the code.</p>
+<p>Superscript and subscript buttons work the same way: they make the
+text smaller and raise it above or lower it below the line, as in E =
+mc² or H₂O. A character cannot be both, so switching one of them on
+switches the other off. A line that contains a superscript, a subscript
+or a character that is taller than the font’s usual ones, for example an
+emoji, gets as much additional room as it needs.</p>
+<p>The “Text color” button colors text the same way. Its arrow opens a
+menu of colors, “Other color…” for any color, and “Automatic”, which
+gives the text the color of the cell’s style back; the button itself
+then applies the color chosen last. Text in “Automatic” follows the
+switch between light and dark mode, while a chosen color stays as it is,
+so a dark color can be hard to read on a dark background. Older versions
+of wxMaxima show colored text in its normal color.</p>
+<p>The formatting is saved in <code>.wxmx</code> files. Older versions
+of <em>wxMaxima</em> open such a file without the formatting but keep
+all of the text. <code>.wxm</code> files, the exports and the clipboard
+contain the text without its formatting.</p>
+<h3 data-number="2.2.14" id="attached-files"><span
+class="header-section-number">2.2.14</span> Attached files</h3>
+<p><strong>Cell → Attach File…</strong> attaches a file of any kind – a
+PDF, a spreadsheet, measured data – to the worksheet, as a cell of its
+own after the cursor. The file is saved inside the <code>.wxmx</code>
+file, so it travels with the worksheet. Double-clicking the attachment
+opens it with the program your system uses for its type; right-clicking
+it offers “Open Attachment” and “Save Attachment As…”. Files that might
+be programs or scripts (<code>.exe</code>, <code>.sh</code>,
+<code>.js</code>, macro-enabled Office files, disk images, files without
+an extension, …) are not opened, only saved, as a worksheet can come
+from anybody. On Windows, a file opened or saved from a downloaded
+worksheet keeps the mark that it came from the internet, so e.g. Office
+still opens it in Protected View. Text typed into the line below the
+attachment is its caption.</p>
+<p>Dropping a file onto the worksheet attaches it, too, at the place it
+was dropped. Worksheets (<code>.wxm</code>, <code>.wxmx</code>,
+<code>.mac</code>) dropped there are opened instead, and images
+(<code>.png</code>, <code>.jpg</code>, <code>.gif</code>,
+<code>.svg</code>, …) become image cells. An animated GIF or animated
+PNG (APNG) becomes an animation. An animation plays all its frames at
+one speed, so an APNG frame that is meant to show longer than the others
+is repeated. Holding <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on macOS) while
+dropping attaches every file, those included; holding <kbd>Shift</kbd>
+inserts the file’s name as text, which is also what dropping a
+<code>.txt</code> file does.</p>
+<p>Dragging files with the right mouse button instead shows a menu when
+they are dropped, which asks whether to attach them, insert their names,
+or – if they all are worksheets or all images – open them or insert them
+as images. Whether this works depends on the program the files are
+dragged from and on the system: Windows’ Explorer drags with the right
+button, but on macOS and under Wayland the keys above are the way to
+choose.</p>
+<p>The sidebar <em>View → Sidebars → Attachments and Plots</em> lists
+every file attached to the worksheet, with its size, and below that
+thumbnails of all its plots and images, folded-away ones included.
+Clicking an entry selects it in the worksheet and scrolls there,
+unfolding its section if it was folded. Double-clicking an attached file
+opens it; double-clicking a thumbnail shows the plot enlarged.
+Right-clicking an entry offers “Open Attachment” and “Save Attachment
+As…” for a file, “Copy”, “Save Image…”, “Show Enlarged” (and “Copy
+Animation” for an animation) for a plot, and for both “Copy File Name”
+if the file name is known, “Copy File Path” if the full path of an
+image’s file is known and the worksheet is set to save it, and “Copy
+position (UUID)”. A section without entries is hidden. The sidebar only
+does any work while it is open.</p>
+<p>Older versions of <em>wxMaxima</em> (26.12 and before) open such a
+worksheet and show a text cell instead of the attachment, which names
+the file and says that it cannot be opened there. If such a version
+saves the worksheet, the file is lost and only that text remains; to
+warn about this, they say the worksheet “was saved using a newer version
+of wxMaxima” when opening it. <code>.wxm</code> and <code>.mac</code>
+files cannot contain the file at all: they get the same text, as a
+comment. The HTML export contains the file as a link that downloads it;
+the other exports only name it.</p>
+<h3 data-number="2.2.15" id="מקשי-קיצור"><span
+class="header-section-number">2.2.15</span> מקשי קיצור</h3>
+<p>את רוב מקשי הקיצור אפשר למצוא בטקסט של התפריטים המתאימים. מכיוון שהם
+נלקחים בפועל מטקסט התפריט, ולכן אפשר להתאים אותם בתרגומים של
+<em>wxMaxima</em> לצרכים של משתמשי המקלדת המקומית, איננו מתעדים אותם
+כאן. עם זאת, כמה מקשי קיצור או כינויים חלופיים שלהם אינם מתועדים
+בתפריטים:</p>
+<ul>
+<li>‏<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>DELETE</kbd> מוחק תא שלם.</li>
+<li>‏<kbd>CTRL</kbd>+<kbd>TAB</kbd> או
+<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>TAB</kbd> מפעילים את מנגנון ההשלמה
+האוטומטית.</li>
+<li>‏<kbd>SHIFT</kbd>+<kbd>SPACE</kbd> מוסיף רווח בלתי שביר.</li>
+</ul>
+<p>Any menu entry can be given a keyboard shortcut of your own, or have
+its shortcut taken away, in the “Keyboard shortcuts” tab of the
+configuration dialog (Edit -&gt; Configure): double-click the entry and
+press the keys. A shortcut has to contain <kbd>Ctrl</kbd> or
+<kbd>Alt</kbd> or be a function key. Your shortcut wins over one another
+menu entry had by default, which then loses it, and the menus show
+it.</p>
+<h3 data-number="2.2.16" id="exploring-output-with-the-keyboard"><span
+class="header-section-number">2.2.16</span> Exploring output with the
+keyboard</h3>
+<p>A cell’s output can be selected, and explored part by part, without a
+mouse:</p>
+<ul>
+<li><kbd>DOWN</kbd> at the end of a cell’s input selects the first
+result of its output. Further presses of <kbd>DOWN</kbd> and
+<kbd>UP</kbd> step through the results; past the last one the cursor
+leaves the cell. If you prefer <kbd>DOWN</kbd> to skip over the output,
+switch on “Up/Down keys skip over output” in the Worksheet tab of the
+configuration dialog.</li>
+<li><kbd>ENTER</kbd> goes into the selected expression and selects its
+first part: the expression without its label, the numerator of a
+fraction, the name of a function, the first entry of a matrix, … If the
+selection has no parts, <kbd>ENTER</kbd> opens a new input cell holding
+it, as it always did.</li>
+<li><kbd>ESCAPE</kbd> selects what the selection is a part of. From a
+whole result it goes back into the cell’s input.</li>
+<li><kbd>LEFT</kbd> and <kbd>RIGHT</kbd> select the previous or next
+part at the same level. In a matrix all four arrow keys move from entry
+to entry.</li>
+<li><kbd>SHIFT</kbd>+<kbd>LEFT</kbd> and
+<kbd>SHIFT</kbd>+<kbd>RIGHT</kbd> grow or shrink the selection over the
+neighbouring parts; in a matrix, <kbd>SHIFT</kbd> and any arrow key grow
+the selected entry into a block of entries.</li>
+<li>The context-menu key or <kbd>SHIFT</kbd>+<kbd>F10</kbd> opens the
+right-click menu for the selection, so it can be copied in any
+format.</li>
+</ul>
+<h3 data-number="2.2.17" id="tex-גולמי-בייצוא-לtex"><span
+class="header-section-number">2.2.17</span> ‏TeX גולמי בייצוא ל־TeX</h3>
+<p>אם תא טקסט מתחיל ב־<code>TeX:</code>, ייצוא ה־TeX יכיל כלשונו את
+הטקסט שבא אחרי הסימון <code>TeX:</code>. תכונה זו מאפשרת להזין סימון TeX
+בתוך גיליון העבודה של <em>wxMaxima</em>.</p>
+<h3 data-number="2.2.18" id="typst-export"><span
+class="header-section-number">2.2.18</span> Typst export</h3>
+<p><a href="https://typst.app">Typst</a> is a typesetting system whose
+formula syntax is similar to LaTeX’s, but shorter. <strong>File →
+Export</strong> can write a worksheet as a Typst (<code>.typ</code>)
+file, and <strong>Edit → Copy as Typst</strong> (also in the right-click
+menu) copies the selection: part of an output becomes a formula between
+<code>$ … $</code>, whole cells become what the export makes of them.
+The exported document defines two small functions, <code>wxinput</code>
+and <code>wxoutput</code>, that put the prompts and labels beside the
+input and the output; changing them changes the look of every cell.
+Plots and images are written into a folder named after the document,
+with <code>_img</code> appended; an animation shows its first frame.</p>
+<p>Typst reads a name of several letters as one variable, so names like
+<code>abc</code> are exported as strings (<code>"abc"</code>), which
+Typst sets upright, and functions it doesn’t know as
+<code>op("asinh")</code>.</p>
+<h2 data-number="2.3" id="תבניות-קבצים"><span
+class="header-section-number">2.3</span> תבניות קבצים</h2>
+<p>את מה שמפותח בהפעלה של <em>wxMaxima</em> אפשר לשמור לשימוש מאוחר יותר
+באחת משלוש דרכים:</p>
+<h3 data-number="2.3.1" id="mac"><span
+class="header-section-number">2.3.1</span> .mac</h3>
+<p>קובצי <code>.mac</code> הם קובצי טקסט רגילים שמכילים פקודות של
+<em>Maxima</em>. אפשר לקרוא אותם בפקודה <code>batch()</code> או
+<code>load()</code> של <em>Maxima</em>, או דרך פריט התפריט File/Batch
+File של <em>wxMaxima</em>.</p>
+<p>להלן דוגמה. <code>Quadratic.mac</code> מגדיר פונקציה ואחר כך יוצר גרף
+בעזרת <code>wxdraw2d()</code>. לאחר מכן מודפס התוכן של הקובץ
+<code>Quadratic.mac</code> והפונקציה החדשה <code>f()</code> מוערכת.</p>
+<figure id="img_BatchImage">
+<img src="./BatchImage.png" alt="טעינת קובץ בעזרת batch()" />
+<figcaption aria-hidden="true">טעינת קובץ בעזרת
+<code>batch()</code></figcaption>
+</figure>
+<p>שימו לב: אף שלקובץ <code>Quadratic.mac</code> יש סיומת רגילה של
+<em>Maxima</em> (<code>.mac</code>), אפשר לקרוא אותו רק
+ב־<em>wxMaxima</em>, כי הפקודה <code>wxdraw2d()</code> היא הרחבה של
+wxMaxima ל־<em>Maxima</em>. ‏Maxima (של שורת הפקודה) תתעלם מהפקודה הלא
+מוכרת <code>wxdraw2d()</code> ותדפיס אותה שוב כפלט.</p>
+<p>אפשר להשתמש בקובצי <code>.mac</code> כדי לכתוב ספרייה משלכם של פקודות
+מאקרו. אבל מכיוון שאין בהם די מידע מבני, אי אפשר לקרוא אותם בחזרה כהפעלה
+של <em>wxMaxima</em>.</p>
+<h3 data-number="2.3.2" id="wxm"><span
+class="header-section-number">2.3.2</span> .wxm</h3>
+<p>קובצי <code>.wxm</code> מכילים את גיליון העבודה למעט הפלט של
+<em>Maxima</em>. בגרסאות Maxima שאחרי 5.38 אפשר לקרוא אותם בפונקציה
+<code>load()</code> של <em>Maxima</em>, בדיוק כמו קובצי .mac. ובכן, ברוב
+המקרים. שאלות (כמו <code>asksign(x)</code>) בעייתיות, כי התשובה נכתבת
+בקובץ <code>.wxm</code> (כדי שאפשר יהיה להציע אותה אחרי הטעינה), אבל את
+זה Maxima אינה יכולה להעריך. אפשר למנוע מ־Maxima לשאול שאלות בעזרת
+<code>assume()</code>, שמצהירה על תכונות ש־Maxima רוצה לדעת.</p>
+<p>בתבנית טקסט פשוט זו, לפעמים אי אפשר להימנע מכך שגיליונות עבודה
+שמשתמשים בתכונות חדשות לא יהיו תואמים לגרסאות ישנות יותר של
+<em>wxMaxima</em>.</p>
+<h4 data-number="2.3.2.1" id="תבנית-הקבצים-wxm"><span
+class="header-section-number">2.3.2.1</span> תבנית הקבצים wxm</h4>
+<p>זהו קובץ טקסט פשוט (אפשר לפתוח אותו בעורך טקסט), שמכיל את תוכן התאים
+כהערות מיוחדות של Maxima.</p>
+<p>הוא מתחיל בהערה הבאה:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">/* [ Created with wxMaxima version 24.02.2_DevelopmentSnapshot ] */</span></span></code></pre></div>
+<p>ואחריה באים התאים, מקודדים כהערות של Maxima, למשל תא סעיף:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: section start ]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">כותרת הסעיף</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">   [wxMaxima: section end   ] */</span></span></code></pre></div>
+<p>או (בתא מתמטיקה הקלט כמובן <em>אינו</em> בתוך הערה (הפלט אינו נשמר
+בקובץ <code>wxm</code>)):</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: input   start ] */</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>(<span class="cn">x</span>):=<span class="cn">x</span>^<span class="dv">2+1</span>$</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>(<span class="dv">2</span>);</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: input   end   ] */</span></span></code></pre></div>
+<p>תמונות מקודדות <a
+href="https://en.wikipedia.org/wiki/Base64">ב־Base64</a>, כשסוג התמונה
+בשורה הראשונה):</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: image   start ]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">jpg</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">[רצף תווים שנראה כאוטי מאוד]</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">   [wxMaxima: image   end   ] */</span></span></code></pre></div>
+<p>מעבר עמוד הוא פשוט שורה אחת שמכילה:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: page break    ] */</span></span></code></pre></div>
+<p>ותאים מקופלים מסומנים כך:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: fold    start ] */</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: fold    end   ] */</span></span></code></pre></div>
+<h3 data-number="2.3.3" id="wxmx"><span
+class="header-section-number">2.3.3</span> .wxmx</h3>
+<p>תבנית קבצים זו, המבוססת על XML, שומרת את גיליון העבודה כולו, כולל
+דברים כמו מקדם התקריב ורשימת המעקב. זוהי תבנית הקבצים המועדפת.</p>
+<h4 data-number="2.3.3.1" id="תבנית-הקבצים-wxmx"><span
+class="header-section-number">2.3.3.1</span> תבנית הקבצים wxmx</h4>
+<p>קובץ <code>wxmx</code> נראה כמו תבנית בינרית, אבל אפשר לטפל בו בכלים
+שכלולים במערכת ההפעלה שלכם. זהו קובץ zip, ואפשר לפרוס אותו בעזרת
+<code>unzip</code> (אולי צריך לשנות את שמו קודם, כדי שתוכנת הפריסה של
+מערכת ההפעלה תזהה אותו). איננו משתמשים בפונקציית הדחיסה, אלא רק באפשרות
+למזג כמה קבצים לקובץ אחד: התמונות כבר דחוסות, והשאר הוא טקסט פשוט (כנראה
+קטן בהרבה מהתמונות הגדולות שכלולות בו).</p>
+<p>הוא מכיל את הקבצים הבאים:</p>
+<ul>
+<li>‏<code>mimetype</code>: קובץ זה מכיל את סוג ה־MIME של קובצי wxMaxima:
+<code>text/x-wxmathml</code></li>
+<li>‏<code>format.txt</code>: תיאור קצר של wxMaxima ושל תבנית הקבצים
+wxmx</li>
+<li>תמונות (למשל png, ‏jpeg): גרפים מוטבעים שנוצרו בהפעלה של wxMaxima
+ותמונות שנוספו.</li>
+<li><code>attachments/</code>: files attached to the worksheet (see
+“Attached files”), each in a folder of its own, under its original
+name.</li>
+<li>‏<code>content.xml</code>: מסמך XML שמכיל את התאים השונים של המסמך
+שלכם בתבנית XML.</li>
+</ul>
+<p>לכן, אם משהו משתבש, אפשר לפרוס מסמך wxMaxima (אולי לשנות קודם את שמו
+לקובץ <code>zip</code>), לערוך שינויים בקובץ <code>content.xml</code>
+בעורך טקסט, או להחליף תמונה פגומה, לדחוס את הקבצים שוב, לשנות את שם קובץ
+ה־<code>zip</code> לקובץ <code>wxmx</code>, ולקבל קובץ <code>wxmx</code>
+מתוקן.</p>
+<h2 data-number="2.4" id="worksheets-in-version-control"><span
+class="header-section-number">2.4</span> Worksheets in version
+control</h2>
+<p>A <code>.wxmx</code> file is a zip archive, so version control
+systems like git only see that it has changed, not what.
+<em>wxMaxima</em> can show what changed in two ways:</p>
+<ul>
+<li><strong>As text.</strong>
+<code>wxmaxima --print-wxm sheet.wxmx</code> prints the worksheet as the
+text of a <code>.wxm</code> file: the contents of all cells, without
+<em>Maxima</em>’s output, the text formatting and attached files.
+<code>wxmaxima --textdiff   old.wxmx new.wxmx</code> prints the
+differences between two worksheets as a unified diff. Neither opens a
+window or starts <em>Maxima</em>, so both also work over ssh or in a
+script.</li>
+<li><strong>Side by side.</strong>
+<code>wxmxdiff old.wxmx new.wxmx</code>, or
+<code>wxmaxima --diff   old.wxmx new.wxmx</code>, opens the diff
+viewer.</li>
+</ul>
+<p>Those who prefer to keep the text in the repository instead can
+convert in both directions:
+<code>wxmaxima --export=sheet.wxm sheet.wxmx</code> writes the
+<code>.wxm</code> file, and
+<code>wxmaxima --export=sheet.wxmx sheet.wxm</code> turns a
+<code>.wxm</code> file back into a <code>.wxmx</code> file, again
+without a window or <em>Maxima</em>. That <code>.wxmx</code> file has no
+output until it is evaluated.</p>
+<p>On Windows, use <code>wxmaxima-cli</code>, which is installed next to
+<code>wxmaxima.exe</code>, for <code>--print-wxm</code> and
+<code>--textdiff</code>: a version control system doesn’t reliably
+receive what the graphical <code>wxmaxima.exe</code> prints. Give its
+full path if <em>wxMaxima</em>’s folder isn’t in your
+<code>PATH</code>.</p>
+<h3 data-number="2.4.1" id="git"><span
+class="header-section-number">2.4.1</span> git</h3>
+<p>For security reasons, git never runs a program just because a
+repository names one, so every user tells git once how to turn a
+<code>.wxmx</code> file into text:</p>
+<pre><code>git config --global diff.wxmx.textconv &quot;wxmaxima --print-wxm&quot;</code></pre>
+<p>The repository then says which files that applies to, in its
+<code>.gitattributes</code> file, which is committed along with the
+worksheets:</p>
+<pre><code>*.wxmx -text -merge diff=wxmx</code></pre>
+<p>From then on <code>git diff</code>, <code>git show</code> and
+<code>git log -p</code> show the cells of a changed worksheet as text. A
+user who hasn’t run the <code>git config</code> line still sees “Binary
+files differ”, as before. Such a diff is for reading only: it can’t be
+applied to a <code>.wxmx</code> file with <code>git apply</code>, and
+git can’t merge two changed <code>.wxmx</code> files, which is what
+<code>-merge</code> tells it.</p>
+<p>To compare worksheets side by side instead:</p>
+<pre><code>git config --global difftool.wxmxdiff.cmd &#39;wxmxdiff &quot;$LOCAL&quot; &quot;$REMOTE&quot;&#39;
+git difftool -t wxmxdiff -- &#39;*.wxmx&#39;</code></pre>
+<h3 data-number="2.4.2" id="mercurial"><span
+class="header-section-number">2.4.2</span> Mercurial</h3>
+<p>Mercurial’s <code>extdiff</code> extension, which comes with it, can
+run both. Add to your <code>~/.hgrc</code>:</p>
+<pre><code>[extensions]
+extdiff =
+
+[extdiff]
+cmd.wxmxdiff = wxmxdiff
+cmd.wxmtextdiff = wxmaxima
+opts.wxmtextdiff = --textdiff</code></pre>
+<p>Then <code>hg wxmtextdiff --per-file</code> prints what changed in
+the worksheets as text, and <code>hg wxmxdiff --per-file</code> shows
+them side by side. <code>--per-file</code> is needed when more than one
+file has changed: without it, <code>extdiff</code> hands the program two
+folders instead of two files.</p>
+<h3 data-number="2.4.3" id="tortoisesvn-and-tortoisegit"><span
+class="header-section-number">2.4.3</span> TortoiseSVN and
+TortoiseGit</h3>
+<p>On Windows, Help &gt; Use as TortoiseSVN/Git diff tool makes
+<em>wxMaxima</em> the program TortoiseSVN and TortoiseGit use for
+comparing <code>.wxmx</code> files.</p>
+<h2 data-number="2.5" id="אפשרויות-הגדרה"><span
+class="header-section-number">2.5</span> אפשרויות הגדרה</h2>
+<p>עבור כמה משתני הגדרה נפוצים, <em>wxMaxima</em> מציע שתי דרכים
+להגדרה:</p>
+<ul>
+<li>תיבת הדו־שיח של ההגדרות שלהלן מאפשרת לשנות את ערכי ברירת המחדל שלהם
+להפעלה הנוכחית ולהפעלות הבאות.</li>
+<li>בנוסף, את הערכים של רוב משתני ההגדרה אפשר לשנות להפעלה הנוכחית בלבד
+על ידי השמת ערכים חדשים בהם מתוך גיליון העבודה, כפי שמוצג להלן.</li>
+</ul>
+<figure id="img_wxMaxima_configuration_001">
+<img src="./wxMaxima_configuration_001.png" alt="הגדרות wxMaxima 1" />
+<figcaption aria-hidden="true">הגדרות wxMaxima 1</figcaption>
+</figure>
+<h3 data-number="2.5.1" id="show-labels"><span
+class="header-section-number">2.5.1</span> Show labels</h3>
+<p>The <strong>Show labels</strong> option in <strong>Edit → Configure →
+Worksheet</strong> controls the labels shown beside input and output
+lines. Maxima’s automatic labels look like <code>(%i1)</code> and
+<code>(%o1)</code>. If a command starts with a descriptive name followed
+by <code>:</code>, for example <code>expr: a*x^2+b*x+c;</code>, wxMaxima
+can show that name as a user-defined label instead.</p>
+<p>The available choices are:</p>
+<ul>
+<li><strong>Automatic labels (%i1, %o1,…):</strong> always show Maxima’s
+automatic labels.</li>
+<li><strong>User-defined labels if available:</strong> show a
+descriptive name when the input provides one and an automatic label
+otherwise.</li>
+<li><strong>Only user-defined labels:</strong> show labels derived from
+input variable names, not automatic labels.</li>
+<li><strong>Never:</strong> hide input and output labels.</li>
+</ul>
+<p>To restore the standard Maxima worksheet prompts after using
+user-defined labels, select <strong>Automatic labels (%i1,
+%o1,…)</strong>.</p>
+<h3 data-number="2.5.2" id="קצב-פריימים-ברירת-מחדל-להנפשות"><span
+class="header-section-number">2.5.2</span> קצב פריימים ברירת מחדל
+להנפשות</h3>
+<p>קצב הפריימים שמשמש להנפשות חדשות שמור במשתנה
+<code>wxanimate_framerate</code>. את הערך ההתחלתי שיהיה במשתנה זה
+בגיליון עבודה חדש אפשר לשנות בתיבת הדו־שיח של ההגדרות.</p>
+<h3 data-number="2.5.3"
+id="גודל-גרף-ברירת-מחדל-להפעלות-חדשות-של-maxima"><span
+class="header-section-number">2.5.3</span> גודל גרף ברירת מחדל להפעלות
+חדשות של <em>maxima</em></h3>
+<p>אחרי ההפעלה הבאה, גרפים שמוטבעים בגיליון העבודה ייווצרו בגודל זה, אם
+הערך של <code>wxplot_size</code> אינו משתנה על ידי <em>maxima</em>.</p>
+<p>כדי לקבוע את הגודל של גרף בודד בלבד, אפשר להשתמש בכתיב הבא, שקובע ערך
+של משתנה לפקודה אחת בלבד:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>   <span class="cn">explicit</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>^<span class="dv">2</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>   )</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>), <span class="cn">wxplot_size</span>=[<span class="dv">480</span>,<span class="dv">480</span>]$</span></code></pre></div>
+<h3 data-number="2.5.4" id="התאמת-סוגריים-בשדות-טקסט"><span
+class="header-section-number">2.5.4</span> התאמת סוגריים בשדות טקסט</h3>
+<p>אפשרות זו מפעילה שני דברים:</p>
+<ul>
+<li>אם מקלידים סוגר פותח, סוגר מרובע או מירכאות כפולות,
+<em>wxMaxima</em> יוסיף אחריו את הסוגר או המירכאות הסוגרים.</li>
+<li>In a code cell a comment opened by <code>/*</code> is closed by an
+inserted <code>*/</code>. Typing <code>*/</code> in front of it moves
+the cursor past it instead.</li>
+<li>אם יש טקסט מסומן כשלוחצים על אחד מהמקשים האלה, הטקסט המסומן יוכנס
+בין שני הסימנים התואמים.</li>
+</ul>
+<h3 data-number="2.5.5" id="לא-לשמור-את-גיליון-העבודה-אוטומטית"><span
+class="header-section-number">2.5.5</span> לא לשמור את גיליון העבודה
+אוטומטית</h3>
+<p>אם אפשרות זו מופעלת, הקובץ שבו נמצא גיליון העבודה יידרס רק לבקשת
+המשתמש. עם זאת, במקרה של קריסה, הפסקת חשמל וכדומה, עדיין יהיה זמין עותק
+גיבוי עדכני בתיקייה הזמנית.</p>
+<p>אם אפשרות זו אינה מופעלת, <em>wxMaxima</em> מתנהג יותר כמו אפליקציה
+מודרנית לטלפון נייד:</p>
+<ul>
+<li>קבצים נשמרים אוטומטית ביציאה</li>
+<li>והקובץ יישמר אוטומטית כל 3 דקות.</li>
+</ul>
+<h3 data-number="2.5.6" id="arranging-the-toolbar"><span
+class="header-section-number">2.5.6</span> Arranging the toolbar</h3>
+<p>The toolbar is made of sections, like the “Open” and “Save” buttons,
+the evaluation buttons or the drop-down list that sets the type of a
+cell. The “Toolbar” tab of the configuration dialog lists them in the
+order the toolbar shows them in: drag a section to another place, or
+select it and press “Up” or “Down”, to move it, and uncheck it to hide
+it. The flexible space pushes every section after it to the right edge
+of the window. “Default order” restores the original arrangement.
+Sections can also be shown or hidden by right-clicking the toolbar.</p>
+<h3 data-number="2.5.7" id="page-settings-and-the-page-view"><span
+class="header-section-number">2.5.7</span> Page settings and the page
+view</h3>
+<p>The “Page settings” tab of the configuration dialog sets the paper
+the worksheet is printed and exported to PDF on: its size and
+orientation, the margins (in millimetres) and the print scale, which
+makes everything on paper bigger or smaller. Its “Default” tab is what
+every document is printed with; its “This document” tab, which
+<strong>Edit → Page Settings…</strong> opens on its own, can give the
+current document settings of its own instead. These are saved in the
+document’s <code>.wxmx</code> file, so the document is printed on the
+same paper wherever it is opened (a <code>.wxm</code> file doesn’t keep
+them).</p>
+<p><strong>View → Page View</strong> shows the worksheet the way it will
+be printed: it becomes as wide as the printable part of the page, so
+lines break where they will on paper, a matrix too large for the page is
+shrunk or split as it will be when printed, images get the size they
+will have on paper, and a dashed line marks where each page ends. The
+page view can be switched on and off at any time; it stays on for the
+next window opened.</p>
+<h3 data-number="2.5.8" id="היכן-נשמרות-ההגדרות"><span
+class="header-section-number">2.5.8</span> היכן נשמרות ההגדרות?</h3>
+<p>אם אתם משתמשים ב־Unix/Linux, מידע ההגדרות יישמר בקובץ
+<code>.wxMaxima</code> בתיקיית הבית שלכם (אם אתם משתמשים ב־wxWidgets
+&lt; 3.1.1), או ב־<code>.config/wxMaxima.conf</code> ((תקן XDG) אם
+משתמשים ב־wxWidgets &gt;= 3.1.1). את גרסת wxWidgets אפשר לברר בפקודה
+<code>wxbuild_info();</code> או דרך אפשרות התפריט עזרה-&gt;אודות. ‏<a
+href="https://www.wxwidgets.org/">wxWidgets</a> היא ספריית הממשק הגרפי
+חוצת הפלטפורמות שעליה מבוסס <em>wxMaxima</em> (ומכאן ה־<code>wx</code>
+שבשם). (מכיוון ששם הקובץ מתחיל בנקודה, <code>.wxMaxima</code> או
+<code>.config</code> יהיו מוסתרים.)</p>
+<p>אם אתם משתמשים ב־Windows, ההגדרות יאוחסנו ברישום (Registry). את
+הרשומות של <em>wxMaxima</em> תמצאו במיקום הבא ברישום:
+<code>HKEY_CURRENT_USER\Software\wxMaxima</code></p>
+<hr />
+<h1 data-number="3" id="הרחבות-לmaxima"><span
+class="header-section-number">3</span> הרחבות ל־<em>Maxima</em></h1>
+<p>‏<em>WxMaxima</em> הוא בעיקר ממשק משתמש גרפי עבור <em>Maxima</em>.
+ככזה, מטרתו העיקרית היא להעביר פקודות אל <em>Maxima</em> ולדווח על
+תוצאות הביצוע שלהן. אולם במקרים מסוימים <em>wxMaxima</em> מוסיף
+פונקציונליות ל־<em>Maxima</em>. כבר הוזכרה היכולת של <em>WxMaxima</em>
+להפיק דוחות על ידי ייצוא התוכן של גיליון העבודה לקובצי HTML ו־LaTeX.
+סעיף זה סוקר כמה דרכים שבהן <em>wxMaxima</em> משפר את שילוב הגרפיקה
+בהפעלה.</p>
+<h2 data-number="3.1" id="משתנים-עם-כתב-תחתי"><span
+class="header-section-number">3.1</span> משתנים עם כתב תחתי</h2>
+<div id="wxsubscripts">
+
+</div>
+<p>‏<code>wxsubscripts</code> קובע אם (ואיך) <em>wxMaxima</em> יציג חלקים
+משמות המשתנים אוטומטית בכתב תחתי:</p>
+<p>אם ערכו <code>false</code>, התכונה כבויה, ו־wxMaxima לא יציג בכתב
+תחתי את מה שבא אחרי קו תחתון בשמות משתנים.</p>
+<p>אם הוא מוגדר ל־<code>'all</code>, כל מה שבא אחרי קו תחתון יוצג בכתב
+תחתי.</p>
+<p>אם הוא מוגדר ל־<code>true</code>, שמות משתנים בתבנית <code>x_y</code>
+מוצגים עם כתב תחתי אם</p>
+<ul>
+<li>‏<code>x</code> או <code>y</code> הוא אות בודדת, או</li>
+<li>‏<code>y</code> הוא מספר שלם (שיכול להכיל יותר מתו אחד).</li>
+</ul>
+<figure id="img_wxsubscripts">
+<img src="./wxsubscripts.png"
+alt="איך משתנים מוצגים אוטומטית בכתב תחתי בעזרת wxsubscripts" />
+<figcaption aria-hidden="true">איך משתנים מוצגים אוטומטית בכתב תחתי
+בעזרת wxsubscripts</figcaption>
+</figure>
+<div id="wxdeclare_subscripted">
+
+</div>
+<p>A variable the rules above don’t cover can still be declared as “to
+be subscripted” using the command
+<code>wxdeclare_subscripted(variable_name);</code> or
+<code>wxdeclare_subscripted([variable_name1,variable_name2,...]);</code>
+Declaring a variable as subscripted can be reverted using the following
+command: <code>wxdeclare_subscripted(variable_name,false);</code>, which
+also keeps a variable the rules above do cover from being
+subscripted.</p>
+<div id="wxdeclare_subscript">
+
+</div>
+<p><code>wxdeclare_subscript(text_snippet);</code> or
+<code>wxdeclare_subscript([text_snippet1,text_snippet2,...]);</code>
+instead declares a text snippet: every variable whose name ends in an
+underscore followed by that snippet is subscripted, however long the two
+parts are.</p>
+<p>אפשר להשתמש בתפריט “תצוגה-&gt;Autosubscript” כדי לקבוע ערכים אלה.</p>
+<h2 data-number="3.2" id="משוב-למשתמש-בשורת-המצב"><span
+class="header-section-number">3.2</span> משוב למשתמש בשורת המצב</h2>
+<div id="wxstatusbar">
+
+</div>
+<p>פקודות שרצות זמן רב יכולות לתת למשתמש משוב בשורת המצב. משוב זה מוחלף
+בכל משוב חדש שמוצב שם (כך שאפשר להשתמש בו כמחוון התקדמות), והוא נמחק
+ברגע שהפקודה הנוכחית שנשלחה אל <em>Maxima</em> מסתיימת. בטוח להשתמש
+ב־<code>wxstatusbar()</code> גם בספריות שעשויות לשמש עם <em>Maxima</em>
+לבדה (בלי <em>wxMaxima</em>): אם <em>wxMaxima</em> אינו קיים, הפקודה
+<code>wxstatusbar()</code> פשוט תישאר בלי הערכה.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* ספר למשתמש כמה התקדמנו */</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wxstatusbar</span>(<span class="fu">concat</span>(<span class="st">&quot;Pass &quot;</span>,<span class="cn">i</span>)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* (sleep n) היא פונקציה של Lisp שאפשר להשתמש בה */</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* עם התו &quot;?&quot; לפניה. היא משהה את */</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* ביצוע התוכנית (כאן: ל־3 שניות) */</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<h2 data-number="3.3" id="ייצוא-גיליון-העבודה-מתוך-maxima"><span
+class="header-section-number">3.3</span> ייצוא גיליון העבודה מתוך
+Maxima</h2>
+<div id="wxworksheettohtml">
+
+</div>
+<p>הפקודה <code>wxworksheettohtml()</code> מייצאת את גיליון העבודה
+הנוכחי לקובץ HTML מתוך הפעלה רצה של <em>Maxima</em>, וזה נוח לייצוא מתוך
+סקריפט או באצווה. כמו <code>wxstatusbar()</code>, בטוח להשתמש בה בקוד
+שעשוי לרוץ גם ב־<em>Maxima</em> לבדה (במסוף): אם <em>wxMaxima</em> אינו
+קיים, הפקודה פשוט נשארת בלי הערכה.</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>)$</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>, <span class="cn">flavor</span>=<span class="st">&quot;svg&quot;</span>, <span class="cn">wxmx</span>=<span class="kw">true</span>)$</span></code></pre></div>
+<p>שם קובץ יחסי מתפרש ביחס לתיקיית העבודה של <em>Maxima</em>. אפשרויות
+מילות המפתח האופציונליות הן:</p>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 44%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>אפשרות</th>
+<th>ערכים</th>
+<th>משמעות</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flavor</code></td>
+<td><code>mathml</code> (ברירת מחדל), <code>mathjax</code>,
+<code>svg</code>, <code>bitmap</code></td>
+<td>איך המשוואות מוצגות בדף המיוצא</td>
+</tr>
+<tr class="even">
+<td><code>wxmx</code></td>
+<td><code>false</code> (ברירת מחדל), <code>true</code></td>
+<td>הטמעת עותק <code>.wxmx</code> של ההפעלה שאפשר להוריד</td>
+</tr>
+</tbody>
+</table>
+<p>The images and the <code>.wxmx</code> copy are written into a folder
+named after the HTML file, with <code>_htmlimg</code> appended. If
+“Embed images into the .html file” is checked in the Export tab of the
+configuration dialog, they are embedded into the HTML file instead, so
+it can be mailed as a single file. Animations are written as animated
+PNGs, which every current web browser plays.</p>
+<p>ערכי <code>flavor</code> תואמים לתבניות המשוואות שמציעה תיבת הדו־שיח
+הגרפית <strong>File → Export</strong>: ‏<code>mathml</code> מפיק דף עצמאי
+שאינו צריך חיבור לאינטרנט, <code>mathjax</code> מוסיף חלופת MathJaX
+לדפדפנים שעדיין חסרה בהם תמיכה ב־MathML,
+ו־<code>svg</code>/<code>bitmap</code> מציגים כל משוואה כתמונה.</p>
+<div id="wxworksheettotex">
+
+</div>
+<p>הפקודה המשלימה <code>wxworksheettotex()</code> מייצאת לקובץ LaTeX
+‏(<code>.tex</code>) באותו אופן:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>)$</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>, <span class="cn">documentclass</span>=<span class="st">&quot;report&quot;</span>, <span class="cn">documentclassoptions</span>=<span class="st">&quot;12pt,a4paper&quot;</span>)$</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>אפשרות</th>
+<th>משמעות</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>documentclass</code></td>
+<td>דורס את <code>\documentclass</code> של LaTeX (למשל
+<code>"article"</code>, <code>"report"</code>)</td>
+</tr>
+<tr class="even">
+<td><code>documentclassoptions</code></td>
+<td>דורס את האפשרויות שלו (למשל <code>"12pt,a4paper"</code>)</td>
+</tr>
+</tbody>
+</table>
+<div id="wxworksheettopdf">
+
+</div>
+<p><code>wxworksheettopdf()</code> exports the worksheet to a PDF file,
+as <strong>File → Export</strong> does when a <code>.pdf</code> file is
+chosen:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>)$</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>, <span class="cn">language</span>=<span class="st">&quot;de&quot;</span>, <span class="cn">paper</span>=<span class="st">&quot;letter&quot;</span>, <span class="cn">landscape</span>=<span class="kw">true</span>)$</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 88%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>option</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>title</code></td>
+<td>the document title PDF viewers show (default: the worksheet’s title
+cell, or the file name)</td>
+</tr>
+<tr class="even">
+<td><code>language</code></td>
+<td>the document’s language, e.g. <code>"en"</code> or
+<code>"de-AT"</code> (default: the language of <em>wxMaxima</em>’s
+menus)</td>
+</tr>
+<tr class="odd">
+<td><code>paper</code></td>
+<td><code>a4</code>, <code>a3</code>, <code>a5</code>,
+<code>letter</code> or <code>legal</code> (default: the paper of the
+page settings)</td>
+</tr>
+<tr class="even">
+<td><code>landscape</code></td>
+<td><code>false</code>, <code>true</code> (default: the orientation of
+the page settings)</td>
+</tr>
+</tbody>
+</table>
+<p>The PDF looks like a printout, on the paper, with the margins and the
+print scale, of the document’s page settings (see “Page settings and the
+page view”). Unlike a printout to a PDF printer, it keeps the text as
+text, in the worksheet’s fonts, all of which are embedded in the file;
+characters that the worksheet’s fonts lack, Greek letters and
+mathematical symbols for example, are taken from another installed font
+that has them. The PDF is also <em>tagged</em>: screen readers and other
+assistive technology can tell headings, text, code and formulas apart
+and read them in the right order. Each formula carries <em>Maxima</em>’s
+linear notation of it as its spoken description and its MathML, which
+screen readers that understand MathML present as a formula, and each
+plot the command that created it. Screen readers need to know the
+document’s language to pronounce it, which is what the
+<code>language</code> option is for.</p>
+<div id="wxoutputtofile">
+
+</div>
+<p><code>wxoutputtofile()</code> writes the output of the cell it runs
+in into a file, as <strong>Edit → Save Selection to Image</strong> does
+with a selection. It is how to make a picture of a formula or a plot
+from within the worksheet, for a paper or a presentation, in a format
+<em>Maxima</em> itself can’t produce:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">integrate</span>(<span class="dv">1</span>/(<span class="dv">1</span>+<span class="cn">x</span>^<span class="dv">3</span>), <span class="cn">x</span>);</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.svg&quot;</span>)$</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(<span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>), <span class="cn">x</span>, <span class="dv">0</span>, <span class="dv">2</span>*<span class="va">%pi</span>))$</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;sine.pdf&quot;</span>)$</span></code></pre></div>
+<p>The file holds everything the cell has output before the command ran,
+labels included: a result that ends in <code>$</code> isn’t shown and so
+isn’t written, either. The file name’s extension decides the format:
+<code>.png</code>, <code>.jpg</code>, <code>.bmp</code> and
+<code>.xpm</code> are bitmaps, <code>.svg</code> and, on Windows,
+<code>.emf</code> are scalable vector graphics, and <code>.pdf</code> is
+a PDF with a page as big as the output, whose fonts are embedded. A
+relative file name is interpreted relative to <em>Maxima</em>’s working
+directory, and a file that already exists is overwritten. The output is
+drawn in the light colours whatever the worksheet looks like, as when
+copying it. The optional <code>scale</code> option makes a bitmap or SVG
+bigger or smaller:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.png&quot;</span>, <span class="cn">scale</span>=<span class="dv">3</span>)$</span></code></pre></div>
+<p>Without it, bitmaps get the bitmap scale set in the Export tab of the
+configuration dialog.</p>
+<p><code>showlabels=false</code> leaves out the labels such as
+<code>(%o1)</code>, so that the file shows only the results, each still
+starting a line of its own:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.svg&quot;</span>, <span class="cn">showlabels</span>=<span class="kw">false</span>)$</span></code></pre></div>
+<p><code>width</code> gives the width in pixels instead of a scale,
+which is easier when a web page or a document has room for a picture of
+a particular size. The height follows from the output. A bitmap is laid
+out for the size and then resampled by the last few pixels, so that it
+is exactly that wide; an SVG declares that width (at 96 pixels per inch,
+as web browsers count them) and stays scalable. EMF and PDF files ignore
+<code>width</code> and <code>scale</code>: a PDF is as big as the output
+on paper.</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.png&quot;</span>, <span class="cn">width</span>=<span class="dv">800</span>)$</span></code></pre></div>
+<p>The other formats the <strong>Copy as</strong> entries of the
+right-click menu offer can be written, too, as what that entry would
+copy:</p>
+<ul>
+<li><code>.tex</code>: LaTeX, each result an equation of its own between
+<code>\[</code> and <code>\]</code>, ready for
+<code>\input{}</code>;</li>
+<li><code>.typ</code>: Typst;</li>
+<li><code>.txt</code>: plain text, as <em>Maxima</em> would read it
+back;</li>
+<li><code>.m</code>: Octave or Matlab code;</li>
+<li><code>.csv</code>: the values of a matrix, for a spreadsheet. The
+output has to contain exactly one matrix, and its labels don’t go into
+the file;</li>
+<li><code>.mml</code>: MathML;</li>
+<li><code>.rtf</code>: RTF, which word processors open with the maths as
+equations;</li>
+<li><code>.html</code> or <code>.htm</code>: a web page that contains
+its pictures, so it works on its own;</li>
+<li><code>.gif</code>: an animated GIF of an animation, made for example
+with <code>with_slider_draw()</code>. The output has to contain exactly
+one animation.</li>
+</ul>
+<p>Text files are written as UTF-8.</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>([<span class="dv">1</span>,<span class="dv">2</span>],[<span class="dv">3</span>,<span class="dv">4</span>]);</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;matrix.csv&quot;</span>)$</span></code></pre></div>
+<h2 data-number="3.4" id="גרפים"><span
+class="header-section-number">3.4</span> גרפים</h2>
+<p>שרטוט גרפים (שקשור ביסודו לגרפיקה) הוא תחום שבו ממשק משתמש גרפי יצטרך
+לספק כמה הרחבות לתוכנה המקורית.</p>
+<h3 data-number="3.4.1" id="הטמעת-גרף-בגיליון-העבודה"><span
+class="header-section-number">3.4.1</span> הטמעת גרף בגיליון העבודה</h3>
+<div id="wxplot2d">
+
+</div>
+<div id="wxplot3d">
+
+</div>
+<div id="wximplicit_plot">
+
+</div>
+<div id="wxcontour_plot">
+
+</div>
+<p>בדרך כלל <em>Maxima</em> מורה לתוכנה החיצונית <em>Gnuplot</em> לפתוח
+חלון נפרד לכל תרשים שהיא יוצרת. מכיוון שלעיתים קרובות נוח יותר להטמיע את
+הגרפים בגיליון העבודה, <em>wxMaxima</em> מספק סדרה משלו של פונקציות
+גרפים, שאינן שונות מפונקציות <em>maxima</em> המתאימות אלא בשמן: לכולן יש
+התחילית “wx”.</p>
+<p>לפונקציות הגרפים הבאות יש מקבילות עם wx:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>פונקציית גרף של wxMaxima</th>
+<th>פונקציית גרף של Maxima</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>wxplot2d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#plot2d">plot2d</a></td>
+</tr>
+<tr class="even">
+<td><code>wxplot3d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#plot3d">plot3d</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxdraw2d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#draw2d">draw2d</a></td>
+</tr>
+<tr class="even">
+<td><code>wxdraw3d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#draw3d">draw2d</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxdraw()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#draw">draw</a></td>
+</tr>
+<tr class="even">
+<td><code>wximplicit_plot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#implicit_plot">implicit_plot</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxhistogram()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#histogram">histogram</a></td>
+</tr>
+<tr class="even">
+<td><code>wxscatterplot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#scatterplot">scatterplot</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxbarsplot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#barsplot">barsplot</a></td>
+</tr>
+<tr class="even">
+<td><code>wxpiechart()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#piechart">piechart</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxboxplot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#boxplot">boxplot</a></td>
+</tr>
+</tbody>
+</table>
+<p>אם Maxima (במסוף) קוראת קובץ <code>wxm</code>, היא מתעלמת מהפונקציות
+האלה (ומדפיסה אותן כפלט, כמו פונקציות לא מוכרות אחרות ב־Maxima).</p>
+<p>אם נתקלתם בבעיה באחת מהפונקציות האלה, בדקו אם הבעיה קיימת גם בפונקציה
+של Maxima (למשל, אם קיבלתם שגיאה עם <code>wxplot2d()</code>, בדקו את
+אותו גרף בפקודה <code>plot2d()</code> של Maxima (שפותחת את הגרף בחלון
+נפרד)). אם הבעיה אינה נעלמת, סביר מאוד שזו בעיה של Maxima ויש לדווח עליה
+ב<a href="https://sourceforge.net/p/maxima/bugs/">מעקב הבאגים של
+Maxima</a>. או אולי זו בעיה של Gnuplot.</p>
+<h3 data-number="3.4.2" id="הגדלה-או-הקטנה-של-גרפים-מוטבעים"><span
+class="header-section-number">3.4.2</span> הגדלה או הקטנה של גרפים
+מוטבעים</h3>
+<div id="wxplot_size">
+
+</div>
+<p>כפי שצוין לעיל, תיבת הדו־שיח של ההגדרות מאפשרת לשנות את גודל ברירת
+המחדל של הגרפים שנוצרים, וכך לקבוע את הערך ההתחלתי של
+<code>wxplot_size</code>. פונקציות הגרפים של <em>wxMaxima</em> מתחשבות
+במשתנה זה, שקובע את גודל הגרף בפיקסלים. תמיד אפשר לשאול על ערכו או
+להשתמש בו כדי לקבוע את גודל הגרפים הבאים:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot_size</span>:[<span class="dv">1200</span>,<span class="dv">800</span>]$</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>אם צריך לשנות את הגודל של גרף אחד בלבד, <em>Maxima</em> מספקת דרך
+תקנית לשנות מאפיין רק עבור התא הנוכחי. בשימוש זה ההגדרה
+<code>wxplot_size = [value1, value2]</code> מצורפת לפקודה
+<code>wxdraw2d( )</code>, ואינה חלק מהפקודה <code>wxdraw2d</code>.</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">800</span>]$</span></code></pre></div>
+<p>קביעת הגודל של גרף מוטבע בעזרת <code>wxplot_size</code> עובדת עבור
+גרפים מוטבעים שנוצרים למשל בפקודות <code>wxplot</code>,
+<code>wxdraw</code>, <code>wxcontour_plot</code>
+ו־<code>wximplicit_plot</code>, ועבור הנפשות מוטבעות שנוצרות בפקודות
+<code>with_slider_draw</code> ו־<code>wxanimate</code>.</p>
+<div id="wxplot_scale">
+
+</div>
+<p><code>wxplot_size</code> tells <em>Gnuplot</em> how many pixels to
+draw. If a plot is wider than the window, <em>wxMaxima</em> shrinks it
+until it fits. If one specific plot is meant to be shown larger, even if
+that means it no longer fits on the screen, or smaller than that, the
+variable <code>wxplot_scale</code> (default: <code>1</code>) tells
+<em>wxMaxima</em> to show it that many times as large as it would
+otherwise:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_scale</span>=<span class="dv">2</span>$</span></code></pre></div>
+<p>Unlike a bigger <code>wxplot_size</code>, which makes the text and
+lines of a plot smaller in relation to the plot,
+<code>wxplot_scale</code> makes everything larger, the text included.
+The factor is stored in the worksheet with the plot, so it survives
+saving and re-opening the file. It is respected by the same commands as
+<code>wxplot_size</code>. If <em>wxMaxima</em> shows plots as scalable
+vector graphics (see “Create scalable plots” in the configuration
+dialog) they stay sharp at any scale; a bitmap plot gets blurry if it is
+enlarged a lot.</p>
+<p>A plot that should be wide but not high, for example a waveform, is
+better made with <code>wxplot_size</code>: a wider
+<code>wxplot_size</code> gives more room for the data, at the same
+height and with text of the same size. As such a plot would normally be
+shrunk to fit into the window, which makes its text tiny again,
+<code>wxplot_scale='native</code> tells <em>wxMaxima</em> to show it at
+exactly the size <code>wxplot_size</code> asks for, even if that is
+wider than the window:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">10</span>*<span class="cn">x</span>)*<span class="fu">exp</span>(-<span class="cn">x</span>/<span class="dv">3</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">300</span>],<span class="cn">wxplot_scale</span>=<span class="do">&#39;</span><span class="cn">native</span>$</span></code></pre></div>
+<h3 data-number="3.4.3" id="looking-at-a-plot-at-full-screen-size"><span
+class="header-section-number">3.4.3</span> Looking at a plot at full
+screen size</h3>
+<p>Double-clicking a plot – or any other image, or an animation – opens
+it in a window of its own that shows nothing but the plot, as large as
+the window allows, without the worksheet, its sidebars or toolbars;
+right-clicking it offers the same as “Show Enlarged”. Resizing the
+window resizes the plot, keeping its proportions. The buttons above the
+plot choose how it fills the window: <em>Fit window</em> (<em>F</em>)
+shows all of it, <em>Fit width</em> (<em>W</em>) makes it as wide as the
+window, to be scrolled up and down, and <em>Fit height</em> (<em>H</em>)
+as tall as the window, to be scrolled sideways – which is what a plot
+much wider than high, like a long time series, needs; there the mouse
+wheel scrolls sideways, too. The status bar says how much the plot is
+enlarged. Enlarging a plot cannot show more than was computed: a curve
+consists of the points Maxima computed it at, which <code>nticks</code>
+and <code>adapt_depth</code> (for surfaces <code>grid</code>, or
+<code>xu_grid</code> and <code>yv_grid</code> with <code>draw</code>)
+decide, so a curve that looks jagged when enlarged needs to be plotted
+again with a larger value; the status bar says so when the plot is
+enlarged noticeably. <em>F11</em> or a double-click into that window
+switch it to full screen and back; <em>Escape</em> leaves full screen,
+and pressed again closes the window. If <em>wxMaxima</em> shows plots as
+scalable vector graphics (see “Create scalable plots” in the
+configuration dialog) the plot is drawn anew at every size, so it stays
+sharp even at full screen; a bitmap plot is enlarged, which gets blurry.
+The window shows a copy of the plot – for an animation, of the frame
+that was shown when it was opened –, so it is unaffected when the plot
+is re-evaluated or deleted, and several such windows can be open at
+once.</p>
+<h3 data-number="3.4.4" id="גרפים-באיכות-טובה-יותר"><span
+class="header-section-number">3.4.4</span> גרפים באיכות טובה יותר</h3>
+<p>נראה ש־<em>Gnuplot</em> אינו מספק דרך ניידת לקבוע אם הוא תומך בפלט
+מפת הסיביות האיכותי שמספקת הספרייה Cairo. במערכות שבהן <em>Gnuplot</em>
+הודר לשימוש בספרייה זו, האפשרות pngCairo בתפריט ההגדרות (שאפשר לעקוף
+בעזרת המשתנה <code>wxplot_pngcairo</code>) מפעילה תמיכה בהחלקת קצוות
+(antialiasing) ובסגנונות קו נוספים. אם <code>wxplot_pngCairo</code>
+מוגדר בלי ש־<em>Gnuplot</em> תומך בכך, התוצאה תהיה הודעות שגיאה במקום
+גרפיקה.</p>
+<h3 data-number="3.4.5"
+id="פתיחת-גרפים-מוטבעים-בחלונות-gnuplot-אינטראקטיביים"><span
+class="header-section-number">3.4.5</span> פתיחת גרפים מוטבעים בחלונות
+<em>Gnuplot</em> אינטראקטיביים</h3>
+<p>אם גרף נוצר בפקודות מסוג <code>wxdraw</code> (תכונה זו אינה תומכת
+ב־<code>wxplot2d</code> וב־<code>wxplot3d</code>) וגודל הקובץ של פרויקט
+<em>Gnuplot</em> שמאחוריו אינו גדול מדי, <em>wxMaxima</em> מציע תפריט
+לחיצה ימנית שמאפשר לפתוח את הגרף בחלון <em>Gnuplot</em> אינטראקטיבי.</p>
+<h3 data-number="3.4.6"
+id="פתיחת-מסוף-הפקודות-של-gnuplot-בחלונות-plot"><span
+class="header-section-number">3.4.6</span> פתיחת מסוף הפקודות של Gnuplot
+בחלונות <code>plot</code></h3>
+<p>ב־MS Windows יש שתי תוכנות Gnuplot: ‏<code>gnuplot.exe</code>
+ו־<code>wgnuplot.exe</code>. אפשר לקבוע בתפריט ההגדרות באיזו פקודה
+להשתמש. ‏<code>wgnuplot.exe</code> מציע אפשרות לפתוח חלון מסוף שבו אפשר
+להקליד פקודות <em>gnuplot</em>, ו־<code>gnuplot.exe</code> אינו מציע
+אפשרות זו. לצערנו, <code>wgnuplot.exe</code> גורם ל־<em>Gnuplot</em>
+“לגנוב” את מיקוד המקלדת לזמן קצר בכל פעם שמוכן גרף.</p>
+<h3 data-number="3.4.7"
+id="embedding-animations-into-the-spreadsheet"><span
+class="header-section-number">3.4.7</span> הטמעת הנפשות בגיליון
+העבודה</h3>
+<p>בתרשימים תלת־ממדיים לעיתים קרובות קשה לקרוא נתונים כמותיים. חלופה
+מעשית יכולה להיות לקשר את הפרמטר השלישי לגלגלת העכבר. הפקודה
+<code>with_slider_draw</code> היא גרסה של <code>wxdraw2d</code> שמכינה
+כמה גרפים ומאפשרת לעבור ביניהם בהזזת המחוון שבראש המסך.
+‏<em>WxMaxima</em> מאפשר לייצא הנפשה זו כקובץ gif מונפש.</p>
+<p>Right-clicking an animation and choosing “Save Animation…” saves it
+either as an animated PNG (APNG) or as an animated GIF, chosen by the
+file type in the dialog. An animated PNG keeps every colour and partial
+transparency, while a GIF is limited to 256 colours; every current web
+browser plays both. A program that doesn’t know animated PNGs shows the
+frame the animation currently displays.</p>
+<p>שני הארגומנטים הראשונים של <code>with_slider_draw</code> הם שם המשתנה
+שערכו משתנה מגרף לגרף, ורשימה של ערכי משתנה זה. הארגומנטים שאחריהם הם
+הארגומנטים הרגילים של <code>wxdraw2d</code>:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">10</span>],</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>,<span class="st">&quot;Hz&quot;</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">2</span>*<span class="va">%pi</span>*<span class="cn">f</span>*<span class="cn">x</span>),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">1</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    ),<span class="cn">grid</span>=<span class="kw">true</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>אותה פונקציונליות לגרפים תלת־ממדיים זמינה בשם
+<code>with_slider_draw3d</code>, שמאפשרת לסובב גרפים תלת־ממדיים:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    α,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">360</span>,<span class="dv">3</span>),</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,α],</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="fu">sin</span>(<span class="cn">y</span>),</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,-π,π,</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,-π,π</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>אם הצורה הכללית של הגרף היא העיקר, ייתכן שיספיק להזיז את הגרף מעט כדי
+שהאופי התלת־ממדי שלו יהיה מובן אינטואיטיבית:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">t</span>,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="fl">.05</span>*π),</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,<span class="dv">30+5</span>*<span class="fu">sin</span>(<span class="cn">t</span>)],</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="cn">y</span>^<span class="dv">2</span>,</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π,</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p><code>with_slider_draw</code> and <code>with_slider_draw3d</code>
+make each frame out of a single 2D or 3D scene.
+<code>with_slider_draw_bare</code> instead hands the arguments that
+follow the variable and its values to a plain <code>draw</code> command.
+Each frame can therefore consist of several <code>gr2d</code> and
+<code>gr3d</code> scenes, and <code>draw</code>’s global options like
+<code>columns</code> or <code>dimensions</code> can be used as well:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw_bare</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>],</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">columns</span>=<span class="dv">2</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr2d</span>(</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr3d</span>(</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>)*<span class="fu">cos</span>(<span class="cn">y</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="cn">y</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>Like <code>with_slider_draw</code>,
+<code>with_slider_draw_bare</code> accepts
+<code>file_name="name"</code>, which saves the animation as
+<code>name.gif</code> in Maxima’s working directory. As
+<code>draw</code> cannot turn a frame of several scenes into a single
+frame of a gif, wxMaxima assembles that gif from the frames it shows,
+and the animation is still shown in the worksheet. The gif file is only
+written when the command is evaluated in wxMaxima.</p>
+<div id="with_slider">
+
+</div>
+<div id="wxanimate">
+
+</div>
+<p>למי שמכיר את <code>plot</code> יותר מאשר את <code>draw</code>, יש
+סדרה שנייה של פונקציות:</p>
+<ul>
+<li>‏<code>with_slider</code> ו־</li>
+<li>‏<code>wxanimate</code>.</li>
+</ul>
+<div id="wxanimate_framerate">
+
+</div>
+<p>בדרך כלל ההנפשות מוצגות או מיוצאות בקצב הפריימים שנבחר בהגדרות של
+<em>wxMaxima</em>. כדי לקבוע את המהירות שבה מוצגת הנפשה מסוימת, אפשר
+להשתמש במשתנה <code>wxanimate_framerate</code>:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate</span>(<span class="cn">a</span>, <span class="dv">10</span>,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>), [<span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span>]), <span class="cn">wxanimate_framerate</span>=<span class="dv">6</span>$</span></code></pre></div>
+<p>פונקציות ההנפשה משתמשות בפקודה <code>makelist</code> של
+<em>Maxima</em>, ולכן שותפות למלכודת שלה: ערך משתנה המחוון מוצב בביטוי
+רק אם המשתנה מופיע בו ישירות. לכן הדוגמה הבאה תיכשל:</p>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">a</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">a</span>)),</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="cn">f</span>,<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span>)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>אם מבקשים במפורש מ־<em>Maxima</em> להציב את ערך המחוון, הגרף עובד
+היטב:</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">b</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">b</span>)),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">subst</span>(<span class="cn">a</span>=<span class="cn">b</span>,<span class="cn">f</span>),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<h3 data-number="3.4.8" id="פתיחת-כמה-גרפים-בחלונות-בוזמניים"><span
+class="header-section-number">3.4.8</span> פתיחת כמה גרפים בחלונות
+בו־זמניים</h3>
+<p>אף ש־<em>wxMaxima</em> אינו מספק אותה, תכונה זו של <em>Maxima</em>
+(במערכות שתומכות בה) שימושית לפעמים. הדוגמה הבאה לקוחה מהודעה של Mario
+Rodriguez לרשימת הדיוור של <em>Maxima</em>:</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="fu">draw</span>);</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* פרבולה בחלון מס&#39; 1 */</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">1</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* פרבולה בחלון מס&#39; 2 */</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">2</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* פרבולואיד בחלון מס&#39; 3 */</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="fu">draw3d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">3</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>+<span class="cn">y</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>,<span class="cn">y</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span></code></pre></div>
+<p>אפשר גם לשרטט כמה גרפים באותו חלון (אותו דבר אפשרי ב־Maxima של שורת
+הפקודה עם הפקודה הסטנדרטית <code>draw()</code>):</p>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;sin (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>)),</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;cos (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">cos</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>))</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<h3 data-number="3.4.9" id="חלונית-הצד-plot-using-draw"><span
+class="header-section-number">3.4.9</span> חלונית הצד “Plot using
+draw”</h3>
+<p>חלונית הצד “Plot using draw” מסתירה מחולל קוד פשוט שמאפשר ליצור סצנות
+שמנצלות חלק מהגמישות של החבילה <em>draw</em> שמגיעה עם
+<em>maxima</em>.</p>
+<h4 data-number="3.4.9.1" id="d"><span
+class="header-section-number">3.4.9.1</span> 2D</h4>
+<p>יוצר שלד של פקודת <code>draw()</code> שמשרטטת סצנה דו־ממדית. בהמשך
+צריך למלא את הסצנה בפקודות שיוצרות את תוכנה, למשל בעזרת הכפתורים שבשורות
+שמתחת לכפתור “2D”.</p>
+<p>תכונה שימושית של הכפתור 2D היא שהוא מאפשר להגדיר את הסצנה כהנפשה, שבה
+למשתנה (כברירת מחדל <em>t</em>) יש ערך שונה בכל פריים: לעיתים קרובות קל
+יותר לפרש גרף דו־ממדי נע מאשר את אותם נתונים בגרף תלת־ממדי נייח.</p>
+<h4 data-number="3.4.9.2" id="d-1"><span
+class="header-section-number">3.4.9.2</span> 3D</h4>
+<p>יוצר שלד של פקודת <code>draw()</code> שמשרטטת סצנה תלת־ממדית. אם לא
+הוגדרה סצנה דו־ממדית או תלת־ממדית, כל שאר הכפתורים יוצרים סצנה דו־ממדית
+שמכילה את הפקודה שהכפתור יוצר.</p>
+<h4 data-number="3.4.9.3" id="ביטוי"><span
+class="header-section-number">3.4.9.3</span> ביטוי</h4>
+<p>מוסיף גרף סטנדרטי של ביטוי כמו <code>sin(x)</code>,
+<code>x*sin(x)</code> או <code>x^2+2*x-4</code> לפקודת
+<code>draw()</code> שבה נמצא הסמן כעת. אם אין פקודת draw, נוצרת סצנה
+דו־ממדית עם הגרף. אפשר למלא כל סצנה בכל מספר של גרפים.</p>
+<h4 data-number="3.4.9.4" id="גרף-סתום"><span
+class="header-section-number">3.4.9.4</span> גרף סתום</h4>
+<p>מנסה למצוא את כל הנקודות שבהן ביטוי כמו <code>y=sin(x)</code>,
+<code>y*sin(x)=3</code> או <code>x^2+y^2=4</code> מתקיים, ומשרטט את
+העקומה המתקבלת בפקודת <code>draw()</code> שבה נמצא הסמן כעת. אם אין
+פקודת draw, נוצרת סצנה דו־ממדית עם הגרף.</p>
+<h4 data-number="3.4.9.5" id="גרף-פרמטרי"><span
+class="header-section-number">3.4.9.5</span> גרף פרמטרי</h4>
+<p>משנה משתנה מגבול תחתון לגבול עליון ומשתמש בשני ביטויים כמו
+<code>t*sin(t)</code> ו־<code>t*cos(t)</code> כדי ליצור את קואורדינטות x
+ו־y (ובגרפים תלת־ממדיים גם z) של עקומה, שמוכנסת לפקודת ה־draw
+הנוכחית.</p>
+<h4 data-number="3.4.9.6" id="נקודות"><span
+class="header-section-number">3.4.9.6</span> נקודות</h4>
+<p>משרטט נקודות רבות, שאפשר לחבר ביניהן לפי בחירה. הקואורדינטות של
+הנקודות נלקחות מרשימה של רשימות, ממערך דו־ממדי, או מרשימה או מערך אחד
+לכל ציר.</p>
+<h4 data-number="3.4.9.7" id="כותרת-התרשים"><span
+class="header-section-number">3.4.9.7</span> כותרת התרשים</h4>
+<p>משרטט כותרת בקצה העליון של התרשים,</p>
+<h4 data-number="3.4.9.8" id="צירים"><span
+class="header-section-number">3.4.9.8</span> צירים</h4>
+<p>מגדיר את הצירים.</p>
+<h4 data-number="3.4.9.9" id="קווי-גובה"><span
+class="header-section-number">3.4.9.9</span> קווי גובה</h4>
+<p>(לגרפים תלת־ממדיים בלבד): מוסיף קווי גובה, כמו אלה שבמפה של הר,
+לפקודות הגרף שבאות אחריו בפקודת <code>draw()</code> הנוכחית ו/או למישור
+הבסיס של התרשים. לחלופין, אשף זה מאפשר לוותר לגמרי על שרטוט העקומות
+ולהציג רק את מפת קווי הגובה.</p>
+<h4 data-number="3.4.9.10" id="שם-הגרף"><span
+class="header-section-number">3.4.9.10</span> שם הגרף</h4>
+<p>מוסיף למקרא של התרשים רשומה שמציגה את שם הגרף הבא. שם ריק מבטל יצירת
+רשומות מקרא לגרפים הבאים.</p>
+<h4 data-number="3.4.9.11" id="צבע-הקו"><span
+class="header-section-number">3.4.9.11</span> צבע הקו</h4>
+<p>קובע את צבע הקו לגרפים הבאים בפקודת ה־draw הנוכחית.</p>
+<h4 data-number="3.4.9.12" id="צבע-המילוי"><span
+class="header-section-number">3.4.9.12</span> צבע המילוי</h4>
+<p>קובע את צבע המילוי לגרפים הבאים בפקודת ה־draw הנוכחית.</p>
+<h4 data-number="3.4.9.13" id="רשת"><span
+class="header-section-number">3.4.9.13</span> רשת</h4>
+<p>פותח אשף שמאפשר להגדיר קווי רשת.</p>
+<h4 data-number="3.4.9.14" id="דיוק"><span
+class="header-section-number">3.4.9.14</span> דיוק</h4>
+<p>מאפשר לבחור נקודה מתאימה בפשרה בין מהירות לדיוק, שהיא חלק מכל תוכנה
+לשרטוט גרפים.</p>
+<h3 data-number="3.4.10" id="שינוי-הגופן-וגודל-הגופן-בגרפים"><span
+class="header-section-number">3.4.10</span> שינוי הגופן וגודל הגופן
+בגרפים</h3>
+<p>במיוחד כשמשתמשים בצג ברזולוציה גבוהה, גודל הגופן של ברירת המחדל עלול
+להיות קטן מאוד. בפקודות המבוססות על <code>draw</code> אפשר לקבוע את
+הגופן ואת גודלו בעזרת אפשרויות כמו <code>font=...</code>,
+<code>font_size=...</code>, למשל:</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font</span>=<span class="st">&quot;Helvetica&quot;</span>,</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font_size</span>=<span class="dv">30</span>,</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>     <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>));</span></code></pre></div>
+<p>בפקודות <code>plot</code> (למשל <code>wxplot2d</code>,
+<code>wxplot3d</code>) אפשר לקבוע גופנים וגודלי גופנים בעזרת הפקודה
+<code>gnuplot_preamble</code>, למשל:</p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot2d</span>(<span class="fu">sin</span>(<span class="cn">x</span>),[<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>],</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>         [<span class="cn">gnuplot_preamble</span>, <span class="st">&quot;set tics font \&quot;</span><span class="cn">Arial</span>, <span class="dv">30</span>\<span class="st">&quot;; set xlabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;; set ylabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;;&quot;</span>]);</span></code></pre></div>
+<p>זה קובע שהגופן של המספרים יהיה Arial בגודל 30, ושגודל הגופן של xlabel
+ו־ylabel יהיה 20 (בגופן ברירת המחדל).</p>
+<p>למידע נוסף קראו את התיעוד של Maxima ושל Gnuplot. הערה: נראה
+של־Gnuplot יש בעיות עם גודלי גופן גדולים, ראו <a
+href="https://github.com/wxMaxima-developers/wxmaxima/issues/1966">בעיה
+1966 של wxMaxima</a>.</p>
+<h2 data-number="3.5" id="הטמעת-גרפיקה"><span
+class="header-section-number">3.5</span> הטמעת גרפיקה</h2>
+<p>אם משתמשים בתבנית הקבצים <code>.wxmx</code>, אפשר להטמיע קבצים
+בפרויקט של <em>wxMaxima</em> בקלות, פשוט בגרירה ושחרור. אבל לפעמים (למשל
+אם התוכן של תמונה עשוי להשתנות בהמשך ההפעלה) עדיף לומר לקובץ לטעון את
+התמונה בעת ההערכה:</p>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cn">show_image</span>(<span class="st">&quot;man.png&quot;</span>);</span></code></pre></div>
+<h2 data-number="3.6" id="קובצי-הפעלה"><span
+class="header-section-number">3.6</span> קובצי הפעלה</h2>
+<p>תיבת הדו־שיח של ההגדרות של <em>wxMaxima</em> מאפשרת לערוך שני קבצים
+עם פקודות שמבוצעות בעת ההפעלה:</p>
+<ul>
+<li>קובץ שמכיל פקודות שמבוצעות בהפעלת <em>Maxima</em>:
+‏<code>maxima-init.mac</code></li>
+<li>קובץ אחד של פקודות נוספות שמבוצעות אם <em>wxMaxima</em> הוא שמפעיל
+את <em>Maxima</em>: ‏<code>wxmaxima-init.mac</code></li>
+</ul>
+<p>לדוגמה, אם Gnuplot מותקן ב־<code>/opt</code> (אולי ב־MacOS), אפשר
+להוסיף לקבצים אלה את
+<code>gnuplot_command:"/opt/local/bin/gnuplot"$</code> (או
+<code>/opt/gnuplot/bin/gnuplot</code> או כל נתיב אחר).</p>
+<p>קבצים אלה נמצאים בתיקיית המשתמש של Maxima (בדרך כלל
+<code>%USERPROFILE%/maxima</code> ב־Windows,
+ו־<code>$HOME/.maxima</code> במערכות אחרות). את המיקום אפשר לברר בפקודה:
+<code>maxima_userdir;</code></p>
+<h2 data-number="3.7" id="משתנים-מיוחדים-wx"><span
+class="header-section-number">3.7</span> משתנים מיוחדים wx…</h2>
+<div id="wxfilename">
+
+</div>
+<div id="wxdirname">
+
+</div>
+<div id="wxplot_pngcairo">
+
+</div>
+<div id="wxchangedir">
+
+</div>
+<div id="wxanimate_autoplay">
+
+</div>
+<div id="wxmaximaversion">
+
+</div>
+<div id="wxwidgetsversion">
+
+</div>
+<div id="wxdirs">
+
+</div>
+<div id="wxplot_usesvg">
+
+</div>
+<ul>
+<li>‏<code>wxsubscripts</code> אומר ל־<em>Maxima</em> אם להמיר שמות
+משתנים שמכילים קו תחתון (<code>R_150</code> וכדומה) למשתנים עם כתב תחתי.
+ראו את <code>wxdeclare_subscript</code> לפרטים על שמות המשתנים שמומרים
+אוטומטית.</li>
+<li>‏<code>wxfilename</code>: משתנה זה מכיל את שם הקובץ שפתוח כעת
+ב־<em>wxMaxima</em>.</li>
+<li>‏<code>wxdirname</code>: משתנה זה מכיל את שם התיקייה שבה נמצא הקובץ
+שפתוח כעת ב־<em>wxMaxima</em>.</li>
+<li>‏<code>wxplot_pngcairo</code> קובע אם <em>wxMaxima</em> ינסה להשתמש
+במסוף pngcairo של <em>Gnuplot</em>, שמספק יותר סגנונות קו ואיכות גרפיקה
+טובה יותר באופן כללי.</li>
+<li><code>wxplot_usesvg</code> tells whether new embedded plots are made
+as scalable vector graphics (SVG) instead of bitmaps. Its start value is
+the “Create scalable plots” option of the configuration dialog, which is
+off by default; <em>Plot/Scalable plots</em> switches it for the current
+session. SVG plots stay sharp at any zoom factor, but the SVG renderer
+cannot draw every plot, and a build whose renderer cannot draw text
+offers neither the option nor the menu entry.</li>
+<li>‏<code>wxplot_size</code> מגדיר את הרזולוציה של גרפים מוטבעים.</li>
+<li>‏<code>wxchangedir</code>: ברוב מערכות ההפעלה <em>wxMaxima</em> קובע
+אוטומטית את תיקיית העבודה של <em>Maxima</em> לתיקייה של הקובץ הנוכחי. כך
+פעולות קלט/פלט של קבצים (למשל בעזרת <code>read_matrix</code>) עובדות בלי
+לציין את הנתיב המלא של הקובץ שיש לקרוא או לכתוב. ב־Windows תכונה זו
+גורמת לפעמים להודעות שגיאה, ולכן אפשר להגדיר אותה ל־<code>false</code>
+בתיבת הדו־שיח של ההגדרות.</li>
+<li>‏<code>wxanimate_framerate</code>: מספר הפריימים לשנייה שבו יוצגו
+ההנפשות הבאות.</li>
+<li>‏<code>wxanimate_autoplay</code>: האם להפעיל הנפשות אוטומטית כברירת
+מחדל?</li>
+<li>‏<code>wxmaximaversion</code>: מחזיר את מספר הגרסה של
+<em>wxMaxima</em>.</li>
+<li>‏<code>wxwidgetsversion</code>: מחזיר את גרסת wxWidgets
+ש־<em>wxMaxima</em> משתמש בה.</li>
+<li>‏<code>wxdirs</code>: מבנה שמכיל את הנתיבים ש־<em>wxMaxima</em> עצמו
+משתמש בהם, מכיוון שהם משתנים בין מתחזקים, הפצות ומערכות הפעלה:
+<ul>
+<li>‏<code>wxdirs@userconfdir</code>: התיקייה שבה נשמרות הגדרות המשתמש.
+זו אותה תיקייה כמו <code>maxima_userdir</code> (ראו לעיל): שניהם מצביעים
+לאותו מקום, ו־<code>wxdirs@userconfdir</code> שימושי רק אם נוח יותר
+להגיע אליו מקובץ <code>.mac</code> מאשר למשתנה של Maxima.</li>
+<li>‏<code>wxdirs@datadir</code>: התיקייה שבה מותקנים הנתונים של
+<em>wxMaxima</em> עצמו (סמלים, רשימת ההשלמה האוטומטית המובנית, …).</li>
+<li>‏<code>wxdirs@helpdir</code>: התיקייה שבה מותקן העותק הלא־מקוון של
+מדריך זה.</li>
+<li>‏<code>wxdirs@localedir</code>: התיקייה שבה מותקנים קובצי התרגום של
+<em>wxMaxima</em>.</li>
+<li>‏<code>wxdirs@maximalocation</code>: הנתיב לקובץ ההפעלה של
+<em>Maxima</em> ש־<em>wxMaxima</em> מוגדר להפעיל.</li>
+</ul></li>
+</ul>
+<h2 data-number="3.8" id="הצגה-מעוצבת-של-פלט-דוממדי"><span
+class="header-section-number">3.8</span> הצגה מעוצבת של פלט דו־ממדי</h2>
+<div id="table_form">
+
+</div>
+<p>הפונקציה <code>table_form()</code> מציגה רשימה דו־ממדית בצורה קריאה
+יותר מהפלט של שגרת הפלט הרגילה של <em>Maxima</em>. הקלט הוא רשימה של
+רשימה אחת או יותר. כמו הפקודה “print”, פקודה זו מציגה פלט גם כשהיא
+מסתיימת בסימן דולר. סיום הפקודה בנקודה־פסיק יציג את אותה טבלה יחד עם
+ההודעה “done”.</p>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="cn">table_form</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">1</span>,<span class="dv">2</span>],</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">3</span>,<span class="dv">4</span>]</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>כפי שמראה הדוגמה הבאה, אפשר ליצור את הרשימות שהפקודה
+<code>table_form</code> מרכיבה עוד לפני שהפקודה מבוצעת.</p>
+<figure id="img_MatrixTableExample">
+<img src="./MatrixTableExample.png" alt="דוגמה שלישית לטבלה" />
+<figcaption aria-hidden="true">דוגמה שלישית לטבלה</figcaption>
+</figure>
+<p>בנוסף, מכיוון שמטריצה היא רשימה של רשימות, אפשר להמיר מטריצות לטבלאות
+באופן דומה.</p>
+<figure id="img_SecondTableExample">
+<img src="./SecondTableExample.png" alt="דוגמה נוספת ל־table_form" />
+<figcaption aria-hidden="true">דוגמה נוספת ל־table_form</figcaption>
+</figure>
+<div id="wx_matrix">
+
+</div>
+<p>הפונקציה <code>wx_matrix()</code> עוטפת את הפקודה
+<code>matrix()</code> של Maxima ומאפשרת עיצוב גמיש יותר של מטריצות
+ב־wxMaxima:</p>
+<p><strong><code>wx_matrix( &lt;matrix&gt;, [options] )</code></strong></p>
+<ul>
+<li><strong><code>lines=true</code></strong>: משרטט קווי הפרדה פנימיים
+בין התאים. זה נדרש כדי להפריד חזותית בין כותרות לנתונים.</li>
+<li><strong><code>rownames=true</code></strong>: אומר ל־wxMaxima שהעמודה
+הראשונה של המטריצה מכילה תוויות.</li>
+<li><strong><code>colnames=true</code></strong>: אומר ל־wxMaxima שהשורה
+הראשונה של המטריצה מכילה תוויות.</li>
+<li><strong><code>parenstyle=&lt;style&gt;</code></strong>: קובע את סוג
+הסוגריים שמשורטטים סביב המטריצה. הסגנונות הנתמכים הם: <code>round</code>
+‏<code>()</code>, ‏<code>square</code> ‏<code>[]</code>,
+‏<code>angled</code> ‏<code>&lt;&gt;</code>, ‏<code>straight</code>
+‏<code>||</code>, או <code>none</code>.</li>
+<li><strong><code>oversized=&lt;mode&gt;</code></strong>: Decides how
+this one matrix is shown if it is too large for the window, whatever the
+option <em>Matrices too large for the window</em> (see below) says:
+<code>full</code> draws it in full, <code>elide</code> leaves out its
+middle rows and columns, and <code>scroll</code> shows it in a box the
+size of the window, with scrollbars of its own.</li>
+<li><strong><code>banding=&lt;mode&gt;</code></strong>: Decides whether
+every other row and column of this matrix is faintly shaded (see below):
+<code>true</code> always shades them, even if the matrix fits the
+window, <code>false</code> never does, not even in the window
+double-clicking opens, and <code>auto</code>, the default, shades them
+only if the matrix is too large for the window.</li>
+<li><strong><code>wrap=false</code></strong>: Keeps the strings of this
+matrix on one line even if the matrix is too wide for the window (see
+below).</li>
+</ul>
+<p>דוגמה:</p>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wx_matrix</span>(<span class="fu">matrix</span>([<span class="st">&quot;Name&quot;</span>, <span class="st">&quot;Value&quot;</span>], [<span class="st">&quot;X&quot;</span>, <span class="dv">10</span>], [<span class="st">&quot;Y&quot;</span>, <span class="dv">20</span>]),</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>          <span class="cn">lines</span>=<span class="kw">true</span>, <span class="cn">rownames</span>=<span class="kw">true</span>, <span class="cn">colnames</span>=<span class="kw">true</span>, <span class="cn">parenstyle</span>=<span class="cn">square</span>);</span></code></pre></div>
+<p><code>wx_matrix()</code> doesn’t display anything itself: it returns
+the matrix with the formatting attached, which is used whenever that
+value is displayed. So it can be stored in a variable and displayed
+later, formatted, and a matrix ended with <code>$</code> isn’t displayed
+at all. A new matrix calculated from it, for example by adding to it or
+transposing it, is displayed the normal way again.</p>
+<p>A matrix that is used as a table, with long strings (comments,
+descriptions) among its entries, is first made to fit the window by
+wrapping those strings onto several lines, the way a web browser lays
+out a table: each column gets at least the width of its longest word,
+and the remaining room goes to the columns with the most text, so short
+columns stay as they are. Numbers, names and formulas are never broken.
+Only if the matrix doesn’t fit even then is it treated like any other
+matrix that is too large, as described below. The same happens on paper,
+where strings are wrapped to the width of the page before a matrix is
+shrunk or split. Every other row and column of such a matrix is faintly
+shaded, so it is easy to see where a row ends. Copying, saving and
+exporting the matrix always give the strings unbroken, and
+<code>wx_matrix()</code>’s <code>wrap=false</code> option turns the
+wrapping off for one matrix.</p>
+<p>A matrix cannot be broken into lines the way a long sum can. So by
+default wxMaxima leaves out the middle rows and columns of a matrix that
+is too large for the window and marks the gap with <code>⋯</code>,
+<code>⋮</code> and <code>⋱</code>, the way a large matrix is written by
+hand. The first and last rows and columns always stay visible, and
+hovering the mouse over the matrix tells which rows and columns are not
+shown. The option <em>Matrices too large for the window</em> in the
+<em>Worksheet</em> tab of the configuration dialog can instead draw such
+a matrix in full, which makes the whole worksheet scroll sideways, or
+show it in a box the size of the window, with scrollbars of its own;
+there the mouse wheel scrolls the worksheet, unless that matrix or
+something inside it is selected, and such a matrix is printed with its
+middle rows and columns left out. Whether it is elided or shown in a
+scrolling box, every other row and column of such a matrix is faintly
+shaded, so that a row or a column is easy to follow across it; a matrix
+that fits the window stays plain, unless <code>wx_matrix()</code>’s
+<code>banding</code> option says otherwise. All of this affects only
+what is shown on screen and printed: copying, saving and exporting the
+matrix always include every entry. <code>wx_matrix()</code>’s
+<code>oversized</code> option overrides that option for a single matrix;
+a matrix it asks to scroll is still elided on paper, and exporting a
+matrix as an image still always shows all of it. On paper – printing and
+the PDF export – a matrix that is drawn in full but is too wide for the
+page is shrunk to fit it, though not below 60% of its size; one that
+would have to shrink further is split into blocks of columns printed one
+below the other, each headed with the numbers of its columns. A matrix
+taller than a page continues on the next page between two of its rows.
+Double-clicking a matrix that is elided or shown in a scrolling box
+opens a window of its own that shows all of it; the window can be
+resized and scrolled, and <em>Escape</em> closes it. <em>Ctrl+F</em> in
+that window searches the matrix: each match selects the entry it is in
+and scrolls it into view, and searching again steps on to the next
+matching entry.</p>
+<h2 data-number="3.9" id="דיווח-על-באגים"><span
+class="header-section-number">3.9</span> דיווח על באגים</h2>
+<div id="wxbuild_info">
+
+</div>
+<div id="wxbug_report">
+
+</div>
+<p>‏<em>WxMaxima</em> מספק כמה פונקציות שאוספות מידע על המערכת הנוכחית
+לצורך דיווח על באגים:</p>
+<ul>
+<li>‏<code>wxbuild_info()</code> אוסף מידע על הגרסה של <em>wxMaxima</em>
+שרצה כעת</li>
+<li>‏<code>wxbug_report()</code> מסביר איך והיכן לדווח על באגים</li>
+</ul>
+<h2 data-number="3.10" id="סימון-פלט-על-ידי-ציורו-באדום"><span
+class="header-section-number">3.10</span> סימון פלט על ידי ציורו
+באדום</h2>
+<p>הפקודה <code>box()</code> של <em>Maxima</em> גורמת
+ל־<em>wxMaxima</em> להדפיס את הארגומנט שלה בצבע חזית אדום, אם הארגומנט
+השני של הפקודה הוא הטקסט <code>highlight</code>.</p>
+<div id="wxcolor">
+
+</div>
+<p><code>wxcolor(expr, color)</code> draws <code>expr</code> in a colour
+of your choice, which can be a colour name (<code>blue</code>),
+<code>"#rrggbb"</code> or <code>"rgb(r,g,b)"</code>;
+<code>wxcolor(expr)</code> uses the colour of the “Highlight” style.
+Like <code>box()</code>, the coloured expression stays in place when it
+is part of a bigger one, so <code>2*wxcolor(x+1, green) + 3</code> keeps
+<code>x+1</code> together and green. Inner colours win over outer
+ones.</p>
+<p>To <em>Maxima</em> a coloured expression is a unit of its own, as a
+boxed one is, so it isn’t taken apart by commands like
+<code>expand()</code>. Without colours,</p>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">expand</span>(((<span class="cn">x_1</span>+<span class="cn">x_1</span>)<span class="dv">+1</span>)^<span class="dv">2</span>+((<span class="cn">x_2</span>+<span class="cn">x_2</span>)<span class="dv">+1</span>)^<span class="dv">2</span>);</span></code></pre></div>
+<p>returns <code>4*x_2^2+4*x_2+4*x_1^2+4*x_1+2</code>. With colours,</p>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cn">e</span>: <span class="fu">expand</span>((<span class="cn">wxcolor</span>(<span class="cn">x_1</span>+<span class="cn">x_1</span>, <span class="cn">red</span>)<span class="dv">+1</span>)^<span class="dv">2</span>+(<span class="cn">wxcolor</span>(<span class="cn">x_2</span>+<span class="cn">x_2</span>, <span class="cn">blue</span>)<span class="dv">+1</span>)^<span class="dv">2</span>);</span></code></pre></div>
+<p>keeps the coloured parts together:
+<code>wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2</code>,
+with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue.
+<code>wxremcolor(e)</code> returns the result without colours again.</p>
+<div id="wxremcolor">
+
+</div>
+<p><code>wxremcolor(expr)</code> removes all the colours
+<code>wxcolor()</code> added to <code>expr</code>, and
+<code>wxremcolor(expr, color)</code> only the ones in that colour, in
+the same way as <code>rembox()</code> removes the frames
+<code>box()</code> adds.</p>
+<p><code>wxcolor(expr, color, once=true)</code> and
+<code>wxcolor(expr, once=true)</code> show <code>expr</code> in colour
+just once: as soon as the output of the command has been shown,
+<code>%</code> and the output label hold the expression without these
+colours, so the next calculation works with the plain expression, and
+<code>wxremcolor()</code> isn’t needed. A variable gets its value before
+anything is shown, though: after
+<code>a: wxcolor(x+1, red, once=true)$</code>, <code>a</code> keeps the
+colour.</p>
+<div id="wxtooltip">
+
+</div>
+<p><code>wxtooltip(expr, text)</code> returns <code>expr</code>
+unchanged and gives the output of the command it is part of a tooltip:
+resting the mouse on that output shows <code>text</code>, which can
+contain line breaks. The tooltip is a one-off that belongs to this one
+output only: <code>%</code>, the output label and every later
+calculation see the plain expression. So
+<code>a: wxtooltip(x+1, "a line")$</code> gives <code>a</code> the value
+<code>x+1</code>, and as nothing is shown, no tooltip appears at all.
+Output that <code>disp()</code> or <code>print()</code> show while the
+command runs doesn’t get the tooltip either. If a command calls
+<code>wxtooltip()</code> more than once, the last text wins.</p>
+<h2 data-number="3.11" id="הצגת-הפלט."><span
+class="header-section-number">3.11</span> הצגת הפלט.</h2>
+<p>בעזרת <code>set_display()</code> אפשר לקבוע איך wxMaxima יציג את
+הפלט.</p>
+<p>‏<code>set_display('xml)</code> הוא ערך ברירת המחדל. במצב זה Maxima
+מתקשרת עם wxMaxima בניב XML (קריא למכונה), שאפשר לראות בחלונית הצד “Raw
+XML”, ומציגה את הנוסחאות המתקבלות בעיצוב נאה, למשל מטריצות יפות, סימני
+שורש, שברים וכו’.</p>
+<!--- Currently that does not work as it should, the line with the output label is shifted right (issue: #2006) -->
+<p>‏<code>set_display('ascii)</code> גורם ל־wxMaxima להציג נוסחאות כמו
+ב־Maxima של שורת הפקודה, כאמנות ASCII.</p>
+<p>‏<code>set_display('none)</code> מפיק תוצאות ASCII “בשורה אחת”, בדיוק
+כמו הפקודה <code>display2d:false;</code> ב־Maxima של שורת הפקודה.</p>
+<h1 data-number="4" id="תפריט-העזרה"><span
+class="header-section-number">4</span> תפריט העזרה</h1>
+<p>תפריט העזרה של WxMaxima מספק גישה למדריכים של Maxima ושל wxMaxima,
+לעצות, לכמה גיליונות עבודה לדוגמה ולהדגמות שכלולות ב־Maxima של שורת
+הפקודה (הפקודה <code>demo()</code>).</p>
+<p>שימו לב שההדגמות כותבות:</p>
+<pre class="text"><code>At the ’_’ prompt, type ’;’ and &lt;enter&gt; to proceed with the demonstration.</code></pre>
+<p>זה נכון ל־Maxima של שורת הפקודה, אבל ב־wxMaxima יש להמשיך את ההדגמה
+כברירת מחדל בעזרת: <kbd>CTRL</kbd>+<kbd>ENTER</kbd></p>
+<p>(אפשר להגדיר זאת בתפריט Configure-&gt;Worksheet-&gt;“Hotkeys for
+sending commands to Maxima”.)</p>
+<hr />
+<h1 data-number="5" id="פתרון-בעיות"><span
+class="header-section-number">5</span> פתרון בעיות</h1>
+<h2 data-number="5.1" id="the-troubleshooting-dialog"><span
+class="header-section-number">5.1</span> The troubleshooting dialog</h2>
+<p><em>Help &gt; Troubleshooting</em> checks the things that most often
+keep <em>wxMaxima</em> from working: whether it finds <em>Maxima</em>,
+whether <em>Maxima</em> starts, connects to <em>wxMaxima</em>, sends its
+first prompt and proves that it is the <em>Maxima</em> <em>wxMaxima</em>
+started, whether it accepts <em>wxMaxima</em>’s Lisp code and can load
+packages and <code>draw</code>, whether its temp directory is usable for
+plots, whether <em>gnuplot</em> can draw <code>png</code> and
+<code>pngcairo</code> plots, whether <em>wxMaxima</em> can stop
+<em>Maxima</em> again, and whether the manuals, the help sidebar, a web
+browser, the translations, text in SVG images and the AI sidebar are
+available. For that it starts a <em>Maxima</em> of its own, so the
+worksheet’s <em>Maxima</em> and anything it is calculating are left
+alone. The checks are grouped into pages (<em>Maxima</em>, packages and
+plots, help and manuals, user interface), each marked with the symbol of
+its most important result: a green check mark if everything works, a red
+cross if something doesn’t. Selecting a line tells what was found and,
+for a problem, what can be done about it; <em>Copy report</em> puts all
+of it on the clipboard, ready to be pasted into a bug report.</p>
+<h2 data-number="5.2" id="אין-אפשרות-להתחבר-אל-maxima"><span
+class="header-section-number">5.2</span> אין אפשרות להתחבר אל
+<em>Maxima</em></h2>
+<p>‏<em>Maxima</em> (התוכנה שמבצעת את המתמטיקה בפועל) ו־<em>wxMaxima</em>
+(שמספקת את ממשק המשתמש הנוח) הן תוכנות נפרדות שמתקשרות דרך חיבור רשת
+מקומי. לכן הסיבה הסבירה ביותר היא שחיבור זה אינו עובד מסיבה כלשהי.
+לדוגמה, חומת אש עשויה להיות מוגדרת כך שהיא לא רק מונעת חיבורים לא מורשים
+מהאינטרנט (ואולי מיירטת גם חלק מהחיבורים לאינטרנט), אלא גם חוסמת תקשורת
+בין תהליכים באותו מחשב. שימו לב שמכיוון ש־<em>Maxima</em> רצה על ידי
+מעבד Lisp, התהליך שהתקשורת שלו נחסמת לא בהכרח נקרא “maxima”. שמות נפוצים
+של התוכנה שפותחת את חיבור הרשת הם sbcl,‏ gcl,‏ ccl,‏ lisp.exe או שמות
+דומים.</p>
+<p>במחשבי Unix סיבה אפשרית נוספת היא שרשת ה־loopback, שמספקת חיבורי רשת
+בין שתי תוכנות באותו מחשב, אינה מוגדרת כראוי.</p>
+<h2 data-number="5.3" id="איך-להציל-נתונים-מקובץ-.wxmx-פגום"><span
+class="header-section-number">5.3</span> איך להציל נתונים מקובץ ‎.wxmx
+פגום</h2>
+<p>מבחינה פנימית, רוב התבניות המודרניות המבוססות על XML הן קובצי zip
+רגילים. ‏<em>WxMaxima</em> אינו מפעיל דחיסה, ולכן אפשר לראות את התוכן של
+קובצי <code>.wxmx</code> בכל עורך טקסט.</p>
+<p>אם חתימת ה־zip בסוף הקובץ עדיין שלמה אחרי שינוי שם של קובץ
+<code>.wxmx</code> פגום ל־<code>.zip</code>, רוב מערכות ההפעלה יספקו דרך
+לחלץ כל חלק מהמידע שמאוחסן בו. אפשר לעשות זאת כשצריך לשחזר את קובצי
+התמונה המקוריים ממסמך של מעבד תמלילים. אם חתימת ה־zip אינה שלמה, זה
+עדיין לא סוף העולם: אם <em>wxMaxima</em> זיהה בזמן השמירה שמשהו השתבש,
+יהיה קובץ <code>.wxmx~</code> שהתוכן שלו עשוי לעזור.</p>
+<p>וגם אם אין קובץ כזה: קובץ <code>.wxmx</code> הוא תבנית מכולה, וחלק
+ה־XML מאוחסן בו ללא דחיסה. אפשר לשנות את שם קובץ ה־<code>.wxmx</code>
+לקובץ <code>.txt</code> ולהשתמש בעורך טקסט כדי לשחזר את חלק ה־XML מתוכן
+הקובץ (הוא מתחיל
+ב־<code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> ומסתיים
+ב־<code>&lt;/wxMaximaDocument&gt;</code>. לפני טקסט זה ואחריו תראו בעורך
+הטקסט תוכן בינרי בלתי קריא).</p>
+<p>אם קובץ טקסט שמכיל רק תוכן זה (למשל על ידי העתקה והדבקה של הטקסט
+לקובץ חדש) נשמר כקובץ שמסתיים ב־<code>.xml</code>, ‏<em>wxMaxima</em>
+יידע איך לשחזר את הטקסט מהמסמך.</p>
+<h2 data-number="5.4"
+id="אני-רוצה-שמידע-לניפוי-שגיאות-יוצג-על-המסך-לפני-שהפקודה-שלי-מסתיימת"><span
+class="header-section-number">5.4</span> אני רוצה שמידע לניפוי שגיאות
+יוצג על המסך לפני שהפקודה שלי מסתיימת</h2>
+<p>בדרך כלל <em>wxMaxima</em> ממתין שכל הנוסחה הדו־ממדית תועבר לפני שהוא
+מתחיל לעמד אותה. כך נחסך זמן של ניסיונות רבים לעמד משוואה שהושלמה רק
+בחלקה. עם זאת, יש פקודה <code>disp</code> שמספקת פלט ניפוי שגיאות מיד,
+בלי לחכות שהפקודה הנוכחית של <em>Maxima</em> תסתיים:</p>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">disp</span>(<span class="cn">i</span>),</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* (sleep n) היא פונקציה של Lisp שאפשר להשתמש בה */</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* עם התו &quot;?&quot; לפניה. היא משהה את */</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* ביצוע התוכנית (כאן: ל־3 שניות) */</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>   ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>לחלופין אפשר לעיין בפקודה <code>wxstatusbar()</code> שתוארה לעיל.</p>
+<h2 data-number="5.5"
+id="הגרף-מציג-רק-מעטפה-ריקה-וסגורה-עם-הודעת-שגיאה"><span
+class="header-section-number">5.5</span> הגרף מציג רק מעטפה ריקה וסגורה
+עם הודעת שגיאה</h2>
+<p>פירוש הדבר ש־<em>wxMaxima</em> לא הצליח לקרוא את הקובץ
+ש־<em>Maxima</em> הייתה אמורה להורות ל־<em>Gnuplot</em> ליצור.</p>
+<p>סיבות אפשריות לשגיאה זו:</p>
+<ul>
+<li>פקודת הגרף היא חלק מחבילה חיצונית כמו <code>implicit_plot</code>,
+אבל חבילה זו לא נטענה בפקודה <code>load()</code> של <em>Maxima</em> לפני
+הניסיון לשרטט.</li>
+<li>‏<em>Maxima</em> ניסתה לעשות משהו שהגרסה המותקנת של <em>Gnuplot</em>
+אינה מסוגלת להבין. במקרה זה, קובץ שמסתיים ב־<code>.gnuplot</code>, שנמצא
+בתיקייה שהמשתנה <code>maxima_userdir</code> של <em>Maxima</em> מצביע
+עליה, מכיל את ההוראות ש־<em>Maxima</em> שלחה ל־<em>Gnuplot</em>. לכן
+ברוב המקרים התוכן של קובץ זה עוזר באיתור הבעיה.</li>
+<li>‏Gnuplot קיבל הוראה להשתמש בספרייה pngCairo, שמספקת החלקת קצוות
+וסגנונות קו נוספים, אבל הוא לא הודר עם תמיכה באפשרות זו. הפתרון: בטלו את
+הסימון בתיבה “Use the Cairo terminal for the plot” בתיבת הדו־שיח של
+ההגדרות, ואל תגדירו את <code>wxplot_pngcairo</code> ל־true מתוך
+<em>Maxima</em>.</li>
+<li>‏Gnuplot לא הפיק קובץ <code>.png</code> תקין.</li>
+</ul>
+<h2 data-number="5.6"
+id="שרטוט-הנפשה-מסתיים-בerror-undefined-variable"><span
+class="header-section-number">5.6</span> שרטוט הנפשה מסתיים ב־“error:
+undefined variable”</h2>
+<p>כברירת מחדל, ערך משתנה המחוון מוצב בביטוי שיש לשרטט רק אם הוא מופיע
+בו. שימוש בפקודה <code>subst</code> שמציבה את משתנה המחוון במשוואה שיש
+לשרטט פותר בעיה זו. בסוף הסעיף <a
+href="#embedding-animations-into-the-spreadsheet">הטמעת הנפשות בגיליון
+העבודה</a> אפשר לראות דוגמה.</p>
+<h2 data-number="5.7" id="איבדתי-תוכן-של-תא-והביטול-לא-זוכר-אותו"><span
+class="header-section-number">5.7</span> איבדתי תוכן של תא והביטול לא
+זוכר אותו</h2>
+<p>יש פונקציות ביטול נפרדות לפעולות על תאים ולשינויים בתוך תאים, ולכן
+הסיכוי שזה יקרה נמוך. אם זה קורה, יש כמה דרכים לשחזר נתונים:</p>
+<ul>
+<li>ל־<em>WxMaxima</em> יש בעצם שתי תכונות ביטול: מאגר הביטולים הכללי,
+שפעיל אם אף תא אינו נבחר, ומאגר ביטולים לכל תא, שפעיל אם הסמן נמצא בתוך
+תא. כדאי לנסות את שתי אפשרויות הביטול כדי לראות אם עדיין אפשר לגשת לערך
+ישן.</li>
+<li>אם עדיין יש לכם דרך לברר איזו תווית <em>Maxima</em> הקצתה לתא, פשוט
+הקלידו את תווית התא והתוכן שלו יופיע שוב.</li>
+<li>אם אין: אל דאגה. בתפריט “תצוגה” יש דרך להציג חלונית היסטוריה שמציגה
+את כל פקודות <em>Maxima</em> שבוצעו לאחרונה.</li>
+<li>אם שום דבר אחר לא עוזר, ב־<em>Maxima</em> יש תכונת הפעלה חוזרת:</li>
+</ul>
+<div class="sourceCode" id="cb47"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">playback</span>();</span></code></pre></div>
+<h2 data-number="5.8"
+id="wxmaxima-מופעל-עם-ההודעה-maxima-process-terminated."><span
+class="header-section-number">5.8</span> ‏<em>WxMaxima</em> מופעל עם
+ההודעה “Maxima process terminated.”</h2>
+<p>סיבה אפשרית אחת היא ש־<em>Maxima</em> אינה נמצאת במיקום שנקבע בלשונית
+“Maxima” בתיבת הדו־שיח של ההגדרות של <em>wxMaxima</em>, ולכן אינה רצה
+כלל. קביעת הנתיב לקובץ הפעלה תקין של <em>Maxima</em> אמורה לפתור בעיה
+זו.</p>
+<h2 data-number="5.9" id="maxima-מחשבת-לנצח-ואינה-מגיבה-לקלט"><span
+class="header-section-number">5.9</span> ‏Maxima מחשבת לנצח ואינה מגיבה
+לקלט</h2>
+<p>באופן תיאורטי ייתכן ש־<em>wxMaxima</em> אינו מבין ש־<em>Maxima</em>
+סיימה לחשב, ולכן לעולם אינו מקבל הודעה שהוא יכול לשלוח נתונים חדשים אל
+<em>Maxima</em>. במקרה כזה “Trigger evaluation” עשוי לסנכרן מחדש את שתי
+התוכנות.</p>
+<h2 data-number="5.10"
+id="לגרסת-maxima-המבוססת-על-sbcl-שלי-נגמר-הזיכרון"><span
+class="header-section-number">5.10</span> לגרסת <em>Maxima</em> המבוססת
+על SBCL שלי נגמר הזיכרון</h2>
+<p>מהדר ה־Lisp ‏SBCL מגיע כברירת מחדל עם מגבלת זיכרון שמאפשרת לו לרוץ גם
+במחשבים חלשים. בהידור של חבילת תוכנה גדולה כמו Lapack או בעבודה עם
+רשימות משוואות גדולות במיוחד, מגבלה זו עשויה להיות נמוכה מדי. כדי להרחיב
+את המגבלות, אפשר להעביר ל־SBCL את פרמטר שורת הפקודה
+<code>--dynamic-space-size</code>, שאומר ל־SBCL כמה מגה־בייטים לשריין.
+‏SBCL של 32 סיביות ל־Windows יכול לשריין עד 999 מגה־בייט. לגרסת SBCL של
+64 סיביות שרצה ב־Windows אפשר להורות להשתמש ביותר מכ־1280 המגה־בייטים
+שדרושים להידור Lapack.</p>
+<p>דרך אחת להעביר פרמטרים של שורת הפקודה אל <em>Maxima</em> (וכך אל
+SBCL) היא השדה “Additional parameters for Maxima” בתיבת הדו־שיח של
+ההגדרות של <em>wxMaxima</em>.</p>
+<figure id="img_sbclMemory">
+<img src="./sbclMemory.png" alt="זיכרון sbcl" />
+<figcaption aria-hidden="true">זיכרון sbcl</figcaption>
+</figure>
+<h2 data-number="5.11"
+id="הקלט-לפעמים-איטי-או-מתעלם-ממקשים-בubuntu"><span
+class="header-section-number">5.11</span> הקלט לפעמים איטי או מתעלם
+ממקשים ב־Ubuntu</h2>
+<p>התקנת החבילה <code>ibus-gtk</code> אמורה לפתור בעיה זו. לפרטים ראו
+(<a
+href="https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558">https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558</a>).</p>
+<h2 data-number="5.12"
+id="wxmaxima-נעצר-כשmaxima-מעבדת-אותיות-יווניות-או-אומלאוטים"><span
+class="header-section-number">5.12</span> ‏<em>WxMaxima</em> נעצר
+כש־<em>Maxima</em> מעבדת אותיות יווניות או אומלאוטים</h2>
+<p>אם <em>Maxima</em> שלכם מבוססת על SBCL, יש להוסיף את השורות הבאות
+לקובץ <code>.sbclrc</code>:</p>
+<div class="sourceCode" id="cb48"><pre
+class="sourceCode commonlisp"><code class="sourceCode commonlisp"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>(<span class="kw">setf</span> sb-impl::*default-external-format* :utf-8)</span></code></pre></div>
+<p>התיקייה שבה יש למקם קובץ זה תלויה במערכת ובהתקנה. אבל כל
+<em>Maxima</em> מבוססת SBCL שכבר העריכה תא בהפעלה הנוכחית תגיד בשמחה
+היכן הוא נמצא, אחרי שתקבל את הפקודה הבאה:</p>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>:<span class="cn">lisp</span> (<span class="cn">sb</span>-<span class="cn">impl</span>::<span class="cn">userinit</span>-<span class="cn">pathname</span>)</span></code></pre></div>
+<h2 data-number="5.13"
+id="הערה-בנוגע-לwayland-הפצות-linuxbsd-עדכניות"><span
+class="header-section-number">5.13</span> הערה בנוגע ל־Wayland (הפצות
+Linux/BSD עדכניות)</h2>
+<p>נראה שיש בעיות בין שרת התצוגה Wayland לבין wxWidgets. ‏WxMaxima עלול
+להיות מושפע מכך, למשל כשאי אפשר להזיז את חלוניות הצד.</p>
+<p>אפשר לבטל את Wayland ולהשתמש ב־X11 במקומו (לכל המערכת), או רק לומר
+ל־wxMaxima להשתמש במערכת החלונות X על ידי הגדרת:
+<code>GDK_BACKEND=x11</code></p>
+<p>למשל, הפעילו את wxMaxima כך:</p>
+<p><code>GDK_BACKEND=x11 wxmaxima</code></p>
+<h2 data-number="5.14" id="שורת-התפריטים-נעלמת-בkde-plasma"><span
+class="header-section-number">5.14</span> שורת התפריטים נעלמת ב־KDE
+Plasma</h2>
+<p>בחלק מהתקנות KDE Plasma שורת התפריטים הגלובלית נעלמת כשלוחצים עליה.
+מכיוון שזה באג במתווך התפריט הגלובלי, הדרך היחידה להימנע ממנו היא לומר
+ל־wxMaxima להשתמש בשורת התפריטים שלו במקום בגלובלית. עושים זאת על ידי
+הגדרת: <code>UBUNTU_MENUPROXY=0</code></p>
+<p>החל מגרסה 26.05.0, ‏wxMaxima מנסה להגדיר משתנה זה אוטומטית אם הוא מזהה
+מערכת מושפעת (KDE, ‏Unity, או Ubuntu עם גרסאות ישנות יותר של
+wxWidgets).</p>
+<p>אם התיקון האוטומטי נכשל, אפשר להפעיל את wxMaxima ידנית כך:</p>
+<p><code>UBUNTU_MENUPROXY=0 wxmaxima</code></p>
+<h2 data-number="5.15"
+id="מדוע-דפדפן-המדריך-המשולב-אינו-מוצע-במחשב-הwindows-שלי"><span
+class="header-section-number">5.15</span> מדוע דפדפן המדריך המשולב אינו
+מוצע במחשב ה־Windows שלי?</h2>
+<p>או ש־wxWidgets לא הודר עם תמיכה ב־webview2 של Microsoft, או
+ש־webview2 של Microsoft אינו מותקן.</p>
+<p><em>Help/About</em> lists which of the things the integrated browser
+needs this wxMaxima has and which it is missing; the log window
+(<em>View/Toggle log window</em>) shows the same list.</p>
+<h2 data-number="5.16"
+id="מדוע-דפדפן-המדריך-החיצוני-אינו-עובד-במחשב-הlinux-שלי"><span
+class="header-section-number">5.16</span> מדוע דפדפן המדריך החיצוני אינו
+עובד במחשב ה־Linux שלי?</h2>
+<p>ייתכן שדפדפן ה־HTML הוא גרסת snap,‏ flatpak או appimage. כל אלה בדרך
+כלל אינם יכולים לגשת לקבצים שמותקנים במערכת המקומית שלכם. סיבה אחרת
+עשויה להיות ש־maxima או wxMaxima מותקנים כ־snap,‏ flatpak או בצורה אחרת
+שאינה נותנת למערכת המארחת גישה לתוכן שלהם. סיבה שלישית עשויה להיות
+שמדריך ה־HTML של maxima אינו מותקן ואין גישה למדריך המקוון.</p>
+<h2 data-number="5.17"
+id="האם-אפשר-לגרום-לwxmaxima-להפיק-גם-קובצי-תמונה-וגם-גרפים-מוטבעים-בבת-אחת"><span
+class="header-section-number">5.17</span> האם אפשר לגרום
+ל־<em>wxMaxima</em> להפיק גם קובצי תמונה וגם גרפים מוטבעים בבת אחת?</h2>
+<p>גיליון העבודה מטמיע קובצי <code>.png</code>. ‏<em>WxMaxima</em> מאפשר
+למשתמש לקבוע היכן הם ייווצרו:</p>
+<div class="sourceCode" id="cb50"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">file_name</span>=<span class="st">&quot;test&quot;</span>,  <span class="co">/* הסיומת .png מתווספת אוטומטית */</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>אם רוצים להשתמש בתבנית אחרת, קל יותר ליצור את התמונות ואז לייבא אותן
+שוב לגיליון העבודה:</p>
+<div class="sourceCode" id="cb51"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;draw&quot;</span>);</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">draw</span>(</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">append</span>(</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>            [</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>                <span class="cn">terminal</span>=<span class="cn">pngcairo</span>,</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>                <span class="cn">dimensions</span>=<span class="cn">wxplot_size</span>,</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>                <span class="cn">file_name</span>=<span class="cn">name</span></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>            ],</span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>            <span class="cn">contents</span></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>    <span class="cn">show_image</span>(<span class="fu">printf</span>(<span class="kw">false</span>,<span class="st">&quot;~a.png&quot;</span>,<span class="cn">name</span>))</span>
+<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
+<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a>    <span class="cn">pngdraw</span>(<span class="cn">name</span>,<span class="cn">gr2d</span>(<span class="cn">contents</span>));</span>
+<span id="cb51-18"><a href="#cb51-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-19"><a href="#cb51-19" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="st">&quot;Test&quot;</span>,</span>
+<span id="cb51-20"><a href="#cb51-20" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb51-21"><a href="#cb51-21" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<h2 data-number="5.18"
+id="האם-אפשר-לקבוע-את-יחס-הרוחבגובה-של-גרף-מוטבע"><span
+class="header-section-number">5.18</span> האם אפשר לקבוע את יחס
+הרוחב־גובה של גרף מוטבע?</h2>
+<p>השתמשו במשתנה <code>wxplot_size</code>:</p>
+<div class="sourceCode" id="cb52"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1000</span>,<span class="dv">1000</span>];</span></code></pre></div>
+<h2 data-number="5.19"
+id="אחרי-שדרוג-לmacos-13.1-פקודות-plot-ואו-draw-מפיקות-הודעות-שגיאה-כמו"><span
+class="header-section-number">5.19</span> אחרי שדרוג ל־MacOS 13.1,
+פקודות plot ו/או draw מפיקות הודעות שגיאה כמו</h2>
+<pre class="text"><code>1 HIToolbox 0x00007ff80cd91726 _ZN15MenuBarInstance22EnsureAutoShowObserverEv + 102
+2 HIToolbox 0x00007ff80cd912b8 _ZN15MenuBarInstance14EnableAutoShowEv + 52
+3 HIToolbox 0x00007ff80cd35908 SetMenuBarObscured + 408
+...</code></pre>
+<p>ייתכן שזו בעיה של מערכת ההפעלה. ביטול ההסתרה של שורת התפריטים
+(SystemSettings =&gt; Desktop &amp; Dock =&gt; Menu Bar) עשוי לפתור את
+הבעיה. למידע נוסף ראו <a
+href="https://github.com/wxMaxima-developers/wxmaxima/issues/1746">בעיה
+מס’ 1746 של wxMaxima</a>.</p>
+<h2 data-number="5.20"
+id="on-macos-plot2d-or-draw-open-no-window-but-print-broken-pipe"><span
+class="header-section-number">5.20</span> On MacOS <code>plot2d</code>
+or <code>draw</code> open no window, but print “Broken pipe”</h2>
+<p>A message like</p>
+<pre class="text"><code>WARNING:
+   Couldn&#39;t write to #&lt;SB-SYS:FD-STREAM for &quot;descriptor 9&quot; {1002FC5EF3}&gt;:
+     Broken pipe</code></pre>
+<p>means that <em>Gnuplot</em> stopped before <em>Maxima</em> could send
+it the plot. On MacOS the usual reason is that MacOS blocks a
+<em>Gnuplot</em> that was downloaded from the internet: since
+<em>Maxima</em> starts <em>Gnuplot</em> in the background, MacOS can’t
+ask whether it may run. Starting <em>Gnuplot</em> once from a Terminal,
+or allowing it in System Settings =&gt; Privacy &amp; Security, tells
+MacOS that it may; <code>xattr -r -d com.apple.quarantine</code>
+followed by the path of <em>Gnuplot</em> (for example
+<code>Gnuplot.app</code>) does the same. See <a
+href="https://github.com/wxMaxima-developers/wxmaxima/issues/1461">wxMaxima
+issue #1461</a>.</p>
+<p><em>XQuartz</em> isn’t needed for plots in separate windows: neither
+<em>wxMaxima</em> nor <em>Maxima</em> chooses a <em>Gnuplot</em>
+terminal for them, so <em>Gnuplot</em> uses its own default one. That is
+<code>qt</code> for a <em>Gnuplot</em> from Homebrew and
+<code>aqua</code> (AquaTerm) for one from MacPorts, both of which draw
+without <em>XQuartz</em>. Only a <em>Gnuplot</em> that offers nothing
+but its <code>x11</code> terminal, or <code>GNUTERM</code> set to
+<code>x11</code>, needs <em>XQuartz</em>. Embedded plots
+(<code>wxplot2d</code>, <code>wxdraw</code> and friends) never open a
+window and don’t need any of this.</p>
+<h2 data-number="5.21" id="רישום-יומן"><span
+class="header-section-number">5.21</span> רישום יומן</h2>
+<p>הודעות יומן עשויות לעזור בניפוי בעיות. ‏WxMaxima יכול לרשום אירועים
+רבים. רוב רשומות היומן יועילו למפתחים, במיוחד במקרה של בעיות או באגים.
+אם אתם מריצים גרסת “Release”, חלון היומן אינו מוצג כברירת מחדל; אם אתם
+מריצים גרסת פיתוח, הוא מוצג כברירת מחדל כחלון שני. אפשר להפעיל ולכבות
+חלון זה דרך פריט התפריט “תצוגה-&gt;Toggle log window”.</p>
+<p>הודעות אינן “הולכות לאיבוד” אם חלון היומן אינו מוצג: אם תבחרו להציג
+את חלון היומן מאוחר יותר, תראו את הודעות היומן הקודמות (אם לא ניקיתם
+אותן).</p>
+<p>הודעות כאלה עשויות לעזור כשאתם יוצרים דיווחי באגים (או מנסים למצוא
+באג בעצמכם).</p>
+<p>אפשר (בנוסף) להדפיס הודעות יומן ל־STDERR בעזרת אפשרות שורת הפקודה
+“–logtostderr”. ב־Windows ייפתח מסוף טקסט נפרד, כי ליישום גרפי של
+Windows אין קלט/פלט סטנדרטי מחובר.</p>
+<hr />
+<h1 data-number="6" id="שאלות-נפוצות"><span
+class="header-section-number">6</span> שאלות נפוצות</h1>
+<h2 data-number="6.1" id="האם-יש-דרך-להכניס-יותר-טקסט-לעמוד-latex"><span
+class="header-section-number">6.1</span> האם יש דרך להכניס יותר טקסט
+לעמוד LaTeX?</h2>
+<p>כן. השתמשו ב<a href="https://ctan.org/pkg/geometry">חבילת LaTeX
+‏“geometry”</a> כדי לקבוע את גודל השוליים.</p>
+<p>אפשר להוסיף את השורה הבאה למבוא של LaTeX (למשל בעזרת השדה המתאים
+בתיבת הדו־שיח של ההגדרות (“Export”-&gt;“Additional lines for the TeX
+preamble”)), כדי לקבוע שוליים של 1 ס”מ:</p>
+<div class="sourceCode" id="cb55"><pre
+class="sourceCode latex"><code class="sourceCode latex"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="bu">\usepackage</span>[left=1cm,right=1cm,top=1cm,bottom=1cm]{<span class="ex">geometry</span>}</span></code></pre></div>
+<h2 data-number="6.2" id="האם-יש-מצב-כהה"><span
+class="header-section-number">6.2</span> האם יש מצב כהה?</h2>
+<p>אם wxWidgets חדש מספיק, <em>wxMaxima</em> יעבור אוטומטית למצב כהה אם
+שאר מערכת ההפעלה במצב כהה. גיליון העבודה עצמו מגיע כברירת מחדל עם רקע
+בהיר, אבל אפשר להגדיר אותו אחרת. לחלופין, יש פריט תפריט
+<code>View/Invert worksheet brightness</code> שמאפשר להפוך במהירות את
+גיליון העבודה מכהה לבהיר ולהפך.</p>
+<p>Most images are drawn for a white background, and black line art with
+a transparent background would be invisible on a dark worksheet. So by
+default, if the worksheet background is dark, the transparent parts of
+images are filled with a backdrop color. Its color is the style
+<em>Backdrop of transparent images</em> in the <em>Style</em> tab of the
+configuration dialog, and the option <em>Behind transparent parts of
+images</em> in its <em>Worksheet</em> tab can switch the backdrop off,
+or draw it on a bright worksheet, too.</p>
+<h2 data-number="6.3"
+id="wxmaxima-נתקע-לפעמים-לכמה-שניות-פעם-אחת-בדקה-הראשונה"><span
+class="header-section-number">6.3</span> ‏<em>WxMaxima</em> נתקע לפעמים
+לכמה שניות, פעם אחת בדקה הראשונה</h2>
+<p>‏<em>WxMaxima</em> מעביר כמה משימות גדולות, כמו ניתוח המדריך של
+<em>Maxima</em> בן יותר מ־1000 העמודים, למשימות רקע, ובדרך כלל זה עובר
+בלי שמישהו ישים לב. אבל ברגע שצריך את התוצאה של משימה כזו, ייתכן
+ש־<em>wxMaxima</em> יצטרך לחכות כמה שניות לפני שיוכל להמשיך בעבודתו.</p>
+<h2 data-number="6.4"
+id="במיוחד-בבדיקת-הגדרות-אזוריות-חדשות-מופיעה-תיבת-הודעה-locale-xx_yy-can-not-be-set"><span
+class="header-section-number">6.4</span> במיוחד בבדיקת הגדרות אזוריות
+חדשות, מופיעה תיבת הודעה “locale ’xx_YY’ can not be set”</h2>
+<figure id="img_locale_warning">
+<img src="./locale-warning.png" alt="אזהרת הגדרות אזוריות" />
+<figcaption aria-hidden="true">אזהרת הגדרות אזוריות</figcaption>
+</figure>
+<p>(אותה בעיה עלולה לקרות גם ביישומים אחרים.) התרגומים נראים תקינים אחרי
+לחיצה על ’OK’. ‏WxMaxima משתמש לא רק בתרגומים שלו אלא גם בתרגומים של
+מסגרת wxWidgets.</p>
+<p>ייתכן שההגדרות האזוריות האלה אינן קיימות במערכת. במערכות
+Ubuntu/Debian אפשר ליצור אותן בעזרת:
+<code>dpkg-reconfigure locales</code></p>
+<h2 data-number="6.5"
+id="איך-אפשר-להשתמש-בסימנים-למספרים-ממשיים-למספרים-טבעיים-ℝ-ℕ-וכו"><span
+class="header-section-number">6.5</span> איך אפשר להשתמש בסימנים למספרים
+ממשיים, למספרים טבעיים (ℝ, ℕ) וכו’?</h2>
+<p>את הסימנים האלה אפשר למצוא בחלונית הצד של Unicode (חפשו
+’double-struck capital’). אבל גם הגופן שנבחר חייב לתמוך בסימנים האלה. אם
+הם אינם מוצגים כראוי, בחרו גופן אחר.</p>
+<h2 data-number="6.6"
+id="איך-סקריפט-של-maxima-יכול-לדעת-אם-הוא-רץ-תחת-wxmaxima-או-תחת-maxima-של-שורת-הפקודה"><span
+class="header-section-number">6.6</span> איך סקריפט של Maxima יכול לדעת
+אם הוא רץ תחת wxMaxima או תחת Maxima של שורת הפקודה?</h2>
+<p>אם משתמשים ב־wxMaxima, המשתנה <code>maxima_frontend</code> של Maxima
+מוגדר ל־<code>wxmaxima</code>. במקרה זה המשתנה
+<code>maxima_frontend_version</code> של Maxima מכיל את גרסת
+wxMaxima.</p>
+<p>אם לא משתמשים בממשק קדמי (כלומר משתמשים ב־Maxima של שורת הפקודה),
+משתנים אלה הם <code>false</code>.</p>
+<h3 data-number="6.6.1"
+id="is-wxmaxima-new-enough-for-this-worksheet"><span
+class="header-section-number">6.6.1</span> Is wxMaxima new enough for
+this worksheet?</h3>
+<div id="wx_version_min">
+
+</div>
+<p><code>wx_version_min("26.09.0")</code> returns <code>true</code> if
+the running <em>wxMaxima</em> is at least version 26.09.0, and
+<code>false</code> if it is older, or if the command runs in command
+line <em>Maxima</em>. The parts of the version number are compared as
+numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left
+out counts as 0: <code>wx_version_min("26.9")</code> is the same as
+<code>wx_version_min("26.09.0")</code>. A development version counts as
+the version it will be released as.</p>
+<p><em>wxMaxima</em> 26.08.0 and older don’t know
+<code>wx_version_min()</code> yet. There, as with any function
+<em>Maxima</em> doesn’t know, the call isn’t an error: it just returns
+itself, unevaluated, as <code>wx_version_min("26.09.0")</code>, which is
+neither <code>true</code> nor <code>false</code>. So a plain
+<code>if wx_version_min("26.09.0") then ...</code> stays unevaluated on
+these versions, too. A worksheet that has to work with them as well can
+compare the result with <code>true</code>, which gives
+<code>false</code> there:</p>
+<div class="sourceCode" id="cb56"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> <span class="cn">wx_version_min</span>(<span class="st">&quot;26.09.0&quot;</span>) = <span class="kw">true</span> <span class="kw">then</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wx_matrix</span>(<span class="cn">M</span>, <span class="cn">oversized</span>=<span class="cn">scroll</span>)</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="kw">else</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">M</span>;</span></code></pre></div>
+<h2 data-number="6.7" id="הצילו-אני-לא-מצליח-לשמור-את-המסמך-שלי"><span
+class="header-section-number">6.7</span> הצילו! אני לא מצליח לשמור את
+המסמך שלי!</h2>
+<p>אם שמירה כקובץ wxmx אינה עובדת, נסו לשמור את המסמך כקובץ wxm (ולהפך).
+אפשר גם לנסות להסיר את כל הפלט (תפריט Cell-&gt;Remove all output) ולשמור
+את הקובץ: ייתכן שפלט לא צפוי גורם לבעיות בתהליך השמירה.</p>
+<hr />
+<h1 data-number="7" id="ארגומנטים-של-שורת-הפקודה"><span
+class="header-section-number">7</span> ארגומנטים של שורת הפקודה</h1>
+<p>בדרך כלל אפשר להפעיל תוכנות עם ממשק משתמש גרפי פשוט בלחיצה על סמל
+בשולחן העבודה או על פריט בתפריט של שולחן העבודה. עם זאת, WxMaxima, כשהוא
+מופעל משורת הפקודה, מספק כמה מתגים של שורת הפקודה.</p>
+<ul>
+<li>‏<code>-v</code> או <code>--version</code>: הצגת מידע הגרסה</li>
+<li>‏<code>-h</code> או <code>--help</code>: הצגת טקסט עזרה קצר</li>
+<li>‏<code>-o</code> או <code>--open=&lt;str&gt;</code>: פתיחת הקובץ ששמו
+ניתן כארגומנט למתג זה</li>
+<li>‏<code>-e</code> או <code>--eval</code>: הערכת הקובץ אחרי
+פתיחתו.</li>
+<li><code>-b</code> or <code>--batch</code>: If the command-line opens a
+file all cells in this file are evaluated and the file is saved
+afterward. This is for example useful if the session described in the
+file makes <em>Maxima</em> generate output files. Batch-processing will
+be stopped if <em>wxMaxima</em> detects that <em>Maxima</em> has output
+an error and will exit if <em>Maxima</em> asks a question no scripted
+answer exists for: Mathematics is somewhat interactive by nature so a
+completely interaction-free batch processing cannot always be
+guaranteed. After an error <em>wxMaxima</em> stays open, so that the
+user can look at it; a script that runs <em>wxMaxima</em> unattended
+should therefore also pass <code>--exit-on-error</code>. Both the error
+and the question are also written to stderr.</li>
+<li><code>-d</code> or <code>--diff</code>: Compare 2 or 3 files
+side-by-side using the Diff viewer.</li>
+<li><code>--single_process</code>: Open all worksheets from within the
+same process.</li>
+<li><code>--single_thread</code>: Run all background tasks from within
+the main thread.</li>
+<li><code>--logtostderr</code>: Log all “debug messages” sidebar
+messages to stderr, too.</li>
+<li><code>--pipe</code>: Pipe messages from Maxima to stderr.</li>
+<li><code>--debug</code>: Enable costly debug checks.</li>
+<li><code>--exit-on-error</code>: Close the program with exit status 90
+on any maxima error.</li>
+<li><code>--language=&lt;lang&gt;</code>: Use this language for the user
+interface instead of the one configured in the settings, for example
+<code>de</code>, <code>pt_BR</code> or <code>zh_CN</code>. The setting
+is not saved. Useful for checking a translation, or for making
+screenshots for a translated manual.</li>
+<li><code>-f</code> or <code>--ini=&lt;str&gt;</code>: Use the init file
+that was given as an argument to this command-line switch</li>
+<li><code>-u</code>, <code>--use-version=&lt;str&gt;</code>: Use maxima
+version <code>&lt;str&gt;</code>.</li>
+<li><code>-l</code>, <code>--lisp=&lt;str&gt;</code>: Use a Maxima
+compiled with Lisp compiler <code>&lt;str&gt;</code>.</li>
+<li><code>-X</code>, <code>--extra-args=&lt;str&gt;</code>: Allows to
+specify extra Maxima arguments</li>
+<li><code>-m</code> or <code>--maxima=&lt;str&gt;</code>: allows
+specifying the location of the <em>maxima</em> binary</li>
+<li><code>--enableipc</code>: Lets Maxima control wxMaxima via
+interprocess communications. Use this option with care.</li>
+<li><code>--screenshot=&lt;file&gt;</code>: Evaluate the file that is
+opened, save a screenshot as <code>&lt;file&gt;</code> once
+<em>Maxima</em> is idle and exit. What the screenshot shows is read from
+the <code>[Screenshot]</code> group of the configuration file given by
+<code>--ini</code>. Used for making the screenshots in this manual; see
+<code>info/screenshots/README.md</code> in wxMaxima’s source code.</li>
+<li><code>--export=&lt;file&gt;</code>: Export the opened file to
+<code>&lt;file&gt;</code> and exit without saving it. The extension
+picks the format: <code>.html</code>, <code>.tex</code>,
+<code>.typ</code>, <code>.pdf</code>, <code>.mac</code>,
+<code>.wxm</code> or <code>.wxmx</code>. Can be given more than once,
+for example
+<code>wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx</code>.
+Together with <code>--batch</code> or <code>--eval</code> the file is
+evaluated before it is exported; <code>--batch</code> also saves it, as
+always. Without them, turning a <code>.wxm</code> into a
+<code>.wxmx</code> (<code>wxmaxima --export=sheet.wxmx sheet.wxm</code>)
+or a <code>.wxm</code>, or a <code>.wxmx</code> into a
+<code>.wxm</code>, opens no window and starts no Maxima, so it also
+works without a display. A relative <code>&lt;file&gt;</code> is
+relative to the current directory, not to the folder the worksheet is
+in.</li>
+<li><code>--print-wxm</code>: Print the worksheets named on the command
+line as the text of a <code>.wxm</code> file and exit, without opening a
+window or starting <em>Maxima</em>, so this works without a display,
+too. Files that are text already (<code>.wxm</code>, <code>.mac</code>)
+are printed as they are. See “Worksheets in version control”.</li>
+<li><code>--textdiff</code>: Print the differences between the
+<code>.wxm</code> text of the two worksheets named on the command line
+as a unified diff, as <code>diff -u</code> prints it, and exit, without
+opening a window or starting <em>Maxima</em>. Exits with status 0 if
+there are no differences, 1 if there are some and 2 on trouble, as
+<code>diff</code> does.</li>
+<li><code>--output=&lt;file&gt;</code>: With <code>--print-wxm</code> or
+<code>--textdiff</code>: write to <code>&lt;file&gt;</code> instead of
+the standard output.</li>
+<li><code>--print-skill</code>: Print advice for AI assistants on
+writing good <em>Maxima</em> and <em>wxMaxima</em> code and exit. The
+output is an agent skill file, so
+<code>wxmaxima --print-skill &gt; ~/.claude/skills/maxima/SKILL.md</code>
+(for example) teaches an AI tool that reads skills to derive results as
+equations and to put the numbers in only at the end, instead of using
+<em>Maxima</em> as a calculator. Needs no display. An AI connected to
+<em>wxMaxima</em>’s MCP server gets the same advice from it.</li>
+<li><code>--wxmathml-lisp=&lt;str&gt;</code>: Location of wxMathML.lisp
+(if not the built-in should be used, mainly for developers).</li>
+</ul>
+<p>במקום מינוס, חלק ממערכות ההפעלה עשויות להשתמש בקו מפריד לפני מתגי
+שורת הפקודה.</p>
+<p>On Linux and other Unix-like systems wxMaxima installs completions
+for bash, zsh and fish, so the <kbd>Tab</kbd> key completes these
+options and the names of the files wxMaxima can open.</p>
+<p>A successful run exits with status 0. A batch run that had to stop
+before finishing exits with one of the following statuses instead, so a
+script that calls <em>wxMaxima</em> can tell why it stopped without
+reading its log:</p>
+<ul>
+<li><code>90</code>: <em>Maxima</em> reported an error and
+<code>--exit-on-error</code> was given.</li>
+<li><code>91</code>: <em>Maxima</em> asked a question no scripted answer
+exists for.</li>
+<li><code>92</code>: The file named on the command line could not be
+opened.</li>
+<li><code>93</code>: Saving the worksheet failed.</li>
+<li><code>94</code>: The data of an image in the worksheet could not be
+loaded.</li>
+<li><code>95</code>: An image in the worksheet could not be decoded
+(only checked with <code>--debug</code>).</li>
+<li><code>96</code>: <code>--screenshot</code> could not show or save
+what it was asked for.</li>
+<li><code>97</code>: <code>--export</code> could not write a file, or
+doesn’t know the format its name asks for.</li>
+</ul>
+<hr />
+<h1 data-number="8" id="על-התוכנה-ועל-תרומה-לwxmaxima"><span
+class="header-section-number">8</span> על התוכנה ועל תרומה
+ל־wxMaxima</h1>
+<p>‏wxMaxima מפותח בעיקר בשפת התכנות C++‎ בעזרת <a
+href="https://www.wxwidgets.org">מסגרת wxWidgets</a>, כמערכת בנייה אנו
+משתמשים ב־<a href="https://www.cmake.org">CMake</a>, וחלק קטן כתוב
+ב־Lisp. אם אתם מכירים את שפות התכנות האלה ורוצים לעזור ולתרום לפרויקט
+הקוד הפתוח wxMaxima, אתם מוזמנים להצטרף לפרויקט wxMaxima בכתובת <a
+href="https://github.com/wxMaxima-developers/wxmaxima"
+class="uri">https://github.com/wxMaxima-developers/wxmaxima</a>.</p>
+<p>אבל לא רק מתכנתים נחוצים! אפשר לתרום ל־wxMaxima גם על ידי עזרה בשיפור
+התיעוד, מציאת באגים ודיווח עליהם (ואולי גם תיקונים), הצעת תכונות חדשות,
+או עזרה בתרגום wxMaxima או המדריך לשפה שלכם (קראו את README.md ב<a
+href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">תת־התיקייה
+locale</a> כדי ללמוד איך אפשר לתרגם את wxMaxima ואת המדריך).</p>
+<p>או לענות על שאלות של משתמשים אחרים בפורום הדיונים.</p>
+<p>קוד המקור של wxMaxima מתועד בעזרת Doxygen <a
+href="https://wxmaxima-developers.github.io/wxmaxima/Doxygen-documentation/">כאן</a>.</p>
+<p>התוכנה כמעט עצמאית לגמרי: מלבד ספריות המערכת (וספריית wxWidgets) אין
+צורך בתלויות חיצוניות (כמו קובצי גרפיקה או חלק ה־Lisp (הקובץ
+<code>wxmathML.lisp</code>)), כי קבצים אלה כלולים בקובץ ההפעלה.</p>
+<p>אם אתם מפתחים, ייתכן שתרצו לנסות קובץ <code>wxmathML.lisp</code>
+מתוקן בלי להדר הכול מחדש: אפשר להשתמש באפשרות שורת הפקודה
+<code>--wxmathml-lisp=&lt;str&gt;</code> כדי להשתמש בקובץ Lisp אחר, ולא
+בזה הכלול.</p>
+</body>
+</html>

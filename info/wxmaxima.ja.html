@@ -1,0 +1,3449 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>WxMaxima</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="wxmaxima.css" />
+  <link rel="icon" type="image/svg+xml" href="wxmaxima.svg" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">WxMaxima</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#wxmaxima-ユーザーマニュアル"
+id="toc-wxmaxima-ユーザーマニュアル"><span
+class="toc-section-number">1</span> wxMaxima ユーザーマニュアル</a></li>
+<li><a href="#wxmaxima-の紹介" id="toc-wxmaxima-の紹介"><span
+class="toc-section-number">2</span> wxMaxima の紹介</a>
+<ul>
+<li><a href="#maxima-と-wxmaxima" id="toc-maxima-と-wxmaxima"><span
+class="toc-section-number">2.1</span> <em>Maxima</em> と wxMaxima</a>
+<ul>
+<li><a href="#maxima" id="toc-maxima"><span
+class="toc-section-number">2.1.1</span> <em>Maxima</em></a></li>
+<li><a href="#wxmaxima" id="toc-wxmaxima"><span
+class="toc-section-number">2.1.2</span> WxMaxima</a></li>
+</ul></li>
+<li><a href="#ワークシートの基本" id="toc-ワークシートの基本"><span
+class="toc-section-number">2.2</span> ワークシートの基本</a>
+<ul>
+<li><a href="#ワークシートという方式"
+id="toc-ワークシートという方式"><span
+class="toc-section-number">2.2.1</span> ワークシートという方式</a></li>
+<li><a href="#セル" id="toc-セル"><span
+class="toc-section-number">2.2.2</span> セル</a></li>
+<li><a href="#横カーソルと縦カーソル"
+id="toc-横カーソルと縦カーソル"><span
+class="toc-section-number">2.2.3</span> 横カーソルと縦カーソル</a></li>
+<li><a href="#セルを-maxima-に送る" id="toc-セルを-maxima-に送る"><span
+class="toc-section-number">2.2.4</span> セルを Maxima に送る</a></li>
+<li><a href="#コマンドの自動補完" id="toc-コマンドの自動補完"><span
+class="toc-section-number">2.2.5</span> コマンドの自動補完</a></li>
+<li><a href="#unicode-の置き換え" id="toc-unicode-の置き換え"><span
+class="toc-section-number">2.2.6</span> Unicode の置き換え</a></li>
+<li><a href="#サイドペイン" id="toc-サイドペイン"><span
+class="toc-section-number">2.2.7</span> サイドペイン</a></li>
+<li><a href="#mathml-出力" id="toc-mathml-出力"><span
+class="toc-section-number">2.2.8</span> MathML 出力</a></li>
+<li><a href="#pasting-latex-or-mathml-formulas"
+id="toc-pasting-latex-or-mathml-formulas"><span
+class="toc-section-number">2.2.9</span> Pasting LaTeX or MathML
+formulas</a></li>
+<li><a href="#using-maxima-from-texstudio"
+id="toc-using-maxima-from-texstudio"><span
+class="toc-section-number">2.2.10</span> Using Maxima from
+TeXstudio</a></li>
+<li><a href="#markdown-のサポート" id="toc-markdown-のサポート"><span
+class="toc-section-number">2.2.11</span> Markdown のサポート</a></li>
+<li><a href="#links-in-text-cells" id="toc-links-in-text-cells"><span
+class="toc-section-number">2.2.12</span> Links in text cells</a></li>
+<li><a href="#bold-italic-underlined-and-struck-through-text"
+id="toc-bold-italic-underlined-and-struck-through-text"><span
+class="toc-section-number">2.2.13</span> Bold, italic, underlined and
+struck-through text</a></li>
+<li><a href="#attached-files" id="toc-attached-files"><span
+class="toc-section-number">2.2.14</span> Attached files</a></li>
+<li><a href="#ショートカットキー" id="toc-ショートカットキー"><span
+class="toc-section-number">2.2.15</span> ショートカットキー</a></li>
+<li><a href="#exploring-output-with-the-keyboard"
+id="toc-exploring-output-with-the-keyboard"><span
+class="toc-section-number">2.2.16</span> Exploring output with the
+keyboard</a></li>
+<li><a href="#tex-エクスポートでの生の-tex"
+id="toc-tex-エクスポートでの生の-tex"><span
+class="toc-section-number">2.2.17</span> TeX エクスポートでの生の
+TeX</a></li>
+<li><a href="#typst-export" id="toc-typst-export"><span
+class="toc-section-number">2.2.18</span> Typst export</a></li>
+</ul></li>
+<li><a href="#ファイル形式" id="toc-ファイル形式"><span
+class="toc-section-number">2.3</span> ファイル形式</a>
+<ul>
+<li><a href="#mac" id="toc-mac"><span
+class="toc-section-number">2.3.1</span> .mac</a></li>
+<li><a href="#wxm" id="toc-wxm"><span
+class="toc-section-number">2.3.2</span> .wxm</a></li>
+<li><a href="#wxmx" id="toc-wxmx"><span
+class="toc-section-number">2.3.3</span> .wxmx</a></li>
+</ul></li>
+<li><a href="#worksheets-in-version-control"
+id="toc-worksheets-in-version-control"><span
+class="toc-section-number">2.4</span> Worksheets in version control</a>
+<ul>
+<li><a href="#git" id="toc-git"><span
+class="toc-section-number">2.4.1</span> git</a></li>
+<li><a href="#mercurial" id="toc-mercurial"><span
+class="toc-section-number">2.4.2</span> Mercurial</a></li>
+<li><a href="#tortoisesvn-and-tortoisegit"
+id="toc-tortoisesvn-and-tortoisegit"><span
+class="toc-section-number">2.4.3</span> TortoiseSVN and
+TortoiseGit</a></li>
+</ul></li>
+<li><a href="#設定オプション" id="toc-設定オプション"><span
+class="toc-section-number">2.5</span> 設定オプション</a>
+<ul>
+<li><a href="#show-labels" id="toc-show-labels"><span
+class="toc-section-number">2.5.1</span> Show labels</a></li>
+<li><a href="#既定のアニメーションのフレームレート"
+id="toc-既定のアニメーションのフレームレート"><span
+class="toc-section-number">2.5.2</span>
+既定のアニメーションのフレームレート</a></li>
+<li><a href="#新しい-maxima-セッションでの既定のグラフサイズ"
+id="toc-新しい-maxima-セッションでの既定のグラフサイズ"><span
+class="toc-section-number">2.5.3</span> 新しい <em>maxima</em>
+セッションでの既定のグラフサイズ</a></li>
+<li><a href="#テキスト入力欄で括弧を対応させる"
+id="toc-テキスト入力欄で括弧を対応させる"><span
+class="toc-section-number">2.5.4</span>
+テキスト入力欄で括弧を対応させる</a></li>
+<li><a href="#ワークシートを自動保存しない"
+id="toc-ワークシートを自動保存しない"><span
+class="toc-section-number">2.5.5</span>
+ワークシートを自動保存しない</a></li>
+<li><a href="#arranging-the-toolbar"
+id="toc-arranging-the-toolbar"><span
+class="toc-section-number">2.5.6</span> Arranging the toolbar</a></li>
+<li><a href="#page-settings-and-the-page-view"
+id="toc-page-settings-and-the-page-view"><span
+class="toc-section-number">2.5.7</span> Page settings and the page
+view</a></li>
+<li><a href="#設定はどこに保存されますか"
+id="toc-設定はどこに保存されますか"><span
+class="toc-section-number">2.5.8</span>
+設定はどこに保存されますか？</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#maxima-の拡張機能" id="toc-maxima-の拡張機能"><span
+class="toc-section-number">3</span> <em>Maxima</em> の拡張機能</a>
+<ul>
+<li><a href="#添字付きの変数" id="toc-添字付きの変数"><span
+class="toc-section-number">3.1</span> 添字付きの変数</a></li>
+<li><a href="#ステータスバーでのユーザーへのフィードバック"
+id="toc-ステータスバーでのユーザーへのフィードバック"><span
+class="toc-section-number">3.2</span>
+ステータスバーでのユーザーへのフィードバック</a></li>
+<li><a href="#maxima-の中からワークシートをエクスポートする"
+id="toc-maxima-の中からワークシートをエクスポートする"><span
+class="toc-section-number">3.3</span> Maxima
+の中からワークシートをエクスポートする</a></li>
+<li><a href="#グラフの描画" id="toc-グラフの描画"><span
+class="toc-section-number">3.4</span> グラフの描画</a>
+<ul>
+<li><a href="#グラフをワークシートに埋め込む"
+id="toc-グラフをワークシートに埋め込む"><span
+class="toc-section-number">3.4.1</span>
+グラフをワークシートに埋め込む</a></li>
+<li><a href="#埋め込んだグラフを大きくまたは小さくする"
+id="toc-埋め込んだグラフを大きくまたは小さくする"><span
+class="toc-section-number">3.4.2</span>
+埋め込んだグラフを大きく、または小さくする</a></li>
+<li><a href="#looking-at-a-plot-at-full-screen-size"
+id="toc-looking-at-a-plot-at-full-screen-size"><span
+class="toc-section-number">3.4.3</span> Looking at a plot at full screen
+size</a></li>
+<li><a href="#より高品質なグラフ" id="toc-より高品質なグラフ"><span
+class="toc-section-number">3.4.4</span> より高品質なグラフ</a></li>
+<li><a href="#埋め込んだグラフを対話的な-gnuplot-ウィンドウで開く"
+id="toc-埋め込んだグラフを対話的な-gnuplot-ウィンドウで開く"><span
+class="toc-section-number">3.4.5</span> 埋め込んだグラフを対話的な
+<em>Gnuplot</em> ウィンドウで開く</a></li>
+<li><a href="#plot-ウィンドウで-gnuplot-のコマンドコンソールを開く"
+id="toc-plot-ウィンドウで-gnuplot-のコマンドコンソールを開く"><span
+class="toc-section-number">3.4.6</span> <code>plot</code> ウィンドウで
+Gnuplot のコマンドコンソールを開く</a></li>
+<li><a href="#embedding-animations-into-the-spreadsheet"
+id="toc-embedding-animations-into-the-spreadsheet"><span
+class="toc-section-number">3.4.7</span>
+アニメーションをワークシートに埋め込む</a></li>
+<li><a href="#複数のグラフを同時に別々のウィンドウで開く"
+id="toc-複数のグラフを同時に別々のウィンドウで開く"><span
+class="toc-section-number">3.4.8</span>
+複数のグラフを同時に別々のウィンドウで開く</a></li>
+<li><a href="#plot-using-drawサイドペイン"
+id="toc-plot-using-drawサイドペイン"><span
+class="toc-section-number">3.4.9</span> 「Plot using
+Draw」サイドペイン</a></li>
+<li><a href="#グラフのフォントとフォントサイズを変更する"
+id="toc-グラフのフォントとフォントサイズを変更する"><span
+class="toc-section-number">3.4.10</span>
+グラフのフォントとフォントサイズを変更する</a></li>
+</ul></li>
+<li><a href="#画像の埋め込み" id="toc-画像の埋め込み"><span
+class="toc-section-number">3.5</span> 画像の埋め込み</a></li>
+<li><a href="#起動ファイル" id="toc-起動ファイル"><span
+class="toc-section-number">3.6</span> 起動ファイル</a></li>
+<li><a href="#特殊変数-wx" id="toc-特殊変数-wx"><span
+class="toc-section-number">3.7</span> 特殊変数 wx…</a></li>
+<li><a href="#次元出力の整形表示" id="toc-次元出力の整形表示"><span
+class="toc-section-number">3.8</span> 2 次元出力の整形表示</a></li>
+<li><a href="#バグの報告" id="toc-バグの報告"><span
+class="toc-section-number">3.9</span> バグの報告</a></li>
+<li><a href="#出力を赤で表示する" id="toc-出力を赤で表示する"><span
+class="toc-section-number">3.10</span> 出力を赤で表示する</a></li>
+<li><a href="#出力の表示方法" id="toc-出力の表示方法"><span
+class="toc-section-number">3.11</span> 出力の表示方法。</a></li>
+</ul></li>
+<li><a href="#ヘルプメニュー" id="toc-ヘルプメニュー"><span
+class="toc-section-number">4</span> ヘルプメニュー</a></li>
+<li><a href="#トラブルシューティング"
+id="toc-トラブルシューティング"><span
+class="toc-section-number">5</span> トラブルシューティング</a>
+<ul>
+<li><a href="#the-troubleshooting-dialog"
+id="toc-the-troubleshooting-dialog"><span
+class="toc-section-number">5.1</span> The troubleshooting
+dialog</a></li>
+<li><a href="#maxima-に接続できない"
+id="toc-maxima-に接続できない"><span
+class="toc-section-number">5.2</span> <em>Maxima</em>
+に接続できない</a></li>
+<li><a href="#壊れた-.wxmx-ファイルからデータを救出する方法"
+id="toc-壊れた-.wxmx-ファイルからデータを救出する方法"><span
+class="toc-section-number">5.3</span> 壊れた .wxmx
+ファイルからデータを救出する方法</a></li>
+<li><a href="#コマンドが終わる前にデバッグ情報を画面に表示したい"
+id="toc-コマンドが終わる前にデバッグ情報を画面に表示したい"><span
+class="toc-section-number">5.4</span>
+コマンドが終わる前にデバッグ情報を画面に表示したい</a></li>
+<li><a
+href="#グラフを描くとエラーメッセージ付きの閉じた空の封筒しか表示されない"
+id="toc-グラフを描くとエラーメッセージ付きの閉じた空の封筒しか表示されない"><span
+class="toc-section-number">5.5</span>
+グラフを描くと、エラーメッセージ付きの閉じた空の封筒しか表示されない</a></li>
+<li><a href="#アニメーションを描くと-error-undefined-variable-になる"
+id="toc-アニメーションを描くと-error-undefined-variable-になる"><span
+class="toc-section-number">5.6</span> アニメーションを描くと “error:
+undefined variable” になる</a></li>
+<li><a href="#セルの内容が消えてしまい取り消しでも戻らない"
+id="toc-セルの内容が消えてしまい取り消しでも戻らない"><span
+class="toc-section-number">5.7</span>
+セルの内容が消えてしまい、取り消しでも戻らない</a></li>
+<li><a
+href="#wxmaxima-が-maxima-process-terminated.-というメッセージとともに起動する"
+id="toc-wxmaxima-が-maxima-process-terminated.-というメッセージとともに起動する"><span
+class="toc-section-number">5.8</span> <em>WxMaxima</em> が “Maxima
+process terminated.” というメッセージとともに起動する</a></li>
+<li><a href="#maxima-がいつまでも計算を続け入力に反応しない"
+id="toc-maxima-がいつまでも計算を続け入力に反応しない"><span
+class="toc-section-number">5.9</span> Maxima
+がいつまでも計算を続け、入力に反応しない</a></li>
+<li><a href="#sbcl-ベースの-maxima-でメモリが足りなくなる"
+id="toc-sbcl-ベースの-maxima-でメモリが足りなくなる"><span
+class="toc-section-number">5.10</span> SBCL ベースの <em>Maxima</em>
+でメモリが足りなくなる</a></li>
+<li><a href="#ubuntu-で入力が遅いまたはキー入力が無視されることがある"
+id="toc-ubuntu-で入力が遅いまたはキー入力が無視されることがある"><span
+class="toc-section-number">5.11</span> Ubuntu
+で入力が遅い、またはキー入力が無視されることがある</a></li>
+<li><a
+href="#maxima-がギリシャ文字やウムラウトを処理すると-wxmaxima-が止まる"
+id="toc-maxima-がギリシャ文字やウムラウトを処理すると-wxmaxima-が止まる"><span
+class="toc-section-number">5.12</span> <em>Maxima</em>
+がギリシャ文字やウムラウトを処理すると <em>WxMaxima</em>
+が止まる</a></li>
+<li><a
+href="#wayland-についての注意最近の-linuxbsd-ディストリビューション"
+id="toc-wayland-についての注意最近の-linuxbsd-ディストリビューション"><span
+class="toc-section-number">5.13</span> Wayland についての注意（最近の
+Linux/BSD ディストリビューション）</a></li>
+<li><a href="#kde-plasma-でメニューバーが消える"
+id="toc-kde-plasma-でメニューバーが消える"><span
+class="toc-section-number">5.14</span> KDE Plasma
+でメニューバーが消える</a></li>
+<li><a
+href="#windows-pc-で統合マニュアルブラウザーが提供されないのはなぜですか"
+id="toc-windows-pc-で統合マニュアルブラウザーが提供されないのはなぜですか"><span
+class="toc-section-number">5.15</span> Windows PC
+で統合マニュアルブラウザーが提供されないのはなぜですか？</a></li>
+<li><a
+href="#linux-マシンで外部のマニュアルブラウザーが動かないのはなぜですか"
+id="toc-linux-マシンで外部のマニュアルブラウザーが動かないのはなぜですか"><span
+class="toc-section-number">5.16</span> Linux
+マシンで外部のマニュアルブラウザーが動かないのはなぜですか？</a></li>
+<li><a
+href="#wxmaxima-に画像ファイルと埋め込みグラフの両方を同時に出力させることはできますか"
+id="toc-wxmaxima-に画像ファイルと埋め込みグラフの両方を同時に出力させることはできますか"><span
+class="toc-section-number">5.17</span> <em>wxMaxima</em>
+に画像ファイルと埋め込みグラフの両方を同時に出力させることはできますか？</a></li>
+<li><a href="#埋め込みグラフの縦横比を設定できますか"
+id="toc-埋め込みグラフの縦横比を設定できますか"><span
+class="toc-section-number">5.18</span>
+埋め込みグラフの縦横比を設定できますか？</a></li>
+<li><a
+href="#macos-13.1-にアップグレードした後plot-や-draw-のコマンドが次のようなエラーメッセージを出力する"
+id="toc-macos-13.1-にアップグレードした後plot-や-draw-のコマンドが次のようなエラーメッセージを出力する"><span
+class="toc-section-number">5.19</span> MacOS 13.1
+にアップグレードした後、plot や draw
+のコマンドが次のようなエラーメッセージを出力する</a></li>
+<li><a
+href="#on-macos-plot2d-or-draw-open-no-window-but-print-broken-pipe"
+id="toc-on-macos-plot2d-or-draw-open-no-window-but-print-broken-pipe"><span
+class="toc-section-number">5.20</span> On MacOS <code>plot2d</code> or
+<code>draw</code> open no window, but print “Broken pipe”</a></li>
+<li><a href="#ログ" id="toc-ログ"><span
+class="toc-section-number">5.21</span> ログ</a></li>
+</ul></li>
+<li><a href="#よくある質問" id="toc-よくある質問"><span
+class="toc-section-number">6</span> よくある質問</a>
+<ul>
+<li><a
+href="#latex-のページにもっと多くのテキストを収める方法はありますか"
+id="toc-latex-のページにもっと多くのテキストを収める方法はありますか"><span
+class="toc-section-number">6.1</span> LaTeX
+のページにもっと多くのテキストを収める方法はありますか？</a></li>
+<li><a href="#ダークモードはありますか"
+id="toc-ダークモードはありますか"><span
+class="toc-section-number">6.2</span>
+ダークモードはありますか？</a></li>
+<li><a href="#wxmaxima-が最初の-1-分以内に一度数秒間止まることがある"
+id="toc-wxmaxima-が最初の-1-分以内に一度数秒間止まることがある"><span
+class="toc-section-number">6.3</span> <em>WxMaxima</em> が最初の 1
+分以内に一度、数秒間止まることがある</a></li>
+<li><a
+href="#特に新しいロケール設定を試しているとlocale-xx_yy-can-not-be-set-というメッセージボックスが出る"
+id="toc-特に新しいロケール設定を試しているとlocale-xx_yy-can-not-be-set-というメッセージボックスが出る"><span
+class="toc-section-number">6.4</span>
+特に新しいロケール設定を試していると、“locale ’xx_YY’ can not be set”
+というメッセージボックスが出る</a></li>
+<li><a href="#実数自然数ℝℕなどの記号を使うにはどうすればよいですか"
+id="toc-実数自然数ℝℕなどの記号を使うにはどうすればよいですか"><span
+class="toc-section-number">6.5</span>
+実数、自然数（ℝ、ℕ）などの記号を使うにはどうすればよいですか？</a></li>
+<li><a
+href="#maxima-のスクリプトがwxmaxima-で動いているのかコマンドラインの-maxima-で動いているのかを判断するにはどうすればよいですか"
+id="toc-maxima-のスクリプトがwxmaxima-で動いているのかコマンドラインの-maxima-で動いているのかを判断するにはどうすればよいですか"><span
+class="toc-section-number">6.6</span> Maxima のスクリプトが、wxMaxima
+で動いているのかコマンドラインの Maxima
+で動いているのかを判断するにはどうすればよいですか？</a>
+<ul>
+<li><a href="#is-wxmaxima-new-enough-for-this-worksheet"
+id="toc-is-wxmaxima-new-enough-for-this-worksheet"><span
+class="toc-section-number">6.6.1</span> Is wxMaxima new enough for this
+worksheet?</a></li>
+</ul></li>
+<li><a href="#助けて文書が保存できません"
+id="toc-助けて文書が保存できません"><span
+class="toc-section-number">6.7</span>
+助けて！文書が保存できません！</a></li>
+</ul></li>
+<li><a href="#コマンドライン引数" id="toc-コマンドライン引数"><span
+class="toc-section-number">7</span> コマンドライン引数</a></li>
+<li><a href="#このプログラムについてwxmaxima-への貢献"
+id="toc-このプログラムについてwxmaxima-への貢献"><span
+class="toc-section-number">8</span> このプログラムについて、wxMaxima
+への貢献</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="wxmaxima-ユーザーマニュアル"><span
+class="header-section-number">1</span> wxMaxima ユーザーマニュアル</h1>
+<p>WxMaxima は数式処理システム（CAS） <em>Maxima</em>
+のためのグラフィカルユーザーインターフェース（GUI）です。WxMaxima
+を使えば <em>Maxima</em>
+のすべての関数を利用できます。さらに、よく使われる機能を手軽に使うための便利なウィザードも備えています。このマニュアルでは、wxMaxima
+を <em>Maxima</em> の最も人気のある GUI
+のひとつにしている機能のいくつかを説明します。</p>
+<figure id="img_wxMaximaLogo">
+<img src="./wxMaximaLogo.png" alt="wxMaxima のロゴ" />
+<figcaption aria-hidden="true">wxMaxima のロゴ</figcaption>
+</figure>
+<hr />
+<h1 data-number="2" id="wxmaxima-の紹介"><span
+class="header-section-number">2</span> wxMaxima の紹介</h1>
+<h2 data-number="2.1" id="maxima-と-wxmaxima"><span
+class="header-section-number">2.1</span> <em>Maxima</em> と
+wxMaxima</h2>
+<p>オープンソースの世界では、大きなシステムは通常、少人数の開発者グループでも扱いやすい小さなプロジェクトに分割されます。たとえば
+CD 書き込みプログラムは、実際に CD
+を書き込むコマンドラインツールと、ユーザーがコマンドラインのオプションをすべて覚えることなく、実のところコマンドラインをまったく使わずにそれを利用できるようにするグラフィカルユーザーインターフェースから成り立っています。この方式の利点のひとつは、コマンドラインプログラムに注がれた開発の労力を多くのプログラムで共有できることです。同じ
+CD 書き込みコマンドラインプログラムを、ファイルマネージャの「CD
+に送る」プラグインとしても、音楽プレーヤーの「CD
+に書き込む」機能としても、DVD バックアップツールの CD
+ライターとしても使えます。もうひとつの利点は、ひとつの大きな作業を小さな部分に分けることで、開発者が同じプログラムに対して複数のユーザーインターフェースを提供できるようになることです。</p>
+<p><em>Maxima</em>
+のような数式処理システム（CAS）もこの枠組みに当てはまります。CAS
+は任意精度の電卓アプリケーションの裏側にある論理を提供することも、より大きなシステム（たとえば
+<a
+href="https://www.sagemath.org/">Sage</a>）の裏側で数式の自動変形を行うこともできます。また、単独のシステムとして直接使うこともできます。
+<em>Maxima</em>
+にはコマンドラインからアクセスできます。しかし多くの場合、特に初心者にとっては、
+<em>wxMaxima</em>
+のようなインターフェースのほうがソフトウェアを効率よく使う方法になります。</p>
+<h3 data-number="2.1.1" id="maxima"><span
+class="header-section-number">2.1.1</span> <em>Maxima</em></h3>
+<p><em>Maxima</em> は本格的な数式処理システム（CAS）です。CAS
+とは、結果の数値を出力するだけでなく、数式を変形して問題を解く式を見つけることで数学の問題を解けるプログラムです。言い換えると、
+<em>Maxima</em>
+は変数の数値表現を与える電卓として使えるだけでなく、解析解を求めることもできます。さらに、解析的に解けない方程式や連立方程式に対しては、さまざまな数値解析手法も提供しています。</p>
+<figure id="img_maxima_screenshot">
+<img src="./maxima_screenshot.png"
+alt="Maxima のスクリーンショット（コマンドライン）" />
+<figcaption aria-hidden="true">Maxima
+のスクリーンショット（コマンドライン）</figcaption>
+</figure>
+<p><em>Maxima</em> の詳しいドキュメントは <a
+href="https://maxima.sourceforge.io/documentation.html">インターネットで入手できます</a>。このドキュメントの一部は
+wxMaxima
+のヘルプメニューからも利用できます。ヘルプキー（多くのシステムでは
+<kbd>F1</kbd> キー）を押すと、 <em>wxMaxima</em>
+の状況依存ヘルプ機能が、カーソル位置にあるコマンドの <em>Maxima</em>
+マニュアルのページへ自動的に移動します。</p>
+<h3 data-number="2.1.2" id="wxmaxima"><span
+class="header-section-number">2.1.2</span> WxMaxima</h3>
+<p><em>WxMaxima</em> is a graphical user interface that provides the
+full functionality and flexibility of <em>Maxima</em>. WxMaxima offers
+users a graphical display and many features that make working with
+<em>Maxima</em> easier. For example <em>wxMaxima</em> allows one to
+export any cell’s contents (or, if that is needed, any part of a
+formula, as well) as text, as LaTeX or as MathML specification at a
+simple right-click. Indeed, an entire workbook can be exported, either
+as a HTML file, as a LaTeX file or as a Typst file. Documentation for
+<em>wxMaxima</em>, including workbooks to illustrate aspects of its use,
+is online at the <em>wxMaxima</em> <a
+href="https://wxMaxima-developers.github.io/wxmaxima/help.html">help
+site</a>, as well as via the help menu.</p>
+<figure id="img_wxMaximaWindow">
+<img src="./wxMaximaWindow.png" alt="wxMaxima のウィンドウ" />
+<figcaption aria-hidden="true">wxMaxima のウィンドウ</figcaption>
+</figure>
+<p><em>wxMaxima</em> に入力された計算は、バックグラウンドで
+<em>Maxima</em> コマンドラインツールによって実行されます。</p>
+<h2 data-number="2.2" id="ワークシートの基本"><span
+class="header-section-number">2.2</span> ワークシートの基本</h2>
+<p><em>wxMaxima</em>
+の大部分は見ればわかるものですが、いくつかの細かい点には注意が必要です。
+<a
+href="https://wxMaxima-developers.github.io/wxmaxima/help.html">このサイト</a>
+には、 <em>wxMaxima</em>
+のさまざまな面を扱ったワークシートがいくつも掲載されています。そのいくつか（特に「10
+分でわかる <em>(wx)Maxima</em>」チュートリアル）に取り組めば、
+<em>Maxima</em> の内容と、 <em>Maxima</em> と対話するための
+<em>wxMaxima</em>
+の使い方の両方に慣れることができます。このマニュアルでは、
+<em>wxMaxima</em>
+のうち、見ただけでは分かりにくく、オンラインの資料でも扱われていないかもしれない点の説明に重点を置いています。</p>
+<h3 data-number="2.2.1" id="ワークシートという方式"><span
+class="header-section-number">2.2.1</span> ワークシートという方式</h3>
+<p><em>wxMaxima</em> のごく少ない標準的でない点のひとつは、
+<em>Maxima</em>
+に渡すデータをセルにまとめ、ユーザーが要求したときにだけ評価する（つまり
+<em>Maxima</em>
+に送る）ことです。セルを評価すると、そのセルの中の、そしてそのセルだけのすべてのコマンドがひとまとまりとして評価されます。（正確に言えばこれは少し違います。隣り合う複数のセルを選択してまとめて評価することもできますし、ワークシート中のすべてのセルを一度に評価するよう
+<em>Maxima</em> に指示することもできます。） <em>WxMaxima</em>
+のこのコマンド実行方式は、最初は見慣れないかもしれません。しかし、大きな文書（変更のたびに文書全体が自動的に再評価されるのは困る場合）での作業がずっと楽になります。また、この方式はデバッグにもとても便利です。</p>
+<p><em>wxMaxima</em>
+に文字を入力すると、自動的に新しいワークシートのセルが作られます。セルの種類はツールバーで選べます。コードセルを作った場合、そのセルを
+<em>Maxima</em>
+に送ることができ、計算結果がコードの下に表示されます。以下にそのようなコマンドの組を示します。</p>
+<figure id="img_InputCell">
+<img src="./InputCell.png" alt="入力／出力セル" />
+<figcaption aria-hidden="true">入力／出力セル</figcaption>
+</figure>
+<p>入力セルの内容を評価すると、 <em>Maxima</em>
+は入力にラベルを付けます（既定では赤で表示され、 <code>%i</code>
+で見分けられます）。このラベルを使って、 <em>wxMaxima</em>
+のセッション中で後からその入力を参照できます。 <em>Maxima</em>
+が生成する出力にも <code>%o</code>
+で始まるラベルが付きますが、ユーザーが出力に名前を付けない限り、既定では表示されません。名前を付けた場合は、既定ではユーザー定義のラベルが表示されます。それでも
+<em>Maxima</em> が自動生成した <code>%o</code>
+形式のラベルも引き続き使えます。</p>
+<p><em>wxMaxima</em>
+では入力セルのほかに、説明用のテキストセル、画像セル、タイトルセル、章セル、節セルも使えます。セルごとに個別の取り消し（アンドゥ）バッファがあるので、いくつかのセルの値を変えてデバッグし、不要になった変更を少しずつ元に戻すのはとても簡単です。さらに、ワークシート自体にも、セルの編集・追加・削除を取り消せる全体の取り消しバッファがあります。</p>
+<p>下の図は、さまざまな種類のセル（タイトルセル、節セル、小節セル、テキストセル、入出力セル、画像セル）を示しています。</p>
+<figure id="img_cell-example">
+<img src="./cell-example.png" alt="さまざまな wxMaxima セルの例" />
+<figcaption aria-hidden="true">さまざまな wxMaxima セルの例</figcaption>
+</figure>
+<h3 data-number="2.2.2" id="セル"><span
+class="header-section-number">2.2.2</span> セル</h3>
+<p>ワークシートはセルで構成されています。WxMaxima
+には次の種類のセルがあります。</p>
+<ul>
+<li>1 行以上の <em>Maxima</em> の入力を含む数式セル。</li>
+<li><em>Maxima</em> の出力、または <em>Maxima</em> からの質問。</li>
+<li>画像セル。</li>
+<li>説明などに使えるテキストセル。</li>
+<li>タイトル、節、小節。6 段階の見出しを使えます。</li>
+<li>改ページ。</li>
+</ul>
+<p>文字を入力したときの <em>wxMaxima</em>
+の既定の動作は、自動的に数式セルを作ることです。ほかの種類のセルは、セルメニュー、メニューに表示されているショートカットキー、ツールバーのドロップダウンリストを使って作れます。数式セル以外のセルを作った後は、入力した内容はすべてテキストとして扱われます。</p>
+<p>数式セルには、次のように（C 言語風の） <a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#Comments">コメント</a>
+を含めることができます：
+<code>/* This comment will be ignored by Maxima */</code></p>
+<p>“<code>/*</code>” はコメントの開始を、 “<code>*/</code>”
+は終了を表します。</p>
+<h3 data-number="2.2.3" id="横カーソルと縦カーソル"><span
+class="header-section-number">2.2.3</span> 横カーソルと縦カーソル</h3>
+<p>ユーザーが文全体を選択しようとすると、ワープロは選択範囲を自動的に単語の境界で始まり単語の境界で終わるように広げようとします。同じように、複数のセルが選択されると、
+<em>wxMaxima</em> は選択範囲をセル全体に広げます。</p>
+<p>標準的でないのは、 <em>wxMaxima</em> が 2
+種類のカーソルを定義することでドラッグ＆ドロップの柔軟性を実現している点です。
+<em>WxMaxima</em> は必要に応じて自動的にこれらを切り替えます。</p>
+<ul>
+<li>2
+つのセルの間の空間にカーソルを移動したり、そこをクリックしたりすると、カーソルは横向きに描かれます。</li>
+<li>セルの中で働く縦カーソル。このカーソルは、マウスポインタやカーソルキーでカーソルをセルの中に移動すると有効になり、テキストエディタのカーソルとほぼ同じように動作します。</li>
+</ul>
+<p>wxMaxima
+を起動すると、点滅する横カーソルだけが表示されます。入力を始めると自動的に数式セルが作られ、カーソルは通常の縦カーソルに変わります（「プロンプト」として右向きの矢印が表示され、数式セルを評価する（<kbd>CTRL</kbd>+<kbd>ENTER</kbd>）と
+<code>(%i1)</code> 、 <code>(%o1)</code>
+などのラベルが表示されます）。</p>
+<figure id="img_horizontal_cursor_only">
+<img src="./horizontal-cursor-only.png"
+alt="wxMaxima 起動後の（点滅する）横カーソル" />
+<figcaption aria-hidden="true">wxMaxima
+起動後の（点滅する）横カーソル</figcaption>
+</figure>
+<p>ワークシートを作り始めるときに、これから何をするかを説明する別の種類のセル（タイトルセルやテキストセルなど）を（「セル」メニューで）作りたくなるかもしれません。</p>
+<p>The cell the cursor is in can be turned into another type with the
+keyboard: <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd> makes it a text
+cell, <kbd>2</kbd> to <kbd>7</kbd> make it a title, section, subsection,
+subsubsection, heading 5 or heading 6, the same numbers that insert
+these cells with <kbd>CTRL</kbd> alone, and
+<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ESC</kbd> makes it a code
+cell.</p>
+<p>セルの間を移動すると、ワークシートにセルを挿入できる位置に（点滅する）横カーソルが表示されます（数式を入力し始めれば数式セルを、メニューを使えば別の種類のセルを挿入できます）。</p>
+<figure id="img_horizontal_cursor_between_cells">
+<img src="./horizontal-cursor-between-cells.png"
+alt="セルの間の（点滅する）横カーソル" />
+<figcaption
+aria-hidden="true">セルの間の（点滅する）横カーソル</figcaption>
+</figure>
+<h3 data-number="2.2.4" id="セルを-maxima-に送る"><span
+class="header-section-number">2.2.4</span> セルを Maxima に送る</h3>
+<p>コードセルのコマンドは、 <kbd>CTRL</kbd>+<kbd>ENTER</kbd> 、
+<kbd>SHIFT</kbd>+<kbd>ENTER</kbd> 、またはテンキーの <kbd>ENTER</kbd>
+キーを押すと一度実行されます。 <em>wxMaxima</em> の既定では
+<kbd>CTRL</kbd>+<kbd>ENTER</kbd> または
+<kbd>SHIFT</kbd>+<kbd>ENTER</kbd> でコマンドが送られますが、
+<kbd>ENTER</kbd> でコマンドを実行するように <em>wxMaxima</em>
+を設定することもできます。</p>
+<figure id="img_EvaluateCell">
+<img src="./EvaluateCell.png"
+alt="Typing a command into a new cell and sending it to Maxima with SHIFT+ENTER" />
+<figcaption aria-hidden="true">Typing a command into a new cell and
+sending it to Maxima with SHIFT+ENTER</figcaption>
+</figure>
+<h3 data-number="2.2.5" id="コマンドの自動補完"><span
+class="header-section-number">2.2.5</span> コマンドの自動補完</h3>
+<p><em>WxMaxima</em>
+には自動補完機能があり、メニュー（セル/単語補完）から、またはキーの組み合わせ
+<kbd>CTRL</kbd>+<kbd>SPACE</kbd>
+を押して呼び出せます。自動補完は状況に応じて動作します。たとえば ezUnits
+の単位指定の中で使うと、使える単位の一覧が表示されます。</p>
+<figure id="img_ezUnits">
+<img src="./ezUnits.png" alt="ezUnits" />
+<figcaption aria-hidden="true">ezUnits</figcaption>
+</figure>
+<p>自動補完は、ファイル名、単位名、入力中のコマンドや変数の名前を補完するだけでなく、ほとんどのコマンドについて、そのコマンドが受け取る引数の型（と意味）を示すテンプレートを表示できます。この機能を使うには
+<kbd>SHIFT</kbd>+<kbd>CTRL</kbd>+<kbd>SPACE</kbd>
+を押すか、対応するメニュー項目（セル/Show Template）を選びます。</p>
+<h4 data-number="2.2.5.1" id="ギリシャ文字"><span
+class="header-section-number">2.2.5.1</span> ギリシャ文字</h4>
+<p>コンピュータは伝統的に文字を 8
+ビットの値で保存してきました。これで最大 256
+種類の文字を扱えます。ほぼどんな言語でも、すべての文字、数字、制御記号（送信終了、文字列の終わり、メニュー用の四角形を描く線や角
+<em>など</em> ）はこの範囲に収まります。</p>
+<p>しかし多くの国で選ばれた 256
+文字のコードページには、数学でよく使われるギリシャ文字などが含まれていません。こうした制約を克服するために
+<a href="https://home.unicode.org/">Unicode</a>
+が考案されました。英語のテキストは今まで通り扱えながら、256
+文字よりはるかに多くの文字を使えるようにする符号化方式です。</p>
+<p><em>Maxima</em> は、Unicode
+をサポートするか、フォントの符号化を気にしない Lisp
+コンパイラでコンパイルされていれば、Unicode を扱えます。この 2
+つの条件の少なくとも一方は満たされていることが多いでしょう。
+<em>WxMaxima</em>
+はキーボードでギリシャ文字を入力する方法を提供しています。</p>
+<ul>
+<li>ギリシャ文字は、 <kbd>ESC</kbd>
+キーを押してからギリシャ文字の名前を入力し始めることで入力できます。</li>
+<li>あるいは、 <kbd>ESC</kbd> 、1 文字（オミクロンの場合は 2
+文字）、もう一度 <kbd>ESC</kbd>
+を押して入力することもできます。この場合、次の文字が使えます。</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">キー</th>
+<th style="text-align: center;">ギリシャ文字</th>
+<th style="text-align: center;">キー</th>
+<th style="text-align: center;">ギリシャ文字</th>
+<th style="text-align: center;">キー</th>
+<th style="text-align: center;">ギリシャ文字</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">a</td>
+<td style="text-align: center;">alpha</td>
+<td style="text-align: center;">i</td>
+<td style="text-align: center;">iota</td>
+<td style="text-align: center;">r</td>
+<td style="text-align: center;">rho</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">b</td>
+<td style="text-align: center;">beta</td>
+<td style="text-align: center;">k</td>
+<td style="text-align: center;">kappa</td>
+<td style="text-align: center;">s</td>
+<td style="text-align: center;">sigma</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">g</td>
+<td style="text-align: center;">gamma</td>
+<td style="text-align: center;">l</td>
+<td style="text-align: center;">lambda</td>
+<td style="text-align: center;">t</td>
+<td style="text-align: center;">tau</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">d</td>
+<td style="text-align: center;">delta</td>
+<td style="text-align: center;">m</td>
+<td style="text-align: center;">mu</td>
+<td style="text-align: center;">u</td>
+<td style="text-align: center;">upsilon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">e</td>
+<td style="text-align: center;">epsilon</td>
+<td style="text-align: center;">n</td>
+<td style="text-align: center;">nu</td>
+<td style="text-align: center;">f</td>
+<td style="text-align: center;">phi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">z</td>
+<td style="text-align: center;">zeta</td>
+<td style="text-align: center;">x</td>
+<td style="text-align: center;">xi</td>
+<td style="text-align: center;">c</td>
+<td style="text-align: center;">chi</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">h</td>
+<td style="text-align: center;">eta</td>
+<td style="text-align: center;">om</td>
+<td style="text-align: center;">omicron</td>
+<td style="text-align: center;">y</td>
+<td style="text-align: center;">psi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">q</td>
+<td style="text-align: center;">theta</td>
+<td style="text-align: center;">p</td>
+<td style="text-align: center;">pi</td>
+<td style="text-align: center;">o</td>
+<td style="text-align: center;">omega</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A</td>
+<td style="text-align: center;">Alpha</td>
+<td style="text-align: center;">I</td>
+<td style="text-align: center;">Iota</td>
+<td style="text-align: center;">R</td>
+<td style="text-align: center;">Rho</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">Beta</td>
+<td style="text-align: center;">K</td>
+<td style="text-align: center;">Kappa</td>
+<td style="text-align: center;">S</td>
+<td style="text-align: center;">Sigma</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">G</td>
+<td style="text-align: center;">Gamma</td>
+<td style="text-align: center;">L</td>
+<td style="text-align: center;">Lambda</td>
+<td style="text-align: center;">T</td>
+<td style="text-align: center;">Tau</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">D</td>
+<td style="text-align: center;">Delta</td>
+<td style="text-align: center;">M</td>
+<td style="text-align: center;">Mu</td>
+<td style="text-align: center;">U</td>
+<td style="text-align: center;">Upsilon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">E</td>
+<td style="text-align: center;">Epsilon</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Nu</td>
+<td style="text-align: center;">P</td>
+<td style="text-align: center;">Phi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">Zeta</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">Xi</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: center;">Chi</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">H</td>
+<td style="text-align: center;">Eta</td>
+<td style="text-align: center;">Om</td>
+<td style="text-align: center;">Omicron</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Psi</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">T</td>
+<td style="text-align: center;">Theta</td>
+<td style="text-align: center;">P</td>
+<td style="text-align: center;">Pi</td>
+<td style="text-align: center;">O</td>
+<td style="text-align: center;">Omega</td>
+</tr>
+</tbody>
+</table>
+<p>ギリシャ文字は「ギリシャ文字」サイドバーからも入力できます。</p>
+<h5 data-number="2.2.5.1.1" id="注意よく似た文字"><span
+class="header-section-number">2.2.5.1.1</span> 注意：よく似た文字</h5>
+<p>ラテン文字のいくつかはギリシャ文字とよく似ています。たとえばラテン文字の
+“A” とギリシャ文字の “アルファ” です。見た目は同じでも、異なる Unicode
+コードポイント（番号）で表される 2 つの別々の Unicode 文字です。</p>
+<p>変数 A
+に値を代入し、後でこの変数を使うつもりでギリシャ文字のアルファを使うと、特に印刷物では問題になることがあります。ギリシャ文字のミュー（マイクロの接頭辞としても使われます）にも、2
+つの異なる Unicode コードポイントがあります。</p>
+<p>そのため「ギリシャ文字」サイドバーには、よく似た文字を表示しないオプションがあります（右クリックメニューで変更できます）。</p>
+<p>同じ仕組みで、いくつかの数学記号も入力できます。</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>入力するキー</th>
+<th>数学記号</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>hbar</td>
+<td>プランク定数：上に横棒の付いた h</td>
+</tr>
+<tr class="even">
+<td>Hbar</td>
+<td>上に横棒の付いた H</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>2 乗</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>3 乗</td>
+</tr>
+<tr class="odd">
+<td>/2</td>
+<td>1/2</td>
+</tr>
+<tr class="even">
+<td>partial</td>
+<td>偏微分記号（dx/dt の d）</td>
+</tr>
+<tr class="odd">
+<td>integral</td>
+<td>積分記号</td>
+</tr>
+<tr class="even">
+<td>sq</td>
+<td>平方根</td>
+</tr>
+<tr class="odd">
+<td>ii</td>
+<td>虚数</td>
+</tr>
+<tr class="even">
+<td>ee</td>
+<td>要素</td>
+</tr>
+<tr class="odd">
+<td>in</td>
+<td>属する</td>
+</tr>
+<tr class="even">
+<td>impl implies</td>
+<td>ならば</td>
+</tr>
+<tr class="odd">
+<td>inf</td>
+<td>無限大</td>
+</tr>
+<tr class="even">
+<td>empty</td>
+<td>空集合</td>
+</tr>
+<tr class="odd">
+<td>TB</td>
+<td>右向きの大きな三角形</td>
+</tr>
+<tr class="even">
+<td>tb</td>
+<td>右向きの小さな三角形</td>
+</tr>
+<tr class="odd">
+<td>and</td>
+<td>かつ（and）</td>
+</tr>
+<tr class="even">
+<td>or</td>
+<td>または（or）</td>
+</tr>
+<tr class="odd">
+<td>xor</td>
+<td>排他的論理和（xor）</td>
+</tr>
+<tr class="even">
+<td>nand</td>
+<td>nand</td>
+</tr>
+<tr class="odd">
+<td>nor</td>
+<td>nor</td>
+</tr>
+<tr class="even">
+<td>equiv</td>
+<td>同値</td>
+</tr>
+<tr class="odd">
+<td>not</td>
+<td>否定（not）</td>
+</tr>
+<tr class="even">
+<td>union</td>
+<td>和集合</td>
+</tr>
+<tr class="odd">
+<td>inter</td>
+<td>共通部分</td>
+</tr>
+<tr class="even">
+<td>subseteq</td>
+<td>部分集合または等しい</td>
+</tr>
+<tr class="odd">
+<td>subset</td>
+<td>部分集合</td>
+</tr>
+<tr class="even">
+<td>notsubseteq</td>
+<td>部分集合でも等しくもない</td>
+</tr>
+<tr class="odd">
+<td>notsubset</td>
+<td>部分集合でない</td>
+</tr>
+<tr class="even">
+<td>approx</td>
+<td>ほぼ等しい</td>
+</tr>
+<tr class="odd">
+<td>propto</td>
+<td>比例</td>
+</tr>
+<tr class="even">
+<td>neq != /= or #</td>
+<td>等しくない</td>
+</tr>
+<tr class="odd">
+<td>+/- or pm</td>
+<td>プラスマイナス記号</td>
+</tr>
+<tr class="even">
+<td>&lt;= or leq</td>
+<td>以下</td>
+</tr>
+<tr class="odd">
+<td>&gt;= or geq</td>
+<td>以上</td>
+</tr>
+<tr class="even">
+<td>&lt;&lt; or ll</td>
+<td>はるかに小さい</td>
+</tr>
+<tr class="odd">
+<td>&gt;&gt; or gg</td>
+<td>はるかに大きい</td>
+</tr>
+<tr class="even">
+<td>qed</td>
+<td>証明終わり</td>
+</tr>
+<tr class="odd">
+<td>nabla</td>
+<td>ナブラ演算子</td>
+</tr>
+<tr class="even">
+<td>sum</td>
+<td>総和記号</td>
+</tr>
+<tr class="odd">
+<td>prod</td>
+<td>総乗記号</td>
+</tr>
+<tr class="even">
+<td>exists</td>
+<td>存在記号</td>
+</tr>
+<tr class="odd">
+<td>nexists</td>
+<td>「存在しない」記号</td>
+</tr>
+<tr class="even">
+<td>parallel</td>
+<td>平行記号</td>
+</tr>
+<tr class="odd">
+<td>perp</td>
+<td>垂直記号</td>
+</tr>
+<tr class="even">
+<td>leadsto</td>
+<td>「導く」記号</td>
+</tr>
+<tr class="odd">
+<td>-&gt;</td>
+<td>右矢印</td>
+</tr>
+<tr class="even">
+<td>–&gt;</td>
+<td>長い右矢印</td>
+</tr>
+</tbody>
+</table>
+<p>これらの数学記号は「数学記号」サイドバーからも入力できます。</p>
+<p>特殊な記号が一覧にない場合は、 <kbd>ESC</kbd> [文字の番号（16 進数）]
+<kbd>ESC</kbd> と押せば、任意の Unicode
+文字を入力できます。さらに「数学記号」サイドバーには右クリックメニューがあり、このツールバーやワークシートに追加できるすべての
+Unicode 記号の一覧を表示できます。</p>
+<p><kbd>ESC</kbd><kbd>6</kbd><kbd>1</kbd><kbd>ESC</kbd> therefore
+results in an <code>a</code>. While you type the number, the list of
+symbols shows the character it stands for and its Unicode name.</p>
+<p>If the number also is the beginning of a symbol’s name
+(<code>be</code> could be the start of <code>beta</code>, or the
+character ¾ with the number <code>be</code>), the name wins. A leading
+<code>0</code> or <code>u+</code> makes it a number:
+<kbd>ESC</kbd><code>u+be</code><kbd>ESC</kbd> and
+<kbd>ESC</kbd><code>00be</code><kbd>ESC</kbd> both result in a
+<code>¾</code>.</p>
+<p>A letter with an accent that Unicode has no character of its own for,
+like a t with a bar on top of it, is a letter followed by a “combining”
+accent:
+<kbd>t</kbd><kbd>ESC</kbd><kbd>3</kbd><kbd>0</kbd><kbd>4</kbd><kbd>ESC</kbd>
+results in <code>t̄</code>, which <em>Maxima</em> treats as a variable
+name like any other.</p>
+<p>Symbols one needs often can be added to the “Symbols” sidebar in the
+“Options” tab of the configuration dialog (Edit -&gt; Configure), where
+they can also be given a keyboard shortcut. A letter with accents counts
+as one symbol there and gets one button. The Greek letters and the
+symbols the sidebars show anyway can be given a keyboard shortcut there,
+too, or by right-clicking their button in the sidebar. A shortcut has to
+contain <kbd>Ctrl</kbd> or <kbd>Alt</kbd> or be a function key, and
+types its symbol while the worksheet has the keyboard focus. The
+configuration dialog warns if a menu entry already uses the same
+keys.</p>
+<p>これらの記号のほとんど（論理記号は重要な例外です）は <em>Maxima</em>
+では特別な意味を持たないため、普通の文字として扱われることに注意してください。Unicode
+文字をサポートしない Lisp で <em>Maxima</em>
+がコンパイルされている場合は、エラーメッセージの原因になることがあります。</p>
+<p>たとえばギリシャ文字や数学記号が選択中のフォントに含まれていない場合は、表示できません。
+この問題を解決するには、別のフォントを選んでください（編集 -&gt; 設定
+-&gt; スタイル）。</p>
+<h3 data-number="2.2.6" id="unicode-の置き換え"><span
+class="header-section-number">2.2.6</span> Unicode の置き換え</h3>
+<p>wxMaxima will replace several Unicode characters with their
+respective Maxima expressions, e.g. <code>²</code> with <code>^2</code>,
+<code>³</code> with <code>^3</code>, <code>≠</code> with <code>#</code>
+or <code>≤</code> with <code>&lt;=</code>.</p>
+<p>Unicode characters that stand for a Maxima name are instead defined
+as <em>Maxima</em> aliases of that name when wxMaxima starts
+<em>Maxima</em>: <code>π</code> for <code>%pi</code>, <code>ⅈ</code> for
+<code>%i</code>, <code>ⅇ</code> for <code>%e</code>, <code>∞</code> for
+<code>inf</code>, the (mathematical) Sigma sign (which is not the same
+Unicode character as the corresponding Greek letter) for
+<code>sum</code>, <code>∏</code> for <code>product</code>,
+<code>∫</code> for <code>integrate</code>, the square root sign for
+<code>sqrt</code> and <code>⋀</code>, <code>⋁</code>, <code>⊻</code>,
+<code>⊼</code>, <code>⊽</code>, <code>⇒</code>, <code>⇔</code> and
+<code>¬</code> for <code>and</code>, <code>or</code>, <code>xor</code>,
+<code>nand</code>, <code>nor</code>, <code>implies</code>,
+<code>equiv</code> and <code>not</code>. This means they work in files
+loaded by <code>batch()</code> or <code>load()</code>, too, and
+<code>aliases</code> lists the names they stand for. As <em>Maxima</em>
+reads these characters as letters they need to be separated from
+neighbouring names by spaces in such a file: <code>a⋀b</code> is a
+variable name, <code>a ⋀ b</code> means <code>a and b</code>. In an
+input cell wxMaxima adds these spaces automatically. It also puts
+parenthesis around a number or a variable that directly follows the
+square root sign, so <code>√2</code> means <code>sqrt(2)</code>.</p>
+<p>Unicode には、よく使われるいくつかの分数が 1 つの Unicode
+コードポイントとして符号化されています：
+<code>¼, ½, ¾, ⅐, ⅑, ⅒, ⅓, ⅔, ⅕, ⅖, ⅗, ⅘, ⅙, ⅚, ⅛, ⅜, ⅝, ⅞</code></p>
+<p>wxMaxima は入力を Maxima に送る前に、これらを Maxima
+での表現（たとえば <code>(1/4)</code> ）に置き換えます。 <code>1/</code>
+に置き換えられる <code>⅟</code> と、 <code>(0/3)</code> に置き換えられる
+<code>↉</code> （野球で使われます）もあります。</p>
+<p>入力セルでは（これらの Unicode コードポイントではなく）
+<strong>Maxima のコード</strong> を使うことをお勧めします（理由：(a)
+数式入力に使っているフォントにこれらの文字が含まれていない可能性がある、(b)
+文書を <code>wxm</code>
+ファイルとして保存すると通常は（コマンドラインの）Maxima
+でも読めるが、これらの置き換えはもちろんコマンドラインの Maxima
+では働かない）。ただし、別の文書から数式をコピー＆ペーストすると、こうした文字が入ることがあります。</p>
+<h3 data-number="2.2.7" id="サイドペイン"><span
+class="header-section-number">2.2.7</span> サイドペイン</h3>
+<p>サイドペインを使うと、重要な <em>Maxima</em>
+コマンドへのショートカット、目次、デバッグメッセージのウィンドウ、最近実行したコマンドの履歴などにアクセスできます。サイドペインは「表示」メニューで有効にできます。どれも
+<em>wxMaxima</em>
+ウィンドウの内外の別の場所へ移動できます。マウスでギリシャ文字を入力できるペインも便利です。</p>
+<figure id="img_SidePanes">
+<img src="./SidePanes.png" alt="さまざまなサイドペインの例" />
+<figcaption aria-hidden="true">さまざまなサイドペインの例</figcaption>
+</figure>
+<p>「目次」サイドペインでは、見出しを右クリックして一つ上または一つ下の見出しの種類を選ぶだけで、見出しのレベルを上げたり下げたりできます。</p>
+<figure id="Sidepane-TOC-convert-headings">
+<img src="./Sidepane-TOC-convert-headings.png"
+alt="目次サイドペインで見出しのレベルを上げ下げする" />
+<figcaption
+aria-hidden="true">目次サイドペインで見出しのレベルを上げ下げする</figcaption>
+</figure>
+<h3 data-number="2.2.8" id="mathml-出力"><span
+class="header-section-number">2.2.8</span> MathML 出力</h3>
+<p>いくつかのワープロや類似のプログラムは、 <a
+href="https://www.w3.org/Math/">MathML</a> の入力を認識して編集可能な 2
+次元の数式として自動的に挿入するか、（LibreOffice
+のように）「クリップボードから MathML
+をインポート」機能を持つ数式エディタを備えています。RTF
+の数式に対応しているものもあります。そのため <em>WxMaxima</em>
+は右クリックメニューにいくつかの項目を用意しています。</p>
+<h3 data-number="2.2.9" id="pasting-latex-or-mathml-formulas"><span
+class="header-section-number">2.2.9</span> Pasting LaTeX or MathML
+formulas</h3>
+<p><strong>Edit → Paste LaTeX/MathML as Maxima Code</strong> (also in
+the right-click menu) converts a formula from the clipboard into a
+<em>Maxima</em> command, for example one copied from a paper, a web page
+or an equation editor. LaTeX may come with or without <code>$…$</code>,
+<code>\(…\)</code> or <code>\[…\]</code> around it, so
+<code>\int_0^1 \frac{\sin x}{x}\,dx</code> becomes
+<code>integrate(sin(x)/x,x,0,1)</code>. The command goes where the
+cursor is, or into a new code cell. MathML pasted into a code cell with
+the ordinary <strong>Paste</strong> is converted the same way, since
+nobody wants the XML in a code cell. If MathML copied with <strong>Copy
+as MathML</strong> is pasted back, the result is the original command:
+<em>wxMaxima</em> adds it to the MathML as an annotation.</p>
+<p>LaTeX and MathML describe what a formula looks like, not what it
+means, so the conversion has to interpret it. Fractions, roots, powers,
+subscripts (<code>x_1</code> becomes the name <code>x_1</code>,
+<code>a_{n+1}</code> the array element <code>a[n+1]</code>), functions
+with or without parentheses (<code>\sin 2x</code>),
+<code>\frac{d}{dx}</code>, <code>f'(x)</code>, integrals ending in
+<code>dx</code>, sums and products with limits,
+<code>\lim_{x\to 0}</code>, <code>|x|</code> and matrices are
+understood. An <code>e</code> is Euler’s number, but an <code>i</code>
+is only the imaginary unit when set upright (<code>\mathrm{i}</code>),
+as it more often is an index. A product of a name and parentheses, like
+<code>x(y+1)</code>, is taken as a product unless the name is
+<code>f</code>, <code>g</code>, <code>h</code>, <code>\phi</code>,
+<code>\psi</code>, <code>\zeta</code>, <code>\Gamma</code> or longer
+than one letter. Anything without a single meaning, like
+<code>\pm</code>, <code>\dots</code> or text, isn’t guessed at:
+<em>wxMaxima</em> says what it couldn’t convert instead. Check the
+command before evaluating it.</p>
+<h3 data-number="2.2.10" id="using-maxima-from-texstudio"><span
+class="header-section-number">2.2.10</span> Using Maxima from
+TeXstudio</h3>
+<p>For writing in LaTeX, Michel Gosse has written <a
+href="https://maxima-french-doc.fr/wp-content/uploads/2026/12/doc-macros-maxima-v2-en.pdf">macros
+for the TeXstudio editor</a> that let <em>Maxima</em> do the
+calculations without leaving the <code>.tex</code> file: select a
+<em>Maxima</em> command and it is replaced by, or followed by, its
+result as LaTeX; select a plot command and it becomes a PNG image with
+the matching <code>\includegraphics</code>; select a LaTeX formula and
+it is calculated. Formulas are read by a port of the converter described
+in the previous section. The macros need TeXstudio and an installed
+<em>Maxima</em>, but not <em>wxMaxima</em>.</p>
+<h3 data-number="2.2.11" id="markdown-のサポート"><span
+class="header-section-number">2.2.11</span> Markdown のサポート</h3>
+<p><em>WxMaxima</em> は、数学の記法と衝突しない標準的な <a
+href="https://en.wikipedia.org/wiki/Markdown">Markdown</a>
+の記法をいくつかサポートしています。そのひとつが箇条書きです。</p>
+<pre class="text"><code>普通のテキスト
+ * 項目、インデントレベル 1
+ * インデントレベル 1 の別の項目
+   * 2 番目のインデントレベルの項目
+   * 2 番目のインデントレベルの 2 つ目の項目
+ * 1 番目のインデントレベルの 3 つ目の項目
+普通のテキスト</code></pre>
+<p><em>WxMaxima</em> は、 <code>&gt;</code>
+で始まるテキストをブロック引用として認識します。</p>
+<pre class="text"><code>普通のテキスト
+&gt; 引用 引用 引用 引用
+&gt; 引用 引用 引用 引用
+&gt; 引用 引用 引用 引用
+普通のテキスト</code></pre>
+<p><em>WxMaxima</em> の TeX および HTML 出力は、 <code>=&gt;</code>
+も認識して対応する Unicode 記号に置き換えます。</p>
+<pre class="text"><code>cogito =&gt; sum.</code></pre>
+<p>HTML と TeX のエクスポートが認識するその他の記号には、比較のための
+<code>&lt;=</code> と <code>&gt;=</code> 、両向きの二重矢印（
+<code>&lt;=&gt;</code> ）、一重矢印（ <code>&lt;-&gt;</code> 、
+<code>-&gt;</code> 、 <code>&lt;-</code> ）、そして対応する記号としての
+<code>+/-</code> があります。TeX 出力では <code>&lt;&lt;</code> と
+<code>&gt;&gt;</code> も認識されます。</p>
+<h3 data-number="2.2.12" id="links-in-text-cells"><span
+class="header-section-number">2.2.12</span> Links in text cells</h3>
+<p>A web address in a text cell that starts with <code>http://</code>,
+<code>https://</code> or <code>mailto:</code> is shown as a link. Since
+clicking into a text cell places the cursor there, a link is followed by
+<kbd>CTRL</kbd>+clicking it (<kbd>CMD</kbd>+clicking on macOS), or by
+right-clicking it and choosing “Open Link”; hovering over it shows where
+it leads. The HTML export turns it into a link, the TeX export into a
+<code>\url{}</code>. Links are always recognized from the text itself,
+so nothing about them is stored in the file.</p>
+<p>Links in a code cell’s comments (<code>/* ... */</code>) work the
+same way. Elsewhere in code, for example inside a string, an address is
+Maxima syntax and is not a link.</p>
+<p>The same goes for web addresses in <em>Maxima</em>’s output, for
+example in a string printed by
+<code>print("See https://wxmaxima-developers.github.io/wxmaxima/")</code>:
+<kbd>CTRL</kbd>+clicking the address or choosing “Open Link” from its
+context menu opens it, while a plain click still selects the output.</p>
+<h3 data-number="2.2.13"
+id="bold-italic-underlined-and-struck-through-text"><span
+class="header-section-number">2.2.13</span> Bold, italic, underlined and
+struck-through text</h3>
+<p>Text in a text cell, a title or a section heading can be made bold,
+italic, underlined or struck through. Select the text and press the
+respective button in the toolbar; pressing the button again removes that
+formatting from the selection. With nothing selected the button switches
+the formatting on or off for what is typed next. The buttons are hidden
+by right-clicking the toolbar and unchecking “Text formatting buttons”.
+Code cells cannot be formatted: their colors already show the syntax of
+the code.</p>
+<p>Superscript and subscript buttons work the same way: they make the
+text smaller and raise it above or lower it below the line, as in E =
+mc² or H₂O. A character cannot be both, so switching one of them on
+switches the other off. A line that contains a superscript, a subscript
+or a character that is taller than the font’s usual ones, for example an
+emoji, gets as much additional room as it needs.</p>
+<p>The “Text color” button colors text the same way. Its arrow opens a
+menu of colors, “Other color…” for any color, and “Automatic”, which
+gives the text the color of the cell’s style back; the button itself
+then applies the color chosen last. Text in “Automatic” follows the
+switch between light and dark mode, while a chosen color stays as it is,
+so a dark color can be hard to read on a dark background. Older versions
+of wxMaxima show colored text in its normal color.</p>
+<p>The formatting is saved in <code>.wxmx</code> files. Older versions
+of <em>wxMaxima</em> open such a file without the formatting but keep
+all of the text. <code>.wxm</code> files, the exports and the clipboard
+contain the text without its formatting.</p>
+<h3 data-number="2.2.14" id="attached-files"><span
+class="header-section-number">2.2.14</span> Attached files</h3>
+<p><strong>Cell → Attach File…</strong> attaches a file of any kind – a
+PDF, a spreadsheet, measured data – to the worksheet, as a cell of its
+own after the cursor. The file is saved inside the <code>.wxmx</code>
+file, so it travels with the worksheet. Double-clicking the attachment
+opens it with the program your system uses for its type; right-clicking
+it offers “Open Attachment” and “Save Attachment As…”. Files that might
+be programs or scripts (<code>.exe</code>, <code>.sh</code>,
+<code>.js</code>, macro-enabled Office files, disk images, files without
+an extension, …) are not opened, only saved, as a worksheet can come
+from anybody. On Windows, a file opened or saved from a downloaded
+worksheet keeps the mark that it came from the internet, so e.g. Office
+still opens it in Protected View. Text typed into the line below the
+attachment is its caption.</p>
+<p>Dropping a file onto the worksheet attaches it, too, at the place it
+was dropped. Worksheets (<code>.wxm</code>, <code>.wxmx</code>,
+<code>.mac</code>) dropped there are opened instead, and images
+(<code>.png</code>, <code>.jpg</code>, <code>.gif</code>,
+<code>.svg</code>, …) become image cells. An animated GIF or animated
+PNG (APNG) becomes an animation. An animation plays all its frames at
+one speed, so an APNG frame that is meant to show longer than the others
+is repeated. Holding <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on macOS) while
+dropping attaches every file, those included; holding <kbd>Shift</kbd>
+inserts the file’s name as text, which is also what dropping a
+<code>.txt</code> file does.</p>
+<p>Dragging files with the right mouse button instead shows a menu when
+they are dropped, which asks whether to attach them, insert their names,
+or – if they all are worksheets or all images – open them or insert them
+as images. Whether this works depends on the program the files are
+dragged from and on the system: Windows’ Explorer drags with the right
+button, but on macOS and under Wayland the keys above are the way to
+choose.</p>
+<p>The sidebar <em>View → Sidebars → Attachments and Plots</em> lists
+every file attached to the worksheet, with its size, and below that
+thumbnails of all its plots and images, folded-away ones included.
+Clicking an entry selects it in the worksheet and scrolls there,
+unfolding its section if it was folded. Double-clicking an attached file
+opens it; double-clicking a thumbnail shows the plot enlarged.
+Right-clicking an entry offers “Open Attachment” and “Save Attachment
+As…” for a file, “Copy”, “Save Image…”, “Show Enlarged” (and “Copy
+Animation” for an animation) for a plot, and for both “Copy File Name”
+if the file name is known, “Copy File Path” if the full path of an
+image’s file is known and the worksheet is set to save it, and “Copy
+position (UUID)”. A section without entries is hidden. The sidebar only
+does any work while it is open.</p>
+<p>Older versions of <em>wxMaxima</em> (26.12 and before) open such a
+worksheet and show a text cell instead of the attachment, which names
+the file and says that it cannot be opened there. If such a version
+saves the worksheet, the file is lost and only that text remains; to
+warn about this, they say the worksheet “was saved using a newer version
+of wxMaxima” when opening it. <code>.wxm</code> and <code>.mac</code>
+files cannot contain the file at all: they get the same text, as a
+comment. The HTML export contains the file as a link that downloads it;
+the other exports only name it.</p>
+<h3 data-number="2.2.15" id="ショートカットキー"><span
+class="header-section-number">2.2.15</span> ショートカットキー</h3>
+<p>ほとんどのショートカットキーは、それぞれのメニューの文字列に書かれています。ショートカットキーは実際にはメニューの文字列から取られており、
+<em>wxMaxima</em>
+の翻訳によって各地のキーボードの利用者に合わせて変更できるので、ここでは記載しません。ただし、メニューに記載されていないショートカットキーや別名がいくつかあります。</p>
+<ul>
+<li><kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>DELETE</kbd>
+でセル全体を削除します。</li>
+<li><kbd>CTRL</kbd>+<kbd>TAB</kbd> または
+<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>TAB</kbd>
+で自動補完が起動します。</li>
+<li><kbd>SHIFT</kbd>+<kbd>SPACE</kbd>
+でノーブレークスペースを挿入します。</li>
+</ul>
+<p>Any menu entry can be given a keyboard shortcut of your own, or have
+its shortcut taken away, in the “Keyboard shortcuts” tab of the
+configuration dialog (Edit -&gt; Configure): double-click the entry and
+press the keys. A shortcut has to contain <kbd>Ctrl</kbd> or
+<kbd>Alt</kbd> or be a function key. Your shortcut wins over one another
+menu entry had by default, which then loses it, and the menus show
+it.</p>
+<h3 data-number="2.2.16" id="exploring-output-with-the-keyboard"><span
+class="header-section-number">2.2.16</span> Exploring output with the
+keyboard</h3>
+<p>A cell’s output can be selected, and explored part by part, without a
+mouse:</p>
+<ul>
+<li><kbd>DOWN</kbd> at the end of a cell’s input selects the first
+result of its output. Further presses of <kbd>DOWN</kbd> and
+<kbd>UP</kbd> step through the results; past the last one the cursor
+leaves the cell. If you prefer <kbd>DOWN</kbd> to skip over the output,
+switch on “Up/Down keys skip over output” in the Worksheet tab of the
+configuration dialog.</li>
+<li><kbd>ENTER</kbd> goes into the selected expression and selects its
+first part: the expression without its label, the numerator of a
+fraction, the name of a function, the first entry of a matrix, … If the
+selection has no parts, <kbd>ENTER</kbd> opens a new input cell holding
+it, as it always did.</li>
+<li><kbd>ESCAPE</kbd> selects what the selection is a part of. From a
+whole result it goes back into the cell’s input.</li>
+<li><kbd>LEFT</kbd> and <kbd>RIGHT</kbd> select the previous or next
+part at the same level. In a matrix all four arrow keys move from entry
+to entry.</li>
+<li><kbd>SHIFT</kbd>+<kbd>LEFT</kbd> and
+<kbd>SHIFT</kbd>+<kbd>RIGHT</kbd> grow or shrink the selection over the
+neighbouring parts; in a matrix, <kbd>SHIFT</kbd> and any arrow key grow
+the selected entry into a block of entries.</li>
+<li>The context-menu key or <kbd>SHIFT</kbd>+<kbd>F10</kbd> opens the
+right-click menu for the selection, so it can be copied in any
+format.</li>
+</ul>
+<h3 data-number="2.2.17" id="tex-エクスポートでの生の-tex"><span
+class="header-section-number">2.2.17</span> TeX エクスポートでの生の
+TeX</h3>
+<p>テキストセルが <code>TeX:</code> で始まっている場合、TeX
+エクスポートには <code>TeX:</code>
+の後に続くテキストがそのまま出力されます。この機能を使うと、
+<em>wxMaxima</em> のワークシートに TeX
+のマークアップを書き込めます。</p>
+<h3 data-number="2.2.18" id="typst-export"><span
+class="header-section-number">2.2.18</span> Typst export</h3>
+<p><a href="https://typst.app">Typst</a> is a typesetting system whose
+formula syntax is similar to LaTeX’s, but shorter. <strong>File →
+Export</strong> can write a worksheet as a Typst (<code>.typ</code>)
+file, and <strong>Edit → Copy as Typst</strong> (also in the right-click
+menu) copies the selection: part of an output becomes a formula between
+<code>$ … $</code>, whole cells become what the export makes of them.
+The exported document defines two small functions, <code>wxinput</code>
+and <code>wxoutput</code>, that put the prompts and labels beside the
+input and the output; changing them changes the look of every cell.
+Plots and images are written into a folder named after the document,
+with <code>_img</code> appended; an animation shows its first frame.</p>
+<p>Typst reads a name of several letters as one variable, so names like
+<code>abc</code> are exported as strings (<code>"abc"</code>), which
+Typst sets upright, and functions it doesn’t know as
+<code>op("asinh")</code>.</p>
+<h2 data-number="2.3" id="ファイル形式"><span
+class="header-section-number">2.3</span> ファイル形式</h2>
+<p><em>wxMaxima</em> のセッションで作成した内容は、後で使うために次の 3
+つのいずれかの方法で保存できます。</p>
+<h3 data-number="2.3.1" id="mac"><span
+class="header-section-number">2.3.1</span> .mac</h3>
+<p><code>.mac</code> ファイルは <em>Maxima</em>
+のコマンドを含む普通のテキストファイルです。 <em>Maxima</em> の
+<code>batch()</code> コマンドや <code>load()</code> コマンド、あるいは
+<em>wxMaxima</em>
+のファイル/バッチファイルメニュー項目で読み込めます。</p>
+<p>以下に一例を示します。 <code>Quadratic.mac</code>
+は関数を定義し、その後 <code>wxdraw2d()</code>
+でグラフを描きます。続いてファイル <code>Quadratic.mac</code>
+の内容が表示され、新しく定義された関数 <code>f()</code>
+が評価されます。</p>
+<figure id="img_BatchImage">
+<img src="./BatchImage.png" alt="batch() でファイルを読み込む" />
+<figcaption aria-hidden="true"><code>batch()</code>
+でファイルを読み込む</figcaption>
+</figure>
+<p>注意：ファイル <code>Quadratic.mac</code> は <em>Maxima</em>
+の通常の拡張子（ <code>.mac</code> ）を持っていますが、
+<em>wxMaxima</em> でしか読めません。コマンド <code>wxdraw2d()</code> は
+wxMaxima による <em>Maxima</em>
+の拡張だからです。（コマンドラインの）Maxima は未知のコマンド
+<code>wxdraw2d()</code>
+を無視し、それをそのまま出力として表示します。</p>
+<p><code>.mac</code>
+ファイルは独自のマクロのライブラリを書くのに使えます。しかし構造の情報が十分に含まれていないため、
+<em>wxMaxima</em> のセッションとして読み戻すことはできません。</p>
+<h3 data-number="2.3.2" id="wxm"><span
+class="header-section-number">2.3.2</span> .wxm</h3>
+<p><code>.wxm</code> ファイルには、 <em>Maxima</em>
+の出力を除いたワークシートが含まれます。Maxima のバージョンが 5.38
+より新しければ、.mac ファイルと同じように <em>Maxima</em> の
+<code>load()</code> 関数で読み込めます。まあ、ほとんどは。質問（
+<code>asksign(x)</code>
+など）は問題になります。答えは（読み込み後に提案できるように）
+<code>.wxm</code> ファイルに書き込まれますが、Maxima
+はそれを評価できないからです。 Maxima が知りたがる性質を
+<code>assume()</code> で宣言しておけば、Maxima
+に質問させないようにできます。</p>
+<p>このプレーンテキスト形式では、新しい機能を使ったワークシートが古いバージョンの
+<em>wxMaxima</em>
+と下位互換にならないことが避けられない場合があります。</p>
+<h4 data-number="2.3.2.1" id="wxm-ファイルのファイル形式"><span
+class="header-section-number">2.3.2.1</span> wxm
+ファイルのファイル形式</h4>
+<p>これは単なるプレーンテキストファイルで（テキストエディタで開けます）、セルの内容を特別な
+Maxima のコメントとして含んでいます。</p>
+<p>ファイルは次のコメントで始まります。</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">/* [ Created with wxMaxima version 24.02.2_DevelopmentSnapshot ] */</span></span></code></pre></div>
+<p>その後に、Maxima
+のコメントとして符号化されたセルが続きます。たとえば節セルは次のようになります。</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: section start ]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">Title of the section</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">   [wxMaxima: section end   ] */</span></span></code></pre></div>
+<p>また（数式セルでは、入力はもちろんコメントアウト <em>されません</em>
+（出力は <code>wxm</code> ファイルには保存されません））：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: input   start ] */</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>(<span class="cn">x</span>):=<span class="cn">x</span>^<span class="dv">2+1</span>$</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>(<span class="dv">2</span>);</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: input   end   ] */</span></span></code></pre></div>
+<p>画像は、1 行目に画像の種類を書いたうえで <a
+href="https://en.wikipedia.org/wiki/Base64">Base64 で符号化</a>
+されます：</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: image   start ]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">jpg</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">[very chaotic looking character sequence]</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">   [wxMaxima: image   end   ] */</span></span></code></pre></div>
+<p>改ページは次の内容を含む 1 行だけです。</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: page break    ] */</span></span></code></pre></div>
+<p>折りたたまれたセルは次のように示されます。</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: fold    start ] */</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* [wxMaxima: fold    end   ] */</span></span></code></pre></div>
+<h3 data-number="2.3.3" id="wxmx"><span
+class="header-section-number">2.3.3</span> .wxmx</h3>
+<p>この XML
+ベースのファイル形式は、ズーム倍率やウォッチリストなども含めてワークシート全体を保存します。推奨されるファイル形式です。</p>
+<h4 data-number="2.3.3.1" id="wxmx-ファイルのファイル形式"><span
+class="header-section-number">2.3.3.1</span> wxmx
+ファイルのファイル形式</h4>
+<p><code>wxmx</code> ファイルはバイナリ形式のように見えますが、OS
+に含まれているツールで扱えます。これは zip ファイルで、
+<code>unzip</code> で展開できます（OS
+の展開プログラムが認識するよう、先に名前を変える必要があるかもしれません）。圧縮機能は使っておらず、複数のファイルを
+1
+つのファイルにまとめる機能だけを使っています。画像はもともと圧縮されており、残りは単純なテキストです（含まれている大きな画像よりたいていずっと小さいでしょう）。</p>
+<p>次のファイルが含まれています。</p>
+<ul>
+<li><code>mimetype</code> ：wxMaxima ファイルの MIME タイプ
+<code>text/x-wxmathml</code> が書かれています</li>
+<li><code>format.txt</code> ：wxMaxima と wxmx
+ファイル形式についての短い説明</li>
+<li>画像（png、jpeg など）：wxMaxima
+のセッションで作成されたインラインのグラフと、挿入された画像。</li>
+<li><code>attachments/</code>: files attached to the worksheet (see
+“Attached files”), each in a folder of its own, under its original
+name.</li>
+<li><code>content.xml</code> ：文書のさまざまなセルを XML 形式で含む XML
+文書。</li>
+</ul>
+<p>ですから何かがうまくいかなくなったときは、wxMaxima
+の文書を展開し（先に <code>zip</code>
+ファイルに名前を変えるとよいでしょう）、テキストエディタで
+<code>content.xml</code>
+ファイルを修正したり、壊れた画像を差し替えたりして、ファイルを再び zip
+でまとめ、 <code>zip</code> を <code>wxmx</code>
+ファイルに名前を戻せば、修正された <code>wxmx</code>
+ファイルが得られます。</p>
+<h2 data-number="2.4" id="worksheets-in-version-control"><span
+class="header-section-number">2.4</span> Worksheets in version
+control</h2>
+<p>A <code>.wxmx</code> file is a zip archive, so version control
+systems like git only see that it has changed, not what.
+<em>wxMaxima</em> can show what changed in two ways:</p>
+<ul>
+<li><strong>As text.</strong>
+<code>wxmaxima --print-wxm sheet.wxmx</code> prints the worksheet as the
+text of a <code>.wxm</code> file: the contents of all cells, without
+<em>Maxima</em>’s output, the text formatting and attached files.
+<code>wxmaxima --textdiff   old.wxmx new.wxmx</code> prints the
+differences between two worksheets as a unified diff. Neither opens a
+window or starts <em>Maxima</em>, so both also work over ssh or in a
+script.</li>
+<li><strong>Side by side.</strong>
+<code>wxmxdiff old.wxmx new.wxmx</code>, or
+<code>wxmaxima --diff   old.wxmx new.wxmx</code>, opens the diff
+viewer.</li>
+</ul>
+<p>Those who prefer to keep the text in the repository instead can
+convert in both directions:
+<code>wxmaxima --export=sheet.wxm sheet.wxmx</code> writes the
+<code>.wxm</code> file, and
+<code>wxmaxima --export=sheet.wxmx sheet.wxm</code> turns a
+<code>.wxm</code> file back into a <code>.wxmx</code> file, again
+without a window or <em>Maxima</em>. That <code>.wxmx</code> file has no
+output until it is evaluated.</p>
+<p>On Windows, use <code>wxmaxima-cli</code>, which is installed next to
+<code>wxmaxima.exe</code>, for <code>--print-wxm</code> and
+<code>--textdiff</code>: a version control system doesn’t reliably
+receive what the graphical <code>wxmaxima.exe</code> prints. Give its
+full path if <em>wxMaxima</em>’s folder isn’t in your
+<code>PATH</code>.</p>
+<h3 data-number="2.4.1" id="git"><span
+class="header-section-number">2.4.1</span> git</h3>
+<p>For security reasons, git never runs a program just because a
+repository names one, so every user tells git once how to turn a
+<code>.wxmx</code> file into text:</p>
+<pre><code>git config --global diff.wxmx.textconv &quot;wxmaxima --print-wxm&quot;</code></pre>
+<p>The repository then says which files that applies to, in its
+<code>.gitattributes</code> file, which is committed along with the
+worksheets:</p>
+<pre><code>*.wxmx -text -merge diff=wxmx</code></pre>
+<p>From then on <code>git diff</code>, <code>git show</code> and
+<code>git log -p</code> show the cells of a changed worksheet as text. A
+user who hasn’t run the <code>git config</code> line still sees “Binary
+files differ”, as before. Such a diff is for reading only: it can’t be
+applied to a <code>.wxmx</code> file with <code>git apply</code>, and
+git can’t merge two changed <code>.wxmx</code> files, which is what
+<code>-merge</code> tells it.</p>
+<p>To compare worksheets side by side instead:</p>
+<pre><code>git config --global difftool.wxmxdiff.cmd &#39;wxmxdiff &quot;$LOCAL&quot; &quot;$REMOTE&quot;&#39;
+git difftool -t wxmxdiff -- &#39;*.wxmx&#39;</code></pre>
+<h3 data-number="2.4.2" id="mercurial"><span
+class="header-section-number">2.4.2</span> Mercurial</h3>
+<p>Mercurial’s <code>extdiff</code> extension, which comes with it, can
+run both. Add to your <code>~/.hgrc</code>:</p>
+<pre><code>[extensions]
+extdiff =
+
+[extdiff]
+cmd.wxmxdiff = wxmxdiff
+cmd.wxmtextdiff = wxmaxima
+opts.wxmtextdiff = --textdiff</code></pre>
+<p>Then <code>hg wxmtextdiff --per-file</code> prints what changed in
+the worksheets as text, and <code>hg wxmxdiff --per-file</code> shows
+them side by side. <code>--per-file</code> is needed when more than one
+file has changed: without it, <code>extdiff</code> hands the program two
+folders instead of two files.</p>
+<h3 data-number="2.4.3" id="tortoisesvn-and-tortoisegit"><span
+class="header-section-number">2.4.3</span> TortoiseSVN and
+TortoiseGit</h3>
+<p>On Windows, Help &gt; Use as TortoiseSVN/Git diff tool makes
+<em>wxMaxima</em> the program TortoiseSVN and TortoiseGit use for
+comparing <code>.wxmx</code> files.</p>
+<h2 data-number="2.5" id="設定オプション"><span
+class="header-section-number">2.5</span> 設定オプション</h2>
+<p>よく使われるいくつかの設定変数について、 <em>wxMaxima</em> は 2
+通りの設定方法を提供しています。</p>
+<ul>
+<li>下の設定ダイアログボックスでは、現在と以降のセッションでの既定値を変更できます。</li>
+<li>また、ほとんどの設定変数の値は、下に示すようにワークシートから値を上書きすることで、現在のセッションに限って変更できます。</li>
+</ul>
+<figure id="img_wxMaxima_configuration_001">
+<img src="./wxMaxima_configuration_001.png" alt="wxMaxima の設定 1" />
+<figcaption aria-hidden="true">wxMaxima の設定 1</figcaption>
+</figure>
+<h3 data-number="2.5.1" id="show-labels"><span
+class="header-section-number">2.5.1</span> Show labels</h3>
+<p>The <strong>Show labels</strong> option in <strong>Edit → Configure →
+Worksheet</strong> controls the labels shown beside input and output
+lines. Maxima’s automatic labels look like <code>(%i1)</code> and
+<code>(%o1)</code>. If a command starts with a descriptive name followed
+by <code>:</code>, for example <code>expr: a*x^2+b*x+c;</code>, wxMaxima
+can show that name as a user-defined label instead.</p>
+<p>The available choices are:</p>
+<ul>
+<li><strong>Automatic labels (%i1, %o1,…):</strong> always show Maxima’s
+automatic labels.</li>
+<li><strong>User-defined labels if available:</strong> show a
+descriptive name when the input provides one and an automatic label
+otherwise.</li>
+<li><strong>Only user-defined labels:</strong> show labels derived from
+input variable names, not automatic labels.</li>
+<li><strong>Never:</strong> hide input and output labels.</li>
+</ul>
+<p>To restore the standard Maxima worksheet prompts after using
+user-defined labels, select <strong>Automatic labels (%i1,
+%o1,…)</strong>.</p>
+<h3 data-number="2.5.2" id="既定のアニメーションのフレームレート"><span
+class="header-section-number">2.5.2</span>
+既定のアニメーションのフレームレート</h3>
+<p>新しいアニメーションに使われるフレームレートは、変数
+<code>wxanimate_framerate</code>
+に保持されています。新しいワークシートでこの変数が持つ初期値は、設定ダイアログで変更できます。</p>
+<h3 data-number="2.5.3"
+id="新しい-maxima-セッションでの既定のグラフサイズ"><span
+class="header-section-number">2.5.3</span> 新しい <em>maxima</em>
+セッションでの既定のグラフサイズ</h3>
+<p>次回の起動以降、 <em>maxima</em> によって <code>wxplot_size</code>
+の値が変更されない限り、ワークシートに埋め込まれるグラフはこのサイズで作られます。</p>
+<p>1 つのグラフだけのサイズを設定するには、変数の値を 1
+つのコマンドに対してだけ設定する次の記法が使えます。</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>   <span class="cn">explicit</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>^<span class="dv">2</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>       <span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>   )</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>), <span class="cn">wxplot_size</span>=[<span class="dv">480</span>,<span class="dv">480</span>]$</span></code></pre></div>
+<h3 data-number="2.5.4" id="テキスト入力欄で括弧を対応させる"><span
+class="header-section-number">2.5.4</span>
+テキスト入力欄で括弧を対応させる</h3>
+<p>このオプションを有効にすると、次の 2 つのことが行われます。</p>
+<ul>
+<li>開き括弧、角括弧、二重引用符を入力すると、 <em>wxMaxima</em>
+がその後ろに閉じるほうを挿入します。</li>
+<li>In a code cell a comment opened by <code>/*</code> is closed by an
+inserted <code>*/</code>. Typing <code>*/</code> in front of it moves
+the cursor past it instead.</li>
+<li>テキストを選択した状態でこれらのキーを押すと、選択したテキストが対応する記号の間に入れられます。</li>
+</ul>
+<h3 data-number="2.5.5" id="ワークシートを自動保存しない"><span
+class="header-section-number">2.5.5</span>
+ワークシートを自動保存しない</h3>
+<p>このオプションを設定すると、ワークシートのファイルはユーザーが要求したときにだけ上書きされます。それでも、クラッシュや停電などに備えて、一時ディレクトリに最近のバックアップが用意されます。</p>
+<p>このオプションを設定しない場合、 <em>wxMaxima</em>
+は最近の携帯電話のアプリのように振る舞います。</p>
+<ul>
+<li>終了時にファイルが自動的に保存されます</li>
+<li>さらに、ファイルは 3 分ごとに自動的に保存されます。</li>
+</ul>
+<h3 data-number="2.5.6" id="arranging-the-toolbar"><span
+class="header-section-number">2.5.6</span> Arranging the toolbar</h3>
+<p>The toolbar is made of sections, like the “Open” and “Save” buttons,
+the evaluation buttons or the drop-down list that sets the type of a
+cell. The “Toolbar” tab of the configuration dialog lists them in the
+order the toolbar shows them in: drag a section to another place, or
+select it and press “Up” or “Down”, to move it, and uncheck it to hide
+it. The flexible space pushes every section after it to the right edge
+of the window. “Default order” restores the original arrangement.
+Sections can also be shown or hidden by right-clicking the toolbar.</p>
+<h3 data-number="2.5.7" id="page-settings-and-the-page-view"><span
+class="header-section-number">2.5.7</span> Page settings and the page
+view</h3>
+<p>The “Page settings” tab of the configuration dialog sets the paper
+the worksheet is printed and exported to PDF on: its size and
+orientation, the margins (in millimetres) and the print scale, which
+makes everything on paper bigger or smaller. Its “Default” tab is what
+every document is printed with; its “This document” tab, which
+<strong>Edit → Page Settings…</strong> opens on its own, can give the
+current document settings of its own instead. These are saved in the
+document’s <code>.wxmx</code> file, so the document is printed on the
+same paper wherever it is opened (a <code>.wxm</code> file doesn’t keep
+them).</p>
+<p><strong>View → Page View</strong> shows the worksheet the way it will
+be printed: it becomes as wide as the printable part of the page, so
+lines break where they will on paper, a matrix too large for the page is
+shrunk or split as it will be when printed, images get the size they
+will have on paper, and a dashed line marks where each page ends. The
+page view can be switched on and off at any time; it stays on for the
+next window opened.</p>
+<h3 data-number="2.5.8" id="設定はどこに保存されますか"><span
+class="header-section-number">2.5.8</span>
+設定はどこに保存されますか？</h3>
+<p>Unix/Linux を使っている場合、設定情報はホームディレクトリのファイル
+<code>.wxMaxima</code> （wxWidgets &lt; 3.1.1 を使っている場合）、または
+<code>.config/wxMaxima.conf</code> （wxWidgets &gt;= 3.1.1
+を使っている場合、XDG 標準）に保存されます。wxWidgets
+のバージョンはコマンド <code>wxbuild_info();</code>
+か、メニューのヘルプ-&gt;wxMaximaについて で確認できます。 <a
+href="https://www.wxwidgets.org/">wxWidgets</a> は <em>wxMaxima</em>
+の土台となっているクロスプラットフォームの GUI ライブラリです（名前の
+<code>wx</code> はここから来ています）。
+（ファイル名がドットで始まるため、 <code>.wxMaxima</code> や
+<code>.config</code> は隠しファイルになります。）</p>
+<p>Windows を使っている場合、設定はレジストリに保存されます。
+<em>wxMaxima</em> のエントリはレジストリの次の場所にあります：
+<code>HKEY_CURRENT_USER\Software\wxMaxima</code></p>
+<hr />
+<h1 data-number="3" id="maxima-の拡張機能"><span
+class="header-section-number">3</span> <em>Maxima</em> の拡張機能</h1>
+<p><em>WxMaxima</em> は何よりもまず <em>Maxima</em>
+のグラフィカルユーザーインターフェースです。そのため主な目的は、コマンドを
+<em>Maxima</em>
+に渡し、それを実行した結果を伝えることです。しかし場合によっては、
+<em>wxMaxima</em> が <em>Maxima</em>
+に機能を追加します。ワークシートの内容を HTML や LaTeX
+ファイルにエクスポートしてレポートを作る <em>WxMaxima</em>
+の機能についてはすでに触れました。この節では、 <em>wxMaxima</em>
+がセッションへのグラフィックスの取り込みを強化するいくつかの方法を取り上げます。</p>
+<h2 data-number="3.1" id="添字付きの変数"><span
+class="header-section-number">3.1</span> 添字付きの変数</h2>
+<div id="wxsubscripts">
+
+</div>
+<p><code>wxsubscripts</code> は、 <em>wxMaxima</em>
+が変数名を自動的に添字付きで表示するかどうか（およびその方法）を指定します。</p>
+<p><code>false</code> の場合、この機能はオフで、wxMaxima
+は変数名のアンダースコアの後ろの部分を自動的に添字にしません。</p>
+<p><code>'all</code>
+に設定すると、アンダースコアの後ろのすべてが添字になります。</p>
+<p><code>true</code> に設定すると、 <code>x_y</code>
+の形の変数名は次の場合に添字を使って表示されます。</p>
+<ul>
+<li><code>x</code> か <code>y</code> のどちらかが 1
+文字である、または</li>
+<li><code>y</code> が整数である（複数の桁でもかまいません）。</li>
+</ul>
+<figure id="img_wxsubscripts">
+<img src="./wxsubscripts.png"
+alt="wxsubscripts による変数の自動添字化" />
+<figcaption aria-hidden="true">wxsubscripts
+による変数の自動添字化</figcaption>
+</figure>
+<div id="wxdeclare_subscripted">
+
+</div>
+<p>A variable the rules above don’t cover can still be declared as “to
+be subscripted” using the command
+<code>wxdeclare_subscripted(variable_name);</code> or
+<code>wxdeclare_subscripted([variable_name1,variable_name2,...]);</code>
+Declaring a variable as subscripted can be reverted using the following
+command: <code>wxdeclare_subscripted(variable_name,false);</code>, which
+also keeps a variable the rules above do cover from being
+subscripted.</p>
+<div id="wxdeclare_subscript">
+
+</div>
+<p><code>wxdeclare_subscript(text_snippet);</code> or
+<code>wxdeclare_subscript([text_snippet1,text_snippet2,...]);</code>
+instead declares a text snippet: every variable whose name ends in an
+underscore followed by that snippet is subscripted, however long the two
+parts are.</p>
+<p>これらの値はメニュー「表示-&gt;Autosubscript」でも設定できます。</p>
+<h2 data-number="3.2"
+id="ステータスバーでのユーザーへのフィードバック"><span
+class="header-section-number">3.2</span>
+ステータスバーでのユーザーへのフィードバック</h2>
+<div id="wxstatusbar">
+
+</div>
+<p>時間のかかるコマンドは、ステータスバーでユーザーにフィードバックを表示できます。このフィードバックは、新しいフィードバックが表示されるたびに置き換えられ（進捗表示として使えます）、
+<em>Maxima</em> に送られた現在のコマンドが終わるとすぐに消されます。
+<code>wxstatusbar()</code> は、（ <em>wxMaxima</em> ではなく）素の
+<em>Maxima</em>
+でも使われるかもしれないライブラリの中でも安全に使えます。
+<em>wxMaxima</em> がなければ、 <code>wxstatusbar()</code>
+コマンドは評価されずにそのまま残るだけです。</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* どこまで進んだかをユーザーに知らせる */</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wxstatusbar</span>(<span class="fu">concat</span>(<span class="st">&quot;Pass &quot;</span>,<span class="cn">i</span>)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* (sleep n) は Lisp の関数で、前に */</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* &quot;?&quot; を付けると使える。プログラムの */</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* 実行を遅らせる（ここでは 3 秒） */</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<h2 data-number="3.3"
+id="maxima-の中からワークシートをエクスポートする"><span
+class="header-section-number">3.3</span> Maxima
+の中からワークシートをエクスポートする</h2>
+<div id="wxworksheettohtml">
+
+</div>
+<p>コマンド <code>wxworksheettohtml()</code> は、実行中の
+<em>Maxima</em> セッションの中から現在のワークシートを HTML
+ファイルにエクスポートします。スクリプトやバッチ処理でのエクスポートに便利です。
+<code>wxstatusbar()</code> と同様に、素の（コンソールの）
+<em>Maxima</em> でも実行されるかもしれないコードの中で安全に使えます。
+<em>wxMaxima</em> がなければ、コマンドは評価されずに残るだけです。</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>)$</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettohtml</span>(<span class="st">&quot;report.html&quot;</span>, <span class="cn">flavor</span>=<span class="st">&quot;svg&quot;</span>, <span class="cn">wxmx</span>=<span class="kw">true</span>)$</span></code></pre></div>
+<p>相対ファイル名は <em>Maxima</em>
+の作業ディレクトリからの相対パスとして解釈されます。省略可能なキーワードオプションは次のとおりです。</p>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 44%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>オプション</th>
+<th>値</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flavor</code></td>
+<td><code>mathml</code> （既定）、 <code>mathjax</code> 、
+<code>svg</code> 、 <code>bitmap</code></td>
+<td>エクスポートしたページでの数式の表示方法</td>
+</tr>
+<tr class="even">
+<td><code>wxmx</code></td>
+<td><code>false</code> （既定）、 <code>true</code></td>
+<td>セッションのダウンロード可能な <code>.wxmx</code>
+のコピーを埋め込む</td>
+</tr>
+</tbody>
+</table>
+<p>The images and the <code>.wxmx</code> copy are written into a folder
+named after the HTML file, with <code>_htmlimg</code> appended. If
+“Embed images into the .html file” is checked in the Export tab of the
+configuration dialog, they are embedded into the HTML file instead, so
+it can be mailed as a single file. Animations are written as animated
+PNGs, which every current web browser plays.</p>
+<p><code>flavor</code> の値は、GUI の <strong>ファイル →
+エクスポート</strong> ダイアログで選べる数式の形式に対応しています。
+<code>mathml</code>
+はインターネット接続の要らない自己完結したページを作り、
+<code>mathjax</code> はまだ MathML に対応していないブラウザ向けに
+MathJaX による代替表示を加え、 <code>svg</code> / <code>bitmap</code>
+はすべての数式を画像として描画します。</p>
+<div id="wxworksheettotex">
+
+</div>
+<p>対になるコマンド <code>wxworksheettotex()</code> は、同じようにして
+LaTeX（ <code>.tex</code> ）ファイルにエクスポートします。</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>)$</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettotex</span>(<span class="st">&quot;report.tex&quot;</span>, <span class="cn">documentclass</span>=<span class="st">&quot;report&quot;</span>, <span class="cn">documentclassoptions</span>=<span class="st">&quot;12pt,a4paper&quot;</span>)$</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>documentclass</code></td>
+<td>LaTeX の <code>\documentclass</code> を上書きする（例：
+<code>"article"</code> 、 <code>"report"</code> ）</td>
+</tr>
+<tr class="even">
+<td><code>documentclassoptions</code></td>
+<td>そのオプションを上書きする（例： <code>"12pt,a4paper"</code> ）</td>
+</tr>
+</tbody>
+</table>
+<div id="wxworksheettopdf">
+
+</div>
+<p><code>wxworksheettopdf()</code> exports the worksheet to a PDF file,
+as <strong>File → Export</strong> does when a <code>.pdf</code> file is
+chosen:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>)$</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxworksheettopdf</span>(<span class="st">&quot;report.pdf&quot;</span>, <span class="cn">language</span>=<span class="st">&quot;de&quot;</span>, <span class="cn">paper</span>=<span class="st">&quot;letter&quot;</span>, <span class="cn">landscape</span>=<span class="kw">true</span>)$</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 88%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>option</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>title</code></td>
+<td>the document title PDF viewers show (default: the worksheet’s title
+cell, or the file name)</td>
+</tr>
+<tr class="even">
+<td><code>language</code></td>
+<td>the document’s language, e.g. <code>"en"</code> or
+<code>"de-AT"</code> (default: the language of <em>wxMaxima</em>’s
+menus)</td>
+</tr>
+<tr class="odd">
+<td><code>paper</code></td>
+<td><code>a4</code>, <code>a3</code>, <code>a5</code>,
+<code>letter</code> or <code>legal</code> (default: the paper of the
+page settings)</td>
+</tr>
+<tr class="even">
+<td><code>landscape</code></td>
+<td><code>false</code>, <code>true</code> (default: the orientation of
+the page settings)</td>
+</tr>
+</tbody>
+</table>
+<p>The PDF looks like a printout, on the paper, with the margins and the
+print scale, of the document’s page settings (see “Page settings and the
+page view”). Unlike a printout to a PDF printer, it keeps the text as
+text, in the worksheet’s fonts, all of which are embedded in the file;
+characters that the worksheet’s fonts lack, Greek letters and
+mathematical symbols for example, are taken from another installed font
+that has them. The PDF is also <em>tagged</em>: screen readers and other
+assistive technology can tell headings, text, code and formulas apart
+and read them in the right order. Each formula carries <em>Maxima</em>’s
+linear notation of it as its spoken description and its MathML, which
+screen readers that understand MathML present as a formula, and each
+plot the command that created it. Screen readers need to know the
+document’s language to pronounce it, which is what the
+<code>language</code> option is for.</p>
+<div id="wxoutputtofile">
+
+</div>
+<p><code>wxoutputtofile()</code> writes the output of the cell it runs
+in into a file, as <strong>Edit → Save Selection to Image</strong> does
+with a selection. It is how to make a picture of a formula or a plot
+from within the worksheet, for a paper or a presentation, in a format
+<em>Maxima</em> itself can’t produce:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">integrate</span>(<span class="dv">1</span>/(<span class="dv">1</span>+<span class="cn">x</span>^<span class="dv">3</span>), <span class="cn">x</span>);</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.svg&quot;</span>)$</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(<span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>), <span class="cn">x</span>, <span class="dv">0</span>, <span class="dv">2</span>*<span class="va">%pi</span>))$</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;sine.pdf&quot;</span>)$</span></code></pre></div>
+<p>The file holds everything the cell has output before the command ran,
+labels included: a result that ends in <code>$</code> isn’t shown and so
+isn’t written, either. The file name’s extension decides the format:
+<code>.png</code>, <code>.jpg</code>, <code>.bmp</code> and
+<code>.xpm</code> are bitmaps, <code>.svg</code> and, on Windows,
+<code>.emf</code> are scalable vector graphics, and <code>.pdf</code> is
+a PDF with a page as big as the output, whose fonts are embedded. A
+relative file name is interpreted relative to <em>Maxima</em>’s working
+directory, and a file that already exists is overwritten. The output is
+drawn in the light colours whatever the worksheet looks like, as when
+copying it. The optional <code>scale</code> option makes a bitmap or SVG
+bigger or smaller:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.png&quot;</span>, <span class="cn">scale</span>=<span class="dv">3</span>)$</span></code></pre></div>
+<p>Without it, bitmaps get the bitmap scale set in the Export tab of the
+configuration dialog.</p>
+<p><code>showlabels=false</code> leaves out the labels such as
+<code>(%o1)</code>, so that the file shows only the results, each still
+starting a line of its own:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.svg&quot;</span>, <span class="cn">showlabels</span>=<span class="kw">false</span>)$</span></code></pre></div>
+<p><code>width</code> gives the width in pixels instead of a scale,
+which is easier when a web page or a document has room for a picture of
+a particular size. The height follows from the output. A bitmap is laid
+out for the size and then resampled by the last few pixels, so that it
+is exactly that wide; an SVG declares that width (at 96 pixels per inch,
+as web browsers count them) and stays scalable. EMF and PDF files ignore
+<code>width</code> and <code>scale</code>: a PDF is as big as the output
+on paper.</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;integral.png&quot;</span>, <span class="cn">width</span>=<span class="dv">800</span>)$</span></code></pre></div>
+<p>The other formats the <strong>Copy as</strong> entries of the
+right-click menu offer can be written, too, as what that entry would
+copy:</p>
+<ul>
+<li><code>.tex</code>: LaTeX, each result an equation of its own between
+<code>\[</code> and <code>\]</code>, ready for
+<code>\input{}</code>;</li>
+<li><code>.typ</code>: Typst;</li>
+<li><code>.txt</code>: plain text, as <em>Maxima</em> would read it
+back;</li>
+<li><code>.m</code>: Octave or Matlab code;</li>
+<li><code>.csv</code>: the values of a matrix, for a spreadsheet. The
+output has to contain exactly one matrix, and its labels don’t go into
+the file;</li>
+<li><code>.mml</code>: MathML;</li>
+<li><code>.rtf</code>: RTF, which word processors open with the maths as
+equations;</li>
+<li><code>.html</code> or <code>.htm</code>: a web page that contains
+its pictures, so it works on its own;</li>
+<li><code>.gif</code>: an animated GIF of an animation, made for example
+with <code>with_slider_draw()</code>. The output has to contain exactly
+one animation.</li>
+</ul>
+<p>Text files are written as UTF-8.</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>([<span class="dv">1</span>,<span class="dv">2</span>],[<span class="dv">3</span>,<span class="dv">4</span>]);</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxoutputtofile</span>(<span class="st">&quot;matrix.csv&quot;</span>)$</span></code></pre></div>
+<h2 data-number="3.4" id="グラフの描画"><span
+class="header-section-number">3.4</span> グラフの描画</h2>
+<p>グラフの描画は（本質的にグラフィックスに関わるものなので）、グラフィカルユーザーインターフェースが元のプログラムに拡張を加えなければならない部分です。</p>
+<h3 data-number="3.4.1" id="グラフをワークシートに埋め込む"><span
+class="header-section-number">3.4.1</span>
+グラフをワークシートに埋め込む</h3>
+<div id="wxplot2d">
+
+</div>
+<div id="wxplot3d">
+
+</div>
+<div id="wximplicit_plot">
+
+</div>
+<div id="wxcontour_plot">
+
+</div>
+<p><em>Maxima</em> は通常、外部プログラム <em>Gnuplot</em>
+に、作成する図ごとに別のウィンドウを開くよう指示します。グラフをワークシートに埋め込むほうが便利なことが多いので、
+<em>wxMaxima</em>
+は独自のグラフ描画関数を提供しています。これらは対応する <em>maxima</em>
+の関数と名前以外は変わりません。すべて名前の先頭に「wx」が付いています。</p>
+<p>次のグラフ描画関数には wx 版があります。</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>wxMaxima のグラフ関数</th>
+<th>Maxima のグラフ関数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>wxplot2d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#plot2d">plot2d</a></td>
+</tr>
+<tr class="even">
+<td><code>wxplot3d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#plot3d">plot3d</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxdraw2d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#draw2d">draw2d</a></td>
+</tr>
+<tr class="even">
+<td><code>wxdraw3d()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#draw3d">draw2d</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxdraw()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#draw">draw</a></td>
+</tr>
+<tr class="even">
+<td><code>wximplicit_plot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#implicit_plot">implicit_plot</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxhistogram()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#histogram">histogram</a></td>
+</tr>
+<tr class="even">
+<td><code>wxscatterplot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#scatterplot">scatterplot</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxbarsplot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#barsplot">barsplot</a></td>
+</tr>
+<tr class="even">
+<td><code>wxpiechart()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#piechart">piechart</a></td>
+</tr>
+<tr class="odd">
+<td><code>wxboxplot()</code></td>
+<td><a
+href="https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#boxplot">boxplot</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>wxm</code> ファイルを（コンソールの）Maxima
+で読み込むと、これらの関数は無視されます（そして Maxima
+のほかの未知の関数と同様に、出力として表示されます）。</p>
+<p>これらの関数のどれかで問題が起きた場合は、Maxima
+の関数でも同じ問題が起きるか確認してください（たとえば
+<code>wxplot2d()</code> でエラーになったら、同じグラフを Maxima
+のコマンド <code>plot2d()</code>
+（グラフを別ウィンドウで開きます）で試してください）。それでも問題が消えなければ、おそらく
+Maxima の問題なので、 <a
+href="https://sourceforge.net/p/maxima/bugs/">Maxima
+のバグトラッカー</a> に報告してください。あるいは Gnuplot
+の問題かもしれません。</p>
+<h3 data-number="3.4.2"
+id="埋め込んだグラフを大きくまたは小さくする"><span
+class="header-section-number">3.4.2</span>
+埋め込んだグラフを大きく、または小さくする</h3>
+<div id="wxplot_size">
+
+</div>
+<p>前述のとおり、設定ダイアログでは作成されるグラフの既定のサイズを変更でき、これにより
+<code>wxplot_size</code> の初期値が設定されます。 <em>wxMaxima</em>
+のグラフ描画ルーチンは、グラフのサイズをピクセル単位で指定するこの変数に従います。この変数はいつでも参照でき、また以降のグラフのサイズを設定するのにも使えます。</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot_size</span>:[<span class="dv">1200</span>,<span class="dv">800</span>]$</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>1 つのグラフのサイズだけを変える場合、 <em>Maxima</em>
+には属性を現在のセルに対してだけ変更する標準的な方法があります。この使い方では、指定
+<code>wxplot_size = [value1, value2]</code> を <code>wxdraw2d( )</code>
+コマンドの後ろに付け加えます。これは <code>wxdraw2d</code>
+コマンドの一部ではありません。</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">800</span>]$</span></code></pre></div>
+<p><code>wxplot_size</code> で埋め込みグラフのサイズを設定する方法は、
+<code>wxplot</code> 、 <code>wxdraw</code> 、
+<code>wxcontour_plot</code> 、 <code>wximplicit_plot</code>
+などのコマンドによる埋め込みグラフや、 <code>with_slider_draw</code> 、
+<code>wxanimate</code>
+コマンドによる埋め込みアニメーションで使えます。</p>
+<div id="wxplot_scale">
+
+</div>
+<p><code>wxplot_size</code> tells <em>Gnuplot</em> how many pixels to
+draw. If a plot is wider than the window, <em>wxMaxima</em> shrinks it
+until it fits. If one specific plot is meant to be shown larger, even if
+that means it no longer fits on the screen, or smaller than that, the
+variable <code>wxplot_scale</code> (default: <code>1</code>) tells
+<em>wxMaxima</em> to show it that many times as large as it would
+otherwise:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>),</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_scale</span>=<span class="dv">2</span>$</span></code></pre></div>
+<p>Unlike a bigger <code>wxplot_size</code>, which makes the text and
+lines of a plot smaller in relation to the plot,
+<code>wxplot_scale</code> makes everything larger, the text included.
+The factor is stored in the worksheet with the plot, so it survives
+saving and re-opening the file. It is respected by the same commands as
+<code>wxplot_size</code>. If <em>wxMaxima</em> shows plots as scalable
+vector graphics (see “Create scalable plots” in the configuration
+dialog) they stay sharp at any scale; a bitmap plot gets blurry if it is
+enlarged a lot.</p>
+<p>A plot that should be wide but not high, for example a waveform, is
+better made with <code>wxplot_size</code>: a wider
+<code>wxplot_size</code> gives more room for the data, at the same
+height and with text of the same size. As such a plot would normally be
+shrunk to fit into the window, which makes its text tiny again,
+<code>wxplot_scale='native</code> tells <em>wxMaxima</em> to show it at
+exactly the size <code>wxplot_size</code> asks for, even if that is
+wider than the window:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">10</span>*<span class="cn">x</span>)*<span class="fu">exp</span>(-<span class="cn">x</span>/<span class="dv">3</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1600</span>,<span class="dv">300</span>],<span class="cn">wxplot_scale</span>=<span class="do">&#39;</span><span class="cn">native</span>$</span></code></pre></div>
+<h3 data-number="3.4.3" id="looking-at-a-plot-at-full-screen-size"><span
+class="header-section-number">3.4.3</span> Looking at a plot at full
+screen size</h3>
+<p>Double-clicking a plot – or any other image, or an animation – opens
+it in a window of its own that shows nothing but the plot, as large as
+the window allows, without the worksheet, its sidebars or toolbars;
+right-clicking it offers the same as “Show Enlarged”. Resizing the
+window resizes the plot, keeping its proportions. The buttons above the
+plot choose how it fills the window: <em>Fit window</em> (<em>F</em>)
+shows all of it, <em>Fit width</em> (<em>W</em>) makes it as wide as the
+window, to be scrolled up and down, and <em>Fit height</em> (<em>H</em>)
+as tall as the window, to be scrolled sideways – which is what a plot
+much wider than high, like a long time series, needs; there the mouse
+wheel scrolls sideways, too. The status bar says how much the plot is
+enlarged. Enlarging a plot cannot show more than was computed: a curve
+consists of the points Maxima computed it at, which <code>nticks</code>
+and <code>adapt_depth</code> (for surfaces <code>grid</code>, or
+<code>xu_grid</code> and <code>yv_grid</code> with <code>draw</code>)
+decide, so a curve that looks jagged when enlarged needs to be plotted
+again with a larger value; the status bar says so when the plot is
+enlarged noticeably. <em>F11</em> or a double-click into that window
+switch it to full screen and back; <em>Escape</em> leaves full screen,
+and pressed again closes the window. If <em>wxMaxima</em> shows plots as
+scalable vector graphics (see “Create scalable plots” in the
+configuration dialog) the plot is drawn anew at every size, so it stays
+sharp even at full screen; a bitmap plot is enlarged, which gets blurry.
+The window shows a copy of the plot – for an animation, of the frame
+that was shown when it was opened –, so it is unaffected when the plot
+is re-evaluated or deleted, and several such windows can be open at
+once.</p>
+<h3 data-number="3.4.4" id="より高品質なグラフ"><span
+class="header-section-number">3.4.4</span> より高品質なグラフ</h3>
+<p><em>Gnuplot</em> には、Cairo
+ライブラリによる高品質なビットマップ出力に対応しているかどうかを判定する移植性のある方法がないようです。
+<em>Gnuplot</em>
+がこのライブラリを使うようにコンパイルされているシステムでは、設定メニューの
+pngCairo オプション（変数 <code>wxplot_pngcairo</code>
+で上書きできます）を使うと、アンチエイリアスと追加の線のスタイルが使えるようになります。
+<em>Gnuplot</em> が対応していないのに <code>wxplot_pngCairo</code>
+を設定すると、グラフの代わりにエラーメッセージが表示されます。</p>
+<h3 data-number="3.4.5"
+id="埋め込んだグラフを対話的な-gnuplot-ウィンドウで開く"><span
+class="header-section-number">3.4.5</span> 埋め込んだグラフを対話的な
+<em>Gnuplot</em> ウィンドウで開く</h3>
+<p><code>wxdraw</code> 系のコマンドで作られたグラフで（
+<code>wxplot2d</code> と <code>wxplot3d</code>
+はこの機能に対応していません）、もとになる <em>Gnuplot</em>
+プロジェクトのファイルサイズが大きすぎない場合、 <em>wxMaxima</em>
+はグラフを対話的な <em>Gnuplot</em>
+ウィンドウで開ける右クリックメニューを提供します。</p>
+<h3 data-number="3.4.6"
+id="plot-ウィンドウで-gnuplot-のコマンドコンソールを開く"><span
+class="header-section-number">3.4.6</span> <code>plot</code>
+ウィンドウで Gnuplot のコマンドコンソールを開く</h3>
+<p>MS Windows には <code>gnuplot.exe</code> と <code>wgnuplot.exe</code>
+の 2 つの Gnuplot
+プログラムがあります。どちらを使うかは設定メニューで設定できます。
+<code>wgnuplot.exe</code> には <em>gnuplot</em>
+のコマンドを入力できるコンソールウィンドウを開く機能がありますが、
+<code>gnuplot.exe</code> にはありません。残念ながら
+<code>wgnuplot.exe</code> を使うと、グラフを準備するたびに
+<em>Gnuplot</em>
+が短い間キーボードのフォーカスを「奪って」しまいます。</p>
+<h3 data-number="3.4.7"
+id="embedding-animations-into-the-spreadsheet"><span
+class="header-section-number">3.4.7</span>
+アニメーションをワークシートに埋め込む</h3>
+<p>3 次元の図では、定量的なデータが読み取りにくくなりがちです。代わりに
+3 番目のパラメーターをマウスホイールに割り当てるのも有効な方法です。
+<code>with_slider_draw</code>
+コマンドは、複数のグラフを用意し、画面上部のスライダーを動かしてそれらを切り替えられるようにした
+<code>wxdraw2d</code> の一種です。 <em>WxMaxima</em>
+はこのアニメーションをアニメーション GIF
+としてエクスポートできます。</p>
+<p>Right-clicking an animation and choosing “Save Animation…” saves it
+either as an animated PNG (APNG) or as an animated GIF, chosen by the
+file type in the dialog. An animated PNG keeps every colour and partial
+transparency, while a GIF is limited to 256 colours; every current web
+browser plays both. A program that doesn’t know animated PNGs shows the
+frame the animation currently displays.</p>
+<p><code>with_slider_draw</code> の最初の 2
+つの引数は、グラフごとに値を変える変数の名前と、その変数の値のリストです。その後に続く引数は
+<code>wxdraw2d</code> の通常の引数です。</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">10</span>],</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>,<span class="st">&quot;Hz&quot;</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="dv">2</span>*<span class="va">%pi</span>*<span class="cn">f</span>*<span class="cn">x</span>),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">1</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    ),<span class="cn">grid</span>=<span class="kw">true</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>3 次元グラフ用の同じ機能は <code>with_slider_draw3d</code>
+として使え、3 次元グラフを回転させることができます。</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    α,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">360</span>,<span class="dv">3</span>),</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,α],</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="fu">sin</span>(<span class="cn">y</span>),</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,-π,π,</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,-π,π</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>グラフの大まかな形が重要な場合は、グラフを少し動かすだけで、その立体的な形を直感的に把握できることがあります。</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_autoplay</span>:<span class="kw">true</span>;</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate_framerate</span>:<span class="dv">20</span>;</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw3d</span>(</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">t</span>,<span class="fu">makelist</span>(<span class="cn">i</span>,<span class="cn">i</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="fl">.05</span>*π),</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">sconcat</span>(<span class="st">&quot;α=&quot;</span>,α),</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">surface_hide</span>=<span class="kw">true</span>,</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">contour</span>=<span class="cn">both</span>,</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">view</span>=[<span class="dv">60</span>,<span class="dv">30+5</span>*<span class="fu">sin</span>(<span class="cn">t</span>)],</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sin</span>(<span class="cn">x</span>)*<span class="cn">y</span>^<span class="dv">2</span>,</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π,</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>        <span class="cn">y</span>,<span class="dv">-2</span>*π,<span class="dv">2</span>*π</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p><code>with_slider_draw</code> and <code>with_slider_draw3d</code>
+make each frame out of a single 2D or 3D scene.
+<code>with_slider_draw_bare</code> instead hands the arguments that
+follow the variable and its values to a plain <code>draw</code> command.
+Each frame can therefore consist of several <code>gr2d</code> and
+<code>gr3d</code> scenes, and <code>draw</code>’s global options like
+<code>columns</code> or <code>dimensions</code> can be used as well:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw_bare</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">f</span>,[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">5</span>],</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">columns</span>=<span class="dv">2</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr2d</span>(</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>        <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;f=&quot;</span>,<span class="cn">f</span>),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">gr3d</span>(</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">f</span>*<span class="cn">x</span>)*<span class="fu">cos</span>(<span class="cn">y</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*π,<span class="cn">y</span>,<span class="dv">0</span>,<span class="dv">2</span>*π)</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>Like <code>with_slider_draw</code>,
+<code>with_slider_draw_bare</code> accepts
+<code>file_name="name"</code>, which saves the animation as
+<code>name.gif</code> in Maxima’s working directory. As
+<code>draw</code> cannot turn a frame of several scenes into a single
+frame of a gif, wxMaxima assembles that gif from the frames it shows,
+and the animation is still shown in the worksheet. The gif file is only
+written when the command is evaluated in wxMaxima.</p>
+<div id="with_slider">
+
+</div>
+<div id="wxanimate">
+
+</div>
+<p><code>draw</code> より <code>plot</code> に慣れている人のために、もう
+1 組の関数があります。</p>
+<ul>
+<li><code>with_slider</code> と</li>
+<li><code>wxanimate</code>.</li>
+</ul>
+<div id="wxanimate_framerate">
+
+</div>
+<p>通常、アニメーションは <em>wxMaxima</em>
+の設定で選んだフレームレートで再生またはエクスポートされます。個々のアニメーションの再生速度を設定するには、変数
+<code>wxanimate_framerate</code> を使います。</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxanimate</span>(<span class="cn">a</span>, <span class="dv">10</span>,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>), [<span class="cn">x</span>,<span class="dv">-5</span>,<span class="dv">5</span>]), <span class="cn">wxanimate_framerate</span>=<span class="dv">6</span>$</span></code></pre></div>
+<p>アニメーション関数は <em>Maxima</em> の <code>makelist</code>
+コマンドを使っているため、同じ落とし穴があります。スライダー変数の値が式に代入されるのは、その変数が式の中に直接現れている場合だけです。そのため次の例はうまくいきません。</p>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">a</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">a</span>)),</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="cn">f</span>,<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span>)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>スライダーの値を代入するよう <em>Maxima</em>
+に明示的に指示すれば、グラフは問題なく描けます。</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="cn">f</span>:<span class="fu">sin</span>(<span class="cn">a</span>*<span class="cn">x</span>);</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="cn">with_slider_draw</span>(</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">b</span>,<span class="fu">makelist</span>(<span class="cn">i</span>/<span class="dv">2</span>,<span class="cn">i</span>,<span class="dv">1</span>,<span class="dv">10</span>),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">title</span>=<span class="fu">concat</span>(<span class="st">&quot;a=&quot;</span>,<span class="fu">float</span>(<span class="cn">b</span>)),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">grid</span>=<span class="kw">true</span>,</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">subst</span>(<span class="cn">a</span>=<span class="cn">b</span>,<span class="cn">f</span>),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>        <span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">10</span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<h3 data-number="3.4.8"
+id="複数のグラフを同時に別々のウィンドウで開く"><span
+class="header-section-number">3.4.8</span>
+複数のグラフを同時に別々のウィンドウで開く</h3>
+<p><em>wxMaxima</em> が提供している機能ではありませんが、
+<em>Maxima</em>
+のこの機能は（対応している環境では）便利なことがあります。次の例は、Mario
+Rodriguez が <em>Maxima</em> のメーリングリストに投稿したものです。</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="fu">draw</span>);</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* ウィンドウ 1 に放物線 */</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">1</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* ウィンドウ 2 に放物線 */</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="fu">draw2d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">2</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* ウィンドウ 3 に放物面 */</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="fu">draw3d</span>(<span class="cn">terminal</span>=[<span class="cn">wxt</span>,<span class="dv">3</span>],<span class="cn">explicit</span>(<span class="cn">x</span>^<span class="dv">2</span>+<span class="cn">y</span>^<span class="dv">2</span>,<span class="cn">x</span>,<span class="dv">-1</span>,<span class="dv">1</span>,<span class="cn">y</span>,<span class="dv">-1</span>,<span class="dv">1</span>));</span></code></pre></div>
+<p>同じウィンドウに複数のグラフを描くこともできます（コマンドラインの
+Maxima でも、標準の <code>draw()</code>
+コマンドで同じことができます）。</p>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;sin (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>)),</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="cn">gr2d</span>(</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">key</span>=<span class="st">&quot;cos (x)&quot;</span>,<span class="cn">grid</span>=[<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">cos</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">0</span>,<span class="dv">2</span>*<span class="va">%pi</span>))</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<h3 data-number="3.4.9" id="plot-using-drawサイドペイン"><span
+class="header-section-number">3.4.9</span> 「Plot using
+Draw」サイドペイン</h3>
+<p>「Plot using Draw」サイドバーには簡単なコード生成機能が隠れていて、
+<em>maxima</em> に付属している <em>draw</em>
+パッケージの柔軟性の一部を活かしたシーンを生成できます。</p>
+<h4 data-number="3.4.9.1" id="d"><span
+class="header-section-number">3.4.9.1</span> 2D</h4>
+<p>2 次元のシーンを描く <code>draw()</code>
+コマンドのひな形を生成します。このシーンには後で、シーンの内容を生成するコマンドを入れる必要があります。たとえば
+“2D” ボタンの下の行にあるボタンを使います。</p>
+<p>2D ボタンの便利な機能のひとつは、シーンを、ある変数（既定では
+<em>t</em>
+）がフレームごとに異なる値をとるアニメーションとして設定できることです。動く
+2 次元のグラフのほうが、同じデータを静止した 3
+次元のグラフで見るより解釈しやすいことがよくあります。</p>
+<h4 data-number="3.4.9.2" id="d-1"><span
+class="header-section-number">3.4.9.2</span> 3D</h4>
+<p>3 次元のシーンを描く <code>draw()</code>
+コマンドのひな形を生成します。2 次元のシーンも 3
+次元のシーンも設定されていない場合、ほかのボタンはすべて、そのボタンが生成するコマンドを含む
+2 次元のシーンを設定します。</p>
+<h4 data-number="3.4.9.3" id="関数"><span
+class="header-section-number">3.4.9.3</span> 関数</h4>
+<p><code>sin(x)</code> 、 <code>x*sin(x)</code> 、
+<code>x^2+2*x-4</code> のような式の標準的なグラフを、カーソルがある
+<code>draw()</code> コマンドに追加します。draw
+コマンドがない場合は、そのグラフを含む 2
+次元のシーンが生成されます。各シーンには任意の数のグラフを入れられます。</p>
+<h4 data-number="3.4.9.4" id="陰関数のグラフ"><span
+class="header-section-number">3.4.9.4</span> 陰関数のグラフ</h4>
+<p><code>y=sin(x)</code> 、 <code>y*sin(x)=3</code> 、
+<code>x^2+y^2=4</code>
+のような式が成り立つすべての点を探し、得られた曲線をカーソルがある
+<code>draw()</code> コマンドの中に描きます。draw
+コマンドがない場合は、そのグラフを含む 2
+次元のシーンが生成されます。</p>
+<h4 data-number="3.4.9.5" id="媒介変数プロット"><span
+class="header-section-number">3.4.9.5</span> 媒介変数プロット</h4>
+<p>変数を下限から上限まで変化させ、 <code>t*sin(t)</code> と
+<code>t*cos(t)</code> のような 2 つの式を使って曲線の x、y（3
+次元グラフでは z も）座標を生成し、その曲線を現在の draw
+コマンドに入れます。</p>
+<h4 data-number="3.4.9.6" id="点"><span
+class="header-section-number">3.4.9.6</span> 点</h4>
+<p>多数の点を描きます。点は線でつなぐこともできます。点の座標は、リストのリスト、2
+次元配列、または軸ごとに 1 つのリストや配列から取られます。</p>
+<h4 data-number="3.4.9.7" id="図のタイトル"><span
+class="header-section-number">3.4.9.7</span> 図のタイトル</h4>
+<p>図の上端にタイトルを描きます。</p>
+<h4 data-number="3.4.9.8" id="軸"><span
+class="header-section-number">3.4.9.8</span> 軸</h4>
+<p>軸を設定します。</p>
+<h4 data-number="3.4.9.9" id="等高線"><span
+class="header-section-number">3.4.9.9</span> 等高線</h4>
+<p>（3 次元グラフのみ）：現在の <code>draw()</code>
+コマンドの中で後に続くグラフのコマンドや、図の底面に、山の地図に見られるような等高線を追加します。また、このウィザードを使って曲面の描画を省き、等高線図だけを表示することもできます。</p>
+<h4 data-number="3.4.9.10" id="グラフの名前"><span
+class="header-section-number">3.4.9.10</span> グラフの名前</h4>
+<p>次のグラフの名前を示す項目を図の凡例に追加します。名前を空にすると、以降のグラフについて凡例の項目は生成されなくなります。</p>
+<h4 data-number="3.4.9.11" id="線の色"><span
+class="header-section-number">3.4.9.11</span> 線の色</h4>
+<p>現在の draw コマンドに含まれる以降のグラフの線の色を設定します。</p>
+<h4 data-number="3.4.9.12" id="塗りつぶしの色"><span
+class="header-section-number">3.4.9.12</span> 塗りつぶしの色</h4>
+<p>現在の draw
+コマンドに含まれる以降のグラフの塗りつぶしの色を設定します。</p>
+<h4 data-number="3.4.9.13" id="グリッド"><span
+class="header-section-number">3.4.9.13</span> グリッド</h4>
+<p>グリッド線を設定するウィザードを開きます。</p>
+<h4 data-number="3.4.9.14" id="精度"><span
+class="header-section-number">3.4.9.14</span> 精度</h4>
+<p>どのグラフ描画プログラムにもある速度と精度のトレードオフの中で、適切な点を選べるようにします。</p>
+<h3 data-number="3.4.10"
+id="グラフのフォントとフォントサイズを変更する"><span
+class="header-section-number">3.4.10</span>
+グラフのフォントとフォントサイズを変更する</h3>
+<p>特に高解像度のディスプレイを使っていると、既定のフォントサイズがとても小さいことがあります。
+<code>draw</code> ベースのコマンドでは、 <code>font=...</code> 、
+<code>font_size=...</code>
+のようなオプションでフォントとフォントサイズを設定できます。例：</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font</span>=<span class="st">&quot;Helvetica&quot;</span>,</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>     <span class="cn">font_size</span>=<span class="dv">30</span>,</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>     <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>));</span></code></pre></div>
+<p><code>plot</code> 系のコマンド（ <code>wxplot2d</code> 、
+<code>wxplot3d</code> など）では、 <code>gnuplot_preamble</code>
+コマンドでフォントサイズとフォントを設定できます。例：</p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxplot2d</span>(<span class="fu">sin</span>(<span class="cn">x</span>),[<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>],</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>         [<span class="cn">gnuplot_preamble</span>, <span class="st">&quot;set tics font \&quot;</span><span class="cn">Arial</span>, <span class="dv">30</span>\<span class="st">&quot;; set xlabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;; set ylabel font \&quot;</span>,<span class="dv">20</span>\<span class="st">&quot;;&quot;</span>]);</span></code></pre></div>
+<p>これは、数字のフォントをサイズ 30 の Arial に、xlabel と ylabel
+のフォントのサイズを（既定のフォントで）20 に設定します。</p>
+<p>詳しくは Maxima と Gnuplot
+のドキュメントを参照してください。注意：Gnuplot
+は大きなフォントサイズで問題があるようです。 <a
+href="https://github.com/wxMaxima-developers/wxmaxima/issues/1966">wxMaxima
+issue 1966</a> を参照してください。</p>
+<h2 data-number="3.5" id="画像の埋め込み"><span
+class="header-section-number">3.5</span> 画像の埋め込み</h2>
+<p><code>.wxmx</code> ファイル形式を使っている場合、 <em>wxMaxima</em>
+のプロジェクトにファイルを埋め込むのはドラッグ＆ドロップするだけの簡単さです。しかし場合によっては（たとえばセッションの途中で画像の内容が変わるかもしれない場合）、評価時に画像を読み込むようファイルに書いておくほうがよいこともあります。</p>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cn">show_image</span>(<span class="st">&quot;man.png&quot;</span>);</span></code></pre></div>
+<h2 data-number="3.6" id="起動ファイル"><span
+class="header-section-number">3.6</span> 起動ファイル</h2>
+<p><em>wxMaxima</em>
+の設定ダイアログでは、起動時に実行されるコマンドを書いた 2
+つのファイルを編集できます。</p>
+<ul>
+<li><em>Maxima</em> の起動時に実行されるコマンドを含むファイル：
+<code>maxima-init.mac</code></li>
+<li><em>wxMaxima</em> が <em>Maxima</em>
+を起動するときに実行される追加のコマンドのファイル：
+<code>wxmaxima-init.mac</code></li>
+</ul>
+<p>たとえば Gnuplot が <code>/opt</code>
+にインストールされている場合（MacOS
+ではよくあります）、これらのファイルに
+<code>gnuplot_command:"/opt/local/bin/gnuplot"$</code> （または
+<code>/opt/gnuplot/bin/gnuplot</code> などのパス）を追加できます。</p>
+<p>これらのファイルは Maxima のユーザーディレクトリ（Windows では通常
+<code>%USERPROFILE%/maxima</code> 、それ以外では
+<code>$HOME/.maxima</code>
+）にあります。場所は次のコマンドで調べられます：
+<code>maxima_userdir;</code></p>
+<h2 data-number="3.7" id="特殊変数-wx"><span
+class="header-section-number">3.7</span> 特殊変数 wx…</h2>
+<div id="wxfilename">
+
+</div>
+<div id="wxdirname">
+
+</div>
+<div id="wxplot_pngcairo">
+
+</div>
+<div id="wxchangedir">
+
+</div>
+<div id="wxanimate_autoplay">
+
+</div>
+<div id="wxmaximaversion">
+
+</div>
+<div id="wxwidgetsversion">
+
+</div>
+<div id="wxdirs">
+
+</div>
+<div id="wxplot_usesvg">
+
+</div>
+<ul>
+<li><code>wxsubscripts</code> は、アンダースコアを含む変数名（
+<code>R_150</code> など）を添字付きの変数に変換するかどうかを
+<em>Maxima</em> に伝えます。どの変数名が自動的に変換されるかの詳細は
+<code>wxdeclare_subscript</code> を参照してください。</li>
+<li><code>wxfilename</code> ：この変数には、 <em>wxMaxima</em>
+で現在開いているファイルの名前が入っています。</li>
+<li><code>wxdirname</code> ：この変数には、 <em>wxMaxima</em>
+で現在開いているファイルがあるディレクトリの名前が入っています。</li>
+<li><code>wxplot_pngcairo</code> は、 <em>wxMaxima</em>
+が、より多くの線のスタイルと全体的により良いグラフィックス品質を提供する
+<em>Gnuplot</em> の pngcairo
+ターミナルを使おうとするかどうかを示します。</li>
+<li><code>wxplot_usesvg</code> tells whether new embedded plots are made
+as scalable vector graphics (SVG) instead of bitmaps. Its start value is
+the “Create scalable plots” option of the configuration dialog, which is
+off by default; <em>Plot/Scalable plots</em> switches it for the current
+session. SVG plots stay sharp at any zoom factor, but the SVG renderer
+cannot draw every plot, and a build whose renderer cannot draw text
+offers neither the option nor the menu entry.</li>
+<li><code>wxplot_size</code> は埋め込みグラフの解像度を定義します。</li>
+<li><code>wxchangedir</code> ：ほとんどの OS では、 <em>wxMaxima</em> は
+<em>Maxima</em>
+の作業ディレクトリを現在のファイルのディレクトリに自動的に設定します。これにより、ファイル入出力（たとえば
+<code>read_matrix</code>
+）で、読み書きするファイルのフルパスを指定する必要がなくなります。Windows
+ではこの機能がエラーメッセージの原因になることがあるため、設定ダイアログで
+<code>false</code> に設定できます。</li>
+<li><code>wxanimate_framerate</code> ：以降のアニメーションを再生する 1
+秒あたりのフレーム数。</li>
+<li><code>wxanimate_autoplay</code>
+：既定でアニメーションを自動再生するかどうか。</li>
+<li><code>wxmaximaversion</code> ： <em>wxMaxima</em>
+のバージョン番号を返します。</li>
+<li><code>wxwidgetsversion</code> ： <em>wxMaxima</em> が使っている
+wxWidgets のバージョンを返します。</li>
+<li><code>wxdirs</code> ： <em>wxMaxima</em>
+自身が使うパスを保持する構造体です。これらのパスはパッケージ作成者、ディストリビューション、OS
+によって異なるためです。
+<ul>
+<li><code>wxdirs@userconfdir</code>
+：ユーザーの設定が保存されているディレクトリ。
+<code>maxima_userdir</code>
+（上記参照）と同じディレクトリで、どちらも同じ場所を指しています。
+<code>wxdirs@userconfdir</code> が役に立つのは、 <code>.mac</code>
+ファイルからは Maxima 側の変数より使いやすい場合だけです。</li>
+<li><code>wxdirs@datadir</code> ： <em>wxMaxima</em>
+自身のデータ（アイコン、組み込みの自動補完リストなど）がインストールされているディレクトリ。</li>
+<li><code>wxdirs@helpdir</code>
+：このマニュアルのオフライン版がインストールされているディレクトリ。</li>
+<li><code>wxdirs@localedir</code> ： <em>wxMaxima</em>
+の翻訳ファイルがインストールされているディレクトリ。</li>
+<li><code>wxdirs@maximalocation</code> ： <em>wxMaxima</em>
+が起動するよう設定されている <em>Maxima</em> 実行ファイルのパス。</li>
+</ul></li>
+</ul>
+<h2 data-number="3.8" id="次元出力の整形表示"><span
+class="header-section-number">3.8</span> 2 次元出力の整形表示</h2>
+<div id="table_form">
+
+</div>
+<p>関数 <code>table_form()</code> は、2 次元のリストを <em>Maxima</em>
+の既定の出力ルーチンよりも読みやすい形で表示します。入力は、1
+つ以上のリストからなるリストです。“print”
+コマンドと同じく、このコマンドはドル記号で終えても出力を表示します。セミコロンで終えると、同じ表に加えて
+“done” が表示されます。</p>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="cn">table_form</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">1</span>,<span class="dv">2</span>],</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>        [<span class="dv">3</span>,<span class="dv">4</span>]</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>次の例が示すように、 <code>table_form</code>
+コマンドがまとめるリストは、コマンドを実行する前に作っておくこともできます。</p>
+<figure id="img_MatrixTableExample">
+<img src="./MatrixTableExample.png" alt="3 つ目の表の例" />
+<figcaption aria-hidden="true">3 つ目の表の例</figcaption>
+</figure>
+<p>また、行列はリストのリストなので、同じようにして行列を表に変換できます。</p>
+<figure id="img_SecondTableExample">
+<img src="./SecondTableExample.png"
+alt="もうひとつの table_form の例" />
+<figcaption aria-hidden="true">もうひとつの table_form の例</figcaption>
+</figure>
+<div id="wx_matrix">
+
+</div>
+<p>関数 <code>wx_matrix()</code> は Maxima の <code>matrix()</code>
+コマンドのラッパーで、wxMaxima
+で行列をより柔軟に整形できるようにします。</p>
+<p><strong><code>wx_matrix( &lt;matrix&gt;, [options] )</code></strong></p>
+<ul>
+<li><strong><code>lines=true</code></strong>
+：セルの間に内部の区切り線を描きます。見出しとデータを視覚的に分けるのに必要です。</li>
+<li><strong><code>rownames=true</code></strong>
+：行列の最初の列がラベルであることを wxMaxima に伝えます。</li>
+<li><strong><code>colnames=true</code></strong>
+：行列の最初の行がラベルであることを wxMaxima に伝えます。</li>
+<li><strong><code>parenstyle=&lt;style&gt;</code></strong>
+：行列の周りに描く括弧の種類を設定します。使えるスタイルは
+<code>round</code> <code>()</code> 、 <code>square</code>
+<code>[]</code> 、 <code>angled</code> <code>&lt;&gt;</code> 、
+<code>straight</code> <code>||</code> 、 <code>none</code> です。</li>
+<li><strong><code>oversized=&lt;mode&gt;</code></strong>: Decides how
+this one matrix is shown if it is too large for the window, whatever the
+option <em>Matrices too large for the window</em> (see below) says:
+<code>full</code> draws it in full, <code>elide</code> leaves out its
+middle rows and columns, and <code>scroll</code> shows it in a box the
+size of the window, with scrollbars of its own.</li>
+<li><strong><code>banding=&lt;mode&gt;</code></strong>: Decides whether
+every other row and column of this matrix is faintly shaded (see below):
+<code>true</code> always shades them, even if the matrix fits the
+window, <code>false</code> never does, not even in the window
+double-clicking opens, and <code>auto</code>, the default, shades them
+only if the matrix is too large for the window.</li>
+<li><strong><code>wrap=false</code></strong>: Keeps the strings of this
+matrix on one line even if the matrix is too wide for the window (see
+below).</li>
+</ul>
+<p>例：</p>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wx_matrix</span>(<span class="fu">matrix</span>([<span class="st">&quot;Name&quot;</span>, <span class="st">&quot;Value&quot;</span>], [<span class="st">&quot;X&quot;</span>, <span class="dv">10</span>], [<span class="st">&quot;Y&quot;</span>, <span class="dv">20</span>]),</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>          <span class="cn">lines</span>=<span class="kw">true</span>, <span class="cn">rownames</span>=<span class="kw">true</span>, <span class="cn">colnames</span>=<span class="kw">true</span>, <span class="cn">parenstyle</span>=<span class="cn">square</span>);</span></code></pre></div>
+<p><code>wx_matrix()</code> doesn’t display anything itself: it returns
+the matrix with the formatting attached, which is used whenever that
+value is displayed. So it can be stored in a variable and displayed
+later, formatted, and a matrix ended with <code>$</code> isn’t displayed
+at all. A new matrix calculated from it, for example by adding to it or
+transposing it, is displayed the normal way again.</p>
+<p>A matrix that is used as a table, with long strings (comments,
+descriptions) among its entries, is first made to fit the window by
+wrapping those strings onto several lines, the way a web browser lays
+out a table: each column gets at least the width of its longest word,
+and the remaining room goes to the columns with the most text, so short
+columns stay as they are. Numbers, names and formulas are never broken.
+Only if the matrix doesn’t fit even then is it treated like any other
+matrix that is too large, as described below. The same happens on paper,
+where strings are wrapped to the width of the page before a matrix is
+shrunk or split. Every other row and column of such a matrix is faintly
+shaded, so it is easy to see where a row ends. Copying, saving and
+exporting the matrix always give the strings unbroken, and
+<code>wx_matrix()</code>’s <code>wrap=false</code> option turns the
+wrapping off for one matrix.</p>
+<p>A matrix cannot be broken into lines the way a long sum can. So by
+default wxMaxima leaves out the middle rows and columns of a matrix that
+is too large for the window and marks the gap with <code>⋯</code>,
+<code>⋮</code> and <code>⋱</code>, the way a large matrix is written by
+hand. The first and last rows and columns always stay visible, and
+hovering the mouse over the matrix tells which rows and columns are not
+shown. The option <em>Matrices too large for the window</em> in the
+<em>Worksheet</em> tab of the configuration dialog can instead draw such
+a matrix in full, which makes the whole worksheet scroll sideways, or
+show it in a box the size of the window, with scrollbars of its own;
+there the mouse wheel scrolls the worksheet, unless that matrix or
+something inside it is selected, and such a matrix is printed with its
+middle rows and columns left out. Whether it is elided or shown in a
+scrolling box, every other row and column of such a matrix is faintly
+shaded, so that a row or a column is easy to follow across it; a matrix
+that fits the window stays plain, unless <code>wx_matrix()</code>’s
+<code>banding</code> option says otherwise. All of this affects only
+what is shown on screen and printed: copying, saving and exporting the
+matrix always include every entry. <code>wx_matrix()</code>’s
+<code>oversized</code> option overrides that option for a single matrix;
+a matrix it asks to scroll is still elided on paper, and exporting a
+matrix as an image still always shows all of it. On paper – printing and
+the PDF export – a matrix that is drawn in full but is too wide for the
+page is shrunk to fit it, though not below 60% of its size; one that
+would have to shrink further is split into blocks of columns printed one
+below the other, each headed with the numbers of its columns. A matrix
+taller than a page continues on the next page between two of its rows.
+Double-clicking a matrix that is elided or shown in a scrolling box
+opens a window of its own that shows all of it; the window can be
+resized and scrolled, and <em>Escape</em> closes it. <em>Ctrl+F</em> in
+that window searches the matrix: each match selects the entry it is in
+and scrolls it into view, and searching again steps on to the next
+matching entry.</p>
+<h2 data-number="3.9" id="バグの報告"><span
+class="header-section-number">3.9</span> バグの報告</h2>
+<div id="wxbuild_info">
+
+</div>
+<div id="wxbug_report">
+
+</div>
+<p><em>WxMaxima</em>
+には、現在のシステムについてバグ報告用の情報を集める関数がいくつかあります。</p>
+<ul>
+<li><code>wxbuild_info()</code> は、現在実行中の <em>wxMaxima</em>
+のバージョンについての情報を集めます</li>
+<li><code>wxbug_report()</code>
+は、バグをどこにどのように報告すればよいかを示します</li>
+</ul>
+<h2 data-number="3.10" id="出力を赤で表示する"><span
+class="header-section-number">3.10</span> 出力を赤で表示する</h2>
+<p><em>Maxima</em> の <code>box()</code> コマンドの 2
+番目の引数がテキスト <code>highlight</code> の場合、 <em>wxMaxima</em>
+はその引数を赤い前景色で表示します。</p>
+<div id="wxcolor">
+
+</div>
+<p><code>wxcolor(expr, color)</code> draws <code>expr</code> in a colour
+of your choice, which can be a colour name (<code>blue</code>),
+<code>"#rrggbb"</code> or <code>"rgb(r,g,b)"</code>;
+<code>wxcolor(expr)</code> uses the colour of the “Highlight” style.
+Like <code>box()</code>, the coloured expression stays in place when it
+is part of a bigger one, so <code>2*wxcolor(x+1, green) + 3</code> keeps
+<code>x+1</code> together and green. Inner colours win over outer
+ones.</p>
+<p>To <em>Maxima</em> a coloured expression is a unit of its own, as a
+boxed one is, so it isn’t taken apart by commands like
+<code>expand()</code>. Without colours,</p>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">expand</span>(((<span class="cn">x_1</span>+<span class="cn">x_1</span>)<span class="dv">+1</span>)^<span class="dv">2</span>+((<span class="cn">x_2</span>+<span class="cn">x_2</span>)<span class="dv">+1</span>)^<span class="dv">2</span>);</span></code></pre></div>
+<p>returns <code>4*x_2^2+4*x_2+4*x_1^2+4*x_1+2</code>. With colours,</p>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cn">e</span>: <span class="fu">expand</span>((<span class="cn">wxcolor</span>(<span class="cn">x_1</span>+<span class="cn">x_1</span>, <span class="cn">red</span>)<span class="dv">+1</span>)^<span class="dv">2</span>+(<span class="cn">wxcolor</span>(<span class="cn">x_2</span>+<span class="cn">x_2</span>, <span class="cn">blue</span>)<span class="dv">+1</span>)^<span class="dv">2</span>);</span></code></pre></div>
+<p>keeps the coloured parts together:
+<code>wxcolor(2*x_2,"blue")^2+2*wxcolor(2*x_2,"blue")+wxcolor(2*x_1,"red")^2+2*wxcolor(2*x_1,"red")+2</code>,
+with <code>2*x_1</code> drawn in red and <code>2*x_2</code> in blue.
+<code>wxremcolor(e)</code> returns the result without colours again.</p>
+<div id="wxremcolor">
+
+</div>
+<p><code>wxremcolor(expr)</code> removes all the colours
+<code>wxcolor()</code> added to <code>expr</code>, and
+<code>wxremcolor(expr, color)</code> only the ones in that colour, in
+the same way as <code>rembox()</code> removes the frames
+<code>box()</code> adds.</p>
+<p><code>wxcolor(expr, color, once=true)</code> and
+<code>wxcolor(expr, once=true)</code> show <code>expr</code> in colour
+just once: as soon as the output of the command has been shown,
+<code>%</code> and the output label hold the expression without these
+colours, so the next calculation works with the plain expression, and
+<code>wxremcolor()</code> isn’t needed. A variable gets its value before
+anything is shown, though: after
+<code>a: wxcolor(x+1, red, once=true)$</code>, <code>a</code> keeps the
+colour.</p>
+<div id="wxtooltip">
+
+</div>
+<p><code>wxtooltip(expr, text)</code> returns <code>expr</code>
+unchanged and gives the output of the command it is part of a tooltip:
+resting the mouse on that output shows <code>text</code>, which can
+contain line breaks. The tooltip is a one-off that belongs to this one
+output only: <code>%</code>, the output label and every later
+calculation see the plain expression. So
+<code>a: wxtooltip(x+1, "a line")$</code> gives <code>a</code> the value
+<code>x+1</code>, and as nothing is shown, no tooltip appears at all.
+Output that <code>disp()</code> or <code>print()</code> show while the
+command runs doesn’t get the tooltip either. If a command calls
+<code>wxtooltip()</code> more than once, the last text wins.</p>
+<h2 data-number="3.11" id="出力の表示方法"><span
+class="header-section-number">3.11</span> 出力の表示方法。</h2>
+<p><code>set_display()</code> で、wxMaxima
+が出力をどのように表示するかを設定できます。</p>
+<p><code>set_display('xml)</code> が既定値です。この場合、Maxima
+は（機械が読める）XML の方言で wxMaxima と通信し（「Raw XML
+monitor」サイドバーで確認できます）、結果の数式をきれいに表示します。たとえば見栄えのよい行列、根号、分数などです。</p>
+<!--- Currently that does not work as it should, the line with the output label is shifted right (issue: #2006) -->
+<p><code>set_display('ascii)</code> を使うと、wxMaxima
+はコマンドラインの Maxima
+と同じように、数式をアスキーアートとして出力します。</p>
+<p><code>set_display('none)</code> は「1 行」の ASCII
+の結果になります。コマンドラインの Maxima のコマンド
+<code>display2d:false;</code> と同じです。</p>
+<h1 data-number="4" id="ヘルプメニュー"><span
+class="header-section-number">4</span> ヘルプメニュー</h1>
+<p>WxMaxima のヘルプメニューから、Maxima と wxMaxima
+のマニュアル、ヒント、いくつかのワークシートの例、コマンドラインの
+Maxima に含まれているデモ（ <code>demo()</code>
+コマンド）にアクセスできます。</p>
+<p>デモには次のように表示されることに注意してください。</p>
+<pre class="text"><code>At the ’_’ prompt, type ’;’ and &lt;enter&gt; to proceed with the demonstration.</code></pre>
+<p>これはコマンドラインの Maxima では正しいのですが、wxMaxima
+では既定で次のキーでデモを続ける必要があります：
+<kbd>CTRL</kbd>+<kbd>ENTER</kbd></p>
+<p>（これは 設定-&gt;ワークシート-&gt;“Hotkeys for sending commands to
+Maxima” で設定できます。）</p>
+<hr />
+<h1 data-number="5" id="トラブルシューティング"><span
+class="header-section-number">5</span> トラブルシューティング</h1>
+<h2 data-number="5.1" id="the-troubleshooting-dialog"><span
+class="header-section-number">5.1</span> The troubleshooting dialog</h2>
+<p><em>Help &gt; Troubleshooting</em> checks the things that most often
+keep <em>wxMaxima</em> from working: whether it finds <em>Maxima</em>,
+whether <em>Maxima</em> starts, connects to <em>wxMaxima</em>, sends its
+first prompt and proves that it is the <em>Maxima</em> <em>wxMaxima</em>
+started, whether it accepts <em>wxMaxima</em>’s Lisp code and can load
+packages and <code>draw</code>, whether its temp directory is usable for
+plots, whether <em>gnuplot</em> can draw <code>png</code> and
+<code>pngcairo</code> plots, whether <em>wxMaxima</em> can stop
+<em>Maxima</em> again, and whether the manuals, the help sidebar, a web
+browser, the translations, text in SVG images and the AI sidebar are
+available. For that it starts a <em>Maxima</em> of its own, so the
+worksheet’s <em>Maxima</em> and anything it is calculating are left
+alone. The checks are grouped into pages (<em>Maxima</em>, packages and
+plots, help and manuals, user interface), each marked with the symbol of
+its most important result: a green check mark if everything works, a red
+cross if something doesn’t. Selecting a line tells what was found and,
+for a problem, what can be done about it; <em>Copy report</em> puts all
+of it on the clipboard, ready to be pasted into a bug report.</p>
+<h2 data-number="5.2" id="maxima-に接続できない"><span
+class="header-section-number">5.2</span> <em>Maxima</em>
+に接続できない</h2>
+<p><em>Maxima</em> （実際の数学の計算をするプログラム）と
+<em>wxMaxima</em>
+（使いやすいユーザーインターフェースを提供するプログラム）は別々のプログラムで、ローカルのネットワーク接続を通じて通信しています。そのため最も考えられる原因は、この接続が何らかの理由で機能していないことです。たとえばファイアウォールが、インターネットからの不正な接続を防ぐ（そしてインターネットへの接続の一部も遮断するかもしれない）だけでなく、同じコンピュータ内のプロセス間通信まで遮断するように設定されているかもしれません。
+<em>Maxima</em> は Lisp
+処理系によって実行されているため、遮断されているプロセスの名前が
+“maxima”
+であるとは限らないことに注意してください。ネットワーク接続を開くプログラムのよくある名前は、sbcl、gcl、ccl、lisp.exe
+などです。</p>
+<p>Unix のコンピュータでは、同じコンピュータ内の 2
+つのプログラムの間でネットワーク接続を提供するループバックネットワークが正しく設定されていないことも原因として考えられます。</p>
+<h2 data-number="5.3"
+id="壊れた-.wxmx-ファイルからデータを救出する方法"><span
+class="header-section-number">5.3</span> 壊れた .wxmx
+ファイルからデータを救出する方法</h2>
+<p>最近の XML ベースの形式のほとんどは、内部的には普通の zip
+ファイルです。 <em>WxMaxima</em> は圧縮を有効にしていないので、
+<code>.wxmx</code>
+ファイルの内容はどんなテキストエディタでも見られます。</p>
+<p>壊れた <code>.wxmx</code> ファイルの名前を <code>.zip</code>
+に変えた後もファイル末尾の zip の署名が無事であれば、ほとんどの OS
+で、中に保存されている情報の任意の部分を取り出す方法があります。ワープロの文書から元の画像ファイルを取り出す必要があるときにも、この方法が使えます。zip
+の署名が壊れていても、それで終わりとは限りません。 <em>wxMaxima</em>
+が保存中に問題を検出した場合は <code>.wxmx~</code>
+ファイルができており、その内容が役に立つかもしれません。</p>
+<p>そのようなファイルがない場合でも、 <code>.wxmx</code>
+ファイルはコンテナ形式で、XML の部分は圧縮されずに保存されています。
+<code>.wxmx</code> ファイルの名前を <code>.txt</code>
+ファイルに変え、テキストエディタを使ってファイルの内容から XML
+の部分を取り出すことができます（
+<code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> で始まり、
+<code>&lt;/wxMaximaDocument&gt;</code>
+で終わります。このテキストの前後には、テキストエディタでは読めないバイナリの内容が表示されます）。</p>
+<p>この内容だけを含むテキストファイル（たとえばこのテキストを新しいファイルにコピー＆ペーストしたもの）を、
+<code>.xml</code> で終わるファイル名で保存すれば、 <em>wxMaxima</em>
+はその文書からテキストを復元できます。</p>
+<h2 data-number="5.4"
+id="コマンドが終わる前にデバッグ情報を画面に表示したい"><span
+class="header-section-number">5.4</span>
+コマンドが終わる前にデバッグ情報を画面に表示したい</h2>
+<p>通常、 <em>wxMaxima</em> は 2
+次元の数式全体が転送されるのを待ってから組版を始めます。これにより、途中までしか届いていない数式を何度も組版しようとする時間を節約しています。ただし
+<code>disp</code> コマンドを使えば、現在の <em>Maxima</em>
+コマンドの終了を待たずに、すぐにデバッグ出力を表示できます。</p>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="cn">i</span>:<span class="dv">1</span> <span class="kw">thru</span> <span class="dv">10</span> <span class="kw">do</span> (</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">disp</span>(<span class="cn">i</span>),</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* (sleep n) は Lisp の関数で、前に */</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* &quot;?&quot; を付けると使える。プログラムの */</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>   <span class="co">/* 実行を遅らせる（ここでは 3 秒） */</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>   ?<span class="cn">sleep</span>(<span class="dv">3</span>)</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>)$</span></code></pre></div>
+<p>あるいは、上で説明した <code>wxstatusbar()</code>
+コマンドを使う方法もあります。</p>
+<h2 data-number="5.5"
+id="グラフを描くとエラーメッセージ付きの閉じた空の封筒しか表示されない"><span
+class="header-section-number">5.5</span>
+グラフを描くと、エラーメッセージ付きの閉じた空の封筒しか表示されない</h2>
+<p>これは、 <em>Maxima</em> が <em>Gnuplot</em>
+に作成させるはずだったファイルを <em>wxMaxima</em>
+が読めなかったことを意味します。</p>
+<p>このエラーの原因として考えられるのは次のとおりです。</p>
+<ul>
+<li>グラフ描画コマンドが <code>implicit_plot</code>
+のようなサードパーティのパッケージの一部なのに、グラフを描く前にそのパッケージを
+<em>Maxima</em> の <code>load()</code>
+コマンドで読み込んでいなかった。</li>
+<li>現在インストールされている <em>Gnuplot</em>
+のバージョンが理解できないことを <em>Maxima</em>
+がしようとした。この場合、 <em>Maxima</em> の変数
+<code>maxima_userdir</code> が指すディレクトリにある
+<code>.gnuplot</code> で終わるファイルに、 <em>Maxima</em> から
+<em>Gnuplot</em>
+への指示が書かれています。そのため、問題を調べるときにはたいていこのファイルの内容が役に立ちます。</li>
+<li>アンチエイリアスと追加の線のスタイルを提供する pngCairo
+ライブラリを使うよう Gnuplot に指示したが、Gnuplot
+がそれに対応するようにコンパイルされていなかった。解決方法：設定ダイアログの
+“Use the Cairo terminal for the plot” チェックボックスをオフにし、
+<em>Maxima</em> から <code>wxplot_pngcairo</code> を true
+に設定しないでください。</li>
+<li>Gnuplot が有効な <code>.png</code> ファイルを出力しなかった。</li>
+</ul>
+<h2 data-number="5.6"
+id="アニメーションを描くと-error-undefined-variable-になる"><span
+class="header-section-number">5.6</span> アニメーションを描くと “error:
+undefined variable” になる</h2>
+<p>スライダー変数の値は、既定では描画する式の中にその変数が現れている場合にだけ代入されます。スライダー変数を描画する式に代入する
+<code>subst</code> コマンドを使えば、この問題は解決します。 <a
+href="#embedding-animations-into-the-spreadsheet">アニメーションをワークシートに埋め込む</a>
+の節の最後に例があります。</p>
+<h2 data-number="5.7"
+id="セルの内容が消えてしまい取り消しでも戻らない"><span
+class="header-section-number">5.7</span>
+セルの内容が消えてしまい、取り消しでも戻らない</h2>
+<p>セルの操作とセル内の変更には別々の取り消し機能があるので、こうしたことが起きる可能性は低いでしょう。それでも起きてしまった場合は、データを取り戻す方法がいくつかあります。</p>
+<ul>
+<li><em>WxMaxima</em> には実は 2
+つの取り消し機能があります。セルが選択されていないときに働く全体の取り消しバッファと、カーソルがセルの中にあるときに働くセルごとの取り消しバッファです。古い値にまだアクセスできるか、両方の取り消しを試してみる価値があります。</li>
+<li><em>Maxima</em>
+がそのセルに付けたラベルを調べる手段がまだあれば、セルのラベルを入力するだけでその内容が再び現れます。</li>
+<li>調べる手段がない場合でも、あわてないでください。「表示」メニューから、最近実行したすべての
+<em>Maxima</em> コマンドを示す履歴ペインを表示できます。</li>
+<li>ほかに手がなければ、 <em>Maxima</em> には再生機能があります。</li>
+</ul>
+<div class="sourceCode" id="cb47"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">playback</span>();</span></code></pre></div>
+<h2 data-number="5.8"
+id="wxmaxima-が-maxima-process-terminated.-というメッセージとともに起動する"><span
+class="header-section-number">5.8</span> <em>WxMaxima</em> が “Maxima
+process terminated.” というメッセージとともに起動する</h2>
+<p>考えられる原因のひとつは、 <em>wxMaxima</em>
+の設定ダイアログの「Maxima」タブで設定された場所に <em>Maxima</em>
+が見つからず、まったく実行できないことです。動作する <em>Maxima</em>
+の実行ファイルへのパスを設定すれば、この問題は解決するはずです。</p>
+<h2 data-number="5.9"
+id="maxima-がいつまでも計算を続け入力に反応しない"><span
+class="header-section-number">5.9</span> Maxima
+がいつまでも計算を続け、入力に反応しない</h2>
+<p>理論上は、 <em>Maxima</em> が計算を終えたことに <em>wxMaxima</em>
+が気づかず、そのため <em>Maxima</em>
+に新しいデータを送ってよいことを知らされないままになる可能性があります。その場合は、“Trigger
+evaluation”（評価のきっかけを与える）で 2
+つのプログラムが再び同期するかもしれません。</p>
+<h2 data-number="5.10"
+id="sbcl-ベースの-maxima-でメモリが足りなくなる"><span
+class="header-section-number">5.10</span> SBCL ベースの <em>Maxima</em>
+でメモリが足りなくなる</h2>
+<p>Lisp コンパイラ SBCL
+は既定で、性能の低いコンピュータでも動くようなメモリ制限を持っています。Lapack
+のような大きなソフトウェアパッケージをコンパイルしたり、非常に大きな方程式のリストを扱ったりすると、この制限では足りないことがあります。制限を広げるには、SBCL
+に何メガバイト確保するかを指示するコマンドラインパラメーター
+<code>--dynamic-space-size</code> を渡します。32 ビットの Windows 版
+SBCL は最大 999 メガバイトまで確保できます。Windows 上で動く 64
+ビット版の SBCL なら、Lapack のコンパイルに必要な約 1280
+メガバイトより多くを使うよう指示できます。</p>
+<p><em>Maxima</em> （つまり
+SBCL）にコマンドラインパラメーターを渡す方法のひとつは、
+<em>wxMaxima</em>
+の設定ダイアログの「Maximaにパラメーターを追加」欄です。</p>
+<figure id="img_sbclMemory">
+<img src="./sbclMemory.png" alt="sbcl のメモリ" />
+<figcaption aria-hidden="true">sbcl のメモリ</figcaption>
+</figure>
+<h2 data-number="5.11"
+id="ubuntu-で入力が遅いまたはキー入力が無視されることがある"><span
+class="header-section-number">5.11</span> Ubuntu
+で入力が遅い、またはキー入力が無視されることがある</h2>
+<p>パッケージ <code>ibus-gtk</code>
+をインストールすればこの問題は解決するはずです。詳しくは（<a
+href="https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558">https://bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558</a>）を参照してください。</p>
+<h2 data-number="5.12"
+id="maxima-がギリシャ文字やウムラウトを処理すると-wxmaxima-が止まる"><span
+class="header-section-number">5.12</span> <em>Maxima</em>
+がギリシャ文字やウムラウトを処理すると <em>WxMaxima</em> が止まる</h2>
+<p><em>Maxima</em> が SBCL ベースの場合は、 <code>.sbclrc</code>
+に次の行を追加する必要があります。</p>
+<div class="sourceCode" id="cb48"><pre
+class="sourceCode commonlisp"><code class="sourceCode commonlisp"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>(<span class="kw">setf</span> sb-impl::*default-external-format* :utf-8)</span></code></pre></div>
+<p>このファイルを置くフォルダーは、システムやインストール方法によって異なります。しかし、現在のセッションですでにセルを
+1 つ評価した SBCL ベースの <em>Maxima</em>
+なら、次のコマンドを受け取るとその場所を教えてくれます。</p>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>:<span class="cn">lisp</span> (<span class="cn">sb</span>-<span class="cn">impl</span>::<span class="cn">userinit</span>-<span class="cn">pathname</span>)</span></code></pre></div>
+<h2 data-number="5.13"
+id="wayland-についての注意最近の-linuxbsd-ディストリビューション"><span
+class="header-section-number">5.13</span> Wayland についての注意（最近の
+Linux/BSD ディストリビューション）</h2>
+<p>Wayland ディスプレイサーバーと wxWidgets
+の間にはいくつか問題があるようです。WxMaxima
+もその影響を受けることがあり、たとえばサイドバーを移動できなくなります。</p>
+<p>Wayland を（全体で）無効にして X11 を使うか、次の設定で wxMaxima
+だけに X Window System を使わせることができます：
+<code>GDK_BACKEND=x11</code></p>
+<p>たとえば次のように wxMaxima を起動します。</p>
+<p><code>GDK_BACKEND=x11 wxmaxima</code></p>
+<h2 data-number="5.14" id="kde-plasma-でメニューバーが消える"><span
+class="header-section-number">5.14</span> KDE Plasma
+でメニューバーが消える</h2>
+<p>一部の KDE Plasma
+環境では、グローバルメニューバーをクリックすると消えてしまいます。これはグローバルメニューのプロキシの不具合なので、避ける唯一の方法は、グローバルメニューの代わりに独自のメニューバーを使うよう
+wxMaxima に指示することです。次のように設定します：
+<code>UBUNTU_MENUPROXY=0</code></p>
+<p>バージョン 26.05.0 以降の wxMaxima
+は、影響を受けるシステム（KDE、Unity、古い wxWidgets を使う
+Ubuntu）を検出すると、この変数を自動的に設定しようとします。</p>
+<p>自動の修正がうまくいかない場合は、次のように手動で wxMaxima
+を起動できます。</p>
+<p><code>UBUNTU_MENUPROXY=0 wxmaxima</code></p>
+<h2 data-number="5.15"
+id="windows-pc-で統合マニュアルブラウザーが提供されないのはなぜですか"><span
+class="header-section-number">5.15</span> Windows PC
+で統合マニュアルブラウザーが提供されないのはなぜですか？</h2>
+<p>wxWidgets が Microsoft の webview2
+をサポートするようにコンパイルされていないか、Microsoft の webview2
+がインストールされていないかのどちらかです。</p>
+<p><em>Help/About</em> lists which of the things the integrated browser
+needs this wxMaxima has and which it is missing; the log window
+(<em>View/Toggle log window</em>) shows the same list.</p>
+<h2 data-number="5.16"
+id="linux-マシンで外部のマニュアルブラウザーが動かないのはなぜですか"><span
+class="header-section-number">5.16</span> Linux
+マシンで外部のマニュアルブラウザーが動かないのはなぜですか？</h2>
+<p>HTML ブラウザーが snap、flatpak、AppImage
+版なのかもしれません。これらはどれも、ローカルシステムにインストールされたファイルに通常アクセスできません。別の理由として、maxima
+や wxMaxima が snap、flatpak
+など、ホストシステムから中身にアクセスできない形式でインストールされていることも考えられます。3
+つ目の理由として、maxima の HTML
+マニュアルがインストールされておらず、オンラインのマニュアルにもアクセスできないことが考えられます。</p>
+<h2 data-number="5.17"
+id="wxmaxima-に画像ファイルと埋め込みグラフの両方を同時に出力させることはできますか"><span
+class="header-section-number">5.17</span> <em>wxMaxima</em>
+に画像ファイルと埋め込みグラフの両方を同時に出力させることはできますか？</h2>
+<p>ワークシートには <code>.png</code> ファイルが埋め込まれます。
+<em>WxMaxima</em> では、それをどこに作るかをユーザーが指定できます。</p>
+<div class="sourceCode" id="cb50"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">file_name</span>=<span class="st">&quot;test&quot;</span>,  <span class="co">/* 拡張子 .png は自動的に付く */</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>別の形式を使いたい場合は、画像を作ってからワークシートに取り込み直すほうが簡単です。</p>
+<div class="sourceCode" id="cb51"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;draw&quot;</span>);</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">draw</span>(</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">append</span>(</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>            [</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>                <span class="cn">terminal</span>=<span class="cn">pngcairo</span>,</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>                <span class="cn">dimensions</span>=<span class="cn">wxplot_size</span>,</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>                <span class="cn">file_name</span>=<span class="cn">name</span></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>            ],</span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>            <span class="cn">contents</span></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>    <span class="cn">show_image</span>(<span class="fu">printf</span>(<span class="kw">false</span>,<span class="st">&quot;~a.png&quot;</span>,<span class="cn">name</span>))</span>
+<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="cn">name</span>,[<span class="cn">contents</span>]):=</span>
+<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a>    <span class="cn">pngdraw</span>(<span class="cn">name</span>,<span class="cn">gr2d</span>(<span class="cn">contents</span>));</span>
+<span id="cb51-18"><a href="#cb51-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-19"><a href="#cb51-19" aria-hidden="true" tabindex="-1"></a><span class="cn">pngdraw2d</span>(<span class="st">&quot;Test&quot;</span>,</span>
+<span id="cb51-20"><a href="#cb51-20" aria-hidden="true" tabindex="-1"></a>        <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb51-21"><a href="#cb51-21" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<h2 data-number="5.18" id="埋め込みグラフの縦横比を設定できますか"><span
+class="header-section-number">5.18</span>
+埋め込みグラフの縦横比を設定できますか？</h2>
+<p>変数 <code>wxplot_size</code> を使います。</p>
+<div class="sourceCode" id="cb52"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="cn">wxdraw2d</span>(</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">explicit</span>(<span class="fu">sin</span>(<span class="cn">x</span>),<span class="cn">x</span>,<span class="dv">1</span>,<span class="dv">10</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>),<span class="cn">wxplot_size</span>=[<span class="dv">1000</span>,<span class="dv">1000</span>];</span></code></pre></div>
+<h2 data-number="5.19"
+id="macos-13.1-にアップグレードした後plot-や-draw-のコマンドが次のようなエラーメッセージを出力する"><span
+class="header-section-number">5.19</span> MacOS 13.1
+にアップグレードした後、plot や draw
+のコマンドが次のようなエラーメッセージを出力する</h2>
+<pre class="text"><code>1 HIToolbox 0x00007ff80cd91726 _ZN15MenuBarInstance22EnsureAutoShowObserverEv + 102
+2 HIToolbox 0x00007ff80cd912b8 _ZN15MenuBarInstance14EnableAutoShowEv + 52
+3 HIToolbox 0x00007ff80cd35908 SetMenuBarObscured + 408
+...</code></pre>
+<p>これは OS
+の問題かもしれません。メニューバーの自動非表示をオフにする（システム設定
+=&gt; デスクトップと Dock =&gt;
+メニューバー）と解決することがあります。詳しくは <a
+href="https://github.com/wxMaxima-developers/wxmaxima/issues/1746">wxMaxima
+issue #1746</a> を参照してください。</p>
+<h2 data-number="5.20"
+id="on-macos-plot2d-or-draw-open-no-window-but-print-broken-pipe"><span
+class="header-section-number">5.20</span> On MacOS <code>plot2d</code>
+or <code>draw</code> open no window, but print “Broken pipe”</h2>
+<p>A message like</p>
+<pre class="text"><code>WARNING:
+   Couldn&#39;t write to #&lt;SB-SYS:FD-STREAM for &quot;descriptor 9&quot; {1002FC5EF3}&gt;:
+     Broken pipe</code></pre>
+<p>means that <em>Gnuplot</em> stopped before <em>Maxima</em> could send
+it the plot. On MacOS the usual reason is that MacOS blocks a
+<em>Gnuplot</em> that was downloaded from the internet: since
+<em>Maxima</em> starts <em>Gnuplot</em> in the background, MacOS can’t
+ask whether it may run. Starting <em>Gnuplot</em> once from a Terminal,
+or allowing it in System Settings =&gt; Privacy &amp; Security, tells
+MacOS that it may; <code>xattr -r -d com.apple.quarantine</code>
+followed by the path of <em>Gnuplot</em> (for example
+<code>Gnuplot.app</code>) does the same. See <a
+href="https://github.com/wxMaxima-developers/wxmaxima/issues/1461">wxMaxima
+issue #1461</a>.</p>
+<p><em>XQuartz</em> isn’t needed for plots in separate windows: neither
+<em>wxMaxima</em> nor <em>Maxima</em> chooses a <em>Gnuplot</em>
+terminal for them, so <em>Gnuplot</em> uses its own default one. That is
+<code>qt</code> for a <em>Gnuplot</em> from Homebrew and
+<code>aqua</code> (AquaTerm) for one from MacPorts, both of which draw
+without <em>XQuartz</em>. Only a <em>Gnuplot</em> that offers nothing
+but its <code>x11</code> terminal, or <code>GNUTERM</code> set to
+<code>x11</code>, needs <em>XQuartz</em>. Embedded plots
+(<code>wxplot2d</code>, <code>wxdraw</code> and friends) never open a
+window and don’t need any of this.</p>
+<h2 data-number="5.21" id="ログ"><span
+class="header-section-number">5.21</span> ログ</h2>
+<p>ログメッセージは問題の調査に役立つことがあります。WxMaxima
+は多くのイベントを記録できます。ほとんどのログの項目は、特に問題やバグがあるときに開発者の役に立ちます。「リリース」ビルドを実行している場合、
+ログウィンドウは既定では表示されません。開発版を実行している場合は、既定で
+2 つ目のウィンドウとして表示されます。このウィンドウは
+メニュー項目「表示-&gt;Toggle log
+window」で表示・非表示を切り替えられます。</p>
+<p>ログウィンドウを表示していなくてもメッセージは「失われ」ません。後でログウィンドウを表示すると、（消去していなければ）過去のログメッセージを見られます。</p>
+<p>こうしたメッセージは、バグ報告を作るとき（あるいは自分でバグを探すとき）に役立つことがあります。</p>
+<p>コマンドラインオプション「–logtostderr」を使うと、ログメッセージを（追加で）STDERR
+にも出力できます。Windows の GUI
+アプリケーションには標準入出力がつながっていないため、Windows
+ではそのために別のテキストコンソールが開きます。</p>
+<hr />
+<h1 data-number="6" id="よくある質問"><span
+class="header-section-number">6</span> よくある質問</h1>
+<h2 data-number="6.1"
+id="latex-のページにもっと多くのテキストを収める方法はありますか"><span
+class="header-section-number">6.1</span> LaTeX
+のページにもっと多くのテキストを収める方法はありますか？</h2>
+<p>あります。 <a href="https://ctan.org/pkg/geometry">LaTeX パッケージ
+“geometry”</a> を使って余白の大きさを指定します。</p>
+<p>余白を 1cm にするには、LaTeX
+のプリアンブルに次の行を追加します（たとえば設定ダイアログの対応する欄
+“エクスポート”-&gt;“TeXのプリアンブルに追加する行” を使います）。</p>
+<div class="sourceCode" id="cb55"><pre
+class="sourceCode latex"><code class="sourceCode latex"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="bu">\usepackage</span>[left=1cm,right=1cm,top=1cm,bottom=1cm]{<span class="ex">geometry</span>}</span></code></pre></div>
+<h2 data-number="6.2" id="ダークモードはありますか"><span
+class="header-section-number">6.2</span> ダークモードはありますか？</h2>
+<p>wxWidgets が十分に新しければ、OS のほかの部分がダークモードのとき
+<em>wxMaxima</em>
+も自動的にダークモードになります。ワークシート自体は既定で明るい背景ですが、別の設定にすることもできます。また、ワークシートの明暗をすばやく反転できる
+<code>View/Invert worksheet brightness</code>
+メニュー項目もあります。</p>
+<p>Most images are drawn for a white background, and black line art with
+a transparent background would be invisible on a dark worksheet. So by
+default, if the worksheet background is dark, the transparent parts of
+images are filled with a backdrop color. Its color is the style
+<em>Backdrop of transparent images</em> in the <em>Style</em> tab of the
+configuration dialog, and the option <em>Behind transparent parts of
+images</em> in its <em>Worksheet</em> tab can switch the backdrop off,
+or draw it on a bright worksheet, too.</p>
+<h2 data-number="6.3"
+id="wxmaxima-が最初の-1-分以内に一度数秒間止まることがある"><span
+class="header-section-number">6.3</span> <em>WxMaxima</em> が最初の 1
+分以内に一度、数秒間止まることがある</h2>
+<p><em>WxMaxima</em> は、 <em>Maxima</em> の 1000
+ページを超えるマニュアルの解析といった大きな作業をバックグラウンドのタスクに任せており、通常はまったく気づかれません。ただし、そのタスクの結果が必要になった時点で、
+<em>wxMaxima</em>
+が作業を続ける前に数秒待たなければならないことがあります。</p>
+<h2 data-number="6.4"
+id="特に新しいロケール設定を試しているとlocale-xx_yy-can-not-be-set-というメッセージボックスが出る"><span
+class="header-section-number">6.4</span>
+特に新しいロケール設定を試していると、“locale ’xx_YY’ can not be set”
+というメッセージボックスが出る</h2>
+<figure id="img_locale_warning">
+<img src="./locale-warning.png" alt="ロケールの警告" />
+<figcaption aria-hidden="true">ロケールの警告</figcaption>
+</figure>
+<p>（ほかのアプリケーションでも同じ問題が起きることがあります。）’OK’
+をクリックすると翻訳は問題なさそうに見えます。WxMaxima
+は自身の翻訳だけでなく、wxWidgets
+フレームワークの翻訳も使っています。</p>
+<p>これらのロケールがシステムにないのかもしれません。Ubuntu/Debian
+では次のコマンドで生成できます：
+<code>dpkg-reconfigure locales</code></p>
+<h2 data-number="6.5"
+id="実数自然数ℝℕなどの記号を使うにはどうすればよいですか"><span
+class="header-section-number">6.5</span>
+実数、自然数（ℝ、ℕ）などの記号を使うにはどうすればよいですか？</h2>
+<p>これらの記号は Unicode サイドバーにあります（’double-struck capital’
+で検索してください）。ただし、選択しているフォントもこれらの記号に対応している必要があります。正しく表示されない場合は、別のフォントを選んでください。</p>
+<h2 data-number="6.6"
+id="maxima-のスクリプトがwxmaxima-で動いているのかコマンドラインの-maxima-で動いているのかを判断するにはどうすればよいですか"><span
+class="header-section-number">6.6</span> Maxima のスクリプトが、wxMaxima
+で動いているのかコマンドラインの Maxima
+で動いているのかを判断するにはどうすればよいですか？</h2>
+<p>wxMaxima を使っている場合、Maxima の変数 <code>maxima_frontend</code>
+は <code>wxmaxima</code> に設定されます。この場合、Maxima の変数
+<code>maxima_frontend_version</code> には wxMaxima
+のバージョンが入っています。</p>
+<p>フロントエンドを使っていない場合（コマンドラインの Maxima
+を使っている場合）、これらの変数は <code>false</code> です。</p>
+<h3 data-number="6.6.1"
+id="is-wxmaxima-new-enough-for-this-worksheet"><span
+class="header-section-number">6.6.1</span> Is wxMaxima new enough for
+this worksheet?</h3>
+<div id="wx_version_min">
+
+</div>
+<p><code>wx_version_min("26.09.0")</code> returns <code>true</code> if
+the running <em>wxMaxima</em> is at least version 26.09.0, and
+<code>false</code> if it is older, or if the command runs in command
+line <em>Maxima</em>. The parts of the version number are compared as
+numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left
+out counts as 0: <code>wx_version_min("26.9")</code> is the same as
+<code>wx_version_min("26.09.0")</code>. A development version counts as
+the version it will be released as.</p>
+<p><em>wxMaxima</em> 26.08.0 and older don’t know
+<code>wx_version_min()</code> yet. There, as with any function
+<em>Maxima</em> doesn’t know, the call isn’t an error: it just returns
+itself, unevaluated, as <code>wx_version_min("26.09.0")</code>, which is
+neither <code>true</code> nor <code>false</code>. So a plain
+<code>if wx_version_min("26.09.0") then ...</code> stays unevaluated on
+these versions, too. A worksheet that has to work with them as well can
+compare the result with <code>true</code>, which gives
+<code>false</code> there:</p>
+<div class="sourceCode" id="cb56"><pre
+class="sourceCode maxima"><code class="sourceCode maxima"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> <span class="cn">wx_version_min</span>(<span class="st">&quot;26.09.0&quot;</span>) = <span class="kw">true</span> <span class="kw">then</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">wx_matrix</span>(<span class="cn">M</span>, <span class="cn">oversized</span>=<span class="cn">scroll</span>)</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="kw">else</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">M</span>;</span></code></pre></div>
+<h2 data-number="6.7" id="助けて文書が保存できません"><span
+class="header-section-number">6.7</span>
+助けて！文書が保存できません！</h2>
+<p>wxmx ファイルとして保存できない場合は、文書を wxm
+ファイルとして保存してみてください（逆の場合も同様です）。また、すべての出力を削除して（メニューの
+セル-&gt;全ての出力をクリア）からファイルを保存してみることもできます。予期しない出力が保存処理で問題を起こしているのかもしれません。</p>
+<hr />
+<h1 data-number="7" id="コマンドライン引数"><span
+class="header-section-number">7</span> コマンドライン引数</h1>
+<p>グラフィカルユーザーインターフェースを持つプログラムは、通常はデスクトップのアイコンやデスクトップメニューの項目をクリックするだけで起動できます。それでも
+WxMaxima
+をコマンドラインから起動する場合には、いくつかのコマンドラインオプションが使えます。</p>
+<ul>
+<li><code>-v</code> または <code>--version</code>
+：バージョン情報を出力します</li>
+<li><code>-h</code> または <code>--help</code>
+：短いヘルプを出力します</li>
+<li><code>-o</code> または <code>--open=&lt;str&gt;</code>
+：このオプションの引数として与えたファイル名のファイルを開きます</li>
+<li><code>-e</code> または <code>--eval</code>
+：ファイルを開いた後に評価します。</li>
+<li><code>-b</code> or <code>--batch</code>: If the command-line opens a
+file all cells in this file are evaluated and the file is saved
+afterward. This is for example useful if the session described in the
+file makes <em>Maxima</em> generate output files. Batch-processing will
+be stopped if <em>wxMaxima</em> detects that <em>Maxima</em> has output
+an error and will exit if <em>Maxima</em> asks a question no scripted
+answer exists for: Mathematics is somewhat interactive by nature so a
+completely interaction-free batch processing cannot always be
+guaranteed. After an error <em>wxMaxima</em> stays open, so that the
+user can look at it; a script that runs <em>wxMaxima</em> unattended
+should therefore also pass <code>--exit-on-error</code>. Both the error
+and the question are also written to stderr.</li>
+<li><code>-d</code> or <code>--diff</code>: Compare 2 or 3 files
+side-by-side using the Diff viewer.</li>
+<li><code>--single_process</code>: Open all worksheets from within the
+same process.</li>
+<li><code>--single_thread</code>: Run all background tasks from within
+the main thread.</li>
+<li><code>--logtostderr</code>: Log all “debug messages” sidebar
+messages to stderr, too.</li>
+<li><code>--pipe</code>: Pipe messages from Maxima to stderr.</li>
+<li><code>--debug</code>: Enable costly debug checks.</li>
+<li><code>--exit-on-error</code>: Close the program with exit status 90
+on any maxima error.</li>
+<li><code>--language=&lt;lang&gt;</code>: Use this language for the user
+interface instead of the one configured in the settings, for example
+<code>de</code>, <code>pt_BR</code> or <code>zh_CN</code>. The setting
+is not saved. Useful for checking a translation, or for making
+screenshots for a translated manual.</li>
+<li><code>-f</code> or <code>--ini=&lt;str&gt;</code>: Use the init file
+that was given as an argument to this command-line switch</li>
+<li><code>-u</code>, <code>--use-version=&lt;str&gt;</code>: Use maxima
+version <code>&lt;str&gt;</code>.</li>
+<li><code>-l</code>, <code>--lisp=&lt;str&gt;</code>: Use a Maxima
+compiled with Lisp compiler <code>&lt;str&gt;</code>.</li>
+<li><code>-X</code>, <code>--extra-args=&lt;str&gt;</code>: Allows to
+specify extra Maxima arguments</li>
+<li><code>-m</code> or <code>--maxima=&lt;str&gt;</code>: allows
+specifying the location of the <em>maxima</em> binary</li>
+<li><code>--enableipc</code>: Lets Maxima control wxMaxima via
+interprocess communications. Use this option with care.</li>
+<li><code>--screenshot=&lt;file&gt;</code>: Evaluate the file that is
+opened, save a screenshot as <code>&lt;file&gt;</code> once
+<em>Maxima</em> is idle and exit. What the screenshot shows is read from
+the <code>[Screenshot]</code> group of the configuration file given by
+<code>--ini</code>. Used for making the screenshots in this manual; see
+<code>info/screenshots/README.md</code> in wxMaxima’s source code.</li>
+<li><code>--export=&lt;file&gt;</code>: Export the opened file to
+<code>&lt;file&gt;</code> and exit without saving it. The extension
+picks the format: <code>.html</code>, <code>.tex</code>,
+<code>.typ</code>, <code>.pdf</code>, <code>.mac</code>,
+<code>.wxm</code> or <code>.wxmx</code>. Can be given more than once,
+for example
+<code>wxmaxima --batch --export=sheet.tex --export=sheet.html sheet.wxmx</code>.
+Together with <code>--batch</code> or <code>--eval</code> the file is
+evaluated before it is exported; <code>--batch</code> also saves it, as
+always. Without them, turning a <code>.wxm</code> into a
+<code>.wxmx</code> (<code>wxmaxima --export=sheet.wxmx sheet.wxm</code>)
+or a <code>.wxm</code>, or a <code>.wxmx</code> into a
+<code>.wxm</code>, opens no window and starts no Maxima, so it also
+works without a display. A relative <code>&lt;file&gt;</code> is
+relative to the current directory, not to the folder the worksheet is
+in.</li>
+<li><code>--print-wxm</code>: Print the worksheets named on the command
+line as the text of a <code>.wxm</code> file and exit, without opening a
+window or starting <em>Maxima</em>, so this works without a display,
+too. Files that are text already (<code>.wxm</code>, <code>.mac</code>)
+are printed as they are. See “Worksheets in version control”.</li>
+<li><code>--textdiff</code>: Print the differences between the
+<code>.wxm</code> text of the two worksheets named on the command line
+as a unified diff, as <code>diff -u</code> prints it, and exit, without
+opening a window or starting <em>Maxima</em>. Exits with status 0 if
+there are no differences, 1 if there are some and 2 on trouble, as
+<code>diff</code> does.</li>
+<li><code>--output=&lt;file&gt;</code>: With <code>--print-wxm</code> or
+<code>--textdiff</code>: write to <code>&lt;file&gt;</code> instead of
+the standard output.</li>
+<li><code>--print-skill</code>: Print advice for AI assistants on
+writing good <em>Maxima</em> and <em>wxMaxima</em> code and exit. The
+output is an agent skill file, so
+<code>wxmaxima --print-skill &gt; ~/.claude/skills/maxima/SKILL.md</code>
+(for example) teaches an AI tool that reads skills to derive results as
+equations and to put the numbers in only at the end, instead of using
+<em>Maxima</em> as a calculator. Needs no display. An AI connected to
+<em>wxMaxima</em>’s MCP server gets the same advice from it.</li>
+<li><code>--wxmathml-lisp=&lt;str&gt;</code>: Location of wxMathML.lisp
+(if not the built-in should be used, mainly for developers).</li>
+</ul>
+<p>OS
+によっては、コマンドラインオプションの前にマイナス記号ではなくダッシュを使うことがあります。</p>
+<p>On Linux and other Unix-like systems wxMaxima installs completions
+for bash, zsh and fish, so the <kbd>Tab</kbd> key completes these
+options and the names of the files wxMaxima can open.</p>
+<p>A successful run exits with status 0. A batch run that had to stop
+before finishing exits with one of the following statuses instead, so a
+script that calls <em>wxMaxima</em> can tell why it stopped without
+reading its log:</p>
+<ul>
+<li><code>90</code>: <em>Maxima</em> reported an error and
+<code>--exit-on-error</code> was given.</li>
+<li><code>91</code>: <em>Maxima</em> asked a question no scripted answer
+exists for.</li>
+<li><code>92</code>: The file named on the command line could not be
+opened.</li>
+<li><code>93</code>: Saving the worksheet failed.</li>
+<li><code>94</code>: The data of an image in the worksheet could not be
+loaded.</li>
+<li><code>95</code>: An image in the worksheet could not be decoded
+(only checked with <code>--debug</code>).</li>
+<li><code>96</code>: <code>--screenshot</code> could not show or save
+what it was asked for.</li>
+<li><code>97</code>: <code>--export</code> could not write a file, or
+doesn’t know the format its name asks for.</li>
+</ul>
+<hr />
+<h1 data-number="8" id="このプログラムについてwxmaxima-への貢献"><span
+class="header-section-number">8</span> このプログラムについて、wxMaxima
+への貢献</h1>
+<p>wxMaxima は主に C++ プログラミング言語と <a
+href="https://www.wxwidgets.org">wxWidgets フレームワーク</a>
+で開発されており、ビルドシステムには <a
+href="https://www.cmake.org">CMake</a> を使っています。ごく一部は Lisp
+で書かれています。これらのプログラミング言語の知識があり、オープンソースプロジェクト
+wxMaxima を手伝って貢献したい方は、 <a
+href="https://github.com/wxMaxima-developers/wxmaxima"
+class="uri">https://github.com/wxMaxima-developers/wxmaxima</a> で
+wxMaxima プロジェクトに参加できます。</p>
+<p>でも、必要なのはプログラマーだけではありません！ドキュメントの改善を手伝ったり、バグを見つけて報告したり（できれば修正も）、新しい機能を提案したり、wxMaxima
+やマニュアルをあなたの言語に翻訳する手伝いをしたりすることでも、wxMaxima
+に貢献できます（wxMaxima とマニュアルの翻訳方法については、 <a
+href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">locale
+サブディレクトリ</a> の README.md を読んでください）。</p>
+<p>あるいは、ディスカッションフォーラムでほかのユーザーの質問に答えることでも貢献できます。</p>
+<p>wxMaxima のソースコードは Doxygen でドキュメント化されています： <a
+href="https://wxmaxima-developers.github.io/wxmaxima/Doxygen-documentation/">こちら</a>
+。</p>
+<p>このプログラムはほぼ自己完結しており、システムライブラリ（と
+wxWidgets ライブラリ）を除けば外部の依存関係（グラフィックファイルや
+Lisp の部分、つまり <code>wxmathML.lisp</code>
+ファイルなど）は必要ありません。これらのファイルは実行ファイルに含まれています。</p>
+<p>開発者の方で、すべてを再コンパイルせずに変更した
+<code>wxmathML.lisp</code>
+ファイルを試したい場合は、コマンドラインオプション
+<code>--wxmathml-lisp=&lt;str&gt;</code>
+を使えば、組み込みのものではなく別の Lisp ファイルを使えます。</p>
+</body>
+</html>

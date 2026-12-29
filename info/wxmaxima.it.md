@@ -1162,6 +1162,30 @@ big as the output on paper.
 wxoutputtofile("integral.png", width=800)$
 ```
 
+The other formats the **Copy as** entries of the right-click menu offer can
+be written, too, as what that entry would copy:
+
+- `.tex`: LaTeX, each result an equation of its own between `\[` and `\]`,
+  ready for `\input{}`;
+- `.typ`: Typst;
+- `.txt`: plain text, as _Maxima_ would read it back;
+- `.m`: Octave or Matlab code;
+- `.csv`: the values of a matrix, for a spreadsheet. The output has to
+  contain exactly one matrix, and its labels don't go into the file;
+- `.mml`: MathML;
+- `.rtf`: RTF, which word processors open with the maths as equations;
+- `.html` or `.htm`: a web page that contains its pictures, so it works on
+  its own;
+- `.gif`: an animated GIF of an animation, made for example with
+  `with_slider_draw()`. The output has to contain exactly one animation.
+
+Text files are written as UTF-8.
+
+```maxima
+matrix([1,2],[3,4]);
+wxoutputtofile("matrix.csv")$
+```
+
 ## Grafici
 
 Fare diagrammi (che ha fondamentalmente a che fare con la grafica) è un
