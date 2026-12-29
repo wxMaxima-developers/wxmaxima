@@ -282,7 +282,13 @@ const std::unordered_map<wxString, wxString, wxStringHash> &RenamedConstants() {
 class Emitter {
 public:
   //! The comments met since the last call of TakeComments()
-  std::vector<wxString> TakeComments() { return std::move(m_comments); }
+  std::vector<wxString> TakeComments() {
+    // swap() rather than std::move(): a moved-from vector is only "valid but
+    // unspecified", and the next statement adds to this one again
+    std::vector<wxString> comments;
+    comments.swap(m_comments);
+    return comments;
+  }
 
   wxString Sequence(const std::vector<Node> &nodes) {
     wxString out;
