@@ -190,6 +190,12 @@ ConfigDialogue::ConfigDialogue(wxWindow *parent, const Configuration *worksheetC
   m_languages = wxm::UiLanguages();
 
   m_configuration = std::make_unique<Configuration>();
+  // Only OK stores the settings (WriteSettings()). Without this the
+  // configuration would store everything it holds when the dialog goes:
+  // imports, style changes and "reset to defaults" even on Cancel, the
+  // samples' zoom of 1.0 as the user's zoom, and a changed configID that
+  // makes every open window reload its settings.
+  m_configuration->MakeTemporary();
   SetSheetInnerBorder(3);
   SetSheetOuterBorder(3);
 
