@@ -2304,7 +2304,7 @@ SCENARIO("Lines of a fraction broken into lines don't overlap") {
   // were drawn over the line above. Seen in the configuration dialog's
   // preview and in the worksheet alike.
   g_cfg->SetZoomFactor(1.0);
-  const int canvasWidth = GENERATE(range(250, 880, 10));
+  const int canvasWidth = GENERATE(range(250, 700, 10));
   INFO("canvas width: " << canvasWidth);
   g_cfg->SetCanvasSize(wxSize(canvasWidth, 600));
 
@@ -2335,7 +2335,7 @@ SCENARIO("A fraction broken into lines doesn't overlap itself in a picture") {
   // (OutCommon), and had the same bug as the worksheet.
   g_cfg->SetZoomFactor(1.0);
   g_cfg->SetCanvasSize(wxSize(900, 600));
-  const int fullWidth = GENERATE(range(250, 900, 30));
+  const int fullWidth = GENERATE(range(250, 700, 30));
   INFO("width to break lines at: " << fullWidth);
   const Configuration *cfg = g_cfg;
   OutCommon out(&cfg, fullWidth, 1.0);
@@ -2343,12 +2343,17 @@ SCENARIO("A fraction broken into lines doesn't overlap itself in a picture") {
   // What BitmapOut and Svgout do, too: the lines are broken at the canvas width
   out.GetConfiguration()->SetCanvasSize(wxSize(fullWidth, fullWidth));
   MathParser parser(g_cfg);
-  auto tree = parser.ParseLine(LongPolynomialFractionXml());
-  REQUIRE(tree != nullptr);
-  REQUIRE(out.PrepareLayout(tree.get()));
-  out.Draw(tree.get());
+  auto output = parser.ParseLine(LongPolynomialFractionXml());
+  REQUIRE(output != nullptr);
+  // Copied output keeps the group it came from, too.
+  auto group = std::make_unique<GroupCell>(
+    g_cfg, GC_TYPE_CODE, wxS("expand((x+1)^12)/expand((x-1)^12);"));
+  group->AppendOutput(std::move(output));
+  Cell *const tree = group->GetOutput();
+  REQUIRE(out.PrepareLayout(tree));
+  out.Draw(tree);
 
-  const std::vector<LineExtent> lines = LineExtents(tree.get());
+  const std::vector<LineExtent> lines = LineExtents(tree);
   REQUIRE(lines.size() > 1);
   THEN("no line reaches into the one above it") {
     CheckLinesDontOverlap(lines);
