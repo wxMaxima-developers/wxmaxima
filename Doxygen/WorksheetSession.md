@@ -277,6 +277,39 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   not just the current one; and the sidebars that take the window's
   configuration (`&GetConfiguration()`) should take the current session's,
   as they took its worksheet in step 5.
+- **Tabs, first version.** The window owns one `SessionTab` per worksheet
+  (`wxMaximaFrame::m_tabs`): the session and a `SessionWindowProxy`, the
+  `SessionWindow` that session talks to. The worksheets are the pages of a
+  `wxAuiNotebook`, the centre pane, whose tab bar is hidden while there is
+  only one. Two pointers say which session is meant:
+  - `m_frontSession`, the tab the user looks at. Menus, the toolbar and
+    the sidebars act on it (`CurrentWorksheet()`, `CurrentConfiguration()`,
+    `CurrentManualTarget()`).
+  - `m_session`, the session *acting now*, which is what `Session()`,
+    `GetWorksheet()` and `GetConfiguration()` return. Outside a
+    `wxMaximaFrame::SessionScope` it is the front one. Everything a session
+    reaches the window through opens a scope first: its proxy forwards each
+    call inside one, and its timer handlers (`wxMaxima::InitSession()`) do
+    too. So when a background tab's Maxima connects, `ConfigChanged()`
+    configures that Maxima, not the front tab's.
+  The proxy does not forward what only shows the front tab's state (status
+  bar, Variables sidebar, XML inspector, menu check marks); it remembers
+  enough to replay it in `ShowInFront()` when its tab comes to the front.
+  The command history stays shared by the window's tabs, and so do the
+  toolbar and the find pane, which each worksheet only points to.
+  A tab's worksheet is laid out only while it is in front: `OnIdle()` lays
+  out `GetWorksheet()`. The exports Maxima can ask for lay their copy out
+  themselves, so they work from a background tab.
+  Opening several files (command line, not batch) makes one window with a
+  tab each (`wxMaxima::OpenFilesInTabs()`). Only the last, the one in front,
+  starts its Maxima; the others have
+  `WorksheetSession::m_startMaximaOnFirstEvaluation` set, which makes
+  `StartMaxima()` do nothing until `TriggerEvaluation()` finds something
+  to evaluate. Each session remembers the directory its Maxima was started
+  in (`m_maximaInitialFolder`), as `MAXIMA_INITIAL_FOLDER` in the
+  environment is rewritten by every tab's start.
+  Worksheets used to send their events to `GetParent()`, the frame; they
+  now use `wxGetTopLevelParent()`, as their parent is the notebook.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

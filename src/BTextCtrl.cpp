@@ -23,7 +23,7 @@
 #include "BTextCtrl.h"
 #include <wx/config.h>
 
-BTextCtrl::BTextCtrl(wxWindow *parent, wxWindowID id, Configuration *cfg,
+BTextCtrl::BTextCtrl(wxWindow *parent, wxWindowID id, wxm::CurrentTarget<Configuration> cfg,
                      const wxString &value, const wxPoint &pos,
                      const wxSize &size, long style)
   : wxTextCtrl(parent, id, value, pos, size, style) {
@@ -31,7 +31,7 @@ BTextCtrl::BTextCtrl(wxWindow *parent, wxWindowID id, Configuration *cfg,
   OSXDisableAllSmartSubstitutions();
 #endif
   m_config = cfg;
-  if (m_config->FixedFontInTextControls()) {
+  if (m_config && m_config->FixedFontInTextControls()) {
     wxFont font;
 #if defined(__WXOSX__)
     font = wxFont(12, wxFONTFAMILY_MODERN, wxFONTSTYLE_NORMAL,
@@ -67,7 +67,7 @@ void BTextCtrl::OnFocus(wxFocusEvent &event) {
 BTextCtrl::~BTextCtrl() = default;
 
 void BTextCtrl::OnChar(wxKeyEvent &event) {
-  if (!m_config->GetMatchParens() || MatchParenthesis(event.GetUnicodeKey()))
+  if (!m_config || !m_config->GetMatchParens() || MatchParenthesis(event.GetUnicodeKey()))
     event.Skip();
 }
 

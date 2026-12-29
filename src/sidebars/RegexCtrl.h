@@ -27,6 +27,7 @@
 #include <wx/regex.h>
 #include <wx/textctrl.h>
 #include "Configuration.h"
+#include "CurrentTarget.h"
 #include "../BTextCtrl.h"
 
 /*! A BTextCtrl that allows to input a regex
@@ -43,7 +44,7 @@ class RegexCtrl : public BTextCtrl
   };
 public:
   RegexCtrl(wxWindow *parent,
-            wxWindowID id, Configuration *cfg, const wxString &configName);
+            wxWindowID id, wxm::CurrentTarget<Configuration> cfg, const wxString &configName);
   bool Matches(const wxString& text);
 
 protected:

@@ -1883,7 +1883,7 @@ void Worksheet::OnMouseWheel(wxMouseEvent &event) {
       wxCommandEvent *zoomEvent = new wxCommandEvent;
       zoomEvent->SetEventType(wxEVT_MENU);
       zoomEvent->SetId((steps > 0) ? wxID_ZOOM_IN : wxID_ZOOM_OUT);
-      GetParent()->GetEventHandler()->QueueEvent(zoomEvent);
+      wxGetTopLevelParent(this)->GetEventHandler()->QueueEvent(zoomEvent);
     }
     return;
   }
@@ -3461,7 +3461,7 @@ bool Worksheet::OpenQuestionCaret(const wxString &txt) {
   if (autoEvaluate) {
     wxMenuEvent *EvaluateEvent =
       new wxMenuEvent(wxEVT_MENU, EventIDs::menu_evaluate);
-    GetParent()->GetEventHandler()->QueueEvent(EvaluateEvent);
+    wxGetTopLevelParent(this)->GetEventHandler()->QueueEvent(EvaluateEvent);
   }
 
   // If the user wants to be automatically scrolled to the cell evaluation takes
@@ -3534,7 +3534,7 @@ void Worksheet::OpenHCaret(const wxString &txt, GroupType type) {
 void Worksheet::Evaluate() {
   wxMenuEvent *EvaluateEvent =
     new wxMenuEvent(wxEVT_MENU, EventIDs::menu_evaluate);
-  GetParent()->GetEventHandler()->QueueEvent(EvaluateEvent);
+  wxGetTopLevelParent(this)->GetEventHandler()->QueueEvent(EvaluateEvent);
 }
 
 /***
@@ -3587,10 +3587,10 @@ void Worksheet::OnKeyDown(wxKeyEvent &event) {
   case WXK_NUMPAD_DELETE:
     if (event.ShiftDown()) {
       wxCommandEvent ev(wxEVT_COMMAND_MENU_SELECTED, wxID_CUT);
-      GetParent()->ProcessWindowEvent(ev);
+      wxGetTopLevelParent(this)->ProcessWindowEvent(ev);
     } else if (CanDeleteSelection()) {
       wxCommandEvent ev(wxEVT_COMMAND_MENU_SELECTED, EventIDs::popid_delete);
-      GetParent()->ProcessWindowEvent(ev);
+      wxGetTopLevelParent(this)->ProcessWindowEvent(ev);
     } else
       event.Skip();
     break;
@@ -3598,10 +3598,10 @@ void Worksheet::OnKeyDown(wxKeyEvent &event) {
   case WXK_INSERT:
     if (event.ControlDown()) {
       wxCommandEvent ev(wxEVT_COMMAND_MENU_SELECTED, wxID_COPY);
-      GetParent()->ProcessWindowEvent(ev);
+      wxGetTopLevelParent(this)->ProcessWindowEvent(ev);
     } else if (event.ShiftDown()) {
       wxCommandEvent ev(wxEVT_COMMAND_MENU_SELECTED, wxID_PASTE);
-      GetParent()->ProcessWindowEvent(ev);
+      wxGetTopLevelParent(this)->ProcessWindowEvent(ev);
     } else
       event.Skip();
     break;
@@ -3612,7 +3612,7 @@ void Worksheet::OnKeyDown(wxKeyEvent &event) {
     else {
       if (CanDeleteSelection()) {
         wxCommandEvent ev(wxEVT_COMMAND_MENU_SELECTED, EventIDs::popid_delete);
-        GetParent()->ProcessWindowEvent(ev);
+        wxGetTopLevelParent(this)->ProcessWindowEvent(ev);
       } else
         event.Skip();
     }
@@ -3631,7 +3631,7 @@ void Worksheet::OnKeyDown(wxKeyEvent &event) {
       wxCommandEvent *evaluateEvent = new wxCommandEvent;
       evaluateEvent->SetEventType(wxEVT_MENU);
       evaluateEvent->SetId(EventIDs::popid_evaluate_section);
-      GetParent()->GetEventHandler()->QueueEvent(evaluateEvent);
+      wxGetTopLevelParent(this)->GetEventHandler()->QueueEvent(evaluateEvent);
     } else {
       bool enterEvaluates = false;
       bool controlOrShift = event.ControlDown() || event.ShiftDown();
@@ -4472,7 +4472,7 @@ void Worksheet::SetNotification(const wxString &message, int flags) {
   if (m_windowActive || LoggingMessageDialog::IsNonInteractive())
     return;
 
-  m_notificationMessage.emplace(wxS("wxMaxima"), message, GetParent(), flags);
+  m_notificationMessage.emplace(wxS("wxMaxima"), message, wxGetTopLevelParent(this), flags);
   m_notificationMessage->Show();
   if (m_attentionCallback)
     m_attentionCallback(true);

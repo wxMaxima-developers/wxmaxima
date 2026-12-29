@@ -24,6 +24,7 @@
 #define GENWIZ_PANEL_H
 
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include <wx/wx.h>
 #include <wx/statline.h>
 #include <vector>
@@ -42,7 +43,7 @@
 class GenWizPanel : public wxPanel
 {
 public:
-  GenWizPanel(wxWindow *parent, Configuration *cfg, MaximaManual *manual,
+  GenWizPanel(wxWindow *parent, wxm::CurrentTarget<Configuration> cfg, wxm::CurrentTarget<MaximaManual> manual,
               const wxString &description, const wxString &description_tooltip,
               const wxString &commandRule,
               const wxString &label1, const wxString &defaultval1, const wxString &tooltip1 = {},
@@ -56,7 +57,7 @@ public:
               const wxString &label9 = {}, const wxString &defaultval9 = {}, const wxString &tooltip9 = {},
               const wxString &label10 = {}, const wxString &defaultval10 = {}, const wxString &tooltip10 = {});
 
-  GenWizPanel(wxWindow *parent, Configuration *cfg, MaximaManual *manual,
+  GenWizPanel(wxWindow *parent, wxm::CurrentTarget<Configuration> cfg, wxm::CurrentTarget<MaximaManual> manual,
               const wxString &description = {}, const wxString &description_tooltip = {},
               const wxString &commandRule = {}, bool dockable = true,
               const wxString &label1 = {}, const wxString &defaultval1 = {}, const wxString &tooltip1 = {},
@@ -139,8 +140,8 @@ protected:
   wxString m_description;
   wxString m_descriptionToolTip;
   wxString m_title;
-  Configuration *m_configuration;
-  MaximaManual *m_maximaManual;
+  wxm::CurrentTarget<Configuration> m_configuration;
+  wxm::CurrentTarget<MaximaManual> m_maximaManual;
 private:
   int m_topicButtonID0;
   std::vector<wxWindowIDRef> m_topicButtonIDs;

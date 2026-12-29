@@ -42,7 +42,7 @@ class UnicodeSidebar : public wxPanel
 public:
   //! The constructor
   UnicodeSidebar(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet,
-                 Configuration *cfg);
+                 wxm::CurrentTarget<Configuration> cfg);
 
   /* The destructor
 

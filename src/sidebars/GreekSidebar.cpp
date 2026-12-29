@@ -39,7 +39,7 @@
 #include "GreekSidebar.h"
 
 GreekSidebar::GreekSidebar(wxWindow *parent,
-                                    Configuration *configuration,
+                                    wxm::CurrentTarget<Configuration> configuration,
                                     wxm::CurrentTarget<wxWindow> worksheet, int ID)
   : wxScrolled<wxPanel>(parent, ID), m_configuration(configuration),
     m_lowercaseSizer(new Buttonwrapsizer(wxHORIZONTAL)),

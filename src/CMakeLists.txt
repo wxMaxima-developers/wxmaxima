@@ -195,6 +195,7 @@ set(SOURCE_FILES
     MaximaFileIO.cpp
     MaximaOutputAppender.cpp
     WorksheetSession.cpp
+    SessionWindowProxy.cpp
     LdbSupport.cpp
     WxMaximaManualAnchors.cpp
     MaximaProtocol.cpp

@@ -42,6 +42,7 @@
 #include "EmbeddedHelp.h"
 #include "MenuHelpString.h"
 #include "MenuShortcuts.h"
+#include "SessionWindowProxy.h"
 #include <string>
 #include <memory>
 #include <algorithm>
@@ -81,12 +82,20 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                              const wxString &title, const wxPoint &pos,
                              const wxSize &size, long style)
 : wxFrame(parent, id, title, pos, size, style),
-  m_worksheet(new Worksheet(this, wxID_ANY, &m_configuration)),
-  m_history(new History(this, -1, &m_configuration)),
+  m_history(new History(this, -1, CurrentConfigurationTarget())),
   m_recentDocuments(wxS("document")),
   m_recentPackages(wxS("packages")) {
-  m_session->SetWorksheet(m_worksheet);
-  m_session->SetWindow(this);
+  m_tabs.front().window = std::make_unique<SessionWindowProxy>(*this, *m_session);
+  m_session->SetWindow(m_tabs.front().window.get());
+  // Each worksheet is a page of this notebook. Its tab bar is hidden while
+  // there is only one (UpdateTabBarVisibility()), so a window with a single
+  // worksheet looks as it always has. Splitting the notebook (two tabs side
+  // by side) is left out: then two worksheets would be "in front" at once.
+  m_notebook = new wxAuiNotebook(this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                                 wxAUI_NB_DEFAULT_STYLE & ~wxAUI_NB_TAB_SPLIT);
+  m_notebook->Bind(wxEVT_AUINOTEBOOK_PAGE_CHANGED,
+                   &wxMaximaFrame::OnNotebookPageChanged, this);
+  AddWorksheetPage(*m_session);
   wxm::startup::Mark(wxS("frame, worksheet and history constructed"));
   SetupMenu();
   wxm::startup::Mark(wxS("menus built"));
@@ -183,7 +192,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   // Now it is time to construct more of the window contents.
   // The table of contents
   m_tableOfContents = new TableOfContents(
-    this, -1, &GetConfiguration(),
+    this, -1, CurrentConfigurationTarget(),
     wxm::CurrentTarget<std::unique_ptr<GroupCell>>(
       [this]() -> std::unique_ptr<GroupCell> * {
         Worksheet *const worksheet = CurrentWorksheet();
@@ -211,10 +220,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_trayIcon = std::make_unique<TrayIcon>(this, m_statusBar);
   // The tray icon only appears while a notification the user hasn't seen yet
   // is pending, see TrayIcon's class documentation.
-  m_worksheet->SetAttentionCallback([this](bool needed) {
-    if (m_trayIcon)
-      m_trayIcon->SetAttentionNeeded(needed);
-  });
+  // (The worksheets' attention callbacks are set in AddWorksheetPage().)
 #endif
   m_StatusSaving = false;
   // If we need to set the status manually for the first time using
@@ -255,7 +261,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_sidebarCaption[EventIDs::menu_pane_console] = _("The worksheet");
   if(GetWorksheet())
     {
-      m_manager.AddPane(GetWorksheet(),
+      m_manager.AddPane(m_notebook,
                         wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_console])
                         .Center()
@@ -332,14 +338,14 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
     {
       m_sidebarNames[EventIDs::menu_pane_greek] = wxS("greek");
       m_sidebarCaption[EventIDs::menu_pane_greek] = _("Greek Letters");
-      m_manager.AddPane(new GreekSidebar(this, &GetConfiguration(), CurrentWindowTarget()), wxAuiPaneInfo()
+      m_manager.AddPane(new GreekSidebar(this, CurrentConfigurationTarget(), CurrentWindowTarget()), wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_greek])
                         .Left());
 
       m_sidebarNames[EventIDs::menu_pane_unicode] = wxS("unicode");
       m_sidebarCaption[EventIDs::menu_pane_unicode] = _("Unicode characters");
       //  wxWindowUpdateLocker unicodeBlocker(unicodePane);
-      m_manager.AddPane(new UnicodeSidebar(this, CurrentWindowTarget(), &GetConfiguration()), wxAuiPaneInfo()
+      m_manager.AddPane(new UnicodeSidebar(this, CurrentWindowTarget(), CurrentConfigurationTarget()), wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_unicode])
                         .Left());
     }
@@ -402,7 +408,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
         // connection monitor work at all -- the sidebar null-checks each of
         // them and silently does nothing when they are absent, so omitting
         // them looks harmless and disables both features outright.
-        m_aiChatSidebar = new AiChatSidebar(this, &GetConfiguration(), CurrentWorksheetTarget(),
+        m_aiChatSidebar = new AiChatSidebar(this, CurrentConfigurationTarget(), CurrentWorksheetTarget(),
                                            m_variablesPane, m_statusBar,
                                            m_aiConnectionMonitor);
         m_manager.AddPane(
@@ -416,7 +422,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       wxm::startup::Mark(wxS("variables sidebar, MCP server, AI sidebars"));
       m_sidebarNames[EventIDs::menu_pane_symbols] = wxS("symbols");
       m_sidebarCaption[EventIDs::menu_pane_symbols] = _("Mathematical Symbols");
-      m_symbolsSidebar = new SymbolsSidebar(this, &GetConfiguration(), CurrentWindowTarget());
+      m_symbolsSidebar = new SymbolsSidebar(this, CurrentConfigurationTarget(), CurrentWindowTarget());
       m_manager.AddPane(m_symbolsSidebar,
                         wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_symbols])
@@ -436,8 +442,8 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       m_sidebarCaption[EventIDs::menu_pane_wizard] = _("The current Wizard");
       m_manager.AddPane(m_wizard =
                         new ScrollingGenWizPanel(
-                                                 this, &GetConfiguration(),
-                                                 GetWorksheet()->GetMaximaManual()),
+                                                 this, CurrentConfigurationTarget(),
+                                                 CurrentManualTarget()),
                         wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_wizard])
                         .Caption(wxS("Example Wizard"))
@@ -494,7 +500,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       m_sidebarNames[EventIDs::menu_pane_help] = wxS("help");
       m_sidebarCaption[EventIDs::menu_pane_help] = _("Help");
       m_manager.AddPane(m_helpPane = new HelpBrowser(
-                                                     this, &GetConfiguration(), GetWorksheet()->GetMaximaManual(),
+                                                     this, CurrentConfigurationTarget(), CurrentManualTarget(),
                                                      wxS("file://") + wxMaximaManualLocation()),
                         wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_help])
@@ -821,7 +827,7 @@ wxMaximaFrame::~wxMaximaFrame() {
   wxConfig::Get()->Flush();
 
   // Child windows are normally destroyed by the wxWindow base class
-  // destructor - i.e. AFTER this class's members, m_configuration included.
+  // destructor - i.e. AFTER this class's members, GetConfiguration() included.
   // The worksheet's destructor (and the destructors of the cells it owns)
   // still dereferences that configuration, so it must not outlive it:
   // destroy the worksheet deterministically while the configuration is
@@ -832,19 +838,180 @@ wxMaximaFrame::~wxMaximaFrame() {
   // the base class destructor would otherwise get around to destroying this
   // child window. Destroy it here, deterministically, while m_findPaneData
   // is still alive.
-  if (GetWorksheet()->m_findPane) {
-    m_manager.DetachPane(GetWorksheet()->m_findPane);
-    GetWorksheet()->m_findPane->Destroy();
-    GetWorksheet()->m_findPane = nullptr;
+  if (FindReplacePane *findPane = GetWorksheet()->m_findPane) {
+    m_manager.DetachPane(findPane);
+    findPane->Destroy();
+    for (auto *session : Sessions())
+      if (session->GetWorksheet())
+        session->GetWorksheet()->m_findPane = nullptr;
   }
-  m_manager.DetachPane(m_worksheet);
-  m_session->SetWorksheet(nullptr);
-  m_worksheet->Destroy();
+  m_manager.DetachPane(m_notebook);
+  for (auto *session : Sessions()) {
+    Worksheet *worksheet = session->GetWorksheet();
+    if (!worksheet)
+      continue;
+    const int page = PageOf(*session);
+    if (page != wxNOT_FOUND)
+      m_notebook->RemovePage(page);
+    session->SetWorksheet(nullptr);
+    worksheet->Destroy();
+  }
+}
+
+std::vector<wxMaximaFrame::SessionTab> wxMaximaFrame::MakeFirstTab() {
+  std::vector<SessionTab> tabs;
+  tabs.push_back({nullptr, std::make_unique<WorksheetSession>()});
+  return tabs;
+}
+
+void wxMaximaFrame::AddWorksheetPage(WorksheetSession &session) {
+  auto *worksheet = new Worksheet(m_notebook, wxID_ANY, &session.GetConfiguration());
+  session.SetWorksheet(worksheet);
+  // The toolbar and the find pane are the window's: every worksheet uses the
+  // ones the first was given.
+  if (m_frontSession && (m_frontSession != &session) && m_frontSession->GetWorksheet()) {
+    worksheet->m_mainToolBar = m_frontSession->GetWorksheet()->m_mainToolBar;
+    worksheet->m_findPane = m_frontSession->GetWorksheet()->m_findPane;
+  }
+#if wxUSE_TASKBARICON
+  // The tray icon only appears while a notification the user hasn't seen yet
+  // is pending, see TrayIcon's class documentation.
+  worksheet->SetAttentionCallback([this](bool needed) {
+    if (m_trayIcon)
+      m_trayIcon->SetAttentionNeeded(needed);
+  });
+#endif
+  m_notebook->AddPage(worksheet, _("untitled"));
+  UpdateTabBarVisibility();
+}
+
+WorksheetSession &wxMaximaFrame::AddSession() {
+  m_tabs.push_back({nullptr, std::make_unique<WorksheetSession>()});
+  SessionTab &tab = m_tabs.back();
+  tab.window = std::make_unique<SessionWindowProxy>(*this, *tab.session);
+  tab.session->SetWindow(tab.window.get());
+  AddWorksheetPage(*tab.session);
+  return *tab.session;
+}
+
+void wxMaximaFrame::RemoveSession(WorksheetSession &session) {
+  auto tab = std::ranges::find_if(m_tabs, [&session](const SessionTab &t) {
+    return t.session.get() == &session;});
+  if (tab == m_tabs.end())
+    return;
+  if (m_tabs.size() > 1 && IsFrontSession(session)) {
+    // Another tab comes to the front first, so that nothing ever has to
+    // show a session that is half gone.
+    const int page = PageOf(session);
+    const int next = (page > 0) ? page - 1 : 1;
+    if (WorksheetSession *other = SessionOnPage(next))
+      SelectSession(*other);
+  }
+  if (m_session == &session)
+    m_session = m_frontSession;
+  if (Worksheet *worksheet = session.GetWorksheet()) {
+    const int page = PageOf(session);
+    if (page != wxNOT_FOUND)
+      m_notebook->RemovePage(page);
+    // The toolbar and the find pane are the window's, not this worksheet's.
+    worksheet->m_mainToolBar = nullptr;
+    worksheet->m_findPane = nullptr;
+    session.SetWorksheet(nullptr);
+    worksheet->Destroy();
+  }
+  m_tabs.erase(tab);
+  UpdateTabBarVisibility();
+}
+
+void wxMaximaFrame::SelectSession(WorksheetSession &session) {
+  const int page = PageOf(session);
+  if (page == wxNOT_FOUND)
+    return;
+  if (m_notebook->GetSelection() != page)
+    m_notebook->SetSelection(page); // Sends wxEVT_AUINOTEBOOK_PAGE_CHANGED
+  if (!IsFrontSession(session)) {
+    // SetSelection() doesn't send the event on every port and version.
+    const bool actingWasFront = (m_session == m_frontSession);
+    m_frontSession = &session;
+    if (actingWasFront)
+      m_session = &session;
+    FrontSessionChanged();
+  }
+}
+
+int wxMaximaFrame::PageOf(const WorksheetSession &session) const {
+  if (!m_notebook || !session.GetWorksheet())
+    return wxNOT_FOUND;
+  return m_notebook->GetPageIndex(session.GetWorksheet());
+}
+
+WorksheetSession *wxMaximaFrame::SessionOnPage(int page) {
+  if (!m_notebook || (page < 0) || (static_cast<std::size_t>(page) >= m_notebook->GetPageCount()))
+    return nullptr;
+  wxWindow *window = m_notebook->GetPage(page);
+  for (auto &tab : m_tabs)
+    if (tab.session->GetWorksheet() == window)
+      return tab.session.get();
+  return nullptr;
+}
+
+std::vector<WorksheetSession *> wxMaximaFrame::Sessions() {
+  std::vector<WorksheetSession *> sessions;
+  sessions.reserve(m_tabs.size());
+  for (auto &tab : m_tabs)
+    sessions.push_back(tab.session.get());
+  return sessions;
+}
+
+void wxMaximaFrame::SetTabLabel(const wxString &label) {
+  const int page = PageOf(*m_session);
+  if (page != wxNOT_FOUND)
+    m_notebook->SetPageText(page, label);
+}
+
+void wxMaximaFrame::OnNotebookPageChanged(wxAuiNotebookEvent &event) {
+  event.Skip();
+  WorksheetSession *session = SessionOnPage(event.GetSelection());
+  if (!session || IsFrontSession(*session))
+    return;
+  const bool actingWasFront = (m_session == m_frontSession);
+  m_frontSession = session;
+  if (actingWasFront)
+    m_session = session;
+  FrontSessionChanged();
+}
+
+void wxMaximaFrame::FrontSessionChanged() {
+  for (auto &tab : m_tabs)
+    if (tab.session.get() == m_frontSession)
+      static_cast<SessionWindowProxy *>(tab.window.get())->ShowInFront();
+}
+
+void wxMaximaFrame::UpdateTabBarVisibility() {
+  if (!m_notebook)
+    return;
+  // A tab bar for one worksheet would only cost room (Gunter, GH #2883).
+  m_notebook->SetTabCtrlHeight((m_notebook->GetPageCount() > 1) ? -1 : 0);
+}
+
+void wxMaximaFrame::CloseWindow() {
+  if (SessionCount() <= 1) {
+    Close();
+    return;
+  }
+  WorksheetSession *session = m_session;
+  CallAfter([this, session] {
+    for (auto *s : Sessions())
+      if (s == session) {
+        CloseTab(*s);
+        return;
+      }
+  });
 }
 #include <wx/taskbarbutton.h>
 void wxMaximaFrame::SetupFileMenu() {
   m_FileMenu = new wxMenu;
-  m_FileMenu->Append(wxID_NEW, _("New\tCtrl+N"), _("Open a new window"));
+  m_FileMenu->Append(wxID_NEW, _("New\tCtrl+N"), _("Open a new worksheet"));
   m_FileMenu->Append(wxID_OPEN, _("&Open...\tCtrl+O"), _("Open a document"));
   m_recentDocumentsMenu = new wxMenu();
   m_FileMenu->Append(EventIDs::menu_recent_documents, _("Open recent"),
@@ -2329,7 +2496,7 @@ wxString wxMaximaFrame::wxMaximaManualLocation() {
      initialized or even supported by the OS, and works identically whether
      wxLocale or wxUILocale ends up being what actually applies it. */
   wxString lang_long;
-  const long language = m_configuration.GetLanguage();
+  const long language = GetConfiguration().GetLanguage();
   if (language != wxLANGUAGE_DEFAULT)
     lang_long = wxLocale::GetLanguageCanonicalName(language);
   if (lang_long.IsEmpty()) {
@@ -2619,7 +2786,7 @@ void wxMaximaFrame::HideAllSidebars(wxCommandEvent &WXUNUSED(ev)) {
   AuiManagerUpdate();
 }
 void wxMaximaFrame::ApplyMenuShortcuts() {
-  m_menuShortcuts = m_configuration.MenuShortcuts();
+  m_menuShortcuts = GetConfiguration().MenuShortcuts();
   const auto &shortcuts = m_menuShortcuts;
   wxm::ApplyMenuShortcuts(m_MenuBar, shortcuts, m_defaultMenuShortcuts);
   const auto accelerators = wxm::WithoutUserShortcuts(m_extraAccelerators, shortcuts);

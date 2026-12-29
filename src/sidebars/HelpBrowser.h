@@ -33,6 +33,7 @@
 #include "BuildConfig.h"
 #include <wx/dir.h>
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include <wx/wx.h>
 #ifdef USE_WEBVIEW
 #include <wx/webview.h>
@@ -51,7 +52,7 @@ public:
   //! Ask the user if we are allowed to access an online manual
   static bool AllowOnlineManualP(Configuration *configuration, wxWindow *parent);
   //! Ask the user if we are allowed to access an online manual
-  explicit HelpBrowser(wxWindow *parent, Configuration *configuration, MaximaManual *manual,
+  explicit HelpBrowser(wxWindow *parent, wxm::CurrentTarget<Configuration> configuration, wxm::CurrentTarget<MaximaManual> manual,
                        const wxString &url);
 #ifdef USE_WEBVIEW
   void SetURL(const wxString &url);
@@ -89,10 +90,10 @@ private:
 
   wxWindowIDRef m_topicButtonID0;
   std::vector<wxWindowIDRef> m_topicButtonIDs;
-  MaximaManual *m_maximaManual = nullptr;
+  wxm::CurrentTarget<MaximaManual> m_maximaManual = nullptr;
   wxWebView *m_webView = nullptr;
   wxTextCtrl *m_searchText = nullptr;
-  Configuration *m_configuration;
+  wxm::CurrentTarget<Configuration> m_configuration;
   wxString m_startUrl;
   bool m_findDown = true;
   wxBoxSizer *m_vbox;

@@ -61,7 +61,7 @@ public:
                      window's current one, asked on every click
     \param def The definition of the button
   */
-  CharButton(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet, Configuration *config,
+  CharButton(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet, wxm::CurrentTarget<Configuration> config,
              const Definition &def,
              bool forceShow = false);
   wxWindow *GetTextObject() const { return m_buttonText; }
@@ -110,7 +110,7 @@ public:
   void UpdateMinSize();
 protected:
   wxString m_symbol;
-  Configuration *m_configuration;
+  wxm::CurrentTarget<Configuration> m_configuration;
   void CharButtonPressed(wxMouseEvent &event);
   void OnSize(wxSizeEvent &event);
   void OnIdleEvent(wxIdleEvent &event);

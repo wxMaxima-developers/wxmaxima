@@ -27,7 +27,7 @@
 
 using json = nlohmann::json;
 
-AiChatSidebar::AiChatSidebar(wxWindow *parent, Configuration *configuration,
+AiChatSidebar::AiChatSidebar(wxWindow *parent, wxm::CurrentTarget<Configuration> configuration,
                              wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane,
                              StatusBar *statusBar, AiConnectionMonitor *monitor,
                              wxWindowID id)

@@ -54,7 +54,7 @@ class TableOfContents : public wxPanel
 public:
   //! \param tree The tree listed: the window's current worksheet's, asked on
   //!        every use
-  TableOfContents(wxWindow *parent, int id, Configuration *config,
+  TableOfContents(wxWindow *parent, int id, wxm::CurrentTarget<Configuration> config,
                   wxm::CurrentTarget<std::unique_ptr<GroupCell>> tree);
 
   /* The destructor
@@ -150,7 +150,7 @@ private:
   wxArrayString m_items_old;
   //! Which of these items were shown as folded
   std::vector<bool> m_folded_old;
-  Configuration *m_configuration;
+  wxm::CurrentTarget<Configuration> m_configuration;
 
   // CellPtrs for the same reason as m_displayedGroupCells above.
   std::vector<CellPtr<GroupCell>> m_structure;

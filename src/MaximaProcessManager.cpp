@@ -263,6 +263,14 @@ bool MaximaProcessManager::StartServer() {
 }
 
 bool MaximaProcessManager::StartMaxima(bool force) {
+  if (force)
+    m_session.m_startMaximaOnFirstEvaluation = false;
+  if (m_session.m_startMaximaOnFirstEvaluation) {
+    m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::disconnected);
+    m_session.Window().StatusText(
+      _("Maxima will start once something in this worksheet is evaluated."), false);
+    return true;
+  }
   wxString dirname;
   {
     wxString filename;
@@ -287,10 +295,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
   // We only need to start or restart maxima if we aren't connected to a maxima
   // that till now never has done anything and therefore is in perfect working
   // order.
-  wxString dirname_Old;
   // Unset until the first Maxima was started: then no directory is current.
-  if (!wxGetEnv("MAXIMA_INITIAL_FOLDER", &dirname_Old))
-    dirname_Old.Clear();
+  const wxString dirname_Old = m_session.m_maximaInitialFolder.value_or(wxString());
 
   if ((m_session.m_maximaProcess == nullptr) || (m_session.m_hasEvaluatedCells) || force ||
       (dirname != dirname_Old)) {
@@ -314,10 +320,12 @@ bool MaximaProcessManager::StartMaxima(bool force) {
     // If we have an open file tell Maxima to start in the directory the file is
     // in
     wxUnsetEnv("MAXIMA_INITIAL_FOLDER");
+    m_session.m_maximaInitialFolder = wxString();
     if (!dirname.IsEmpty()) {
       if (wxDirExists(dirname)) {
         // Tell Maxima to start in the directory the file is in
         wxSetEnv(wxS("MAXIMA_INITIAL_FOLDER"), dirname);
+        m_session.m_maximaInitialFolder = dirname;
       } else {
         wxLogWarning(wxS("Directory %s doesn't exist. Maxima "
                          "might complain about that."),

@@ -26,7 +26,7 @@
 #include <wx/config.h>
 #include <wx/log.h>
 
-RegexCtrl::RegexCtrl(wxWindow *parent, wxWindowID id, Configuration *cfg,
+RegexCtrl::RegexCtrl(wxWindow *parent, wxWindowID id, wxm::CurrentTarget<Configuration> cfg,
                      const wxString &configName)
   : BTextCtrl(parent, id, cfg),
     m_configName(configName)

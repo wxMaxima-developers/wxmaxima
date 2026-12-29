@@ -92,7 +92,7 @@ void MaximaCommandMenus::PlotMenu(wxCommandEvent &event) {
   if ((event.GetId() == EventIDs::button_plot3) ||
       (event.GetId() == EventIDs::gp_plot3)) {
     wxWindowPtr<Plot3DWiz> wiz(
-      new Plot3DWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Plot 3D")));
+      new Plot3DWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Plot 3D")));
     wiz->SetValue(expr);
     // wiz->Centre(wxBOTH);
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -119,7 +119,7 @@ void MaximaCommandMenus::PlotMenu(wxCommandEvent &event) {
   } else if ((event.GetId() == EventIDs::button_plot2) ||
              (event.GetId() == EventIDs::gp_plot2)) {
     wxWindowPtr<Plot2DWiz> wiz(
-      new Plot2DWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Plot 2D")));
+      new Plot2DWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Plot 2D")));
     wiz->SetValue(expr);
     // wiz->Centre(wxBOTH);
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -130,7 +130,7 @@ void MaximaCommandMenus::PlotMenu(wxCommandEvent &event) {
     });
   } else if (event.GetId() == EventIDs::menu_plot_format) {
     wxWindowPtr<PlotFormatWiz> wiz(new PlotFormatWiz(
-      &m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Plot format")));
+      &m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Plot format")));
     wiz->Center(wxBOTH);
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
       if (retcode == wxID_OK) {
@@ -155,7 +155,7 @@ void MaximaCommandMenus::CalculusMenu(wxCommandEvent &event) {
     }
   else if((event.GetId() == EventIDs::button_integrate) ||
           (event.GetId() == EventIDs::menu_integrate)){
-      wxWindowPtr<IntegrateWiz> wiz(new IntegrateWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Integrate")));
+      wxWindowPtr<IntegrateWiz> wiz(new IntegrateWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Integrate")));
       wiz->SetValue(expr);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -166,7 +166,7 @@ void MaximaCommandMenus::CalculusMenu(wxCommandEvent &event) {
       });
     }
   else if(event.GetId() == EventIDs::button_taylor){
-      wxWindowPtr<SeriesWiz> wiz(new SeriesWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Series")));
+      wxWindowPtr<SeriesWiz> wiz(new SeriesWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Series")));
       wiz->SetValue(expr);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -178,7 +178,7 @@ void MaximaCommandMenus::CalculusMenu(wxCommandEvent &event) {
     }
   else if((event.GetId() == EventIDs::button_limit) ||
           (event.GetId() == EventIDs::menu_limit)){
-      wxWindowPtr<LimitWiz> wiz(new LimitWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Limit")));
+      wxWindowPtr<LimitWiz> wiz(new LimitWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Limit")));
       wiz->SetValue(expr);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -190,7 +190,7 @@ void MaximaCommandMenus::CalculusMenu(wxCommandEvent &event) {
     }
   else if((event.GetId() == EventIDs::button_sum) ||
           (event.GetId() == EventIDs::menu_sum)){
-      wxWindowPtr<SumWiz> wiz(new SumWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Sum")));
+      wxWindowPtr<SumWiz> wiz(new SumWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Sum")));
       wiz->SetValue(expr);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -209,7 +209,7 @@ void MaximaCommandMenus::CatalogWizard(wxCommandEvent &event) {
 
   wxm::WizardContext context;
   context.fourierLoaded = Session().m_fourierLoaded;
-  if (!m_wxMaxima.m_configuration.FontRendersChar(L'\u222B', *wxNORMAL_FONT))
+  if (!m_wxMaxima.GetConfiguration().FontRendersChar(L'\u222B', *wxNORMAL_FONT))
     context.integralSign = wxS("integrate");
   const auto spec = wxm::FindWizard(event.GetId(), context);
   if (!spec) {
@@ -229,15 +229,15 @@ void MaximaCommandMenus::NumericalMenu(wxCommandEvent &event) {
   wxString expr = m_wxMaxima.GetDefaultEntry();
 
   if(event.GetId() == EventIDs::popid_special_constant_percent){
-      m_wxMaxima.m_configuration.SetKeepPercent(event.IsChecked());
+      m_wxMaxima.GetConfiguration().SetKeepPercent(event.IsChecked());
       m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_hideasterisk){
-      m_wxMaxima.m_configuration.HidemultiplicationSign(event.IsChecked());
+      m_wxMaxima.GetConfiguration().HidemultiplicationSign(event.IsChecked());
       m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_changeasterisk){
-      m_wxMaxima.m_configuration.SetChangeAsterisk(event.IsChecked());
+      m_wxMaxima.GetConfiguration().SetChangeAsterisk(event.IsChecked());
       m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::menu_num_domain){
@@ -467,7 +467,7 @@ void MaximaCommandMenus::EquationsMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_solve_algsys){
     GetTextFromUser(_("Number of equations:"), _("Solve algebraic system"),
-                    &m_wxMaxima.m_configuration, wxS("3"), &m_wxMaxima, [this](const wxString& sz) {
+                    &m_wxMaxima.GetConfiguration(), wxS("3"), &m_wxMaxima, [this](const wxString& sz) {
                       if (sz.Length() == 0)
                         return;
                       long isz;
@@ -476,7 +476,7 @@ void MaximaCommandMenus::EquationsMenu(wxCommandEvent &event) {
                                           wxOK | wxICON_ERROR);
                         return;
                       }
-                      wxWindowPtr<SysWiz> wiz(new SysWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration,
+                      wxWindowPtr<SysWiz> wiz(new SysWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(),
                                                          _("Solve algebraic system"), isz));
                       // wiz->Centre(wxBOTH);
                       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -489,7 +489,7 @@ void MaximaCommandMenus::EquationsMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_solve_lin){
     GetTextFromUser(_("Number of equations:"), _("Solve linear system"),
-                    &m_wxMaxima.m_configuration, wxS("3"), &m_wxMaxima, [this](const wxString& sz) {
+                    &m_wxMaxima.GetConfiguration(), wxS("3"), &m_wxMaxima, [this](const wxString& sz) {
                       if (sz.Length() == 0)
                         return;
                       long isz;
@@ -498,7 +498,7 @@ void MaximaCommandMenus::EquationsMenu(wxCommandEvent &event) {
                                           wxOK | wxICON_ERROR);
                         return;
                       }
-                      wxWindowPtr<SysWiz> wiz(new SysWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Solve linear system"), isz));
+                      wxWindowPtr<SysWiz> wiz(new SysWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Solve linear system"), isz));
                       // wiz->Centre(wxBOTH);
                       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
                         if (retcode == wxID_OK) {
@@ -532,7 +532,7 @@ void MaximaCommandMenus::MatrixMenu(wxCommandEvent &event) {
   // is left here needs a dialog of its own or no wizard at all.
   wxString expr = m_wxMaxima.GetDefaultEntry();
   if(event.GetId() == EventIDs::menu_csv2mat){
-    wxWindowPtr<CsvImportWiz> wiz(new CsvImportWiz(&m_wxMaxima, &m_wxMaxima.m_configuration));
+    wxWindowPtr<CsvImportWiz> wiz(new CsvImportWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration()));
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
       if (retcode == wxID_OK) {
         wxString cmd = wxS("read_matrix(") + wxm::MaximaStringLiteral(wiz->GetFilename()) + wxS(", ") +
@@ -542,7 +542,7 @@ void MaximaCommandMenus::MatrixMenu(wxCommandEvent &event) {
     });
   }
   else if(event.GetId() == EventIDs::menu_mat2csv){
-    wxWindowPtr<CsvExportWiz> wiz(new CsvExportWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, _("Matrix")));
+    wxWindowPtr<CsvExportWiz> wiz(new CsvExportWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), _("Matrix")));
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
       if (retcode == wxID_OK) {
         wxString cmd = wxm::WriteDataCommand(wiz->GetMatrix(), wiz->GetFilename(),
@@ -557,7 +557,7 @@ void MaximaCommandMenus::MatrixMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::menu_map_mat){
     wxWindowPtr<Gen3Wiz> wiz(new Gen3Wiz(_("Resulting Matrix name (may be empty):"), _("Function:"),
                                          _("Matrix:"), wxEmptyString, wxEmptyString, expr,
-                                         &m_wxMaxima.m_configuration, &m_wxMaxima, -1, _("Matrix map")));
+                                         &m_wxMaxima.GetConfiguration(), &m_wxMaxima, -1, _("Matrix map")));
     // wiz->Centre(wxBOTH);
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
       if (retcode == wxID_OK) {
@@ -572,7 +572,7 @@ void MaximaCommandMenus::MatrixMenu(wxCommandEvent &event) {
   }
   else if((event.GetId() == EventIDs::menu_enter_mat) ||
           (event.GetId() == EventIDs::menu_stats_enterm)){
-      wxWindowPtr<MatDim> wiz(new MatDim(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Matrix")));
+      wxWindowPtr<MatDim> wiz(new MatDim(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Matrix")));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -589,7 +589,7 @@ void MaximaCommandMenus::MatrixMenu(wxCommandEvent &event) {
           }
           if (w != h)
             type = MatWiz::MATRIX_GENERAL;
-          wxWindowPtr<MatWiz> mwiz(new MatWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Enter matrix"),
+          wxWindowPtr<MatWiz> mwiz(new MatWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Enter matrix"),
                                               type, h, w));
           // wiz->Centre(wxBOTH);
           mwiz->ShowWindowModalThenDo([this, mwiz, cmd](int retcode) {
@@ -611,7 +611,7 @@ void MaximaCommandMenus::ListMenu(wxCommandEvent &event) {
   // is left here needs a dialog of its own.
   wxString expr = m_wxMaxima.GetDefaultEntry();
   if(event.GetId() == EventIDs::menu_csv2list){
-      wxWindowPtr<CsvImportWiz> wiz(new CsvImportWiz(&m_wxMaxima, &m_wxMaxima.m_configuration));
+      wxWindowPtr<CsvImportWiz> wiz(new CsvImportWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration()));
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
           wxString cmd = wxS("read_nested_list(") + wxm::MaximaStringLiteral(wiz->GetFilename()) + wxS(", ") +
@@ -621,7 +621,7 @@ void MaximaCommandMenus::ListMenu(wxCommandEvent &event) {
       });
   }
   else if(event.GetId() == EventIDs::menu_list2csv){
-      wxWindowPtr<CsvExportWiz> wiz(new CsvExportWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, _("List")));
+      wxWindowPtr<CsvExportWiz> wiz(new CsvExportWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), _("List")));
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
           wxString cmd = wxm::WriteDataCommand(wiz->GetMatrix(), wiz->GetFilename(),
@@ -632,7 +632,7 @@ void MaximaCommandMenus::ListMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_list_actual_values_storage){
       wxWindowPtr<ActualValuesStorageWiz> wiz(new ActualValuesStorageWiz(
-                                                                         &m_wxMaxima.m_configuration, &m_wxMaxima, -1,
+                                                                         &m_wxMaxima.GetConfiguration(), &m_wxMaxima, -1,
                                                                          _("Create a list as a storage for the values of variables")));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -642,7 +642,7 @@ void MaximaCommandMenus::ListMenu(wxCommandEvent &event) {
       });
     }
   else if(event.GetId() == EventIDs::menu_list_sort){
-      wxWindowPtr<ListSortWiz> wiz(new ListSortWiz(&m_wxMaxima.m_configuration, &m_wxMaxima, -1, _("Sort a list"), expr));
+      wxWindowPtr<ListSortWiz> wiz(new ListSortWiz(&m_wxMaxima.GetConfiguration(), &m_wxMaxima, -1, _("Sort a list"), expr));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -816,7 +816,7 @@ void MaximaCommandMenus::StatsMenu(wxCommandEvent &event) {
       wxWindowPtr<Gen4Wiz> wiz(new Gen4Wiz(
                                            _("Data Matrix:"), _("Condition:"), _("Include columns:"),
                                            _("Matrix name:"), expr, wxS("col[1]#'NA"), wxEmptyString,
-                                           wxEmptyString, &m_wxMaxima.m_configuration, &m_wxMaxima, -1, _("Select Subsample"), true));
+                                           wxEmptyString, &m_wxMaxima.GetConfiguration(), &m_wxMaxima, -1, _("Select Subsample"), true));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -863,7 +863,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
     expr = "%";
 
   if(event.GetId() == EventIDs::menu_draw_2d){
-      wxWindowPtr<DrawWiz> wiz(new DrawWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, 2));
+      wxWindowPtr<DrawWiz> wiz(new DrawWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), 2));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -875,7 +875,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_draw_3d){
     if (dimensions < 2) {
-      wxWindowPtr<DrawWiz> wiz(new DrawWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, 3));
+      wxWindowPtr<DrawWiz> wiz(new DrawWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), 3));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -885,7 +885,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
         }
       });
     } else {
-      wxWindowPtr<Wiz3D> wiz(new Wiz3D(&m_wxMaxima, &m_wxMaxima.m_configuration));
+      wxWindowPtr<Wiz3D> wiz(new Wiz3D(&m_wxMaxima, &m_wxMaxima.GetConfiguration()));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK)
@@ -905,7 +905,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_draw_title){
       wxWindowPtr<Gen1Wiz> wiz(new Gen1Wiz(
-                                           &m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Set the diagram title"),
+                                           &m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Set the diagram title"),
                                            _("Title (Sub- and superscripts as x_{10} or x^{10})"), expr));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -917,7 +917,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::menu_draw_key){
       wxWindowPtr<Gen1Wiz> wiz(new Gen1Wiz(
-                                           &m_wxMaxima, -1, &m_wxMaxima.m_configuration,
+                                           &m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(),
                                            _("Set the next plot's title. Empty = no title."),
                                            _("Title (Sub- and superscripts as x_{10} or x^{10})"), expr));
       // wiz->Centre(wxBOTH);
@@ -929,7 +929,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
       });
   }
   else if(event.GetId() == EventIDs::menu_draw_explicit){
-      wxWindowPtr<ExplicitWiz> wiz(new ExplicitWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, expr, dimensions));
+      wxWindowPtr<ExplicitWiz> wiz(new ExplicitWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), expr, dimensions));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK)
@@ -938,7 +938,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == EventIDs::menu_draw_implicit){
-      wxWindowPtr<ImplicitWiz> wiz(new ImplicitWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, expr, dimensions));
+      wxWindowPtr<ImplicitWiz> wiz(new ImplicitWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), expr, dimensions));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK)
@@ -947,7 +947,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == EventIDs::menu_draw_parametric){
-      wxWindowPtr<ParametricWiz> wiz(new ParametricWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, dimensions));
+      wxWindowPtr<ParametricWiz> wiz(new ParametricWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), dimensions));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK)
@@ -956,7 +956,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == EventIDs::menu_draw_points){
-      wxWindowPtr<WizPoints> wiz(new WizPoints(&m_wxMaxima, &m_wxMaxima.m_configuration, dimensions, expr));
+      wxWindowPtr<WizPoints> wiz(new WizPoints(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), dimensions, expr));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK)
@@ -968,7 +968,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
       wxWindowPtr<Gen2Wiz> wiz(new Gen2Wiz(
                                            _("x direction [in multiples of the tick frequency]"),
                                            _("y direction [in multiples of the tick frequency]"), "1", "1",
-                                           &m_wxMaxima.m_configuration, &m_wxMaxima, -1, _("Set the grid density.")));
+                                           &m_wxMaxima.GetConfiguration(), &m_wxMaxima, -1, _("Set the grid density.")));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -980,7 +980,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == EventIDs::menu_draw_axis){
-      wxWindowPtr<AxisWiz> wiz(new AxisWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, dimensions));
+      wxWindowPtr<AxisWiz> wiz(new AxisWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), dimensions));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK) {
@@ -990,7 +990,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == EventIDs::menu_draw_contour){
-      wxWindowPtr<WizContour> wiz(new WizContour(&m_wxMaxima, &m_wxMaxima.m_configuration));
+      wxWindowPtr<WizContour> wiz(new WizContour(&m_wxMaxima, &m_wxMaxima.GetConfiguration()));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
         if (retcode == wxID_OK)
@@ -999,7 +999,7 @@ void MaximaCommandMenus::DrawMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == EventIDs::menu_draw_accuracy){
-      wxWindowPtr<WizDrawAccuracy> wiz(new WizDrawAccuracy(&m_wxMaxima, &m_wxMaxima.m_configuration, dimensions));
+      wxWindowPtr<WizDrawAccuracy> wiz(new WizDrawAccuracy(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), dimensions));
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz, dimensions](int retcode) {
         if (retcode == wxID_OK)
@@ -1015,7 +1015,7 @@ void MaximaCommandMenus::HelpMenu(wxCommandEvent &event) {
   wxString expr = m_wxMaxima.GetDefaultEntry();
 
   if(event.GetId() == EventIDs::menu_goto_url){
-      wxWindowPtr<GenWiz> wiz(new GenWiz(&m_wxMaxima, &m_wxMaxima.m_configuration, m_wxMaxima.GetWorksheet()->GetMaximaManual(),
+      wxWindowPtr<GenWiz> wiz(new GenWiz(&m_wxMaxima, &m_wxMaxima.GetConfiguration(), m_wxMaxima.GetWorksheet()->GetMaximaManual(),
                                          _("Go to URL"), wxEmptyString, wxEmptyString, wxEmptyString,
                                          _("URL"), wxEmptyString, wxEmptyString));
       // wiz->Centre(wxBOTH);
@@ -1029,7 +1029,7 @@ void MaximaCommandMenus::HelpMenu(wxCommandEvent &event) {
 #endif
     }
   else if(event.GetId() == wxID_ABOUT){
-    AboutDialog aboutdlg(&m_wxMaxima, &m_wxMaxima.m_configuration);
+    AboutDialog aboutdlg(&m_wxMaxima, &m_wxMaxima.GetConfiguration());
     }
   else if(event.GetId() == EventIDs::menu_license){
       LicenseDialog *dlg = new LicenseDialog(&m_wxMaxima);
@@ -1066,15 +1066,15 @@ void MaximaCommandMenus::HelpMenu(wxCommandEvent &event) {
                _("Show all commands similar to:"), wxS("%"), wxEmptyString);
   }
   else if(event.GetId() == EventIDs::menu_wxmaxima_uses_help_browser){
-    m_wxMaxima.m_configuration.InternalHelpBrowser(false);
+    m_wxMaxima.GetConfiguration().InternalHelpBrowser(false);
   }
   else if(event.GetId() == EventIDs::menu_wxmaxima_uses_help_sidebar){
-    m_wxMaxima.m_configuration.InternalHelpBrowser(true);
+    m_wxMaxima.GetConfiguration().InternalHelpBrowser(true);
   }
   else if(event.GetId() == EventIDs::menu_maxima_help_in_console){
-    m_wxMaxima.m_configuration.MaximaHelpInConsole(event.IsChecked());
+    m_wxMaxima.GetConfiguration().MaximaHelpInConsole(event.IsChecked());
     m_wxMaxima.MenuCommand(wxS("output_format_for_help:'") +
-                           m_wxMaxima.m_configuration.MaximaHelpFormatName() +
+                           m_wxMaxima.GetConfiguration().MaximaHelpFormatName() +
                            wxS("$"));
   }
 
@@ -1140,22 +1140,14 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
 
   bool forceSave = false;
 
-  if((event.GetId() == wxID_EXIT) || (event.GetId() == wxID_CLOSE)) {
+  if(event.GetId() == wxID_EXIT) {
     m_wxMaxima.CallAfter([this]{m_wxMaxima.Close();});
   }
+  else if(event.GetId() == wxID_CLOSE) {
+    // Closes the worksheet in front; the window, too, if it was the only one.
+    m_wxMaxima.CallAfter([this]{m_wxMaxima.CloseTab(m_wxMaxima.FrontSession());});
+  }
   else if(event.GetId() == wxID_OPEN) {
-    if (m_wxMaxima.SaveNecessary()) {
-      int close = m_wxMaxima.SaveDocumentP();
-
-      if (close == wxID_CANCEL)
-        return;
-
-      if (close == wxID_YES) {
-        if (!m_wxMaxima.m_fileIO.SaveFile())
-          return;
-      }
-    }
-
     wxString file =
       wxFileSelector(_("Open"), m_wxMaxima.m_lastPath, wxEmptyString, wxEmptyString,
                      _("All openable types (*.wxm, *.wxmx, *.mac, *.out, "
@@ -1166,23 +1158,10 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
                        "xml from broken .wxmx (*.xml)|*.xml"),
                      wxFD_OPEN);
 
-    if (!file.empty()) {
-      // On the mac the "File/New" menu item by default opens a new window instead of
-      // reusing the old one.
-#ifdef __WXOSX__
-      if (m_wxMaxima.GetWorksheet()->IsEmpty())
-        m_wxMaxima.m_fileIO.OpenFile(file, wxEmptyString);
-      else
-        // NewWindow is static; call it as MyApp::NewWindow (as wxMaxima.cpp
-        // does). wxGetApp() is only declared by the wxDECLARE_APP(MyApp) in
-        // wxMaxima.cpp, so it is not visible here - and this __WXOSX__-only
-        // branch is not compiled by the non-mac CI, so the break surfaced only
-        // on macOS.
-        MyApp::NewWindow(file);
-#else
-      m_wxMaxima.m_fileIO.OpenFile(file, wxEmptyString);
-#endif
-    }
+    // Into the worksheet in front if that is still empty, else into a tab
+    // of its own (GH #2883): nothing open needs to be saved or closed first.
+    if (!file.empty())
+      m_wxMaxima.OpenInTab(file);
   }
   else if(event.GetId() == wxID_SAVEAS) {
     forceSave = true;
@@ -1207,7 +1186,7 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
       wxArrayString paths;
       fileDialog.GetPaths(paths);
       if (paths.size() == 2 || paths.size() == 3) {
-        DiffFrame *diffFrame = new DiffFrame(&m_wxMaxima, paths, &m_wxMaxima.m_configuration);
+        DiffFrame *diffFrame = new DiffFrame(&m_wxMaxima, paths, &m_wxMaxima.GetConfiguration());
         diffFrame->Show();
       } else {
         wxLogError(_("Please select exactly 2 or 3 files."));
@@ -1372,7 +1351,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
   GroupType type = GC_TYPE_CODE;
   bool output = false;
   if(event.GetId() == EventIDs::popid_never_autoanswer){
-    m_wxMaxima.m_configuration.OfferKnownAnswers(!m_wxMaxima.m_configuration.OfferKnownAnswers());
+    m_wxMaxima.GetConfiguration().OfferKnownAnswers(!m_wxMaxima.GetConfiguration().OfferKnownAnswers());
     return;
   }
   else if(event.GetId() == EventIDs::popid_forget_answers){
@@ -1536,7 +1515,7 @@ void MaximaCommandMenus::OnInsertMenu(wxCommandEvent &event) {
           (event.GetId() == EventIDs::menu_format_pagebreak)) {
     // InsertGroupCells schedules a recalculation targeted at the new cell.
     m_wxMaxima.GetWorksheet()->InsertGroupCells(
-                                  std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_PAGEBREAK),
+                                  std::make_unique<GroupCell>(&m_wxMaxima.GetConfiguration(), GC_TYPE_PAGEBREAK),
                                   m_wxMaxima.GetWorksheet()->GetHCaret());
     return;}
   else if(event.GetId() == EventIDs::menu_insert_attachment) {
@@ -1647,45 +1626,45 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
   wxString expr = m_wxMaxima.GetDefaultEntry();
   if(((event.GetId()) >= EventIDs::popid_labelwidth1) &&
      ((event.GetId()) < EventIDs::popid_labelwidth1 + LABELWIDTH_MAX - LABELWIDTH_MIN)) {
-    m_wxMaxima.m_configuration.LabelWidth(EventIDs::popid_labelwidth1 + 1 - event.GetId());
+    m_wxMaxima.GetConfiguration().LabelWidth(EventIDs::popid_labelwidth1 + 1 - event.GetId());
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if((event.GetId()) == EventIDs::popid_digits_20) {
-    m_wxMaxima.m_configuration.SetDisplayedDigits(20);
-    m_wxMaxima.m_configuration.ShowAllDigits(false);
-    m_wxMaxima.m_configuration.LineBreaksInLongNums(false);
+    m_wxMaxima.GetConfiguration().SetDisplayedDigits(20);
+    m_wxMaxima.GetConfiguration().ShowAllDigits(false);
+    m_wxMaxima.GetConfiguration().LineBreaksInLongNums(false);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if((event.GetId()) == EventIDs::popid_digits_50) {
-    m_wxMaxima.m_configuration.SetDisplayedDigits(50);
-    m_wxMaxima.m_configuration.ShowAllDigits(false);
-    m_wxMaxima.m_configuration.LineBreaksInLongNums(false);
+    m_wxMaxima.GetConfiguration().SetDisplayedDigits(50);
+    m_wxMaxima.GetConfiguration().ShowAllDigits(false);
+    m_wxMaxima.GetConfiguration().LineBreaksInLongNums(false);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if((event.GetId()) == EventIDs::popid_digits_100) {
-    m_wxMaxima.m_configuration.SetDisplayedDigits(100);
-    m_wxMaxima.m_configuration.ShowAllDigits(false);
-    m_wxMaxima.m_configuration.LineBreaksInLongNums(false);
+    m_wxMaxima.GetConfiguration().SetDisplayedDigits(100);
+    m_wxMaxima.GetConfiguration().ShowAllDigits(false);
+    m_wxMaxima.GetConfiguration().LineBreaksInLongNums(false);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if((event.GetId()) == EventIDs::popid_digits_all) {
-    m_wxMaxima.m_configuration.ShowAllDigits(true);
-    m_wxMaxima.m_configuration.LineBreaksInLongNums(false);
+    m_wxMaxima.GetConfiguration().ShowAllDigits(true);
+    m_wxMaxima.GetConfiguration().LineBreaksInLongNums(false);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if((event.GetId()) == EventIDs::popid_digits_all_linebreak) {
-    m_wxMaxima.m_configuration.ShowAllDigits(true);
-    m_wxMaxima.m_configuration.LineBreaksInLongNums(true);
+    m_wxMaxima.GetConfiguration().ShowAllDigits(true);
+    m_wxMaxima.GetConfiguration().LineBreaksInLongNums(true);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_inputlabels_hide) {
-    m_wxMaxima.m_configuration.ShowInputLabels(!m_wxMaxima.m_configuration.ShowInputLabels());
+    m_wxMaxima.GetConfiguration().ShowInputLabels(!m_wxMaxima.GetConfiguration().ShowInputLabels());
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
@@ -1704,22 +1683,22 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     }
   }
   else if(event.GetId() == EventIDs::popid_labels_autogenerated) {
-    m_wxMaxima.m_configuration.SetLabelChoice(Configuration::labels_automatic);
+    m_wxMaxima.GetConfiguration().SetLabelChoice(Configuration::labels_automatic);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_labels_user) {
-    m_wxMaxima.m_configuration.SetLabelChoice(Configuration::labels_prefer_user);
+    m_wxMaxima.GetConfiguration().SetLabelChoice(Configuration::labels_prefer_user);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_labels_useronly) {
-    m_wxMaxima.m_configuration.SetLabelChoice(Configuration::labels_useronly);
+    m_wxMaxima.GetConfiguration().SetLabelChoice(Configuration::labels_useronly);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_labels_disable) {
-    m_wxMaxima.m_configuration.SetLabelChoice(Configuration::labels_none);
+    m_wxMaxima.GetConfiguration().SetLabelChoice(Configuration::labels_none);
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
@@ -1864,15 +1843,15 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     wxConfigBase *config = wxConfig::Get();
     // Write the changes in the configuration to the disk.
     config->Flush(true);
-    ConfigDialogue *configW = new ConfigDialogue(&m_wxMaxima, &m_wxMaxima.m_configuration);
+    ConfigDialogue *configW = new ConfigDialogue(&m_wxMaxima, &m_wxMaxima.GetConfiguration());
     configW->Centre(wxBOTH);
     auto result = configW->ShowModal();
     if (result == wxID_OK) {
       configW->WriteSettings();
       // Refresh the display as the settings that affect it might have changed.
       const wxm::PageSettings pageSettingsBefore =
-        m_wxMaxima.m_configuration.PageSettingsInUse();
-      m_wxMaxima.m_configuration.ReadConfig();
+        m_wxMaxima.GetConfiguration().PageSettingsInUse();
+      m_wxMaxima.GetConfiguration().ReadConfig();
       // The document's own page settings aren't part of the configuration
       // ReadConfig() reads; they are saved in the document.
       if (configW->EditsDocumentPageSettings())
@@ -2000,10 +1979,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     }
   }
   else if(event.GetId() == EventIDs::menu_print_cellbrackets) {
-    m_wxMaxima.m_configuration.PrintBrackets(!m_wxMaxima.m_configuration.PrintBrackets());
+    m_wxMaxima.GetConfiguration().PrintBrackets(!m_wxMaxima.GetConfiguration().PrintBrackets());
   }
   else if(event.GetId() == EventIDs::menu_show_cellbrackets) {
-    m_wxMaxima.m_configuration.ShowBrackets(!m_wxMaxima.m_configuration.ShowBrackets());
+    m_wxMaxima.GetConfiguration().ShowBrackets(!m_wxMaxima.GetConfiguration().ShowBrackets());
     m_wxMaxima.GetWorksheet()->RequestRedraw();
   }
   else if(event.GetId() == EventIDs::popid_delete) {
@@ -2015,10 +1994,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     }
   }
   else if(event.GetId() == wxID_ZOOM_IN) {
-    m_wxMaxima.GetWorksheet()->SetZoomFactor(m_wxMaxima.m_configuration.GetZoomFactor() + 0.1);
+    m_wxMaxima.GetWorksheet()->SetZoomFactor(m_wxMaxima.GetConfiguration().GetZoomFactor() + 0.1);
   }
   else if(event.GetId() == wxID_ZOOM_OUT) {
-    m_wxMaxima.GetWorksheet()->SetZoomFactor(m_wxMaxima.m_configuration.GetZoomFactor() - 0.1);
+    m_wxMaxima.GetWorksheet()->SetZoomFactor(m_wxMaxima.GetConfiguration().GetZoomFactor() - 0.1);
   }
   else if(event.GetId() == EventIDs::menu_zoom_80) {
     m_wxMaxima.GetWorksheet()->SetZoomFactor(0.8);
@@ -2111,7 +2090,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     wxConfig::Get()->Write(wxS("pageView"), pageView);
   }
   else if(event.GetId() == EventIDs::menu_page_settings) {
-    Configuration &configuration = m_wxMaxima.m_configuration;
+    Configuration &configuration = m_wxMaxima.GetConfiguration();
     PageSettingsDialog dialog(&m_wxMaxima, configuration.DocumentPageSettings(),
                               configuration.DefaultPageSettings());
     if (dialog.ShowModal() == wxID_OK)
@@ -2125,7 +2104,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
   }
 
   else if(event.GetId() == ToolBar::tb_hideCode) {
-    m_wxMaxima.m_configuration.ShowCodeCells(!m_wxMaxima.m_configuration.ShowCodeCells());
+    m_wxMaxima.GetConfiguration().ShowCodeCells(!m_wxMaxima.GetConfiguration().ShowCodeCells());
     m_wxMaxima.GetWorksheet()->CodeCellVisibilityChanged();
   }
   else if(event.GetId() == EventIDs::menu_remove_output) {
@@ -2136,7 +2115,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == wxID_FIND) {
     wxLogMessage(_("A Ctrl-F event"));
-    if (m_wxMaxima.m_configuration.FindDialogDockable()) {
+    if (m_wxMaxima.GetConfiguration().FindDialogDockable()) {
       // Dockable sidebar (GH #2249): the pane already exists (created once
       // at startup, see wxMaximaFrame's ctor) -- ShowPane() un-minimizes/
       // un-docks-hidden it exactly the same generic way it does for every
@@ -2206,8 +2185,8 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
       toolTip = cell->GetGroup()->GetLocalToolTip();
     if (toolTip.IsEmpty())
       return;
-    bool suppress = m_wxMaxima.m_configuration.HideMarkerForThisMessage(toolTip);
-    m_wxMaxima.m_configuration.HideMarkerForThisMessage(toolTip, !suppress);
+    bool suppress = m_wxMaxima.GetConfiguration().HideMarkerForThisMessage(toolTip);
+    m_wxMaxima.GetConfiguration().HideMarkerForThisMessage(toolTip, !suppress);
     m_wxMaxima.GetWorksheet()->OutputChanged();
   }
   else if(event.GetId() == EventIDs::popid_hide_tooltipMarker) {
@@ -2422,19 +2401,19 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       }
   }
   else if(event.GetId() == EventIDs::popid_ToggleTOCshowsSectionNumbers){
-      m_wxMaxima.m_configuration.TocShowsSectionNumbers(true);
+      m_wxMaxima.GetConfiguration().TocShowsSectionNumbers(true);
       m_wxMaxima.GetWorksheet()->UpdateTableOfContents();
   }
   else if(event.GetId() == EventIDs::popid_TOCindentation){
-      m_wxMaxima.m_configuration.TocShowsSectionNumbers(false);
+      m_wxMaxima.GetConfiguration().TocShowsSectionNumbers(false);
       m_wxMaxima.GetWorksheet()->UpdateTableOfContents();
   }
   else if((event.GetId() >= EventIDs::popid_tocLevel1) && (event.GetId() < EventIDs::popid_tocLevel1 + EventIDs::NumberOfTocLevels - 1)) {
-    m_wxMaxima.m_configuration.TocDepth(event.GetId() - EventIDs::popid_tocLevel1 + 1 );
+    m_wxMaxima.GetConfiguration().TocDepth(event.GetId() - EventIDs::popid_tocLevel1 + 1 );
     m_wxMaxima.GetWorksheet()->UpdateTableOfContents();
   }
   else if(event.GetId() == EventIDs::popid_tocLevel1 + EventIDs::NumberOfTocLevels -1){
-      m_wxMaxima.m_configuration.TocDepth(255);
+      m_wxMaxima.GetConfiguration().TocDepth(255);
       m_wxMaxima.GetWorksheet()->UpdateTableOfContents();
   }
   else if(event.GetId() == EventIDs::popid_tocdnd){
@@ -2489,7 +2468,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
-    if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
+    if (m_wxMaxima.GetConfiguration().RestartOnReEvaluation())
       Session().m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddDocumentTillHereToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
@@ -2594,7 +2573,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
     m_wxMaxima.MenuCommand(wxS("factor(") + selection + wxS(");"));
   }
   else if(event.GetId() == EventIDs::popid_integrate){
-      wxWindowPtr<IntegrateWiz> wiz(new IntegrateWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Integrate")));
+      wxWindowPtr<IntegrateWiz> wiz(new IntegrateWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Integrate")));
       wiz->SetValue(selection);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -2605,7 +2584,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       });
     }
   else if(event.GetId() == EventIDs::popid_plot2d){
-      wxWindowPtr<Plot2DWiz> wiz(new Plot2DWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Plot 2D")));
+      wxWindowPtr<Plot2DWiz> wiz(new Plot2DWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Plot 2D")));
       wiz->SetValue(selection);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -2616,7 +2595,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       });
     }
   else if(event.GetId() == EventIDs::popid_plot3d){
-      wxWindowPtr<Plot3DWiz> wiz(new Plot3DWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Plot 3D")));
+      wxWindowPtr<Plot3DWiz> wiz(new Plot3DWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Plot 3D")));
       wiz->SetValue(selection);
       // wiz->Centre(wxBOTH);
       wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -3586,7 +3565,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
-    if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
+    if (m_wxMaxima.GetConfiguration().RestartOnReEvaluation())
       Session().m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddDocumentToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
@@ -3598,7 +3577,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
-    if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
+    if (m_wxMaxima.GetConfiguration().RestartOnReEvaluation())
       Session().m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddEntireDocumentToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
@@ -3610,7 +3589,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
     m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
     m_wxMaxima.GetWorksheet()->ResetInputPrompts();
     m_wxMaxima.EvaluationQueueLength(0);
-    if (m_wxMaxima.m_configuration.RestartOnReEvaluation())
+    if (m_wxMaxima.GetConfiguration().RestartOnReEvaluation())
       Session().m_processManager->StartMaxima();
     m_wxMaxima.GetWorksheet()->AddDocumentTillHereToEvaluationQueue();
     // Inform the user about the length of the evaluation queue.
@@ -3633,7 +3612,7 @@ void MaximaCommandMenus::MaximaMenu(wxCommandEvent &event) {
                wxEmptyString);
   }
   else if(event.GetId() == EventIDs::button_subst) {
-    wxWindowPtr<SubstituteWiz> wiz(new SubstituteWiz(&m_wxMaxima, -1, &m_wxMaxima.m_configuration, _("Substitute")));
+    wxWindowPtr<SubstituteWiz> wiz(new SubstituteWiz(&m_wxMaxima, -1, &m_wxMaxima.GetConfiguration(), _("Substitute")));
     wiz->SetValue(expr);
     // wiz->Centre(wxBOTH);
     wiz->ShowWindowModalThenDo([this, wiz](int retcode) {
@@ -3679,7 +3658,7 @@ void MaximaCommandMenus::PrintMenu(wxCommandEvent &event) {
     // pages for that paper.
     wxPrintData printData =
       m_wxMaxima.m_printData ? *m_wxMaxima.m_printData : wxPrintData();
-    const wxm::PageSettings page = m_wxMaxima.m_configuration.PageSettingsInUse();
+    const wxm::PageSettings page = m_wxMaxima.GetConfiguration().PageSettingsInUse();
     printData.SetPaperId(page.paper);
     printData.SetOrientation(page.orientation);
     printDialogData.SetPrintData(printData);

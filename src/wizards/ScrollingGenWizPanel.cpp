@@ -26,7 +26,7 @@
 #include "FloatingPaneHeight.h"
 
 ScrollingGenWizPanel::ScrollingGenWizPanel(
-                                           wxWindow *parent, Configuration *cfg, MaximaManual *manual,
+                                           wxWindow *parent, wxm::CurrentTarget<Configuration> cfg, wxm::CurrentTarget<MaximaManual> manual,
                                            const wxString &description, const wxString &description_tooltip,
                                            const wxString &commandRule, const wxString &label1, const wxString &defaultval1,
                                            const wxString &tooltip1, const wxString &label2, const wxString &defaultval2, const wxString &tooltip2,

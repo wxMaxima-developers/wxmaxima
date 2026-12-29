@@ -1080,12 +1080,19 @@ bool MyApp::OnInit() {
     }
   }
 
-  // Every file gets a window and a Maxima of its own, so a file that would
+  // Every file gets a tab (or a window) and a Maxima of its own, so a file that would
   // only produce an error message is dropped before that is started.
   if (!filesToOpen.empty()) {
     const std::vector<wxString> openable = OpenableFiles(filesToOpen);
-    for (const auto &fileToOpen : openable)
-      NewWindow(fileToOpen, evalOnStartup, exitAfterEval);
+    // Several files the user is going to work with: one window, a tab each
+    // (GH #2883). A batch or export run still processes each file in a window
+    // of its own, as each has a Maxima and an exit status of its own.
+    if ((openable.size() > 1) && !evalOnStartup && !exitAfterEval &&
+        cmdLine.exports.empty())
+      NewWindowWithTabs(openable);
+    else
+      for (const auto &fileToOpen : openable)
+        NewWindow(fileToOpen, evalOnStartup, exitAfterEval);
     // Nothing the user asked for can be opened: they have been told, and an
     // empty window isn't what they wanted. A batch or export run reports it
     // the way it reports a file that doesn't exist.
@@ -1168,6 +1175,18 @@ void MyApp::NewWindow(const wxString &file, bool evalOnStartup,
   else
     frame->Show(true);
   wxm::startup::Mark(wxS("main window shown"));
+  frame->ShowTip(false);
+}
+
+void MyApp::NewWindowWithTabs(const std::vector<wxString> &files) {
+  wxMaxima *frame = new wxMaxima(nullptr, wxID_ANY, _("wxMaxima"), wxEmptyString,
+                                 wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                                 false);
+  wxm::startup::Mark(wxS("main window constructed"));
+  frame->Show(true);
+  wxm::startup::Mark(wxS("main window shown"));
+  // Once the event loop runs, as a single file is opened from the idle loop.
+  frame->CallAfter([frame, files] {frame->OpenFilesInTabs(files);});
   frame->ShowTip(false);
 }
 

@@ -23,6 +23,7 @@
 #define AICHATSIDEBAR_H
 
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include "ai/AiProvider.h"
 #include "mcp/McpTools.h"
 #include <wx/wx.h>
@@ -63,7 +64,7 @@ public:
   //! in sync with, or nullptr to skip that entirely -- see UpdateAiStatusIcon().
   //! \param monitor The AI connection monitor sidebar to mirror raw
   //! request/response traffic into, or nullptr to skip that.
-  AiChatSidebar(wxWindow *parent, Configuration *configuration,
+  AiChatSidebar(wxWindow *parent, wxm::CurrentTarget<Configuration> configuration,
                wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane,
                StatusBar *statusBar = nullptr, AiConnectionMonitor *monitor = nullptr,
                wxWindowID id = wxID_ANY);
@@ -132,7 +133,7 @@ private:
   //! "Waiting for X..." forever.
   void OnLongWaitTimer(wxTimerEvent &event);
 
-  Configuration *m_configuration;
+  wxm::CurrentTarget<Configuration> m_configuration;
   McpTools m_tools;
   std::shared_ptr<AiProvider> m_provider;
   std::vector<AiChatMessage> m_history;

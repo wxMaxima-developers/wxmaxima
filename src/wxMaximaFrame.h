@@ -43,6 +43,7 @@
 #include <wx/bmpbuttn.h>
 #include <wx/arrstr.h>
 #include <wx/aui/aui.h>
+#include <wx/aui/auibook.h>
 #include <wx/notifmsg.h>
 #include <wx/wrapsizer.h>
 #include "sidebars/TableOfContents.h"
@@ -180,8 +181,12 @@ public:
     { m_history->AddToHistory(cmd); }
   //! SessionWindow: the frame itself
   wxWindow *AsWindow() override {return this;}
-  //! SessionWindow: closes the frame
-  void CloseWindow() override {Close();}
+  /*! SessionWindow: closes the worksheet, or the window if it is the only one
+
+    Deferred to the event loop: it is asked from inside the session's own
+    handling of what Maxima sent, which must not be destroyed under it.
+  */
+  void CloseWindow() override;
   //! SessionWindow: Maxima > Interrupt
   void EnableInterrupt(bool enable) override;
   //! SessionWindow: menu items that mirror a Maxima variable
@@ -271,14 +276,17 @@ public:
   //! Set the status to "Exporting has failed"
   void StatusExportFailed();
 
-  Configuration &GetConfiguration() {return m_configuration;}
+  //! The settings of the session acting now (WorksheetSession::GetConfiguration())
+  Configuration &GetConfiguration() {return m_session->GetConfiguration();}
+  //! The settings of the session acting now (WorksheetSession::GetConfiguration())
+  const Configuration &GetConfiguration() const {return m_session->GetConfiguration();}
 
   //! Starts/stops the MCP server (src/mcp/McpServer.h) to match the current
   //! configuration. Call after the Options dialog closes, in case
   //! McpServerEnabled()/McpServerPort() changed.
   void ReconcileMcpServer() {
     if (m_mcpServer)
-      m_mcpServer->ReconcileWithConfig(m_configuration);
+      m_mcpServer->ReconcileWithConfig(GetConfiguration());
   }
 
   /*! Gives the menu entries the keyboard shortcuts the user chose (GH #490).
@@ -423,35 +431,113 @@ public:
     false for a name no pane is registered under.
   */
   bool McpSetSidebarVisible(const wxString &name, bool show);
-protected:
-  Worksheet *GetWorksheet() const {return m_worksheet;}
-  //! The session of this window's worksheet (GH #2883, see WorksheetSession)
-  WorksheetSession &Session() {return *m_session;}
-  //! The session of this window's worksheet (GH #2883, see WorksheetSession)
-  const WorksheetSession &Session() const {return *m_session;}
-  /*! The session of the worksheet the user is looking at
+public:
+  /*! Makes another session act for as long as it exists (GH #2883)
 
-    What a command meant for "this worksheet" (Interrupt, Evaluate, ...)
-    has to act on. Today a window has exactly one worksheet, so this is
-    Session(); once a window can hold several (tabs, GH #2883) it is the
-    one in front, while Session() call sites still name a session of their
-    own. Look it up when the command arrives, never keep the result.
+    A window holds a session per worksheet (one tab each). Most of the
+    window's code works on "the session" (Session(), GetWorksheet(),
+    GetConfiguration()), which is the one in front -- except while the
+    window handles something a session in the background asked for: then
+    that session acts. Everything a session reaches the window through
+    (its SessionWindow, its timers) opens one of these first.
+
+    Scopes nest; each restores what acted before it.
+  */
+  class SessionScope
+  {
+  public:
+    SessionScope(wxMaximaFrame &frame, WorksheetSession &session)
+      : m_frame(frame), m_previous(frame.m_session)
+      { frame.m_session = &session; }
+    ~SessionScope() { m_frame.m_session = m_previous; }
+    SessionScope(const SessionScope &) = delete;
+    SessionScope &operator=(const SessionScope &) = delete;
+  private:
+    wxMaximaFrame &m_frame;
+    WorksheetSession *m_previous;
+  };
+  //! The number of worksheets (tabs) this window holds
+  std::size_t SessionCount() const {return m_tabs.size();}
+  //! Is this the session of the worksheet the user is looking at?
+  bool IsFrontSession(const WorksheetSession &session) const
+    {return &session == m_frontSession;}
+  //! The session of the worksheet the user is looking at
+  WorksheetSession &FrontSession() {return *m_frontSession;}
+protected:
+  //! The worksheet of the session acting now, see SessionScope
+  Worksheet *GetWorksheet() const {return m_session ? m_session->GetWorksheet() : nullptr;}
+  //! The session acting now: the one in front, or the one a SessionScope names
+  WorksheetSession &Session() {return *m_session;}
+  //! The session acting now: the one in front, or the one a SessionScope names
+  const WorksheetSession &Session() const {return *m_session;}
+  /*! The session a command meant for "this worksheet" acts on
+
+    Outside a SessionScope that is the worksheet in front, which is what a
+    menu command (Interrupt, Evaluate, ...) means. Look it up when the
+    command arrives, never keep the result.
   */
   WorksheetSession &CurrentSession() {return *m_session;}
-  /*! The worksheet of CurrentSession(), or nullptr.
+  /*! The worksheet in front, or nullptr.
 
     What the sidebars act on: each gets a wxm::CurrentTarget built from
     this, so that it follows the worksheet in front instead of keeping the
     one it was built with (GH #2883, step 5). nullptr once the window is
     being destroyed, as children can outlive the session by a little.
   */
-  Worksheet *CurrentWorksheet() {return m_session ? m_session->GetWorksheet() : nullptr;}
+  Worksheet *CurrentWorksheet() {return m_frontSession ? m_frontSession->GetWorksheet() : nullptr;}
+  //! The settings of the worksheet in front, for the sidebars
+  Configuration *CurrentConfiguration()
+    {return m_frontSession ? &m_frontSession->GetConfiguration() : nullptr;}
   //! CurrentWorksheet() as a target for a sidebar
   wxm::CurrentTarget<Worksheet> CurrentWorksheetTarget()
     {return wxm::CurrentTarget<Worksheet>([this] {return CurrentWorksheet();});}
+  //! CurrentConfiguration() as a target for a sidebar
+  wxm::CurrentTarget<Configuration> CurrentConfigurationTarget()
+    {return wxm::CurrentTarget<Configuration>([this] {return CurrentConfiguration();});}
+  //! The Maxima manual of the worksheet in front, as a target for a sidebar
+  wxm::CurrentTarget<MaximaManual> CurrentManualTarget()
+    {return wxm::CurrentTarget<MaximaManual>([this]() -> MaximaManual * {
+        Worksheet *worksheet = CurrentWorksheet();
+        return worksheet ? worksheet->GetMaximaManual() : nullptr;});}
   //! CurrentWorksheet() as a target for the sidebars that only send it events
   wxm::CurrentTarget<wxWindow> CurrentWindowTarget()
     {return wxm::CurrentTarget<wxWindow>([this]() -> wxWindow * {return CurrentWorksheet();});}
+  /*! Adds a worksheet, with a session of its own, as a new tab
+
+    The new session is not in front yet and has no helpers: see
+    wxMaxima::NewTab(), which does the rest.
+  */
+  WorksheetSession &AddSession();
+  /*! Removes a session's tab and destroys its worksheet and the session
+
+    Its Maxima and gnuplot must already be gone. Never call it from inside
+    that session's own call stack.
+  */
+  void RemoveSession(WorksheetSession &session);
+  //! Brings a session's tab to the front
+  void SelectSession(WorksheetSession &session);
+  //! The notebook page index of a session's worksheet, or wxNOT_FOUND
+  int PageOf(const WorksheetSession &session) const;
+  //! The session whose worksheet is on a notebook page
+  WorksheetSession *SessionOnPage(int page);
+  //! Every session, in tab order
+  std::vector<WorksheetSession *> Sessions();
+  //! Sets the label of the acting session's tab
+  void SetTabLabel(const wxString &label);
+  /*! Called after another tab came to the front
+
+    Makes the window (status bar, menus, title, sidebars) show the new
+    front session's state. wxMaxima adds what only it knows.
+  */
+  virtual void FrontSessionChanged();
+  //! Shows the tab bar only while there is more than one tab
+  void UpdateTabBarVisibility();
+  /*! Closes a tab, after asking whether to save its worksheet
+
+    \return false if the user cancelled. Closing the last tab closes the
+    window. wxMaxima adds the asking and stopping the tab's Maxima.
+  */
+  virtual bool CloseTab(WorksheetSession &session) {RemoveSession(session); return true;}
 private:
   //! The names our dockable sidebars are identified with in the config
   std::unordered_map<int, wxString> m_sidebarNames;
@@ -535,23 +621,37 @@ protected:
 protected:
   //! The manager for dynamic screen layouts
   wxAuiManager m_manager;
-  /*! The state that belongs to the worksheet, not to the window (GH #2883)
+  /*! One tab: a worksheet's session and what it reaches the window through
 
-    One per window for now; see WorksheetSession. Declared before
-    m_worksheet so that it already exists while the worksheet is built.
+    The proxy is declared first, so that it outlives the session using it.
   */
-  std::unique_ptr<WorksheetSession> m_session = std::make_unique<WorksheetSession>();
-  /*! The settings: the session's (WorksheetSession::GetConfiguration())
+  struct SessionTab
+  {
+    std::unique_ptr<SessionWindow> window;
+    std::unique_ptr<WorksheetSession> session;
+  };
+  /*! The state that belongs to each worksheet, not to the window (GH #2883)
 
-    The window has no settings of its own: every worksheet keeps the
-    configuration its cells were laid out with, see WorksheetSession. This
-    reference stays the name the frame's code has always used for it.
+    One per tab, see WorksheetSession. The first exists before anything
+    else, so that the window's constructor has a session to work on.
   */
-  Configuration &m_configuration = m_session->GetConfiguration();
-  //! The worksheet itself
-  Worksheet * const m_worksheet = nullptr;
+  std::vector<SessionTab> m_tabs = MakeFirstTab();
+  //! The session acting now, see SessionScope
+  WorksheetSession *m_session = m_tabs.front().session.get();
+  //! The session of the tab in front
+  WorksheetSession *m_frontSession = m_session;
+  //! The notebook holding the worksheets, one per tab
+  wxAuiNotebook *m_notebook = nullptr;
   //! The history pane
   History * const m_history = nullptr;
+private:
+  //! The first tab's session; its window proxy is made by the constructor
+  static std::vector<SessionTab> MakeFirstTab();
+  //! Builds a worksheet for a session, on a new notebook page
+  void AddWorksheetPage(WorksheetSession &session);
+  //! The notebook's tab came to the front
+  void OnNotebookPageChanged(wxAuiNotebookEvent &event);
+protected:
   //! A XmlInspector-like xml monitor
   XmlInspector *m_xmlInspector = nullptr;
   //! The panel showing performance statistics

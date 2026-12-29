@@ -125,7 +125,7 @@ const std::vector<CharButton::Definition> &SymbolsSidebar::BuiltInDefinitions() 
 }
 
 SymbolsSidebar::SymbolsSidebar(wxWindow *parent,
-                                        Configuration *configuration,
+                                        wxm::CurrentTarget<Configuration> configuration,
                                         wxm::CurrentTarget<wxWindow> worksheet, int ID)
   : wxScrolled<wxPanel>(parent, ID), m_configuration(configuration),
     m_worksheet(std::move(worksheet)) {
