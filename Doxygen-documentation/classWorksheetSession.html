@@ -103,6 +103,13 @@ Public Member Functions</h2></td></tr>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorksheet</b> (<a class="el" href="classWorksheet.html">Worksheet</a> *worksheet)</td></tr>
 <tr class="memdesc:a1de027e099f486701b9e837bbc2623e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which worksheet it runs. Called by the window. <br /></td></tr>
 <tr class="separator:a1de027e099f486701b9e837bbc2623e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSessionWindow.html">SessionWindow</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#ae7f143a442aac4b6ec7e9e17fe1de18b">Window</a> () const</td></tr>
+<tr class="memdesc:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The window this session is shown in, as far as the session may use it.  <br /></td></tr>
+<tr class="separator:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a53b87770deddc914037e9b400a0a37"><td class="memItemLeft" align="right" valign="top"><a id="a3a53b87770deddc914037e9b400a0a37" name="a3a53b87770deddc914037e9b400a0a37"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWindow</b> (<a class="el" href="classSessionWindow.html">SessionWindow</a> *window)</td></tr>
+<tr class="memdesc:a3a53b87770deddc914037e9b400a0a37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which window shows it. Called by the window. <br /></td></tr>
+<tr class="separator:a3a53b87770deddc914037e9b400a0a37"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -213,6 +220,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 
 <p>The worksheet this session runs. </p>
 <p>The window creates and lays out the worksheet (it is one of its child windows); the session only uses it. The helpers reach it here, rather than through the window, so that each finds its own worksheet once a window holds several (GH #2883). nullptr once the window has destroyed it. </p>
+
+</div>
+</div>
+<a id="ae7f143a442aac4b6ec7e9e17fe1de18b" name="ae7f143a442aac4b6ec7e9e17fe1de18b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7f143a442aac4b6ec7e9e17fe1de18b">&#9670;&#160;</a></span>Window()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSessionWindow.html">SessionWindow</a> &amp; WorksheetSession::Window </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The window this session is shown in, as far as the session may use it. </p>
+<p>See <a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>. Set by the window when it creates the session. </p>
 
 </div>
 </div>
