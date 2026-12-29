@@ -183,7 +183,7 @@ void MaximaProcessManager::OnMaximaConnect() {
     return;
   }
 
-  m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::idle);
+  m_session.Window().NetworkStatus(StatusBar::idle);
   if(m_session.GetWorksheet())
     m_session.GetWorksheet()->QuestionAnswered();
 
@@ -234,8 +234,8 @@ bool MaximaProcessManager::StartServer() {
             (m_session.m_port < 65535) && (!m_session.m_server)));
 
   if (!m_session.m_server) {
-    m_wxMaxima.StatusText(_("Starting server failed"));
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::error);
+    m_session.Window().StatusText(_("Starting server failed"));
+    m_session.Window().NetworkStatus(StatusBar::error);
     // Deferred: StartServer runs inside StartMaxima, which can itself run
     // under a wxProcess-termination event (restart after a crash); no modal
     // dialogs inside event handlers.
@@ -257,7 +257,7 @@ bool MaximaProcessManager::StartServer() {
     m_session.m_server->Notify(true);
     m_session.m_server->SetNotify(wxSOCKET_CONNECTION_FLAG);
     m_session.m_server->SetTimeout(30);
-    m_wxMaxima.StatusText(_("Server started"));
+    m_session.Window().StatusText(_("Server started"));
     return true;
   }
 }
@@ -380,12 +380,12 @@ bool MaximaProcessManager::StartMaxima(bool force) {
           wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
           m_session.m_maximaProcess, env.get());
       if (m_session.m_pid <= 0) {
-        m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::process_wont_start);
-        m_wxMaxima.StatusText(_("Cannot start the maxima binary"));
+        m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::process_wont_start);
+        m_session.Window().StatusText(_("Cannot start the maxima binary"));
         m_session.m_maximaProcess = nullptr;
         m_session.m_maximaStdout = nullptr;
         m_session.m_maximaStderr = nullptr;
-        m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
+        m_session.Window().NetworkStatus(StatusBar::offline);
         // Deferred: StartMaxima can run under a wxProcess-termination event
         // (restart after a crash), and a modal dialog inside an event handler
         // pumps the event queue reentrantly. The stack-allocated dialog also
@@ -407,7 +407,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       m_session.m_maximaStdin = m_session.m_maximaProcess->GetOutputStream();
       m_session.m_inLDB = false;
       m_session.m_lastPrompt = wxS("(%i1) ");
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::wait_for_start);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::wait_for_start);
       // Warn the user (GH #1182) if the process we just spawned is still
       // alive but never connects back to us within a few seconds.
       //
@@ -425,7 +425,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       WorksheetSession *session = &m_session;
       m_wxMaxima.CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
     } else {
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
+      m_session.Window().NetworkStatus(StatusBar::offline);
       wxLogMessage(_("Cannot find a maxima binary and no binary chosen in the "
                      "config dialogue."));
       return false;
@@ -434,7 +434,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       m_session.GetWorksheet()->GetErrorList().Clear();
 
     // Initialize the performance counter.
-    m_wxMaxima.GetMaximaCPUPercentage();
+    m_session.Window().ResetMaximaCPUMeasurement();
   }
   return true;
 }
@@ -469,11 +469,11 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
       m_session.GetWorksheet()->SetWorkingGroup(nullptr);
       m_session.GetWorksheet()->GetEvaluationQueue().Clear();
     }
-  m_wxMaxima.EvaluationQueueLength(0);
+  m_session.Window().EvaluationQueueLength(0);
 
   // We start checking for Maximas output again as soon as we send some data to
   // the program.
-  m_wxMaxima.m_statusBar->SetMaximaCPUPercentage(0);
+  m_session.Window().MaximaCPUPercentage(0);
   m_session.m_CWD.Clear();
   m_wxMaxima.QuestionAnswered();
 
@@ -627,9 +627,9 @@ void MaximaProcessManager::OnMaximaClose(){
   if (m_session.m_inLDB)
     m_wxMaxima.QuestionAnswered();
   m_session.m_inLDB = false;
-  m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::offline);
+  m_session.Window().NetworkStatus(StatusBar::offline);
   if (!m_session.m_closing) {
-    m_wxMaxima.StatusText(_("Maxima process terminated unexpectedly."));
+    m_session.Window().StatusText(_("Maxima process terminated unexpectedly."));
 
     if (m_session.m_first) {
       // Deferred: we are inside a wxProcess-termination event handler; a
@@ -673,7 +673,7 @@ void MaximaProcessManager::OnMaximaClose(){
   //else
   //  StartMaxima(true);
 
-  m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::disconnected);
+  m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::disconnected);
   m_wxMaxima.UpdateToolBar();
   m_wxMaxima.UpdateMenus();
 }
@@ -849,7 +849,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     // anyway. But if we do it manually now, too, the probability that things
     // are presented to the user in chronological order increases a bit.
     m_session.m_responseReader->ReadStdErr();
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     if(m_session.m_first)
       m_session.m_responseReader->ReadFirstPrompt(event.GetString());
     else
@@ -866,12 +866,12 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     break;
   case Maxima::XML_PROMPT:
     m_session.m_responseReader->ReadStdErr();
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     m_session.m_responseReader->ReadPrompt(event.GetString());
     break;
   case Maxima::XML_SUPPRESSOUTPUT:
     m_session.m_responseReader->ReadStdErr();
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     m_session.m_responseReader->ReadSuppressedOutput(event.GetString());
     break;
   case Maxima::XML_WXXMLSYMBOLS:
@@ -879,7 +879,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadLoadSymbols(xmldoc);
     }
     break;
@@ -888,7 +888,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadVariables(xmldoc);
     }
     break;
@@ -897,7 +897,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadAddVariables(xmldoc);
     }
     break;
@@ -906,7 +906,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadStatusBar(xmldoc);
     }
     break;
@@ -915,7 +915,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadWorksheetExport(xmldoc);
     }
     break;
@@ -924,7 +924,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadManualTopicNames(xmldoc);
     }
     break;
@@ -933,12 +933,12 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       wxXmlDocument xmldoc;
       wxStringInputStream xmlStream(event.GetString());
       xmldoc.Load(xmlStream);
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+      m_session.Window().NetworkStatus(StatusBar::receive);
       m_session.m_responseReader->ReadMath(xmldoc);
     }
     break;
   case Maxima::XML_TOOLONGMATHS:
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     m_session.m_outputAppender->DoRawConsoleAppend(_("(Config tells to suppress the output of long cells)"),
                        MC_TYPE_WARNING);
     break;
@@ -946,11 +946,11 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     break;
   case Maxima::XML_ASCIIMATH:
     m_session.m_responseReader->ReadStdErr();
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     m_session.m_responseReader->ReadAsciiMath(event.GetString());
     break;
   case Maxima::XML_ASYNC_OUTPUT:
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     m_session.m_responseReader->ReadAsyncOutput(event.GetString());
     break;
   case Maxima::DATA_AVAILABLE:
@@ -963,10 +963,10 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
     break;
   case Maxima::READ_PENDING:
     m_session.m_responseReader->ReadStdErr();
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::receive);
+    m_session.Window().NetworkStatus(StatusBar::receive);
     break;
   case Maxima::WRITE_PENDING:
-    m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::transmit);
+    m_session.Window().NetworkStatus(StatusBar::transmit);
     break;
   case Maxima::WRITE_ERROR:
     m_session.m_outputAppender->DoRawConsoleAppend(_("Error writing to Maxima"), MC_TYPE_ERROR);
@@ -1136,7 +1136,7 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
   // one from, and Maxima runs as the leader of a new process group, which
   // Windows makes ignore Ctrl+C.
   const wxString errorMessage = _("Could not send an interrupt signal to maxima.");
-  m_wxMaxima.StatusText(errorMessage);
+  m_session.Window().StatusText(errorMessage);
   wxLogMessage("%s", errorMessage);
   return;
 #else

@@ -37,6 +37,7 @@
 
 class Maxima;
 class Worksheet;
+class SessionWindow;
 class MaximaInterruptChannel;
 class MaximaProcessManager;
 class MaximaEvaluator;
@@ -105,6 +106,14 @@ public:
   //! Tells the session which worksheet it runs. Called by the window.
   void SetWorksheet(Worksheet *worksheet) {m_worksheet = worksheet;}
 
+  /*! The window this session is shown in, as far as the session may use it
+
+    See SessionWindow. Set by the window when it creates the session.
+  */
+  SessionWindow &Window() const {return *m_window;}
+  //! Tells the session which window shows it. Called by the window.
+  void SetWindow(SessionWindow *window) {m_window = window;}
+
 private:
   friend class wxMaxima;
   friend class wxMaximaFrame;
@@ -117,6 +126,8 @@ private:
 
   //! See GetWorksheet()
   Worksheet *m_worksheet = nullptr;
+  //! See Window()
+  SessionWindow *m_window = nullptr;
 
   /*! \name The Maxima process and its connection
 
