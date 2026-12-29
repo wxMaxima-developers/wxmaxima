@@ -25,6 +25,7 @@
 
 #include "WorksheetSession.h"
 #include "worksheet/Worksheet.h"
+#include "Configuration.h"
 #include "Maxima.h"
 #include "MaximaInterruptChannel.h"
 #include "MathParser.h"
@@ -51,7 +52,8 @@ const wxString WorksheetSession::m_firstPrompt(wxS("(%i1) "));
 // Out of line, where Maxima and MaximaInterruptChannel are complete types,
 // which std::unique_ptr needs to delete them.
 WorksheetSession::WorksheetSession()
-  : m_serverSocketId(wxWindow::NewControlId()),
+  : m_configuration(std::make_unique<Configuration>()),
+    m_serverSocketId(wxWindow::NewControlId()),
     m_maximaProcessId(wxWindow::NewControlId()),
     m_gnuplotProcessId(wxWindow::NewControlId()),
     m_gnuplotQueryTerminalsId(wxWindow::NewControlId()),

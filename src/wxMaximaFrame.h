@@ -317,7 +317,6 @@ protected:
 #endif
   //! The table of contents pane
   TableOfContents *m_tableOfContents = nullptr;
-  Configuration m_configuration;
   //! See DefaultMenuShortcuts()
   std::map<wxString, wxString> m_defaultMenuShortcuts;
   //! The user's menu shortcuts, as ApplyMenuShortcuts() last applied them
@@ -542,6 +541,13 @@ protected:
     m_worksheet so that it already exists while the worksheet is built.
   */
   std::unique_ptr<WorksheetSession> m_session = std::make_unique<WorksheetSession>();
+  /*! The settings: the session's (WorksheetSession::GetConfiguration())
+
+    The window has no settings of its own: every worksheet keeps the
+    configuration its cells were laid out with, see WorksheetSession. This
+    reference stays the name the frame's code has always used for it.
+  */
+  Configuration &m_configuration = m_session->GetConfiguration();
   //! The worksheet itself
   Worksheet * const m_worksheet = nullptr;
   //! The history pane

@@ -131,6 +131,37 @@ SCENARIO("Importing settings shows what the file contains") {
   wxRemoveFile(exported);
 }
 
+SCENARIO("Closing the dialog without OK stores nothing") {
+  // The dialog edits a configuration of its own. Until 2026-12 that one was
+  // not temporary, so its destructor wrote every setting it held back: an
+  // import, a style change or "reset to defaults" was stored even when the
+  // user cancelled, the stored zoom became the dialog's 1.0, and every open
+  // window reloaded its settings, since they had "changed".
+  FreshConfig();
+  wxConfig::Get()->Write(wxS("ZoomFactor"), 1.5);
+  wxConfig::Get()->Write(wxS("configID"), 4242L);
+  const wxString exported = wxFileName::CreateTempFileName(wxS("wxm_exported"));
+  {
+    Configuration config(nullptr, Configuration::temporary);
+    config.DocumentclassOptions(wxS("fleqn,cancelled"));
+    config.WriteSettings(exported);
+  }
+  auto *dialog = new ConfigDialogue(nullptr);
+  dialog->ImportSettings(exported);
+  delete dialog;
+  THEN("the imported settings aren't stored") {
+    CHECK(wxConfig::Get()->Read(wxS("documentclassoptions"), wxString()) !=
+          wxS("fleqn,cancelled"));
+  }
+  THEN("the stored zoom stays") {
+    CHECK(wxConfig::Get()->ReadDouble(wxS("ZoomFactor"), 0) == 1.5);
+  }
+  THEN("no window is told that the settings have changed") {
+    CHECK(wxConfig::Get()->ReadLong(wxS("configID"), 0) == 4242L);
+  }
+  wxRemoveFile(exported);
+}
+
 SCENARIO("Changing the language warns that a restart is needed") {
   FreshConfig();
   auto *dialog = new ConfigDialogue(nullptr);

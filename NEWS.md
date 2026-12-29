@@ -4,6 +4,10 @@
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
   where help is shown, ...) stayed as they were until a restart.
+- Closing the configuration dialog with "Cancel" stored some of what had
+  been changed in it anyway: style changes, imported settings, or "reset
+  to defaults". Closing it also reset the zoom new windows open with to
+  100%.
 - "Copy for Octave/Matlab" on whole cells copied nothing; it now copies
   their output, and the text of text cells and headings as comments.
 - A fraction too long for one line no longer draws the powers of one line
