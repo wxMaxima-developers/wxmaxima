@@ -472,7 +472,7 @@ void MaximaResponseReader::DistrustMaxima() {
   // appears - which also keeps a second suppressOutput chunk from stacking a
   // second box.
   m_session.m_discardAllData = true;
-  m_wxMaxima.CallAfter([]{
+  m_session.Window().AsWindow()->CallAfter([]{
     LoggingMessageBox(
                       _("Could not make sure that we talk to the maxima we started => "
                         "discarding all data it sends."),
@@ -735,7 +735,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       // log before the window actually closes. KillMaxima() sets
       // m_discardAllData, which gates out exactly that further input.
       m_session.m_processManager->KillMaxima();
-      m_wxMaxima.Close();
+      m_session.Window().CloseWindow();
       return;
     }
 
@@ -1006,7 +1006,7 @@ void MaximaResponseReader::VariableActionTempDir(const wxString &value) {
   if ((value.Find('\'') != wxNOT_FOUND || value.Find('"') != wxNOT_FOUND) &&
       value != m_tempDirQuoteWarningShownFor) {
     m_tempDirQuoteWarningShownFor = value;
-    m_wxMaxima.CallAfter([value]{
+    m_session.Window().AsWindow()->CallAfter([value]{
       LoggingMessageBox(
         wxString::Format(
           _("Maxima's temp directory, %s, contains a quote character.\n\n"
@@ -1052,7 +1052,7 @@ void MaximaResponseReader::VariableActionMaximaHtmldir(const wxString &value) {
       // manual to cache its anchors during a batch run (pointless, and its
       // shutdown join wedged the multithreadtest CI run). Deferred to
       // ExitAfterEval() if/when the session turns interactive.
-      if (m_wxMaxima.IsInteractive())
+      if (m_session.IsInteractive())
         m_session.GetWorksheet()->LoadHelpFileAnchors(dir_canonical,
                                             m_session.GetConfiguration().GetMaximaVersion());
     }
@@ -1081,7 +1081,7 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
   // dialog belongs.
   if (!queried.IsEmpty() && !wxm::IsKnownGnuplotProgram(queried) &&
       !wxm::GnuplotProgramApproved(wxConfig::Get(), queried)) {
-    m_wxMaxima.CallAfter([this, queried] {
+    m_session.Window().AsWindow()->CallAfter([this, queried] {
       // Maxima may have named another gnuplot in the meantime.
 #ifdef __WINDOWS__
       const wxString current = m_session.m_gnuplotcommand_commandline;
@@ -1116,7 +1116,7 @@ void MaximaResponseReader::StartGnuplotTerminalQuery() {
   if (m_session.m_gnuplotTerminalQueryProcess)
     m_session.m_gnuplotTerminalQueryProcess->Detach();
   m_session.m_gnuplotTerminalQueryProcess =
-    new wxProcess(&m_wxMaxima, m_session.m_gnuplotQueryTerminalsId);
+    new wxProcess(m_session.Window().AsWindow(), m_session.m_gnuplotQueryTerminalsId);
   m_session.m_gnuplotTerminalQueryProcess->Redirect();
   std::unique_ptr<wxExecuteEnv> env(new wxExecuteEnv);
   env->env = std::move(environment);
@@ -1153,7 +1153,7 @@ void MaximaResponseReader::VariableActionMaximaSharedir(const wxString &value) {
   wxLogMessage(_("Maxima's share files are located in directory %s"),
                dir);
   /// READ FUNCTIONS FOR AUTOCOMPLETION
-  if(m_session.GetWorksheet() && m_wxMaxima.IsInteractive())
+  if(m_session.GetWorksheet() && m_session.IsInteractive())
     m_session.GetWorksheet()->LoadSymbols();
 }
 

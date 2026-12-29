@@ -32,9 +32,10 @@
 
   The pure XML -> data-structure parsing keeps moving into GUI-free,
   unit-testable free functions (see MaximaVariableUpdates.h); the handlers here
-  drive the GUI (the worksheet, the sidebars, the status bar, the
-  configuration) through the m_wxMaxima reference, so MaximaResponseReader is a
-  friend of wxMaxima.
+  drive the GUI. Its WorksheetSession owns it.
+  It reaches the worksheet, the settings and the window only through its
+  WorksheetSession (and the window through SessionWindow), so that each
+  worksheet can have one of its own (GH #2883).
 */
 
 #ifndef MAXIMARESPONSEREADER_H
@@ -58,8 +59,8 @@ class WorksheetSession;
 class MaximaResponseReader
 {
 public:
-  MaximaResponseReader(wxMaxima &wxm, WorksheetSession &session)
-    : m_wxMaxima(wxm), m_session(session) {
+  explicit MaximaResponseReader(WorksheetSession &session)
+    : m_session(session) {
     RegisterVariableActions();
   }
 
@@ -143,9 +144,6 @@ private:
   */
   void EnterLdbMode();
 
-  //! The wxMaxima frame whose services the handlers drive. Not owned; the
-  //! frame owns this object.
-  wxMaxima &m_wxMaxima;
   //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
   WorksheetSession &m_session;
 

@@ -239,7 +239,7 @@ bool MaximaProcessManager::StartServer() {
     // Deferred: StartServer runs inside StartMaxima, which can itself run
     // under a wxProcess-termination event (restart after a crash); no modal
     // dialogs inside event handlers.
-    m_wxMaxima.CallAfter([]{
+    m_session.Window().AsWindow()->CallAfter([]{
       LoggingMessageBox(_("wxMaxima could not start a server.\n\n"
                           "Please check you have network support\n"
                           "enabled, that no internet safety appliance is configured "
@@ -252,7 +252,7 @@ bool MaximaProcessManager::StartServer() {
 
     return false;
   } else {
-    m_session.m_server->SetEventHandler(*m_wxMaxima.GetEventHandler(),
+    m_session.m_server->SetEventHandler(*m_session.Window().AsWindow()->GetEventHandler(),
                                         m_session.m_serverSocketId);
     m_session.m_server->Notify(true);
     m_session.m_server->SetNotify(wxSOCKET_CONNECTION_FLAG);
@@ -309,7 +309,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
     m_session.GetConfiguration().InLispMode(false);
 
     // Maxima isn't asking questions
-    m_wxMaxima.QuestionAnswered();
+    m_session.QuestionAnswered();
 
     // If we have an open file tell Maxima to start in the directory the file is
     // in
@@ -327,11 +327,11 @@ bool MaximaProcessManager::StartMaxima(bool force) {
 
     m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 
-    wxString command = m_wxMaxima.GetCommand();
+    wxString command = m_session.Window().GetCommand();
     if (!command.IsEmpty()) {
       command.Append(wxString::Format(wxS(" -s %d "), (int)m_session.m_port));
 
-      m_session.m_maximaProcess = new wxProcess(&m_wxMaxima, m_session.m_maximaProcessId);
+      m_session.m_maximaProcess = new wxProcess(m_session.Window().AsWindow(), m_session.m_maximaProcessId);
       m_session.m_maximaProcess->Redirect();
       //      m_session.m_maximaProcess->SetPriority(wxPRIORITY_MAX);
       m_session.m_first = true;
@@ -389,8 +389,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
         // (restart after a crash), and a modal dialog inside an event handler
         // pumps the event queue reentrantly. The stack-allocated dialog also
         // fixes a leak (the old new'd dialog was never destroyed).
-        m_wxMaxima.CallAfter([this]{
-          MaximaNotStartingDialog dlg(&m_wxMaxima, -1, &m_session.GetConfiguration(),
+        m_session.Window().AsWindow()->CallAfter([this]{
+          MaximaNotStartingDialog dlg(m_session.Window().AsWindow(), -1, &m_session.GetConfiguration(),
                                       _("Failed to start Maxima"));
           dlg.ShowModal();
         });
@@ -422,7 +422,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       // actually back at the event loop (hence genuinely idle and able to
       // process an incoming connection) measures the 5 seconds fairly.
       WorksheetSession *session = &m_session;
-      m_wxMaxima.CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
+      m_session.Window().AsWindow()->CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
     } else {
       m_session.Window().NetworkStatus(StatusBar::offline);
       wxLogMessage(_("Cannot find a maxima binary and no binary chosen in the "
@@ -473,7 +473,7 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   // the program.
   m_session.Window().MaximaCPUPercentage(0);
   m_session.m_CWD.Clear();
-  m_wxMaxima.QuestionAnswered();
+  m_session.QuestionAnswered();
 
   if(m_session.m_maximaProcess) {
     // If Maxima no more has a stdout it should automatically close
@@ -623,7 +623,7 @@ void MaximaProcessManager::OnMaximaClose(){
   // An LDB session ends with its process: retire the pending prompt's answer
   // cell (and the question-pending state that made it clickable).
   if (m_session.m_inLDB)
-    m_wxMaxima.QuestionAnswered();
+    m_session.QuestionAnswered();
   m_session.m_inLDB = false;
   m_session.Window().NetworkStatus(StatusBar::offline);
   if (!m_session.m_closing) {
@@ -633,7 +633,7 @@ void MaximaProcessManager::OnMaximaClose(){
       // Deferred: we are inside a wxProcess-termination event handler; a
       // modal box here would pump the event queue reentrantly and would also
       // hold up the restart attempt below until the user dismisses it.
-      m_wxMaxima.CallAfter([]{
+      m_session.Window().AsWindow()->CallAfter([]{
         LoggingMessageBox(
                           _("Can not start Maxima. The most probable cause is that Maxima "
                             "isn't installed (it can be downloaded from "
@@ -1327,7 +1327,7 @@ bool MaximaProcessManager::MayRunGnuplot(const wxString &command) {
   if (wxm::IsKnownGnuplotProgram(command) ||
       wxm::GnuplotProgramApproved(wxConfig::Get(), command))
     return true;
-  if (!m_wxMaxima.IsInteractive() || LoggingMessageDialog::IsNonInteractive()) {
+  if (!m_session.IsInteractive() || LoggingMessageDialog::IsNonInteractive()) {
     wxLogMessage(_("Not running %s: it isn't gnuplot, and a batch run can't "
                    "ask whether to run it."), command);
     return false;
@@ -1369,7 +1369,7 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
     // Windows: Gnuplot is stored in the directory ../gnuplot/bin relative to *maxima.bat*
     // If wxMaxima is packaged separate (we provide Windows installers with wxMaxima only now),
     // add that path too:
-    // One must specify the path to Maxima in that case, so use the m_wxMaxima.m_maximaUserLocation.
+    // One must specify the path to Maxima in that case, so use MaximaUserLocation().
     wxString maximapath = wxFileName(m_session.GetConfiguration().MaximaUserLocation()).GetPath();
     if (!maximapath.IsEmpty()) {
       pathlist.Add(maximapath + "/../gnuplot/bin");

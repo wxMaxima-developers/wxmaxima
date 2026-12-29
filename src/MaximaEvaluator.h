@@ -25,10 +25,10 @@
 
   This "what do we send to Maxima next, and when" logic used to be spread across
   the wxMaxima god class; it is being peeled off into this class to shrink
-  wxMaxima.cpp. The handlers still drive the frame (its worksheet, status bar,
-  configuration, the socket in m_client) through the m_wxMaxima reference, so
-  MaximaEvaluator is a friend of wxMaxima; the wxMaxima frame owns this object by
-  value. Note this is the driver, not the queue data structure itself (that is
+  wxMaxima.cpp. Its WorksheetSession owns it.
+  It reaches the worksheet, the settings and the window only through its
+  WorksheetSession (and the window through SessionWindow), so that each
+  worksheet can have one of its own (GH #2883). Note this is the driver, not the queue data structure itself (that is
   the EvaluationQueue the worksheet owns).
 */
 
@@ -51,8 +51,8 @@ class GroupCell;
 class MaximaEvaluator
 {
 public:
-  MaximaEvaluator(wxMaxima &wxm, WorksheetSession &session)
-    : m_wxMaxima(wxm), m_session(session) {}
+  explicit MaximaEvaluator(WorksheetSession &session)
+    : m_session(session) {}
 
   //! Sends a string to the Maxima process (optionally adding it to the history
   //! and/or marking it a background command that must not change the busy state).
@@ -169,9 +169,6 @@ private:
   //! True once the place of the current command's syntax error is marked.
   bool m_errorSpotMarked = false;
 
-  //! The wxMaxima frame whose services the driver uses. Not owned; the frame
-  //! owns this object.
-  wxMaxima &m_wxMaxima;
   //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
   WorksheetSession &m_session;
 };
