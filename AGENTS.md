@@ -93,7 +93,26 @@ Run the tests -- most of them need Maxima installed:
 ctest --test-dir build                        # everything
 ctest --test-dir build -R <name-of-the-test>  # one test; names in test/CMakeLists.txt
 xvfb-run ctest --test-dir build               # headless, no X server
+test/with-headless-wayland.sh ctest --test-dir build  # headless Wayland, as CI
 ```
+
+**CI runs every GUI test on a headless Wayland desktop, not on Xvfb**
+(2026-12, `test/with-headless-wayland.sh`): sway with wlroots' headless
+backend, no Xwayland, `DISPLAY` unset. It sets `WXM_TEST_DISPLAY=wayland`,
+which is the only thing that makes `run_headless.sh` (the unit tests'
+launcher) use it instead of starting Xvfb. Three things found getting there:
+- **Weston's headless backend can't run these tests**: it offers no `wl_seat`,
+  and GTK without a seat crashed or aborted 210 of 559 tests
+  (`gdk_seat_get_pointer: assertion 'GDK_IS_SEAT (seat)' failed`). sway always
+  has a seat, even with no input devices.
+- **sway tiles**, so a test's frame got the whole screen instead of its
+  requested size; the script's config floats every window.
+- **Under Wayland a window's pixels can't be read back**: a `wxClientDC` blit
+  copies nothing. A test that wants to see what was drawn calls
+  `Worksheet::PaintVisiblePartInto()` there (see `test_OutputSelectionPaint`),
+  and keeps the readback elsewhere, where MSW bugs showed.
+Nothing in the suite simulates input, so nothing needed X11. Xvfb still works
+for running tests locally, and the screenshots workflow still uses it.
 
 The sanitizer build (ASan + UBSan) is what CI runs on every push. Run it
 locally before merging changes to cell lifetime, layout or parsing:
