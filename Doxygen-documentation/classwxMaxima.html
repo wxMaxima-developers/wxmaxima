@@ -473,9 +473,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnKeyDown</b> (wxKeyE
 <tr class="memitem:af91b228d8ad11731df8c90416ab0ae61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#af91b228d8ad11731df8c90416ab0ae61">ExportWorksheetToPdf</a> (const wxString &amp;filename, const <a class="el" href="structPdfExport_1_1Options.html">PdfExport::Options</a> &amp;options)</td></tr>
 <tr class="memdesc:af91b228d8ad11731df8c90416ab0ae61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the worksheet to a tagged PDF file, for wxworksheettopdf()  <br /></td></tr>
 <tr class="separator:af91b228d8ad11731df8c90416ab0ae61"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad697a4e7d253d37315487eaf557cc6b1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#ad697a4e7d253d37315487eaf557cc6b1">ExportCellOutputToFile</a> (const wxString &amp;filename, double scale, bool labels=true)</td></tr>
-<tr class="memdesc:ad697a4e7d253d37315487eaf557cc6b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output the cell being evaluated has so far into a file, for wxoutputtofile()  <br /></td></tr>
-<tr class="separator:ad697a4e7d253d37315487eaf557cc6b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8e3a914289172a47db4ffea28e26a514"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a8e3a914289172a47db4ffea28e26a514">ExportCellOutputToFile</a> (const wxString &amp;filename, double scale, bool labels=true, int width=0)</td></tr>
+<tr class="memdesc:a8e3a914289172a47db4ffea28e26a514"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output the cell being evaluated has so far into a file, for wxoutputtofile()  <br /></td></tr>
+<tr class="separator:a8e3a914289172a47db4ffea28e26a514"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a631676fba885bf2e4ca0e85406532133"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a631676fba885bf2e4ca0e85406532133">ReplaceSuggestion</a> (wxCommandEvent &amp;event)</td></tr>
 <tr class="memdesc:a631676fba885bf2e4ca0e85406532133"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes clicks on suggestions Make the menu item, toolbars and panes visible that should be visible right now.  <br /></td></tr>
 <tr class="separator:a631676fba885bf2e4ca0e85406532133"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1301,8 +1301,8 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 </div>
 </div>
-<a id="ad697a4e7d253d37315487eaf557cc6b1" name="ad697a4e7d253d37315487eaf557cc6b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad697a4e7d253d37315487eaf557cc6b1">&#9670;&#160;</a></span>ExportCellOutputToFile()</h2>
+<a id="a8e3a914289172a47db4ffea28e26a514" name="a8e3a914289172a47db4ffea28e26a514"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e3a914289172a47db4ffea28e26a514">&#9670;&#160;</a></span>ExportCellOutputToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1326,7 +1326,13 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>labels</em> = <code>true</code>&#160;</td>
+          <td class="paramname"><em>labels</em> = <code>true</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>width</em> = <code>0</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1347,6 +1353,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
     <tr><td class="paramname">filename</td><td>The (absolute) target file; its extension decides the format (see <a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7" title="The format OutputToFile() writes a file of this name in.">WorksheetExport::OutputFileFormatFor()</a>). </td></tr>
     <tr><td class="paramname">scale</td><td>The scale of a bitmap or SVG, 0 for the default. </td></tr>
     <tr><td class="paramname">labels</td><td>Whether the output's labels are written, too. </td></tr>
+    <tr><td class="paramname">width</td><td>If &gt; 0, the width in pixels of a bitmap or SVG, in place of scale. </td></tr>
   </table>
   </dd>
 </dl>

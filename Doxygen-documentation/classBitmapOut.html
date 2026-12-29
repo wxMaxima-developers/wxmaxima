@@ -98,9 +98,9 @@ Public Member Functions</h2></td></tr>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsOk</b> () const</td></tr>
 <tr class="memdesc:af46705bab0e3319705367c1ae275a072"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether the tree rendering succeeded. <br /></td></tr>
 <tr class="separator:af46705bab0e3319705367c1ae275a072"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a15352668bc913b80e59e8eb670d08d85"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classBitmapOut.html#a15352668bc913b80e59e8eb670d08d85">ToFile</a> (const wxString &amp;file)</td></tr>
-<tr class="memdesc:a15352668bc913b80e59e8eb670d08d85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports this bitmap to a file.  <br /></td></tr>
-<tr class="separator:a15352668bc913b80e59e8eb670d08d85"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2356511c71104c10a426f076333cebfc"><td class="memItemLeft" align="right" valign="top">wxSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classBitmapOut.html#a2356511c71104c10a426f076333cebfc">ToFile</a> (const wxString &amp;file, int width=0)</td></tr>
+<tr class="memdesc:a2356511c71104c10a426f076333cebfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports this bitmap to a file.  <br /></td></tr>
+<tr class="separator:a2356511c71104c10a426f076333cebfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8ecdc7a39478efb08dc86f7d604163a6"><td class="memItemLeft" align="right" valign="top"><a id="a8ecdc7a39478efb08dc86f7d604163a6" name="a8ecdc7a39478efb08dc86f7d604163a6"></a>
 wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetBitmap</b> () const</td></tr>
 <tr class="memdesc:a8ecdc7a39478efb08dc86f7d604163a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the bitmap representation of the list of cells that was passed to SetData() <br /></td></tr>
@@ -267,8 +267,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a15352668bc913b80e59e8eb670d08d85" name="a15352668bc913b80e59e8eb670d08d85"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a15352668bc913b80e59e8eb670d08d85">&#9670;&#160;</a></span>ToFile()</h2>
+<a id="a2356511c71104c10a426f076333cebfc" name="a2356511c71104c10a426f076333cebfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2356511c71104c10a426f076333cebfc">&#9670;&#160;</a></span>ToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -277,13 +277,30 @@ Static Public Attributes</h2></td></tr>
           <td class="memname">wxSize BitmapOut::ToFile </td>
           <td>(</td>
           <td class="paramtype">const wxString &amp;&#160;</td>
-          <td class="paramname"><em>file</em></td><td>)</td>
+          <td class="paramname"><em>file</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>width</em> = <code>0</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Exports this bitmap to a file. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">file</td><td>The file; its extension picks the format. </td></tr>
+    <tr><td class="paramname">width</td><td>If &gt; 0, the width in pixels the file gets: the bitmap is resampled to it, keeping its aspect ratio. For a bitmap rendered at nearly that width already, as wxoutputtofile(..., width=...) does, so that text doesn't blur. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>The size of the bitmap in millimeters. Sizes &lt;0 indicate that the export has failed. </dd></dl>
 
 </div>

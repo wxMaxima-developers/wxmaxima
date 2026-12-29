@@ -96,6 +96,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a493d03e12a658aec4f10798d058a3192"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a493d03e12a658aec4f10798d058a3192">DestroyHelpers</a> ()</td></tr>
 <tr class="memdesc:a493d03e12a658aec4f10798d058a3192"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the helpers again, in the reverse order they were made in.  <br /></td></tr>
 <tr class="separator:a493d03e12a658aec4f10798d058a3192"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85b1251343c7e1f24c56f81203f382fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheet.html">Worksheet</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a85b1251343c7e1f24c56f81203f382fc">GetWorksheet</a> () const</td></tr>
+<tr class="memdesc:a85b1251343c7e1f24c56f81203f382fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worksheet this session runs.  <br /></td></tr>
+<tr class="separator:a85b1251343c7e1f24c56f81203f382fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1de027e099f486701b9e837bbc2623e7"><td class="memItemLeft" align="right" valign="top"><a id="a1de027e099f486701b9e837bbc2623e7" name="a1de027e099f486701b9e837bbc2623e7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorksheet</b> (<a class="el" href="classWorksheet.html">Worksheet</a> *worksheet)</td></tr>
+<tr class="memdesc:a1de027e099f486701b9e837bbc2623e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which worksheet it runs. Called by the window. <br /></td></tr>
+<tr class="separator:a1de027e099f486701b9e837bbc2623e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -178,6 +185,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 
 <p>Destroys the helpers again, in the reverse order they were made in. </p>
 <p>Called from ~wxMaxima, so that they go while the window they refer to is still whole, as they did when they were members of <a class="el" href="classwxMaxima.html">wxMaxima</a>. </p>
+
+</div>
+</div>
+<a id="a85b1251343c7e1f24c56f81203f382fc" name="a85b1251343c7e1f24c56f81203f382fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85b1251343c7e1f24c56f81203f382fc">&#9670;&#160;</a></span>GetWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classWorksheet.html">Worksheet</a> * WorksheetSession::GetWorksheet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The worksheet this session runs. </p>
+<p>The window creates and lays out the worksheet (it is one of its child windows); the session only uses it. The helpers reach it here, rather than through the window, so that each finds its own worksheet once a window holds several (GH #2883). nullptr once the window has destroyed it. </p>
 
 </div>
 </div>

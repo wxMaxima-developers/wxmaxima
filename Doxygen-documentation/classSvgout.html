@@ -71,7 +71,8 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="#pub-static-methods">Static Public Member Functions</a>  </div>
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a>  </div>
   <div class="headertitle"><div class="title">Svgout Class Reference<span class="mlabels"><span class="mlabel">final</span></span></div></div>
 </div><!--header-->
 <div class="contents">
@@ -91,6 +92,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:acebabd21d4e5613d4030953178456476"><td class="memItemLeft" align="right" valign="top"><a id="acebabd21d4e5613d4030953178456476" name="acebabd21d4e5613d4030953178456476"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>GetSize</b> () const</td></tr>
 <tr class="separator:acebabd21d4e5613d4030953178456476"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af4e14b77766b65d90fe40c40ccb80af4"><td class="memItemLeft" align="right" valign="top"><a id="af4e14b77766b65d90fe40c40ccb80af4" name="af4e14b77766b65d90fe40c40ccb80af4"></a>
+wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>GetViewBoxSize</b> () const</td></tr>
+<tr class="memdesc:af4e14b77766b65d90fe40c40ccb80af4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size in the SVG's own units, its viewBox, which the scale doesn't change. <br /></td></tr>
+<tr class="separator:af4e14b77766b65d90fe40c40ccb80af4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2fdb3426ae1c0980a0472f0f4c9c7d86"><td class="memItemLeft" align="right" valign="top"><a id="a2fdb3426ae1c0980a0472f0f4c9c7d86" name="a2fdb3426ae1c0980a0472f0f4c9c7d86"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsOk</b> () const</td></tr>
 <tr class="separator:a2fdb3426ae1c0980a0472f0f4c9c7d86"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -105,10 +110,20 @@ std::unique_ptr&lt; wxCustomDataObject &gt;&#160;</td><td class="memItemRight" v
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:ac53826769a16e303776be25c6fff6f4c"><td class="memItemLeft" align="right" valign="top">static double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSvgout.html#ac53826769a16e303776be25c6fff6f4c">ScaleForDisplayWidth</a> (int viewBoxWidth, int widthPx)</td></tr>
+<tr class="memdesc:ac53826769a16e303776be25c6fff6f4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The scale that makes an SVG with this viewBox width display as wide as widthPx CSS pixels (96 per inch).  <br /></td></tr>
+<tr class="separator:ac53826769a16e303776be25c6fff6f4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a67d85802af007b0e8cbe8b542b0583af"><td class="memItemLeft" align="right" valign="top"><a id="a67d85802af007b0e8cbe8b542b0583af" name="a67d85802af007b0e8cbe8b542b0583af"></a>
 static const wxDataFormat &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>GetDataFormat</b> ()</td></tr>
 <tr class="memdesc:a67d85802af007b0e8cbe8b542b0583af"><td class="mdescLeft">&#160;</td><td class="mdescRight">The clipboard format SVG data is offered in. <br /></td></tr>
 <tr class="separator:a67d85802af007b0e8cbe8b542b0583af"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a714c091b01187cd617515634bd67679e"><td class="memItemLeft" align="right" valign="top"><a id="a714c091b01187cd617515634bd67679e" name="a714c091b01187cd617515634bd67679e"></a>
+static constexpr double&#160;</td><td class="memItemRight" valign="bottom"><b>resolutionPerScale</b> = 20</td></tr>
+<tr class="memdesc:a714c091b01187cd617515634bd67679e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The resolution the SVG declares at scale 1, in dots per inch. <br /></td></tr>
+<tr class="separator:a714c091b01187cd617515634bd67679e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
 <a id="a2b61b721a5eb267ce894331a6d1ff9d4" name="a2b61b721a5eb267ce894331a6d1ff9d4"></a>
@@ -135,6 +150,45 @@ static const wxDataFormat &amp;&#160;</td><td class="memItemRight" valign="botto
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true, if the svgout could be created. </dd></dl>
+
+</div>
+</div>
+<a id="ac53826769a16e303776be25c6fff6f4c" name="ac53826769a16e303776be25c6fff6f4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac53826769a16e303776be25c6fff6f4c">&#9670;&#160;</a></span>ScaleForDisplayWidth()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static double Svgout::ScaleForDisplayWidth </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>viewBoxWidth</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>widthPx</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The scale that makes an SVG with this viewBox width display as wide as widthPx CSS pixels (96 per inch). </p>
+<p>The scale doesn't change the layout or the viewBox, only the resolution the file declares (20 x scale dots per inch, see Layout()), and with it the width and height attributes a browser or office program shows the picture at. </p>
 
 </div>
 </div>

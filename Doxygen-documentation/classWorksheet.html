@@ -1033,9 +1033,9 @@ wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>CopyToFile</b> (con
 <tr class="memitem:ae57bd6a7dcc3fdc952cf376b52215d00"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ae57bd6a7dcc3fdc952cf376b52215d00">ExportSelectionOutputToDir</a> (const wxString &amp;dir, bool svg)</td></tr>
 <tr class="memdesc:ae57bd6a7dcc3fdc952cf376b52215d00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write each selected group cell's output to an image file in a folder.  <br /></td></tr>
 <tr class="separator:ae57bd6a7dcc3fdc952cf376b52215d00"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab4517867d863f90765296ff13a612bd9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="WorksheetExport_8h.html#aab72f0f1ca6e110e911808997f8f6d0b">WorksheetExport::OutputFileResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ab4517867d863f90765296ff13a612bd9">ExportOutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, bool labels=true)</td></tr>
-<tr class="memdesc:ab4517867d863f90765296ff13a612bd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output of a cell into a file (wxoutputtofile())  <br /></td></tr>
-<tr class="separator:ab4517867d863f90765296ff13a612bd9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c3f4a0f2cca10565210bf61803f76b6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="WorksheetExport_8h.html#aab72f0f1ca6e110e911808997f8f6d0b">WorksheetExport::OutputFileResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a1c3f4a0f2cca10565210bf61803f76b6">ExportOutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, bool labels=true, int width=0)</td></tr>
+<tr class="memdesc:a1c3f4a0f2cca10565210bf61803f76b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the output of a cell into a file (wxoutputtofile())  <br /></td></tr>
+<tr class="separator:a1c3f4a0f2cca10565210bf61803f76b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2ee514a4bc8e4164cfd661d7c32fe965"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a2ee514a4bc8e4164cfd661d7c32fe965">ExportToHTML</a> (const wxString &amp;file)</td></tr>
 <tr class="memdesc:a2ee514a4bc8e4164cfd661d7c32fe965"><td class="mdescLeft">&#160;</td><td class="mdescRight">Export the file to an html document.  <br /></td></tr>
 <tr class="separator:a2ee514a4bc8e4164cfd661d7c32fe965"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2220,8 +2220,8 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
 
 </div>
 </div>
-<a id="ab4517867d863f90765296ff13a612bd9" name="ab4517867d863f90765296ff13a612bd9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab4517867d863f90765296ff13a612bd9">&#9670;&#160;</a></span>ExportOutputToFile()</h2>
+<a id="a1c3f4a0f2cca10565210bf61803f76b6" name="a1c3f4a0f2cca10565210bf61803f76b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c3f4a0f2cca10565210bf61803f76b6">&#9670;&#160;</a></span>ExportOutputToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2248,7 +2248,13 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>labels</em> = <code>true</code>&#160;</td>
+          <td class="paramname"><em>labels</em> = <code>true</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>width</em> = <code>0</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2259,13 +2265,14 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
 </div><div class="memdoc">
 
 <p>Write the output of a cell into a file (wxoutputtofile()) </p>
-<p>See <a class="el" href="WorksheetExport_8h.html#ab306c359d67a6f40c6217fb57bd9369e" title="Render a cell&#39;s whole output into a file (wxoutputtofile())">WorksheetExport::OutputToFile()</a>; this adds what the worksheet has to do around it, as <a class="el" href="classWorksheet.html#ae57bd6a7dcc3fdc952cf376b52215d00" title="Write each selected group cell&#39;s output to an image file in a folder.">ExportSelectionOutputToDir()</a> does.</p>
+<p>See <a class="el" href="WorksheetExport_8h.html#a6c229dd817cc0981053a6a3c5410e2b1" title="Render a cell&#39;s whole output into a file (wxoutputtofile())">WorksheetExport::OutputToFile()</a>; this adds what the worksheet has to do around it, as <a class="el" href="classWorksheet.html#ae57bd6a7dcc3fdc952cf376b52215d00" title="Write each selected group cell&#39;s output to an image file in a folder.">ExportSelectionOutputToDir()</a> does.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">group</td><td>The cell whose output is written. </td></tr>
     <tr><td class="paramname">file</td><td>The file; its extension decides the format. </td></tr>
     <tr><td class="paramname">scale</td><td>The scale of a bitmap or an SVG, 0 for the default: the bitmap scale of the configuration (Export tab) for bitmaps, 1 for SVG. </td></tr>
     <tr><td class="paramname">labels</td><td>Whether the output's labels are written, too. </td></tr>
+    <tr><td class="paramname">width</td><td>If &gt; 0, the width in pixels of a bitmap or SVG, in place of scale (see <a class="el" href="WorksheetExport_8h.html#a6c229dd817cc0981053a6a3c5410e2b1" title="Render a cell&#39;s whole output into a file (wxoutputtofile())">WorksheetExport::OutputToFile()</a>). </td></tr>
   </table>
   </dd>
 </dl>

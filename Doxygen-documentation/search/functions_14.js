@@ -55,7 +55,7 @@ var searchData=
   ['toapng_52',['ToApng',['../classAnimationCell.html#a819269b756840867cdc74ec0ce4ae20d',1,'AnimationCell']]],
   ['toclipboard_53',['ToClipboard',['../classSvgout.html#a1ac1a2c8c5f58baa75f038b5acae68f6',1,'Svgout::ToClipboard()'],['../classBitmapOut.html#a724a23dc78b6f47a7466914c213b4e2a',1,'BitmapOut::ToClipboard()'],['../classOutCommon.html#a14003e3ef3746cd64203bd24a1279552',1,'OutCommon::ToClipboard()']]],
   ['tocsv_54',['ToCSV',['../classMatrCell.html#a74c31bc344819381737537de17fb5225',1,'MatrCell']]],
-  ['tofile_55',['ToFile',['../classBitmapOut.html#a15352668bc913b80e59e8eb670d08d85',1,'BitmapOut']]],
+  ['tofile_55',['ToFile',['../classBitmapOut.html#a2356511c71104c10a426f076333cebfc',1,'BitmapOut']]],
   ['togglefold_56',['ToggleFold',['../classWorksheetDocument.html#a5f218fe1ec553513d36a953dff12b74c',1,'WorksheetDocument::ToggleFold()'],['../classWorksheet.html#a05f5dcd8380c87a893b1509559995fc4',1,'Worksheet::ToggleFold()']]],
   ['togglefoldall_57',['ToggleFoldAll',['../classWorksheetDocument.html#ae3127abab526677ad7ce9053778cc0e6',1,'WorksheetDocument']]],
   ['toggleformat_58',['ToggleFormat',['../classEditorCell.html#a2e8006cd09a17d8dace66781ffd9fbc0',1,'EditorCell']]],

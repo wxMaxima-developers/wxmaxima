@@ -177,7 +177,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 <tr class="memdesc:a0a7a0093d87a87444f34e39db5287968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a list of output cells as one self-contained HTML document (GH #2369)  <br /></td></tr>
 <tr class="separator:a0a7a0093d87a87444f34e39db5287968"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a36ec12486ee05fae956a54c8b6bd53a7"><td class="memItemLeft" align="right" valign="top">OutputFileFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a36ec12486ee05fae956a54c8b6bd53a7">WorksheetExport::OutputFileFormatFor</a> (const wxString &amp;file)</td></tr>
-<tr class="memdesc:a36ec12486ee05fae956a54c8b6bd53a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The format <a class="el" href="WorksheetExport_8h.html#ab306c359d67a6f40c6217fb57bd9369e" title="Render a cell&#39;s whole output into a file (wxoutputtofile())">OutputToFile()</a> writes a file of this name in.  <br /></td></tr>
+<tr class="memdesc:a36ec12486ee05fae956a54c8b6bd53a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The format <a class="el" href="WorksheetExport_8h.html#a6c229dd817cc0981053a6a3c5410e2b1" title="Render a cell&#39;s whole output into a file (wxoutputtofile())">OutputToFile()</a> writes a file of this name in.  <br /></td></tr>
 <tr class="separator:a36ec12486ee05fae956a54c8b6bd53a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae89ca411c988149a2030896a23bde7f9"><td class="memItemLeft" align="right" valign="top"><a id="ae89ca411c988149a2030896a23bde7f9" name="ae89ca411c988149a2030896a23bde7f9"></a>
 wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::OutputFileExtensions</b> ()</td></tr>
@@ -186,9 +186,9 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 <tr class="memitem:a313fcbe39a3d566a144e96e1992a5fd3"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a313fcbe39a3d566a144e96e1992a5fd3">WorksheetExport::CopyOutput</a> (<a class="el" href="classCell.html">Cell</a> *output, bool labels)</td></tr>
 <tr class="memdesc:a313fcbe39a3d566a144e96e1992a5fd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a cell's output for rendering, optionally without its labels.  <br /></td></tr>
 <tr class="separator:a313fcbe39a3d566a144e96e1992a5fd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab306c359d67a6f40c6217fb57bd9369e"><td class="memItemLeft" align="right" valign="top">OutputFileResult&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#ab306c359d67a6f40c6217fb57bd9369e">WorksheetExport::OutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, const <a class="el" href="classConfiguration.html">Configuration</a> *const *configuration, bool labels=true)</td></tr>
-<tr class="memdesc:ab306c359d67a6f40c6217fb57bd9369e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a cell's whole output into a file (wxoutputtofile())  <br /></td></tr>
-<tr class="separator:ab306c359d67a6f40c6217fb57bd9369e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6c229dd817cc0981053a6a3c5410e2b1"><td class="memItemLeft" align="right" valign="top">OutputFileResult&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a6c229dd817cc0981053a6a3c5410e2b1">WorksheetExport::OutputToFile</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>, const wxString &amp;file, double scale, const <a class="el" href="classConfiguration.html">Configuration</a> *const *configuration, bool labels=true, int width=0)</td></tr>
+<tr class="memdesc:a6c229dd817cc0981053a6a3c5410e2b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render a cell's whole output into a file (wxoutputtofile())  <br /></td></tr>
+<tr class="separator:a6c229dd817cc0981053a6a3c5410e2b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Document serializers extracted from the <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a> class. </p>
@@ -485,8 +485,8 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 
 </div>
 </div>
-<a id="ab306c359d67a6f40c6217fb57bd9369e" name="ab306c359d67a6f40c6217fb57bd9369e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab306c359d67a6f40c6217fb57bd9369e">&#9670;&#160;</a></span>OutputToFile()</h2>
+<a id="a6c229dd817cc0981053a6a3c5410e2b1" name="a6c229dd817cc0981053a6a3c5410e2b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c229dd817cc0981053a6a3c5410e2b1">&#9670;&#160;</a></span>OutputToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -519,7 +519,13 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>labels</em> = <code>true</code>&#160;</td>
+          <td class="paramname"><em>labels</em> = <code>true</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>width</em> = <code>0</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -537,6 +543,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
     <tr><td class="paramname">file</td><td>The file to (over)write. Its extension decides the format, see OutputFileFormatFor(). </td></tr>
     <tr><td class="paramname">scale</td><td>The scale of a bitmap or SVG; ignored for EMF and PDF. </td></tr>
     <tr><td class="paramname">labels</td><td>Whether the output's labels are written, too (see CopyOutput()). </td></tr>
+    <tr><td class="paramname">width</td><td>If &gt; 0, the width in pixels of a bitmap or SVG, in place of scale: a bitmap gets exactly this width, an SVG about it (text doesn't scale linearly, and an SVG can't be resampled). Ignored for EMF and PDF, like scale. </td></tr>
   </table>
   </dd>
 </dl>
