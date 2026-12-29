@@ -56,8 +56,8 @@ std::string Trim(const std::string &s) {
 }
 } // namespace
 
-McpServer::McpServer(Worksheet *worksheet, Variablespane *variablesPane)
-  : m_tools(worksheet, variablesPane) {
+McpServer::McpServer(wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane)
+  : m_tools(std::move(worksheet), variablesPane) {
   Bind(wxEVT_SOCKET, &McpServer::OnServerEvent, this, ID_MCP_SERVER_SOCKET);
   Bind(wxEVT_SOCKET, &McpServer::OnClientEvent, this, ID_MCP_CLIENT_SOCKET);
 }

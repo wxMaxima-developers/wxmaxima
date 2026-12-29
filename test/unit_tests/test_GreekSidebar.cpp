@@ -43,6 +43,8 @@
 #include "sidebars/CharButton.h"
 #include "sidebars/GreekSidebar.h"
 #include "sidebars/StatSidebar.h"
+#include "sidebars/UnicodeSidebar.h"
+#include "CurrentTarget.h"
 
 #include <cstdlib>
 #ifndef _WIN32
@@ -166,6 +168,68 @@ SCENARIO("A symbol button's hover highlight goes away when the mouse leaves") {
     }
   }
   button->Destroy();
+}
+
+SCENARIO("A sidebar target answers with whatever its function names now") {
+  // GH #2883, step 5: the sidebars exist once per window, the worksheets
+  // will not, so a sidebar must not keep the worksheet it was built with.
+  int a = 1, b = 2;
+  int *current = &a;
+  const wxm::CurrentTarget<int> target([&current] { return current; });
+  THEN("it starts with the first one") { REQUIRE(target.Get() == &a); }
+  WHEN("the function names another") {
+    current = &b;
+    THEN("the same target answers with that") {
+      REQUIRE(target.Get() == &b);
+      REQUIRE(*target == 2);
+    }
+  }
+  WHEN("the function names none") {
+    current = nullptr;
+    THEN("the target reads as false") { REQUIRE_FALSE(target); }
+  }
+  GIVEN("a target made from a plain pointer, or from nothing") {
+    const wxm::CurrentTarget<int> fixed(&a);
+    const wxm::CurrentTarget<int> none;
+    THEN("they always answer with it") {
+      REQUIRE(fixed.Get() == &a);
+      REQUIRE(none.Get() == nullptr);
+    }
+  }
+}
+
+SCENARIO("A symbol button types into the worksheet in front, not the one it was made for") {
+  wxPanel *first = new wxPanel(g_frame);
+  wxPanel *second = new wxPanel(g_frame);
+  wxString typedIntoFirst, typedIntoSecond;
+  first->Bind(SIDEBARKEYEVENT, [&](wxCommandEvent &ev) { typedIntoFirst += ev.GetString(); });
+  second->Bind(SIDEBARKEYEVENT, [&](wxCommandEvent &ev) { typedIntoSecond += ev.GetString(); });
+  wxWindow *inFront = first;
+  CharButton *button = new CharButton(
+    g_frame, wxm::CurrentTarget<wxWindow>([&inFront] { return inFront; }), g_cfg,
+    {L"\u03B2", wxS("beta")}, true);
+
+  WHEN("another worksheet comes to the front before the click") {
+    inFront = second;
+    button->ActivateButton();
+    wxTheApp->ProcessPendingEvents();
+    THEN("the symbol goes to that one") {
+      REQUIRE(typedIntoSecond == wxString(L"\u03B2"));
+      REQUIRE(typedIntoFirst.IsEmpty());
+    }
+  }
+  WHEN("there is no worksheet at all") {
+    inFront = nullptr;
+    button->ActivateButton();
+    wxTheApp->ProcessPendingEvents();
+    THEN("nothing is sent, and nothing crashes") {
+      REQUIRE(typedIntoFirst.IsEmpty());
+      REQUIRE(typedIntoSecond.IsEmpty());
+    }
+  }
+  button->Destroy();
+  first->Destroy();
+  second->Destroy();
 }
 
 int main(int argc, char **argv) {

@@ -27,6 +27,7 @@
 #define ATTACHMENTSSIDEBAR_H
 
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include "cells/CellPtr.h"
 #include <wx/listctrl.h>
 #include <wx/panel.h>
@@ -92,7 +93,8 @@ public:
     Cell *cell;
   };
 
-  AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet, int id = wxID_ANY);
+  AttachmentsSidebar(wxWindow *parent, wxm::CurrentTarget<Worksheet> worksheet,
+                     int id = wxID_ANY);
   ~AttachmentsSidebar() override;
 
   /*! Every attachment and image of a worksheet, in document order
@@ -310,7 +312,8 @@ private:
 
   friend class ThumbnailGrid;
 
-  Worksheet *m_worksheet;
+  //! The worksheet listed: the window's current one, asked on every use
+  wxm::CurrentTarget<Worksheet> m_worksheet;
   wxListCtrl *m_attachmentList = nullptr;
   wxStaticText *m_emptyHint = nullptr;
   //! The width m_emptyHint was last wrapped to

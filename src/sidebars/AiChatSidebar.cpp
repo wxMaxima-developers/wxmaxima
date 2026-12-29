@@ -28,11 +28,11 @@
 using json = nlohmann::json;
 
 AiChatSidebar::AiChatSidebar(wxWindow *parent, Configuration *configuration,
-                             Worksheet *worksheet, Variablespane *variablesPane,
+                             wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane,
                              StatusBar *statusBar, AiConnectionMonitor *monitor,
                              wxWindowID id)
   : wxPanel(parent, id), m_configuration(configuration),
-    m_tools(worksheet, variablesPane), m_statusBar(statusBar), m_monitor(monitor) {
+    m_tools(std::move(worksheet), variablesPane), m_statusBar(statusBar), m_monitor(monitor) {
   m_longWaitTimer.SetOwner(this, wxID_ANY);
   Bind(wxEVT_TIMER, &AiChatSidebar::OnLongWaitTimer, this);
   wxBoxSizer *vbox = new wxBoxSizer(wxVERTICAL);

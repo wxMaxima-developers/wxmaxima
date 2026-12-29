@@ -126,9 +126,9 @@ const std::vector<CharButton::Definition> &SymbolsSidebar::BuiltInDefinitions() 
 
 SymbolsSidebar::SymbolsSidebar(wxWindow *parent,
                                         Configuration *configuration,
-                                        wxWindow *worksheet, int ID)
+                                        wxm::CurrentTarget<wxWindow> worksheet, int ID)
   : wxScrolled<wxPanel>(parent, ID), m_configuration(configuration),
-    m_worksheet(worksheet) {
+    m_worksheet(std::move(worksheet)) {
   ShowScrollbars(wxSHOW_SB_NEVER, wxSHOW_SB_DEFAULT);
   EnableScrolling(false, true);
   SetScrollRate(5 * GetContentScaleFactor(), 5 * GetContentScaleFactor());

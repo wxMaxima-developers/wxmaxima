@@ -109,10 +109,13 @@ void CharButton::ActivateButton() {
     return;
   // The id is the first character, for handlers that predate symbols made of
   // several characters; the whole symbol travels as the event's string.
+  wxWindow *const worksheet = m_worksheet;
+  if (!worksheet)
+    return;
   wxCommandEvent *ev = new wxCommandEvent(
     SIDEBARKEYEVENT, static_cast<wxWindowID>(m_symbol[0].GetValue()));
   ev->SetString(m_symbol);
-  m_worksheet->GetEventHandler()->QueueEvent(ev);
+  worksheet->GetEventHandler()->QueueEvent(ev);
 }
 
 CharButton *CharButton::FromEventObject(wxObject *object) {
@@ -258,11 +261,11 @@ void CharButton::OnSize(wxSizeEvent &event) {
   event.Skip();
 }
 
-CharButton::CharButton(wxWindow *parent, wxWindow *worksheet,
+CharButton::CharButton(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet,
                        Configuration *config, const Definition &def,
                        bool forceShow)
   : wxPanel(parent, wxID_ANY), m_symbol(def.symbol), m_configuration(config),
-    m_description(def.description), m_worksheet(worksheet) {
+    m_description(def.description), m_worksheet(std::move(worksheet)) {
   Bind(wxEVT_SIZE, &CharButton::OnSize, this);
   wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
   m_buttonText = new wxStaticText(this, -1, m_symbol);
