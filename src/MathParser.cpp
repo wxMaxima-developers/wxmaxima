@@ -328,13 +328,15 @@ std::unique_ptr<Cell> MathParser::ParseHighlightTag(wxXmlNode *node, int depth) 
           // box(expr, highlight) or wxcolor(expr [, color]): no frame, the
           // contents are just drawn in a colour. An inner wxcolor() wins
           // over an outer one, so its colour replaces ours while it lasts.
-          bool highlight = m_highlight;
-          wxString highlightColor = m_highlightColor;
-          m_highlight = true;
-          m_highlightColor = node->GetAttribute(wxS("color"));
+          // This is the only place that changes the highlight state while
+          // parsing, and it restores it, so a tag that only reads it (frac,
+          // at, sum, int, ...) needs no copy of its own.
+          bool highlight = std::exchange(m_highlight, true);
+          wxString highlightColor =
+            std::exchange(m_highlightColor, node->GetAttribute(wxS("color")));
           auto tmp = ParseTag(node->GetChildren(), true, depth);
           m_highlight = highlight;
-          m_highlightColor = highlightColor;
+          m_highlightColor = std::move(highlightColor);
           return tmp;
         }
       else
@@ -878,8 +880,6 @@ std::unique_ptr<Cell> MathParser::ParseEditorTag(wxXmlNode *node, int WXUNUSED(d
 
 std::unique_ptr<Cell> MathParser::ParseFracTag(wxXmlNode *node, int depth) {
   auto fracStyle = m_FracStyle;
-  auto highlight = m_highlight;
-  auto highlightColor = m_highlightColor;
 
   wxXmlNode *child = node->GetChildren();
   child = SkipWhitespaceNode(child);
@@ -890,7 +890,7 @@ std::unique_ptr<Cell> MathParser::ParseFracTag(wxXmlNode *node, int depth) {
   auto frac = std::make_unique<FracCell>(m_group, m_configuration,
                                          std::move(num), std::move(denom));
   frac->SetFracStyle(fracStyle);
-  frac->SetHighlight(highlight, highlightColor);
+  frac->SetHighlight(m_highlight, m_highlightColor);
   if (node->GetAttribute(wxS("line")) == wxS("no"))
     frac->SetFracStyle(FracCell::FC_CHOOSE);
   if (node->GetAttribute(wxS("diffstyle")) == wxS("yes"))
@@ -1048,14 +1048,12 @@ std::unique_ptr<Cell> MathParser::ParseAtTag(wxXmlNode *node, int depth) {
   wxXmlNode *child = node->GetChildren();
   child = SkipWhitespaceNode(child);
   auto base = HandleNullPointer(ParseTag(child, false, depth));
-  auto highlight = m_highlight;
-  auto highlightColor = m_highlightColor;
   child = GetNextTag(child);
   auto index = HandleNullPointer(ParseTag(child, false, depth));
 
   auto at = std::make_unique<AtCell>(m_group, m_configuration, std::move(base),
                                      std::move(index));
-  at->SetHighlight(highlight, highlightColor);
+  at->SetHighlight(m_highlight, m_highlightColor);
   at->SetType(m_ParserStyle);
   ParseCommonAttrs(node, at);
   return at;
@@ -1305,8 +1303,6 @@ std::unique_ptr<Cell> MathParser::ParseSumTag(wxXmlNode *node, int depth) {
   wxXmlNode *child = node->GetChildren();
   child = SkipWhitespaceNode(child);
   wxString type = node->GetAttribute(wxS("type"), wxS("sum"));
-  auto highlight = m_highlight;
-  auto highlightColor = m_highlightColor;
 
   auto under = HandleNullPointer(ParseTag(child, false, depth));
   child = GetNextTag(child);
@@ -1325,7 +1321,7 @@ std::unique_ptr<Cell> MathParser::ParseSumTag(wxXmlNode *node, int depth) {
     sum = std::make_unique<SumCell>(m_group, m_configuration,
                                     std::move(under), std::move(over),
                                     std::move(base));
-  sum->SetHighlight(highlight, highlightColor);
+  sum->SetHighlight(m_highlight, m_highlightColor);
   sum->SetType(m_ParserStyle);
   sum->SetStyle(TS_VARIABLE);
   // GH #1536: wxxml-sum (wxMathML.lisp) already decided, from the real
@@ -1345,8 +1341,6 @@ std::unique_ptr<Cell> MathParser::ParseIntTag(wxXmlNode *node, int depth) {
   std::unique_ptr<IntCell> in;
   wxXmlNode *child = node->GetChildren();
   child = SkipWhitespaceNode(child);
-  auto highlight = m_highlight;
-  auto highlightColor = m_highlightColor;
 
   wxString definiteAtt = node->GetAttribute(wxS("def"), wxS("true"));
   if (definiteAtt != wxS("true")) {
@@ -1372,7 +1366,7 @@ std::unique_ptr<Cell> MathParser::ParseIntTag(wxXmlNode *node, int depth) {
     in->SetIntStyle(IntCell::INT_DEF);
   }
   in->SetType(m_ParserStyle);
-  in->SetHighlight(highlight, highlightColor);
+  in->SetHighlight(m_highlight, m_highlightColor);
   ParseCommonAttrs(node, in);
   return in;
 }
