@@ -712,11 +712,13 @@ void Worksheet::Paint(wxDC &dc, const wxRegion &updateRegion) {
   // only supports fonts that come in the Right Format. Made after PrepareDC(),
   // as it takes over the DC's origin, and through the constructor for the DC's
   // own type, as it was when dc was always the paint DC (a wxBufferedPaintDC,
-  // i.e. a wxMemoryDC, on MSW; a wxPaintDC on GTK).
+  // i.e. a wxMemoryDC, on MSW; a wxPaintDC on GTK). dynamic_cast, not
+  // wxDynamicCast(): the latter static_casts first and only then checks the
+  // class, which UBSan reports as an invalid downcast whenever it fails.
   std::optional<wxGCDC> gcdc;
-  if (auto *memoryDC = wxDynamicCast(&dc, wxMemoryDC))
+  if (auto *memoryDC = dynamic_cast<wxMemoryDC *>(&dc))
     gcdc.emplace(*memoryDC);
-  else if (auto *windowDC = wxDynamicCast(&dc, wxWindowDC))
+  else if (auto *windowDC = dynamic_cast<wxWindowDC *>(&dc))
     gcdc.emplace(*windowDC);
   else
     gcdc.emplace(wxGraphicsContext::CreateFromUnknownDC(dc));
