@@ -111,6 +111,9 @@ launcher) use it instead of starting Xvfb. Three things found getting there:
   copies nothing. A test that wants to see what was drawn calls
   `Worksheet::PaintVisiblePartInto()` there (see `test_OutputSelectionPaint`),
   and keeps the readback elsewhere, where MSW bugs showed.
+- **GSettings is pinned to its in-memory backend** (`GSETTINGS_BACKEND=memory`).
+  On Wayland GTK reads settings via dconf, whose worker thread made TSan
+  report a GLib-internal `g_rw_lock_reader_lock` "race" in GUI tests.
 Nothing in the suite simulates input, so nothing needed X11. Xvfb still works
 for running tests locally, and the screenshots workflow still uses it.
 

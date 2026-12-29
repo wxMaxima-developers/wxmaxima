@@ -63,6 +63,14 @@ export XDG_RUNTIME_DIR="$runtime"
 export WAYLAND_DISPLAY="$socket"
 export GDK_BACKEND=wayland
 export WXM_TEST_DISPLAY=wayland
+# On Wayland GTK reads its settings through GSettings, which on a desktop is
+# dconf (on X11 they come from XSETTINGS instead). dconf's worker thread and
+# GLib's thread pool share a lazily created GRWLock whose atomic publication
+# TSan can't see, so every GUI test in the thread-sanitizer job reported a
+# "race" in g_rw_lock_reader_lock (first CI run, 2026-12-29). The in-memory
+# backend starts no dconf thread, and it keeps the tests from reading
+# whatever settings the user running them has stored.
+export GSETTINGS_BACKEND=memory
 unset DISPLAY
 
 # Not exec: the trap has to stop sway once the command is done.
