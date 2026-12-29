@@ -268,7 +268,7 @@ void MaximaResponseReader::ReadLoadSymbols(const wxXmlDocument &data) {
 
 void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   m_session.m_firstPromptBuffer += data;
-  auto end = m_session.m_firstPromptBuffer.Find(m_wxMaxima.m_firstPrompt);
+  auto end = m_session.m_firstPromptBuffer.Find(m_session.m_firstPrompt);
   if (end  == wxNOT_FOUND)
     return;
 
@@ -294,7 +294,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
       // (see ReadSuppressedOutput()) is what authenticates it.
       break;
     }
-    end = m_session.m_firstPromptBuffer.Find(m_wxMaxima.m_firstPrompt);
+    end = m_session.m_firstPromptBuffer.Find(m_session.m_firstPrompt);
     if (end == wxNOT_FOUND)
       return;
   }
@@ -333,7 +333,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   m_session.m_closing = false; // when restarting maxima this is temporarily true
 
   wxString prompt_compact = m_session.m_firstPromptBuffer.Left(
-      start + static_cast<std::size_t>(end) + m_wxMaxima.m_firstPrompt.Length() - 1);
+      start + static_cast<std::size_t>(end) + m_session.m_firstPrompt.Length() - 1);
   prompt_compact.Replace(wxS("\n"), wxS("\u21b2"));
 
   wxLogMessage(_("Received maxima's first prompt: %s"), prompt_compact);
@@ -425,7 +425,7 @@ void MaximaResponseReader::ReadMiscText(const wxString &data) {
   else {
     // Gnuplot errors differ from gnuplot warnings by not containing a
     // "warning:"
-    if (m_wxMaxima.m_gnuplotErrorRegex.Matches(mergedWhitespace))
+    if (m_session.m_gnuplotErrorRegex.Matches(mergedWhitespace))
       style = MC_TYPE_ERROR;
   }
 
@@ -615,10 +615,10 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
   // <PROMPT>...</PROMPT> tag, so the label extraction below may rely on data
   // carrying both the prefix and the suffix. (If the invariant is ever broken
   // SubString clamps, so release builds get a garbled label, not a crash.)
-  wxASSERT(data.StartsWith(m_wxMaxima.m_promptPrefix) &&
-           data.EndsWith(m_wxMaxima.m_promptSuffix));
-  wxString label = data.SubString(m_wxMaxima.m_promptPrefix.Length(),
-                                  data.Length() - m_wxMaxima.m_promptSuffix.Length() - 1);
+  wxASSERT(data.StartsWith(m_session.m_promptPrefix) &&
+           data.EndsWith(m_session.m_promptSuffix));
+  wxString label = data.SubString(m_session.m_promptPrefix.Length(),
+                                  data.Length() - m_session.m_promptSuffix.Length() - 1);
 
   // If we got a prompt our connection to maxima was successful.
   if (m_session.m_unsuccessfulConnectionAttempts > 0)
@@ -758,7 +758,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       if (!autoAnswer)
         options |= MaximaOutputAppender::AppendOpt::PromptToolTip;
 
-      if (std::max(label.Find(m_wxMaxima.m_mathPrefix1), label.Find(m_wxMaxima.m_mathPrefix2)) >= 0)
+      if (std::max(label.Find(m_session.m_mathPrefix1), label.Find(m_session.m_mathPrefix2)) >= 0)
         m_session.m_outputAppender->DoConsoleAppend(label, MC_TYPE_PROMPT, MaximaOutputAppender::AppendOpt(options));
       else
         m_session.m_outputAppender->DoRawConsoleAppend(label, MC_TYPE_PROMPT, MaximaOutputAppender::AppendOpt(options));
@@ -988,7 +988,7 @@ void MaximaResponseReader::VariableActionSinnpiflagUndefined() { m_session.m_fou
 
 void MaximaResponseReader::VariableActionUserDir(const wxString &value) {
   Dirstructure::Get()->UserConfDir(value);
-  m_wxMaxima.m_history->SetSavePlace(value);
+  m_session.Window().HistorySavePlace(value);
   wxLogMessage(_("Maxima user configuration is located in directory %s"), value);
 }
 

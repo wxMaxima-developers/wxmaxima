@@ -222,8 +222,11 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   who owns it is step 6). The watched variables of the Variables sidebar and
   what the XML inspector shows go through `SessionWindow`, so that with tabs
   the window decides which session's variables and traffic it shows (step 5).
-  Still taken from the window directly: the prompt texts and regular
-  expressions, the history, menus and exports.
+- **Step 4, prompts and history.** The prompt and maths markers and the
+  regular expressions that read Maxima's output are the same for every
+  session and moved from `wxMaxima` into `WorksheetSession` as static
+  members. The History sidebar is reached through `SessionWindow`. Still
+  taken from the window directly: menus, help and exports.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

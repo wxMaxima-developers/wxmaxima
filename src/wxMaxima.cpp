@@ -4355,20 +4355,6 @@ int wxMaxima::m_exitCode = 0;
 wxString wxMaxima::m_screenshotFile;
 std::vector<wxString> wxMaxima::m_exportFiles;
 wxm::ScreenshotScene wxMaxima::m_screenshotScene;
-// wxRegEx  wxMaxima::m_outputPromptRegEx(wxS("<lbl>.*</lbl>"));
-wxRegEx wxMaxima::m_funRegEx(
-                             wxS("^ *([[:alnum:]%_]+) *\\(([[:alnum:]%_,[[.].] ]*)\\) *:="));
-wxRegEx wxMaxima::m_varRegEx(wxS("^ *([[:alnum:]%_]+) *:"));
-wxRegEx wxMaxima::m_sbclCompilationRegEx(wxS("; compiling (.* \\.*)"));
-wxRegEx
-wxMaxima::m_gnuplotErrorRegex(wxS("\".*\\.gnuplot\", line [0-9][0-9]*: "));
-wxString wxMaxima::m_promptPrefix(wxS("<PROMPT>"));
-const wxString wxMaxima::m_promptSuffix(wxS("</PROMPT>"));
-wxString wxMaxima::m_mathPrefix1(wxS("<mth>"));
-wxString wxMaxima::m_mathPrefix2(wxS("<math>"));
-//wxString wxMaxima::m_mathSuffix1(wxS("</mth>"));
-//wxString wxMaxima::m_mathSuffix2(wxS("</math>"));
-wxString wxMaxima::m_firstPrompt(wxS("(%i1) "));
 wxString wxMaxima::maxima_command_line_filename;
 wxLogWindow *MyApp::m_logWindow;
 bool MyApp::m_unattended = false;

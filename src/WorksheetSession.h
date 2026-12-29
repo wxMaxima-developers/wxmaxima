@@ -32,6 +32,7 @@
 #include <memory>
 #include <vector>
 #include <wx/string.h>
+#include <wx/regex.h>
 #include <wx/timer.h>
 #include <wx/windowid.h>
 
@@ -213,6 +214,32 @@ private:
   bool m_first = true;
   //! What Maxima has sent before its first prompt
   wxString m_firstPromptBuffer;
+
+  /*! \name What Maxima's output looks like
+
+    The same for every session: wxMathML.lisp marks prompts and maths this
+    way. They used to be members of wxMaxima.
+  */
+  //! @{
+  //! A marker for the start of maths
+  static const wxString m_mathPrefix1;
+  //! Another marker for the start of maths
+  static const wxString m_mathPrefix2;
+  //! The marker for the start of an input prompt
+  static const wxString m_promptPrefix;
+  //! The marker for the end of an input prompt
+  static const wxString m_promptSuffix;
+  //! The first prompt Maxima will output
+  static const wxString m_firstPrompt;
+  //! A command that defines a function, for autocompletion
+  static wxRegEx m_funRegEx;
+  //! A command that assigns a variable, for autocompletion
+  static wxRegEx m_varRegEx;
+  //! SBCL saying it compiles a file
+  static wxRegEx m_sbclCompilationRegEx;
+  //! A gnuplot error message
+  static wxRegEx m_gnuplotErrorRegex;
+  //! @}
   //! On opening a new file we only need a new maxima process if the old one ever evaluated cells.
   bool m_hasEvaluatedCells = false;
   //! Have we already shown the "Maxima hasn't connected" warning this run?
