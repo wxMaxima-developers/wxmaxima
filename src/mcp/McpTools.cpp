@@ -55,8 +55,8 @@ wxString SearchSnippet(const wxString &text, std::size_t matchStart,
 }
 } // namespace
 
-McpTools::McpTools(Worksheet *worksheet, Variablespane *variablesPane)
-  : m_worksheet(worksheet), m_variablesPane(variablesPane) {}
+McpTools::McpTools(wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane)
+  : m_worksheet(std::move(worksheet)), m_variablesPane(variablesPane) {}
 
 wxString McpTools::GroupTypeName(int groupType) {
   switch (groupType) {

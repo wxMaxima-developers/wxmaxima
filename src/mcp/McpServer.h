@@ -84,7 +84,7 @@ class Variablespane;
 */
 class McpServer : public wxEvtHandler {
 public:
-  McpServer(Worksheet *worksheet, Variablespane *variablesPane);
+  McpServer(wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane);
   ~McpServer() override;
 
   //! Starts/stops listening to match the current configuration. Call this

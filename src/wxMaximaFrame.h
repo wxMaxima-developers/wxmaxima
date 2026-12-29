@@ -35,6 +35,7 @@
 #include <memory>
 #include <wx/wx.h>
 #include "EventIDs.h"
+#include "CurrentTarget.h"
 #include "MenuShortcuts.h"
 #include <wx/dirctrl.h>
 #include <wx/filehistory.h>
@@ -438,6 +439,20 @@ protected:
     own. Look it up when the command arrives, never keep the result.
   */
   WorksheetSession &CurrentSession() {return *m_session;}
+  /*! The worksheet of CurrentSession(), or nullptr.
+
+    What the sidebars act on: each gets a wxm::CurrentTarget built from
+    this, so that it follows the worksheet in front instead of keeping the
+    one it was built with (GH #2883, step 5). nullptr once the window is
+    being destroyed, as children can outlive the session by a little.
+  */
+  Worksheet *CurrentWorksheet() {return m_session ? m_session->GetWorksheet() : nullptr;}
+  //! CurrentWorksheet() as a target for a sidebar
+  wxm::CurrentTarget<Worksheet> CurrentWorksheetTarget()
+    {return wxm::CurrentTarget<Worksheet>([this] {return CurrentWorksheet();});}
+  //! CurrentWorksheet() as a target for the sidebars that only send it events
+  wxm::CurrentTarget<wxWindow> CurrentWindowTarget()
+    {return wxm::CurrentTarget<wxWindow>([this]() -> wxWindow * {return CurrentWorksheet();});}
 private:
   //! The names our dockable sidebars are identified with in the config
   std::unordered_map<int, wxString> m_sidebarNames;

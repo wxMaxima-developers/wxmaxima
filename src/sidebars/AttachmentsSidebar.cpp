@@ -346,9 +346,9 @@ private:
   int m_selection = wxNOT_FOUND;
 };
 
-AttachmentsSidebar::AttachmentsSidebar(wxWindow *parent, Worksheet *worksheet,
+AttachmentsSidebar::AttachmentsSidebar(wxWindow *parent, wxm::CurrentTarget<Worksheet> worksheet,
                                        int id)
-  : wxPanel(parent, id), m_worksheet(worksheet),
+  : wxPanel(parent, id), m_worksheet(std::move(worksheet)),
     m_thumbSize(FromDIP(wxSize(128, 96))) {
   auto *sizer = new wxBoxSizer(wxVERTICAL);
 

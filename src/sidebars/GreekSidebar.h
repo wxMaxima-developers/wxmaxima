@@ -58,7 +58,8 @@ class GreekSidebar : public wxScrolled<wxPanel>
   //! The uppercase letters, whether they are currently shown or not
   static const std::vector<Definition> &UppercaseDefinitions();
 
-  GreekSidebar(wxWindow *parent, Configuration *configuration, wxWindow *worksheet,
+  GreekSidebar(wxWindow *parent, Configuration *configuration,
+               wxm::CurrentTarget<wxWindow> worksheet,
                int ID = wxID_ANY);
   /*! Re-wrap the buttons and grow the virtual height to fit the wrapped rows.
 
@@ -77,7 +78,8 @@ class GreekSidebar : public wxScrolled<wxPanel>
   Configuration *m_configuration;
   Buttonwrapsizer *m_lowercaseSizer;
   Buttonwrapsizer *m_uppercaseSizer;
-  wxWindow *m_worksheet;
+  //! The worksheet the buttons type into: asked on every click
+  wxm::CurrentTarget<wxWindow> m_worksheet;
   //! The virtual size UpdateVirtualSize() last applied, so it can skip
   //! re-layouting when nothing changed (see the comment in its body).
   wxSize m_lastVirtualSize = wxDefaultSize;

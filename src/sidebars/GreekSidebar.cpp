@@ -40,11 +40,11 @@
 
 GreekSidebar::GreekSidebar(wxWindow *parent,
                                     Configuration *configuration,
-                                    wxWindow *worksheet, int ID)
+                                    wxm::CurrentTarget<wxWindow> worksheet, int ID)
   : wxScrolled<wxPanel>(parent, ID), m_configuration(configuration),
     m_lowercaseSizer(new Buttonwrapsizer(wxHORIZONTAL)),
     m_uppercaseSizer(new Buttonwrapsizer(wxHORIZONTAL)),
-    m_worksheet(worksheet)
+    m_worksheet(std::move(worksheet))
 {
   wxBoxSizer *vbox = new wxBoxSizer(wxVERTICAL);
   m_lowerCasePanel = new wxPanel(this);

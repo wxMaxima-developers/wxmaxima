@@ -48,7 +48,8 @@ class SymbolsSidebar : public wxScrolled<wxPanel>
 public:
   //! The symbols the sidebar always shows
   static const std::vector<CharButton::Definition> &BuiltInDefinitions();
-  SymbolsSidebar(wxWindow *parent, Configuration *configuration, wxWindow *worksheet, int ID = wxID_ANY);
+  SymbolsSidebar(wxWindow *parent, Configuration *configuration,
+                 wxm::CurrentTarget<wxWindow> worksheet, int ID = wxID_ANY);
   //! Update the "user symbols" portion of the symbols pane.
   void UpdateUserSymbols();
   /*! Add the symbols to the "user symbols" portion of the symbols pane.
@@ -72,7 +73,8 @@ private:
   wxPanel *m_builtInSymbols;
   Buttonwrapsizer *m_builtInSymbolsSizer;
   Configuration *m_configuration;
-  wxWindow *m_worksheet;
+  //! The worksheet the buttons type into: asked on every click
+  wxm::CurrentTarget<wxWindow> m_worksheet;
   //! The user symbols that are currently displayed
   wxString m_userSymbols_Last;
   //! The virtual size UpdateVirtualSize() last applied, so it can skip

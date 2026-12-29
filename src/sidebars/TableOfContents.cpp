@@ -35,8 +35,8 @@
 
 TableOfContents::TableOfContents(wxWindow *parent, int id,
                                  Configuration *config,
-                                 std::unique_ptr<GroupCell> *tree)
-  : wxPanel(parent, id), m_tree(tree), m_scrollUpTimer(this, wxUP),
+                                 wxm::CurrentTarget<std::unique_ptr<GroupCell>> tree)
+  : wxPanel(parent, id), m_tree(std::move(tree)), m_scrollUpTimer(this, wxUP),
     m_scrollDownTimer(this, wxDOWN) {
   m_configuration = config;
   m_displayedItems = new wxListCtrl(
@@ -245,7 +245,10 @@ void TableOfContents::UpdateStruct() {
   m_structure.clear();
 
   // Get the current list of tokens that should be in the Table Of Contents.
-  for (auto &cell : OnList(m_tree->get())) {
+  std::unique_ptr<GroupCell> *const tree = m_tree;
+  if (!tree)
+    return;
+  for (auto &cell : OnList(tree->get())) {
     int groupType = cell.GetGroupType();
     if ((groupType == GC_TYPE_TITLE) || (groupType == GC_TYPE_SECTION) ||
         (groupType == GC_TYPE_SUBSECTION) ||
@@ -265,10 +268,11 @@ void TableOfContents::UpdateTableOfContents(GroupCell *pos) {
     auto it = m_displayedGroupCells.begin();
 
     // Select the cell with the cursor
-    if(!m_displayedGroupCells.empty())
+    std::unique_ptr<GroupCell> *const tree = m_tree;
+    if(tree && !m_displayedGroupCells.empty())
       {
         int cursorItem = -1;
-        for (const auto &cell : OnList(m_tree->get())) {
+        for (const auto &cell : OnList(tree->get())) {
           if ((it != m_displayedGroupCells.end()) && (&cell == *it))
             {
               ++it;
@@ -374,7 +378,9 @@ void TableOfContents::UpdateDisplay() {
 
     for (size_t index = 0; index < displayed; index++) {
       if (index >= static_cast<std::size_t>(m_dragCurrentPos)) {
-        m_dndEndCell = m_tree->get();
+        m_dndEndCell = tocRoot;
+        if (!m_dndEndCell)
+          break;
         if (m_otherCells.empty()) {
           while (m_dndEndCell->GetNext() != nullptr)
             m_dndEndCell = m_dndEndCell->GetNext();

@@ -29,6 +29,7 @@
   select arbitrary unicode symbols.
 */
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include "StringUtils.h"
 #include "Configuration.h"
 #include <wx/panel.h>
@@ -56,10 +57,11 @@ public:
   /*! A flat, compact button for the greek and the symbols pane
 
     \param parent The parent panel/window
-    \param worksheet The worksheet this button sends char events to
+    \param worksheet The worksheet this button sends char events to: the
+                     window's current one, asked on every click
     \param def The definition of the button
   */
-  CharButton(wxWindow *parent, wxWindow *worksheet, Configuration *config,
+  CharButton(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet, Configuration *config,
              const Definition &def,
              bool forceShow = false);
   wxWindow *GetTextObject() const { return m_buttonText; }
@@ -130,7 +132,7 @@ private:
   bool m_mouseOverText = false;
   bool m_backgroundColorChangeNeeded = false;
   wxStaticText *m_buttonText;
-  wxWindow *m_worksheet;
+  wxm::CurrentTarget<wxWindow> m_worksheet;
 };
 
 #endif // CHARBUTTON_H

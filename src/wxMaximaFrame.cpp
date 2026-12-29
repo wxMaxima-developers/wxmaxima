@@ -183,9 +183,13 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
 
   // Now it is time to construct more of the window contents.
   // The table of contents
-  m_tableOfContents = new TableOfContents(this, -1,
-                                          &GetConfiguration(),
-                                          GetWorksheet()->GetTreeAddress());
+  m_tableOfContents = new TableOfContents(
+    this, -1, &GetConfiguration(),
+    wxm::CurrentTarget<std::unique_ptr<GroupCell>>(
+      [this]() -> std::unique_ptr<GroupCell> * {
+        Worksheet *const worksheet = CurrentWorksheet();
+        return worksheet ? worksheet->GetTreeAddress() : nullptr;
+      }));
 
   m_xmlInspector = new XmlInspector(this, -1);
   //  wxWindowUpdateLocker xmlInspectorBlocker(m_xmlInspector);
@@ -315,7 +319,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
     {
       m_sidebarNames[EventIDs::menu_pane_attachments] = wxS("attachments");
       m_sidebarCaption[EventIDs::menu_pane_attachments] = _("Attachments and Plots");
-      m_attachmentsSidebar = new AttachmentsSidebar(this, GetWorksheet());
+      m_attachmentsSidebar = new AttachmentsSidebar(this, CurrentWorksheetTarget());
       // Hidden unless the stored perspective says it was open: a new pane
       // that isn't in the user's perspective yet would start out visible.
       m_manager.AddPane(m_attachmentsSidebar, wxAuiPaneInfo()
@@ -329,14 +333,14 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
     {
       m_sidebarNames[EventIDs::menu_pane_greek] = wxS("greek");
       m_sidebarCaption[EventIDs::menu_pane_greek] = _("Greek Letters");
-      m_manager.AddPane(new GreekSidebar(this, &GetConfiguration(), GetWorksheet()), wxAuiPaneInfo()
+      m_manager.AddPane(new GreekSidebar(this, &GetConfiguration(), CurrentWindowTarget()), wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_greek])
                         .Left());
 
       m_sidebarNames[EventIDs::menu_pane_unicode] = wxS("unicode");
       m_sidebarCaption[EventIDs::menu_pane_unicode] = _("Unicode characters");
       //  wxWindowUpdateLocker unicodeBlocker(unicodePane);
-      m_manager.AddPane(new UnicodeSidebar(this, GetWorksheet(), &GetConfiguration()), wxAuiPaneInfo()
+      m_manager.AddPane(new UnicodeSidebar(this, CurrentWindowTarget(), &GetConfiguration()), wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_unicode])
                         .Left());
     }
@@ -355,7 +359,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
                         .Bottom());
       // Needs both GetWorksheet() and m_variablesPane, so this has to wait
       // until here rather than running any earlier in the constructor.
-      m_mcpServer = std::make_unique<McpServer>(GetWorksheet(), m_variablesPane);
+      m_mcpServer = std::make_unique<McpServer>(CurrentWorksheetTarget(), m_variablesPane);
       // Safe to wire up here even though several panes (the symbol sidebars,
       // the wizard, find, help, and the AI ones) are only registered further
       // down this same constructor: both lambdas read m_sidebarNames fresh on
@@ -399,7 +403,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
         // connection monitor work at all -- the sidebar null-checks each of
         // them and silently does nothing when they are absent, so omitting
         // them looks harmless and disables both features outright.
-        m_aiChatSidebar = new AiChatSidebar(this, &GetConfiguration(), GetWorksheet(),
+        m_aiChatSidebar = new AiChatSidebar(this, &GetConfiguration(), CurrentWorksheetTarget(),
                                            m_variablesPane, m_statusBar,
                                            m_aiConnectionMonitor);
         m_manager.AddPane(
@@ -413,7 +417,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
       wxm::startup::Mark(wxS("variables sidebar, MCP server, AI sidebars"));
       m_sidebarNames[EventIDs::menu_pane_symbols] = wxS("symbols");
       m_sidebarCaption[EventIDs::menu_pane_symbols] = _("Mathematical Symbols");
-      m_symbolsSidebar = new SymbolsSidebar(this, &GetConfiguration(), GetWorksheet());
+      m_symbolsSidebar = new SymbolsSidebar(this, &GetConfiguration(), CurrentWindowTarget());
       m_manager.AddPane(m_symbolsSidebar,
                         wxAuiPaneInfo()
                         .Name(m_sidebarNames[EventIDs::menu_pane_symbols])

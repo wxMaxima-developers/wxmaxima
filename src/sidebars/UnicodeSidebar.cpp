@@ -43,9 +43,9 @@
 wxDEFINE_EVENT(SIDEBARKEYEVENT, SidebarKeyEvent);
 wxDEFINE_EVENT(SYMBOLADDEVENT, SymboladdEvent);
 
-UnicodeSidebar::UnicodeSidebar(wxWindow *parent, wxWindow *worksheet,
+UnicodeSidebar::UnicodeSidebar(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet,
                                Configuration *cfg)
-  : wxPanel(parent), m_worksheet(worksheet) {
+  : wxPanel(parent), m_worksheet(std::move(worksheet)) {
   //  wxWindowUpdateLocker speedUp(this);
   wxBoxSizer *box = new wxBoxSizer(wxVERTICAL);
   m_initialized = false;
@@ -72,14 +72,15 @@ UnicodeSidebar::UnicodeSidebar(wxWindow *parent, wxWindow *worksheet,
 UnicodeSidebar::~UnicodeSidebar() = default;
 
 void UnicodeSidebar::InsertCharFromRow(int row) {
-  if (row < 0)
+  wxWindow *const worksheet = m_worksheet;
+  if ((row < 0) || !worksheet)
     return;
   long numVal;
   if (m_grid->GetCellValue(row, 0).ToLong(&numVal, 16)) {
     wxCommandEvent *ev = new wxCommandEvent(SIDEBARKEYEVENT, numVal);
-    m_worksheet->GetEventHandler()->QueueEvent(ev);
+    worksheet->GetEventHandler()->QueueEvent(ev);
   }
-  m_worksheet->SetFocus();
+  worksheet->SetFocus();
 }
 
 void UnicodeSidebar::OnDClick(wxGridEvent &event) {
