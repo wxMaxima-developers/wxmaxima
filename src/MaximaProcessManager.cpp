@@ -187,7 +187,7 @@ void MaximaProcessManager::OnMaximaConnect() {
   if(m_session.GetWorksheet())
     m_session.GetWorksheet()->QuestionAnswered();
 
-  m_session.m_client = std::make_unique<Maxima>(m_session.m_server->Accept(false), &m_wxMaxima.m_configuration);
+  m_session.m_client = std::make_unique<Maxima>(m_session.m_server->Accept(false), &m_session.GetConfiguration());
   if (m_session.m_client->IsConnected()) {
     m_session.m_maximaConnectWatchdogTimer.Stop();
     wxm::startup::Mark(wxS("Maxima connected"));
@@ -210,7 +210,7 @@ bool MaximaProcessManager::StartServer() {
       m_session.m_server->Close();
     m_session.m_server.reset();
   }
-  m_session.m_port = m_wxMaxima.m_configuration.DefaultPort() + m_session.m_unsuccessfulConnectionAttempts;
+  m_session.m_port = m_session.GetConfiguration().DefaultPort() + m_session.m_unsuccessfulConnectionAttempts;
 
   do {
     wxLogMessage(_("Trying to start the socket a Maxima on the local "
@@ -230,7 +230,7 @@ bool MaximaProcessManager::StartServer() {
       m_session.m_port++;
       m_session.m_server.reset();
     }
-  } while (((m_session.m_port < m_wxMaxima.m_configuration.DefaultPort() + 15000) &&
+  } while (((m_session.m_port < m_session.GetConfiguration().DefaultPort() + 15000) &&
             (m_session.m_port < 65535) && (!m_session.m_server)));
 
   if (!m_session.m_server) {
@@ -303,11 +303,10 @@ bool MaximaProcessManager::StartMaxima(bool force) {
         KillMaxima();
       }
 
-    if ((m_wxMaxima.m_xmlInspector) && (m_wxMaxima.IsPaneDisplayed(EventIDs::menu_pane_xmlInspector)))
-      m_wxMaxima.m_xmlInspector->Clear();
+    m_session.Window().XmlInspectorClear();
 
     // Maxima isn't in lisp mode
-    m_wxMaxima.m_configuration.InLispMode(false);
+    m_session.GetConfiguration().InLispMode(false);
 
     // Maxima isn't asking questions
     m_wxMaxima.QuestionAnswered();
@@ -342,7 +341,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       wxLogMessage(_("Running maxima as: %s"), command);
 
       wxEnvVariableHashMap environment =
-        m_wxMaxima.m_configuration.MaximaEnvironment();
+        m_session.GetConfiguration().MaximaEnvironment();
       // MAXIMA_SIGNALS_THREAD is deliberately not set any more: it made an
       // SBCL or CCL Maxima on MS Windows start a thread that polls a
       // shared-memory segment for Ctrl+G. Both Lisps have threads, so they
@@ -362,11 +361,11 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       wxMemoryBuffer membuf(TOKEN_BYTES);
       std::uniform_int_distribution<unsigned int> byteUD(0, 255);
       for (size_t i = 0; i < TOKEN_BYTES / sizeof(uint32_t); i++) {
-        auto rdVal = static_cast<uint32_t>(m_wxMaxima.m_configuration.RandomEntropy());
+        auto rdVal = static_cast<uint32_t>(m_session.GetConfiguration().RandomEntropy());
         for (size_t j = 0; j < sizeof(uint32_t); j++) {
           membuf.AppendByte(static_cast<char>(
             static_cast<unsigned char>(rdVal & 0xFFu) ^
-            static_cast<unsigned char>(byteUD(m_wxMaxima.m_configuration.RandomEngine()))));
+            static_cast<unsigned char>(byteUD(m_session.GetConfiguration().RandomEngine()))));
           rdVal >>= 8;
         }
       }
@@ -391,7 +390,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
         // pumps the event queue reentrantly. The stack-allocated dialog also
         // fixes a leak (the old new'd dialog was never destroyed).
         m_wxMaxima.CallAfter([this]{
-          MaximaNotStartingDialog dlg(&m_wxMaxima, -1, &m_wxMaxima.m_configuration,
+          MaximaNotStartingDialog dlg(&m_wxMaxima, -1, &m_session.GetConfiguration(),
                                       _("Failed to start Maxima"));
           dlg.ShowModal();
         });
@@ -454,10 +453,10 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   }
   m_session.m_discardAllData = true;
   m_session.m_closing = true;
-  if(m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane))
+  if(m_session.GetWorksheet())
     {
-      m_wxMaxima.m_variablesPane->ResetValues();
-      m_session.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
+      m_session.Window().ResetWatchedVariableValues();
+      m_session.m_varNamesToQuery = m_session.Window().WatchedVariableNames();
     }
   m_session.m_configCommands.Clear();
   // The new maxima process will be in its initial condition => mark it as such.
@@ -856,8 +855,7 @@ void MaximaProcessManager::MaximaEvent(wxThreadEvent &event) {
       m_session.m_responseReader->ReadMiscText(event.GetString());
     break;
   case Maxima::STRING_FOR_XMLINSPECTOR:
-    if(m_wxMaxima.m_xmlInspector)
-      m_wxMaxima.m_xmlInspector->Add_FromMaxima(event.GetString());
+    m_session.Window().XmlInspectorFromMaxima(event.GetString());
     if (Maxima::GetPipeToStdErr())
       {
         std::cerr << event.GetString();
@@ -1192,15 +1190,15 @@ void MaximaProcessManager::OnGnuplotQueryTerminals(wxProcessEvent &event) {
   wxLogMessage("Terminals supported by gnuplot: %s", gnuplotMessage);
   if (gnuplotMessage.Contains(wxS("pngcairo"))) {
     wxLogMessage(_("Using gnuplot's pngcairo driver for embedded plots"));
-    if (!m_wxMaxima.m_configuration.UsePngCairo())
+    if (!m_session.GetConfiguration().UsePngCairo())
       m_session.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo t)\n");
-    m_wxMaxima.m_configuration.UsePngCairo(true);
+    m_session.GetConfiguration().UsePngCairo(true);
   } else {
     wxLogMessage(_("Using gnuplot's antialiassing-less png driver for embedded "
                    "plots as pngcairo could not be found"));
-    if (m_wxMaxima.m_configuration.UsePngCairo())
+    if (m_session.GetConfiguration().UsePngCairo())
       m_session.m_configCommands += wxS(":lisp-quiet (setq $wxplot_pngcairo nil)\n");
-    m_wxMaxima.m_configuration.UsePngCairo(false);
+    m_session.GetConfiguration().UsePngCairo(false);
   }
   m_session.m_gnuplotTerminalQueryProcess->CloseOutput();
   // Drop our reference only - the Skip() above leaves the event unprocessed,
@@ -1374,7 +1372,7 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
     // If wxMaxima is packaged separate (we provide Windows installers with wxMaxima only now),
     // add that path too:
     // One must specify the path to Maxima in that case, so use the m_wxMaxima.m_maximaUserLocation.
-    wxString maximapath = wxFileName(m_wxMaxima.m_configuration.MaximaUserLocation()).GetPath();
+    wxString maximapath = wxFileName(m_session.GetConfiguration().MaximaUserLocation()).GetPath();
     if (!maximapath.IsEmpty()) {
       pathlist.Add(maximapath + "/../gnuplot/bin");
     }
@@ -1398,7 +1396,7 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
 
 #ifdef __WXMSW__
     wxString wgnuplot = gnuplot;
-    if(m_wxMaxima.m_configuration.UseWGnuplot())
+    if(m_session.GetConfiguration().UseWGnuplot())
       {
         wxLogMessage(_("Instructed to prefer wgnuplot over gnuplot"));
         long pos = gnuplot.rfind(wxS("gnuplot"));
@@ -1418,7 +1416,7 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
       m_session.m_gnuplotcommand = pathlist.FindAbsoluteValidPath(gnuplot);
     m_session.m_gnuplotcommand_commandline = pathlist.FindAbsoluteValidPath(wxS("gnuplot.exe"));
 
-    if(m_wxMaxima.m_configuration.UseWGnuplot())
+    if(m_session.GetConfiguration().UseWGnuplot())
       {
         // If not successful, Find executable "wgnuplot.exe" in our list of paths
         if (m_session.m_gnuplotcommand.IsEmpty()) {
@@ -1441,7 +1439,7 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
     // messages)
     if (m_session.m_gnuplotcommand.IsEmpty()) {
 #ifdef __WXMSW__
-      if(m_wxMaxima.m_configuration.UseWGnuplot())
+      if(m_session.GetConfiguration().UseWGnuplot())
         {
           m_session.m_gnuplotcommand = wgnuplot;
           wxLogMessage(_("Gnuplot not found, using the default: %s"), wgnuplot);
@@ -1465,9 +1463,9 @@ void MaximaProcessManager::GnuplotCommandName(const wxString &gnuplot) {
   // Rendering a plot for the LaTeX export needs no window.
 #ifdef __WINDOWS__
   if (!m_session.m_gnuplotcommand_commandline.IsEmpty())
-    m_wxMaxima.m_configuration.GnuplotCommand(m_session.m_gnuplotcommand_commandline);
+    m_session.GetConfiguration().GnuplotCommand(m_session.m_gnuplotcommand_commandline);
   else
 #endif
-    m_wxMaxima.m_configuration.GnuplotCommand(m_session.m_gnuplotcommand);
+    m_session.GetConfiguration().GnuplotCommand(m_session.m_gnuplotcommand);
 }
 

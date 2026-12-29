@@ -216,10 +216,14 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   handed to the session with `SetWindow()`. It starts with what the session
   reports: Maxima's state, the evaluation queue's length, network activity,
   Maxima's CPU use and status-bar messages. The helpers call
-  `m_session.Window()` for those instead of the frame's members. Still taken
-  from the window directly: the configuration, the variables sidebar, the
-  XML inspector, the prompt texts and regular expressions, the history, menus
-  and exports.
+  `m_session.Window()` for those instead of the frame's members.
+- **Step 4, settings and sidebars.** The session holds a pointer to the
+  configuration it uses (`GetConfiguration()`, the window's one for now;
+  who owns it is step 6). The watched variables of the Variables sidebar and
+  what the XML inspector shows go through `SessionWindow`, so that with tabs
+  the window decides which session's variables and traffic it shows (step 5).
+  Still taken from the window directly: the prompt texts and regular
+  expressions, the history, menus and exports.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

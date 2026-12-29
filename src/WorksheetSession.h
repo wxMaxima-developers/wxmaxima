@@ -37,6 +37,7 @@
 
 class Maxima;
 class Worksheet;
+class Configuration;
 class SessionWindow;
 class MaximaInterruptChannel;
 class MaximaProcessManager;
@@ -106,6 +107,16 @@ public:
   //! Tells the session which worksheet it runs. Called by the window.
   void SetWorksheet(Worksheet *worksheet) {m_worksheet = worksheet;}
 
+  /*! The settings this session works with
+
+    For now that is the window's one configuration, shared by every
+    worksheet it shows; who owns it is step 6 of GH #2883. The helpers
+    reach it here so that this decision is made in one place.
+  */
+  Configuration &GetConfiguration() const {return *m_configuration;}
+  //! Tells the session which settings it uses. Called by the window.
+  void SetConfiguration(Configuration *configuration) {m_configuration = configuration;}
+
   /*! The window this session is shown in, as far as the session may use it
 
     See SessionWindow. Set by the window when it creates the session.
@@ -128,6 +139,8 @@ private:
   Worksheet *m_worksheet = nullptr;
   //! See Window()
   SessionWindow *m_window = nullptr;
+  //! See GetConfiguration()
+  Configuration *m_configuration = nullptr;
 
   /*! \name The Maxima process and its connection
 

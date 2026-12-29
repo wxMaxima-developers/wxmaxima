@@ -219,7 +219,7 @@ void MaximaResponseReader::ReadManualTopicNames(const wxXmlDocument &xmldoc) {
             // Maxima's ? goes where all other help goes: the sidebar, or
             // else a browser (which can only show one of the topics).
 #ifdef USE_WEBVIEW
-            if (m_wxMaxima.m_configuration.InternalHelpBrowser()) {
+            if (m_session.GetConfiguration().InternalHelpBrowser()) {
               m_wxMaxima.m_helpPane->SelectKeywords(topics);
               // wxMaxima hides the base wxMaximaFrame::ShowPane(int, bool) overload
               // with its own ShowPane(wxCommandEvent&); qualify to reach the base
@@ -253,7 +253,7 @@ void MaximaResponseReader::ReadMath(const wxXmlDocument &xml) {
 
   // Append everything from the "beginning of math" to the "end of math" marker
   // to the console
-  if (m_wxMaxima.m_configuration.UseUserLabels()) {
+  if (m_session.GetConfiguration().UseUserLabels()) {
     m_session.m_outputAppender->ConsoleAppend(xml, MC_TYPE_DEFAULT,
                   m_session.GetWorksheet()->GetEvaluationQueue().GetUserLabel());
   } else {
@@ -357,7 +357,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   if (m_session.GetWorksheet() && (m_session.GetWorksheet()->GetEvaluationQueue().Empty())) {
     // Inform the user that the evaluation queue is empty.
     m_session.Window().EvaluationQueueLength(0);
-    if (m_session.GetWorksheet() && (m_wxMaxima.m_configuration.GetOpenHCaret()) &&
+    if (m_session.GetWorksheet() && (m_session.GetConfiguration().GetOpenHCaret()) &&
         (m_session.GetWorksheet()->GetActiveCell() == nullptr))
       m_session.GetWorksheet()->OpenNextOrCreateCell();
   } else
@@ -566,7 +566,7 @@ void MaximaResponseReader::ReadAsyncOutput(const wxString &data) {
   // slot first.
   if (!target->GetLabel())
     target->AppendOutput(std::make_unique<LabelCell>(
-                           target, &m_wxMaxima.m_configuration, wxEmptyString));
+                           target, &m_session.GetConfiguration(), wxEmptyString));
 
   // Everything below this point is the ordinary append path -- the parser,
   // InsertLine(), the recalculation -- with only the destination changed.
@@ -638,13 +638,13 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
   // debugger "(dbm:" prompt keeps its existing handling at the end of this
   // function, so its question-vs-main-prompt classification is unchanged.
   if (label.StartsWith(wxS("MAXIMA>"))) {
-    if (!m_wxMaxima.m_configuration.InLispMode())
+    if (!m_session.GetConfiguration().InLispMode())
       wxLogMessage(_("Switched to lisp mode after receiving a lisp prompt!"));
-    m_wxMaxima.m_configuration.InLispMode(true);
+    m_session.GetConfiguration().InLispMode(true);
   } else if (!label.StartsWith(wxS("(dbm:"))) {
-    if (m_wxMaxima.m_configuration.InLispMode())
+    if (m_session.GetConfiguration().InLispMode())
       wxLogMessage(_("Ended lisp mode after receiving a maxima prompt!"));
-    m_wxMaxima.m_configuration.InLispMode(false);
+    m_session.GetConfiguration().InLispMode(false);
   }
 
   // Is this a new main prompt (advance the evaluation queue) or a question we
@@ -652,7 +652,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
   // debugger prompt "(dbm:N)" is always a question, so debugger commands are
   // answered rather than recorded as worksheet input.
   if (MaximaProtocol::IsMainInputPrompt(label,
-                                        m_wxMaxima.m_configuration.InLispMode())) {
+                                        m_session.GetConfiguration().InLispMode())) {
     // Maxima displayed a new main prompt => We don't have a question
     m_session.GetWorksheet()->QuestionAnswered();
     // And we can remove one command from the evaluation queue.
@@ -707,7 +707,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
     }
 
     if (m_session.GetWorksheet()->GetEvaluationQueue().Empty()) {
-      if ((m_wxMaxima.m_configuration.GetOpenHCaret()) &&
+      if ((m_session.GetConfiguration().GetOpenHCaret()) &&
           (m_session.GetWorksheet()->GetActiveCell() == nullptr))
         m_session.GetWorksheet()->OpenNextOrCreateCell();
     }
@@ -782,13 +782,13 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
   }
   label.Trim(false);
   if (label.StartsWith(wxS("MAXIMA>")) || label.StartsWith("(dbm:")) {
-    if (!m_wxMaxima.m_configuration.InLispMode()) {
+    if (!m_session.GetConfiguration().InLispMode()) {
       if (label.StartsWith("(dbm:"))
         wxLogMessage(_("Switched to lisp mode after receiving a lisp debug prompt!"));
       else
         wxLogMessage(_("Switched to lisp mode after receiving a lisp prompt!"));
     }
-    m_wxMaxima.m_configuration.InLispMode(true);
+    m_session.GetConfiguration().InLispMode(true);
     // Status-bar pictogram for these special REPL modes. Set it LAST so it
     // wins over the userinput / main-prompt status the branches above set for
     // this prompt; a subsequent normal "(%iN)" prompt (e.g. after :top /
@@ -805,9 +805,9 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
     } else
       m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::lispmode);
   } else {
-    if (m_wxMaxima.m_configuration.InLispMode())
+    if (m_session.GetConfiguration().InLispMode())
       wxLogMessage(_("Ended lisp mode after receiving a maxima prompt!"));
-    m_wxMaxima.m_configuration.InLispMode(false);
+    m_session.GetConfiguration().InLispMode(false);
   }
 }
 
@@ -944,8 +944,8 @@ void MaximaResponseReader::ReadVariables(const wxXmlDocument &xmldoc) {
 
       for (const MaximaVariableUpdate &update : updates) {
         if (update.m_bound) {
-          if(m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane))
-            m_wxMaxima.m_variablesPane->VariableValue(update.m_name, update.m_value);
+          if(m_session.GetWorksheet())
+            m_session.Window().WatchedVariableValue(update.m_name, update.m_value);
 
           // A gcl-compiled maxima reports values with a trailing newline,
           // which ended up verbatim in anything treating the value as a
@@ -963,8 +963,8 @@ void MaximaResponseReader::ReadVariables(const wxXmlDocument &xmldoc) {
           if (varFunc != m_variableReadActions.end())
             std::invoke(varFunc->second, this, value);
         } else {
-          if(m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane))
-            m_wxMaxima.m_variablesPane->VariableUndefined(update.m_name);
+          if(m_session.GetWorksheet())
+            m_session.Window().WatchedVariableUndefined(update.m_name);
           auto varFunc = m_variableUndefinedActions.find(update.m_name);
           if (varFunc != m_variableUndefinedActions.end())
             std::invoke(varFunc->second, this);
@@ -994,9 +994,9 @@ void MaximaResponseReader::VariableActionUserDir(const wxString &value) {
 
 void MaximaResponseReader::VariableActionDisplay2d_Unicode(const wxString &value) {
  if (value == wxS("true"))
-   m_wxMaxima.m_configuration.Display2d_Unicode(true);
+   m_session.GetConfiguration().Display2d_Unicode(true);
  if (value == wxS("false"))
-   m_wxMaxima.m_configuration.Display2d_Unicode(false);
+   m_session.GetConfiguration().Display2d_Unicode(false);
  UpdateDisplayMode();
 }
 
@@ -1038,11 +1038,11 @@ void MaximaResponseReader::VariableActionTempDir(const wxString &value) {
 
 void MaximaResponseReader::VariableActionAutoconfVersion(const wxString &value) {
   if(m_session.GetWorksheet())
-    m_wxMaxima.m_configuration.SetMaximaVersion(value);
+    m_session.GetConfiguration().SetMaximaVersion(value);
   wxLogMessage(_("Maxima version: %s"), value);
 }
 void MaximaResponseReader::VariableActionAutoconfHost(const wxString &value) {
-  m_wxMaxima.m_configuration.SetMaximaArch(value);
+  m_session.GetConfiguration().SetMaximaArch(value);
   wxLogMessage(_("Maxima architecture: %s"), value);
 }
 void MaximaResponseReader::VariableActionMaximaInfodir(const wxString &value) {
@@ -1068,7 +1068,7 @@ void MaximaResponseReader::VariableActionMaximaHtmldir(const wxString &value) {
       // ExitAfterEval() if/when the session turns interactive.
       if (m_wxMaxima.IsInteractive())
         m_session.GetWorksheet()->LoadHelpFileAnchors(dir_canonical,
-                                            m_wxMaxima.m_configuration.GetMaximaVersion());
+                                            m_session.GetConfiguration().GetMaximaVersion());
     }
 }
 
@@ -1163,7 +1163,7 @@ void MaximaResponseReader::StartGnuplotTerminalQuery() {
 void MaximaResponseReader::VariableActionMaximaSharedir(const wxString &value) {
   wxString dir = value;
   dir.Trim(true);
-  m_wxMaxima.m_configuration.MaximaShareDir(dir);
+  m_session.GetConfiguration().MaximaShareDir(dir);
   wxLogMessage(_("Maxima's share files are located in directory %s"),
                dir);
   /// READ FUNCTIONS FOR AUTOCOMPLETION
@@ -1174,17 +1174,17 @@ void MaximaResponseReader::VariableActionMaximaSharedir(const wxString &value) {
 void MaximaResponseReader::VariableActionMaximaDemodir(const wxString &value) {
   wxString dir = value;
   dir.Trim(true);
-  m_wxMaxima.m_configuration.MaximaDemoDir(dir);
+  m_session.GetConfiguration().MaximaDemoDir(dir);
   wxLogMessage(_("Maxima's demo files are located in directory %s"),
                dir);
 }
 
 void MaximaResponseReader::VariableActionLispName(const wxString &value) {
-  m_wxMaxima.m_configuration.SetLispType(value);
+  m_session.GetConfiguration().SetLispType(value);
   wxLogMessage(_("Maxima was compiled using %s"), value);
 }
 void MaximaResponseReader::VariableActionLispVersion(const wxString &value) {
-  m_wxMaxima.m_configuration.SetLispVersion(value);
+  m_session.GetConfiguration().SetLispVersion(value);
   wxLogMessage(_("Lisp version: %s"), value);
 }
 void MaximaResponseReader::VariableActionInterruptChannelAvailable(const wxString &value) {
@@ -1215,10 +1215,10 @@ void MaximaResponseReader::VariableActionHtmlHelp(const wxString &value) {
   // wxMaxima's own setting, so "html" and "frontend" both just mean "not on
   // the console" here.
   if (value == wxS("text"))
-    m_wxMaxima.m_configuration.MaximaHelpInConsole(true);
+    m_session.GetConfiguration().MaximaHelpInConsole(true);
   else if ((value == wxS("frontend")) || (value == wxS("html")) ||
            (value == wxS("wxmaxima")))
-    m_wxMaxima.m_configuration.MaximaHelpInConsole(false);
+    m_session.GetConfiguration().MaximaHelpInConsole(false);
   else
     return;
   m_wxMaxima.UpdateHelpMenuChecks();
@@ -1239,20 +1239,20 @@ void MaximaResponseReader::VariableActionAltDisplay2D(const wxString &value) {
 
 void MaximaResponseReader::UpdateDisplayMode() {
   if (m_session.m_maximaVariable_display2d == wxS("false")) {
-    m_wxMaxima.m_configuration.DisplayMode(Configuration::display_1dASCII);
+    m_session.GetConfiguration().DisplayMode(Configuration::display_1dASCII);
     m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_1D_ASCII, true);
   } else {
     if (m_session.m_maximaVariable_altdisplay2d == wxS("false")) {
-      if(m_wxMaxima.m_configuration.Display2d_Unicode())
+      if(m_session.GetConfiguration().Display2d_Unicode())
         {
-          m_wxMaxima.m_configuration.DisplayMode(Configuration::display_2dUNICODE);
+          m_session.GetConfiguration().DisplayMode(Configuration::display_2dUNICODE);
           m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_2D_UNICODE, true);
         } else {
-        m_wxMaxima.m_configuration.DisplayMode(Configuration::display_2dASCII);
+        m_session.GetConfiguration().DisplayMode(Configuration::display_2dASCII);
         m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_2D_ASCII, true);
       }
     } else {
-      m_wxMaxima.m_configuration.DisplayMode(Configuration::display_2d);
+      m_session.GetConfiguration().DisplayMode(Configuration::display_2d);
       m_wxMaxima.m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_graphics, true);
     }
   }
@@ -1283,9 +1283,9 @@ void MaximaResponseReader::VariableActionOperators(const wxString &value) {
             if (innernode) {
               wxString content = innernode->GetContent();
               if ((!content.IsEmpty()) &&
-                  (!m_wxMaxima.m_configuration.IsOperator(content))) {
+                  (!m_session.GetConfiguration().IsOperator(content))) {
                 if ((content.at(0) > '9') || (content.at(0) < '0')) {
-                  m_wxMaxima.m_configuration.AddMaximaOperator(content);
+                  m_session.GetConfiguration().AddMaximaOperator(content);
                   if (!newOperators.IsEmpty())
                     newOperators += wxS(", ");
                   newOperators += content;
@@ -1316,8 +1316,8 @@ void MaximaResponseReader::ReadAddVariables(const wxXmlDocument &xmldoc) {
   else
     {
       for (const wxString &name : ParseWatchVariableAdditions(xmldoc)) {
-        if(m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane))
-          m_wxMaxima.m_variablesPane->AddWatch(name);
+        if(m_session.GetWorksheet())
+          m_session.Window().AddWatchedVariable(name);
       }
   }
 }

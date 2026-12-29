@@ -191,6 +191,24 @@ public:
   //! SessionWindow: the status bar's CPU percentage
   void MaximaCPUPercentage(float percentage) override
     {m_statusBar->SetMaximaCPUPercentage(percentage);}
+  //! SessionWindow: the variables the Variables sidebar watches
+  std::vector<wxString> WatchedVariableNames() override;
+  //! SessionWindow: forgets the values the Variables sidebar shows
+  void ResetWatchedVariableValues() override;
+  //! SessionWindow: a value for the Variables sidebar
+  void WatchedVariableValue(const wxString &name, const wxString &value) override;
+  //! SessionWindow: a watched variable has no value
+  void WatchedVariableUndefined(const wxString &name) override;
+  //! SessionWindow: adds a variable to the Variables sidebar
+  void AddWatchedVariable(const wxString &name) override;
+  //! SessionWindow: lays out the Variables sidebar again, if it watches anything
+  void UpdateWatchedVariablesSize() override;
+  //! SessionWindow: a command for the XML inspector, if it is displayed
+  void XmlInspectorToMaxima(const wxString &text) override;
+  //! SessionWindow: something from Maxima for the XML inspector
+  void XmlInspectorFromMaxima(const wxString &text) override;
+  //! SessionWindow: clears the XML inspector, if it is displayed
+  void XmlInspectorClear() override;
 
   //! Updates the AUI manager and re-asserts the menu bar on GTK to prevent it from disappearing.
   void AuiManagerUpdate();
