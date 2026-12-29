@@ -31,6 +31,7 @@
 */
 
 #include "Worksheet.h"
+#include "MaximaToFriCAS.h"
 #include "UnicodeOperators.h"
 #include "ClipboardText.h"
 #include "TypstMarkup.h"
@@ -2930,6 +2931,33 @@ bool Worksheet::CopyMatlab() const {
       GetDocumentCellPointers().GetSelectionStart().get(),
       GetDocumentCellPointers().GetSelectionEnd().get());
 
+  wxASSERT_MSG(!wxTheClipboard->IsOpened(),
+               _("Bug: The clipboard is already opened"));
+  if (wxTheClipboard->Open()) {
+    wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(result));
+    wxTheClipboard->Close();
+    return true;
+  }
+  return false;
+}
+
+wxString Worksheet::SelectionToFriCAS() const {
+  if (!GetDocumentCellPointers().GetSelectionStart())
+    return {};
+  // Some entries of a matrix: a matrix of their own
+  if (auto block = CopySelectedMatrixBlock())
+    return wxm::MaximaToFriCAS(block->ToString());
+  return WorksheetExport::CellsToFriCAS(
+    GetDocumentCellPointers().GetSelectionStart().get(),
+    GetDocumentCellPointers().GetSelectionEnd().get());
+}
+
+bool Worksheet::CopyFriCAS() const {
+  if (GetActiveCell())
+    return false;
+  if (!GetDocumentCellPointers().GetSelectionStart())
+    return false;
+  const wxString result = SelectionToFriCAS();
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
   if (wxTheClipboard->Open()) {
