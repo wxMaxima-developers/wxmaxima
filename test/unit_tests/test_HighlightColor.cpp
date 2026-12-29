@@ -161,6 +161,48 @@ SCENARIO("An inner wxcolor() wins over an outer one") {
   }
 }
 
+SCENARIO("A wxcolor() inside a compound cell doesn't colour the cell itself") {
+  // The frac, at, sum and int tags read the highlight state only after
+  // parsing their contents; this pins that a wxcolor() among the contents
+  // has given the outer state back by then.
+  WHEN("the fraction is outside any wxcolor()") {
+    // wxcolor(a, "blue")/b
+    auto output = Parse(
+      R"(<mth><f><r><mrow><hl boxname="highlight" color="blue"><v>a</v></hl>)"
+      R"(</mrow></r><r><v>b</v></r></f></mth>)");
+    REQUIRE(output);
+    CHECK(Find(output.get(), wxS("a"))->GetForegroundColor() == wxColour(wxS("blue")));
+    CHECK_FALSE(output->GetHighlight());
+  }
+  WHEN("the fraction is inside another wxcolor()") {
+    // wxcolor(wxcolor(a, "blue")/b, "red")
+    auto output = Parse(
+      R"(<mth><mrow><hl boxname="highlight" color="red"><f><r><mrow>)"
+      R"(<hl boxname="highlight" color="blue"><v>a</v></hl></mrow></r>)"
+      R"(<r><v>b</v></r></f></hl></mrow></mth>)");
+    REQUIRE(output);
+    CHECK(output->GetForegroundColor() == wxColour(wxS("red")));
+    CHECK(Find(output.get(), wxS("b"))->GetForegroundColor() == wxColour(wxS("red")));
+  }
+  WHEN("it is a sum") {
+    // sum(wxcolor(k, "blue"), k, 1, n)
+    auto output = Parse(
+      R"(<mth><sm type="sum"><r><v>k</v><mo>=</mo><n>1</n></r><r><v>n</v></r>)"
+      R"(<r><mrow><hl boxname="highlight" color="blue"><v>k</v></hl></mrow></r>)"
+      R"(</sm></mth>)");
+    REQUIRE(output);
+    CHECK_FALSE(output->GetHighlight());
+  }
+  WHEN("it is an integral") {
+    // integrate(wxcolor(f, "blue"), x)
+    auto output = Parse(
+      R"(<mth><in def="false"><r><mrow><hl boxname="highlight" color="blue">)"
+      R"(<v>f</v></hl></mrow></r><r><s>d</s><v>x</v></r></in></mth>)");
+    REQUIRE(output);
+    CHECK_FALSE(output->GetHighlight());
+  }
+}
+
 SCENARIO("Parentheses around a coloured expression are not coloured") {
   // a*wxcolor(b + wxcolor(c, "orange") + d, "red"): Maxima puts the
   // parentheses outside the colour, so they are drawn like the "a".
