@@ -163,6 +163,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>TogglePaneVisibility<
 <tr class="memitem:a3a8611bc860439e1b7f1b17036b114e7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a3a8611bc860439e1b7f1b17036b114e7">AddToHistory</a> (const wxString &amp;cmd) override</td></tr>
 <tr class="memdesc:a3a8611bc860439e1b7f1b17036b114e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a command to the list of recently used maxima commands.  <br /></td></tr>
 <tr class="separator:a3a8611bc860439e1b7f1b17036b114e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8794afbbd5a8a5a02a8dcba1f397f57d"><td class="memItemLeft" align="right" valign="top">wxWindow *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a8794afbbd5a8a5a02a8dcba1f397f57d">AsWindow</a> () override</td></tr>
+<tr class="memdesc:a8794afbbd5a8a5a02a8dcba1f397f57d"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: the frame itself.  <br /></td></tr>
+<tr class="separator:a8794afbbd5a8a5a02a8dcba1f397f57d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9d303c973daf52aa258eb9f33c594f74"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a9d303c973daf52aa258eb9f33c594f74">CloseWindow</a> () override</td></tr>
+<tr class="memdesc:a9d303c973daf52aa258eb9f33c594f74"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: closes the frame.  <br /></td></tr>
+<tr class="separator:a9d303c973daf52aa258eb9f33c594f74"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a62de8a089cc00a94b767598a7907fd63"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a62de8a089cc00a94b767598a7907fd63">EnableInterrupt</a> (bool enable) override</td></tr>
 <tr class="memdesc:a62de8a089cc00a94b767598a7907fd63"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> &gt; Interrupt.  <br /></td></tr>
 <tr class="separator:a62de8a089cc00a94b767598a7907fd63"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -305,6 +311,18 @@ const std::unordered_map&lt; int, wxString &gt; &amp;&#160;</td><td class="memIt
 <tr class="memitem:ac14905b347c77e45df74509adbea1352"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ac14905b347c77e45df74509adbea1352">ShowManualTopics</a> (const std::vector&lt; wxString &gt; &amp;topics)=0</td></tr>
 <tr class="memdesc:ac14905b347c77e45df74509adbea1352"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s ? or describe() asks for these topics of the manual.  <br /></td></tr>
 <tr class="separator:ac14905b347c77e45df74509adbea1352"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac2e0fa364b9c63cd6cbe4add8d87c821"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ac2e0fa364b9c63cd6cbe4add8d87c821">GetCommand</a> (bool params=true)=0</td></tr>
+<tr class="memdesc:ac2e0fa364b9c63cd6cbe4add8d87c821"><td class="mdescLeft">&#160;</td><td class="mdescRight">The command line that starts <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (params: with its arguments)  <br /></td></tr>
+<tr class="separator:ac2e0fa364b9c63cd6cbe4add8d87c821"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaea8a84aa2284e4b1b6b9d593c1975b4"><td class="memItemLeft" align="right" valign="top">virtual wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#aaea8a84aa2284e4b1b6b9d593c1975b4">GetUnmatchedParenthesisState</a> (wxString text, std::size_t &amp;index)=0</td></tr>
+<tr class="memdesc:aaea8a84aa2284e4b1b6b9d593c1975b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a command's parentheses, brackets and quotes match.  <br /></td></tr>
+<tr class="separator:aaea8a84aa2284e4b1b6b9d593c1975b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6095d2c10a9eea2ca0b1c66a476d83e9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a6095d2c10a9eea2ca0b1c66a476d83e9">FocusWorksheet</a> ()=0</td></tr>
+<tr class="memdesc:a6095d2c10a9eea2ca0b1c66a476d83e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the worksheet the keyboard focus, unless this is a batch run.  <br /></td></tr>
+<tr class="separator:a6095d2c10a9eea2ca0b1c66a476d83e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad84758d2c9d452eecf7e3498ed3bfcb3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ad84758d2c9d452eecf7e3498ed3bfcb3">ConfigChanged</a> ()=0</td></tr>
+<tr class="memdesc:ad84758d2c9d452eecf7e3498ed3bfcb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends the settings to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> again and applies them to the window.  <br /></td></tr>
+<tr class="separator:ad84758d2c9d452eecf7e3498ed3bfcb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr><td colspan="2"><div class="groupHeader">Menus and toolbar that reflect Maxima's state</div></td></tr>
 <tr class="memitem:ac9f9cb097d83747d9a2e60c501e5d16d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ac9f9cb097d83747d9a2e60c501e5d16d">UpdateMenusAndToolBar</a> ()=0</td></tr>
 <tr class="memdesc:ac9f9cb097d83747d9a2e60c501e5d16d"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s state changed: enable and disable menu items and tools to match.  <br /></td></tr>
@@ -320,6 +338,13 @@ const std::unordered_map&lt; int, wxString &gt; &amp;&#160;</td><td class="memIt
 <tr class="separator:a65b6aa67f79c57c2988305b31c3bf54b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3957e21c95e601403fa3ac389e6aa91d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a3957e21c95e601403fa3ac389e6aa91d">ExportCellOutputToFile</a> (const wxString &amp;filename, double scale, bool labels=true, int width=0)=0</td></tr>
 <tr class="separator:a3957e21c95e601403fa3ac389e6aa91d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">Batch mode</div></td></tr>
+<tr class="memitem:a01b71326170bfa0cb292d27ed6e74949"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a01b71326170bfa0cb292d27ed6e74949">ExitAfterEval</a> (bool exitaftereval)=0</td></tr>
+<tr class="memdesc:a01b71326170bfa0cb292d27ed6e74949"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to close once the worksheet is evaluated (false: become interactive)  <br /></td></tr>
+<tr class="separator:a01b71326170bfa0cb292d27ed6e74949"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9360f16713602a3c9622741c13312c5"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ad9360f16713602a3c9622741c13312c5">ExitOnErrorArmed</a> () const =0</td></tr>
+<tr class="memdesc:ad9360f16713602a3c9622741c13312c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether an error still ends the run (&ndash;exit-on-error)  <br /></td></tr>
+<tr class="separator:ad9360f16713602a3c9622741c13312c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -696,6 +721,93 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 
 </div>
 </div>
+<a id="a8794afbbd5a8a5a02a8dcba1f397f57d" name="a8794afbbd5a8a5a02a8dcba1f397f57d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8794afbbd5a8a5a02a8dcba1f397f57d">&#9670;&#160;</a></span>AsWindow()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxWindow * wxMaximaFrame::AsWindow </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: the frame itself. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#a4f6498deeb53636035c8d0d730679eff">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a9d303c973daf52aa258eb9f33c594f74" name="a9d303c973daf52aa258eb9f33c594f74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d303c973daf52aa258eb9f33c594f74">&#9670;&#160;</a></span>CloseWindow()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::CloseWindow </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: closes the frame. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#a92b3c42032b0dff621f3cbaec1b949ed">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="ad84758d2c9d452eecf7e3498ed3bfcb3" name="ad84758d2c9d452eecf7e3498ed3bfcb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad84758d2c9d452eecf7e3498ed3bfcb3">&#9670;&#160;</a></span>ConfigChanged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::ConfigChanged </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sends the settings to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> again and applies them to the window. </p>
+
+<p>Implemented in <a class="el" href="classwxMaxima.html#a4bf556f475c0baf62a30f39eff29d1df">wxMaxima</a>.</p>
+
+</div>
+</div>
 <a id="a8c8ed6b81ccb0a3d4b5b623df801e1a9" name="a8c8ed6b81ccb0a3d4b5b623df801e1a9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8c8ed6b81ccb0a3d4b5b623df801e1a9">&#9670;&#160;</a></span>CurrentSession()</h2>
 
@@ -878,6 +990,65 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 <p>Inform the user about the length of the evaluation queue. </p>
 
 <p>Implements <a class="el" href="classSessionWindow.html#a2e5dc5ff0fc1b290c626a826d2c2816d">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a01b71326170bfa0cb292d27ed6e74949" name="a01b71326170bfa0cb292d27ed6e74949"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01b71326170bfa0cb292d27ed6e74949">&#9670;&#160;</a></span>ExitAfterEval()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::ExitAfterEval </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>exitaftereval</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether to close once the worksheet is evaluated (false: become interactive) </p>
+
+<p>Implemented in <a class="el" href="classwxMaxima.html#aa4eb3558bf3a23ed5b5694200e13e876">wxMaxima</a>.</p>
+
+</div>
+</div>
+<a id="ad9360f16713602a3c9622741c13312c5" name="ad9360f16713602a3c9622741c13312c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9360f16713602a3c9622741c13312c5">&#9670;&#160;</a></span>ExitOnErrorArmed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool SessionWindow::ExitOnErrorArmed </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether an error still ends the run (&ndash;exit-on-error) </p>
+
+<p>Implemented in <a class="el" href="classwxMaxima.html#a7ed53641e82518be99ecf1db05755677">wxMaxima</a>.</p>
 
 </div>
 </div>
@@ -1080,6 +1251,111 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 
 <p>Make the wizard pane at least as large as the wizard it shows. </p>
 <p>Its minimum height is what keeps a docked wizard's OK button visible; a floating wizard window is enlarged instead if it is too small. Doesn't call <a class="el" href="classwxMaximaFrame.html#a91211d6dffcde03034f085f1d64abbef" title="Updates the AUI manager and re-asserts the menu bar on GTK to prevent it from disappearing.">AuiManagerUpdate()</a> itself. </p><dl class="section return"><dt>Returns</dt><dd>true, if anything had to be changed. </dd></dl>
+
+</div>
+</div>
+<a id="a6095d2c10a9eea2ca0b1c66a476d83e9" name="a6095d2c10a9eea2ca0b1c66a476d83e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6095d2c10a9eea2ca0b1c66a476d83e9">&#9670;&#160;</a></span>FocusWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::FocusWorksheet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gives the worksheet the keyboard focus, unless this is a batch run. </p>
+
+<p>Implemented in <a class="el" href="classwxMaxima.html#aa4ce1bbd256c5a16fc33786e27c3b8f2">wxMaxima</a>.</p>
+
+</div>
+</div>
+<a id="ac2e0fa364b9c63cd6cbe4add8d87c821" name="ac2e0fa364b9c63cd6cbe4add8d87c821"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2e0fa364b9c63cd6cbe4add8d87c821">&#9670;&#160;</a></span>GetCommand()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual wxString SessionWindow::GetCommand </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>params</em> = <code>true</code></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The command line that starts <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> (params: with its arguments) </p>
+
+<p>Implemented in <a class="el" href="classwxMaxima.html#aca391ee5310c45f75ecaca8f33990655">wxMaxima</a>.</p>
+
+</div>
+</div>
+<a id="aaea8a84aa2284e4b1b6b9d593c1975b4" name="aaea8a84aa2284e4b1b6b9d593c1975b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaea8a84aa2284e4b1b6b9d593c1975b4">&#9670;&#160;</a></span>GetUnmatchedParenthesisState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual wxString SessionWindow::GetUnmatchedParenthesisState </td>
+          <td>(</td>
+          <td class="paramtype">wxString&#160;</td>
+          <td class="paramname"><em>text</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t &amp;&#160;</td>
+          <td class="paramname"><em>index</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether a command's parentheses, brackets and quotes match. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">text</td><td>The command </td></tr>
+    <tr><td class="paramname">index</td><td>Set to where the problem is </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An empty string, or what is wrong </dd></dl>
 
 </div>
 </div>

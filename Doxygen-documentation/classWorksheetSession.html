@@ -106,6 +106,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorksheet</b> (<a 
 <tr class="memitem:a0f06b435ad3db1c704300d65797922d0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classConfiguration.html">Configuration</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a0f06b435ad3db1c704300d65797922d0">GetConfiguration</a> () const</td></tr>
 <tr class="memdesc:a0f06b435ad3db1c704300d65797922d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings this session works with.  <br /></td></tr>
 <tr class="separator:a0f06b435ad3db1c704300d65797922d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae3f92d34d30a486d1ee93d1d7d115c29"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#ae3f92d34d30a486d1ee93d1d7d115c29">IsInteractive</a> () const</td></tr>
+<tr class="memdesc:ae3f92d34d30a486d1ee93d1d7d115c29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this an interactive session (as opposed to a batch run that will exit)?  <br /></td></tr>
+<tr class="separator:ae3f92d34d30a486d1ee93d1d7d115c29"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0dd86a9d87fd8e63edfcb406a38a0ba6"><td class="memItemLeft" align="right" valign="top"><a id="a0dd86a9d87fd8e63edfcb406a38a0ba6" name="a0dd86a9d87fd8e63edfcb406a38a0ba6"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>QuestionAnswered</b> ()</td></tr>
+<tr class="memdesc:a0dd86a9d87fd8e63edfcb406a38a0ba6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the worksheet that the question <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> asked has been answered. <br /></td></tr>
+<tr class="separator:a0dd86a9d87fd8e63edfcb406a38a0ba6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="memItemLeft" align="right" valign="top"><a id="a8c4ee199be3a97d5282e254c9afaa4a1" name="a8c4ee199be3a97d5282e254c9afaa4a1"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetConfiguration</b> (<a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
 <tr class="memdesc:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which settings it uses. Called by the window. <br /></td></tr>
@@ -255,6 +262,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 
 <p>The worksheet this session runs. </p>
 <p>The window creates and lays out the worksheet (it is one of its child windows); the session only uses it. The helpers reach it here, rather than through the window, so that each finds its own worksheet once a window holds several (GH #2883). nullptr once the window has destroyed it. </p>
+
+</div>
+</div>
+<a id="ae3f92d34d30a486d1ee93d1d7d115c29" name="ae3f92d34d30a486d1ee93d1d7d115c29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3f92d34d30a486d1ee93d1d7d115c29">&#9670;&#160;</a></span>IsInteractive()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool WorksheetSession::IsInteractive </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Is this an interactive session (as opposed to a batch run that will exit)? </p>
+<p>See <a class="el" href="classwxMaxima.html#a25c28e00cf4015060f0f36f274bb2238" title="Is this an interactive session (as opposed to a batch run that will exit)?">wxMaxima::IsInteractive()</a>. </p>
 
 </div>
 </div>
