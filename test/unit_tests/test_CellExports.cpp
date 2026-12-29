@@ -38,8 +38,11 @@
 #include "MathParser.h"
 #include "cells/Cell.h"
 #include "cells/CellIterators.h"
+#include "cells/CellList.h"
+#include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
 #include "worksheet/Worksheet.h"
+#include "worksheet/WorksheetExport.h"
 
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
@@ -257,6 +260,36 @@ SCENARIO("Copying a function with a text of its own for Octave ends") {
   auto group = MakeOutput(wxS("<fn altCopy=\"foo(x)\"><r><fnm>foo</fnm></r>"
                               "<r><p><v>x</v></p></r></fn>"));
   CHECK(group->GetOutput()->ListToMatlab() == wxS("foo(x)"));
+}
+
+SCENARIO("Output copied for FriCAS leaves out the label and is FriCAS code") {
+  struct Sample { wxString xml; wxString fricas; };
+  const Sample sample = GENERATE(
+    Sample{intXML, wxS("integrate(f, x = 0..1)")},
+    Sample{sumXML, wxS("sum(k+1, k = 1..n)")},
+    Sample{limitXML, wxS("limit(1/x, x = 0)")},
+    Sample{diffXML, wxS("D(f, x)")},
+    Sample{wxS("<v>inf</v>"), wxS("%plusInfinity")},
+    Sample{wxS("<tb><mtr><mtd><n>1</n></mtd><mtd><n>2</n></mtd></mtr>"
+               "<mtr><mtd><n>3</n></mtd><mtd><n>4</n></mtd></mtr></tb>"),
+           wxS("matrix([[1, 2], [3, 4]])")});
+  auto group = MakeOutput(sample.xml);
+  // From the label on, as a selection of the whole output would be
+  const wxString fricas = WorksheetExport::CellsToFriCAS(group->GetLabel(), nullptr);
+  INFO(fricas);
+  CHECK(fricas == sample.fricas);
+}
+
+SCENARIO("Whole cells copied for FriCAS: input, output and text as comments") {
+  auto text = std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("The area:\nof a circle"));
+  auto code = MakeOutput(intXML);
+  code->GetEditable()->SetValue(wxS("a:integrate(f,x,0,1)$"));
+  const GroupCell *last = code.get();
+  CellList::SetNext(text.get(), std::move(code));
+  const wxString fricas = WorksheetExport::CellsToFriCAS(text.get(), last);
+  INFO(fricas);
+  CHECK(fricas == wxS("-- The area:\n-- of a circle\na := integrate(f, x = 0..1);\n"
+                      "integrate(f, x = 0..1)"));
 }
 
 class TestApp : public wxApp {

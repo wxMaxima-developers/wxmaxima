@@ -893,6 +893,9 @@ void wxMaximaFrame::SetupEditMenu() {
   m_EditMenu->Append(
                      EventIDs::menu_copy_matlab_from_worksheet, _("Copy for Octave/Matlab"),
                      _("Copy selection from document in Matlab format"), wxITEM_NORMAL);
+  m_EditMenu->Append(
+                     EventIDs::menu_copy_fricas_from_worksheet, _("Copy for FriCAS"),
+                     _("Copy selection from document as FriCAS code"), wxITEM_NORMAL);
   m_EditMenu->Append(EventIDs::menu_copy_tex_from_worksheet, _("Copy as LaTeX"),
                      _("Copy selection from document in LaTeX format"),
                      wxITEM_NORMAL);

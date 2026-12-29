@@ -1923,6 +1923,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     if (m_wxMaxima.GetWorksheet()->CanCopy())
       m_wxMaxima.GetWorksheet()->CopyMatlab();
   }
+  else if(event.GetId() == EventIDs::menu_copy_fricas_from_worksheet) {
+    if (m_wxMaxima.GetWorksheet()->CanCopy())
+      m_wxMaxima.GetWorksheet()->CopyFriCAS();
+  }
   else if(event.GetId() == EventIDs::menu_copy_tex_from_worksheet) {
     if (m_wxMaxima.GetWorksheet()->CanCopy())
       m_wxMaxima.GetWorksheet()->CopyTeX();
@@ -2505,6 +2509,10 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   else if(event.GetId() == EventIDs::popid_copy_matlab){
     if (m_wxMaxima.GetWorksheet()->CanCopy())
       m_wxMaxima.GetWorksheet()->CopyMatlab();
+  }
+  else if(event.GetId() == EventIDs::popid_copy_fricas){
+    if (m_wxMaxima.GetWorksheet()->CanCopy())
+      m_wxMaxima.GetWorksheet()->CopyFriCAS();
   }
   else if(event.GetId() == EventIDs::popid_copy_csv){
     m_wxMaxima.GetWorksheet()->CopyCSV();

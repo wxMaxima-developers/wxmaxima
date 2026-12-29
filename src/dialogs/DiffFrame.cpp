@@ -459,6 +459,7 @@ toolBar->AddSeparator();
   // context menu's events travel from the worksheet up to this frame.
   for (const int id : {static_cast<int>(wxID_COPY),
                        static_cast<int>(EventIDs::popid_copy_matlab),
+                       static_cast<int>(EventIDs::popid_copy_fricas),
                        static_cast<int>(EventIDs::popid_copy_csv),
                        static_cast<int>(EventIDs::popid_copy_tex),
                        static_cast<int>(EventIDs::popid_copy_typst),
@@ -793,6 +794,8 @@ void DiffFrame::OnCopyCommand(wxCommandEvent &event) {
     return;
   else if (id == EventIDs::popid_copy_matlab)
     ws->CopyMatlab();
+  else if (id == EventIDs::popid_copy_fricas)
+    ws->CopyFriCAS();
   else if (id == EventIDs::popid_copy_tex)
     ws->CopyTeX();
   else if (id == EventIDs::popid_copy_typst)
