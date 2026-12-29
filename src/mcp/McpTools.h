@@ -22,6 +22,7 @@
 #ifndef MCPTOOLS_H
 #define MCPTOOLS_H
 
+#include "CurrentTarget.h"
 #include <nlohmann/json.hpp>
 #include <wx/string.h>
 #include <functional>
@@ -96,7 +97,9 @@ public:
 */
 class McpTools {
 public:
-  McpTools(Worksheet *worksheet, Variablespane *variablesPane);
+  //! \param worksheet The worksheet the tools read: the window's current one,
+  //!        asked on every request
+  McpTools(wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane);
 
   /*! Lets the owner (McpServer, wired up from wxMaxima -- see
     McpServer::SetConnectionCheck()) plug in a live "is the Maxima process
@@ -200,7 +203,7 @@ public:
   static constexpr std::size_t OUTPUT_PREVIEW_LENGTH = 2000;
 
 private:
-  Worksheet *m_worksheet;
+  wxm::CurrentTarget<Worksheet> m_worksheet;
   Variablespane *m_variablesPane;
   //! See SetConnectionCheck(). Empty (never set) means "assume connected."
   std::function<bool()> m_isMaximaConnected;

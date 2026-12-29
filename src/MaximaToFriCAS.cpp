@@ -199,12 +199,12 @@ struct Node {
   bool isGroup = false;
 };
 
-wxString ClosingBracket(const wxString &open) {
-  if (open == wxS("("))
+wxString ClosingBracket(const wxString &opening) {
+  if (opening == wxS("("))
     return wxS(")");
-  if (open == wxS("["))
+  if (opening == wxS("["))
     return wxS("]");
-  if (open == wxS("{"))
+  if (opening == wxS("{"))
     return wxS("}");
   return {};
 }

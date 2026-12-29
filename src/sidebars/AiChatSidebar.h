@@ -64,7 +64,7 @@ public:
   //! \param monitor The AI connection monitor sidebar to mirror raw
   //! request/response traffic into, or nullptr to skip that.
   AiChatSidebar(wxWindow *parent, Configuration *configuration,
-               Worksheet *worksheet, Variablespane *variablesPane,
+               wxm::CurrentTarget<Worksheet> worksheet, Variablespane *variablesPane,
                StatusBar *statusBar = nullptr, AiConnectionMonitor *monitor = nullptr,
                wxWindowID id = wxID_ANY);
 

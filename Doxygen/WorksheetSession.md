@@ -73,7 +73,7 @@ in one process.
 | `m_statusBar` (56), `m_StatusSaving`, `m_StatusMaximaBusy`, `m_StatusMaximaBusy_next`, `m_newStatusText`, `m_leftStatusText`, `m_forceStatusbarUpdate`, `m_statusTextHistory`, `m_bytesFromMaxima_last`, `m_bytesReadDisplayTimer` | the status bar and what it currently displays |
 | `m_EvaluationQueueLength`, `m_commandsLeftInCurrentCell`, `m_updateEvaluationQueueLengthDisplay` | what the status bar shows of the queue: a copy of the current session's numbers, refreshed from it |
 | `m_trayIcon` | the tray icon |
-| `m_variablesPane` (41), `m_tableOfContents` (22), `m_history` (72), `m_xmlInspector` (18), `m_performanceSidebar`, `m_attachmentsSidebar`, `m_symbolsSidebar`, `m_drawPane`, `m_helpPane`, `m_wizard`, `m_aiChatSidebar`, `m_aiConnectionMonitor`, `m_sidebarNames`, `m_sidebarCaption`, `m_placeFloatingWizard`, `m_drawDimensions_last`, `m_scheduleUpdateToc` | sidebars; step 5 makes them follow the current worksheet |
+| `m_variablesPane` (41), `m_tableOfContents` (22), `m_history` (72), `m_xmlInspector` (18), `m_performanceSidebar`, `m_attachmentsSidebar`, `m_symbolsSidebar`, `m_drawPane`, `m_helpPane`, `m_wizard`, `m_aiChatSidebar`, `m_aiConnectionMonitor`, `m_sidebarNames`, `m_sidebarCaption`, `m_placeFloatingWizard`, `m_drawDimensions_last`, `m_scheduleUpdateToc` | sidebars; since step 5 those acting on a worksheet ask for the current one each time |
 | `m_findData`, `m_findPaneData`, `m_oldFindString`, `m_oldFindFlags`, `m_oldFindRegex` | the find dialog/pane and its incremental search |
 | `m_mcpServer` | the MCP server; with tabs it has to pick a worksheet (decision for later) |
 | `m_configuration` (1268) | since step 6 a reference to the session's own configuration, see below |
@@ -82,7 +82,7 @@ in one process.
 | `m_startupIdleSeen` | start-up time stamps |
 | `m_screenshotStarted`, `m_screenshotTimer`, `m_screenshotRecorder`, `m_exportsDone` | `--screenshot`/`--export` run per window (see above) |
 | `m_menuCommands` (532) | the menu handlers |
-| `m_worksheet` (149) | the worksheet itself: created by the frame, and (step 5) the frame's *current* worksheet |
+| `m_worksheet` (149) | the worksheet the frame creates; the sidebars use `CurrentWorksheet()` instead (step 5) |
 
 ## Per worksheet
 
@@ -242,6 +242,18 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   reference to `wxMaxima` at all: they see the window only as a
   `SessionWindow`. Left for later: `MaximaIPC` still takes the `wxMaxima`
   it clicks buttons in.
+- **Step 5, sidebars follow the worksheet in front.** The sidebars that act
+  on a worksheet -- the table of contents, attachments, the Greek, symbols
+  and Unicode sidebars and their buttons -- and the MCP server and AI chat
+  (through `McpTools`) no longer keep the `Worksheet *` they were built
+  with. They hold a `wxm::CurrentTarget` (`src/CurrentTarget.h`), built
+  from `wxMaximaFrame::CurrentWorksheet()`, which asks the window again on
+  every use and may answer nullptr. Keep it that way: copying the answer
+  into a member brings back the stale pointer this replaced. Sidebars that
+  show a list (table of contents, attachments) still have to be told to
+  refresh when the worksheet in front changes; that comes with the tabs.
+  The Variables, History and XML inspector sidebars are reached the other
+  way round, from the session through `SessionWindow` (step 4).
 - **Step 6, who owns the settings: each session its own.** The
   `Configuration` moved from the frame into `WorksheetSession`
   (`GetConfiguration()`); the frame's `m_configuration` is now a reference

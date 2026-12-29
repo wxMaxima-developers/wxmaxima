@@ -26,6 +26,7 @@
   select arbitrary unicode symbols.
 */
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include "RegexCtrl.h"
 #include <wx/wx.h>
 #include <wx/grid.h>
@@ -40,7 +41,8 @@ class UnicodeSidebar : public wxPanel
 {
 public:
   //! The constructor
-  UnicodeSidebar(wxWindow *parent, wxWindow *worksheet, Configuration *cfg);
+  UnicodeSidebar(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet,
+                 Configuration *cfg);
 
   /* The destructor
 
@@ -75,7 +77,8 @@ protected:
 private:
   bool m_initialized;
   long m_charRightClickedOn = 0;
-  wxWindow *m_worksheet;
+  //! The worksheet the characters go to: asked on every use
+  wxm::CurrentTarget<wxWindow> m_worksheet;
   wxGrid *m_grid;
   RegexCtrl *m_regex;
 };

@@ -32,6 +32,7 @@
 #include <wx/dragimag.h>
 #include <vector>
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include "Configuration.h"
 #include "RegexCtrl.h"
 #include "cells/GroupCell.h"
@@ -51,7 +52,10 @@ enum
 class TableOfContents : public wxPanel
 {
 public:
-  TableOfContents(wxWindow *parent, int id, Configuration *config, std::unique_ptr<GroupCell> *tree);
+  //! \param tree The tree listed: the window's current worksheet's, asked on
+  //!        every use
+  TableOfContents(wxWindow *parent, int id, Configuration *config,
+                  wxm::CurrentTarget<std::unique_ptr<GroupCell>> tree);
 
   /* The destructor
    */
@@ -106,7 +110,7 @@ protected:
   wxString TocEntryString(GroupCell *cell);
 private:
   void UpdateStruct();
-  std::unique_ptr<GroupCell> *m_tree;
+  wxm::CurrentTarget<std::unique_ptr<GroupCell>> m_tree;
   // CellPtrs, not raw pointers: the TOC is rebuilt asynchronously, so a cell
   // recorded during a drag/right-click can be destroyed before the resulting
   // menu/drop command reads it back via the getters below. Auto-nulling means a
