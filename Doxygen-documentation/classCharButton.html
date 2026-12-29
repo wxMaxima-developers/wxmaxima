@@ -104,9 +104,9 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a86cfc7cb888fff3fde7e5b1a8b9cd472"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCharButton.html#a86cfc7cb888fff3fde7e5b1a8b9cd472">CharButton</a> (wxWindow *parent, wxWindow *worksheet, <a class="el" href="classConfiguration.html">Configuration</a> *config, const <a class="el" href="structCharButton_1_1Definition.html">Definition</a> &amp;def, bool forceShow=false)</td></tr>
-<tr class="memdesc:a86cfc7cb888fff3fde7e5b1a8b9cd472"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> flat, compact button for the greek and the symbols pane.  <br /></td></tr>
-<tr class="separator:a86cfc7cb888fff3fde7e5b1a8b9cd472"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a78b56f4f9d68188e7553c3e2c7209083"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCharButton.html#a78b56f4f9d68188e7553c3e2c7209083">CharButton</a> (wxWindow *parent, <a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; wxWindow &gt; worksheet, <a class="el" href="classConfiguration.html">Configuration</a> *config, const <a class="el" href="structCharButton_1_1Definition.html">Definition</a> &amp;def, bool forceShow=false)</td></tr>
+<tr class="memdesc:a78b56f4f9d68188e7553c3e2c7209083"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> flat, compact button for the greek and the symbols pane.  <br /></td></tr>
+<tr class="separator:a78b56f4f9d68188e7553c3e2c7209083"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab2b11c13d52937e58ab0e021086e501d"><td class="memItemLeft" align="right" valign="top"><a id="ab2b11c13d52937e58ab0e021086e501d" name="ab2b11c13d52937e58ab0e021086e501d"></a>
 wxWindow *&#160;</td><td class="memItemRight" valign="bottom"><b>GetTextObject</b> () const</td></tr>
 <tr class="separator:ab2b11c13d52937e58ab0e021086e501d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -190,8 +190,8 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_toolTip</b></td
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This class generates a pane containing the last commands that were issued. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a86cfc7cb888fff3fde7e5b1a8b9cd472" name="a86cfc7cb888fff3fde7e5b1a8b9cd472"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a86cfc7cb888fff3fde7e5b1a8b9cd472">&#9670;&#160;</a></span>CharButton()</h2>
+<a id="a78b56f4f9d68188e7553c3e2c7209083" name="a78b56f4f9d68188e7553c3e2c7209083"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78b56f4f9d68188e7553c3e2c7209083">&#9670;&#160;</a></span>CharButton()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -205,7 +205,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_toolTip</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">wxWindow *&#160;</td>
+          <td class="paramtype"><a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; wxWindow &gt;&#160;</td>
           <td class="paramname"><em>worksheet</em>, </td>
         </tr>
         <tr>
@@ -238,7 +238,7 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_toolTip</b></td
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">parent</td><td>The parent panel/window </td></tr>
-    <tr><td class="paramname">worksheet</td><td>The worksheet this button sends char events to </td></tr>
+    <tr><td class="paramname">worksheet</td><td>The worksheet this button sends char events to: the window's current one, asked on every click </td></tr>
     <tr><td class="paramname">def</td><td>The definition of the button </td></tr>
   </table>
   </dd>

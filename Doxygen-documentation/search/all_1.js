@@ -110,7 +110,7 @@ var searchData=
   ['aiapikeyhetzner_107',['AiApiKeyHetzner',['../classConfiguration.html#a5598ec65d6cb434615cf4dee628a477c',1,'Configuration']]],
   ['aichatmessage_108',['AiChatMessage',['../structAiChatMessage.html',1,'']]],
   ['aichatprovider_109',['AiChatProvider',['../classConfiguration.html#adcf5ccf815501a086738b0888693ddf7',1,'Configuration']]],
-  ['aichatsidebar_110',['AiChatSidebar',['../classAiChatSidebar.html',1,'AiChatSidebar'],['../classAiChatSidebar.html#a3c7e05841052a48dfe48d83c9998d54d',1,'AiChatSidebar::AiChatSidebar()']]],
+  ['aichatsidebar_110',['AiChatSidebar',['../classAiChatSidebar.html',1,'AiChatSidebar'],['../classAiChatSidebar.html#affe09655b33b3f09c02e2e59f0a41989',1,'AiChatSidebar::AiChatSidebar()']]],
   ['aiconnectionmonitor_111',['AiConnectionMonitor',['../classAiConnectionMonitor.html',1,'']]],
   ['aiconnectionmonitor_2ecpp_112',['AiConnectionMonitor.cpp',['../AiConnectionMonitor_8cpp.html',1,'']]],
   ['aicustomproviderconfig_113',['AiCustomProviderConfig',['../structAiCustomProviderConfig.html',1,'']]],

@@ -39,7 +39,7 @@ var searchData=
   ['unicodeoperators_2ecpp_36',['UnicodeOperators.cpp',['../UnicodeOperators_8cpp.html',1,'']]],
   ['unicodeoperators_2eh_37',['UnicodeOperators.h',['../UnicodeOperators_8h.html',1,'']]],
   ['unicodeoperatorstoascii_38',['UnicodeOperatorsToAscii',['../UnicodeOperators_8cpp.html#a1b25451141e9ddd9e839d8afce675781',1,'wxm']]],
-  ['unicodesidebar_39',['UnicodeSidebar',['../classUnicodeSidebar.html#ab880d1a15ee6873c5149b96d5fc169c0',1,'UnicodeSidebar::UnicodeSidebar()'],['../classUnicodeSidebar.html',1,'UnicodeSidebar']]],
+  ['unicodesidebar_39',['UnicodeSidebar',['../classUnicodeSidebar.html#adc1c971236d28ac4f5463b05364d0516',1,'UnicodeSidebar::UnicodeSidebar()'],['../classUnicodeSidebar.html',1,'UnicodeSidebar']]],
   ['unicodesidebar_2ecpp_40',['UnicodeSidebar.cpp',['../UnicodeSidebar_8cpp.html',1,'']]],
   ['unicodesidebar_2eh_41',['UnicodeSidebar.h',['../UnicodeSidebar_8h.html',1,'']]],
   ['unicodetomaxima_42',['UnicodeToMaxima',['../classWorksheet.html#aa0c24f0eca2bb778c89be1135df52a89',1,'Worksheet::UnicodeToMaxima(wxString s, const Configuration *configuration)'],['../classWorksheet.html#a559337711478e0b21583c82e842cd9df',1,'Worksheet::UnicodeToMaxima(wxString s) const']]],

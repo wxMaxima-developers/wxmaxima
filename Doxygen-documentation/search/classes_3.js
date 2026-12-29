@@ -68,5 +68,9 @@ var searchData=
   ['coordstruct_65',['CoordStruct',['../structCoordStruct.html',1,'']]],
   ['counts_66',['Counts',['../structCatch_1_1Counts.html',1,'Catch']]],
   ['csvexportwiz_67',['CsvExportWiz',['../classCsvExportWiz.html',1,'']]],
-  ['csvimportwiz_68',['CsvImportWiz',['../classCsvImportWiz.html',1,'']]]
+  ['csvimportwiz_68',['CsvImportWiz',['../classCsvImportWiz.html',1,'']]],
+  ['currenttarget_69',['CurrentTarget',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20std_3a_3aunique_5fptr_3c_20groupcell_20_3e_20_3e_70',['CurrentTarget&lt; std::unique_ptr&lt; GroupCell &gt; &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20worksheet_20_3e_71',['CurrentTarget&lt; Worksheet &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20wxwindow_20_3e_72',['CurrentTarget&lt; wxWindow &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]]
 ];

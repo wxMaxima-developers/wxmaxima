@@ -84,9 +84,8 @@ that ... gives it access to a worksheet").
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2aee22ab126507d13b6eb4afd62fa301"><td class="memItemLeft" align="right" valign="top"><a id="a2aee22ab126507d13b6eb4afd62fa301" name="a2aee22ab126507d13b6eb4afd62fa301"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>McpTools</b> (<a class="el" href="classWorksheet.html">Worksheet</a> *worksheet, <a class="el" href="classVariablespane.html">Variablespane</a> *variablesPane)</td></tr>
-<tr class="separator:a2aee22ab126507d13b6eb4afd62fa301"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6c7c3e672f9130e2fe12e2a2be6cb7fe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMcpTools.html#a6c7c3e672f9130e2fe12e2a2be6cb7fe">McpTools</a> (<a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; <a class="el" href="classWorksheet.html">Worksheet</a> &gt; worksheet, <a class="el" href="classVariablespane.html">Variablespane</a> *variablesPane)</td></tr>
+<tr class="separator:a6c7c3e672f9130e2fe12e2a2be6cb7fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1112fa21e44b3befbe3557e68bd6cf8e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMcpTools.html#a1112fa21e44b3befbe3557e68bd6cf8e">SetConnectionCheck</a> (std::function&lt; bool()&gt; isConnected)</td></tr>
 <tr class="memdesc:a1112fa21e44b3befbe3557e68bd6cf8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lets the owner (<a class="el" href="classMcpServer.html" title="A minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only con...">McpServer</a>, wired up from <a class="el" href="classwxMaxima.html">wxMaxima</a> &ndash; see <a class="el" href="classMcpServer.html#a9f18b62214f8c395f54fb686094f8d21" title="Plugs in a live &quot;is Maxima actually connected right now&quot; query – see McpTools::SetConnectionCheck() f...">McpServer::SetConnectionCheck()</a>) plug in a live "is the Maxima process
 actually connected right now" query.  <br /></td></tr>
@@ -169,7 +168,42 @@ that ... gives it access to a worksheet"). </p>
 variable's value" flow the sidebar already triggers on its own schedule. Every other tool cannot mutate anything even in principle: turning a worksheet or a cell into text is all they do. This split is deliberate product scope (confirmed with the maintainer), not an oversight &ndash; a write-capable "insert/edit/evaluate" tool surface is a different, far higher-stakes feature this first pass does not implement.</p>
 <p>Deliberately free of any networking/JSON-RPC framing (that's <a class="el" href="classMcpServer.html" title="A minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only con...">McpServer</a>'s job) so this can be unit-tested directly against a real, headless Worksheet/Variablespane &ndash; see <a class="el" href="test__McpTools_8cpp.html" title="Pins McpTools (the MCP server&#39;s read-only &quot;worksheet context&quot; tools, src/mcp/McpTools....">test/unit_tests/test_McpTools.cpp</a>.</p>
 <p>Thread safety: none of this is thread-safe, same as every other class that touches a Worksheet/GroupCell/Variablespane. <a class="el" href="classMcpServer.html" title="A minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only con...">McpServer</a> only ever calls into this from the GUI thread's own event loop (its wxSocketServer runs event-driven on that thread, not on a worker thread), so no locking is needed here &ndash; keep it that way if <a class="el" href="classMcpServer.html" title="A minimal, opt-in MCP (Model Context Protocol) server exposing the current worksheet as read-only con...">McpServer</a>'s transport ever changes. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a6c7c3e672f9130e2fe12e2a2be6cb7fe" name="a6c7c3e672f9130e2fe12e2a2be6cb7fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c7c3e672f9130e2fe12e2a2be6cb7fe">&#9670;&#160;</a></span>McpTools()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">McpTools::McpTools </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; <a class="el" href="classWorksheet.html">Worksheet</a> &gt;&#160;</td>
+          <td class="paramname"><em>worksheet</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classVariablespane.html">Variablespane</a> *&#160;</td>
+          <td class="paramname"><em>variablesPane</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">worksheet</td><td>The worksheet the tools read: the window's current one, asked on every request </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="aaf1f98e2b6919990784aa80bbeca08c1" name="aaf1f98e2b6919990784aa80bbeca08c1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaf1f98e2b6919990784aa80bbeca08c1">&#9670;&#160;</a></span>ListSidebars()</h2>
 

@@ -21,7 +21,7 @@ var searchData=
   ['unicodecharname_18',['UnicodeCharName',['../UnicodeNames_8cpp.html#ac3b1266553f48a4696d0e55917bf054c',1,'wxm']]],
   ['unicodeoperatorreplacements_19',['UnicodeOperatorReplacements',['../UnicodeOperators_8cpp.html#ad98c1b1614d72d0c2f6362d83789844a',1,'wxm']]],
   ['unicodeoperatorstoascii_20',['UnicodeOperatorsToAscii',['../UnicodeOperators_8cpp.html#a1b25451141e9ddd9e839d8afce675781',1,'wxm']]],
-  ['unicodesidebar_21',['UnicodeSidebar',['../classUnicodeSidebar.html#ab880d1a15ee6873c5149b96d5fc169c0',1,'UnicodeSidebar']]],
+  ['unicodesidebar_21',['UnicodeSidebar',['../classUnicodeSidebar.html#adc1c971236d28ac4f5463b05364d0516',1,'UnicodeSidebar']]],
   ['unicodetomaxima_22',['UnicodeToMaxima',['../classWorksheet.html#aa0c24f0eca2bb778c89be1135df52a89',1,'Worksheet::UnicodeToMaxima(wxString s, const Configuration *configuration)'],['../classWorksheet.html#a559337711478e0b21583c82e842cd9df',1,'Worksheet::UnicodeToMaxima(wxString s) const']]],
   ['unifieddiff_23',['UnifiedDiff',['../WorksheetText_8cpp.html#a11b9984df3f322677ca3e6cc59890d66',1,'wxm::worksheettext']]],
   ['unquotemaximastring_24',['UnquoteMaximaString',['../MaximaArguments_8cpp.html#a2a26208f53f17b1c7a10af1530ad3c4e',1,'wxm']]],

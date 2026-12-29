@@ -743,6 +743,17 @@ const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;
 <tr class="memitem:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9">CurrentSession</a> ()</td></tr>
 <tr class="memdesc:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of the worksheet the user is looking at.  <br /></td></tr>
 <tr class="separator:a8c8ed6b81ccb0a3d4b5b623df801e1a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5fcb45da4d795d2629a6800271e10a85"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheet.html">Worksheet</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a5fcb45da4d795d2629a6800271e10a85">CurrentWorksheet</a> ()</td></tr>
+<tr class="memdesc:a5fcb45da4d795d2629a6800271e10a85"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worksheet of <a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9" title="The session of the worksheet the user is looking at.">CurrentSession()</a>, or nullptr.  <br /></td></tr>
+<tr class="separator:a5fcb45da4d795d2629a6800271e10a85"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9037d6ac60b9b590c666a0264afc8aba"><td class="memItemLeft" align="right" valign="top"><a id="a9037d6ac60b9b590c666a0264afc8aba" name="a9037d6ac60b9b590c666a0264afc8aba"></a>
+<a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; <a class="el" href="classWorksheet.html">Worksheet</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>CurrentWorksheetTarget</b> ()</td></tr>
+<tr class="memdesc:a9037d6ac60b9b590c666a0264afc8aba"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classwxMaximaFrame.html#a5fcb45da4d795d2629a6800271e10a85" title="The worksheet of CurrentSession(), or nullptr.">CurrentWorksheet()</a> as a target for a sidebar. <br /></td></tr>
+<tr class="separator:a9037d6ac60b9b590c666a0264afc8aba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21ab878a6fca7d76a8014bc580cdf834"><td class="memItemLeft" align="right" valign="top"><a id="a21ab878a6fca7d76a8014bc580cdf834" name="a21ab878a6fca7d76a8014bc580cdf834"></a>
+<a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; wxWindow &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>CurrentWindowTarget</b> ()</td></tr>
+<tr class="memdesc:a21ab878a6fca7d76a8014bc580cdf834"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classwxMaximaFrame.html#a5fcb45da4d795d2629a6800271e10a85" title="The worksheet of CurrentSession(), or nullptr.">CurrentWorksheet()</a> as a target for the sidebars that only send it events. <br /></td></tr>
+<tr class="separator:a21ab878a6fca7d76a8014bc580cdf834"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fa9a081a2f10df7c5914a431418f146"><td class="memItemLeft" align="right" valign="top"><a id="a5fa9a081a2f10df7c5914a431418f146" name="a5fa9a081a2f10df7c5914a431418f146"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>DoGetBestClientSize</b> () const override</td></tr>
 <tr class="memdesc:a5fa9a081a2f10df7c5914a431418f146"><td class="mdescLeft">&#160;</td><td class="mdescRight">The default size for the window. <br /></td></tr>
@@ -1366,6 +1377,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 <p>The session of the worksheet the user is looking at. </p>
 <p>What a command meant for "this worksheet" (Interrupt, Evaluate, ...) has to act on. Today a window has exactly one worksheet, so this is <a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">Session()</a>; once a window can hold several (tabs, GH #2883) it is the one in front, while <a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session of this window&#39;s worksheet (GH #2883, see WorksheetSession)">Session()</a> call sites still name a session of their own. Look it up when the command arrives, never keep the result. </p>
+
+</div>
+</div>
+<a id="a5fcb45da4d795d2629a6800271e10a85" name="a5fcb45da4d795d2629a6800271e10a85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fcb45da4d795d2629a6800271e10a85">&#9670;&#160;</a></span>CurrentWorksheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classWorksheet.html">Worksheet</a> * wxMaximaFrame::CurrentWorksheet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The worksheet of <a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9" title="The session of the worksheet the user is looking at.">CurrentSession()</a>, or nullptr. </p>
+<p>What the sidebars act on: each gets a <a class="el" href="classwxm_1_1CurrentTarget.html" title="Which object – usually which worksheet – a sidebar acts on, asked anew each time.">wxm::CurrentTarget</a> built from this, so that it follows the worksheet in front instead of keeping the one it was built with (GH #2883, step 5). nullptr once the window is being destroyed, as children can outlive the session by a little. </p>
 
 </div>
 </div>

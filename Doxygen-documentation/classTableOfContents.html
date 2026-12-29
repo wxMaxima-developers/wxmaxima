@@ -96,9 +96,8 @@ Collaboration diagram for TableOfContents:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a14458816e924825a0176db170b293267"><td class="memItemLeft" align="right" valign="top"><a id="a14458816e924825a0176db170b293267" name="a14458816e924825a0176db170b293267"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>TableOfContents</b> (wxWindow *parent, int id, <a class="el" href="classConfiguration.html">Configuration</a> *config, std::unique_ptr&lt; <a class="el" href="classGroupCell.html">GroupCell</a> &gt; *tree)</td></tr>
-<tr class="separator:a14458816e924825a0176db170b293267"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae3182ba467fd333b6c9f1c48e8c507eb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTableOfContents.html#ae3182ba467fd333b6c9f1c48e8c507eb">TableOfContents</a> (wxWindow *parent, int id, <a class="el" href="classConfiguration.html">Configuration</a> *config, <a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; std::unique_ptr&lt; <a class="el" href="classGroupCell.html">GroupCell</a> &gt; &gt; tree)</td></tr>
+<tr class="separator:ae3182ba467fd333b6c9f1c48e8c507eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aca6b67624a419f07eac0a3ce75727af0"><td class="memItemLeft" align="right" valign="top"><a id="aca6b67624a419f07eac0a3ce75727af0" name="aca6b67624a419f07eac0a3ce75727af0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMouseRightDown</b> (wxListEvent &amp;event)</td></tr>
 <tr class="separator:aca6b67624a419f07eac0a3ce75727af0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -156,7 +155,54 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>TocEntryString</b
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This class generates a pane containing the table of contents. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ae3182ba467fd333b6c9f1c48e8c507eb" name="ae3182ba467fd333b6c9f1c48e8c507eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3182ba467fd333b6c9f1c48e8c507eb">&#9670;&#160;</a></span>TableOfContents()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TableOfContents::TableOfContents </td>
+          <td>(</td>
+          <td class="paramtype">wxWindow *&#160;</td>
+          <td class="paramname"><em>parent</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classConfiguration.html">Configuration</a> *&#160;</td>
+          <td class="paramname"><em>config</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classwxm_1_1CurrentTarget.html">wxm::CurrentTarget</a>&lt; std::unique_ptr&lt; <a class="el" href="classGroupCell.html">GroupCell</a> &gt; &gt;&#160;</td>
+          <td class="paramname"><em>tree</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tree</td><td>The tree listed: the window's current worksheet's, asked on every use </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="a89f6eb48b855ff1638a03d59ce618a5d" name="a89f6eb48b855ff1638a03d59ce618a5d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a89f6eb48b855ff1638a03d59ce618a5d">&#9670;&#160;</a></span>ClampDropIndex()</h2>
 

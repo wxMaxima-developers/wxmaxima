@@ -90,7 +90,7 @@ var searchData=
   ['aiapikeygithubmodels_87',['AiApiKeyGitHubModels',['../classConfiguration.html#a69b47e1cae145c13c667d099e304e9ce',1,'Configuration']]],
   ['aiapikeyhetzner_88',['AiApiKeyHetzner',['../classConfiguration.html#a5598ec65d6cb434615cf4dee628a477c',1,'Configuration']]],
   ['aichatprovider_89',['AiChatProvider',['../classConfiguration.html#adcf5ccf815501a086738b0888693ddf7',1,'Configuration']]],
-  ['aichatsidebar_90',['AiChatSidebar',['../classAiChatSidebar.html#a3c7e05841052a48dfe48d83c9998d54d',1,'AiChatSidebar']]],
+  ['aichatsidebar_90',['AiChatSidebar',['../classAiChatSidebar.html#affe09655b33b3f09c02e2e59f0a41989',1,'AiChatSidebar']]],
   ['aicustomprovidersjson_91',['AiCustomProvidersJson',['../classConfiguration.html#ade2c9d05332ac3d51539022893cafe31',1,'Configuration']]],
   ['aiknownlocalserverpresets_92',['AiKnownLocalServerPresets',['../AiProvider_8h.html#a679c8337298a296fe7f2f4c709ead565',1,'AiProvider.cpp']]],
   ['aimodelanthropic_93',['AiModelAnthropic',['../classConfiguration.html#a2ab3a52c59a511ce06026ae05e4dd5af',1,'Configuration']]],
