@@ -1,5 +1,9 @@
 # Current development version
 
+- A change made in the configuration dialog now takes full effect in every
+  open wxMaxima window. The other windows used to pick up only part of it:
+  fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
+  where help is shown, ...) stayed as they were until a restart.
 - "Copy for Octave/Matlab" on whole cells copied nothing; it now copies
   their output, and the text of text cells and headings as comments.
 - A fraction too long for one line no longer draws the powers of one line

@@ -1877,18 +1877,9 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
       // ReadConfig() reads; they are saved in the document.
       if (configW->EditsDocumentPageSettings())
         m_wxMaxima.SetDocumentPageSettings(configW->DocumentPageSettings());
-      if (m_wxMaxima.m_configuration.PageSettingsInUse() != pageSettingsBefore)
-        m_wxMaxima.GetWorksheet()->PageSettingsChanged();
-      m_wxMaxima.m_configuration.FontChanged();
-      if (m_wxMaxima.GetWorksheet()->GetTree())
-        m_wxMaxima.GetWorksheet()->GetTree()->FontsChangedList();
-      m_wxMaxima.ConfigChanged();
-      // The order of the toolbar's sections, or which are shown, may have
-      // changed in the "Toolbar" tab.
-      if (m_wxMaxima.GetWorksheet()->m_mainToolBar)
-        m_wxMaxima.GetWorksheet()->m_mainToolBar->AddTools();
-      m_wxMaxima.GetWorksheet()->RequestRecalculation();
-      m_wxMaxima.GetWorksheet()->RequestRedraw();
+      // The other windows do the same once they notice the change
+      // (wxMaxima::ReloadSettingsIfChanged()).
+      m_wxMaxima.ApplyReadSettings(pageSettingsBefore);
     }
     configW->Destroy();
   }
