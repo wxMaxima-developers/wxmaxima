@@ -30,6 +30,7 @@ set(CELL_SOURCE_FILES
     ListCell.cpp
     LongNumberCell.cpp
     MatrCell.cpp
+    DrawListLines.cpp
     ParenCell.cpp
     SetCell.cpp
     AnimationCell.cpp

@@ -24,6 +24,7 @@
 
 #include "OutCommon.h"
 #include "Dirstructure.h"
+#include "cells/DrawListLines.h"
 #include "cells/GroupCell.h"
 #include "worksheet/Worksheet.h"
 #include <cmath>
@@ -210,30 +211,23 @@ void OutCommon::BreakLines(Cell *tree) const {
 }
 
 void OutCommon::GetMaxPoint(Cell *tree, int *width, int *height) const {
-    int currentHeight = 0;
-    int currentWidth = 0;
     *width = 0;
     *height = 0;
+    // Measured line by line over the whole draw list, the way Draw() places
+    // the lines: a line's first cell may sit inside a cell that is broken into
+    // lines and then can't tell how high its line is (see DrawListLines.h).
+    const std::vector<wxm::DrawListLine> lines = wxm::DrawListLines(tree);
+    std::size_t lineIndex = 0;
     bool bigSkip = false;
-    bool firstCell = true;
-
     for (const Cell &tmp : OnDrawList(tree)) {
-        if (tmp.IsBrokenIntoLines())
-            continue;
-
-        if (tmp.BreakLineHere() || firstCell) {
-            firstCell = false;
-            currentHeight += tmp.GetHeightList();
+        if ((lineIndex < lines.size()) && (&tmp == lines[lineIndex].first)) {
+            *height += lines[lineIndex].Height();
             if (bigSkip)
                 // Note: This skip was observerd in EMFout and SVGout, but not
                 // BitmapOut.
-                currentHeight += MC_LINE_SKIP;
-            *height = currentHeight;
-            currentWidth = tmp.GetWidth();
-            *width = std::max(currentWidth, *width);
-        } else {
-            currentWidth += (tmp.GetWidth());
-            *width = std::max(currentWidth, *width);
+                *height += MC_LINE_SKIP;
+            *width = std::max(*width, static_cast<int>(lines[lineIndex].width));
+            lineIndex++;
         }
         bigSkip = tmp.HasBigSkip();
     }
@@ -250,37 +244,31 @@ void OutCommon::GetMaxPoint(Cell *tree, int *width, int *height) const {
 }
 
 void OutCommon::Draw(Cell *tree) {
-    wxPoint point;
-    point.x = 0;
-    point.y = tree->GetCenterList();
-    int drop = tree->GetMaxDrop();
-
+    // Each line's height is measured over the whole line, not asked of its
+    // first cell, which may sit inside a cell that is broken into lines and
+    // then knows only the rest of its own list (see DrawListLines.h).
+    const std::vector<wxm::DrawListLine> lines = wxm::DrawListLines(tree);
+    wxPoint point(0, 0);
+    std::size_t lineIndex = 0;
+    wxCoord drop = 0;
+    bool bigSkip = false;
     for (Cell &tmp : OnDrawList(tree)) {
-        const Cell *const next = tmp.GetNext();
+        if ((lineIndex < lines.size()) && (&tmp == lines[lineIndex].first)) {
+            point.x = 0;
+            point.y += drop + lines[lineIndex].center;
+            if (bigSkip)
+                // Note: This skip was observerd in EMFout and SVGout, but not
+                // BitmapOut.
+                point.y += MC_LINE_SKIP;
+            drop = lines[lineIndex].drop;
+            lineIndex++;
+        }
         if (!tmp.IsBrokenIntoLines()) {
             tmp.SetCurrentPoint(point);
             tmp.Draw(m_recalculationDc, m_recalculationDc);
-            if (next && next->BreakLineHere()) {
-                point.x = 0;
-                point.y += drop + next->GetCenterList();
-                if (tmp.HasBigSkip())
-                    // Note: This skip was observerd in EMFout and SVGout, but not
-                    // BitmapOut.
-                    point.y += MC_LINE_SKIP;
-                drop = next->GetMaxDrop();
-            } else
-                point.x += tmp.GetWidth();
-        } else {
-            if (next && next->BreakLineHere()) {
-                point.x = 0;
-                point.y += drop + next->GetCenterList();
-                if (tmp.HasBigSkip())
-                    // Note: This skip was observerd in EMFout and SVGout, but not
-                    // BitmapOut.
-                    point.y += MC_LINE_SKIP;
-                drop = next->GetMaxDrop();
-            }
+            point.x += tmp.GetWidth();
         }
+        bigSkip = tmp.HasBigSkip();
     }
 
     // Update the bitmap's size information.

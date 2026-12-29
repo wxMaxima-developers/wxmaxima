@@ -37,6 +37,7 @@
 #include <set>
 #include <utility>
 #include "GroupCell.h"
+#include "DrawListLines.h"
 #include "ApngReader.h"
 #include "GnuplotPdf.h"
 #include "GnuplotProgram.h"
@@ -682,20 +683,23 @@ void GroupCell::RecalculateOutput() const {
   // breaking lines
   RecalculateOutputCells(displayed);
 
-  // Calculate the height of the output
-  for (const Cell &tmp : OnDrawList(displayed)) {
-    if (tmp.BreakLineHere()) {
-      int height_Delta = tmp.GetHeightList();
-      m_width = std::max(m_width.GetOrElse(0), tmp.GetLineWidth());
-      m_outputRect.width = std::max(m_outputRect.width, static_cast<wxCoord>(m_width));
-      m_outputRect.height += height_Delta;
+  // Calculate the height of the output. The lines are measured as a whole
+  // rather than by asking each line's first cell: that cell may sit inside a
+  // cell that is broken into lines, and then knows only the rest of its own
+  // list (see DrawListLines.h). UpdateOutputPositions() places the lines by
+  // the same measurement, so the two always agree.
+  const std::vector<wxm::DrawListLine> lines = wxm::DrawListLines(displayed);
+  for (std::size_t i = 0; i < lines.size(); i++) {
+    const wxm::DrawListLine &line = lines[i];
+    m_width = std::max(m_width.GetOrElse(0), line.width);
+    m_outputRect.width = std::max(m_outputRect.width, static_cast<wxCoord>(m_width));
+    m_outputRect.height += line.Height();
 
-      if (tmp.GetPrevious())
-        m_outputRect.height += m_configuration->GetInterEquationSkip();
+    if (i > 0)
+      m_outputRect.height += m_configuration->GetInterEquationSkip();
 
-      if (tmp.HasBigSkip())
-        m_outputRect.height += MC_LINE_SKIP;
-    }
+    if (line.first->HasBigSkip())
+      m_outputRect.height += MC_LINE_SKIP;
   }
 }
 
@@ -892,6 +896,9 @@ void GroupCell::UpdateOutputPositions() const {
     std::vector<OutputLineWidths> lineWidths;
     if (rightToLeft)
       lineWidths = MeasureOutputLines(displayed);
+    // Each line's height, measured over the whole line: its first cell can't
+    // tell, if it sits inside a cell that is broken into lines.
+    const std::vector<wxm::DrawListLine> lines = wxm::DrawListLines(displayed);
 
     bool isFirst = true;
     int drop = 0;
@@ -905,8 +912,7 @@ void GroupCell::UpdateOutputPositions() const {
           in.y += m_configuration->GetInterEquationSkip();
           if (tmp.HasBigSkip())
             in.y += MC_LINE_SKIP;
-          if (rightToLeft)
-            lineIndex++;
+          lineIndex++;
         }
 
         // Apply horizontal indentation
@@ -922,8 +928,11 @@ void GroupCell::UpdateOutputPositions() const {
           in.x = m_currentPoint.x + tmp.GetLineIndent();
 
         // Accumulate vertical height based on previous line's drop and current line's center
-        in.y += drop + tmp.GetCenterList();
-        drop = tmp.GetMaxDrop();
+        wxASSERT(lineIndex < lines.size() && (lines[lineIndex].first == &tmp));
+        if (lineIndex < lines.size()) {
+          in.y += drop + lines[lineIndex].center;
+          drop = lines[lineIndex].drop;
+        }
       }
 
       // Leaving the label column means jumping back to where the equation

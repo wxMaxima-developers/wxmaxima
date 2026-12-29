@@ -57,6 +57,7 @@
 #include "cells/ImgCellBase.h"
 #include "cells/MatrixScrollHost.h"
 #include "worksheet/MatrixScrollbars.h"
+#include "graphical_io/OutCommon.h"
 
 #include <wx/region.h>
 #include <wx/scrolwin.h>
@@ -64,6 +65,7 @@
 #include <wx/graphics.h>
 
 #include <cstdlib>
+#include <limits>
 #include <vector>
 #ifndef _WIN32
 #endif
@@ -2231,6 +2233,135 @@ SCENARIO("A plot's scale attribute reaches the image and survives ToXML()") {
     }
   }
   wxRemoveFile(pngFile);
+}
+
+// Maxima's output for expand((x+1)^12)/expand((x-1)^12): a fraction of two
+// long polynomials, i.e. one with a power in nearly every term.
+static wxString LongPolynomialFractionXml() {
+  const int binomial[] = {1, 12, 66, 220, 495, 792, 924, 792, 495, 220, 66, 12, 1};
+  auto polynomial = [&](bool alternating) {
+    wxString xml;
+    for (int power = 12; power >= 0; power--) {
+      const int coefficient = binomial[12 - power];
+      if (power < 12)
+        xml += (alternating && (power % 2 == 1)) ? wxS("<mo>-</mo>")
+          : wxS("<mo>+</mo>");
+      if (coefficient != 1)
+        xml += wxString::Format(wxS("<mn>%i</mn>"), coefficient) +
+          ((power > 0) ? wxS("<h>*</h>") : wxS(""));
+      else if (power == 0)
+        xml += wxS("<mn>1</mn>");
+      if (power > 1)
+        xml += wxString::Format(
+          wxS("<e><r><mi>x</mi></r><r><mn>%i</mn></r></e>"), power);
+      else if (power == 1)
+        xml += wxS("<mi>x</mi>");
+    }
+    return xml;
+  };
+  return wxS("<mth><lbl altCopy=\"%o1\">(%o1) </lbl><f><r>") +
+    polynomial(false) + wxS("</r><r>") + polynomial(true) +
+    wxS("</r></f></mth>");
+}
+
+// The vertical extent of a display line, from its cells' real positions.
+struct LineExtent { wxCoord top, bottom; };
+
+// The extents of the display lines of a laid-out draw list, each line starting
+// at the list's first cell or at a cell that BreakLineHere().
+static std::vector<LineExtent> LineExtents(Cell *list) {
+  std::vector<LineExtent> lines;
+  bool first = true;
+  for (Cell &cell : OnDrawList(list)) {
+    if (first || cell.BreakLineHere())
+      lines.push_back({std::numeric_limits<wxCoord>::max(),
+                       std::numeric_limits<wxCoord>::min()});
+    first = false;
+    if (cell.IsBrokenIntoLines() || (cell.GetHeight() <= 0))
+      continue;
+    const wxCoord top = cell.GetCurrentPoint().y - cell.GetCenter();
+    lines.back().top = std::min(lines.back().top, top);
+    lines.back().bottom = std::max(lines.back().bottom, top + cell.GetHeight());
+  }
+  // A line of nothing but zero-sized cells has no extent
+  std::erase_if(lines, [](const LineExtent &line) { return line.top > line.bottom; });
+  return lines;
+}
+
+static void CheckLinesDontOverlap(const std::vector<LineExtent> &lines) {
+  for (std::size_t i = 1; i < lines.size(); i++) {
+    INFO("line " << i << " starts at " << lines[i].top
+         << ", the line above it ends at " << lines[i - 1].bottom);
+    CHECK(lines[i].top >= lines[i - 1].bottom);
+  }
+}
+
+SCENARIO("Lines of a fraction broken into lines don't overlap") {
+  // A line's height used to be asked of the cell that starts it, which only
+  // sees the cells that follow it in its own list. A line starting near the
+  // end of a broken fraction's numerator therefore was spaced for "x+1)"
+  // alone, and the powers of the denominator that follows it on the same line
+  // were drawn over the line above. Seen in the configuration dialog's
+  // preview and in the worksheet alike.
+  g_cfg->SetZoomFactor(1.0);
+  const int canvasWidth = GENERATE(range(250, 700, 10));
+  INFO("canvas width: " << canvasWidth);
+  g_cfg->SetCanvasSize(wxSize(canvasWidth, 600));
+
+  auto group = std::make_unique<GroupCell>(
+    g_cfg, GC_TYPE_CODE, wxS("expand((x+1)^12)/expand((x-1)^12);"));
+  MathParser parser(g_cfg);
+  auto output = parser.ParseLine(LongPolynomialFractionXml());
+  REQUIRE(output != nullptr);
+  group->AppendOutput(std::move(output));
+  group->Recalculate();
+  group->SetCurrentPoint(wxPoint(50, 50));
+
+  const std::vector<LineExtent> lines = LineExtents(group->GetOutput());
+  REQUIRE(lines.size() > 1);
+
+  THEN("no line reaches into the one above it") {
+    CheckLinesDontOverlap(lines);
+  }
+  THEN("the group's output rectangle holds all of its lines") {
+    const wxRect rect = group->GetOutputRect();
+    CHECK(rect.GetTop() <= lines.front().top);
+    CHECK(rect.GetBottom() + 1 >= lines.back().bottom);
+  }
+}
+
+SCENARIO("A fraction broken into lines doesn't overlap itself in a picture") {
+  // The image, SVG and EMF exports lay out and place the lines themselves
+  // (OutCommon), and had the same bug as the worksheet.
+  g_cfg->SetZoomFactor(1.0);
+  g_cfg->SetCanvasSize(wxSize(900, 600));
+  const int fullWidth = GENERATE(range(250, 700, 30));
+  INFO("width to break lines at: " << fullWidth);
+  const Configuration *cfg = g_cfg;
+  OutCommon out(&cfg, fullWidth, 1.0);
+  out.SetRecalculationContext(g_dc);
+  // What BitmapOut and Svgout do, too: the lines are broken at the canvas width
+  out.GetConfiguration()->SetCanvasSize(wxSize(fullWidth, fullWidth));
+  MathParser parser(g_cfg);
+  auto output = parser.ParseLine(LongPolynomialFractionXml());
+  REQUIRE(output != nullptr);
+  // Copied output keeps the group it came from, too.
+  auto group = std::make_unique<GroupCell>(
+    g_cfg, GC_TYPE_CODE, wxS("expand((x+1)^12)/expand((x-1)^12);"));
+  group->AppendOutput(std::move(output));
+  Cell *const tree = group->GetOutput();
+  REQUIRE(out.PrepareLayout(tree));
+  out.Draw(tree);
+
+  const std::vector<LineExtent> lines = LineExtents(tree);
+  REQUIRE(lines.size() > 1);
+  THEN("no line reaches into the one above it") {
+    CheckLinesDontOverlap(lines);
+  }
+  THEN("the picture is high enough for all of its lines") {
+    CHECK(lines.front().top >= 0);
+    CHECK(out.GetSize().y >= lines.back().bottom);
+  }
 }
 
 int main(int argc, char **argv) {
