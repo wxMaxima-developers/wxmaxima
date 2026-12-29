@@ -38,8 +38,11 @@
 #include "MathParser.h"
 #include "cells/Cell.h"
 #include "cells/CellIterators.h"
+#include "cells/CellList.h"
+#include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
 #include "worksheet/Worksheet.h"
+#include "worksheet/WorksheetExport.h"
 
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
@@ -257,6 +260,18 @@ SCENARIO("Copying a function with a text of its own for Octave ends") {
   auto group = MakeOutput(wxS("<fn altCopy=\"foo(x)\"><r><fnm>foo</fnm></r>"
                               "<r><p><v>x</v></p></r></fn>"));
   CHECK(group->GetOutput()->ListToMatlab() == wxS("foo(x)"));
+}
+
+SCENARIO("Whole cells copied for Octave give their output and text as comments") {
+  auto text = std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("The integral:"));
+  auto code = MakeOutput(intXML);
+  const GroupCell *last = code.get();
+  CellList::SetNext(text.get(), std::move(code));
+  const wxString matlab = WorksheetExport::CellsToMatlab(text.get(), last);
+  INFO(matlab);
+  // It used to be empty: GroupCell has no ToMatlab()
+  CHECK(matlab.StartsWith(wxS("% The integral:\n(%o1)\t")));
+  CHECK(matlab.Contains(wxS("integrate(")));
 }
 
 class TestApp : public wxApp {

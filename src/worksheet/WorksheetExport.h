@@ -215,7 +215,8 @@ wxString CellsToText(const Cell *start, const Cell *end);
 /*! The Octave/Matlab code of the cells from start to end
 
   Walks the draw list, as a cell that is broken into lines is copied as the
-  cells it is shown as.
+  cells it is shown as. If start is a GroupCell: the output of every code
+  cell up to end, and the text of the other cells as % comments.
 */
 wxString CellsToMatlab(const Cell *start, const Cell *end);
 
