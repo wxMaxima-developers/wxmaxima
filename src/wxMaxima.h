@@ -104,7 +104,7 @@ public:
     into an interactive session that never exits). Whether exit-on-error is
     still armed once a worksheet has drained its own queue is therefore tracked
     per worksheet, here. */
-  bool ExitOnErrorArmed() const { return m_exitOnError && m_session->m_exitOnErrorArmed; }
+  bool ExitOnErrorArmed() const override { return m_exitOnError && m_session->m_exitOnErrorArmed; }
 
 #ifdef __WXMSW__
   /*! Re-point the .wxmx/.wxm/.mac file association at the running wxMaxima.
@@ -155,7 +155,7 @@ public:
     }
 
   //! Do we want to exit the program after evaluation?
-  void ExitAfterEval(bool exitaftereval);
+  void ExitAfterEval(bool exitaftereval) override;
   /*! Is this an interactive session (as opposed to a batch run that will exit)?
 
     Returns false while we are batch-processing a file and will exit afterwards,
@@ -165,7 +165,7 @@ public:
     m_exitAfterEval accurate: a Maxima error only turns a batch session
     interactive when we are not going to --exit-on-error.
   */
-  bool IsInteractive() const { return !m_session->m_exitAfterEval; }
+  bool IsInteractive() const { return m_session->IsInteractive(); }
 
   /*! Does this window run without anybody watching it (--batch or --export)?
 
@@ -182,7 +182,7 @@ public:
     On MSW, focusing a child of an inactive top-level window activates that
     window, which is exactly what an unattended run must not do.
   */
-  void FocusWorksheet();
+  void FocusWorksheet() override;
 
   //! Launches the help browser on the uri passed as an argument.
   void LaunchHelpBrowser(const wxString& uri);
@@ -338,7 +338,7 @@ private:
 
     If text doesn't contain any error this function returns wxEmptyString
   */
-  wxString GetUnmatchedParenthesisState(wxString text, std::size_t &index);
+  wxString GetUnmatchedParenthesisState(wxString text, std::size_t &index) override;
 
 protected:
   //! Invoke our standard wizard that generates maxima commands
@@ -375,7 +375,7 @@ protected:
   //! Called when this window is minimized.
   void OnMinimize(wxIconizeEvent &event);
   //! Is called on start and whenever the configuration changes
-  void ConfigChanged();
+  void ConfigChanged() override;
   //! Called when the "Scroll to last error" button is pressed.
   void OnJumpToError(wxCommandEvent &event);
   //! Sends a new char to the symbols sidebar
@@ -583,7 +583,7 @@ protected:
   wxString GetDefaultEntry();
 
   void OnClose(wxCloseEvent &event);               //!< close wxMaxima window
-  wxString GetCommand(bool params = true);         //!< returns the command to start maxima
+  wxString GetCommand(bool params = true) override;         //!< returns the command to start maxima
   //! The Maxima program GetCommand() runs, without asking the user anything if it is missing
   wxString MaximaExecutable() const;
   //! What GetCommand() puts after the Maxima program: parameters and extra arguments

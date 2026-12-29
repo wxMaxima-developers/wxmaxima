@@ -41,7 +41,7 @@
 void MaximaEvaluator::FirstOutput() {
   m_session.m_lastPrompt = wxS("(%i1) ");
   if(m_session.GetWorksheet())
-    m_wxMaxima.CallAfter([this]{m_wxMaxima.FocusWorksheet();});
+    m_session.Window().AsWindow()->CallAfter([this]{m_session.Window().FocusWorksheet();});
 }
 
 void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background) {
@@ -49,7 +49,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
   // evaluation queue. But if the error is introduced only after the
   // cell is placed in the evaluation queue we need to catch it here.
   std::size_t index;
-  wxString parenthesisError = m_wxMaxima.GetUnmatchedParenthesisState(s, index);
+  wxString parenthesisError = m_session.Window().GetUnmatchedParenthesisState(s, index);
   if (parenthesisError.IsEmpty()) {
     if(m_session.GetWorksheet())
       s = m_session.GetWorksheet()->UnicodeToMaxima(s);
@@ -182,14 +182,14 @@ bool MaximaEvaluator::AbortOnError() {
   const bool batchRun = m_session.m_exitAfterEval;
 
   // An error normally drops a batch session into interactive use, so we leave
-  // batch mode (m_wxMaxima.ExitAfterEval(false)) to re-enable the interactive-only work
+  // batch mode (m_session.Window().ExitAfterEval(false)) to re-enable the interactive-only work
   // (help anchors, autocomplete, ...). But with --exit-on-error we close instead
   // of becoming interactive (see below), so leaving batch mode would only flip
   // m_session.m_exitAfterEval to false and wrongly re-enable all that work -- whose
   // background tasks then wedge the shutdown join (the multithreadtest CI hang).
-  if (!m_wxMaxima.ExitOnErrorArmed())
-    m_wxMaxima.ExitAfterEval(false);
-  m_wxMaxima.EvalOnStartup(false);
+  if (!m_session.Window().ExitOnErrorArmed())
+    m_session.Window().ExitAfterEval(false);
+  m_session.m_evalOnStartup = false;
 
   {
     Worksheet *worksheet = m_session.GetWorksheet();
@@ -205,10 +205,10 @@ bool MaximaEvaluator::AbortOnError() {
     }
   }
 
-  if (batchRun || m_wxMaxima.ExitOnErrorArmed())
+  if (batchRun || m_session.Window().ExitOnErrorArmed())
     ReportErrorOnStderr(batchRun);
 
-  if (m_wxMaxima.ExitOnErrorArmed()) {
+  if (m_session.Window().ExitOnErrorArmed()) {
     // Without this, a CI log for a --exit-on-error run that aborted here
     // shows nothing but a normal-looking shutdown sequence (Kill Maxima,
     // Performance Statistics, ...) with no indication an error happened at
@@ -228,7 +228,7 @@ bool MaximaEvaluator::AbortOnError() {
     wxLogMessage(_("Aborting due to --exit-on-error (exit code %d). Cell: %s"),
                 static_cast<int>(wxMaxima::EXIT_MAXIMA_ERROR), errorText);
     wxMaxima::m_exitCode = wxMaxima::EXIT_MAXIMA_ERROR;
-    m_wxMaxima.Close();
+    m_session.Window().CloseWindow();
   }
   if (m_session.GetConfiguration().GetAbortOnError()) {
     m_session.GetWorksheet()->GetEvaluationQueue().Clear();
@@ -263,7 +263,7 @@ void MaximaEvaluator::ReportErrorOnStderr(bool batchRun) {
   else
     wxm::ReportOnStderr(wxString::Format(_("Maxima reported an error evaluating \"%s\":\n%s"),
                                          std::move(input), std::move(message)));
-  if (m_wxMaxima.ExitOnErrorArmed())
+  if (m_session.Window().ExitOnErrorArmed())
     wxm::ReportOnStderr(wxString::Format(_("Exiting because of --exit-on-error (exit status %d)."),
                                          static_cast<int>(wxMaxima::EXIT_MAXIMA_ERROR)));
   else if (batchRun)
@@ -527,7 +527,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     // were checked in maxima mode, giving a false "un-closed parenthesis" error.
     // Each command is already tokenized in its own mode by the evaluation queue.
     wxString parenthesisError =
-      m_wxMaxima.GetUnmatchedParenthesisState(text, index);
+      m_session.Window().GetUnmatchedParenthesisState(text, index);
     if (parenthesisError.IsEmpty()) {
       if (m_session.GetWorksheet()->FollowEvaluation()) {
         m_session.GetWorksheet()->SetSelection(tmp);
@@ -855,5 +855,5 @@ void MaximaEvaluator::SetupVariables() {
              wxS("\") (setf $in_netmath nil) (setf $show_openplot t) ") +
              wxS("\n"));
 
-  m_wxMaxima.ConfigChanged();
+  m_session.Window().ConfigChanged();
 }

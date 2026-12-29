@@ -231,11 +231,17 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   mirroring Maxima variables, the Help menu's checks, recently loaded
   packages), showing the manual topics Maxima's `?` asks for, and the exports
   `wxworksheettohtml()` and friends ask for all go through `SessionWindow`;
-  `wxMaxima` implements the parts that need its own state. Still taken from
-  the window directly: `CallAfter()`, the event handler, closing the window,
-  the batch-mode state (`ExitAfterEval()`, `ExitOnErrorArmed()`,
-  `EvalOnStartup()`), `ConfigChanged()`, `QuestionAnswered()` and a few
-  others.
+  `wxMaxima` implements the parts that need its own state.
+- **Step 4, the rest.** Batch mode (`ExitAfterEval()`, `ExitOnErrorArmed()`),
+  closing, `ConfigChanged()`, `FocusWorksheet()`, the Maxima command line and
+  the parenthesis check go through `SessionWindow`, and `AsWindow()` gives
+  the wxWidgets window that receives the session's events, runs its
+  `CallAfter()`s and parents its dialogs. `IsInteractive()` and
+  `QuestionAnswered()` only need the session itself. With that, the process
+  manager, evaluator, response reader and output appender no longer hold a
+  reference to `wxMaxima` at all: they see the window only as a
+  `SessionWindow`. Left for later: `MaximaIPC` still takes the `wxMaxima`
+  it clicks buttons in.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

@@ -24,6 +24,7 @@
 */
 
 #include "WorksheetSession.h"
+#include "worksheet/Worksheet.h"
 #include "Maxima.h"
 #include "MaximaInterruptChannel.h"
 #include "MathParser.h"
@@ -62,10 +63,10 @@ void WorksheetSession::CreateHelpers(wxMaxima &window,
   // The order they were declared in when they were members of wxMaxima.
   m_ipc = std::make_unique<MaximaIPC>(&window);
   m_parser = std::make_unique<MathParser>(configuration);
-  m_responseReader = std::make_unique<MaximaResponseReader>(window, *this);
-  m_processManager = std::make_unique<MaximaProcessManager>(window, *this);
-  m_evaluator = std::make_unique<MaximaEvaluator>(window, *this);
-  m_outputAppender = std::make_unique<MaximaOutputAppender>(window, *this);
+  m_responseReader = std::make_unique<MaximaResponseReader>(*this);
+  m_processManager = std::make_unique<MaximaProcessManager>(*this);
+  m_evaluator = std::make_unique<MaximaEvaluator>(*this);
+  m_outputAppender = std::make_unique<MaximaOutputAppender>(*this);
 }
 
 void WorksheetSession::DestroyHelpers() {
@@ -79,4 +80,9 @@ void WorksheetSession::DestroyHelpers() {
 
 void WorksheetSession::ServerDeleter::operator()(wxSocketServer *server) const {
   server->Destroy(); // Destroy() calls Close() automatically.
+}
+
+void WorksheetSession::QuestionAnswered() {
+  if (m_worksheet)
+    m_worksheet->QuestionAnswered();
 }

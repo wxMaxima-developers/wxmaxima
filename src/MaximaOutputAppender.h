@@ -25,9 +25,10 @@
   Turning a chunk of text or a parsed MathML-like XML fragment into cells and
   inserting them into the worksheet used to be part of the wxMaxima god class.
   That output-appending is peeled off into this class to shrink wxMaxima.cpp.
-  The appenders still drive the frame (its worksheet, parser, status bar,
-  evaluator) through the m_wxMaxima reference, so MaximaOutputAppender is a
-  friend of wxMaxima; the wxMaxima frame owns this object by value.
+  Its WorksheetSession owns it.
+  It reaches the worksheet, the settings and the window only through its
+  WorksheetSession (and the window through SessionWindow), so that each
+  worksheet can have one of its own (GH #2883).
 */
 
 #ifndef MAXIMAOUTPUTAPPENDER_H
@@ -43,8 +44,8 @@ class TextCell;
 
 class MaximaOutputAppender {
 public:
-  MaximaOutputAppender(wxMaxima &wxm, WorksheetSession &session)
-    : m_wxMaxima(wxm), m_session(session) {}
+  explicit MaximaOutputAppender(WorksheetSession &session)
+    : m_session(session) {}
 
   //! Options controlling how an appended cell is laid out. A bit set.
   enum AppendOpt {
@@ -82,9 +83,6 @@ public:
   TextCell *DoRawConsoleAppend(wxString s, CellType type, AppendOpt opts = {});
 
 private:
-  //! The wxMaxima frame whose services the appenders drive. Not owned; the
-  //! frame owns this object.
-  wxMaxima &m_wxMaxima;
   //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
   WorksheetSession &m_session;
 };

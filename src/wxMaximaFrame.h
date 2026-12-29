@@ -177,6 +177,10 @@ public:
   //! Adds a command to the list  of recently used maxima commands
   void AddToHistory(const wxString &cmd) override
     { m_history->AddToHistory(cmd); }
+  //! SessionWindow: the frame itself
+  wxWindow *AsWindow() override {return this;}
+  //! SessionWindow: closes the frame
+  void CloseWindow() override {Close();}
   //! SessionWindow: Maxima > Interrupt
   void EnableInterrupt(bool enable) override;
   //! SessionWindow: menu items that mirror a Maxima variable

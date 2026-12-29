@@ -32,7 +32,9 @@
 #include "Configuration.h"
 #include "graphical_io/PdfExport.h"
 #include <wx/string.h>
+#include <cstddef>
 #include <vector>
+#include <wx/window.h>
 
 /*! The window a WorksheetSession is shown in, as the session sees it
 
@@ -47,8 +49,9 @@
   queue, the network activity and messages for the status bar; the
   variables the user watches in the Variables sidebar; the traffic the
   XML inspector shows; the command history; the menus and toolbar that
-  reflect Maxima's state; help; and the worksheet exports Maxima asks
-  for.
+  reflect Maxima's state; help; the worksheet exports Maxima asks for;
+  and batch mode, closing and the few window services left (the window
+  that receives the session's events and parents its dialogs).
 
   wxMaximaFrame implements it; wxMaxima, its subclass, the parts that need
   its own state (menus, toolbar, exports).
@@ -175,6 +178,37 @@ public:
                                     const PdfExport::Options &options) = 0;
   virtual void ExportCellOutputToFile(const wxString &filename, double scale,
                                       bool labels = true, int width = 0) = 0;
+  //! @}
+
+  /*! The window as a wxWidgets window
+
+    It receives the session's socket and process events, runs what the
+    session defers with CallAfter() and parents its dialogs.
+  */
+  virtual wxWindow *AsWindow() = 0;
+  //! The command line that starts Maxima (params: with its arguments)
+  virtual wxString GetCommand(bool params = true) = 0;
+  /*! Whether a command's parentheses, brackets and quotes match
+
+    \param text The command
+    \param index Set to where the problem is
+    \return An empty string, or what is wrong
+  */
+  virtual wxString GetUnmatchedParenthesisState(wxString text, std::size_t &index) = 0;
+  //! Gives the worksheet the keyboard focus, unless this is a batch run
+  virtual void FocusWorksheet() = 0;
+  //! Sends the settings to Maxima again and applies them to the window
+  virtual void ConfigChanged() = 0;
+
+  /*! \name Batch mode
+  */
+  //! @{
+  //! Whether to close once the worksheet is evaluated (false: become interactive)
+  virtual void ExitAfterEval(bool exitaftereval) = 0;
+  //! Whether an error still ends the run (--exit-on-error)
+  virtual bool ExitOnErrorArmed() const = 0;
+  //! A batch run has ended or failed: close the window
+  virtual void CloseWindow() = 0;
   //! @}
 };
 

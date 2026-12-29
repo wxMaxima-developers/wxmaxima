@@ -115,6 +115,13 @@ public:
     reach it here so that this decision is made in one place.
   */
   Configuration &GetConfiguration() const {return *m_configuration;}
+  /*! Is this an interactive session (as opposed to a batch run that will exit)?
+
+    See wxMaxima::IsInteractive().
+  */
+  bool IsInteractive() const {return !m_exitAfterEval;}
+  //! Tells the worksheet that the question Maxima asked has been answered
+  void QuestionAnswered();
   //! Tells the session which settings it uses. Called by the window.
   void SetConfiguration(Configuration *configuration) {m_configuration = configuration;}
 

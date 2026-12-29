@@ -25,9 +25,10 @@
   Starting, stopping, connecting to and interrupting the Maxima process (and
   the gnuplot subprocess it drives) used to be spread across the wxMaxima god
   class. That lifecycle is being peeled off into this class to shrink
-  wxMaxima.cpp. Handlers still drive the frame (its status bar, worksheet,
-  configuration) through the m_wxMaxima reference, so MaximaProcessManager is a
-  friend of wxMaxima; the wxMaxima frame owns this object by value.
+  wxMaxima.cpp. Its WorksheetSession owns it.
+  It reaches the worksheet, the settings and the window only through its
+  WorksheetSession (and the window through SessionWindow), so that each
+  worksheet can have one of its own (GH #2883).
 
   The first piece to move is the async-signal-safe safety net that kills any
   still-running child Maxima if wxMaxima is terminated by a signal or crashes
@@ -56,8 +57,8 @@ class wxCommandEvent;
 class MaximaProcessManager
 {
 public:
-  MaximaProcessManager(wxMaxima &wxm, WorksheetSession &session)
-    : m_wxMaxima(wxm), m_session(session) {
+  explicit MaximaProcessManager(WorksheetSession &session)
+    : m_session(session) {
     m_itemTimer.Bind(wxEVT_TIMER, &MaximaProcessManager::OnItemTimer, this);
   }
 
@@ -172,9 +173,6 @@ public:
   void OnGnuplotPopoutCheckClose(wxProcessEvent &event);
 
 private:
-  //! The wxMaxima frame whose services the lifecycle handlers drive. Not owned;
-  //! the frame owns this object.
-  wxMaxima &m_wxMaxima;
   //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
   WorksheetSession &m_session;
   /*! Reentrancy tripwire for MaximaEvent().
