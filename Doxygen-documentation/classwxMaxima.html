@@ -452,6 +452,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMinimize</b> (wxIco
 <tr class="memitem:a4bf556f475c0baf62a30f39eff29d1df"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a4bf556f475c0baf62a30f39eff29d1df">ConfigChanged</a> () override</td></tr>
 <tr class="memdesc:a4bf556f475c0baf62a30f39eff29d1df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is called on start and whenever the configuration changes.  <br /></td></tr>
 <tr class="separator:a4bf556f475c0baf62a30f39eff29d1df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a97c4c1f922cc1281a772fbcdb240d2cc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a97c4c1f922cc1281a772fbcdb240d2cc">ApplyReadSettings</a> (const <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &amp;pageSettingsBefore)</td></tr>
+<tr class="memdesc:a97c4c1f922cc1281a772fbcdb240d2cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies settings that were just read from the config storage, in full.  <br /></td></tr>
+<tr class="separator:a97c4c1f922cc1281a772fbcdb240d2cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4b4a6351f0a61e5f2cf6699cf987ba2e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a4b4a6351f0a61e5f2cf6699cf987ba2e">ReloadSettingsIfChanged</a> ()</td></tr>
+<tr class="memdesc:a4b4a6351f0a61e5f2cf6699cf987ba2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads and applies the user's settings if another window has changed them.  <br /></td></tr>
+<tr class="separator:a4b4a6351f0a61e5f2cf6699cf987ba2e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa23bf3b1f4990b53daadef6e4cf6bce0"><td class="memItemLeft" align="right" valign="top"><a id="aa23bf3b1f4990b53daadef6e4cf6bce0" name="aa23bf3b1f4990b53daadef6e4cf6bce0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>OnJumpToError</b> (wxCommandEvent &amp;event)</td></tr>
 <tr class="memdesc:aa23bf3b1f4990b53daadef6e4cf6bce0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called when the "Scroll to last error" button is pressed. <br /></td></tr>
@@ -1218,6 +1224,41 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 <p>Gives the menu entries the keyboard shortcuts the user chose (GH #490). </p>
 <p>Also rebuilds the frame's accelerator table without the key combinations the user gave a menu entry, so a user's shortcut always wins. Call again after the configuration has changed. </p>
+
+</div>
+</div>
+<a id="a97c4c1f922cc1281a772fbcdb240d2cc" name="a97c4c1f922cc1281a772fbcdb240d2cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97c4c1f922cc1281a772fbcdb240d2cc">&#9670;&#160;</a></span>ApplyReadSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::ApplyReadSettings </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structwxm_1_1PageSettings.html">wxm::PageSettings</a> &amp;&#160;</td>
+          <td class="paramname"><em>pageSettingsBefore</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Applies settings that were just read from the config storage, in full. </p>
+<p><a class="el" href="classwxMaximaFrame.html#aa08e5e6e237bfd3e980f2b3369f5ffd6" title="Read the configuration from the OS&#39;s configuration storage.">ReadConfig()</a> only refreshes the <a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a>'s members. What else a change of the user's settings involves &ndash; the fonts the cells use, the paper the page view and printing use, the toolbar, the menu shortcuts, what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is told (<a class="el" href="classwxMaxima.html#a4bf556f475c0baf62a30f39eff29d1df" title="Is called on start and whenever the configuration changes.">ConfigChanged()</a>) &ndash; happens here. It runs both in the window whose configuration dialog changed the settings and in every other window, once it notices the change (<a class="el" href="classwxMaxima.html#a4b4a6351f0a61e5f2cf6699cf987ba2e" title="Reads and applies the user&#39;s settings if another window has changed them.">ReloadSettingsIfChanged()</a>), so that a setting is a preference of the user, the same in every open worksheet, rather than one of the window it was made in.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pageSettingsBefore</td><td>The paper in use before the settings were read </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -2585,6 +2626,34 @@ Idle event</h2>
 <p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: the recently loaded packages. </p>
 
 <p>Implements <a class="el" href="classSessionWindow.html#a8b9ccb90fd5710c4c075926d70b9e6ad">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a4b4a6351f0a61e5f2cf6699cf987ba2e" name="a4b4a6351f0a61e5f2cf6699cf987ba2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b4a6351f0a61e5f2cf6699cf987ba2e">&#9670;&#160;</a></span>ReloadSettingsIfChanged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::ReloadSettingsIfChanged </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reads and applies the user's settings if another window has changed them. </p>
+<p>Every window has its own <a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a>; one that writes the settings marks them changed in the config storage (<a class="el" href="classConfiguration.html#aea03003b3b121b181a4ec9ff97b81e7f" title="true means: The system&#39;s config storage has changed since the configuration has been read">Configuration::UpdateNeeded()</a>). Called on idle. Until 2026-12 this only read them, so a font, toolbar, shortcut or plot setting changed in one window reached the others only in part, or after a restart. </p>
 
 </div>
 </div>

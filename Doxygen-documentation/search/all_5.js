@@ -140,8 +140,8 @@ var searchData=
   ['exit_5funanswered_5fquestion_137',['EXIT_UNANSWERED_QUESTION',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafaa79ef44494781ef42edac4a6309bf3071',1,'wxMaxima']]],
   ['exitaftereval_138',['ExitAfterEval',['../classSessionWindow.html#a01b71326170bfa0cb292d27ed6e74949',1,'SessionWindow::ExitAfterEval()'],['../classwxMaxima.html#aa4eb3558bf3a23ed5b5694200e13e876',1,'wxMaxima::ExitAfterEval(bool exitaftereval) override']]],
   ['exitcode_139',['ExitCode',['../classwxMaxima.html#a95a985202220a6392975ffe21c92cafa',1,'wxMaxima']]],
-  ['exitonerror_140',['exitOnError',['../structwxm_1_1cmdline_1_1Settings.html#a6479895ac26450e444837dacbf27b741',1,'wxm::cmdline::Settings']]],
-  ['exitonerror_141',['ExitOnError',['../classwxMaxima.html#a4252227241877b64d96fa93249a6089c',1,'wxMaxima']]],
+  ['exitonerror_140',['ExitOnError',['../classwxMaxima.html#a4252227241877b64d96fa93249a6089c',1,'wxMaxima']]],
+  ['exitonerror_141',['exitOnError',['../structwxm_1_1cmdline_1_1Settings.html#a6479895ac26450e444837dacbf27b741',1,'wxm::cmdline::Settings']]],
   ['exitonerrorarmed_142',['ExitOnErrorArmed',['../classwxMaxima.html#a7ed53641e82518be99ecf1db05755677',1,'wxMaxima::ExitOnErrorArmed()'],['../classSessionWindow.html#ad9360f16713602a3c9622741c13312c5',1,'SessionWindow::ExitOnErrorArmed()']]],
   ['expandedbinomialxml_143',['ExpandedBinomialXml',['../structwxm_1_1WorksheetPreview.html#af27d6a848d8d16f1d1b473cecfb05b78',1,'wxm::WorksheetPreview']]],
   ['explicitwiz_144',['ExplicitWiz',['../classExplicitWiz.html',1,'']]],
@@ -181,7 +181,7 @@ var searchData=
   ['external_5fconstructor_3c_20value_5ft_3a_3astring_20_3e_178',['external_constructor&lt; value_t::string &gt;',['../structdetail_1_1external__constructor_3_01value__t_1_1string_01_4.html',1,'detail']]],
   ['externalbrowser_179',['externalBrowser',['../TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159ea6c95296278722e7ea1980fae9f25e55d',1,'wxm']]],
   ['extract_180',['Extract',['../classwxm_1_1EmbeddedHelp.html#a62d0fc661bff05861bc56db2ab052789',1,'wxm::EmbeddedHelp']]],
-  ['extramaximaargs_181',['ExtraMaximaArgs',['../classwxMaxima.html#a2f0f0d79dfcb0df2455c1de2fd3169b7',1,'wxMaxima::ExtraMaximaArgs()'],['../classwxMaxima.html#a3e8b0edd0117a7f64a69c0e17c82ec52',1,'wxMaxima::ExtraMaximaArgs(const wxString &amp;args)']]],
-  ['extramaximaargs_182',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]],
+  ['extramaximaargs_181',['extraMaximaArgs',['../structwxm_1_1cmdline_1_1Settings.html#a6d98126091bd208e098213b37943c78a',1,'wxm::cmdline::Settings']]],
+  ['extramaximaargs_182',['ExtraMaximaArgs',['../classwxMaxima.html#a2f0f0d79dfcb0df2455c1de2fd3169b7',1,'wxMaxima::ExtraMaximaArgs()'],['../classwxMaxima.html#a3e8b0edd0117a7f64a69c0e17c82ec52',1,'wxMaxima::ExtraMaximaArgs(const wxString &amp;args)']]],
   ['extrasymbols_183',['ExtraSymbols',['../classSymbolShortcutsPanel.html#a268575b451026bb2278126558554e534',1,'SymbolShortcutsPanel']]]
 ];
