@@ -59,7 +59,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
     m_session.m_dispReadOut = false;
 
     if (addToHistory)
-      m_wxMaxima.AddToHistory(s);
+      m_session.Window().AddToHistory(s);
 
     if (s.StartsWith(wxS(":lisp ")) || s.StartsWith(wxS(":lisp\n")))
       s.Replace(wxS("\n"), wxS(" "));
@@ -72,14 +72,14 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       wxString line = commands.GetNextToken();
       if(m_session.GetWorksheet())
         {
-          if (m_wxMaxima.m_varRegEx.Matches(line))
-            m_session.GetWorksheet()->AddSymbol(m_wxMaxima.m_varRegEx.GetMatch(line, 1));
+          if (m_session.m_varRegEx.Matches(line))
+            m_session.GetWorksheet()->AddSymbol(m_session.m_varRegEx.GetMatch(line, 1));
 
-          if (m_wxMaxima.m_funRegEx.Matches(line)) {
-            wxString funName = m_wxMaxima.m_funRegEx.GetMatch(line, 1);
+          if (m_session.m_funRegEx.Matches(line)) {
+            wxString funName = m_session.m_funRegEx.GetMatch(line, 1);
             m_session.GetWorksheet()->AddSymbol(funName);
         /// Create a template from the input
-        wxString args = m_wxMaxima.m_funRegEx.GetMatch(line, 2);
+        wxString args = m_session.m_funRegEx.GetMatch(line, 2);
         wxStringTokenizer argTokens(args, wxS(","));
         funName << wxS("(");
         int count = 0;
@@ -847,11 +847,11 @@ void MaximaEvaluator::SetupVariables() {
                  wxmaximaversion_lisp +
                  "\")) (ignore-errors (setf (symbol-value "
                  "'*lisp-quiet-suppressed-prompt*) \"" +
-                 m_wxMaxima.m_promptPrefix + "(%i1)" + m_wxMaxima.m_promptSuffix + "\"))\n"));
+                 m_session.m_promptPrefix + "(%i1)" + m_session.m_promptSuffix + "\"))\n"));
   wxLogMessage(_("Setting prompt and help format"));
   SendMaxima(wxS(":lisp-quiet (setf *prompt-suffix* \"") +
-             m_wxMaxima.m_promptSuffix + wxS("\") (setf *prompt-prefix* \"") +
-             m_wxMaxima.m_promptPrefix +
+             m_session.m_promptSuffix + wxS("\") (setf *prompt-prefix* \"") +
+             m_session.m_promptPrefix +
              wxS("\") (setf $in_netmath nil) (setf $show_openplot t) ") +
              wxS("\n"));
 

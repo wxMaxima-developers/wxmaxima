@@ -172,6 +172,8 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
           wxMenu *copyAsMenu = new wxMenu;
           copyAsMenu->Append(EventIDs::popid_copy_matlab, _("Copy for Octave/Matlab"),
                              wxEmptyString, wxITEM_NORMAL);
+          copyAsMenu->Append(EventIDs::popid_copy_fricas, _("Copy for FriCAS"),
+                             wxEmptyString, wxITEM_NORMAL);
           copyAsMenu->Append(EventIDs::popid_copy_tex, _("Copy as LaTeX"), wxEmptyString,
                              wxITEM_NORMAL);
           copyAsMenu->Append(EventIDs::popid_copy_typst, _("Copy as Typst"), wxEmptyString,
@@ -331,6 +333,8 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
           popupMenu.Append(wxID_COPY, _("Copy"), wxEmptyString, wxITEM_NORMAL);
           popupMenu.Append(EventIDs::menu_copy_uuid, _("Copy position (UUID)"));
           popupMenu.Append(EventIDs::popid_copy_matlab, _("Copy for Octave/Matlab"),
+                           wxEmptyString, wxITEM_NORMAL);
+          popupMenu.Append(EventIDs::popid_copy_fricas, _("Copy for FriCAS"),
                            wxEmptyString, wxITEM_NORMAL);
           popupMenu.Append(EventIDs::popid_copy_tex, _("Copy as LaTeX"), wxEmptyString,
                            wxITEM_NORMAL);

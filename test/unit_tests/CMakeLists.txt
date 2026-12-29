@@ -350,6 +350,15 @@ target_link_libraries(test_SyntaxErrorLocation PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME SyntaxErrorLocation
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_SyntaxErrorLocation>")
 
+# Translating Maxima code for "Copy for FriCAS"; GUI-free
+add_executable(test_MaximaToFriCAS
+    test_MaximaToFriCAS.cpp ${CMAKE_SOURCE_DIR}/src/MaximaToFriCAS.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_MaximaToFriCAS PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_MaximaToFriCAS PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME MaximaToFriCAS
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MaximaToFriCAS>")
+
 # Turning a plot's gnuplot script into one that writes a PDF, for the LaTeX
 # export's vector plots; GUI-free and needs no gnuplot
 add_executable(test_GnuplotPdf

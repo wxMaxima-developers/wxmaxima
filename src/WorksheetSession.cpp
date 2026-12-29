@@ -33,6 +33,18 @@
 #include "MaximaProcessManager.h"
 #include "MaximaResponseReader.h"
 #include <wx/socket.h>
+
+wxRegEx WorksheetSession::m_funRegEx(
+                             wxS("^ *([[:alnum:]%_]+) *\\(([[:alnum:]%_,[[.].] ]*)\\) *:="));
+wxRegEx WorksheetSession::m_varRegEx(wxS("^ *([[:alnum:]%_]+) *:"));
+wxRegEx WorksheetSession::m_sbclCompilationRegEx(wxS("; compiling (.* \\.*)"));
+wxRegEx
+WorksheetSession::m_gnuplotErrorRegex(wxS("\".*\\.gnuplot\", line [0-9][0-9]*: "));
+const wxString WorksheetSession::m_promptPrefix(wxS("<PROMPT>"));
+const wxString WorksheetSession::m_promptSuffix(wxS("</PROMPT>"));
+const wxString WorksheetSession::m_mathPrefix1(wxS("<mth>"));
+const wxString WorksheetSession::m_mathPrefix2(wxS("<math>"));
+const wxString WorksheetSession::m_firstPrompt(wxS("(%i1) "));
 #include <wx/window.h>
 
 // Out of line, where Maxima and MaximaInterruptChannel are complete types,

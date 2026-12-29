@@ -222,6 +222,7 @@ set(SOURCE_FILES
     UnicodeNames.cpp
     SvgPanel.cpp
     SyntaxErrorLocation.cpp
+    MaximaToFriCAS.cpp
     MathImport.cpp
     TextBreaks.cpp
     TypstMarkup.cpp

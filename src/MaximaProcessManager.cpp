@@ -448,8 +448,7 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
                    m_session.m_maximaPid);
     else
       wxLogMessage("Killing Maxima. PID=%ld", m_session.m_pid);
-    if (m_wxMaxima.m_history)
-      m_wxMaxima.m_history->MaximaSessionStart();
+    m_session.Window().HistoryMaximaSessionStart();
   }
   m_session.m_discardAllData = true;
   m_session.m_closing = true;
