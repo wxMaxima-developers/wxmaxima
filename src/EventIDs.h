@@ -586,6 +586,10 @@ public:
   static const wxWindowIDRef menu_autocomplete_templates;
   static const wxWindowIDRef menu_paste_input;
   static const wxWindowIDRef menu_fullscreen;
+  //! View > Next Tab: bring the worksheet in the tab to the right to the front
+  static const wxWindowIDRef menu_next_tab;
+  //! View > Previous Tab: bring the worksheet in the tab to the left to the front
+  static const wxWindowIDRef menu_previous_tab;
   //! View > Page view: show the worksheet as it would be printed
   static const wxWindowIDRef menu_page_view;
   //! Edit > Page settings: the paper the current document is printed on
