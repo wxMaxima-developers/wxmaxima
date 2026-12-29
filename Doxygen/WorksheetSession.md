@@ -225,8 +225,17 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
 - **Step 4, prompts and history.** The prompt and maths markers and the
   regular expressions that read Maxima's output are the same for every
   session and moved from `wxMaxima` into `WorksheetSession` as static
-  members. The History sidebar is reached through `SessionWindow`. Still
-  taken from the window directly: menus, help and exports.
+  members. The History sidebar is reached through `SessionWindow`.
+- **Step 4, menus, help and exports.** What Maxima's state changes in the
+  menus and the toolbar (Interrupt, View > Display equations, the menu items
+  mirroring Maxima variables, the Help menu's checks, recently loaded
+  packages), showing the manual topics Maxima's `?` asks for, and the exports
+  `wxworksheettohtml()` and friends ask for all go through `SessionWindow`;
+  `wxMaxima` implements the parts that need its own state. Still taken from
+  the window directly: `CallAfter()`, the event handler, closing the window,
+  the batch-mode state (`ExitAfterEval()`, `ExitOnErrorArmed()`,
+  `EvalOnStartup()`), `ConfigChanged()`, `QuestionAnswered()` and a few
+  others.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

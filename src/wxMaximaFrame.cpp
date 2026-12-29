@@ -32,6 +32,7 @@
 #include "Version.h"
 #include "StringUtils.h"
 #include "wxMaximaFrame.h"
+#include "MaximaMenuSync.h"
 #include "StartupTimes.h"
 #include "HelpBrowserDiagnosis.h"
 #include "AuiPerspectiveRepair.h"
@@ -2853,4 +2854,35 @@ void wxMaximaFrame::XmlInspectorFromMaxima(const wxString &text) {
 void wxMaximaFrame::XmlInspectorClear() {
   if (m_xmlInspector && IsPaneDisplayed(EventIDs::menu_pane_xmlInspector))
     m_xmlInspector->Clear();
+}
+
+void wxMaximaFrame::EnableInterrupt(bool enable) {
+  m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, enable);
+}
+
+void wxMaximaFrame::MaximaVariableChanged(const wxString &name,
+                                          const wxString &value) {
+  SyncMenusToMaximaVariable(GetMenuBar(), name, value);
+}
+
+void wxMaximaFrame::DisplayModeChanged(Configuration::mathDisplayMode mode) {
+  switch (mode) {
+  case Configuration::display_1dASCII:
+    m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_1D_ASCII, true);
+    break;
+  case Configuration::display_2dUNICODE:
+    m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_2D_UNICODE, true);
+    break;
+  case Configuration::display_2dASCII:
+    m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_2D_ASCII, true);
+    break;
+  case Configuration::display_2d:
+    m_equationTypeMenuMenu->Check(EventIDs::menu_math_as_graphics, true);
+    break;
+  }
+}
+
+void wxMaximaFrame::PackageLoaded(const wxString &file) {
+  m_recentPackages.AddDocument(file);
+  UpdateRecentDocuments();
 }

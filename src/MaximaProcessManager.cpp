@@ -672,8 +672,7 @@ void MaximaProcessManager::OnMaximaClose(){
   //  StartMaxima(true);
 
   m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::disconnected);
-  m_wxMaxima.UpdateToolBar();
-  m_wxMaxima.UpdateMenus();
+  m_session.Window().UpdateMenusAndToolBar();
 }
 
 bool MaximaProcessManager::WriteToMaximaStdin(const wxString &line) {
@@ -1066,7 +1065,7 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
     m_session.GetWorksheet()->CloseAutoCompletePopup();
 
   if (m_session.m_pid < 0) {
-    m_wxMaxima.m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, false);
+    m_session.Window().EnableInterrupt(false);
     return;
   }
 

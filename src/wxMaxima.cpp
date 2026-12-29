@@ -1897,6 +1897,22 @@ void wxMaxima::ShowWxMaximaHelp(const wxString &anchor) {
 
 // Show's the complete Maxima help (offline if available, or offline)
 // No handling of anchors for contextsensitive help here
+void wxMaxima::ShowManualTopics(const std::vector<wxString> &topics) {
+  if (topics.empty())
+    return;
+  // Maxima's ? goes where all other help goes: the sidebar, or
+  // else a browser (which can only show one of the topics).
+#ifdef USE_WEBVIEW
+  if (m_configuration.InternalHelpBrowser()) {
+    m_helpPane->SelectKeywords(topics);
+    // wxMaxima hides the base wxMaximaFrame::ShowPane(int, bool) overload
+    // with its own ShowPane(wxCommandEvent&); qualify to reach the base one.
+    wxMaximaFrame::ShowPane(EventIDs::menu_pane_help);
+  } else
+#endif
+    ShowMaximaHelp(topics.front());
+}
+
 void wxMaxima::ShowMaximaHelpWithoutAnchor() {
   wxString helpfile;
   // That may allow access to translated manuals, similar to
