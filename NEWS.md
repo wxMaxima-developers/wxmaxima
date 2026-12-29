@@ -1,5 +1,8 @@
 # Current development version
 
+- A fraction too long for one line no longer draws the powers of one line
+  over the line above it, in the worksheet and in copied or exported
+  images alike.
 - Building again after editing the manual now regenerates its HTML, PDF
   and EPUB versions; they used to stay as first built.
 - New: `wxoutputtofile("file.svg")` writes the output of the cell it runs

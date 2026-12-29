@@ -139,6 +139,15 @@ Recognise these before starting a fresh investigation.
   scrollbar, plus `OnPaint` collapsing the update box, a sidebar `OnSize` that
   re-triggered itself, and status-bar `SetLabel` churn. The performance monitor
   has repaint counters; use them before optimising anything.
+- **An output line is too low, and the line below it is drawn over it.**
+  A line's height asked of the cell that starts it (`GetCenterList()`,
+  `GetMaxDrop()`, `GetLineWidth()`). Those walk `OnDrawList()` *from that
+  cell*, and when it sits inside a cell broken into lines (a numerator's
+  "·x+1)") the walk ends with that piece -- cells have no parent pointer, so
+  it never sees the denominator that follows on the same line. Measure whole
+  lines from the list's real start with `wxm::DrawListLines()`
+  (`cells/DrawListLines.h`), as `GroupCell` and `OutCommon` do since
+  2026-12; the lines' heights and positions then come from one measurement.
 - **Geometry read too early.** Invariant 1. Symptom: correct after the next
   interaction, wrong on the first paint.
 
