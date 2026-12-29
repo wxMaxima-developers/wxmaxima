@@ -216,6 +216,9 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
 <tr class="memitem:a563f50fdac3cc1fad58b782535432bc3"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#a563f50fdac3cc1fad58b782535432bc3">WorksheetExport::CellsToMatlab</a> (const <a class="el" href="classCell.html">Cell</a> *start, const <a class="el" href="classCell.html">Cell</a> *end)</td></tr>
 <tr class="memdesc:a563f50fdac3cc1fad58b782535432bc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Octave/Matlab code of the cells from start to end.  <br /></td></tr>
 <tr class="separator:a563f50fdac3cc1fad58b782535432bc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9514b9ce8043f3d3b9a9f7d81a69eda"><td class="memItemLeft" align="right" valign="top">wxString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetExport_8h.html#ad9514b9ce8043f3d3b9a9f7d81a69eda">WorksheetExport::CellsToFriCAS</a> (const <a class="el" href="classCell.html">Cell</a> *start, const <a class="el" href="classCell.html">Cell</a> *end)</td></tr>
+<tr class="memdesc:ad9514b9ce8043f3d3b9a9f7d81a69eda"><td class="mdescLeft">&#160;</td><td class="mdescRight">The FriCAS code of the cells from start to end (<a class="el" href="MaximaToFriCAS_8cpp.html#af5589f37f15002ae5df4431c9e8cf101" title="Translates Maxima code (one or more statements) to FriCAS code.">wxm::MaximaToFriCAS()</a>)  <br /></td></tr>
+<tr class="separator:ad9514b9ce8043f3d3b9a9f7d81a69eda"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7d8dd80112d0eab8a031b98f5464817c"><td class="memItemLeft" align="right" valign="top"><a id="a7d8dd80112d0eab8a031b98f5464817c" name="a7d8dd80112d0eab8a031b98f5464817c"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::IsTextOutputFormat</b> (OutputFileFormat format)</td></tr>
 <tr class="memdesc:a7d8dd80112d0eab8a031b98f5464817c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this one of the formats that are written as text (all but pictures)? <br /></td></tr>
@@ -344,6 +347,37 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetExport::
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ad9514b9ce8043f3d3b9a9f7d81a69eda" name="ad9514b9ce8043f3d3b9a9f7d81a69eda"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9514b9ce8043f3d3b9a9f7d81a69eda">&#9670;&#160;</a></span>CellsToFriCAS()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxString WorksheetExport::CellsToFriCAS </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>start</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>end</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The FriCAS code of the cells from start to end (<a class="el" href="MaximaToFriCAS_8cpp.html#af5589f37f15002ae5df4431c9e8cf101" title="Translates Maxima code (one or more statements) to FriCAS code.">wxm::MaximaToFriCAS()</a>) </p>
+<p>If start is a <a class="el" href="classGroupCell.html" title="A cell grouping input (and, if there is one, also the output) cell to a foldable item.">GroupCell</a>, every group cell from start to end: a code cell's input and its output, and other cells' text as FriCAS comments. Otherwise part of an output, one statement per output line. Labels, plots and animations are left out, error and warning messages become comments. </p>
 
 </div>
 </div>

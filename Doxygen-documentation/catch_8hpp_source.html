@@ -7541,7 +7541,7 @@ $(function() {
 <div class="line"><a id="l07514" name="l07514"></a><span class="lineno"> 7514</span>        <span class="keyword">virtual</span> ITracker&amp; parent() = 0;</div>
 <div class="line"><a id="l07515" name="l07515"></a><span class="lineno"> 7515</span> </div>
 <div class="line"><a id="l07516" name="l07516"></a><span class="lineno"> 7516</span>        <span class="comment">// actions</span></div>
-<div class="line"><a id="l07517" name="l07517"></a><span class="lineno"> 7517</span>        <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="structcmd_8h.html#ae152484c890a24e4d9b4980e7b965be0">close</a>() = 0; <span class="comment">// Successfully complete</span></div>
+<div class="line"><a id="l07517" name="l07517"></a><span class="lineno"> 7517</span>        <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_variable" href="MaximaToFriCAS_8cpp.html#a2ba93fceb990ab1508ac20140a0d2582">close</a>() = 0; <span class="comment">// Successfully complete</span></div>
 <div class="line"><a id="l07518" name="l07518"></a><span class="lineno"> 7518</span>        <span class="keyword">virtual</span> <span class="keywordtype">void</span> fail() = 0;</div>
 <div class="line"><a id="l07519" name="l07519"></a><span class="lineno"> 7519</span>        <span class="keyword">virtual</span> <span class="keywordtype">void</span> markAsNeedingAnotherRun() = 0;</div>
 <div class="line"><a id="l07520" name="l07520"></a><span class="lineno"> 7520</span> </div>
@@ -7619,7 +7619,7 @@ $(function() {
 <div class="line"><a id="l07592" name="l07592"></a><span class="lineno"> 7592</span> </div>
 <div class="line"><a id="l07593" name="l07593"></a><span class="lineno"> 7593</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structcmd_8h.html#a2c4414339f388561554c2deab11a1a07">open</a>();</div>
 <div class="line"><a id="l07594" name="l07594"></a><span class="lineno"> 7594</span> </div>
-<div class="line"><a id="l07595" name="l07595"></a><span class="lineno"> 7595</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structcmd_8h.html#ae152484c890a24e4d9b4980e7b965be0">close</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l07595" name="l07595"></a><span class="lineno"> 7595</span>        <span class="keywordtype">void</span> <a class="code hl_variable" href="MaximaToFriCAS_8cpp.html#a2ba93fceb990ab1508ac20140a0d2582">close</a>() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l07596" name="l07596"></a><span class="lineno"> 7596</span>        <span class="keywordtype">void</span> fail() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l07597" name="l07597"></a><span class="lineno"> 7597</span>        <span class="keywordtype">void</span> markAsNeedingAnotherRun() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l07598" name="l07598"></a><span class="lineno"> 7598</span> </div>
@@ -12648,7 +12648,7 @@ $(function() {
 <div class="line"><a id="l12633" name="l12633"></a><span class="lineno">12633</span>            <span class="keyword">auto</span> hasGenerator() const -&gt; <span class="keywordtype">bool</span><span class="keyword"> override </span>{</div>
 <div class="line"><a id="l12634" name="l12634"></a><span class="lineno">12634</span>                <span class="keywordflow">return</span> !!m_generator;</div>
 <div class="line"><a id="l12635" name="l12635"></a><span class="lineno">12635</span>            }</div>
-<div class="line"><a id="l12636" name="l12636"></a><span class="lineno">12636</span>            <span class="keywordtype">void</span> <a class="code hl_function" href="structcmd_8h.html#ae152484c890a24e4d9b4980e7b965be0">close</a>()<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l12636" name="l12636"></a><span class="lineno">12636</span>            <span class="keywordtype">void</span> <a class="code hl_variable" href="MaximaToFriCAS_8cpp.html#a2ba93fceb990ab1508ac20140a0d2582">close</a>()<span class="keyword"> override </span>{</div>
 <div class="line"><a id="l12637" name="l12637"></a><span class="lineno">12637</span>                TrackerBase::close();</div>
 <div class="line"><a id="l12638" name="l12638"></a><span class="lineno">12638</span>                <span class="comment">// If a generator has a child (it is followed by a section)</span></div>
 <div class="line"><a id="l12639" name="l12639"></a><span class="lineno">12639</span>                <span class="comment">// and none of its children have started, then we must wait</span></div>
@@ -16406,7 +16406,7 @@ $(function() {
 <div class="line"><a id="l16400" name="l16400"></a><span class="lineno">16400</span>            m_os &lt;&lt; Catch::getLineOfChars&lt;<span class="charliteral">&#39;-&#39;</span>&gt;() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
 <div class="line"><a id="l16401" name="l16401"></a><span class="lineno">16401</span>        }</div>
 <div class="line"><a id="l16402" name="l16402"></a><span class="lineno">16402</span>    }</div>
-<div class="line"><a id="l16403" name="l16403"></a><span class="lineno">16403</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structcmd_8h.html#ae152484c890a24e4d9b4980e7b965be0">close</a>() {</div>
+<div class="line"><a id="l16403" name="l16403"></a><span class="lineno">16403</span>    <span class="keywordtype">void</span> <a class="code hl_variable" href="MaximaToFriCAS_8cpp.html#a2ba93fceb990ab1508ac20140a0d2582">close</a>() {</div>
 <div class="line"><a id="l16404" name="l16404"></a><span class="lineno">16404</span>        <span class="keywordflow">if</span> (m_isOpen) {</div>
 <div class="line"><a id="l16405" name="l16405"></a><span class="lineno">16405</span>            *<span class="keyword">this</span> &lt;&lt; RowBreak();</div>
 <div class="line"><a id="l16406" name="l16406"></a><span class="lineno">16406</span>            m_os &lt;&lt; std::endl;</div>
@@ -17980,6 +17980,7 @@ $(function() {
 <div class="line"><a id="l17976" name="l17976"></a><span class="lineno">17976</span><span class="preprocessor">#endif </span><span class="comment">// TWOBLUECUBES_SINGLE_INCLUDE_CATCH_HPP_INCLUDED</span></div>
 <div class="line"><a id="l17977" name="l17977"></a><span class="lineno">17977</span> </div>
 <div class="ttc" id="aCell_8cpp_html_a8c95ef4e61f61447dbae73a1c524c053"><div class="ttname"><a href="Cell_8cpp.html#a8c95ef4e61f61447dbae73a1c524c053">operator&lt;&lt;</a></div><div class="ttdeci">std::ostream &amp; operator&lt;&lt;(std::ostream &amp;out, const CellType celltype)</div><div class="ttdoc">Allow Standard c++ streams to print out our enum values as text.</div><div class="ttdef"><b>Definition:</b> Cell.cpp:2206</div></div>
+<div class="ttc" id="aMaximaToFriCAS_8cpp_html_a2ba93fceb990ab1508ac20140a0d2582"><div class="ttname"><a href="MaximaToFriCAS_8cpp.html#a2ba93fceb990ab1508ac20140a0d2582">close</a></div><div class="ttdeci">wxString close</div><div class="ttdoc">Closes the file descriptor fd.</div><div class="ttdef"><b>Definition:</b> MaximaToFriCAS.cpp:198</div></div>
 <div class="ttc" id="aOutputNavigation_8cpp_html_a5911f395b56b8cf99e5960169056f223"><div class="ttname"><a href="OutputNavigation_8cpp.html#a5911f395b56b8cf99e5960169056f223">OutputNavigation::Children</a></div><div class="ttdeci">std::vector&lt; Item &gt; Children(const Item &amp;item)</div><div class="ttdoc">The parts of an item, in reading order; empty if it has none.</div><div class="ttdef"><b>Definition:</b> OutputNavigation.cpp:254</div></div>
 <div class="ttc" id="aToolBarSections_8h_html_a00b3e7a9e497829a0e732600a8e8b7aaa6a26f548831e6a8c26bfbbd9f6ec61e0"><div class="ttname"><a href="ToolBarSections_8h.html#a00b3e7a9e497829a0e732600a8e8b7aaa6a26f548831e6a8c26bfbbd9f6ec61e0">ToolBarSections::Section::Help</a></div><div class="ttdeci">@ Help</div><div class="ttdoc">The &quot;Help&quot; button.</div></div>
 <div class="ttc" id="aTroubleshootingChecks_8h_html_a082761c0aafd576d6d834e49d52d159eae2942a04780e223b215eb8b663cf5353"><div class="ttname"><a href="TroubleshootingChecks_8h.html#a082761c0aafd576d6d834e49d52d159eae2942a04780e223b215eb8b663cf5353">wxm::TroubleshootingCheck::count</a></div><div class="ttdeci">@ count</div><div class="ttdoc">Not a check: the number of checks.</div></div>
@@ -18111,7 +18112,6 @@ $(function() {
 <div class="ttc" id="astructCatch__global__namespace__dummy_html"><div class="ttname"><a href="structCatch__global__namespace__dummy.html">Catch_global_namespace_dummy</a></div><div class="ttdef"><b>Definition:</b> catch.hpp:481</div></div>
 <div class="ttc" id="astructcmd_8h_html_a2c4414339f388561554c2deab11a1a07"><div class="ttname"><a href="structcmd_8h.html#a2c4414339f388561554c2deab11a1a07">open</a></div><div class="ttdeci">int open(const char *, int)</div><div class="ttdoc">Opens a file descriptor.</div></div>
 <div class="ttc" id="astructcmd_8h_html_ad65a8842cc674e3ddf69355898c0ecbf"><div class="ttname"><a href="structcmd_8h.html#ad65a8842cc674e3ddf69355898c0ecbf">errno</a></div><div class="ttdeci">int errno</div><div class="ttdoc">Contains the last error code.</div><div class="ttdef"><b>Definition:</b> structcmd.h:53</div></div>
-<div class="ttc" id="astructcmd_8h_html_ae152484c890a24e4d9b4980e7b965be0"><div class="ttname"><a href="structcmd_8h.html#ae152484c890a24e4d9b4980e7b965be0">close</a></div><div class="ttdeci">int close(int)</div><div class="ttdoc">Closes the file descriptor fd.</div></div>
 <div class="ttc" id="astructcmd_8h_html_af2a3ea719b83f672637febdd87c36c36"><div class="ttname"><a href="structcmd_8h.html#af2a3ea719b83f672637febdd87c36c36">write</a></div><div class="ttdeci">size_t write(int, const char *, size_t)</div><div class="ttdoc">Writes count bytes from buf to the filedescriptor fd.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

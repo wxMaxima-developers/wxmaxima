@@ -967,6 +967,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>CopyCells</b> () cons
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>CopyMatlab</b> () const</td></tr>
 <tr class="memdesc:a463f9ba89bbe89263f0367650fdc0e10"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a Matlab representation of the current selection to the clipboard. <br /></td></tr>
 <tr class="separator:a463f9ba89bbe89263f0367650fdc0e10"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaf9d499b05088e4c2a8f78589d426390"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#aaf9d499b05088e4c2a8f78589d426390">CopyFriCAS</a> () const</td></tr>
+<tr class="memdesc:aaf9d499b05088e4c2a8f78589d426390"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy the selection as FriCAS code (<a class="el" href="MaximaToFriCAS_8cpp.html#af5589f37f15002ae5df4431c9e8cf101" title="Translates Maxima code (one or more statements) to FriCAS code.">wxm::MaximaToFriCAS()</a>)  <br /></td></tr>
+<tr class="separator:aaf9d499b05088e4c2a8f78589d426390"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a174fd9f08237a803f7ca3d91a7a3cb91"><td class="memItemLeft" align="right" valign="top"><a id="a174fd9f08237a803f7ca3d91a7a3cb91" name="a174fd9f08237a803f7ca3d91a7a3cb91"></a>
+wxString&#160;</td><td class="memItemRight" valign="bottom"><b>SelectionToFriCAS</b> () const</td></tr>
+<tr class="memdesc:a174fd9f08237a803f7ca3d91a7a3cb91"><td class="mdescLeft">&#160;</td><td class="mdescRight">The FriCAS code <a class="el" href="classWorksheet.html#aaf9d499b05088e4c2a8f78589d426390" title="Copy the selection as FriCAS code (wxm::MaximaToFriCAS())">CopyFriCAS()</a> puts on the clipboard. <br /></td></tr>
+<tr class="separator:a174fd9f08237a803f7ca3d91a7a3cb91"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2625e24421f1c92fb3856fd48b9ac6d1"><td class="memItemLeft" align="right" valign="top"><a id="a2625e24421f1c92fb3856fd48b9ac6d1" name="a2625e24421f1c92fb3856fd48b9ac6d1"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>CopyCSV</b> () const</td></tr>
 <tr class="memdesc:a2625e24421f1c92fb3856fd48b9ac6d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy the selected matrix, or block of one, to the clipboard as CSV. <br /></td></tr>
@@ -1835,6 +1842,26 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="aaf9d499b05088e4c2a8f78589d426390" name="aaf9d499b05088e4c2a8f78589d426390"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf9d499b05088e4c2a8f78589d426390">&#9670;&#160;</a></span>CopyFriCAS()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Worksheet::CopyFriCAS </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy the selection as FriCAS code (<a class="el" href="MaximaToFriCAS_8cpp.html#af5589f37f15002ae5df4431c9e8cf101" title="Translates Maxima code (one or more statements) to FriCAS code.">wxm::MaximaToFriCAS()</a>) </p>
+<p>The simple things only: see <a class="el" href="MaximaToFriCAS_8h.html" title="Translates Maxima code to FriCAS code, for &quot;Copy for FriCAS&quot;.">MaximaToFriCAS.h</a> for what is translated. </p>
 
 </div>
 </div>

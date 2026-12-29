@@ -1,5 +1,5 @@
 <map id="src/cells/CellList.h" name="src/cells/CellList.h">
-<area shape="rect" id="node1" title="Declares the cell list management functionality." alt="" coords="3900,5,4039,31"/>
+<area shape="rect" id="node1" title="Declares the cell list management functionality." alt="" coords="3984,5,4123,31"/>
 <area shape="rect" id="node2" href="$MathParser_8cpp.html" title="This file defines the class MathParser that reads wxmx data and math from Maxima." alt="" coords="5,86,149,111"/>
 <area shape="rect" id="node3" href="$MaximaOutputAppender_8cpp.html" title="Implements the worksheet output appenders extracted from the wxMaxima god class." alt="" coords="174,86,405,111"/>
 <area shape="rect" id="node4" href="$Cell_8cpp.html" title="Core layout and rendering logic for worksheet cells." alt="" coords="429,86,560,111"/>
@@ -20,20 +20,21 @@
 <area shape="rect" id="node19" href="$wxMaxima_8cpp.html" title="This file defines the contents of the class wxMaxima that contains most of the program&#39;s logic." alt="" coords="3813,86,3957,111"/>
 <area shape="rect" id="node20" href="$test__Attachments_8cpp.html" title="Files attached to a worksheet (AttachmentCell, GC_TYPE_ATTACHMENT)." alt="" coords="3981,79,4125,119"/>
 <area shape="rect" id="node21" href="$test__AttachmentsSidebar_8cpp.html" title="The &quot;Attachments and Plots&quot; sidebar." alt="" coords="4149,79,4336,119"/>
-<area shape="rect" id="node22" href="$test__DiffFrameEditing_8cpp.html" title="Copying from and searching in the diff viewer." alt="" coords="4360,79,4525,119"/>
-<area shape="rect" id="node23" href="$test__EditorCellInvariants_8cpp.html" title="Hardening tests for EditorCell&#39;s text&#45;editing core." alt="" coords="4549,79,4733,119"/>
-<area shape="rect" id="node24" href="$test__GroupCellLayout_8cpp.html" title="Regression tests for the GroupCell &lt;&#45;&gt; EditorCell layout coupling." alt="" coords="4758,79,4922,119"/>
-<area shape="rect" id="node25" href="$test__MACRoundtrip_8cpp.html" title="Regression test for a plain .mac file surviving wxMaxima&#39;s open/save round&#45;trip byte&#45;for&#45;byte,..." alt="" coords="4947,79,5096,119"/>
-<area shape="rect" id="node26" href="$test__MatrixViewer_8cpp.html" title="The matrix viewer a double&#45;click on an elided matrix opens (GH #2344)." alt="" coords="5120,79,5264,119"/>
-<area shape="rect" id="node27" href="$test__OffscreenRedraw_8cpp.html" title="Output that changes outside the window doesn&#39;t show a wrong frame." alt="" coords="5289,79,5455,119"/>
-<area shape="rect" id="node28" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="5480,79,5624,119"/>
-<area shape="rect" id="node29" href="$test__PasteScroll_8cpp.html" title="Pasting cells doesn&#39;t scroll what was pasted out of sight." alt="" coords="5648,79,5792,119"/>
-<area shape="rect" id="node30" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5816,79,5960,119"/>
-<area shape="rect" id="node31" href="$test__PlotViewer_8cpp.html" title="The viewer a double&#45;click on a plot or image opens." alt="" coords="5984,79,6128,119"/>
-<area shape="rect" id="node32" href="$test__TextContinuation_8cpp.html" title="Tests for TextCell::SetTextContinuation(): a long line of plain text Maxima sends (a warning,..." alt="" coords="6153,79,6319,119"/>
-<area shape="rect" id="node33" href="$test__WXMRoundtrip_8cpp.html" title="Regression tests for images surviving the .wxm serialization round&#45;trip." alt="" coords="6343,79,6497,119"/>
-<area shape="rect" id="node34" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="6521,79,6684,119"/>
-<area shape="rect" id="node35" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="6708,79,6895,119"/>
-<area shape="rect" id="node36" href="$test__WorksheetLayout_8cpp.html" title="Headless tests for the full WorksheetLayout pipeline." alt="" coords="6919,79,7089,119"/>
-<area shape="rect" id="node37" href="$test__WorksheetText_8cpp.html" title="Tests for –print&#45;wxm and –textdiff (src/WorksheetText.cpp)." alt="" coords="7113,79,7265,119"/>
+<area shape="rect" id="node22" href="$test__CellExports_8cpp.html" title="What the maths cells copy and export as text, LaTeX, MathML and Office maths (OMML),..." alt="" coords="4360,79,4504,119"/>
+<area shape="rect" id="node23" href="$test__DiffFrameEditing_8cpp.html" title="Copying from and searching in the diff viewer." alt="" coords="4528,79,4693,119"/>
+<area shape="rect" id="node24" href="$test__EditorCellInvariants_8cpp.html" title="Hardening tests for EditorCell&#39;s text&#45;editing core." alt="" coords="4717,79,4901,119"/>
+<area shape="rect" id="node25" href="$test__GroupCellLayout_8cpp.html" title="Regression tests for the GroupCell &lt;&#45;&gt; EditorCell layout coupling." alt="" coords="4926,79,5090,119"/>
+<area shape="rect" id="node26" href="$test__MACRoundtrip_8cpp.html" title="Regression test for a plain .mac file surviving wxMaxima&#39;s open/save round&#45;trip byte&#45;for&#45;byte,..." alt="" coords="5115,79,5264,119"/>
+<area shape="rect" id="node27" href="$test__MatrixViewer_8cpp.html" title="The matrix viewer a double&#45;click on an elided matrix opens (GH #2344)." alt="" coords="5288,79,5432,119"/>
+<area shape="rect" id="node28" href="$test__OffscreenRedraw_8cpp.html" title="Output that changes outside the window doesn&#39;t show a wrong frame." alt="" coords="5457,79,5623,119"/>
+<area shape="rect" id="node29" href="$test__PageBreaks_8cpp.html" title="Checks the page breaking printing and the PDF export share (wxm::BreakIntoPages()),..." alt="" coords="5648,79,5792,119"/>
+<area shape="rect" id="node30" href="$test__PasteScroll_8cpp.html" title="Pasting cells doesn&#39;t scroll what was pasted out of sight." alt="" coords="5816,79,5960,119"/>
+<area shape="rect" id="node31" href="$test__PdfExport_8cpp.html" title="Checks that the PDF export (PdfExport, drawn with wxPdfDocument) gives wxMaxima what it needs:" alt="" coords="5984,79,6128,119"/>
+<area shape="rect" id="node32" href="$test__PlotViewer_8cpp.html" title="The viewer a double&#45;click on a plot or image opens." alt="" coords="6152,79,6296,119"/>
+<area shape="rect" id="node33" href="$test__TextContinuation_8cpp.html" title="Tests for TextCell::SetTextContinuation(): a long line of plain text Maxima sends (a warning,..." alt="" coords="6321,79,6487,119"/>
+<area shape="rect" id="node34" href="$test__WXMRoundtrip_8cpp.html" title="Regression tests for images surviving the .wxm serialization round&#45;trip." alt="" coords="6511,79,6665,119"/>
+<area shape="rect" id="node35" href="$test__WXMXRoundtrip_8cpp.html" title="Round&#45;trip tests for the .wxmx content.xml (the MathML&#45;like math format)." alt="" coords="6689,79,6852,119"/>
+<area shape="rect" id="node36" href="$test__WorksheetClipboard_8cpp.html" title="Safety net for the multi&#45;format clipboard / drag&#45;and&#45;drop payload of Worksheet." alt="" coords="6876,79,7063,119"/>
+<area shape="rect" id="node37" href="$test__WorksheetLayout_8cpp.html" title="Headless tests for the full WorksheetLayout pipeline." alt="" coords="7087,79,7257,119"/>
+<area shape="rect" id="node38" href="$test__WorksheetText_8cpp.html" title="Tests for –print&#45;wxm and –textdiff (src/WorksheetText.cpp)." alt="" coords="7281,79,7433,119"/>
 </map>
