@@ -262,6 +262,18 @@ SCENARIO("Copying a function with a text of its own for Octave ends") {
   CHECK(group->GetOutput()->ListToMatlab() == wxS("foo(x)"));
 }
 
+SCENARIO("Whole cells copied for Octave give their output and text as comments") {
+  auto text = std::make_unique<GroupCell>(g_cfg, GC_TYPE_TEXT, wxS("The integral:"));
+  auto code = MakeOutput(intXML);
+  const GroupCell *last = code.get();
+  CellList::SetNext(text.get(), std::move(code));
+  const wxString matlab = WorksheetExport::CellsToMatlab(text.get(), last);
+  INFO(matlab);
+  // It used to be empty: GroupCell has no ToMatlab()
+  CHECK(matlab.StartsWith(wxS("% The integral:\n(%o1)\t")));
+  CHECK(matlab.Contains(wxS("integrate(")));
+}
+
 SCENARIO("Output copied for FriCAS leaves out the label and is FriCAS code") {
   struct Sample { wxString xml; wxString fricas; };
   const Sample sample = GENERATE(

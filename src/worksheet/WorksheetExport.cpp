@@ -989,6 +989,35 @@ wxString WorksheetExport::CellsToText(const Cell *start, const Cell *end) {
 }
 
 wxString WorksheetExport::CellsToMatlab(const Cell *start, const Cell *end) {
+  if (start == nullptr)
+    return {};
+  // Whole cells: GroupCell has no ToMatlab(), so walking the groups as if
+  // they were output used to copy nothing at all. Copy what each of them
+  // shows: a code cell's output, and the text of the others as comments.
+  if (start->GetType() == MC_TYPE_GROUP) {
+    wxString result;
+    for (const Cell &cell : OnList(start)) {
+      const auto &group = dynamic_cast<const GroupCell &>(cell);
+      if (group.GetGroupType() == GC_TYPE_CODE) {
+        if ((group.GetLabel() != nullptr) && !group.IsHidden()) {
+          const wxString output = CellsToMatlab(group.GetLabel(), nullptr);
+          if (!output.IsEmpty())
+            result += output + wxS("\n");
+        }
+      } else if ((group.GetEditable() != nullptr) &&
+                 !group.GetEditable()->GetValue().IsEmpty())
+        for (wxString line : wxSplit(group.GetEditable()->GetValue(), '\n', '\0')) {
+          line.Trim();
+          result += line.IsEmpty() ? wxString(wxS("%")) : wxS("% ") + line;
+          result += wxS("\n");
+        }
+      if (&cell == end)
+        break;
+    }
+    if (result.EndsWith(wxS("\n")))
+      result.RemoveLast();
+    return result;
+  }
   wxString result;
   bool firstcell = true;
   // The draw list, as in Worksheet::GetString(): a cell that is broken into

@@ -1,5 +1,7 @@
 # Current development version
 
+- "Copy for Octave/Matlab" on whole cells copied nothing; it now copies
+  their output, and the text of text cells and headings as comments.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.
