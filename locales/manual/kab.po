@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wxmaxima-gui\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 13:04+0000\n"
+"POT-Creation-Date: 2026-12-29 07:15+0000\n"
 "PO-Revision-Date: 2026-08-10 18:27\n"
 "Last-Translator: \n"
 "Language-Team: Kabyle\n"
@@ -2186,14 +2186,45 @@ msgid ""
 "configuration dialog."
 msgstr ""
 
+#. type: Plain text
+#: ../../info/wxmaxima.md:702
+msgid ""
+"`showlabels=false` leaves out the labels such as `(%o1)`, so that the file "
+"shows only the results, each still starting a line of its own:"
+msgstr ""
+
+#. type: Fenced code block (maxima)
+#: ../../info/wxmaxima.md:703
+#, no-wrap
+msgid "wxoutputtofile(\"integral.svg\", showlabels=false)$\n"
+msgstr ""
+
+#. type: Plain text
+#: ../../info/wxmaxima.md:708
+msgid ""
+"`width` gives the width in pixels instead of a scale, which is easier when a "
+"web page or a document has room for a picture of a particular size. The "
+"height follows from the output. A bitmap is laid out for the size and then "
+"resampled by the last few pixels, so that it is exactly that wide; an SVG "
+"declares that width (at 96 pixels per inch, as web browsers count them) and "
+"stays scalable. EMF and PDF files ignore `width` and `scale`: a PDF is as "
+"big as the output on paper."
+msgstr ""
+
+#. type: Fenced code block (maxima)
+#: ../../info/wxmaxima.md:709
+#, no-wrap
+msgid "wxoutputtofile(\"integral.png\", width=800)$\n"
+msgstr ""
+
 #. type: Title ##
-#: ../../info/wxmaxima.md:701
+#: ../../info/wxmaxima.md:713
 #, no-wrap
 msgid "Plotting"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:704
+#: ../../info/wxmaxima.md:716
 msgid ""
 "Plotting (having fundamentally to do with graphics) is a place where a "
 "graphical user interface will have to provide some extensions to the "
@@ -2201,13 +2232,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:705
+#: ../../info/wxmaxima.md:717
 #, no-wrap
 msgid "Embedding a plot into the worksheet"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:711
+#: ../../info/wxmaxima.md:723
 #, no-wrap
 msgid ""
 "<div id=\"wxplot2d\"></div>\n"
@@ -2217,7 +2248,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:713
+#: ../../info/wxmaxima.md:725
 msgid ""
 "_Maxima_ normally instructs the external program _Gnuplot_ to open a "
 "separate window for every diagram it creates. Since many times it is "
@@ -2227,12 +2258,12 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:715
+#: ../../info/wxmaxima.md:727
 msgid "The following plotting functions have wx-counterparts:"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:729
+#: ../../info/wxmaxima.md:741
 #, no-wrap
 msgid ""
 "| wxMaxima’s plot function | Maxima’s plot function                                                                          |\n"
@@ -2251,14 +2282,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:731
+#: ../../info/wxmaxima.md:743
 msgid ""
 "If a `wxm`-file is read by (console) Maxima, these functions are ignored "
 "(and printed as output, as other unknown functions in Maxima)."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:733
+#: ../../info/wxmaxima.md:745
 msgid ""
 "If you got problems with one of these functions, please check, if the "
 "problem exists in the the Maxima function too (e.g. you got an error with "
@@ -2270,19 +2301,19 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:734
+#: ../../info/wxmaxima.md:746
 #, no-wrap
 msgid "Making embedded plots bigger or smaller"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:737
+#: ../../info/wxmaxima.md:749
 #, no-wrap
 msgid "<div id=\"wxplot_size\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:739
+#: ../../info/wxmaxima.md:751
 msgid ""
 "As noted above, the configure dialog provides a way to change the default "
 "size plots created which sets the starting value of `wxplot_size`. The "
@@ -2292,7 +2323,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:740
+#: ../../info/wxmaxima.md:752
 #, no-wrap
 msgid ""
 "wxplot_size:[1200,800]$\n"
@@ -2305,7 +2336,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:751
+#: ../../info/wxmaxima.md:763
 msgid ""
 "If the size of only one plot is to be changed _Maxima_ provides a canonical "
 "way to change an attribute only for the current cell. In this usage the "
@@ -2314,7 +2345,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:752
+#: ../../info/wxmaxima.md:764
 #, no-wrap
 msgid ""
 "wxdraw2d(\n"
@@ -2326,7 +2357,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:762
+#: ../../info/wxmaxima.md:774
 msgid ""
 "Setting the size of embedded plot with `wxplot_size` works for embedded "
 "plots using e.g. `wxplot`, `wxdraw`, `wxcontour_plot` and `wximplicit_plot` "
@@ -2335,13 +2366,13 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:764
+#: ../../info/wxmaxima.md:776
 #, no-wrap
 msgid "<div id=\"wxplot_scale\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:766
+#: ../../info/wxmaxima.md:778
 msgid ""
 "`wxplot_size` tells _Gnuplot_ how many pixels to draw. If a plot is wider "
 "than the window, _wxMaxima_ shrinks it until it fits. If one specific plot "
@@ -2351,7 +2382,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:767
+#: ../../info/wxmaxima.md:779
 #, no-wrap
 msgid ""
 "wxdraw2d(\n"
@@ -2363,7 +2394,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:777
+#: ../../info/wxmaxima.md:789
 msgid ""
 "Unlike a bigger `wxplot_size`, which makes the text and lines of a plot "
 "smaller in relation to the plot, `wxplot_scale` makes everything larger, the "
@@ -2375,7 +2406,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:779
+#: ../../info/wxmaxima.md:791
 msgid ""
 "A plot that should be wide but not high, for example a waveform, is better "
 "made with `wxplot_size`: a wider `wxplot_size` gives more room for the data, "
@@ -2386,7 +2417,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:780
+#: ../../info/wxmaxima.md:792
 #, no-wrap
 msgid ""
 "wxdraw2d(\n"
@@ -2398,13 +2429,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:789
+#: ../../info/wxmaxima.md:801
 #, no-wrap
 msgid "Looking at a plot at full screen size"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:792
+#: ../../info/wxmaxima.md:804
 msgid ""
 "Double-clicking a plot -- or any other image, or an animation -- opens it in "
 "a window of its own that shows nothing but the plot, as large as the window "
@@ -2432,13 +2463,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:793
+#: ../../info/wxmaxima.md:805
 #, no-wrap
 msgid "Better quality plots"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:796
+#: ../../info/wxmaxima.md:808
 msgid ""
 "_Gnuplot_ doesn’t seem to provide a portable way of determining whether it "
 "supports the high-quality bitmap output that the Cairo library provides. On "
@@ -2450,13 +2481,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:797
+#: ../../info/wxmaxima.md:809
 #, no-wrap
 msgid "Opening embedded plots in interactive _Gnuplot_ windows"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:800
+#: ../../info/wxmaxima.md:812
 msgid ""
 "If a plot was generated using the `wxdraw`-type commands (`wxplot2d` and "
 "`wxplot3d` isn’t supported by this feature) and the file size of the "
@@ -2465,13 +2496,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:801
+#: ../../info/wxmaxima.md:813
 #, no-wrap
 msgid "Opening Gnuplot’s command console in `plot` windows"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:805
+#: ../../info/wxmaxima.md:817
 msgid ""
 "On MS Windows, there are two Gnuplot programs, `gnuplot.exe` and "
 "`wgnuplot.exe`.  You can configure, which command should be used using the "
@@ -2482,13 +2513,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:806
+#: ../../info/wxmaxima.md:818
 #, no-wrap
 msgid "Embedding animations into the spreadsheet"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:809
+#: ../../info/wxmaxima.md:821
 msgid ""
 "3D diagrams tend to make it hard to read quantitative data. A viable "
 "alternative might be to assign the 3rd parameter to the mouse wheel. The "
@@ -2498,7 +2529,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:811
+#: ../../info/wxmaxima.md:823
 msgid ""
 "Right-clicking an animation and choosing \"Save Animation...\" saves it "
 "either as an animated PNG (APNG) or as an animated GIF, chosen by the file "
@@ -2509,7 +2540,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:813
+#: ../../info/wxmaxima.md:825
 msgid ""
 "The first two arguments for `with_slider_draw` are the name of the variable "
 "that is stepped between the plots and a list of the values of these "
@@ -2518,7 +2549,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:814
+#: ../../info/wxmaxima.md:826
 #, no-wrap
 msgid ""
 "with_slider_draw(\n"
@@ -2532,14 +2563,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:826
+#: ../../info/wxmaxima.md:838
 msgid ""
 "The same functionality for 3D plots is accessible as `with_slider_draw3d`, "
 "which allows for rotating 3d plots:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:827
+#: ../../info/wxmaxima.md:839
 #, no-wrap
 msgid ""
 "wxanimate_autoplay:true;\n"
@@ -2559,7 +2590,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:845
+#: ../../info/wxmaxima.md:857
 msgid ""
 "If the general shape of the plot is what matters it might suffice to move "
 "the plot just a little bit in order to make its 3D nature available to the "
@@ -2567,7 +2598,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:846
+#: ../../info/wxmaxima.md:858
 #, no-wrap
 msgid ""
 "wxanimate_autoplay:true;\n"
@@ -2587,7 +2618,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:864
+#: ../../info/wxmaxima.md:876
 msgid ""
 "`with_slider_draw` and `with_slider_draw3d` make each frame out of a single "
 "2D or 3D scene. `with_slider_draw_bare` instead hands the arguments that "
@@ -2597,7 +2628,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:865
+#: ../../info/wxmaxima.md:877
 #, no-wrap
 msgid ""
 "with_slider_draw_bare(\n"
@@ -2614,7 +2645,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:880
+#: ../../info/wxmaxima.md:892
 msgid ""
 "Like `with_slider_draw`, `with_slider_draw_bare` accepts "
 "`file_name=\"name\"`, which saves the animation as `name.gif` in Maxima's "
@@ -2625,7 +2656,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:883
+#: ../../info/wxmaxima.md:895
 #, no-wrap
 msgid ""
 "<div id=\"with_slider\"></div>\n"
@@ -2633,30 +2664,30 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:885
+#: ../../info/wxmaxima.md:897
 msgid ""
 "For those more familiar with `plot` than with `draw`, there is a second set "
 "of functions:"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:888
+#: ../../info/wxmaxima.md:900
 msgid "`with_slider` and"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:888
+#: ../../info/wxmaxima.md:900
 msgid "`wxanimate`."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:890
+#: ../../info/wxmaxima.md:902
 #, no-wrap
 msgid "<div id=\"wxanimate_framerate\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:892
+#: ../../info/wxmaxima.md:904
 msgid ""
 "Normally the animations are played back or exported with the frame rate "
 "chosen in the configuration of _wxMaxima_. To set the speed at an individual "
@@ -2664,7 +2695,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:893
+#: ../../info/wxmaxima.md:905
 #, no-wrap
 msgid ""
 "wxanimate(a, 10,\n"
@@ -2672,7 +2703,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:899
+#: ../../info/wxmaxima.md:911
 msgid ""
 "The animation functions use _Maxima_’s `makelist` command and therefore "
 "share the pitfall that the slider variable’s value is substituted into the "
@@ -2681,7 +2712,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:900
+#: ../../info/wxmaxima.md:912
 #, no-wrap
 msgid ""
 "f:sin(a*x);\n"
@@ -2694,14 +2725,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:911
+#: ../../info/wxmaxima.md:923
 msgid ""
 "If _Maxima_ is explicitly asked to substitute the slider’s value plotting "
 "works fine instead:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:912
+#: ../../info/wxmaxima.md:924
 #, no-wrap
 msgid ""
 "f:sin(a*x);\n"
@@ -2717,13 +2748,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:925
+#: ../../info/wxmaxima.md:937
 #, no-wrap
 msgid "Opening multiple plots in contemporaneous windows"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:928
+#: ../../info/wxmaxima.md:940
 msgid ""
 "While not being provided by _wxMaxima_ this feature of _Maxima_ (on setups "
 "that support it) sometimes comes in handily. The following example comes "
@@ -2731,7 +2762,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:929
+#: ../../info/wxmaxima.md:941
 #, no-wrap
 msgid ""
 "load(draw);\n"
@@ -2747,14 +2778,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:943
+#: ../../info/wxmaxima.md:955
 msgid ""
 "Plotting multiple plots in the same window is possible, too (the same is "
 "possible in command line Maxima with the standard `draw()` command):"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:944
+#: ../../info/wxmaxima.md:956
 #, no-wrap
 msgid ""
 "wxdraw(\n"
@@ -2768,13 +2799,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:955
+#: ../../info/wxmaxima.md:967
 #, no-wrap
 msgid "The \"Plot using draw\" side pane"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:958
+#: ../../info/wxmaxima.md:970
 msgid ""
 "The \"Plot using draw\" sidebar hides a simple code generator that allows "
 "generating scenes that make use of some of the flexibility of the _draw_ "
@@ -2782,13 +2813,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:959
+#: ../../info/wxmaxima.md:971
 #, no-wrap
 msgid "2D"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:962
+#: ../../info/wxmaxima.md:974
 msgid ""
 "Generates the skeleton of a `draw()` command that draws a 2D scene. This "
 "scene later has to be filled with commands that generate the scene’s "
@@ -2797,7 +2828,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:964
+#: ../../info/wxmaxima.md:976
 msgid ""
 "One helpful feature of the 2D button is that it allows to set up the scene "
 "as an animation in which a variable (by default it is _t_) has a different "
@@ -2806,13 +2837,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:965
+#: ../../info/wxmaxima.md:977
 #, no-wrap
 msgid "3D"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:968
+#: ../../info/wxmaxima.md:980
 msgid ""
 "Generates the skeleton of a `draw()` command that draws a 3D scene. If "
 "neither a 2D nor a 3D scene is set up, all of the other buttons set up a 2D "
@@ -2820,13 +2851,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:969
+#: ../../info/wxmaxima.md:981
 #, no-wrap
 msgid "Expression"
 msgstr "Expression"
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:972
+#: ../../info/wxmaxima.md:984
 msgid ""
 "Appends a standard plot of an expression like `sin(x)`, `x*sin(x)` or "
 "`x^2+2*x-4` to the `draw()` command the cursor currently is in. If there is "
@@ -2835,13 +2866,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:973
+#: ../../info/wxmaxima.md:985
 #, no-wrap
 msgid "Implicit plot"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:976
+#: ../../info/wxmaxima.md:988
 msgid ""
 "Tries to find all points an expression like `y=sin(x)`, `y*sin(x)=3` or "
 "`x^2+y^2=4` is true at and plots the resulting curve in the `draw()` command "
@@ -2850,13 +2881,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:977
+#: ../../info/wxmaxima.md:989
 #, no-wrap
 msgid "Parametric plot"
 msgstr "Courbe paramétrée"
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:980
+#: ../../info/wxmaxima.md:992
 msgid ""
 "Steps a variable from a lower limit to an upper limit and uses two "
 "expressions like `t*sin(t)` and `t*cos(t)` for generating the x, y (and in "
@@ -2865,13 +2896,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:981
+#: ../../info/wxmaxima.md:993
 #, no-wrap
 msgid "Points"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:984
+#: ../../info/wxmaxima.md:996
 msgid ""
 "Draws many points that can optionally be joined. The coordinates of the "
 "points are taken from a list of lists, a 2D array or one list or array for "
@@ -2879,35 +2910,35 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:985
+#: ../../info/wxmaxima.md:997
 #, no-wrap
 msgid "Diagram title"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:988
+#: ../../info/wxmaxima.md:1000
 msgid "Draws a title on the upper end of the diagram,"
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:989
+#: ../../info/wxmaxima.md:1001
 #, no-wrap
 msgid "Axis"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:992
+#: ../../info/wxmaxima.md:1004
 msgid "Sets up the axis."
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:993
+#: ../../info/wxmaxima.md:1005
 #, no-wrap
 msgid "Contour"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:996
+#: ../../info/wxmaxima.md:1008
 msgid ""
 "(Only for 3D plots): Adds contour lines similar to the ones one can find in "
 "a map of a mountain to the plot commands that follow in the current `draw()` "
@@ -2917,13 +2948,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:997
+#: ../../info/wxmaxima.md:1009
 #, no-wrap
 msgid "Plot name"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1000
+#: ../../info/wxmaxima.md:1012
 msgid ""
 "Adds a legend entry showing the next plot’s name to the legend of the "
 "diagram. An empty name disables generating legend entries for the following "
@@ -2931,63 +2962,63 @@ msgid ""
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:1001
+#: ../../info/wxmaxima.md:1013
 #, no-wrap
 msgid "Line colour"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1004
+#: ../../info/wxmaxima.md:1016
 msgid ""
 "Sets the line colour for the following plots the current draw command "
 "contains."
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:1005
+#: ../../info/wxmaxima.md:1017
 #, no-wrap
 msgid "Fill colour"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1008
+#: ../../info/wxmaxima.md:1020
 msgid ""
 "Sets the fill colour for the following plots the current draw command "
 "contains."
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:1009
+#: ../../info/wxmaxima.md:1021
 #, no-wrap
 msgid "Grid"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1012
+#: ../../info/wxmaxima.md:1024
 msgid "Pops up a wizard that allows to set up grid lines."
 msgstr ""
 
 #. type: Title ####
-#: ../../info/wxmaxima.md:1013
+#: ../../info/wxmaxima.md:1025
 #, no-wrap
 msgid "Accuracy"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1016
+#: ../../info/wxmaxima.md:1028
 msgid ""
 "Allows to select an adequate point in the speed vs. accuracy tradeoff that "
 "is part of any plot program."
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:1017
+#: ../../info/wxmaxima.md:1029
 #, no-wrap
 msgid "Modify font and font size for plots"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1020
+#: ../../info/wxmaxima.md:1032
 msgid ""
 "Especially when you use a high resolution display, the default font size "
 "might be very small. For the `draw`-based commands, you can set the font / "
@@ -2995,7 +3026,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1021
+#: ../../info/wxmaxima.md:1033
 #, no-wrap
 msgid ""
 "wxdraw2d(\n"
@@ -3005,14 +3036,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1029
+#: ../../info/wxmaxima.md:1041
 msgid ""
 "For the `plot`-commands (e.g. `wxplot2d`, `wxplot3d`) font sizes and fonts "
 "can be set using the `gnuplot_preamble` command, e.g.:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1030
+#: ../../info/wxmaxima.md:1042
 #, no-wrap
 msgid ""
 "wxplot2d(sin(x),[x,1,10],\n"
@@ -3020,14 +3051,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1036
+#: ../../info/wxmaxima.md:1048
 msgid ""
 "This sets the font for the numbers to Arial with size 30, the size for the "
 "xlabel and ylabel font to 20 (with the default font)."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1039
+#: ../../info/wxmaxima.md:1051
 msgid ""
 "Read the Maxima and Gnuplot documentation for further information.  Note: "
 "Gnuplot seems to have issues with larger font sizes, see [wxMaxima issue "
@@ -3035,13 +3066,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1040
+#: ../../info/wxmaxima.md:1052
 #, no-wrap
 msgid "Embedding graphics"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1043
+#: ../../info/wxmaxima.md:1055
 msgid ""
 "If the `.wxmx` file format is being used embedding files in a _wxMaxima_ "
 "project can be done as easily as per drag-and-drop. But sometimes (for "
@@ -3050,40 +3081,40 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1044
+#: ../../info/wxmaxima.md:1056
 #, no-wrap
 msgid "show_image(\"man.png\");\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1048
+#: ../../info/wxmaxima.md:1060
 #, no-wrap
 msgid "Startup files"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1051
+#: ../../info/wxmaxima.md:1063
 msgid ""
 "The config dialogue of _wxMaxima_ offers to edit two files with commands "
 "that are executed on startup:"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1054
+#: ../../info/wxmaxima.md:1066
 msgid ""
 "A file that contains commands that are executed on starting up _Maxima_: "
 "`maxima-init.mac`"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1054
+#: ../../info/wxmaxima.md:1066
 msgid ""
 "one file of additional commands that are executed if _wxMaxima_ is starting "
 "_Maxima_: `wxmaxima-init.mac`"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1056
+#: ../../info/wxmaxima.md:1068
 msgid ""
 "For example, if Gnuplot is installed in `/opt` (maybe on MacOS), you can add "
 "`gnuplot_command:\"/opt/local/bin/gnuplot\"$` (or `/opt/gnuplot/bin/gnuplot` "
@@ -3091,7 +3122,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1058
+#: ../../info/wxmaxima.md:1070
 msgid ""
 "These files are in the Maxima user directory (usually `%USERPROFILE%/maxima` "
 "in Windows, `$HOME/.maxima` otherwise). The location can be found out with "
@@ -3099,13 +3130,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1059
+#: ../../info/wxmaxima.md:1071
 #, no-wrap
 msgid "Special variables wx..."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1069
+#: ../../info/wxmaxima.md:1082
 #, no-wrap
 msgid ""
 "<div id=\"wxfilename\"></div>\n"
@@ -3116,10 +3147,11 @@ msgid ""
 "<div id=\"wxmaximaversion\"></div>\n"
 "<div id=\"wxwidgetsversion\"></div>\n"
 "<div id=\"wxdirs\"></div>\n"
+"<div id=\"wxplot_usesvg\"></div>\n"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxsubscripts` tells _Maxima_ if it should convert variable names that "
 "contain an underscore (`R_150` or the like) into subscripted variables. See "
@@ -3128,21 +3160,21 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxfilename`: This variable contains the name of the file currently opened "
 "in _wxMaxima_."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirname`: This variable contains the name the directory, in which the "
 "file currently opened in _wxMaxima_ is."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxplot_pngcairo` tells whether _wxMaxima_ tries to use _Gnuplot_’s pngcairo "
 "terminal that provides more line styles and a better overall graphics "
@@ -3150,7 +3182,7 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxplot_usesvg` tells whether new embedded plots are made as scalable vector "
 "graphics (SVG) instead of bitmaps. Its start value is the \"Create scalable "
@@ -3161,12 +3193,12 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid "`wxplot_size` defines the resolution of embedded plots."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxchangedir`: On most operating systems _wxMaxima_ automatically sets "
 "_Maxima_’s working directory to the directory of the current file. This "
@@ -3177,36 +3209,36 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxanimate_framerate`: The number of frames per second the following "
 "animations have to be played back with."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid "`wxanimate_autoplay`: Automatically play animations by default?"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid "`wxmaximaversion`: Returns the version number of _wxMaxima_."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid "`wxwidgetsversion`: Returns the wxWidgets version _wxMaxima_ is using."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirs`: A struct holding the paths _wxMaxima_ itself uses, since these "
 "differ by maintainer, distribution and operating system:"
 msgstr ""
 
 #. type: Bullet: '  - '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirs@userconfdir`: The directory the user's configuration is stored in. "
 "Same directory as `maxima_userdir` (see above) - both point at the same "
@@ -3215,47 +3247,47 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '  - '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirs@datadir`: The directory _wxMaxima_'s own data (icons, the built-in "
 "autocompletion list, ...) is installed in."
 msgstr ""
 
 #. type: Bullet: '  - '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirs@helpdir`: The directory the offline copy of this manual is installed "
 "in."
 msgstr ""
 
 #. type: Bullet: '  - '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirs@localedir`: The directory _wxMaxima_'s translation files are "
 "installed in."
 msgstr ""
 
 #. type: Bullet: '  - '
-#: ../../info/wxmaxima.md:1087
+#: ../../info/wxmaxima.md:1100
 msgid ""
 "`wxdirs@maximalocation`: The path to the _Maxima_ executable _wxMaxima_ is "
 "configured to start."
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1088
+#: ../../info/wxmaxima.md:1101
 #, no-wrap
 msgid "Pretty-printing 2D output"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1091
+#: ../../info/wxmaxima.md:1104
 #, no-wrap
 msgid "<div id=\"table_form\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1093
+#: ../../info/wxmaxima.md:1106
 msgid ""
 "The function `table_form()` displays a 2D list in a form that is more "
 "readable than the output from _Maxima_’s default output routine. The input "
@@ -3265,7 +3297,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1094
+#: ../../info/wxmaxima.md:1107
 #, no-wrap
 msgid ""
 "table_form(\n"
@@ -3277,75 +3309,75 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1104
+#: ../../info/wxmaxima.md:1117
 msgid ""
 "As the next example shows, the lists that are assembled by the `table_form` "
 "command can be created before the command is executed."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1106
+#: ../../info/wxmaxima.md:1119
 msgid ""
 "![A third table example](./MatrixTableExample.png)"
 "{ id=img_MatrixTableExample }"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1108
+#: ../../info/wxmaxima.md:1121
 msgid ""
 "Also, because a matrix is a list of lists, matrices can be converted to "
 "tables in a similar fashion."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1110
+#: ../../info/wxmaxima.md:1123
 msgid ""
 "![Another table_form example](./SecondTableExample.png)"
 "{ id=img_SecondTableExample }"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1112
+#: ../../info/wxmaxima.md:1125
 #, no-wrap
 msgid "<div id=\"wx_matrix\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1114
+#: ../../info/wxmaxima.md:1127
 msgid ""
 "The function `wx_matrix()` is a wrapper for Maxima's `matrix()` command that "
 "allows for more flexible formatting of matrices in wxMaxima:"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1116
+#: ../../info/wxmaxima.md:1129
 #, no-wrap
 msgid "**`wx_matrix( <matrix>, [options] )`**\n"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`lines=true`**: Draws internal separator lines between the cells. This is "
 "required to visually separate headings from data."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`rownames=true`**: Tells wxMaxima that the first column of the matrix "
 "contains labels."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`colnames=true`**: Tells wxMaxima that the first row of the matrix "
 "contains labels."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`parenstyle=<style>`**: Sets the type of parenthesis or brackets to draw "
 "around the matrix. Supported styles are: `round` `()`, `square` `[]`, "
@@ -3353,7 +3385,7 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`oversized=<mode>`**: Decides how this one matrix is shown if it is too "
 "large for the window, whatever the option _Matrices too large for the "
@@ -3363,7 +3395,7 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`banding=<mode>`**: Decides whether every other row and column of this "
 "matrix is faintly shaded (see below): `true` always shades them, even if the "
@@ -3373,19 +3405,19 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1124
+#: ../../info/wxmaxima.md:1137
 msgid ""
 "**`wrap=false`**: Keeps the strings of this matrix on one line even if the "
 "matrix is too wide for the window (see below)."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1126
+#: ../../info/wxmaxima.md:1139
 msgid "Example:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1127
+#: ../../info/wxmaxima.md:1140
 #, no-wrap
 msgid ""
 "wx_matrix(matrix([\"Name\", \"Value\"], [\"X\", 10], [\"Y\", 20]),\n"
@@ -3393,7 +3425,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1133
+#: ../../info/wxmaxima.md:1146
 msgid ""
 "`wx_matrix()` doesn't display anything itself: it returns the matrix with "
 "the formatting attached, which is used whenever that value is displayed. So "
@@ -3403,7 +3435,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1135
+#: ../../info/wxmaxima.md:1148
 msgid ""
 "A matrix that is used as a table, with long strings (comments, descriptions) "
 "among its entries, is first made to fit the window by wrapping those strings "
@@ -3421,7 +3453,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1137
+#: ../../info/wxmaxima.md:1150
 msgid ""
 "A matrix cannot be broken into lines the way a long sum can. So by default "
 "wxMaxima leaves out the middle rows and columns of a matrix that is too "
@@ -3455,13 +3487,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1138
+#: ../../info/wxmaxima.md:1151
 #, no-wrap
 msgid "Bug reporting"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1142
+#: ../../info/wxmaxima.md:1155
 #, no-wrap
 msgid ""
 "<div id=\"wxbuild_info\"></div>\n"
@@ -3469,32 +3501,32 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1144
+#: ../../info/wxmaxima.md:1157
 msgid ""
 "_WxMaxima_ provides a few functions that gather bug reporting information "
 "about the current system:"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1147
+#: ../../info/wxmaxima.md:1160
 msgid ""
 "`wxbuild_info()` gathers information about the currently running version of "
 "_wxMaxima_"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1147
+#: ../../info/wxmaxima.md:1160
 msgid "`wxbug_report()` tells how and where to file bugs"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1148
+#: ../../info/wxmaxima.md:1161
 #, no-wrap
 msgid "Marking output being drawn in red"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1152
+#: ../../info/wxmaxima.md:1165
 msgid ""
 "_Maxima_’s `box()` command causes _wxMaxima_ to print its argument with a "
 "red foreground, if the second argument to the command is the text "
@@ -3502,13 +3534,13 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1154
+#: ../../info/wxmaxima.md:1167
 #, no-wrap
 msgid "<div id=\"wxcolor\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1156
+#: ../../info/wxmaxima.md:1169
 msgid ""
 "`wxcolor(expr, color)` draws `expr` in a colour of your choice, which can be "
 "a colour name (`blue`), `\"#rrggbb\"` or `\"rgb(r,g,b)\"`; `wxcolor(expr)` "
@@ -3519,31 +3551,31 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1158
+#: ../../info/wxmaxima.md:1171
 msgid ""
 "To _Maxima_ a coloured expression is a unit of its own, as a boxed one is, "
 "so it isn't taken apart by commands like `expand()`. Without colours,"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1159
+#: ../../info/wxmaxima.md:1172
 #, no-wrap
 msgid "expand(((x_1+x_1)+1)^2+((x_2+x_2)+1)^2);\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1164
+#: ../../info/wxmaxima.md:1177
 msgid "returns `4*x_2^2+4*x_2+4*x_1^2+4*x_1+2`. With colours,"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1165
+#: ../../info/wxmaxima.md:1178
 #, no-wrap
 msgid "e: expand((wxcolor(x_1+x_1, red)+1)^2+(wxcolor(x_2+x_2, blue)+1)^2);\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1170
+#: ../../info/wxmaxima.md:1183
 msgid ""
 "keeps the coloured parts together: "
 "`wxcolor(2*x_2,\"blue\")^2+2*wxcolor(2*x_2,\"blue\")"
@@ -3553,32 +3585,62 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1172
+#: ../../info/wxmaxima.md:1185
 #, no-wrap
 msgid "<div id=\"wxremcolor\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1174
+#: ../../info/wxmaxima.md:1187
 msgid ""
 "`wxremcolor(expr)` removes all the colours `wxcolor()` added to `expr`, and "
 "`wxremcolor(expr, color)` only the ones in that colour, in the same way as "
 "`rembox()` removes the frames `box()` adds."
 msgstr ""
 
+#. type: Plain text
+#: ../../info/wxmaxima.md:1189
+msgid ""
+"`wxcolor(expr, color, once=true)` and `wxcolor(expr, once=true)` show `expr` "
+"in colour just once: as soon as the output of the command has been shown, "
+"`%` and the output label hold the expression without these colours, so the "
+"next calculation works with the plain expression, and `wxremcolor()` isn't "
+"needed. A variable gets its value before anything is shown, though: after "
+"`a: wxcolor(x+1, red, once=true)$`, `a` keeps the colour."
+msgstr ""
+
+#. type: Plain text
+#: ../../info/wxmaxima.md:1191
+#, no-wrap
+msgid "<div id=\"wxtooltip\"></div>\n"
+msgstr ""
+
+#. type: Plain text
+#: ../../info/wxmaxima.md:1193
+msgid ""
+"`wxtooltip(expr, text)` returns `expr` unchanged and gives the output of the "
+"command it is part of a tooltip: resting the mouse on that output shows "
+"`text`, which can contain line breaks. The tooltip is a one-off that belongs "
+"to this one output only: `%`, the output label and every later calculation "
+"see the plain expression. So `a: wxtooltip(x+1, \"a line\")$` gives `a` the "
+"value `x+1`, and as nothing is shown, no tooltip appears at all. Output that "
+"`disp()` or `print()` show while the command runs doesn't get the tooltip "
+"either. If a command calls `wxtooltip()` more than once, the last text wins."
+msgstr ""
+
 #. type: Title ##
-#: ../../info/wxmaxima.md:1175
+#: ../../info/wxmaxima.md:1194
 #, no-wrap
 msgid "Output rendering."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1178
+#: ../../info/wxmaxima.md:1197
 msgid "With `set_display()` one can set, how wxMaxima will render the output."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1180
+#: ../../info/wxmaxima.md:1199
 msgid ""
 "`set_display('xml)` is the default value. Here Maxima speaks to wxMaxima "
 "using an (machine readable) XML-dialect (can be seen in the \"Raw XML "
@@ -3587,7 +3649,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1183
+#: ../../info/wxmaxima.md:1202
 #, no-wrap
 msgid ""
 "<!--- Currently that does not work as it should, the line with the output label is shifted right (issue: #2006) -->\n"
@@ -3595,20 +3657,20 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1185
+#: ../../info/wxmaxima.md:1204
 msgid ""
 "`set_display('none)` causes 'one-line' ASCII results - the same as the "
 "command line Maxima command `display2d:false;` does."
 msgstr ""
 
 #. type: Title #
-#: ../../info/wxmaxima.md:1186
+#: ../../info/wxmaxima.md:1205
 #, no-wrap
 msgid "Help menu"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1189
+#: ../../info/wxmaxima.md:1208
 msgid ""
 "WxMaxima’s help menu provides access to the Maxima and wxMaxima manual, "
 "tips, some example worksheets and in command line Maxima included demos (the "
@@ -3616,54 +3678,54 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1191
+#: ../../info/wxmaxima.md:1210
 msgid "Please notice, that the demos write:"
 msgstr ""
 
 #. type: Fenced code block (text)
-#: ../../info/wxmaxima.md:1192
+#: ../../info/wxmaxima.md:1211
 #, no-wrap
 msgid "At the ’_’ prompt, type ’;’ and <enter> to proceed with the demonstration.\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1197
+#: ../../info/wxmaxima.md:1216
 #, no-wrap
 msgid "That is valid for command-line Maxima, however in wxMaxima by default it is necessary to continue the demonstration with: <kbd>CTRL</kbd>+<kbd>ENTER</kbd>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1199
+#: ../../info/wxmaxima.md:1218
 #, no-wrap
 msgid "(That can be configured in the Configure->Worksheet->\"Hotkeys for sending commands to Maxima\" menu.)\n"
 msgstr ""
 
 #. type: Title #
-#: ../../info/wxmaxima.md:1202
+#: ../../info/wxmaxima.md:1221
 #, no-wrap
 msgid "Troubleshooting"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1204
+#: ../../info/wxmaxima.md:1223
 #, no-wrap
 msgid "The troubleshooting dialog"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1207
+#: ../../info/wxmaxima.md:1226
 #, no-wrap
 msgid "_Help > Troubleshooting_ checks the things that most often keep _wxMaxima_ from working: whether it finds _Maxima_, whether _Maxima_ starts, connects to _wxMaxima_, sends its first prompt and proves that it is the _Maxima_ _wxMaxima_ started, whether it accepts _wxMaxima_'s Lisp code and can load packages and `draw`, whether its temp directory is usable for plots, whether _gnuplot_ can draw `png` and `pngcairo` plots, whether _wxMaxima_ can stop _Maxima_ again, and whether the manuals, the help sidebar, a web browser, the translations, text in SVG images and the AI sidebar are available. For that it starts a _Maxima_ of its own, so the worksheet's _Maxima_ and anything it is calculating are left alone. The checks are grouped into pages (_Maxima_, packages and plots, help and manuals, user interface), each marked with the symbol of its most important result: a green check mark if everything works, a red cross if something doesn't. Selecting a line tells what was found and, for a problem, what can be done about it; _Copy report_ puts all of it on the clipboard, ready to be pasted into a bug report.\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1208
+#: ../../info/wxmaxima.md:1227
 #, no-wrap
 msgid "Cannot connect to _Maxima_"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1211
+#: ../../info/wxmaxima.md:1230
 msgid ""
 "Since _Maxima_ (the program that does the actual mathematics) and _wxMaxima_ "
 "(providing the easy-to-use user interface) are separate programs that "
@@ -3680,7 +3742,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1213
+#: ../../info/wxmaxima.md:1232
 msgid ""
 "On Unix computers another possible reason would be that the loopback network "
 "that provides network connections between two programs in the same computer "
@@ -3688,13 +3750,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1214
+#: ../../info/wxmaxima.md:1233
 #, no-wrap
 msgid "How to save data from a broken .wxmx file"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1217
+#: ../../info/wxmaxima.md:1236
 msgid ""
 "Internally most modern XML-based formats are ordinary zip files. _WxMaxima_ "
 "doesn’t turn on compression, so the contents of `.wxmx` files can be viewed "
@@ -3702,7 +3764,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1219
+#: ../../info/wxmaxima.md:1238
 msgid ""
 "If the zip signature at the end of the file is still intact after renaming a "
 "broken `.wxmx` file to `.zip` most operating systems will provide a way to "
@@ -3714,13 +3776,13 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1221
+#: ../../info/wxmaxima.md:1240
 #, no-wrap
 msgid "And even if there isn’t such a file: The `.wxmx` file is a container format and the XML portion is stored uncompressed. It it is possible to rename the `.wxmx` file to a `.txt` file and to use a text editor to recover the XML portion of the file’s contents (it starts with `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` and ends with `</wxMaximaDocument>`. Before and after that text you will see some unreadable binary contents in the text editor).\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1223
+#: ../../info/wxmaxima.md:1242
 msgid ""
 "If a text file containing only these contents (e.g. copy and paste this text "
 "into a new file) is saved as a file ending in `.xml`, _wxMaxima_ will know "
@@ -3728,13 +3790,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1224
+#: ../../info/wxmaxima.md:1243
 #, no-wrap
 msgid "I want some debug info to be displayed on the screen before my command has finished"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1227
+#: ../../info/wxmaxima.md:1246
 msgid ""
 "Normally _wxMaxima_ waits for the whole 2D formula to be transferred before "
 "it begins to typeset. This saves time for making many attempts to typeset a "
@@ -3744,7 +3806,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1228
+#: ../../info/wxmaxima.md:1247
 #, no-wrap
 msgid ""
 "for i:1 thru 10 do (\n"
@@ -3757,30 +3819,30 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1239
+#: ../../info/wxmaxima.md:1258
 msgid "Alternatively one can look for the `wxstatusbar()` command above."
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1240
+#: ../../info/wxmaxima.md:1259
 #, no-wrap
 msgid "Plotting only shows a closed empty envelope with an error message"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1243
+#: ../../info/wxmaxima.md:1262
 msgid ""
 "This means that _wxMaxima_ could not read the file _Maxima_ that was "
 "supposed to instruct _Gnuplot_ to create."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1245
+#: ../../info/wxmaxima.md:1264
 msgid "Possible reasons for this error are:"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1250
+#: ../../info/wxmaxima.md:1269
 msgid ""
 "The plotting command is part of a third-party package like `implicit_plot` "
 "but this package was not loaded by _Maxima_’s `load()` command before trying "
@@ -3788,7 +3850,7 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1250
+#: ../../info/wxmaxima.md:1269
 msgid ""
 "_Maxima_ tried to do something the currently installed version of _Gnuplot_ "
 "isn’t able to understand. In this case, a file ending in `.gnuplot` located "
@@ -3798,7 +3860,7 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1250
+#: ../../info/wxmaxima.md:1269
 msgid ""
 "Gnuplot was instructed to use the pngCairo library that provides "
 "antialiasing and additional line styles, but it was not compiled to support "
@@ -3808,18 +3870,18 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1250
+#: ../../info/wxmaxima.md:1269
 msgid "Gnuplot didn’t output a valid `.png` file."
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1251
+#: ../../info/wxmaxima.md:1270
 #, no-wrap
 msgid "Plotting an animation results in “error: undefined variable”"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1254
+#: ../../info/wxmaxima.md:1273
 msgid ""
 "The value of the slider variable by default is only substituted into the "
 "expression that is to be plotted if it is visible there. Using a `subst` "
@@ -3830,13 +3892,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1255
+#: ../../info/wxmaxima.md:1274
 #, no-wrap
 msgid "I lost cell content and undo doesn’t remember"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1258
+#: ../../info/wxmaxima.md:1277
 msgid ""
 "There are separate undo functions for cell operations and for changes inside "
 "of cells so chances are low that this ever happens. If it does there are "
@@ -3844,7 +3906,7 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1263
+#: ../../info/wxmaxima.md:1282
 msgid ""
 "_WxMaxima_ actually has two undo features: The global undo buffer that is "
 "active if no cell is selected and a per-cell undo buffer that is active if "
@@ -3853,38 +3915,38 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1263
+#: ../../info/wxmaxima.md:1282
 msgid ""
 "If you still have a way to find out what label _Maxima_ has assigned to the "
 "cell just type in the cell’s label and its contents will reappear."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1263
+#: ../../info/wxmaxima.md:1282
 msgid ""
 "If you don’t: Don’t panic. In the “View” menu there is a way to show a "
 "history pane that shows all _Maxima_ commands that have been issued recently."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1263
+#: ../../info/wxmaxima.md:1282
 msgid "If nothing else helps _Maxima_ contains a replay feature:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1264
+#: ../../info/wxmaxima.md:1283
 #, no-wrap
 msgid "playback();\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1268
+#: ../../info/wxmaxima.md:1287
 #, no-wrap
 msgid "_WxMaxima_ starts up with the message “Maxima process terminated.”"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1271
+#: ../../info/wxmaxima.md:1290
 msgid ""
 "One possible reason is that _Maxima_ cannot be found in the location that is "
 "set in the “Maxima” tab of _wxMaxima_’s configuration dialog and therefore "
@@ -3893,13 +3955,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1272
+#: ../../info/wxmaxima.md:1291
 #, no-wrap
 msgid "Maxima is forever calculating and not responding to input"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1275
+#: ../../info/wxmaxima.md:1294
 msgid ""
 "It is theoretically possible that _wxMaxima_ doesn’t realize that _Maxima_ "
 "has finished calculating and therefore never gets informed it can send new "
@@ -3908,13 +3970,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1276
+#: ../../info/wxmaxima.md:1295
 #, no-wrap
 msgid "My SBCL-based _Maxima_ runs out of memory"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1279
+#: ../../info/wxmaxima.md:1298
 msgid ""
 "The Lisp compiler SBCL by default comes with a memory limit that allows it "
 "to run even on low-end computers. When compiling a big software package like "
@@ -3927,7 +3989,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1281
+#: ../../info/wxmaxima.md:1300
 msgid ""
 "One way to provide _Maxima_ (and thus SBCL) with command line parameters is "
 "the \"Additional parameters for Maxima\" field of _wxMaxima_’s configuration "
@@ -3935,18 +3997,18 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1283
+#: ../../info/wxmaxima.md:1302
 msgid "![sbcl memory](./sbclMemory.png){ id=img_sbclMemory }"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1284
+#: ../../info/wxmaxima.md:1303
 #, no-wrap
 msgid "Input sometimes is sluggish/ignoring keys on Ubuntu"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1287
+#: ../../info/wxmaxima.md:1306
 msgid ""
 "Installing the package `ibus-gtk` should resolve this issue. See ([https://"
 "bugs.launchpad.net/ubuntu/+source/wxwidgets3.0/+bug/1421558](https://"
@@ -3954,26 +4016,26 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1288
+#: ../../info/wxmaxima.md:1307
 #, no-wrap
 msgid "_WxMaxima_ halts when _Maxima_ processes Greek characters or Umlauts"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1291
+#: ../../info/wxmaxima.md:1310
 msgid ""
 "If your _Maxima_ is based on SBCL the following lines have to be added to "
 "your `.sbclrc`:"
 msgstr ""
 
 #. type: Fenced code block (commonlisp)
-#: ../../info/wxmaxima.md:1292
+#: ../../info/wxmaxima.md:1311
 #, no-wrap
 msgid "(setf sb-impl::*default-external-format* :utf-8)\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1297
+#: ../../info/wxmaxima.md:1316
 msgid ""
 "The folder where this file has to be placed is system- and installation-"
 "specific. But any SBCL-based _Maxima_ that already has evaluated a cell in "
@@ -3982,49 +4044,49 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1298
+#: ../../info/wxmaxima.md:1317
 #, no-wrap
 msgid ":lisp (sb-impl::userinit-pathname)\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1302
+#: ../../info/wxmaxima.md:1321
 #, no-wrap
 msgid "Note concerning Wayland (recent Linux/BSD distributions)"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1306
+#: ../../info/wxmaxima.md:1325
 msgid ""
 "There seem to be issues with the Wayland Display Server and wxWidgets.  "
 "WxMaxima may be affected, e.g. that sidebars are not moveable."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1310
+#: ../../info/wxmaxima.md:1329
 msgid ""
 "You can either disable Wayland and use X11 instead (globally)  or just tell, "
 "that wxMaxima should use the X Window System by setting: `GDK_BACKEND=x11`"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1312
+#: ../../info/wxmaxima.md:1331
 msgid "E.g. start wxMaxima with:"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1314
+#: ../../info/wxmaxima.md:1333
 msgid "`GDK_BACKEND=x11 wxmaxima`"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1315
+#: ../../info/wxmaxima.md:1334
 #, no-wrap
 msgid "The menu bar disappears on KDE Plasma"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1321
+#: ../../info/wxmaxima.md:1340
 msgid ""
 "On some KDE Plasma installations the global menu bar disappears when "
 "clicked.  As this is a bug in the global menu proxy, the only way to avoid "
@@ -4033,7 +4095,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1325
+#: ../../info/wxmaxima.md:1344
 msgid ""
 "Starting with version 26.05.0, wxMaxima attempts to set this variable "
 "automatically if it detects an affected system (KDE, Unity, or Ubuntu with "
@@ -4041,30 +4103,30 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1327
+#: ../../info/wxmaxima.md:1346
 msgid "If the automatic fix fails, you can manually start wxMaxima with:"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1329
+#: ../../info/wxmaxima.md:1348
 msgid "`UBUNTU_MENUPROXY=0 wxmaxima`"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1330
+#: ../../info/wxmaxima.md:1349
 #, no-wrap
 msgid "Why is the integrated manual browser not offered on my Windows PC?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1334
+#: ../../info/wxmaxima.md:1353
 msgid ""
 "Either wxWidgets wasn’t compiled with support for Microsoft’s webview2 or "
 "Microsoft’s webview2 isn’t installed."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1338
+#: ../../info/wxmaxima.md:1357
 msgid ""
 "_Help/About_ lists which of the things the integrated browser needs this "
 "wxMaxima has and which it is missing; the log window (_View/Toggle log "
@@ -4072,13 +4134,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1339
+#: ../../info/wxmaxima.md:1358
 #, no-wrap
 msgid "Why is the external manual browser not working on my Linux box?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1346
+#: ../../info/wxmaxima.md:1365
 msgid ""
 "The HTML browser might be a snap, flatpack or appimage version. All of these "
 "typically cannot access files that are installed on your local system. "
@@ -4089,20 +4151,20 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1347
+#: ../../info/wxmaxima.md:1366
 #, no-wrap
 msgid "Can I make _wxMaxima_ output both image files and embedded plots at once?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1350
+#: ../../info/wxmaxima.md:1369
 msgid ""
 "The worksheet embeds `.png` files. _WxMaxima_ allows the user to specify "
 "where they should be generated:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1351
+#: ../../info/wxmaxima.md:1370
 #, no-wrap
 msgid ""
 "wxdraw2d(\n"
@@ -4112,14 +4174,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1359
+#: ../../info/wxmaxima.md:1378
 msgid ""
 "If a different format is to be used, it is easier to generate the images and "
 "then import them into the worksheet again:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1360
+#: ../../info/wxmaxima.md:1379
 #, no-wrap
 msgid ""
 "load(\"draw\");\n"
@@ -4146,18 +4208,18 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1384
+#: ../../info/wxmaxima.md:1403
 #, no-wrap
 msgid "Can I set the aspect ratio of an embedded plot?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1387
+#: ../../info/wxmaxima.md:1406
 msgid "Use the variable `wxplot_size`:"
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1388
+#: ../../info/wxmaxima.md:1407
 #, no-wrap
 msgid ""
 "wxdraw2d(\n"
@@ -4166,13 +4228,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1394
+#: ../../info/wxmaxima.md:1413
 #, no-wrap
 msgid "After upgrading to MacOS 13.1 plot and/or draw commands output error messages like"
 msgstr ""
 
 #. type: Fenced code block (text)
-#: ../../info/wxmaxima.md:1396
+#: ../../info/wxmaxima.md:1415
 #, no-wrap
 msgid ""
 "1 HIToolbox 0x00007ff80cd91726 _ZN15MenuBarInstance22EnsureAutoShowObserverEv + 102\n"
@@ -4182,24 +4244,24 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1404
+#: ../../info/wxmaxima.md:1423
 #, no-wrap
 msgid "This might be an issue with the operating system. Disable the hiding of the menu bar (SystemSettings => Desktop & Dock => Menu Bar) might solve the issue. See [wxMaxima issue #1746](https://github.com/wxMaxima-developers/wxmaxima/issues/1746) for more information.\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1405
+#: ../../info/wxmaxima.md:1424
 #, no-wrap
 msgid "On MacOS `plot2d` or `draw` open no window, but print “Broken pipe”"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1408
+#: ../../info/wxmaxima.md:1427
 msgid "A message like"
 msgstr ""
 
 #. type: Fenced code block (text)
-#: ../../info/wxmaxima.md:1409
+#: ../../info/wxmaxima.md:1428
 #, no-wrap
 msgid ""
 "WARNING:\n"
@@ -4208,13 +4270,13 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1416
+#: ../../info/wxmaxima.md:1435
 #, no-wrap
 msgid "means that _Gnuplot_ stopped before _Maxima_ could send it the plot. On MacOS the usual reason is that MacOS blocks a _Gnuplot_ that was downloaded from the internet: since _Maxima_ starts _Gnuplot_ in the background, MacOS can't ask whether it may run. Starting _Gnuplot_ once from a Terminal, or allowing it in System Settings => Privacy & Security, tells MacOS that it may; `xattr -r -d com.apple.quarantine` followed by the path of _Gnuplot_ (for example `Gnuplot.app`) does the same. See [wxMaxima issue #1461](https://github.com/wxMaxima-developers/wxmaxima/issues/1461).\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1418
+#: ../../info/wxmaxima.md:1437
 msgid ""
 "_XQuartz_ isn't needed for plots in separate windows: neither _wxMaxima_ nor "
 "_Maxima_ chooses a _Gnuplot_ terminal for them, so _Gnuplot_ uses its own "
@@ -4226,13 +4288,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1419
+#: ../../info/wxmaxima.md:1438
 #, no-wrap
 msgid "Logging"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1424
+#: ../../info/wxmaxima.md:1443
 #, no-wrap
 msgid ""
 "Log messages might be helpful to debug problems. WxMaxima can log many events. Most log entries will be helpful for developers, especially in case of problems or bugs. If you run a \"Release\"-Build,\n"
@@ -4241,7 +4303,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1426
+#: ../../info/wxmaxima.md:1445
 msgid ""
 "Messages are not 'lost', if the log window is not shown, if you select to "
 "show the log window later, you will see past log messages (if you did not "
@@ -4249,14 +4311,14 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1428
+#: ../../info/wxmaxima.md:1447
 msgid ""
 "Such messages may be helpful, when you create bug reports (or trying to find "
 "a bug by yourself)."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1431
+#: ../../info/wxmaxima.md:1450
 msgid ""
 "Log messages can (additionally) be printed to STDERR, when using the command "
 "line option \"--logtostderr\". On Windows a separate text console will be "
@@ -4264,44 +4326,44 @@ msgid ""
 msgstr ""
 
 #. type: Title #
-#: ../../info/wxmaxima.md:1434
+#: ../../info/wxmaxima.md:1453
 #, no-wrap
 msgid "FAQ"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1436
+#: ../../info/wxmaxima.md:1455
 #, no-wrap
 msgid "Is there a way to make more text fit on a LaTeX page?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1439
+#: ../../info/wxmaxima.md:1458
 msgid ""
 "Yes. Use the [LaTeX package \"geometry\"](https://ctan.org/pkg/geometry) to "
 "specify the size of the borders."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1441
+#: ../../info/wxmaxima.md:1460
 #, no-wrap
 msgid "You can add the following line to the LaTeX preamble (for example by using the respective field in the config dialogue (\"Export\"->\"Additional lines for the TeX preamble\"), to set borders of 1cm):\n"
 msgstr ""
 
 #. type: Fenced code block (latex)
-#: ../../info/wxmaxima.md:1442
+#: ../../info/wxmaxima.md:1461
 #, no-wrap
 msgid "\\usepackage[left=1cm,right=1cm,top=1cm,bottom=1cm]{geometry}\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1446
+#: ../../info/wxmaxima.md:1465
 #, no-wrap
 msgid "Is there a dark mode?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1449
+#: ../../info/wxmaxima.md:1468
 msgid ""
 "If wxWidgets is new enough, _wxMaxima_ will automatically be in dark mode if "
 "the rest of the operating system is. The worksheet itself is by default "
@@ -4311,7 +4373,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1451
+#: ../../info/wxmaxima.md:1470
 msgid ""
 "Most images are drawn for a white background, and black line art with a "
 "transparent background would be invisible on a dark worksheet. So by "
@@ -4323,30 +4385,30 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1452
+#: ../../info/wxmaxima.md:1471
 #, no-wrap
 msgid "_WxMaxima_ sometimes hangs for several seconds once in the first minute"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1455
+#: ../../info/wxmaxima.md:1474
 #, no-wrap
 msgid "_WxMaxima_ delegates some big tasks like parsing _Maxima_’s >1000-page-manual to background tasks, which normally goes totally unnoticed. At the moment the result of such a task is needed, though, it is possible that _wxMaxima_ needs to wait a couple of seconds before it can continue its work.\n"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1456
+#: ../../info/wxmaxima.md:1475
 #, no-wrap
 msgid "Especially when testing new locale settings, a message box \"locale ’xx_YY’ can not be set\" occurs"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1459
+#: ../../info/wxmaxima.md:1478
 msgid "![Locale warning](./locale-warning.png){ id=img_locale_warning}"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1463
+#: ../../info/wxmaxima.md:1482
 msgid ""
 "(The same problem can occur with other applications too). The translations "
 "seem okay after you click on ’OK’. WxMaxima does not only use its own "
@@ -4354,20 +4416,20 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1466
+#: ../../info/wxmaxima.md:1485
 msgid ""
 "These locales maybe not present in the system. On Ubuntu/Debian systems they "
 "can be generated using: `dpkg-reconfigure locales`"
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1467
+#: ../../info/wxmaxima.md:1486
 #, no-wrap
 msgid "How can I use symbols for real numbers, natural numbers (ℝ, ℕ), etc.?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1470
+#: ../../info/wxmaxima.md:1489
 msgid ""
 "You can find these symbols in the Unicode sidebar (search for ’double-struck "
 "capital’). But the selected font must also support these symbols. If they do "
@@ -4375,13 +4437,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1471
+#: ../../info/wxmaxima.md:1490
 #, no-wrap
 msgid "How can a Maxima script determine, if it is running under wxMaxima or command line Maxima?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1474
+#: ../../info/wxmaxima.md:1493
 msgid ""
 "If wxMaxima is used, the Maxima variable `maxima_frontend` is set to "
 "`wxmaxima`. The Maxima variable `maxima_frontend_version` contains the "
@@ -4389,26 +4451,26 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1476
+#: ../../info/wxmaxima.md:1495
 msgid ""
 "If no frontend is used (you are using command line Maxima), these variables "
 "are `false`."
 msgstr ""
 
 #. type: Title ###
-#: ../../info/wxmaxima.md:1477
+#: ../../info/wxmaxima.md:1496
 #, no-wrap
 msgid "Is wxMaxima new enough for this worksheet?"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1480
+#: ../../info/wxmaxima.md:1499
 #, no-wrap
 msgid "<div id=\"wx_version_min\"></div>\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1482
+#: ../../info/wxmaxima.md:1501
 msgid ""
 "`wx_version_min(\"26.09.0\")` returns `true` if the running _wxMaxima_ is at "
 "least version 26.09.0, and `false` if it is older, or if the command runs in "
@@ -4420,7 +4482,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1484
+#: ../../info/wxmaxima.md:1503
 msgid ""
 "_wxMaxima_ 26.08.0 and older don't know `wx_version_min()` yet. There, as "
 "with any function _Maxima_ doesn't know, the call isn't an error: it just "
@@ -4432,7 +4494,7 @@ msgid ""
 msgstr ""
 
 #. type: Fenced code block (maxima)
-#: ../../info/wxmaxima.md:1485
+#: ../../info/wxmaxima.md:1504
 #, no-wrap
 msgid ""
 "if wx_version_min(\"26.09.0\") = true then\n"
@@ -4442,25 +4504,25 @@ msgid ""
 msgstr ""
 
 #. type: Title ##
-#: ../../info/wxmaxima.md:1492
+#: ../../info/wxmaxima.md:1511
 #, no-wrap
 msgid "Help! I can not save my document!"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1495
+#: ../../info/wxmaxima.md:1514
 #, no-wrap
 msgid "If saving as wxmx file does not work, try saving the document as wxm file (and vice versa). And you can also try to remove all output (Menu Cell->Remove all output) and save that file, maybe some unexpected output causes issues during the save process.\n"
 msgstr ""
 
 #. type: Title #
-#: ../../info/wxmaxima.md:1498
+#: ../../info/wxmaxima.md:1517
 #, no-wrap
 msgid "Command-line arguments"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1501
+#: ../../info/wxmaxima.md:1520
 msgid ""
 "Usually you can start programs with a graphical user interface just by "
 "clicking on a desktop icon or desktop menu entry. WxMaxima - if started from "
@@ -4468,29 +4530,29 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid "`-v` or `--version`: Output the version information"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid "`-h` or `--help`: Output a short help text"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid ""
 "`-o` or `--open=<str>`: Open the filename given as an argument to this "
 "command-line switch"
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid "`-e` or `--eval`: Evaluate the file after opening it."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid ""
 "`-b` or `--batch`: If the command-line opens a file all cells in this file "
 "are evaluated and the file is saved afterward. This is for example useful if "
@@ -4505,24 +4567,24 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid ""
 "`-d` or `--diff`: Compare 2 or 3 files side-by-side using the Diff viewer."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid "`--single_process`: Open all worksheets from within the same process."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 msgid ""
 "`--single_thread`: Run all background tasks from within the main thread."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1528
+#: ../../info/wxmaxima.md:1547
 #, no-wrap
 msgid ""
 "- `--logtostderr`:                 Log all \"debug messages\" sidebar messages to stderr, too.\n"
@@ -4546,20 +4608,20 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1530
+#: ../../info/wxmaxima.md:1549
 msgid ""
 "Instead of a minus, some operating systems might use a dash in front of the "
 "command-line switches."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1532
+#: ../../info/wxmaxima.md:1551
 #, no-wrap
 msgid "On Linux and other Unix-like systems wxMaxima installs completions for bash, zsh and fish, so the <kbd>Tab</kbd> key completes these options and the names of the files wxMaxima can open.\n"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1534
+#: ../../info/wxmaxima.md:1553
 msgid ""
 "A successful run exits with status 0. A batch run that had to stop before "
 "finishing exits with one of the following statuses instead, so a script that "
@@ -4567,57 +4629,57 @@ msgid ""
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid "`90`: _Maxima_ reported an error and `--exit-on-error` was given."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid "`91`: _Maxima_ asked a question no scripted answer exists for."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid "`92`: The file named on the command line could not be opened."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid "`93`: Saving the worksheet failed."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid "`94`: The data of an image in the worksheet could not be loaded."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid ""
 "`95`: An image in the worksheet could not be decoded (only checked with `--"
 "debug`)."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid "`96`: `--screenshot` could not show or save what it was asked for."
 msgstr ""
 
 #. type: Bullet: '- '
-#: ../../info/wxmaxima.md:1543
+#: ../../info/wxmaxima.md:1562
 msgid ""
 "`97`: `--export` could not write a file, or doesn't know the format its name "
 "asks for."
 msgstr ""
 
 #. type: Title #
-#: ../../info/wxmaxima.md:1546
+#: ../../info/wxmaxima.md:1565
 #, no-wrap
 msgid "About the program, contributing to wxMaxima"
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1549
+#: ../../info/wxmaxima.md:1568
 msgid ""
 "wxMaxima is mainly developed using the programming language C++ using the "
 "[wxWidgets framework](https://www.wxwidgets.org), as build system we use "
@@ -4629,7 +4691,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1551
+#: ../../info/wxmaxima.md:1570
 msgid ""
 "But not only programmers are necessary! You can also contribute to wxMaxima, "
 "if you help to improve the documentation, find and report bugs (and maybe "
@@ -4640,19 +4702,19 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1553
+#: ../../info/wxmaxima.md:1572
 msgid "Or answer questions of other users in the discussion forum."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1555
+#: ../../info/wxmaxima.md:1574
 msgid ""
 "The source code of wxMaxima is documented using Doxygen [here](https://"
 "wxmaxima-developers.github.io/wxmaxima/Doxygen-documentation/)."
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1557
+#: ../../info/wxmaxima.md:1576
 msgid ""
 "The program is nearly self-contained, so except for system libraries (and "
 "the wxWidgets library), no external dependencies (like graphic files or the "
@@ -4661,7 +4723,7 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
-#: ../../info/wxmaxima.md:1558
+#: ../../info/wxmaxima.md:1577
 #, no-wrap
 msgid "If you are a developer, you might want to try out a modified `wxmathML.lisp`-file without recompiling everything, one can use the command line option `--wxmathml-lisp=<str>` to use another Lisp file, not the included one.\n"
 msgstr ""
@@ -4892,6 +4954,11 @@ msgstr ""
 
 #~ msgid "All|*"
 #~ msgstr "Akk|*"
+
+#, fuzzy
+#~| msgid "alpha"
+#~ msgid "Alpha"
+#~ msgstr "alpha"
 
 #, fuzzy
 #~| msgid "Save animation to file"

@@ -1107,6 +1107,25 @@ wxoutputtofile("integral.png", scale=3)$
 Without it, bitmaps get the bitmap scale set in the Export tab of the
 configuration dialog.
 
+`showlabels=false` leaves out the labels such as `(%o1)`, so that the file
+shows only the results, each still starting a line of its own:
+
+```maxima
+wxoutputtofile("integral.svg", showlabels=false)$
+```
+
+`width` gives the width in pixels instead of a scale, which is easier when a
+web page or a document has room for a picture of a particular size. The
+height follows from the output. A bitmap is laid out for the size and then
+resampled by the last few pixels, so that it is exactly that wide; an SVG
+declares that width (at 96 pixels per inch, as web browsers count them) and
+stays scalable. EMF and PDF files ignore `width` and `scale`: a PDF is as
+big as the output on paper.
+
+```maxima
+wxoutputtofile("integral.png", width=800)$
+```
+
 ## Diagramme
 
 Diagramme haben per definitionem mit einer graphischen Benutzerumgebung zu
@@ -1847,11 +1866,23 @@ result without colours again.
 `wxremcolor(expr, color)` only the ones in that colour, in the same way as
 `rembox()` removes the frames `box()` adds.
 
-`wxcolor(expr, color, once=true)` and `wxcolor(expr, once=true)` show `expr` in colour just once: as soon as the output of the command has been shown, `%` and the output label hold the expression without these colours, so the next calculation works with the plain expression, and `wxremcolor()` isn't needed. A variable gets its value before anything is shown, though: after `a: wxcolor(x+1, red, once=true)$`, `a` keeps the colour.
+`wxcolor(expr, color, once=true)` and `wxcolor(expr, once=true)` show `expr`
+in colour just once: as soon as the output of the command has been shown,
+`%` and the output label hold the expression without these colours, so the
+next calculation works with the plain expression, and `wxremcolor()` isn't
+needed. A variable gets its value before anything is shown, though: after
+`a: wxcolor(x+1, red, once=true)$`, `a` keeps the colour.
 
 <div id="wxtooltip"></div>
 
-`wxtooltip(expr, text)` returns `expr` unchanged and gives the output of the command it is part of a tooltip: resting the mouse on that output shows `text`, which can contain line breaks. The tooltip is a one-off that belongs to this one output only: `%`, the output label and every later calculation see the plain expression. So `a: wxtooltip(x+1, "a line")$` gives `a` the value `x+1`, and as nothing is shown, no tooltip appears at all. Output that `disp()` or `print()` show while the command runs doesn't get the tooltip either. If a command calls `wxtooltip()` more than once, the last text wins.
+`wxtooltip(expr, text)` returns `expr` unchanged and gives the output of the
+command it is part of a tooltip: resting the mouse on that output shows
+`text`, which can contain line breaks. The tooltip is a one-off that belongs
+to this one output only: `%`, the output label and every later calculation
+see the plain expression. So `a: wxtooltip(x+1, "a line")$` gives `a` the
+value `x+1`, and as nothing is shown, no tooltip appears at all. Output that
+`disp()` or `print()` show while the command runs doesn't get the tooltip
+either. If a command calls `wxtooltip()` more than once, the last text wins.
 
 ## Darstellung der Ausgabe.
 
