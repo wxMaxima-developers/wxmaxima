@@ -44,7 +44,7 @@ wxDEFINE_EVENT(SIDEBARKEYEVENT, SidebarKeyEvent);
 wxDEFINE_EVENT(SYMBOLADDEVENT, SymboladdEvent);
 
 UnicodeSidebar::UnicodeSidebar(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet,
-                               Configuration *cfg)
+                               wxm::CurrentTarget<Configuration> cfg)
   : wxPanel(parent), m_worksheet(std::move(worksheet)) {
   //  wxWindowUpdateLocker speedUp(this);
   wxBoxSizer *box = new wxBoxSizer(wxVERTICAL);

@@ -31,6 +31,7 @@
 #define GREEKSIDEBAR_H_
 
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include <array>
 #include <wx/wx.h>
 #include "EventIDs.h"
@@ -58,7 +59,7 @@ class GreekSidebar : public wxScrolled<wxPanel>
   //! The uppercase letters, whether they are currently shown or not
   static const std::vector<Definition> &UppercaseDefinitions();
 
-  GreekSidebar(wxWindow *parent, Configuration *configuration,
+  GreekSidebar(wxWindow *parent, wxm::CurrentTarget<Configuration> configuration,
                wxm::CurrentTarget<wxWindow> worksheet,
                int ID = wxID_ANY);
   /*! Re-wrap the buttons and grow the virtual height to fit the wrapped rows.
@@ -75,7 +76,7 @@ class GreekSidebar : public wxScrolled<wxPanel>
  private:
   wxPanel *m_upperCasePanel;
   wxPanel *m_lowerCasePanel;
-  Configuration *m_configuration;
+  wxm::CurrentTarget<Configuration> m_configuration;
   Buttonwrapsizer *m_lowercaseSizer;
   Buttonwrapsizer *m_uppercaseSizer;
   //! The worksheet the buttons type into: asked on every click

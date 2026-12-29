@@ -31,7 +31,7 @@
 #include <wx/notebook.h>
 
 GenWizPanel::GenWizPanel(
-                         wxWindow *parent, Configuration *cfg, MaximaManual *manual,
+                         wxWindow *parent, wxm::CurrentTarget<Configuration> cfg, wxm::CurrentTarget<MaximaManual> manual,
                          const wxString &description, const wxString &description_tooltip,
                          const wxString &commandRule, const wxString &label1, const wxString &defaultval1,
                          const wxString &tooltip1, const wxString &label2, const wxString &defaultval2, const wxString &tooltip2,
@@ -58,7 +58,7 @@ GenWizPanel::GenWizPanel(
               defaultval10, tooltip10) {}
 
 GenWizPanel::GenWizPanel(
-                         wxWindow *parent, Configuration *cfg, MaximaManual *manual,
+                         wxWindow *parent, wxm::CurrentTarget<Configuration> cfg, wxm::CurrentTarget<MaximaManual> manual,
                          const wxString &description, const wxString &description_tooltip,
                          const wxString &commandRule, bool dockable, const wxString &label1,
                          const wxString &defaultval1, const wxString &tooltip1, const wxString &label2,

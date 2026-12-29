@@ -75,7 +75,7 @@ bool MaximaFileIO::OpenMACFile(const wxString &file, Worksheet *document,
   if (clearDocument)
     document->ClearDocument();
 
-  auto tree = Format::ParseMACFile(inputFile, xMaximaFile, &m_wxMaxima.m_configuration);
+  auto tree = Format::ParseMACFile(inputFile, xMaximaFile, &m_wxMaxima.GetConfiguration());
 
   document->InsertGroupCells(std::move(tree), nullptr);
 
@@ -136,7 +136,7 @@ bool MaximaFileIO::OpenWXMFile(const wxString &file, Worksheet *document,
     return false;
   }
 
-  auto tree = Format::ParseWXMFile(inputFile, &m_wxMaxima.m_configuration);
+  auto tree = Format::ParseWXMFile(inputFile, &m_wxMaxima.GetConfiguration());
   inputFile.Close();
 
   // from here on code is identical for wxm and wxmx
@@ -483,7 +483,7 @@ bool MaximaFileIO::OpenWXMXFile(const wxString &file, Worksheet *document,
       zoom = 100;
     document->SetZoomFactor(static_cast<double>(zoom) / 100.0);
     // The paper the document's author chose to print it on, if any
-    m_wxMaxima.m_configuration.DocumentPageSettings(
+    m_wxMaxima.GetConfiguration().DocumentPageSettings(
       wxm::PageSettings::FromXML(xmldoc.GetRoot()));
   }
 
@@ -742,7 +742,7 @@ bool MaximaFileIO::OpenFile(const wxString &file, const wxString &command) {
   } else
     m_wxMaxima.StatusText(_("File could not be opened"));
 
-  m_wxMaxima.m_configuration.RecalculateForce();
+  m_wxMaxima.GetConfiguration().RecalculateForce();
   m_wxMaxima.GetWorksheet()->UpdateConfigurationClientSize();
   m_wxMaxima.GetWorksheet()->RequestRecalculation();
   m_wxMaxima.UpdateMenus();
@@ -835,7 +835,7 @@ bool MaximaFileIO::SaveFile(bool forceSave) {
           m_wxMaxima.GetWorksheet()->SetCurrentFile(file);
       }
     } else {
-      if (!Format::ExportToWXMX(m_wxMaxima.GetWorksheet()->GetTree(), file, &m_wxMaxima.m_configuration,
+      if (!Format::ExportToWXMX(m_wxMaxima.GetWorksheet()->GetTree(), file, &m_wxMaxima.GetConfiguration(),
                                 &m_wxMaxima.GetWorksheet()->GetViewCellPointers(),
                                 m_wxMaxima.m_variablesPane->GetVarnames(),
                                 m_wxMaxima.GetWorksheet()->GetHCaret())) {
@@ -898,7 +898,7 @@ bool MaximaFileIO::AutoSave() {
   wxString oldFilename = m_wxMaxima.GetWorksheet()->GetCurrentFile();
 
   /* if the current filename is empty - the file was not saved under a given name - save it using a temporary file name */
-  if (m_wxMaxima.m_configuration.AutoSaveAsTempFile() || m_wxMaxima.GetWorksheet()->GetCurrentFile().IsEmpty()) {
+  if (m_wxMaxima.GetConfiguration().AutoSaveAsTempFile() || m_wxMaxima.GetWorksheet()->GetCurrentFile().IsEmpty()) {
     // In a directory of our own: others can read the system's temporary
     // directory, and guess the name of the file the .wxmx is first written to.
     const wxString tempFile =
@@ -906,7 +906,7 @@ bool MaximaFileIO::AutoSave() {
     wxLogMessage(_("Autosaving as temp file %s"), tempFile);
     const bool saved = !tempFile.IsEmpty() &&
       Format::ExportToWXMX(m_wxMaxima.GetWorksheet()->GetTree(), tempFile,
-                           &m_wxMaxima.m_configuration,
+                           &m_wxMaxima.GetConfiguration(),
                            &m_wxMaxima.GetWorksheet()->GetViewCellPointers(),
                            m_wxMaxima.m_variablesPane->GetVarnames(),
                            m_wxMaxima.GetWorksheet()->GetHCaret());

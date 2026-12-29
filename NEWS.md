@@ -1,5 +1,15 @@
 # Current development version
 
+- Tabs: a window can hold several worksheets. File > New and File > Open
+  put the worksheet into a tab of its own (Open uses the worksheet in front
+  if that is still empty), File > Close closes the tab in front, and
+  opening several files from the command line opens one window with a tab
+  each. The tab bar only appears once there is more than one worksheet.
+  Each tab has a Maxima of its own, but when several files are opened at
+  once only the last one starts it right away: the others start theirs
+  when something in them is evaluated, as each Maxima can take a lot of
+  memory. File > New used to start a separate wxMaxima process on Linux
+  and Windows.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,

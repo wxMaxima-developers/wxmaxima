@@ -30,6 +30,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <vector>
 #include <wx/string.h>
 #include <wx/regex.h>
@@ -259,6 +260,22 @@ private:
   //! @}
   //! On opening a new file we only need a new maxima process if the old one ever evaluated cells.
   bool m_hasEvaluatedCells = false;
+  /*! The directory the running Maxima was started in (MAXIMA_INITIAL_FOLDER)
+
+    Unset before the first start. Kept here rather than read back from the
+    environment, which every tab's Maxima start rewrites.
+  */
+  std::optional<wxString> m_maximaInitialFolder;
+  /*! Don't start Maxima before something in this worksheet is evaluated
+
+    Set for a tab opened in the background, several files at once: each
+    Maxima can take a lot of memory (GCL reserves a share of the RAM, SBCL a
+    gigabyte), so only the worksheet in front gets one right away
+    (GH #2883). MaximaProcessManager::StartMaxima() then does nothing, and
+    MaximaEvaluator::TriggerEvaluation() starts it once there is something
+    to evaluate.
+  */
+  bool m_startMaximaOnFirstEvaluation = false;
   //! Have we already shown the "Maxima hasn't connected" warning this run?
   bool m_maximaConnectWatchdogWarningShown = false;
   //! The directory with maxima's temp files

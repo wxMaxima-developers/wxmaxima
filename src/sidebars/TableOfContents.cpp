@@ -34,7 +34,7 @@
 #include "EventIDs.h"
 
 TableOfContents::TableOfContents(wxWindow *parent, int id,
-                                 Configuration *config,
+                                 wxm::CurrentTarget<Configuration> config,
                                  wxm::CurrentTarget<std::unique_ptr<GroupCell>> tree)
   : wxPanel(parent, id), m_tree(std::move(tree)), m_scrollUpTimer(this, wxUP),
     m_scrollDownTimer(this, wxDOWN) {

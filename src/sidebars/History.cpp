@@ -44,7 +44,7 @@
 #include <wx/sizer.h>
 #include <wx/txtstrm.h>
 #include <wx/wupdlock.h>
-History::History(wxWindow *parent, int id, Configuration *cfg)
+History::History(wxWindow *parent, int id, wxm::CurrentTarget<Configuration> cfg)
   : wxPanel(parent, id) {
   wxConfig::Get()->Read(m_showCurrentSessionOnlyKey, &m_showCurrentSessionOnly);
   // wxLB_MULTIPLE and wxLB_EXTENDED are mutually exclusive and will assert on

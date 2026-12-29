@@ -378,6 +378,16 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
 void MaximaEvaluator::TriggerEvaluation() {
   if(!m_session.GetWorksheet())
     return;
+  // A tab opened in the background waits with starting its Maxima until
+  // now (see WorksheetSession::m_startMaximaOnFirstEvaluation). The
+  // evaluation starts once that Maxima has connected.
+  if (m_session.m_startMaximaOnFirstEvaluation &&
+      !m_session.GetWorksheet()->GetEvaluationQueue().Empty()) {
+    m_session.m_startMaximaOnFirstEvaluation = false;
+    wxLogMessage(_("Starting Maxima for this worksheet, as it now has something to evaluate"));
+    m_session.m_processManager->StartMaxima();
+    return;
+  }
   // If evaluation is already running we don't have anything to do
   if (m_session.m_maximaBusy)
     {

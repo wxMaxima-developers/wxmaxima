@@ -31,6 +31,7 @@
 #define SYMBOLSSIDEBAR_H
 
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include <array>
 #include <wx/wx.h>
 #include "EventIDs.h"
@@ -48,7 +49,7 @@ class SymbolsSidebar : public wxScrolled<wxPanel>
 public:
   //! The symbols the sidebar always shows
   static const std::vector<CharButton::Definition> &BuiltInDefinitions();
-  SymbolsSidebar(wxWindow *parent, Configuration *configuration,
+  SymbolsSidebar(wxWindow *parent, wxm::CurrentTarget<Configuration> configuration,
                  wxm::CurrentTarget<wxWindow> worksheet, int ID = wxID_ANY);
   //! Update the "user symbols" portion of the symbols pane.
   void UpdateUserSymbols();
@@ -72,7 +73,7 @@ private:
   //! The panel holding the built-in symbol buttons.
   wxPanel *m_builtInSymbols;
   Buttonwrapsizer *m_builtInSymbolsSizer;
-  Configuration *m_configuration;
+  wxm::CurrentTarget<Configuration> m_configuration;
   //! The worksheet the buttons type into: asked on every click
   wxm::CurrentTarget<wxWindow> m_worksheet;
   //! The user symbols that are currently displayed

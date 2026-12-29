@@ -26,6 +26,7 @@
 #include <wx/wx.h>
 #include <wx/weakref.h>
 #include "Configuration.h"
+#include "CurrentTarget.h"
 
 /*! A wxTextCtrl with parenthesis matching
 
@@ -35,7 +36,7 @@ class BTextCtrl : public wxTextCtrl
 public:
   BTextCtrl(wxWindow *parent,
             wxWindowID id,
-            Configuration *cfg,
+            wxm::CurrentTarget<Configuration> cfg,
             const wxString &value = wxEmptyString,
             const wxPoint &pos = wxDefaultPosition,
             const wxSize &size = wxDefaultSize,
@@ -78,7 +79,7 @@ private:
   void OnChar(wxKeyEvent &event);
   void OnFocus(wxFocusEvent &event);
 
-  Configuration *m_config = nullptr;
+  wxm::CurrentTarget<Configuration> m_config;
 };
 
 #endif // BTEXTCTRL_H

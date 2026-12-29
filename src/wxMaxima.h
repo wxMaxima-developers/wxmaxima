@@ -86,7 +86,8 @@ public:
   wxMaxima(wxWindow *parent, int id, const wxString &title,
            const wxString &filename = wxEmptyString,
            const wxString &initialWorksheetContents = wxEmptyString,
-           const wxPoint pos = wxDefaultPosition, const wxSize size = wxDefaultSize);
+           const wxPoint pos = wxDefaultPosition, const wxSize size = wxDefaultSize,
+           bool startMaxima = true);
 
   ~wxMaxima() override;
   wxString EscapeFilenameForShell(wxString name);
@@ -606,6 +607,43 @@ protected:
   wxString GetDefaultEntry();
 
   void OnClose(wxCloseEvent &event);               //!< close wxMaxima window
+public:
+  /*! Opens a new, empty worksheet in a tab of its own and brings it to the front
+
+    \param startMaxima false: the tab's Maxima waits until something in it
+    is evaluated (WorksheetSession::m_startMaximaOnFirstEvaluation).
+  */
+  WorksheetSession &NewTab(bool startMaxima = true);
+  /*! Opens a file in a tab
+
+    In the tab in front if that is an untouched, empty worksheet, as opening
+    a file always did; else in a new tab.
+    \return false if the file couldn't be opened.
+  */
+  bool OpenInTab(const wxString &file, bool startMaxima = true);
+  /*! Opens several files, a tab each, the last one in front
+
+    Only that last one gets its Maxima right away (GH #2883).
+  */
+  void OpenFilesInTabs(const std::vector<wxString> &files);
+  //! Closes a tab, asking whether to save it first. Closing the last one closes the window.
+  bool CloseTab(WorksheetSession &session) override;
+protected:
+  //! Another tab came to the front: show its title, menus and table of contents
+  void FrontSessionChanged() override;
+private:
+  /*! Sets up the session acting now: its helpers, timers and events
+
+    For the first tab from the constructor, for each further one from NewTab().
+  */
+  void InitSession();
+  //! Undoes the event bindings InitSession() made for a session
+  void UnbindSession(WorksheetSession &session);
+  //! Stops the acting session's Maxima and gnuplot
+  void StopSessionProcesses();
+  //! Is the tab in front an untouched, empty worksheet a file can be opened in?
+  bool CurrentTabIsUnused();
+protected:
   wxString GetCommand(bool params = true) override;         //!< returns the command to start maxima
   //! The Maxima program GetCommand() runs, without asking the user anything if it is missing
   wxString MaximaExecutable() const;
@@ -817,6 +855,12 @@ public:
     \param wxmLen  The length of wxmData
   */
   static void NewWindow(const wxString &file = {}, bool evalOnStartup = false, bool exitAfterEval = false, unsigned char *wxmData = nullptr, std::size_t wxmLen = 0);
+  /*! Creates a window with a tab for each of these files, the last in front
+
+    Only the last file's Maxima starts right away; see
+    wxMaxima::OpenFilesInTabs().
+  */
+  static void NewWindowWithTabs(const std::vector<wxString> &files);
 
   void OnFileMenu(wxCommandEvent &ev);
 

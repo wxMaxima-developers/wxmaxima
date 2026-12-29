@@ -262,7 +262,7 @@ void CharButton::OnSize(wxSizeEvent &event) {
 }
 
 CharButton::CharButton(wxWindow *parent, wxm::CurrentTarget<wxWindow> worksheet,
-                       Configuration *config, const Definition &def,
+                       wxm::CurrentTarget<Configuration> config, const Definition &def,
                        bool forceShow)
   : wxPanel(parent, wxID_ANY), m_symbol(def.symbol), m_configuration(config),
     m_description(def.description), m_worksheet(std::move(worksheet)) {

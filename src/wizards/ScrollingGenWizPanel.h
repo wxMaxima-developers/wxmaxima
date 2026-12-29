@@ -24,6 +24,7 @@
 #define SCROLLINGGENWIZ_H
 
 #include "precomp.h"
+#include "CurrentTarget.h"
 #include "GenWizPanel.h"
 #include <wx/scrolwin.h>
 #include <wx/panel.h>
@@ -31,7 +32,7 @@
 class ScrollingGenWizPanel : public wxScrolled<wxPanel>
 {
 public:
-  ScrollingGenWizPanel(wxWindow *parent, Configuration *cfg, MaximaManual *manual,
+  ScrollingGenWizPanel(wxWindow *parent, wxm::CurrentTarget<Configuration> cfg, wxm::CurrentTarget<MaximaManual> manual,
                        const wxString &description = {}, const wxString &description_tooltip = {},
                        const wxString &commandRule = {},
                        const wxString &label1 = {}, const wxString &defaultval1 = {}, const wxString &tooltip1 = {},
