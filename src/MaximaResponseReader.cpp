@@ -59,7 +59,7 @@ void MaximaResponseReader::ReadStatusBar(const wxXmlDocument &xmldoc) {
       if (node != nullptr) {
         wxXmlNode *contents = node->GetChildren();
         if (contents)
-          m_wxMaxima.StatusText(contents->GetContent(), false);
+          m_session.Window().StatusText(contents->GetContent(), false);
       }
     }
 }
@@ -315,7 +315,7 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
   m_session.m_client->ClearFirstPrompt();
   m_session.m_first = false;
   wxm::startup::Finish(wxS("Maxima's first prompt arrived: start-up complete"));
-  m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
+  m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
   m_session.m_closing = false; // when restarting maxima this is temporarily true
 
   wxString prompt_compact = m_session.m_firstPromptBuffer.Left(
@@ -338,11 +338,11 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
     // set, and the flag is not re-armed by anything else as long as the
     // queue length stays unchanged -- so re-arm it here, or the document
     // never gets started at all.
-    m_wxMaxima.m_updateEvaluationQueueLengthDisplay = true;
+    m_session.Window().RequestEvaluationQueueLengthDisplay();
 
   if (m_session.GetWorksheet() && (m_session.GetWorksheet()->GetEvaluationQueue().Empty())) {
     // Inform the user that the evaluation queue is empty.
-    m_wxMaxima.EvaluationQueueLength(0);
+    m_session.Window().EvaluationQueueLength(0);
     if (m_session.GetWorksheet() && (m_wxMaxima.m_configuration.GetOpenHCaret()) &&
         (m_session.GetWorksheet()->GetActiveCell() == nullptr))
       m_session.GetWorksheet()->OpenNextOrCreateCell();
@@ -666,9 +666,9 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       // is done" disarm point is wxMaxima::OnIdle(), which additionally
       // requires m_fileToOpen and m_evalOnStartup to have settled.
       if (m_session.m_maximaError)
-        m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
+        m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
       else
-        m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
+        m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
       // If we have selected a cell in order to show we are evaluating it
       // we should now remove this marker.
       if (m_session.GetWorksheet()->FollowEvaluation()) {
@@ -678,7 +678,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       }
       m_session.GetWorksheet()->FollowEvaluation(false);
       // Inform the user that the evaluation queue is empty.
-      m_wxMaxima.EvaluationQueueLength(0);
+      m_session.Window().EvaluationQueueLength(0);
       m_session.GetWorksheet()->SetWorkingGroup(nullptr);
       m_session.GetWorksheet()->GetEvaluationQueue().RemoveFirst();
       m_session.GetWorksheet()->RequestRedraw();
@@ -688,7 +688,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
       m_session.m_ready = false;
       m_session.GetWorksheet()->RequestRedraw();
       m_session.GetWorksheet()->SetWorkingGroup(nullptr);
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::sending);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::sending);
       m_session.m_evaluator->TriggerEvaluation();
     }
 
@@ -763,7 +763,7 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
            m_session.GetWorksheet()->GetWorkingGroup()->AutoAnswer()))
         m_session.GetWorksheet()->SetNotification(_("Maxima asks a question!"),
                                         wxICON_INFORMATION);
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::userinput);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::userinput);
     }
   }
   label.Trim(false);
@@ -782,14 +782,14 @@ void MaximaResponseReader::ReadPrompt(const wxString &data) {
     // non-special status and clears it. The debugger (dbm) wins over plain
     // Lisp mode (MAXIMA>).
     if (label.StartsWith(wxS("(dbm:"))) {
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::debugging);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::debugging);
       // The calculation stopped and waits for the user, just like a
       // question does. Only raised if the window isn't active, and then
       // also shows the tray icon.
       m_session.GetWorksheet()->SetNotification(
         _("Maxima has stopped in the debugger!"), wxICON_ERROR);
     } else
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::lispmode);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::lispmode);
   } else {
     if (m_wxMaxima.m_configuration.InLispMode())
       wxLogMessage(_("Ended lisp mode after receiving a maxima prompt!"));
@@ -802,7 +802,7 @@ void MaximaResponseReader::EnterLdbMode() {
     return;
   m_session.m_inLDB = true;
   // Show the "stopped in a debugger" pictogram in the status bar.
-  m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::debugging);
+  m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::debugging);
   m_session.GetWorksheet()->SetNotification(
     _("Maxima has stopped in the debugger!"), wxICON_ERROR);
   wxLogMessage(_("Maxima's Lisp entered sbcl's low-level debugger (LDB)."));

@@ -132,7 +132,7 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
   }
 
   if ((type != MC_TYPE_ERROR) && (type != MC_TYPE_WARNING))
-    m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::parsing);
+    m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::parsing);
 
   if (type == MC_TYPE_DEFAULT) {
     // Show a busy cursor whilst interpreting and layouting potentially long
@@ -327,7 +327,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
       if (m_wxMaxima.m_sbclCompilationRegEx.Matches(token)) {
         wxString fileName = std::move(token);
         m_wxMaxima.m_sbclCompilationRegEx.Replace(&fileName, wxS("\\1"));
-        m_wxMaxima.StatusText(
+        m_session.Window().StatusText(
                    wxString::Format(_("Compiling %s"), fileName));
       } else {
         const auto linePieces = pieces(token);

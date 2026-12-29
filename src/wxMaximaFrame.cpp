@@ -85,6 +85,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_recentDocuments(wxS("document")),
   m_recentPackages(wxS("packages")) {
   m_session->SetWorksheet(m_worksheet);
+  m_session->SetWindow(this);
   wxm::startup::Mark(wxS("frame, worksheet and history constructed"));
   SetupMenu();
   wxm::startup::Mark(wxS("menus built"));

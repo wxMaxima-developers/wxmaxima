@@ -211,6 +211,15 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   helpers still take from the window (the status bar, the busy state, the
   configuration, the variables sidebar, the prompt texts), behind a narrow
   interface.
+- **Step 4, `SessionWindow`** (`src/SessionWindow.h`): the interface a
+  session reaches its window through, implemented by `wxMaximaFrame` and
+  handed to the session with `SetWindow()`. It starts with what the session
+  reports: Maxima's state, the evaluation queue's length, network activity,
+  Maxima's CPU use and status-bar messages. The helpers call
+  `m_session.Window()` for those instead of the frame's members. Still taken
+  from the window directly: the configuration, the variables sidebar, the
+  XML inspector, the prompt texts and regular expressions, the history, menus
+  and exports.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

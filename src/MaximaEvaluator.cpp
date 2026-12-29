@@ -110,17 +110,17 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       if (m_session.GetWorksheet() && (m_session.GetWorksheet()->GetWorkingGroup())) {
         if (!background)
           m_session.m_maximaError = false;
-        m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
+        m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
       } else {
         if (m_session.m_maximaError && background)
-          m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
+          m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
         else
-          m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
+          m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
       }
 
       wxScopedCharBuffer const data_raw = s.utf8_str();
       m_session.m_client->Write(data_raw.data(), data_raw.length());
-      m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::transmit);
+      m_session.Window().NetworkStatus(StatusBar::transmit);
     }
   } else {
     m_session.m_outputAppender->DoRawConsoleAppend(_("Refusing to send cell to maxima: ") +
@@ -133,7 +133,7 @@ void MaximaEvaluator::SendMaxima(wxString s, bool addToHistory, bool background)
       }
   }
   if (!m_session.m_maximaStdoutPollTimer.IsRunning())
-    m_wxMaxima.m_statusBar->SetMaximaCPUPercentage(-1);
+    m_session.Window().MaximaCPUPercentage(-1);
   m_session.m_maximaStdoutPollTimer.StartOnce(MAXIMAPOLLMSECS);
 }
 
@@ -235,7 +235,7 @@ bool MaximaEvaluator::AbortOnError() {
   if (m_wxMaxima.m_configuration.GetAbortOnError()) {
     m_session.GetWorksheet()->GetEvaluationQueue().Clear();
     // Inform the user that the evaluation queue is empty.
-    m_wxMaxima.EvaluationQueueLength(0);
+    m_session.Window().EvaluationQueueLength(0);
     m_session.GetWorksheet()->ScrollToError();
     return true;
   } else
@@ -360,7 +360,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
         // sent.
         m_session.m_maximaBusy = true;
         m_session.GetWorksheet()->QuestionAnswered();
-        m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
+        m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
         m_session.GetWorksheet()->SetHCaret(cell);
         m_session.GetWorksheet()->ScrollToCaret();
       } else { // normally just add to queue (and mark the cell as no more
@@ -372,7 +372,7 @@ void MaximaEvaluator::EvaluateEvent(wxCommandEvent &WXUNUSED(event)) {
     m_session.GetWorksheet()->AddSelectionToEvaluationQueue();
   }
   // Inform the user about the length of the evaluation queue.
-  m_wxMaxima.EvaluationQueueLength(m_session.GetWorksheet()->GetEvaluationQueue().Size(),
+  m_session.Window().EvaluationQueueLength(m_session.GetWorksheet()->GetEvaluationQueue().Size(),
                         m_session.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
   TriggerEvaluation();
 }
@@ -408,11 +408,11 @@ void MaximaEvaluator::TriggerEvaluation() {
     wxLogMessage(_("Evaluation ended, since evaluation queue is empty."));
     // Maxima is no more busy.
     if (m_session.m_maximaError)
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
     else
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::waiting);
     // Inform the user that the evaluation queue length now is 0.
-    m_wxMaxima.EvaluationQueueLength(0);
+    m_session.Window().EvaluationQueueLength(0);
     // Now we want to start to display things immediately again
     m_session.m_fastResponseTimer.Stop();
     // The cell from the last evaluation might still be shown in it's
@@ -439,7 +439,7 @@ void MaximaEvaluator::TriggerEvaluation() {
   // evaluation again.
   if (!m_session.m_maximaAuthenticated) {
     wxLogMessage(_("Not triggering evaluation as Maxima hasn't authenticated yet"));
-    m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::waitingForAuth);
+    m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::waitingForAuth);
     return;
   }
 
@@ -457,7 +457,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       m_session.GetWorksheet()->GetEvaluationQueue().HasIntegrityFailure()) {
     auto &evaluationQueue = m_session.GetWorksheet()->GetEvaluationQueue();
     m_session.GetWorksheet()->GetErrorList().Add(tmp);
-    m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
+    m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
     auto cell = std::make_unique<TextCell>(
         tmp, &m_wxMaxima.m_configuration,
         _("Refusing to evaluate cell: its text changed between being "
@@ -479,7 +479,7 @@ void MaximaEvaluator::TriggerEvaluation() {
     m_session.GetWorksheet()->GetEvaluationQueue().AddEnding();
 
   // Display the evaluation queue's status.
-  m_wxMaxima.EvaluationQueueLength(m_session.GetWorksheet()->GetEvaluationQueue().Size(),
+  m_session.Window().EvaluationQueueLength(m_session.GetWorksheet()->GetEvaluationQueue().Size(),
                         m_session.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
 
 
@@ -586,14 +586,14 @@ void MaximaEvaluator::TriggerEvaluation() {
       m_session.m_readMaximaVariables = true;
       m_session.m_configCommands.Clear();
 
-      m_wxMaxima.EvaluationQueueLength(
+      m_session.Window().EvaluationQueueLength(
                             m_session.GetWorksheet()->GetEvaluationQueue().Size(),
                             m_session.GetWorksheet()->GetEvaluationQueue().CommandsLeftInCell());
 
       text.Trim(false);
       if (!m_session.m_hasEvaluatedCells) {
         if (text.StartsWith(wxS(":lisp")))
-          m_wxMaxima.StatusText(_("A \":lisp\" as the first command might fail to "
+          m_session.Window().StatusText(_("A \":lisp\" as the first command might fail to "
                        "send a \"finished\" signal."));
       }
 
@@ -603,7 +603,7 @@ void MaximaEvaluator::TriggerEvaluation() {
       // Manually mark the current cell as the one that has caused an error.
       m_session.GetWorksheet()->GetErrorList().Add(tmp);
       // Inform the status bar about the error
-      m_wxMaxima.StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
+      m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::maximaerror);
       // Inform the user about the error (which automatically causes the
       // worksheet to the cell we marked as erroneous a few seconds ago.
       auto cell =

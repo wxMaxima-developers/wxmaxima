@@ -59,6 +59,7 @@
 #include "sidebars/PerformanceSidebar.h"
 #include "sidebars/AttachmentsSidebar.h"
 #include "StatusBar.h"
+#include "SessionWindow.h"
 #include "TrayIcon.h"
 #include "WorksheetSession.h"
 #include "sidebars/ButtonWrapSizer.h"
@@ -76,7 +77,7 @@
 
 /*! The frame containing the menu and the sidebars
  */
-class wxMaximaFrame : public wxFrame
+class wxMaximaFrame : public wxFrame, public SessionWindow
 {
 public:
   wxMaximaFrame(wxWindow *parent, int id, const wxString &title,
@@ -180,7 +181,16 @@ public:
   /*! Inform the user about the length of the evaluation queue.
 
    */
-  void EvaluationQueueLength(int length, int numberOfCommands = -1);
+  void EvaluationQueueLength(int length, int numberOfCommands = -1) override;
+  //! SessionWindow: re-arms the queue-length display (m_updateEvaluationQueueLengthDisplay)
+  void RequestEvaluationQueueLengthDisplay() override
+    {m_updateEvaluationQueueLengthDisplay = true;}
+  //! SessionWindow: the status bar's network icon
+  void NetworkStatus(StatusBar::networkState state) override
+    {m_statusBar->NetworkStatus(state);}
+  //! SessionWindow: the status bar's CPU percentage
+  void MaximaCPUPercentage(float percentage) override
+    {m_statusBar->SetMaximaCPUPercentage(percentage);}
 
   //! Updates the AUI manager and re-asserts the menu bar on GTK to prevent it from disappearing.
   void AuiManagerUpdate();
@@ -191,7 +201,8 @@ public:
     - true:  Maxima is calculating
     - false: Maxima is waiting for input
   */
-  void StatusMaximaBusy(StatusBar::MaximaStatus status){m_StatusMaximaBusy_next = status;}
+  void StatusMaximaBusy(StatusBar::MaximaStatus status) override
+    {m_StatusMaximaBusy_next = status;}
   //! The status Maxima is currently displayed as being in.
   StatusBar::MaximaStatus StatusMaximaBusy() const {return m_StatusMaximaBusy;}
   void UpdateStatusMaximaBusy();
@@ -432,7 +443,7 @@ private:
   void SetupHelpMenu();
 
 public:
-  void StatusText(const wxString &text, bool saveInLog = true);
+  void StatusText(const wxString &text, bool saveInLog = true) override;
 protected:
   ScrollingGenWizPanel *m_wizard = nullptr;
   //! Whether the floating wizard still needs a position: see ShowWizardPane()

@@ -608,6 +608,8 @@ protected:
     \return The percentage of the CPU horsepower maxima is using or -1, if this value is unknown.
   */
   double GetMaximaCPUPercentage();
+  //! SessionWindow: starts measuring Maxima's CPU use anew
+  void ResetMaximaCPUMeasurement() override {GetMaximaCPUPercentage();}
 
   //! Does this file contain anything worth saving?
   bool SaveNecessary();
