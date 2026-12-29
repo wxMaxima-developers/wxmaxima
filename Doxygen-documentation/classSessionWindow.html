@@ -144,13 +144,53 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0ac6e05fa45033318e2b1603d8da5519"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a0ac6e05fa45033318e2b1603d8da5519">XmlInspectorClear</a> ()=0</td></tr>
 <tr class="memdesc:a0ac6e05fa45033318e2b1603d8da5519"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> new evaluation started: clears what the inspector shows, if it is displayed.  <br /></td></tr>
 <tr class="separator:a0ac6e05fa45033318e2b1603d8da5519"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">The history of commands sent to Maxima (the History sidebar)</div></td></tr>
+<tr class="memitem:ab18af679e74fb92d8244751a21444aef"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ab18af679e74fb92d8244751a21444aef">AddToHistory</a> (const wxString &amp;cmd)=0</td></tr>
+<tr class="memdesc:ab18af679e74fb92d8244751a21444aef"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> command was sent to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>.  <br /></td></tr>
+<tr class="separator:ab18af679e74fb92d8244751a21444aef"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f55cd3a6988a2d7fcb8354ff3dc81d9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a9f55cd3a6988a2d7fcb8354ff3dc81d9">HistoryMaximaSessionStart</a> ()=0</td></tr>
+<tr class="memdesc:a9f55cd3a6988a2d7fcb8354ff3dc81d9"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process started, so that the history can mark where.  <br /></td></tr>
+<tr class="separator:a9f55cd3a6988a2d7fcb8354ff3dc81d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a041ff2b41499de2d9cd19477cd2842d0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a041ff2b41499de2d9cd19477cd2842d0">HistorySavePlace</a> (const wxString &amp;directory)=0</td></tr>
+<tr class="memdesc:a041ff2b41499de2d9cd19477cd2842d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the history is saved: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s user directory.  <br /></td></tr>
+<tr class="separator:a041ff2b41499de2d9cd19477cd2842d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The window a <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a> is shown in, as the session sees it. </p>
 <p><a class="el" href="classA.html">A</a> session (its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process, evaluation queue and the parsing of what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends) used to reach into the window it ran in for everything, as a friend. This interface is the part it actually needs, so that it is written down in one place, so that a window holding several worksheets can decide what a session in the background gets to show, and so that a test can run a session against a fake window.</p>
-<p>So far it covers what the session reports: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s state, the evaluation queue, the network activity and messages for the status bar; the variables the user watches in the Variables sidebar; and the traffic the XML inspector shows. More is to follow (step 4 of GH #2883); until then the helpers still reach the window directly for the rest.</p>
+<p>So far it covers what the session reports: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s state, the evaluation queue, the network activity and messages for the status bar; the variables the user watches in the Variables sidebar; the traffic the XML inspector shows; and the command history. More is to follow (step 4 of GH #2883); until then the helpers still reach the window directly for the rest.</p>
 <p><a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a> implements it. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="ab18af679e74fb92d8244751a21444aef" name="ab18af679e74fb92d8244751a21444aef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab18af679e74fb92d8244751a21444aef">&#9670;&#160;</a></span>AddToHistory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::AddToHistory </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>cmd</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> command was sent to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a3a8611bc860439e1b7f1b17036b114e7">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
 <a id="a2da75218ab49c7a360fd9ab066657829" name="a2da75218ab49c7a360fd9ab066657829"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2da75218ab49c7a360fd9ab066657829">&#9670;&#160;</a></span>AddWatchedVariable()</h2>
 
@@ -225,6 +265,65 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classwxMaximaFrame.html#a443595652b1f2953d0215c61404f5863">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="a9f55cd3a6988a2d7fcb8354ff3dc81d9" name="a9f55cd3a6988a2d7fcb8354ff3dc81d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f55cd3a6988a2d7fcb8354ff3dc81d9">&#9670;&#160;</a></span>HistoryMaximaSessionStart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::HistoryMaximaSessionStart </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process started, so that the history can mark where. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a890d8ee6afcebcfe0dab283b173b0947">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="a041ff2b41499de2d9cd19477cd2842d0" name="a041ff2b41499de2d9cd19477cd2842d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a041ff2b41499de2d9cd19477cd2842d0">&#9670;&#160;</a></span>HistorySavePlace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::HistorySavePlace </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>directory</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Where the history is saved: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s user directory. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a781c743f8c66a80215ffdbef49beeca2">wxMaximaFrame</a>.</p>
 
 </div>
 </div>

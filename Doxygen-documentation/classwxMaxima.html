@@ -74,7 +74,6 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
-<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
@@ -234,10 +233,15 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>HideWizardPane</b> ()
 void&#160;</td><td class="memItemRight" valign="bottom"><b>TogglePaneVisibility</b> (int id)</td></tr>
 <tr class="memdesc:a311755fe55465181b763f9df4d79b390"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hides or unhides the pane with the given ID. <br /></td></tr>
 <tr class="separator:a311755fe55465181b763f9df4d79b390"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afff839d14ed86af29c04ff1b8d44a1ae"><td class="memItemLeft" align="right" valign="top"><a id="afff839d14ed86af29c04ff1b8d44a1ae" name="afff839d14ed86af29c04ff1b8d44a1ae"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>AddToHistory</b> (const wxString &amp;cmd)</td></tr>
-<tr class="memdesc:afff839d14ed86af29c04ff1b8d44a1ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a command to the list of recently used maxima commands. <br /></td></tr>
-<tr class="separator:afff839d14ed86af29c04ff1b8d44a1ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a8611bc860439e1b7f1b17036b114e7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a3a8611bc860439e1b7f1b17036b114e7">AddToHistory</a> (const wxString &amp;cmd) override</td></tr>
+<tr class="memdesc:a3a8611bc860439e1b7f1b17036b114e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a command to the list of recently used maxima commands.  <br /></td></tr>
+<tr class="separator:a3a8611bc860439e1b7f1b17036b114e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a890d8ee6afcebcfe0dab283b173b0947"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a890d8ee6afcebcfe0dab283b173b0947">HistoryMaximaSessionStart</a> () override</td></tr>
+<tr class="memdesc:a890d8ee6afcebcfe0dab283b173b0947"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: a new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process started.  <br /></td></tr>
+<tr class="separator:a890d8ee6afcebcfe0dab283b173b0947"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a781c743f8c66a80215ffdbef49beeca2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a781c743f8c66a80215ffdbef49beeca2">HistorySavePlace</a> (const wxString &amp;directory) override</td></tr>
+<tr class="memdesc:a781c743f8c66a80215ffdbef49beeca2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: where the history is saved.  <br /></td></tr>
+<tr class="separator:a781c743f8c66a80215ffdbef49beeca2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a443595652b1f2953d0215c61404f5863"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a443595652b1f2953d0215c61404f5863">EvaluationQueueLength</a> (int length, int numberOfCommands=-1) override</td></tr>
 <tr class="memdesc:a443595652b1f2953d0215c61404f5863"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the user about the length of the evaluation queue.  <br /></td></tr>
 <tr class="separator:a443595652b1f2953d0215c61404f5863"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -399,13 +403,6 @@ static int&#160;</td><td class="memItemRight" valign="bottom"><b>GetExitCode</b>
 <tr class="memitem:a26a749ee8a2ebb3ceb830ffddee88e2b"><td class="memItemLeft" align="right" valign="top"><a id="a26a749ee8a2ebb3ceb830ffddee88e2b" name="a26a749ee8a2ebb3ceb830ffddee88e2b"></a>
 static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>CountWindows</b> ()</td></tr>
 <tr class="separator:a26a749ee8a2ebb3ceb830ffddee88e2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
-Static Public Attributes</h2></td></tr>
-<tr class="memitem:acda83075adfcb1cfb18ff43912b770d5"><td class="memItemLeft" align="right" valign="top"><a id="acda83075adfcb1cfb18ff43912b770d5" name="acda83075adfcb1cfb18ff43912b770d5"></a>
-static const wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_promptSuffix</b></td></tr>
-<tr class="memdesc:acda83075adfcb1cfb18ff43912b770d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The marker for the end of a input prompt. <br /></td></tr>
-<tr class="separator:acda83075adfcb1cfb18ff43912b770d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -985,34 +982,9 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_xmlOpenin
 static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_xmlOpeningTag</b></td></tr>
 <tr class="memdesc:a22ccc95f002c6a5cd6294b2c56555d03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Looks if this opening tag is actually complete. <br /></td></tr>
 <tr class="separator:a22ccc95f002c6a5cd6294b2c56555d03"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7ae148f0df1c157c4b2478844f45602e"><td class="memItemLeft" align="right" valign="top"><a id="a7ae148f0df1c157c4b2478844f45602e" name="a7ae148f0df1c157c4b2478844f45602e"></a>
-static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_mathPrefix1</b></td></tr>
-<tr class="memdesc:a7ae148f0df1c157c4b2478844f45602e"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> marker for the start of maths. <br /></td></tr>
-<tr class="separator:a7ae148f0df1c157c4b2478844f45602e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae87534d837f1f8bdfb620dfcda37e64b"><td class="memItemLeft" align="right" valign="top"><a id="ae87534d837f1f8bdfb620dfcda37e64b" name="ae87534d837f1f8bdfb620dfcda37e64b"></a>
-static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_mathPrefix2</b></td></tr>
-<tr class="memdesc:ae87534d837f1f8bdfb620dfcda37e64b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> marker for the start of maths. <br /></td></tr>
-<tr class="separator:ae87534d837f1f8bdfb620dfcda37e64b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a26bec4420d1b8a5929e2d925641a4c45"><td class="memItemLeft" align="right" valign="top"><a id="a26bec4420d1b8a5929e2d925641a4c45" name="a26bec4420d1b8a5929e2d925641a4c45"></a>
-static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_promptPrefix</b></td></tr>
-<tr class="memdesc:a26bec4420d1b8a5929e2d925641a4c45"><td class="mdescLeft">&#160;</td><td class="mdescRight">The marker for the start of a input prompt. <br /></td></tr>
-<tr class="separator:a26bec4420d1b8a5929e2d925641a4c45"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afbd55f4e27494e45a8744f0a3e70c2fd"><td class="memItemLeft" align="right" valign="top"><a id="afbd55f4e27494e45a8744f0a3e70c2fd" name="afbd55f4e27494e45a8744f0a3e70c2fd"></a>
-static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_firstPrompt</b></td></tr>
-<tr class="memdesc:afbd55f4e27494e45a8744f0a3e70c2fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first prompt maxima will output. <br /></td></tr>
-<tr class="separator:afbd55f4e27494e45a8744f0a3e70c2fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad5349c6b78534bc2ed221a57097a427e"><td class="memItemLeft" align="right" valign="top"><a id="ad5349c6b78534bc2ed221a57097a427e" name="ad5349c6b78534bc2ed221a57097a427e"></a>
 static int&#160;</td><td class="memItemRight" valign="bottom"><b>m_exitCode</b> = 0</td></tr>
 <tr class="separator:ad5349c6b78534bc2ed221a57097a427e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a27a246946772893cc10fcf6c1d2be7a1"><td class="memItemLeft" align="right" valign="top"><a id="a27a246946772893cc10fcf6c1d2be7a1" name="a27a246946772893cc10fcf6c1d2be7a1"></a>
-static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_funRegEx</b></td></tr>
-<tr class="separator:a27a246946772893cc10fcf6c1d2be7a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3108a58e71b35f8f2d64e83d9029949f"><td class="memItemLeft" align="right" valign="top"><a id="a3108a58e71b35f8f2d64e83d9029949f" name="a3108a58e71b35f8f2d64e83d9029949f"></a>
-static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_varRegEx</b></td></tr>
-<tr class="separator:a3108a58e71b35f8f2d64e83d9029949f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2a55104ef5eba567069cbf20ee46cba7"><td class="memItemLeft" align="right" valign="top"><a id="a2a55104ef5eba567069cbf20ee46cba7" name="a2a55104ef5eba567069cbf20ee46cba7"></a>
-static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_sbclCompilationRegEx</b></td></tr>
-<tr class="separator:a2a55104ef5eba567069cbf20ee46cba7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -1123,6 +1095,36 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a3a8611bc860439e1b7f1b17036b114e7" name="a3a8611bc860439e1b7f1b17036b114e7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a8611bc860439e1b7f1b17036b114e7">&#9670;&#160;</a></span>AddToHistory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::AddToHistory </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>cmd</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a command to the list of recently used maxima commands. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#ab18af679e74fb92d8244751a21444aef">SessionWindow</a>.</p>
 
 </div>
 </div>
@@ -1776,6 +1778,65 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 
 </div>
 </div>
+<a id="a890d8ee6afcebcfe0dab283b173b0947" name="a890d8ee6afcebcfe0dab283b173b0947"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a890d8ee6afcebcfe0dab283b173b0947">&#9670;&#160;</a></span>HistoryMaximaSessionStart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::HistoryMaximaSessionStart </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: a new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process started. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#a9f55cd3a6988a2d7fcb8354ff3dc81d9">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a781c743f8c66a80215ffdbef49beeca2" name="a781c743f8c66a80215ffdbef49beeca2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a781c743f8c66a80215ffdbef49beeca2">&#9670;&#160;</a></span>HistorySavePlace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::HistorySavePlace </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>directory</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: where the history is saved. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#a041ff2b41499de2d9cd19477cd2842d0">SessionWindow</a>.</p>
+
+</div>
+</div>
 <a id="a25c28e00cf4015060f0f36f274bb2238" name="a25c28e00cf4015060f0f36f274bb2238"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a25c28e00cf4015060f0f36f274bb2238">&#9670;&#160;</a></span>IsInteractive()</h2>
 
@@ -1919,7 +1980,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1387"></a>
+ <h2><a class="anchor" id="autotoc_md1380"></a>
 Getting configuration</h2>
 
 </div>
@@ -2017,7 +2078,7 @@ Getting configuration</h2>
 
 <p>Inserts command cmd into the worksheet. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1390"></a>
+ <h2><a class="anchor" id="autotoc_md1383"></a>
 Menu and button events</h2>
 
 </div>
@@ -2103,7 +2164,7 @@ Menu and button events</h2>
 <p>Moving the screen update to this function, as well, makes sure that if we get events faster than we can update the screen that doesn't cause lag, but causes screen updates for old events to be dropped if we already have new ones. This normally makes programs feel way more responsive.</p>
 <p>The worksheet is additionally refreshed by a timer task in case that th computer is too busy to ever reach the idle task at all.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1389"></a>
+ <h2><a class="anchor" id="autotoc_md1382"></a>
 Idle event</h2>
 
 </div>
@@ -2451,13 +2512,13 @@ Idle event</h2>
 <p>Set the current working directory file I/O from maxima is relative to. </p>
 <p>ServerEvent is triggered when maxima connects to the socket server.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1384"></a>
+ <h2><a class="anchor" id="autotoc_md1377"></a>
 Socket stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1385"></a>
+ <h2><a class="anchor" id="autotoc_md1378"></a>
 Maxima process stuff</h2>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1386"></a>
+ <h2><a class="anchor" id="autotoc_md1379"></a>
 Dealing with stuff read from the socket</h2>
 
 </div>
@@ -2489,7 +2550,7 @@ Dealing with stuff read from the socket</h2>
 <p>Gives the document page settings of its own, or (std::nullopt) makes it use the default ones: marks the document as changed and lays the page view out anew. </p>
 <p>See <a class="el" href="classConfiguration.html#ab44f3d79aedb1d712109650f1af9976f" title="The current document&#39;s own page settings, if it has any.">Configuration::DocumentPageSettings()</a>.</p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1391"></a>
+ <h2><a class="anchor" id="autotoc_md1384"></a>
 Menu and button events</h2>
 
 </div>
@@ -2593,7 +2654,7 @@ Menu and button events</h2>
       </table>
 </div><div class="memdoc">
 <hr  />
- <h2><a class="anchor" id="autotoc_md1388"></a>
+ <h2><a class="anchor" id="autotoc_md1381"></a>
 Tips and help</h2>
 
 </div>
@@ -2838,7 +2899,7 @@ Tips and help</h2>
 
 <p>Updates the slider to show the right frame. </p>
 <hr  />
- <h2><a class="anchor" id="autotoc_md1392"></a>
+ <h2><a class="anchor" id="autotoc_md1385"></a>
 Plot Slider</h2>
 
 </div>

@@ -160,10 +160,15 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>HideWizardPane</b> ()
 void&#160;</td><td class="memItemRight" valign="bottom"><b>TogglePaneVisibility</b> (int id)</td></tr>
 <tr class="memdesc:a311755fe55465181b763f9df4d79b390"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hides or unhides the pane with the given ID. <br /></td></tr>
 <tr class="separator:a311755fe55465181b763f9df4d79b390"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afff839d14ed86af29c04ff1b8d44a1ae"><td class="memItemLeft" align="right" valign="top"><a id="afff839d14ed86af29c04ff1b8d44a1ae" name="afff839d14ed86af29c04ff1b8d44a1ae"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>AddToHistory</b> (const wxString &amp;cmd)</td></tr>
-<tr class="memdesc:afff839d14ed86af29c04ff1b8d44a1ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a command to the list of recently used maxima commands. <br /></td></tr>
-<tr class="separator:afff839d14ed86af29c04ff1b8d44a1ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a8611bc860439e1b7f1b17036b114e7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a3a8611bc860439e1b7f1b17036b114e7">AddToHistory</a> (const wxString &amp;cmd) override</td></tr>
+<tr class="memdesc:a3a8611bc860439e1b7f1b17036b114e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a command to the list of recently used maxima commands.  <br /></td></tr>
+<tr class="separator:a3a8611bc860439e1b7f1b17036b114e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a890d8ee6afcebcfe0dab283b173b0947"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a890d8ee6afcebcfe0dab283b173b0947">HistoryMaximaSessionStart</a> () override</td></tr>
+<tr class="memdesc:a890d8ee6afcebcfe0dab283b173b0947"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: a new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process started.  <br /></td></tr>
+<tr class="separator:a890d8ee6afcebcfe0dab283b173b0947"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a781c743f8c66a80215ffdbef49beeca2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a781c743f8c66a80215ffdbef49beeca2">HistorySavePlace</a> (const wxString &amp;directory) override</td></tr>
+<tr class="memdesc:a781c743f8c66a80215ffdbef49beeca2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: where the history is saved.  <br /></td></tr>
+<tr class="separator:a781c743f8c66a80215ffdbef49beeca2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a443595652b1f2953d0215c61404f5863"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a443595652b1f2953d0215c61404f5863">EvaluationQueueLength</a> (int length, int numberOfCommands=-1) override</td></tr>
 <tr class="memdesc:a443595652b1f2953d0215c61404f5863"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the user about the length of the evaluation queue.  <br /></td></tr>
 <tr class="separator:a443595652b1f2953d0215c61404f5863"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -578,6 +583,36 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The frame containing the menu and the sidebars. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a3a8611bc860439e1b7f1b17036b114e7" name="a3a8611bc860439e1b7f1b17036b114e7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a8611bc860439e1b7f1b17036b114e7">&#9670;&#160;</a></span>AddToHistory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::AddToHistory </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>cmd</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a command to the list of recently used maxima commands. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#ab18af679e74fb92d8244751a21444aef">SessionWindow</a>.</p>
+
+</div>
+</div>
 <a id="ae0a3d9953a61aa4f7872bddc05819c75" name="ae0a3d9953a61aa4f7872bddc05819c75"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae0a3d9953a61aa4f7872bddc05819c75">&#9670;&#160;</a></span>AddWatchedVariable()</h2>
 
@@ -770,6 +805,65 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 
 <p>Make the wizard pane at least as large as the wizard it shows. </p>
 <p>Its minimum height is what keeps a docked wizard's OK button visible; a floating wizard window is enlarged instead if it is too small. Doesn't call <a class="el" href="classwxMaximaFrame.html#a91211d6dffcde03034f085f1d64abbef" title="Updates the AUI manager and re-asserts the menu bar on GTK to prevent it from disappearing.">AuiManagerUpdate()</a> itself. </p><dl class="section return"><dt>Returns</dt><dd>true, if anything had to be changed. </dd></dl>
+
+</div>
+</div>
+<a id="a890d8ee6afcebcfe0dab283b173b0947" name="a890d8ee6afcebcfe0dab283b173b0947"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a890d8ee6afcebcfe0dab283b173b0947">&#9670;&#160;</a></span>HistoryMaximaSessionStart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::HistoryMaximaSessionStart </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: a new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process started. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#a9f55cd3a6988a2d7fcb8354ff3dc81d9">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a781c743f8c66a80215ffdbef49beeca2" name="a781c743f8c66a80215ffdbef49beeca2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a781c743f8c66a80215ffdbef49beeca2">&#9670;&#160;</a></span>HistorySavePlace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::HistorySavePlace </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>directory</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: where the history is saved. </p>
+
+<p>Implements <a class="el" href="classSessionWindow.html#a041ff2b41499de2d9cd19477cd2842d0">SessionWindow</a>.</p>
 
 </div>
 </div>
