@@ -30,6 +30,7 @@
 
 #include "StatusBar.h"
 #include <wx/string.h>
+#include <vector>
 
 /*! The window a WorksheetSession is shown in, as the session sees it
 
@@ -41,9 +42,10 @@
   session against a fake window.
 
   So far it covers what the session reports: Maxima's state, the evaluation
-  queue, the network activity and messages for the status bar. More is to
-  follow (step 4 of GH #2883); until then the helpers still reach the window
-  directly for the rest.
+  queue, the network activity and messages for the status bar; the
+  variables the user watches in the Variables sidebar; and the traffic the
+  XML inspector shows. More is to follow (step 4 of GH #2883); until then
+  the helpers still reach the window directly for the rest.
 
   wxMaximaFrame implements it.
 */
@@ -86,6 +88,42 @@ public:
     from there.
   */
   virtual void ResetMaximaCPUMeasurement() = 0;
+
+  /*! \name The variables the user watches (the Variables sidebar)
+
+    The session asks Maxima for their values after each command and hands
+    the answers over here. A window without a Variables sidebar watches
+    nothing.
+  */
+  //! @{
+  //! The watched variables, escaped as Maxima needs them, to ask for their values
+  virtual std::vector<wxString> WatchedVariableNames() = 0;
+  //! Forgets the values shown, e.g. because Maxima was restarted
+  virtual void ResetWatchedVariableValues() = 0;
+  //! Maxima answered that a watched variable has this value
+  virtual void WatchedVariableValue(const wxString &name, const wxString &value) = 0;
+  //! Maxima answered that a watched variable has no value
+  virtual void WatchedVariableUndefined(const wxString &name) = 0;
+  //! Adds a variable to the watched ones, e.g. on Maxima's request
+  virtual void AddWatchedVariable(const wxString &name) = 0;
+  //! Lays out the watched variables again once new values arrived
+  virtual void UpdateWatchedVariablesSize() = 0;
+  //! @}
+
+  /*! \name What the XML inspector shows
+
+    The XML inspector shows what was sent to Maxima and what came back.
+    It only collects what is sent while it is displayed, but always what
+    arrives, as before (the inspector itself decides what to keep).
+  */
+  //! @{
+  //! A command was sent to Maxima
+  virtual void XmlInspectorToMaxima(const wxString &text) = 0;
+  //! Something arrived from Maxima
+  virtual void XmlInspectorFromMaxima(const wxString &text) = 0;
+  //! A new evaluation started: clears what the inspector shows, if it is displayed
+  virtual void XmlInspectorClear() = 0;
+  //! @}
 };
 
 #endif // SESSIONWINDOW_H
