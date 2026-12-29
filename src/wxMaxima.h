@@ -376,6 +376,29 @@ protected:
   void OnMinimize(wxIconizeEvent &event);
   //! Is called on start and whenever the configuration changes
   void ConfigChanged() override;
+  /*! Applies settings that were just read from the config storage, in full
+
+    ReadConfig() only refreshes the Configuration's members. What else a
+    change of the user's settings involves -- the fonts the cells use, the
+    paper the page view and printing use, the toolbar, the menu shortcuts,
+    what Maxima is told (ConfigChanged()) -- happens here. It runs both in
+    the window whose configuration dialog changed the settings and in every
+    other window, once it notices the change (ReloadSettingsIfChanged()),
+    so that a setting is a preference of the user, the same in every open
+    worksheet, rather than one of the window it was made in.
+
+    \param pageSettingsBefore The paper in use before the settings were read
+  */
+  void ApplyReadSettings(const wxm::PageSettings &pageSettingsBefore);
+  /*! Reads and applies the user's settings if another window has changed them
+
+    Every window has its own Configuration; one that writes the settings
+    marks them changed in the config storage (Configuration::UpdateNeeded()).
+    Called on idle. Until 2026-12 this only read them, so a font, toolbar,
+    shortcut or plot setting changed in one window reached the others only
+    in part, or after a restart.
+  */
+  void ReloadSettingsIfChanged();
   //! Called when the "Scroll to last error" button is pressed.
   void OnJumpToError(wxCommandEvent &event);
   //! Sends a new char to the symbols sidebar

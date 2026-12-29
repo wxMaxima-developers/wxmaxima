@@ -1,5 +1,9 @@
 # Current development version
 
+- A change made in the configuration dialog now takes full effect in every
+  open wxMaxima window. The other windows used to pick up only part of it:
+  fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
+  where help is shown, ...) stayed as they were until a restart.
 - Closing the configuration dialog with "Cancel" stored some of what had
   been changed in it anyway: style changes, imported settings, or "reset
   to defaults". Closing it also reset the zoom new windows open with to

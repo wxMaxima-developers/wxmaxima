@@ -239,6 +239,31 @@ wxString ApplyAppearanceToApp(Configuration::Appearance appearance,
 #endif
 }
 
+void wxMaxima::ReloadSettingsIfChanged() {
+  if (!m_configuration.UpdateNeeded())
+    return;
+  wxLogMessage(_("The settings were changed in another window: applying them here, too."));
+  const wxm::PageSettings pageSettingsBefore = m_configuration.PageSettingsInUse();
+  m_configuration.ReadConfig();
+  ApplyReadSettings(pageSettingsBefore);
+  GetWorksheet()->UpdateControlsNeeded(true);
+}
+
+void wxMaxima::ApplyReadSettings(const wxm::PageSettings &pageSettingsBefore) {
+  if (m_configuration.PageSettingsInUse() != pageSettingsBefore)
+    GetWorksheet()->PageSettingsChanged();
+  m_configuration.FontChanged();
+  if (GetWorksheet()->GetTree())
+    GetWorksheet()->GetTree()->FontsChangedList();
+  ConfigChanged();
+  // The order of the toolbar's sections, or which are shown, may have
+  // changed in the "Toolbar" tab.
+  if (GetWorksheet()->m_mainToolBar)
+    GetWorksheet()->m_mainToolBar->AddTools();
+  GetWorksheet()->RequestRecalculation();
+  GetWorksheet()->RequestRedraw();
+}
+
 void wxMaxima::ConfigChanged() {
 
   ApplyAppearanceToApp(GetConfiguration().GetAppearance());
@@ -2260,12 +2285,7 @@ void wxMaxima::OnIdle(wxIdleEvent &event) {
     event.RequestMore();
     return;
   }
-  if(m_configuration.UpdateNeeded())
-    {
-      m_configuration.ReadConfig();
-      GetWorksheet()->RequestRedraw();
-      GetWorksheet()->UpdateControlsNeeded(true);
-    }
+  ReloadSettingsIfChanged();
 
   // Tell our maxima interface if it needs to send events to the XML inspector
   if(m_session->m_client)
