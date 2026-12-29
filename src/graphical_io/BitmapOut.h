@@ -88,9 +88,15 @@ public:
 
   /*! Exports this bitmap to a file
 
+    \param file  The file; its extension picks the format.
+    \param width If > 0, the width in pixels the file gets: the bitmap is
+                 resampled to it, keeping its aspect ratio. For a bitmap
+                 rendered at nearly that width already, as
+                 wxoutputtofile(..., width=...) does, so that text doesn't
+                 blur.
     \return The size of the bitmap in millimeters. Sizes <0 indicate that the export has failed.
   */
-  wxSize ToFile(const wxString &file);
+  wxSize ToFile(const wxString &file, int width = 0);
 
   //! Returns the bitmap representation of the list of cells that was passed to SetData()
   wxBitmap GetBitmap() const { return m_bmp; }

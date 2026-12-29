@@ -41,7 +41,7 @@ Svgout::Svgout(const Configuration * const *configuration, const wxString &filen
   : m_cmn(configuration, filename, 500,
           scale), // Note: old SVGout code had this also at 500
     m_recalculationDc(m_cmn.GetTempFilename(), 700 * scale, 50000 * scale,
-                      20 * scale),
+                      resolutionPerScale * scale),
     m_CWD(wxGetCwd()) {
 
   wxString path = wxFileName(filename).GetPath();
@@ -84,10 +84,10 @@ bool Svgout::Layout() {
   // that the label is computed inside the guard too, so it cannot become an
   // unused variable there.
   const wxString text = OutCommon::AccessibleText(m_tree.get());
-  wxSVGFileDC dc(m_cmn.GetFilename(), size.x, size.y, 20 * m_cmn.GetScale(),
+  wxSVGFileDC dc(m_cmn.GetFilename(), size.x, size.y, resolutionPerScale * m_cmn.GetScale(),
                  text);
 #else
-  wxSVGFileDC dc(m_cmn.GetFilename(), size.x, size.y, 20 * m_cmn.GetScale());
+  wxSVGFileDC dc(m_cmn.GetFilename(), size.x, size.y, resolutionPerScale * m_cmn.GetScale());
 #endif
   m_cmn.SetRecalculationContext(&dc);
   dc.SetBitmapHandler(new wxSVGBitmapEmbedHandler());

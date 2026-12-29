@@ -4909,7 +4909,7 @@ int Worksheet::ExportSelectionOutputToDir(const wxString &dir, bool svg) {
 
 WorksheetExport::OutputFileResult
 Worksheet::ExportOutputToFile(GroupCell *group, const wxString &file,
-                              double scale, bool labels) {
+                              double scale, bool labels, int width) {
   if ((group == nullptr) || !GetTree() || !GetTree()->Contains(group))
     return WorksheetExport::OutputFileResult::noOutput;
   if (scale <= 0) {
@@ -4929,7 +4929,7 @@ Worksheet::ExportOutputToFile(GroupCell *group, const wxString &file,
   m_configuration->ClipToDrawRegion(false);
   const auto result =
     WorksheetExport::OutputToFile(group, file, scale, &m_configuration,
-                                  labels);
+                                  labels, width);
   m_configuration->ClipToDrawRegion(true);
   RequestRecalculation();
   return result;

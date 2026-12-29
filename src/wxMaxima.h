@@ -480,9 +480,11 @@ protected:
                     format (see WorksheetExport::OutputFileFormatFor()).
     \param scale    The scale of a bitmap or SVG, 0 for the default.
     \param labels   Whether the output's labels are written, too.
+    \param width    If > 0, the width in pixels of a bitmap or SVG, in place
+                    of scale.
   */
   void ExportCellOutputToFile(const wxString &filename, double scale,
-                              bool labels = true);
+                              bool labels = true, int width = 0);
 #ifdef __WXMSW__
   //! Register wxMaxima's own path as the .wxmx diff tool for TortoiseSVN/Git.
   void RegisterWxmxDiffTool();

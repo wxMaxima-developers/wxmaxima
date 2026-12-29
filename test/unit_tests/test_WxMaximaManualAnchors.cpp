@@ -91,6 +91,30 @@ SCENARIO("Every manual has an anchor for every keyword") {
   }
 }
 
+SCENARIO("Every anchor the English manual has is a keyword") {
+  // An anchor that isn't in Keywords() is useless: the context menu offers
+  // "Help on" only for keywords, so wxworksheettopdf, documented with an
+  // anchor of its own, never got that entry.
+  const wxString contents = ReadFile(wxS(WXM_SOURCE_DIR) wxS("/info/wxmaxima.md"));
+  REQUIRE_FALSE(contents.IsEmpty());
+  const auto &keywords = WxMaximaManualAnchors::Keywords();
+  const wxString start = wxS("<div id=\"");
+  const wxString end = wxS("\"></div>");
+  size_t anchors = 0;
+  for (size_t pos = contents.find(start); pos != wxString::npos;
+       pos = contents.find(start, pos + 1)) {
+    const size_t idStart = pos + start.length();
+    const size_t idEnd = contents.find(end, idStart);
+    if (idEnd == wxString::npos)
+      continue;
+    const wxString anchor = contents.SubString(idStart, idEnd - 1);
+    anchors++;
+    INFO("anchor: " << anchor.utf8_string());
+    CHECK(std::find(keywords.begin(), keywords.end(), anchor) != keywords.end());
+  }
+  REQUIRE(anchors >= keywords.size());
+}
+
 SCENARIO("The English HTML manual shipped for builds without pandoc has every anchor") {
   const wxString html = ReadFile(wxS(WXM_SOURCE_DIR) wxS("/info/wxmaxima.html"));
   REQUIRE_FALSE(html.IsEmpty());

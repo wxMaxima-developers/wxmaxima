@@ -1216,7 +1216,7 @@ WorksheetExport::OutputFileResult
 WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
                               double scale,
                               Configuration *const *configuration,
-                              bool labels) {
+                              bool labels, int width) {
   const OutputFileFormat format = OutputFileFormatFor(file);
   if (format == OutputFileFormat::unknown)
     return OutputFileResult::unknownFormat;
@@ -1241,14 +1241,34 @@ WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
   // Configuration, and all four in one stack frame came to ~50 kB, more than
   // PREfast allows (C6262).
   bool ok = false;
+  // A width is reached by choosing the scale: rendering at that scale lays
+  // the output out again for it (bigger fonts, not a blown-up picture).
+  // Text doesn't grow exactly in proportion to the scale (hinting, glyph
+  // advances rounded to whole pixels), so the scale is corrected once more
+  // after a first try; a bitmap is then resampled by the last few pixels.
+  // (An SVG is handled differently, see below.)
+  const auto scaleForWidth = [width](double renderedScale, int renderedWidth) {
+    if (renderedWidth <= 0)
+      return renderedScale;
+    return renderedScale * width / renderedWidth;
+  };
   switch (format) {
   case OutputFileFormat::png:
   case OutputFileFormat::jpeg:
   case OutputFileFormat::bmp:
   case OutputFileFormat::xpm: {
+    if (width > 0) {
+      for (int attempt = 0; attempt < 2; ++attempt) {
+        const auto trial = std::make_unique<BitmapOut>(
+          configuration, CopyOutput(output, labels), scale);
+        if (!trial->IsOk())
+          break;
+        scale = scaleForWidth(scale, trial->GetBitmap().GetWidth());
+      }
+    }
     auto bitmap =
       std::make_unique<BitmapOut>(configuration, std::move(cells), scale);
-    ok = (bitmap->ToFile(file) != wxDefaultSize);
+    ok = bitmap->IsOk() && (bitmap->ToFile(file, width) != wxDefaultSize);
     break;
   }
   case OutputFileFormat::svg: {
@@ -1256,6 +1276,17 @@ WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
     // mustn't be mistaken for the new one.
     if (wxFileExists(file))
       wxRemoveFile(file);
+    if (width > 0) {
+      // An SVG's width is the one it declares: the layout, and with it the
+      // viewBox, is the same at every scale, so one try gives the scale.
+      const auto trial = std::make_unique<Svgout>(
+        configuration, CopyOutput(output, labels), file, scale);
+      if (trial->IsOk() && (trial->GetViewBoxSize().GetWidth() > 0))
+        scale = Svgout::ScaleForDisplayWidth(
+          trial->GetViewBoxSize().GetWidth(), width);
+      if (wxFileExists(file))
+        wxRemoveFile(file);
+    }
     const auto svg =
       std::make_unique<Svgout>(configuration, std::move(cells), file, scale);
     ok = svg->IsOk() && wxFileExists(file);

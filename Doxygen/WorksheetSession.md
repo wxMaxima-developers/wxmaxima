@@ -197,9 +197,20 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   ask `wxMaximaFrame::CurrentSession()` when the command arrives, and the
   Interrupt menu entry is enabled by that session's Maxima. Today
   `CurrentSession()` is `Session()`; with tabs it becomes the one in front.
-  Still open: `m_menuCommands` and `m_fileIO` were constructed with one
-  session and use it for every command, and the toolbar's busy state follows
-  the session that reports its status, not the one in front.
+  `m_menuCommands` and `m_fileIO` no longer hold a session either: their
+  `Session()` asks `CurrentSession()` on every use. Still open: the toolbar's
+  busy state follows the session that reports its status, not the one in
+  front; and a file being opened has to stay with the session it was opened
+  for even if the user switches worksheets while it loads.
+- **Step 4, the worksheet.** The session holds a pointer to the worksheet it
+  runs (`GetWorksheet()`, set by the frame right after creating the worksheet
+  and cleared before destroying it). The helpers -- process manager,
+  evaluator, response reader, output appender -- use it instead of asking the
+  window, which was about 240 of their uses of the window. The window still
+  creates, lays out and destroys the worksheet. Next in step 4: what the
+  helpers still take from the window (the status bar, the busy state, the
+  configuration, the variables sidebar, the prompt texts), behind a narrow
+  interface.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

@@ -292,11 +292,15 @@ OutputFileResult TextOutputToFile(Cell *output, const wxString &file,
   \param scale  The scale of a bitmap or SVG; ignored for EMF and PDF.
   \param labels Whether the output's labels are written, too
                 (see CopyOutput()).
+  \param width  If > 0, the width in pixels of a bitmap or SVG, in place of
+                scale: a bitmap gets exactly this width, an SVG about it
+                (text doesn't scale linearly, and an SVG can't be resampled).
+                Ignored for EMF and PDF, like scale.
 */
 OutputFileResult OutputToFile(GroupCell *group, const wxString &file,
                               double scale,
                               Configuration *const *configuration,
-                              bool labels = true);
+                              bool labels = true, int width = 0);
 } // namespace WorksheetExport
 
 #endif // WORKSHEETEXPORT_H

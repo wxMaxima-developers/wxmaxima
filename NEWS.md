@@ -7,8 +7,9 @@
   (on Windows) or PDF, chosen by the file's extension, with an optional
   `scale`. What Maxima can't do on its own: making a picture of its
   results for a paper or a presentation from within the worksheet.
-  `showlabels=false` leaves out the `(%o1)` labels. It also writes the
-  other formats the "Copy as" menu offers: LaTeX (`.tex`), Typst (`.typ`),
+  `showlabels=false` leaves out the `(%o1)` labels, and `width=800`
+  makes a bitmap or SVG that many pixels wide. It also writes the other
+  formats the "Copy as" menu offers: LaTeX (`.tex`), Typst (`.typ`),
   plain text (`.txt`), Octave/Matlab (`.m`), a matrix as CSV (`.csv`),
   MathML (`.mml`), RTF (`.rtf`), HTML (`.html`) and an animation as GIF
   (`.gif`).
@@ -17,6 +18,8 @@
   Maxima from inside a LaTeX document.
 - A build with unit tests compiles wxMaxima's sources once instead of
   twice: the program and the tests now link the same objects.
+- The right-click menu offers "Help on" for `wxworksheettopdf()` and
+  `wxplot_usesvg`, too.
 - New commands `wxcolor(expr, color)` and `wxremcolor(expr)`: like `box()`
   and `rembox()`, but `wxcolor()` draws an expression in a colour instead of
   framing it, and `wxremcolor()` takes the colours off again.

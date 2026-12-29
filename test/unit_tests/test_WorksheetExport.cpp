@@ -1404,6 +1404,37 @@ SCENARIO("wxoutputtofile() writes a cell's output into a file") {
     }
   }
 
+  WHEN("a bitmap is written with a width in pixels") {
+    const wxString path = dir + wxS("/width.png");
+    wxRemoveFile(path);
+    for (const int width : {150, 300, 1234}) {
+      INFO("width: " << width);
+      REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0, true, width) ==
+              OutputFileResult::ok);
+      wxImage img(path);
+      REQUIRE(img.IsOk());
+      // Exactly: the file is for a page or a web page that asked for it
+      REQUIRE(img.GetWidth() == width);
+    }
+  }
+
+  WHEN("an SVG is written with a width in pixels") {
+    const wxString path = dir + wxS("/width.svg");
+    REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0, true, 600) ==
+            OutputFileResult::ok);
+    // The width a browser shows an SVG at is its width attribute, which
+    // wxSVGFileDC writes in centimetres: width="15.88cm"
+    const wxString svg = ReadTextFile(path);
+    const int start = svg.Find(wxS(" width=\""));
+    REQUIRE(start != wxNOT_FOUND);
+    double cm = 0;
+    REQUIRE(svg.Mid(start + 8).BeforeFirst(wxS('c')).ToCDouble(&cm));
+    THEN("it is shown that many CSS pixels (96 per inch) wide") {
+      // Up to the rounding of the centimetres to two places
+      REQUIRE(cm / 2.54 * 96 == Approx(600).margin(1));
+    }
+  }
+
   WHEN("the extension names no format wxMaxima can write") {
     const wxString path = dir + wxS("/out.docx");
     wxRemoveFile(path);

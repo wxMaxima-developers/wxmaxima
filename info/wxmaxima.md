@@ -704,6 +704,12 @@ Without it, bitmaps get the bitmap scale set in the Export tab of the configurat
 wxoutputtofile("integral.svg", showlabels=false)$
 ```
 
+`width` gives the width in pixels instead of a scale, which is easier when a web page or a document has room for a picture of a particular size. The height follows from the output. A bitmap is laid out for the size and then resampled by the last few pixels, so that it is exactly that wide; an SVG declares that width (at 96 pixels per inch, as web browsers count them) and stays scalable. EMF and PDF files ignore `width` and `scale`: a PDF is as big as the output on paper.
+
+```maxima
+wxoutputtofile("integral.png", width=800)$
+```
+
 The other formats the **Copy as** entries of the right-click menu offer can be written, too, as what that entry would copy:
 
 - `.tex`: LaTeX, each result an equation of its own between `\[` and `\]`, ready for `\input{}`;
@@ -1091,6 +1097,7 @@ These files are in the Maxima user directory (usually `%USERPROFILE%/maxima` in 
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` tells _Maxima_ if it should convert variable names that contain an underscore (`R_150` or the like) into subscripted variables. See `wxdeclare_subscript` for details which variable names are automatically converted.
 - `wxfilename`: This variable contains the name of the file currently opened in _wxMaxima_.

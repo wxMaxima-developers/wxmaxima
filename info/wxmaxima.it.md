@@ -1672,6 +1672,7 @@ si può ricavare con il comando: `maxima_userdir;`
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` indica a _Maxima_ se convertire in variabili con pedice i
   nomi di variabile che contengono un trattino basso (`R_150` e

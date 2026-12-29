@@ -5,6 +5,7 @@ integrate(1/(1+x^3), x);
 wxoutputtofile("outputtofile_out.svg")$
 wxoutputtofile("outputtofile_out.png", scale=2)$
 wxoutputtofile("outputtofile_nolabels.svg", showlabels=false)$
+wxoutputtofile("outputtofile_width.png", width=321)$
 wxoutputtofile("outputtofile_out.tex", showlabels=false)$
 /* [wxMaxima: input   end   ] */
 /* [wxMaxima: input   start ] */

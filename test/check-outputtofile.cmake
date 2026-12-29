@@ -18,10 +18,11 @@ set(svg "${WORKDIR}/outputtofile_out.svg")
 set(png "${WORKDIR}/outputtofile_out.png")
 set(pdf "${WORKDIR}/outputtofile_plot.pdf")
 set(nolabels "${WORKDIR}/outputtofile_nolabels.svg")
+set(widthpng "${WORKDIR}/outputtofile_width.png")
 set(tex "${WORKDIR}/outputtofile_out.tex")
 set(csv "${WORKDIR}/outputtofile_matrix.csv")
 set(gif "${WORKDIR}/outputtofile_anim.gif")
-file(REMOVE "${svg}" "${png}" "${pdf}" "${nolabels}" "${tex}" "${csv}" "${gif}")
+file(REMOVE "${svg}" "${png}" "${pdf}" "${nolabels}" "${widthpng}" "${tex}" "${csv}" "${gif}")
 execute_process(
   COMMAND "${WXMAXIMA}" --batch --exit-on-error outputtofile.wxm
   WORKING_DIRECTORY "${WORKDIR}"
@@ -32,7 +33,7 @@ if(NOT result EQUAL 0)
   message(FATAL_ERROR "The batch run failed (${result}):\n${output}")
 endif()
 
-foreach(f "${svg}" "${png}" "${nolabels}" "${tex}" "${csv}" "${gif}")
+foreach(f "${svg}" "${png}" "${nolabels}" "${widthpng}" "${tex}" "${csv}" "${gif}")
   if(NOT EXISTS "${f}")
     message(FATAL_ERROR "wxoutputtofile() wrote no ${f}:\n${output}")
   endif()
@@ -84,6 +85,14 @@ if(PDF)
   endif()
 endif()
 message(STATUS "wxoutputtofile() wrote the cells' output")
+
+# width=321: a PNG's width is the big-endian number at bytes 16-19 (IHDR).
+# A width wxMaxima didn't understand would be ignored with a warning, so
+# this also checks that Maxima hands the option over as written.
+file(READ "${widthpng}" pngwidth OFFSET 16 LIMIT 4 HEX)
+if(NOT pngwidth STREQUAL "00000141") # 321
+  message(FATAL_ERROR "outputtofile_width.png is 0x${pngwidth} pixels wide, not 321")
+endif()
 
 # The formats of the "Copy as" menu that aren't pictures
 file(READ "${tex}" textex)
