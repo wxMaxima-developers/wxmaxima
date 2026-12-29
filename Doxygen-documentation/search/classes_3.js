@@ -70,7 +70,9 @@ var searchData=
   ['csvexportwiz_67',['CsvExportWiz',['../classCsvExportWiz.html',1,'']]],
   ['csvimportwiz_68',['CsvImportWiz',['../classCsvImportWiz.html',1,'']]],
   ['currenttarget_69',['CurrentTarget',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
-  ['currenttarget_3c_20std_3a_3aunique_5fptr_3c_20groupcell_20_3e_20_3e_70',['CurrentTarget&lt; std::unique_ptr&lt; GroupCell &gt; &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
-  ['currenttarget_3c_20worksheet_20_3e_71',['CurrentTarget&lt; Worksheet &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
-  ['currenttarget_3c_20wxwindow_20_3e_72',['CurrentTarget&lt; wxWindow &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]]
+  ['currenttarget_3c_20configuration_20_3e_70',['CurrentTarget&lt; Configuration &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20maximamanual_20_3e_71',['CurrentTarget&lt; MaximaManual &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20std_3a_3aunique_5fptr_3c_20groupcell_20_3e_20_3e_72',['CurrentTarget&lt; std::unique_ptr&lt; GroupCell &gt; &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20worksheet_20_3e_73',['CurrentTarget&lt; Worksheet &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]],
+  ['currenttarget_3c_20wxwindow_20_3e_74',['CurrentTarget&lt; wxWindow &gt;',['../classwxm_1_1CurrentTarget.html',1,'wxm']]]
 ];
