@@ -155,6 +155,35 @@ public:
     speck in the tray because the "idle" one in that family is a very
     subtle, mostly-transparent glyph.
   */
+  /*! Whether a worksheet's tab shows its Maxima's status icon (GH #2883)
+
+    Only while Maxima is busy, waits for the user, or is in a state the user
+    should know about: an idle tab stays unmarked, so the marks stand out.
+    Starting up and "will start once something is evaluated" don't count as
+    busy.
+  */
+  static bool StatusMarksTab(MaximaStatus status) {
+    switch (status) {
+    case wait_for_start:
+    case waiting:
+    case waitingForAuth:
+    case disconnected:
+      return false;
+    case process_wont_start:
+    case sending:
+    case waitingForPrompt:
+    case calculating:
+    case parsing:
+    case transferring:
+    case userinput:
+    case maximaerror:
+    case debugging:
+    case lispmode:
+      return true;
+    }
+    return false;
+  }
+
   wxBitmap GetTrayIconBitmap(MaximaStatus status) const {
     switch (status) {
     case wait_for_start:

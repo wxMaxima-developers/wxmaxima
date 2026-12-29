@@ -57,6 +57,9 @@ void SessionWindowProxy::ShowInFront() {
 }
 
 void SessionWindowProxy::StatusMaximaBusy(StatusBar::MaximaStatus status) {
+  // Every tab shows whether its Maxima is busy, not only the one in front
+  if (!m_statusKnown || (status != m_status))
+    m_frame.SetTabStatus(m_session, status);
   m_statusKnown = true;
   m_status = status;
   if (InFront()) {Act([&] {Window().StatusMaximaBusy(status);});}

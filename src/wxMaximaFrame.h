@@ -458,6 +458,14 @@ public:
   };
   //! The number of worksheets (tabs) this window holds
   std::size_t SessionCount() const {return m_tabs.size();}
+  /*! Marks a session's tab with its Maxima's status icon, or unmarks it
+
+    Called for every tab, the one in front included, whenever its Maxima's
+    status changes; StatusBar::StatusMarksTab() decides which statuses
+    show. The status bar only shows the tab in front, so this is what tells
+    that a background tab is calculating or waits for an answer.
+  */
+  void SetTabStatus(const WorksheetSession &session, StatusBar::MaximaStatus status);
   //! Is this the session of the worksheet the user is looking at?
   bool IsFrontSession(const WorksheetSession &session) const
     {return &session == m_frontSession;}
@@ -642,6 +650,8 @@ protected:
   WorksheetSession *m_frontSession = m_session;
   //! The notebook holding the worksheets, one per tab
   wxAuiNotebook *m_notebook = nullptr;
+  //! SetTabStatus()'s icons, shrunk to the tab's text height, by status
+  std::map<int, wxBitmap> m_tabStatusIcons;
   //! The history pane
   History * const m_history = nullptr;
 private:
