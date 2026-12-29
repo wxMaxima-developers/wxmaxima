@@ -84,6 +84,7 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_history(new History(this, -1, &m_configuration)),
   m_recentDocuments(wxS("document")),
   m_recentPackages(wxS("packages")) {
+  m_session->SetWorksheet(m_worksheet);
   wxm::startup::Mark(wxS("frame, worksheet and history constructed"));
   SetupMenu();
   wxm::startup::Mark(wxS("menus built"));
@@ -831,6 +832,7 @@ wxMaximaFrame::~wxMaximaFrame() {
     GetWorksheet()->m_findPane = nullptr;
   }
   m_manager.DetachPane(m_worksheet);
+  m_session->SetWorksheet(nullptr);
   m_worksheet->Destroy();
 }
 #include <wx/taskbarbutton.h>

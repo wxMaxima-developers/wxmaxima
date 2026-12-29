@@ -36,6 +36,7 @@
 #include <wx/windowid.h>
 
 class Maxima;
+class Worksheet;
 class MaximaInterruptChannel;
 class MaximaProcessManager;
 class MaximaEvaluator;
@@ -93,6 +94,17 @@ public:
   */
   void DestroyHelpers();
 
+  /*! The worksheet this session runs
+
+    The window creates and lays out the worksheet (it is one of its child
+    windows); the session only uses it. The helpers reach it here, rather
+    than through the window, so that each finds its own worksheet once a
+    window holds several (GH #2883). nullptr once the window has destroyed it.
+  */
+  Worksheet *GetWorksheet() const {return m_worksheet;}
+  //! Tells the session which worksheet it runs. Called by the window.
+  void SetWorksheet(Worksheet *worksheet) {m_worksheet = worksheet;}
+
 private:
   friend class wxMaxima;
   friend class wxMaximaFrame;
@@ -102,6 +114,9 @@ private:
   friend class MaximaCommandMenus;
   friend class MaximaOutputAppender;
   friend class MaximaFileIO;
+
+  //! See GetWorksheet()
+  Worksheet *m_worksheet = nullptr;
 
   /*! \name The Maxima process and its connection
 

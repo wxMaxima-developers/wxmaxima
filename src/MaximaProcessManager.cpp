@@ -184,8 +184,8 @@ void MaximaProcessManager::OnMaximaConnect() {
   }
 
   m_wxMaxima.m_statusBar->NetworkStatus(StatusBar::idle);
-  if(m_wxMaxima.GetWorksheet())
-    m_wxMaxima.GetWorksheet()->QuestionAnswered();
+  if(m_session.GetWorksheet())
+    m_session.GetWorksheet()->QuestionAnswered();
 
   m_session.m_client = std::make_unique<Maxima>(m_session.m_server->Accept(false), &m_wxMaxima.m_configuration);
   if (m_session.m_client->IsConnected()) {
@@ -266,8 +266,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
   wxString dirname;
   {
     wxString filename;
-    if(m_wxMaxima.GetWorksheet())
-      filename = m_wxMaxima.GetWorksheet()->GetCurrentFile();
+    if(m_session.GetWorksheet())
+      filename = m_session.GetWorksheet()->GetCurrentFile();
     // At startup the worksheet doesn't have a file yet -- but if wxMaxima was
     // asked to open one we already know which directory Maxima will have to
     // run in, and starting it there right away is what makes opening that
@@ -430,8 +430,8 @@ bool MaximaProcessManager::StartMaxima(bool force) {
                      "config dialogue."));
       return false;
     }
-    if(m_wxMaxima.GetWorksheet())
-      m_wxMaxima.GetWorksheet()->GetErrorList().Clear();
+    if(m_session.GetWorksheet())
+      m_session.GetWorksheet()->GetErrorList().Clear();
 
     // Initialize the performance counter.
     m_wxMaxima.GetMaximaCPUPercentage();
@@ -454,7 +454,7 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   }
   m_session.m_discardAllData = true;
   m_session.m_closing = true;
-  if(m_wxMaxima.GetWorksheet() && (m_wxMaxima.m_variablesPane))
+  if(m_session.GetWorksheet() && (m_wxMaxima.m_variablesPane))
     {
       m_wxMaxima.m_variablesPane->ResetValues();
       m_session.m_varNamesToQuery = m_wxMaxima.m_variablesPane->GetEscapedVarnames();
@@ -464,10 +464,10 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   m_session.m_hasEvaluatedCells = false;
   m_session.m_maximaError = false;
 
-  if(m_wxMaxima.GetWorksheet())
+  if(m_session.GetWorksheet())
     {
-      m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
-      m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
+      m_session.GetWorksheet()->SetWorkingGroup(nullptr);
+      m_session.GetWorksheet()->GetEvaluationQueue().Clear();
     }
   m_wxMaxima.EvaluationQueueLength(0);
 
@@ -664,9 +664,9 @@ void MaximaProcessManager::OnMaximaClose(){
     // KillMaxima() resets the working group, but it only runs above if the
     // process still exists, and in StartMaxima() only if Maxima is restarted:
     // otherwise the cell went on looking as if Maxima were evaluating it.
-    if(m_wxMaxima.GetWorksheet()) {
-      m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Clear();
-      m_wxMaxima.GetWorksheet()->SetWorkingGroup(nullptr);
+    if(m_session.GetWorksheet()) {
+      m_session.GetWorksheet()->GetEvaluationQueue().Clear();
+      m_session.GetWorksheet()->SetWorkingGroup(nullptr);
     }
   }
   // We did close Maxima on purpose (m_session.m_closing==true) - do not restart it.
@@ -769,7 +769,7 @@ void MaximaProcessManager::ProcessItems() {
       case Maxima::XML_ASCIIMATH:
       case Maxima::STRING_FOR_XMLINSPECTOR:
         if (!outputBatch)
-          outputBatch = std::make_unique<Worksheet::OutputBatch>(m_wxMaxima.GetWorksheet());
+          outputBatch = std::make_unique<Worksheet::OutputBatch>(m_session.GetWorksheet());
         break;
       default:
         // A prompt, a question, a variable update, ...: whatever handling
@@ -1065,8 +1065,8 @@ bool SetInterruptBitInSharedMemory(long pid, wxString &name) {
 #endif
 
 void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
-  if(m_wxMaxima.GetWorksheet())
-    m_wxMaxima.GetWorksheet()->CloseAutoCompletePopup();
+  if(m_session.GetWorksheet())
+    m_session.GetWorksheet()->CloseAutoCompletePopup();
 
   if (m_session.m_pid < 0) {
     m_wxMaxima.m_MenuBar->EnableItem(EventIDs::menu_interrupt_id, false);
@@ -1078,8 +1078,8 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
   // waiting in the socket (GH #2594). Displaying all of that would make the
   // interrupt seem to take minutes. So that output is skipped, up to
   // Maxima's next prompt, and the user told how much was.
-  const bool evaluating = m_wxMaxima.GetWorksheet() &&
-    !m_wxMaxima.GetWorksheet()->GetEvaluationQueue().Empty();
+  const bool evaluating = m_session.GetWorksheet() &&
+    !m_session.GetWorksheet()->GetEvaluationQueue().Empty();
   const auto interruptSent = [this, evaluating]() {
     if (evaluating)
       m_skipOutputUntilPrompt = true;

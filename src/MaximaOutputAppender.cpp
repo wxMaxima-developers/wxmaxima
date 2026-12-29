@@ -39,25 +39,25 @@
 
 void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type,
                                          const wxString &userLabel) {
-  if(!m_wxMaxima.GetWorksheet())
+  if(!m_session.GetWorksheet())
     return;
 
   // If we want to append an error message to the worksheet and there is no cell
   // that can contain it we need to create such a cell.
-  if (m_wxMaxima.GetWorksheet()->GetTree() == nullptr)
-    m_wxMaxima.GetWorksheet()->InsertGroupCells(
+  if (m_session.GetWorksheet()->GetTree() == nullptr)
+    m_session.GetWorksheet()->InsertGroupCells(
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
   m_session.m_dispReadOut = false;
-  GroupCell *tmp = m_wxMaxima.GetWorksheet()->GetWorkingGroup(true);
+  GroupCell *tmp = m_session.GetWorksheet()->GetWorkingGroup(true);
 
   if (tmp == nullptr) {
-    if (m_wxMaxima.GetWorksheet()->GetActiveCell())
-      tmp = m_wxMaxima.GetWorksheet()->GetActiveCell()->GetGroup();
+    if (m_session.GetWorksheet()->GetActiveCell())
+      tmp = m_session.GetWorksheet()->GetActiveCell()->GetGroup();
   }
   if(tmp != nullptr)
     {
       m_session.m_parser->SetUserLabel(userLabel);
-      m_session.m_parser->SetGroup(m_wxMaxima.GetWorksheet()->GetInsertGroup());
+      m_session.m_parser->SetGroup(m_session.GetWorksheet()->GetInsertGroup());
       std::unique_ptr<Cell> cell(m_session.m_parser->ParseLine(xml, type));
       m_session.m_parser->SetGroup(nullptr);
       if (!cell)
@@ -74,7 +74,7 @@ void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type
       // || cell->BreakLineHere()` was constant true (DefaultOpt contains
       // NewLine) - and only that short-circuit kept the read of `cell` next to
       // std::move(cell) from being evaluation-order UB.
-      m_wxMaxima.GetWorksheet()->InsertLine(std::move(cell), true);
+      m_session.GetWorksheet()->InsertLine(std::move(cell), true);
     }
 }
 
@@ -88,14 +88,14 @@ void MaximaOutputAppender::ConsoleAppend(const wxXmlDocument& xml, CellType type
  */
 TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
                                               AppendOpt opts) {
-  if(!m_wxMaxima.GetWorksheet())
+  if(!m_session.GetWorksheet())
     return nullptr;
 
   TextCell *lastLine = nullptr;
   // If we want to append an error message to the worksheet and there is no cell
   // that can contain it we need to create such a cell.
-  if (m_wxMaxima.GetWorksheet()->GetTree() == nullptr)
-    m_wxMaxima.GetWorksheet()->InsertGroupCells(
+  if (m_session.GetWorksheet()->GetTree() == nullptr)
+    m_session.GetWorksheet()->InsertGroupCells(
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
 
   m_session.m_dispReadOut = false;
@@ -152,15 +152,15 @@ TextCell *MaximaOutputAppender::ConsoleAppend(wxString s, CellType type,
                     AppendOpt(AppendOpt::NewLine | AppendOpt::BigSkip));
   } else if (type == MC_TYPE_ERROR) {
     lastLine = DoRawConsoleAppend(std::move(s), MC_TYPE_ERROR, opts);
-    GroupCell *tmp = m_wxMaxima.GetWorksheet()->GetWorkingGroup(true);
+    GroupCell *tmp = m_session.GetWorksheet()->GetWorkingGroup(true);
 
     if (tmp == nullptr) {
-      if (m_wxMaxima.GetWorksheet()->GetActiveCell())
-        tmp = m_wxMaxima.GetWorksheet()->GetActiveCell()->GetGroup();
+      if (m_session.GetWorksheet()->GetActiveCell())
+        tmp = m_session.GetWorksheet()->GetActiveCell()->GetGroup();
     }
 
     if (tmp != nullptr) {
-      m_wxMaxima.GetWorksheet()->GetErrorList().Add(tmp);
+      m_session.GetWorksheet()->GetErrorList().Add(tmp);
       tmp->GetEditable()->SetErrorIndex(m_session.m_commandIndex - 1);
       m_session.m_evaluator->MarkErrorStatement(tmp);
     }
@@ -182,13 +182,13 @@ void MaximaOutputAppender::DoConsoleAppend(wxString s, CellType type, AppendOpt 
   if (s.IsEmpty())
     return;
 
-  if(!m_wxMaxima.GetWorksheet())
+  if(!m_session.GetWorksheet())
     return;
 
   s.Replace(wxS("\n"), wxS(" "), true);
 
   m_session.m_parser->SetUserLabel(userLabel);
-  m_session.m_parser->SetGroup(m_wxMaxima.GetWorksheet()->GetInsertGroup());
+  m_session.m_parser->SetGroup(m_session.GetWorksheet()->GetInsertGroup());
   std::unique_ptr<Cell> cell(m_session.m_parser->ParseLine(std::move(s), type));
   m_session.m_parser->SetGroup(nullptr);
 
@@ -207,14 +207,14 @@ void MaximaOutputAppender::DoConsoleAppend(wxString s, CellType type, AppendOpt 
     {
       textCell->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
       bool breakLine = cell->BreakLineHere();
-      m_wxMaxima.GetWorksheet()->InsertLine(std::move(cell),
+      m_session.GetWorksheet()->InsertLine(std::move(cell),
                                  (opts & AppendOpt::NewLine) || breakLine);
     }
 }
 
 TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
                                                    AppendOpt opts) {
-  if(!m_wxMaxima.GetWorksheet())
+  if(!m_session.GetWorksheet())
     return nullptr;
 
   if (s.IsEmpty())
@@ -228,19 +228,19 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
   TextCell *cell = nullptr;
   // If we want to append an error message to the worksheet and there is no cell
   // that can contain it we need to create such a cell.
-  if (m_wxMaxima.GetWorksheet()->GetTree() == nullptr)
-    m_wxMaxima.GetWorksheet()->InsertGroupCells(
+  if (m_session.GetWorksheet()->GetTree() == nullptr)
+    m_session.GetWorksheet()->InsertGroupCells(
                                   std::make_unique<GroupCell>(&m_wxMaxima.m_configuration, GC_TYPE_CODE));
 
   bool scrollToCaret =
-    (!m_wxMaxima.GetWorksheet()->FollowEvaluation() && m_wxMaxima.GetWorksheet()->CaretVisibleIs());
+    (!m_session.GetWorksheet()->FollowEvaluation() && m_session.GetWorksheet()->CaretVisibleIs());
 
   // The group the new cells go into (see Worksheet::InsertLine()). Not the
   // worksheet's first cell: a cell that names the wrong group gets no
   // selection highlight once that group is scrolled out of view.
-  GroupCell *group = m_wxMaxima.GetWorksheet()->GetInsertGroup();
+  GroupCell *group = m_session.GetWorksheet()->GetInsertGroup();
   if (!group)
-    group = m_wxMaxima.GetWorksheet()->GetTree();
+    group = m_session.GetWorksheet()->GetTree();
 
   if (type == MC_TYPE_MAIN_PROMPT) {
     auto owned = std::make_unique<LabelCell>(
@@ -249,7 +249,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     owned->SetType(type);
     owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
     cell = owned.get();
-    m_wxMaxima.GetWorksheet()->InsertLine(std::move(owned), true);
+    m_session.GetWorksheet()->InsertLine(std::move(owned), true);
   } else if (type == MC_TYPE_PROMPT) {
     auto owned = std::make_unique<TextCell>(
                                              group, &m_wxMaxima.m_configuration, s,
@@ -257,7 +257,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
     owned->SetType(type);
     owned->SetPromptTooltip(opts & AppendOpt::PromptToolTip);
     cell = owned.get();
-    m_wxMaxima.GetWorksheet()->InsertLine(std::move(owned), true);
+    m_session.GetWorksheet()->InsertLine(std::move(owned), true);
   } else {
     // Prompts never reach this branch - the else-if chain above already
     // handled MC_TYPE_MAIN_PROMPT and MC_TYPE_PROMPT. (A dead inner
@@ -283,7 +283,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
       return owned;
     };
 
-    TextCell *incompleteTextCell = m_wxMaxima.GetWorksheet()->GetCurrentTextCell();
+    TextCell *incompleteTextCell = m_session.GetWorksheet()->GetCurrentTextCell();
 
     if (incompleteTextCell) {
       auto pos = s.Find("\n");
@@ -301,7 +301,7 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
       std::vector<wxString> linePieces{newVal};
       if (!incompleteTextCell->GetNext() &&
           (incompleteTextCell->GetGroup() ==
-           m_wxMaxima.GetWorksheet()->GetInsertGroup()))
+           m_session.GetWorksheet()->GetInsertGroup()))
         linePieces = pieces(newVal);
       incompleteTextCell->SetValue(linePieces.front());
       if (linePieces.size() > 1) {
@@ -310,11 +310,11 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
           continuation.Append(newPiece(linePieces[i], i));
         incompleteTextCell->ResetSize(); // its right padding is gone
         auto *last = dynamic_cast<TextCell *>(continuation.GetLastAppended());
-        m_wxMaxima.GetWorksheet()->InsertLine(std::move(continuation), false);
+        m_session.GetWorksheet()->InsertLine(std::move(continuation), false);
         incompleteTextCell = last;
       }
       if (s.IsEmpty()) {
-        m_wxMaxima.GetWorksheet()->RequestRecalculation(incompleteTextCell->GetGroup());
+        m_session.GetWorksheet()->RequestRecalculation(incompleteTextCell->GetGroup());
         return incompleteTextCell;
       }
     }
@@ -346,14 +346,14 @@ TextCell *MaximaOutputAppender::DoRawConsoleAppend(wxString s, CellType type,
         }
       }
     }
-    m_wxMaxima.GetWorksheet()->InsertLine(std::move(tree), true);
+    m_session.GetWorksheet()->InsertLine(std::move(tree), true);
   }
 
   if (cell) {
-    m_wxMaxima.GetWorksheet()->RequestRecalculation(cell->GetGroup());
+    m_session.GetWorksheet()->RequestRecalculation(cell->GetGroup());
     if (scrollToCaret)
-      m_wxMaxima.GetWorksheet()->ScrollToCaret();
-    m_wxMaxima.GetWorksheet()->RequestRedraw();
+      m_session.GetWorksheet()->ScrollToCaret();
+    m_session.GetWorksheet()->RequestRedraw();
   }
   return cell;
 }
