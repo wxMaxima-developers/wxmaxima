@@ -533,6 +533,19 @@ add_test(
 )
 set_property(TEST check-localised-manual-images APPEND PROPERTY LABELS unittest)
 
+# The committed translated HTML manuals show a picture from info/<lang>/
+# exactly when that set has it (info/SyncManualPictures.cmake). The screenshots
+# workflow adds and drops such pictures between two refreshes of the HTML; a
+# manual still naming a dropped one shows a broken image and fails
+# test_EmbeddedHelp where the manual is compiled in.
+add_test(
+    NAME manual-pictures-in-step
+    COMMAND "${CMAKE_COMMAND}"
+            "-DINFO_DIR=${CMAKE_SOURCE_DIR}/info" -DCHECK=ON
+            -P "${CMAKE_SOURCE_DIR}/info/SyncManualPictures.cmake"
+)
+set_property(TEST manual-pictures-in-step APPEND PROPERTY LABELS unittest)
+
 # Every dialog whose geometry wxPersistenceManager remembers has to send its
 # destroy event from its own destructor, or it crashes on closing with wxQt.
 add_test(
