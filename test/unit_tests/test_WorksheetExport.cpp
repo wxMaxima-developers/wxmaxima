@@ -1264,7 +1264,7 @@ SCENARIO("wxoutputtofile() picks the format by the file's extension") {
 #endif
   // No extension, an unknown one, or a dot in a directory name only
   REQUIRE(OutputFileFormatFor(wxS("a")) == OutputFileFormat::unknown);
-  REQUIRE(OutputFileFormatFor(wxS("a.txt")) == OutputFileFormat::unknown);
+  REQUIRE(OutputFileFormatFor(wxS("a.docx")) == OutputFileFormat::unknown);
   REQUIRE(OutputFileFormatFor(wxS("a.svg/b")) == OutputFileFormat::unknown);
 }
 
@@ -1436,7 +1436,7 @@ SCENARIO("wxoutputtofile() writes a cell's output into a file") {
   }
 
   WHEN("the extension names no format wxMaxima can write") {
-    const wxString path = dir + wxS("/out.txt");
+    const wxString path = dir + wxS("/out.docx");
     wxRemoveFile(path);
     THEN("nothing is written") {
       REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0) ==
@@ -1465,6 +1465,131 @@ SCENARIO("wxoutputtofile() writes a cell's output into a file") {
       REQUIRE(g_ws->ExportOutputToFile(withOutput, path, 0) ==
               OutputFileResult::failed);
     }
+  }
+}
+
+//! Code cells: two results, (%o1) x^2 and (%o2) a 2x2 matrix; the matrix
+//! alone; x^2 alone
+static const wxStringCharType *const kTwoResultsXml = wxS(
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+  "<wxMaximaDocument version=\"1.5\" zoom=\"100\">\n"
+  "<cell type=\"code\">\n"
+  "<input><editor type=\"input\"><line>x^2;matrix([1,2],[3,4]);</line>"
+  "</editor></input>\n"
+  "<output>\n"
+  "<mth><lbl altCopy=\"(%o1)\">(%o1) </lbl><e><v>x</v><n>2</n></e>"
+  "<lbl altCopy=\"(%o2)\">(%o2) </lbl><tb><mtr><mtd><n>1</n></mtd>"
+  "<mtd><n>2</n></mtd></mtr><mtr><mtd><n>3</n></mtd><mtd><n>4</n></mtd>"
+  "</mtr></tb></mth>\n"
+  "</output>\n"
+  "</cell>\n"
+  "<cell type=\"code\">\n"
+  "<input><editor type=\"input\"><line>matrix([1,2],[3,4]);</line>"
+  "</editor></input>\n"
+  "<output>\n"
+  "<mth><lbl altCopy=\"(%o3)\">(%o3) </lbl><tb><mtr><mtd><n>1</n></mtd>"
+  "<mtd><n>2</n></mtd></mtr><mtr><mtd><n>3</n></mtd><mtd><n>4</n></mtd>"
+  "</mtr></tb></mth>\n"
+  "</output>\n"
+  "</cell>\n"
+  "<cell type=\"code\">\n"
+  "<input><editor type=\"input\"><line>x^2;</line></editor></input>\n"
+  "<output>\n"
+  "<mth><lbl altCopy=\"(%o4)\">(%o4) </lbl><e><v>x</v><n>2</n></e></mth>\n"
+  "</output>\n"
+  "</cell>\n"
+  "</wxMaximaDocument>\n");
+
+//! How often needle occurs in haystack
+static int Occurrences(const wxString &haystack, const wxString &needle) {
+  int count = 0;
+  for (std::size_t pos = haystack.find(needle); pos != wxString::npos;
+       pos = haystack.find(needle, pos + needle.Length()))
+    ++count;
+  return count;
+}
+
+SCENARIO("wxoutputtofile() writes the text formats of the Copy as menu") {
+  BuildDocumentOnce();
+  GroupCell *const before = g_ws->GetLastCellInWorksheet();
+  g_ws->InsertGroupCells(ParseXmlString(kTwoResultsXml), before);
+  g_ws->RecalculateIfNeeded();
+  GroupCell *const twoResults = before->GetNext();
+  REQUIRE(twoResults != nullptr);
+  GroupCell *const matrixOnly = twoResults->GetNext();
+  REQUIRE(matrixOnly != nullptr);
+  GroupCell *const noMatrix = matrixOnly->GetNext();
+  REQUIRE(noMatrix != nullptr);
+  const wxString dir = MakeExportDir(wxS("outputtofile_text"));
+  using WorksheetExport::OutputFileResult;
+
+  const auto write = [&](GroupCell *group, const wxString &name,
+                         bool labels = true) {
+    const wxString path = dir + wxS("/") + name;
+    wxRemoveFile(path);
+    INFO("file: " << name.utf8_string());
+    REQUIRE(g_ws->ExportOutputToFile(group, path, 0, labels) ==
+            OutputFileResult::ok);
+    return ReadTextFile(path);
+  };
+
+  WHEN("it is written as LaTeX") {
+    THEN("each result is an equation of its own, labels or not") {
+      const wxString tex = write(twoResults, wxS("out.tex"));
+      REQUIRE(tex.StartsWith(wxS("\\[")));
+      REQUIRE(Occurrences(tex, wxS("\\[")) == 2);
+      REQUIRE(Occurrences(tex, wxS("\\]")) == 2);
+      REQUIRE(tex.Contains(wxS("%o1")));
+      const wxString noLabels = write(twoResults, wxS("nolabels.tex"), false);
+      REQUIRE(Occurrences(noLabels, wxS("\\[")) == 2);
+      REQUIRE(Occurrences(noLabels, wxS("\\]")) == 2);
+      REQUIRE_FALSE(noLabels.Contains(wxS("%o1")));
+    }
+  }
+  WHEN("it is written as plain text") {
+    THEN("it is what Copy as plain text makes of it, a line per result") {
+      const wxString text = write(twoResults, wxS("out.txt"));
+      REQUIRE(text.Contains(wxS("(%o1)")));
+      REQUIRE(text.Contains(wxS("x^2")));
+      const wxString noLabels = write(twoResults, wxS("nolabels.txt"), false);
+      REQUIRE_FALSE(noLabels.Contains(wxS("(%o")));
+      REQUIRE(noLabels.StartsWith(wxS("x^2\nmatrix(")));
+    }
+  }
+  WHEN("it is written as Typst, Octave/Matlab, MathML, RTF or HTML") {
+    REQUIRE(write(twoResults, wxS("out.typ")).StartsWith(wxS("$ ")));
+    REQUIRE(write(twoResults, wxS("out.m")).Contains(wxS("x^2")));
+    REQUIRE(write(twoResults, wxS("out.mml")).Contains(wxS("<math")));
+    REQUIRE(write(twoResults, wxS("out.rtf")).StartsWith(wxS("{\\rtf")));
+    const wxString html = write(twoResults, wxS("out.html"));
+    REQUIRE(html.Contains(wxS("<html")));
+    REQUIRE(html.Contains(wxS("</html>")));
+  }
+  WHEN("it is written as CSV") {
+    THEN("the one matrix in the output is written as its values") {
+      const wxString d = WorksheetExport::CSVDelimiter();
+      for (GroupCell *group : {matrixOnly, twoResults}) {
+        const wxString csv = write(group, wxS("matrix.csv"));
+        REQUIRE(csv.Contains(wxS("1") + d + wxS("2")));
+        REQUIRE(csv.Contains(wxS("3") + d + wxS("4")));
+        REQUIRE_FALSE(csv.Contains(wxS("%o")));
+        REQUIRE_FALSE(csv.Contains(wxS("x")));
+      }
+    }
+    THEN("an output without a matrix is refused, and nothing is written") {
+      const wxString path = dir + wxS("/none.csv");
+      wxRemoveFile(path);
+      REQUIRE(g_ws->ExportOutputToFile(noMatrix, path, 0) ==
+              OutputFileResult::notAMatrix);
+      REQUIRE_FALSE(wxFileExists(path));
+    }
+  }
+  WHEN("an output that isn't an animation is written as GIF") {
+    const wxString path = dir + wxS("/out.gif");
+    wxRemoveFile(path);
+    REQUIRE(g_ws->ExportOutputToFile(twoResults, path, 0) ==
+            OutputFileResult::notAnAnimation);
+    REQUIRE_FALSE(wxFileExists(path));
   }
 }
 

@@ -19,7 +19,10 @@ set(png "${WORKDIR}/outputtofile_out.png")
 set(pdf "${WORKDIR}/outputtofile_plot.pdf")
 set(nolabels "${WORKDIR}/outputtofile_nolabels.svg")
 set(widthpng "${WORKDIR}/outputtofile_width.png")
-file(REMOVE "${svg}" "${png}" "${pdf}" "${nolabels}" "${widthpng}")
+set(tex "${WORKDIR}/outputtofile_out.tex")
+set(csv "${WORKDIR}/outputtofile_matrix.csv")
+set(gif "${WORKDIR}/outputtofile_anim.gif")
+file(REMOVE "${svg}" "${png}" "${pdf}" "${nolabels}" "${widthpng}" "${tex}" "${csv}" "${gif}")
 execute_process(
   COMMAND "${WXMAXIMA}" --batch --exit-on-error outputtofile.wxm
   WORKING_DIRECTORY "${WORKDIR}"
@@ -30,7 +33,7 @@ if(NOT result EQUAL 0)
   message(FATAL_ERROR "The batch run failed (${result}):\n${output}")
 endif()
 
-foreach(f "${svg}" "${png}" "${nolabels}" "${widthpng}")
+foreach(f "${svg}" "${png}" "${nolabels}" "${widthpng}" "${tex}" "${csv}" "${gif}")
   if(NOT EXISTS "${f}")
     message(FATAL_ERROR "wxoutputtofile() wrote no ${f}:\n${output}")
   endif()
@@ -89,4 +92,21 @@ message(STATUS "wxoutputtofile() wrote the cells' output")
 file(READ "${widthpng}" pngwidth OFFSET 16 LIMIT 4 HEX)
 if(NOT pngwidth STREQUAL "00000141") # 321
   message(FATAL_ERROR "outputtofile_width.png is 0x${pngwidth} pixels wide, not 321")
+endif()
+
+# The formats of the "Copy as" menu that aren't pictures
+file(READ "${tex}" textex)
+if(NOT textex MATCHES "^\\\\\\[.*atan.*\\\\\\]")
+  message(FATAL_ERROR "outputtofile_out.tex isn't the integral as an equation:\n${textex}")
+endif()
+if(textex MATCHES "%o1")
+  message(FATAL_ERROR "outputtofile_out.tex shows a label, though showlabels=false")
+endif()
+file(READ "${csv}" textcsv)
+if(NOT textcsv MATCHES "1[,\t]2.*3[,\t]4")
+  message(FATAL_ERROR "outputtofile_matrix.csv isn't the matrix:\n${textcsv}")
+endif()
+file(READ "${gif}" head LIMIT 6 HEX)
+if(NOT head STREQUAL "474946383961") # "GIF89a"
+  message(FATAL_ERROR "outputtofile_anim.gif is no GIF")
 endif()

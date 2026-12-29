@@ -34,6 +34,7 @@
 #include "Dirstructure.h"
 #include "MarkDown.h"
 #include "UrlDetection.h"
+#include "TypstMarkup.h"
 #include "Version.h"
 #include "WXMformat.h"
 #include "WXMXformat.h"
@@ -58,6 +59,7 @@
 #include <wx/filename.h>
 #include <wx/log.h>
 #include <wx/mstream.h>
+#include <wx/numformatter.h>
 #include <wx/sstream.h>
 #include <wx/tokenzr.h>
 #include <wx/txtstrm.h>
@@ -860,6 +862,163 @@ std::unique_ptr<Cell> WorksheetExport::CopySelection(Cell *start, Cell *end,
 #endif
 }
 
+wxString WorksheetExport::CellsToMathML(const Cell *cells) {
+  if (!cells)
+    return {};
+
+  // The Maxima command goes along as an annotation, so pasting the MathML
+  // back into wxMaxima (or into anything else that understands Maxima)
+  // needs no guessing from the layout (GH #759, GH #760). Not for output
+  // with labels: "(%o1) x^2" isn't a command.
+  wxString annotation;
+  bool hasLabel = false;
+  for (const Cell &cell : OnList(cells))
+    if (cell.GetType() == MC_TYPE_LABEL)
+      hasLabel = true;
+  if (!hasLabel) {
+    const wxString maxima = cells->ListToString().Trim(true).Trim(false);
+    if (!maxima.IsEmpty())
+      annotation = wxS("<annotation encoding=\"application/x-maxima\">") +
+        Cell::XMLescape(maxima) + wxS("</annotation>");
+  }
+  wxString s = wxString(wxS("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n")) +
+    wxS("<semantics>") + cells->ListToMathML(true) + annotation +
+    wxS("</semantics>") + wxS("</math>");
+
+  // We might add indentation as additional eye candy to all but extremely long
+  // xml data chunks.
+  if (s.Length() < 1000000) {
+    // Load the string into a wxXmlDocument that later can be output with
+    // sensible indentation.
+    wxXmlDocument doc;
+    {
+      wxMemoryOutputStream ostream;
+      wxTextOutputStream txtstrm(ostream);
+      txtstrm.WriteString(s);
+      wxMemoryInputStream istream(ostream);
+      doc.Load(istream);
+    }
+
+    // If we failed to load the document the word processor will most probably
+    // fail, too. But we can still put it into the clipboard for debugging
+    // purposes.
+    if (doc.IsOk()) {
+      wxMemoryOutputStream ostream;
+      doc.Save(ostream);
+      s = wxString::FromUTF8(
+                             reinterpret_cast<char *>(ostream.GetOutputStreamBuffer()->GetBufferStart()),
+                             ostream.GetOutputStreamBuffer()->GetBufferSize());
+
+      // Now the string has a header we want to get rid of again.
+      auto pos = s.Find("\n");
+      wxASSERT(pos >= 0);
+      if(pos >= 0)
+        s = s.SubString(static_cast<std::size_t>(pos) + 1, s.Length());
+    }
+  }
+  return s;
+}
+
+wxString WorksheetExport::CellsRTFBody(const Cell *cells, bool matrixEntries) {
+  if (!cells)
+    return {};
+  if (matrixEntries && !cells->GetNext())
+    if (const auto *matrix = dynamic_cast<const MatrCell *>(cells)) {
+      const wxString table = matrix->ToRTFTable();
+      if (!table.IsEmpty())
+        return table;
+    }
+  return cells->ListToRTF() + wxS("\\par\n");
+}
+
+wxString WorksheetExport::CellsToTeX(const Cell *start, const Cell *end,
+                                     bool splitAtLabels, bool equationPerLine) {
+  wxString s;
+  for (const Cell &tmp : OnList(start)) {
+    // A label starts an equation of its own (\tag{}s can't share one).
+    const bool isLabel = (tmp.GetTextStyle() == TS_LABEL) ||
+      (tmp.GetTextStyle() == TS_USERLABEL);
+    if (!s.IsEmpty() &&
+        ((splitAtLabels && isLabel) ||
+         (equationPerLine && tmp.HasHardLineBreak())))
+      s += wxS("\\]\n\\[");
+    s += tmp.ToTeX();
+    if (&tmp == end)
+      break;
+  }
+  return s;
+}
+
+wxString WorksheetExport::CellsToTypst(const Cell *start, const Cell *end) {
+  // Unlike TeX's \tag{}, a label may share an equation with what comes
+  // before, on a line of its own.
+  wxString math;
+  for (const Cell &tmp : OnList(start)) {
+    if ((!math.IsEmpty()) &&
+        ((tmp.GetTextStyle() == TS_LABEL) ||
+         (tmp.GetTextStyle() == TS_USERLABEL) || tmp.BreakLineHere()))
+      math += wxS(" \\ ");
+    math = wxm::typst::Join(math, tmp.ToTypst());
+    if (&tmp == end)
+      break;
+  }
+  if (math.IsEmpty())
+    return {};
+  return wxS("$ ") + math + wxS(" $");
+}
+
+wxString WorksheetExport::CSVDelimiter() {
+  if (wxNumberFormatter::GetDecimalSeparator() == wxS(','))
+    return wxS("\t");
+  return wxS(",");
+}
+
+wxString WorksheetExport::CellsToText(const Cell *start, const Cell *end) {
+  wxString result;
+  bool firstcell = true;
+  for (const Cell &tmp : OnList(start)) {
+    if (tmp.HasHardLineBreak() && !firstcell)
+      result += wxS("\n");
+    result += tmp.ToString();
+    if (&tmp == end)
+      break;
+    firstcell = false;
+  }
+  return result;
+}
+
+wxString WorksheetExport::CellsToMatlab(const Cell *start, const Cell *end) {
+  wxString result;
+  bool firstcell = true;
+  // The draw list, as in Worksheet::GetString(): a cell that is broken into
+  // lines is copied as the cells it is shown as.
+  for (const Cell &tmp : OnDrawList(start)) {
+    if (tmp.HasHardLineBreak() && !firstcell)
+      result += wxS("\n");
+    result += tmp.ToMatlab();
+    if (&tmp == end)
+      break;
+    firstcell = false;
+  }
+  return result;
+}
+
+bool WorksheetExport::IsTextOutputFormat(OutputFileFormat format) {
+  switch (format) {
+  case OutputFileFormat::tex:
+  case OutputFileFormat::typst:
+  case OutputFileFormat::text:
+  case OutputFileFormat::matlab:
+  case OutputFileFormat::csv:
+  case OutputFileFormat::mathml:
+  case OutputFileFormat::rtf:
+  case OutputFileFormat::html:
+    return true;
+  default:
+    return false;
+  }
+}
+
 WorksheetExport::OutputFileFormat
 WorksheetExport::OutputFileFormatFor(const wxString &file) {
   const wxString ext = wxFileName(file).GetExt().Lower();
@@ -879,6 +1038,24 @@ WorksheetExport::OutputFileFormatFor(const wxString &file) {
 #endif
   if ((ext == wxS("pdf")) && Pdfout::Available())
     return OutputFileFormat::pdf;
+  if (ext == wxS("tex"))
+    return OutputFileFormat::tex;
+  if (ext == wxS("typ"))
+    return OutputFileFormat::typst;
+  if (ext == wxS("txt"))
+    return OutputFileFormat::text;
+  if (ext == wxS("m"))
+    return OutputFileFormat::matlab;
+  if (ext == wxS("csv"))
+    return OutputFileFormat::csv;
+  if (ext == wxS("mml"))
+    return OutputFileFormat::mathml;
+  if (ext == wxS("rtf"))
+    return OutputFileFormat::rtf;
+  if ((ext == wxS("html")) || (ext == wxS("htm")))
+    return OutputFileFormat::html;
+  if (ext == wxS("gif"))
+    return OutputFileFormat::gif;
   return OutputFileFormat::unknown;
 }
 
@@ -889,33 +1066,50 @@ wxString WorksheetExport::OutputFileExtensions() {
 #endif
   if (Pdfout::Available())
     extensions += wxS(", .pdf");
+  extensions += wxS(", .tex, .typ, .txt, .m, .csv, .mml, .rtf, .html, .gif");
   return extensions;
 }
 
-std::unique_ptr<Cell> WorksheetExport::CopyOutput(Cell *output, bool labels) {
+namespace {
+/*! Calls f for every cell of the list, in draw-list order or not
+
+  Two loops, as OnDrawList() and OnList() are ranges of different types.
+*/
+template <typename F> void ForEachOutputCell(Cell *output, bool asData, F f) {
+  if (asData)
+    for (const Cell &tmp : OnList(output))
+      f(tmp);
+  else
+    for (const Cell &tmp : OnDrawList(output))
+      f(tmp);
+}
+} // namespace
+
+std::unique_ptr<Cell> WorksheetExport::CopyOutput(Cell *output, bool labels,
+                                                  bool asData) {
   if (output == nullptr)
     return nullptr;
   if (labels)
-    return CopySelection(output, nullptr, false);
+    return CopySelection(output, nullptr, asData);
   CellListBuilder<> copy;
   bool breakPending = false;
-  for (const Cell &tmp : OnDrawList(output)) {
+  ForEachOutputCell(output, asData, [&](const Cell &tmp) {
     // Copied first and then dropped, rather than tested before copying:
     // clang's analyzer reads a failed dynamic_cast<>(&tmp) as "tmp might be
     // a null reference" and then reports the Copy() call. A label is cheap
     // to copy.
     auto cell = tmp.Copy(tmp.GetGroup());
     if (!cell)
-      continue;
+      return;
     if (dynamic_cast<const LabelCell *>(cell.get()) != nullptr) {
       breakPending = breakPending || cell->HasHardLineBreak();
-      continue;
+      return;
     }
     if (breakPending)
       cell->ForceBreakLine(true);
     breakPending = false;
     copy.Append(std::move(cell));
-  }
+  });
 #ifdef __GNUC__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-move"
@@ -926,10 +1120,102 @@ std::unique_ptr<Cell> WorksheetExport::CopyOutput(Cell *output, bool labels) {
 #endif
 }
 
+namespace {
+//! Write a text file as UTF-8, replacing what was there
+bool WriteUtf8File(const wxString &file, const wxString &contents) {
+  wxFile out;
+  const wxScopedCharBuffer utf8 = contents.utf8_str();
+  return out.Create(file, true) && out.Write(utf8.data(), utf8.length()) &&
+    out.Close();
+}
+
+/*! The one cell of type T in an output, if there is exactly one
+
+  For the formats that only make sense for one object: CSV for a matrix,
+  GIF for an animation. Other cells (labels, a package's messages printed
+  while loading it, text) don't count, but two matrices or animations are
+  refused rather than one of them picked: the file would only show part of
+  the output.
+*/
+template <typename T> T *OnlyCellOfType(Cell *output) {
+  T *result = nullptr;
+  for (Cell &tmp : OnList(output)) {
+    auto *cell = dynamic_cast<T *>(&tmp);
+    if (cell == nullptr)
+      continue;
+    if (result != nullptr)
+      return nullptr;
+    result = cell;
+  }
+  return result;
+}
+} // namespace
+
+WorksheetExport::OutputFileResult
+WorksheetExport::TextOutputToFile(Cell *output, const wxString &file,
+                                  OutputFileFormat format,
+                                  Configuration *const *configuration,
+                                  bool labels) {
+  // The cells as they are, not as they are broken into lines: what the
+  // "Copy as" entries walk, too.
+  auto cells = CopyOutput(output, labels, true);
+  if (!cells)
+    return OutputFileResult::noOutput;
+  wxString contents;
+  switch (format) {
+  case OutputFileFormat::tex:
+    // A file is used on its own, so each equation is always wrapped, and
+    // every line starts one: without labels nothing else separates them.
+    contents = wxS("\\[") + CellsToTeX(cells.get(), nullptr, true, true) +
+      wxS("\\]\n");
+    break;
+  case OutputFileFormat::typst:
+    contents = CellsToTypst(cells.get(), nullptr) + wxS("\n");
+    break;
+  case OutputFileFormat::text:
+    contents = CellsToText(cells.get(), nullptr) + wxS("\n");
+    break;
+  case OutputFileFormat::matlab:
+    contents = CellsToMatlab(cells.get(), nullptr) + wxS("\n");
+    break;
+  case OutputFileFormat::csv: {
+    const auto *matrix = OnlyCellOfType<const MatrCell>(output);
+    if (matrix == nullptr)
+      return OutputFileResult::notAMatrix;
+    contents = matrix->ToCSV(CSVDelimiter());
+    break;
+  }
+  case OutputFileFormat::mathml:
+    contents = CellsToMathML(cells.get());
+    break;
+  case OutputFileFormat::rtf:
+    contents = RTFStart(*configuration) + CellsRTFBody(cells.get(), false) +
+      RTFEnd();
+    break;
+  case OutputFileFormat::html:
+    contents = OutputToSelfContainedHTML(cells.get(), *configuration);
+    break;
+  case OutputFileFormat::gif: {
+    // The animation itself, not a copy: ToGif() writes the frames it holds.
+    auto *animation = OnlyCellOfType<AnimationCell>(output);
+    if (animation == nullptr)
+      return OutputFileResult::notAnAnimation;
+    return (animation->ToGif(file) != wxDefaultSize) ? OutputFileResult::ok
+                                                    : OutputFileResult::failed;
+  }
+  default:
+    return OutputFileResult::unknownFormat;
+  }
+  if (contents.IsEmpty())
+    return OutputFileResult::failed;
+  return WriteUtf8File(file, contents) ? OutputFileResult::ok
+                                       : OutputFileResult::failed;
+}
+
 WorksheetExport::OutputFileResult
 WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
                               double scale,
-                              const Configuration *const *configuration,
+                              Configuration *const *configuration,
                               bool labels, int width) {
   const OutputFileFormat format = OutputFileFormatFor(file);
   if (format == OutputFileFormat::unknown)
@@ -940,6 +1226,8 @@ WorksheetExport::OutputToFile(GroupCell *group, const wxString &file,
   Cell *const output = (group != nullptr) ? group->GetLabel() : nullptr;
   if (output == nullptr)
     return OutputFileResult::noOutput;
+  if (IsTextOutputFormat(format) || (format == OutputFileFormat::gif))
+    return TextOutputToFile(output, file, format, configuration, labels);
   if (scale <= 0)
     scale = 1;
 

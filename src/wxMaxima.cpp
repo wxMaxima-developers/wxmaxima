@@ -2782,6 +2782,19 @@ void wxMaxima::ExportCellOutputToFile(const wxString &filename,
       wxString::Format(_("wxoutputtofile: could not write \"%s\"."),
                        filename),
       MC_TYPE_ERROR);
+    break;  case WorksheetExport::OutputFileResult::notAMatrix:
+    StatusExportFailed();
+    m_session->m_outputAppender->DoRawConsoleAppend(
+      _("wxoutputtofile: a CSV file holds one matrix, and this cell's "
+        "output doesn't contain exactly one."),
+      MC_TYPE_ERROR);
+    break;
+  case WorksheetExport::OutputFileResult::notAnAnimation:
+    StatusExportFailed();
+    m_session->m_outputAppender->DoRawConsoleAppend(
+      _("wxoutputtofile: a GIF file holds one animation, and this cell's "
+        "output doesn't contain exactly one."),
+      MC_TYPE_ERROR);
     break;
   }
   m_session->m_evaluator->AbortOnError();
