@@ -1631,6 +1631,7 @@ lässt sich mit dem Befehl `maxima_userdir;` ermitteln.
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` informiert _Maxima_, welche Variablen mit Unterstrich
   (z.B. `R_150`) in Variablen mit Subscript konvertieren soll. Details

@@ -1654,6 +1654,7 @@ show_image("man.png");
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` указывает _Maxima_, следует ли преобразовать имена
   переменных, которые содержат символ подчёркивания (`R_150` или аналог), в

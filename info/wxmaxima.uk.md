@@ -1644,6 +1644,7 @@ show_image("man.png");
 <div id="wxmaximaversion"></div>
 <div id="wxwidgetsversion"></div>
 <div id="wxdirs"></div>
+<div id="wxplot_usesvg"></div>
 
 - `wxsubscripts` вказує _Maxima_, чи слід перетворювати назви змінних, які
   містять символ підкреслювання (`R_150` або подібні змінні) на змінні із

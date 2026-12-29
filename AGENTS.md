@@ -1090,7 +1090,9 @@ a local TCP socket.
   translations of the surrounding text don't go fuzzy. When documenting a new
   wxMaxima command, add its anchor there and its name to
   `WxMaximaManualAnchors::Keywords()`; `test_WxMaximaManualAnchors` fails if the
-  two disagree, also in every translated `info/wxmaxima.<lang>.md`, which only
+  two disagree -- in both directions since 2026-12: `wxworksheettopdf` had an
+  anchor but no keyword, so the context menu offered no "Help on" for it --
+  also in every translated `info/wxmaxima.<lang>.md`, which only
   get the new paragraph at the next translation refresh. So, as the one
   exception to never editing a translated manual, add just the
   `<div id="keyword"></div>` line and a blank line to each of them at the
