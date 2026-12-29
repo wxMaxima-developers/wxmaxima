@@ -33,7 +33,7 @@ var searchData=
   ['m_5fcommandsleftincurrentcell_30',['m_commandsLeftInCurrentCell',['../classwxMaximaFrame.html#a30b787ac938b5f749ee6f6aacec8d762',1,'wxMaximaFrame']]],
   ['m_5fcompressedimage_31',['m_compressedImage',['../classImage.html#ab8cad9e339ba1917923f7a639ac6daa0',1,'Image']]],
   ['m_5fconfigfilelocation_5foverride_32',['m_configfileLocation_override',['../classConfiguration.html#ab8f221b042a343fa625bf28c347468e4',1,'Configuration']]],
-  ['m_5fconfiguration_33',['m_configuration',['../classCell.html#ab838986df358498e18db0df480910aa5',1,'Cell']]],
+  ['m_5fconfiguration_33',['m_configuration',['../classCell.html#ab838986df358498e18db0df480910aa5',1,'Cell::m_configuration()'],['../classwxMaximaFrame.html#a37c465dfa95c8cf2b66aa051e9443c81',1,'wxMaximaFrame::m_configuration()']]],
   ['m_5fcontents_34',['m_contents',['../classFindReplaceDialog.html#a69ea637e828cfea632086b7f7e5b9d86',1,'FindReplaceDialog']]],
   ['m_5fcontextmenulink_35',['m_contextMenuLink',['../classWorksheet.html#a595c36bbcc13b4607a0ba3d691c323d1',1,'Worksheet']]],
   ['m_5fconv_36',['m_conv',['../classwxPdfFontDataType1.html#a3df81faa43f6d46b09cf6ed2142b6f55',1,'wxPdfFontDataType1::m_conv()'],['../classwxPdfFontDataTrueType.html#a444e53d10fa9ea66a49b62e48199b35a',1,'wxPdfFontDataTrueType::m_conv()']]],

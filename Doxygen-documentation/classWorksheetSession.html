@@ -84,6 +84,10 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a3902b05f097bbb1fc08d2d34dd3dce23"><td class="memItemLeft" align="right" valign="top"><a id="a3902b05f097bbb1fc08d2d34dd3dce23" name="a3902b05f097bbb1fc08d2d34dd3dce23"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetSession</b> ()</td></tr>
+<tr class="memdesc:a3902b05f097bbb1fc08d2d34dd3dce23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the session and its configuration (which the worksheet reads in) <br /></td></tr>
+<tr class="separator:a3902b05f097bbb1fc08d2d34dd3dce23"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a389f50c0ece890ef05873cf3f650ec81"><td class="memItemLeft" align="right" valign="top"><a id="a389f50c0ece890ef05873cf3f650ec81" name="a389f50c0ece890ef05873cf3f650ec81"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>WorksheetSession</b> (const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;)=delete</td></tr>
 <tr class="separator:a389f50c0ece890ef05873cf3f650ec81"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -104,7 +108,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorksheet</b> (<a 
 <tr class="memdesc:a1de027e099f486701b9e837bbc2623e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which worksheet it runs. Called by the window. <br /></td></tr>
 <tr class="separator:a1de027e099f486701b9e837bbc2623e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0f06b435ad3db1c704300d65797922d0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classConfiguration.html">Configuration</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a0f06b435ad3db1c704300d65797922d0">GetConfiguration</a> () const</td></tr>
-<tr class="memdesc:a0f06b435ad3db1c704300d65797922d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings this session works with.  <br /></td></tr>
+<tr class="memdesc:a0f06b435ad3db1c704300d65797922d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings this session works with: its own (GH #2883, step 6)  <br /></td></tr>
 <tr class="separator:a0f06b435ad3db1c704300d65797922d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae3f92d34d30a486d1ee93d1d7d115c29"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#ae3f92d34d30a486d1ee93d1d7d115c29">IsInteractive</a> () const</td></tr>
 <tr class="memdesc:ae3f92d34d30a486d1ee93d1d7d115c29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this an interactive session (as opposed to a batch run that will exit)?  <br /></td></tr>
@@ -113,10 +117,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorksheet</b> (<a 
 void&#160;</td><td class="memItemRight" valign="bottom"><b>QuestionAnswered</b> ()</td></tr>
 <tr class="memdesc:a0dd86a9d87fd8e63edfcb406a38a0ba6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the worksheet that the question <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> asked has been answered. <br /></td></tr>
 <tr class="separator:a0dd86a9d87fd8e63edfcb406a38a0ba6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="memItemLeft" align="right" valign="top"><a id="a8c4ee199be3a97d5282e254c9afaa4a1" name="a8c4ee199be3a97d5282e254c9afaa4a1"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>SetConfiguration</b> (<a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
-<tr class="memdesc:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which settings it uses. Called by the window. <br /></td></tr>
-<tr class="separator:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSessionWindow.html">SessionWindow</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#ae7f143a442aac4b6ec7e9e17fe1de18b">Window</a> () const</td></tr>
 <tr class="memdesc:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The window this session is shown in, as far as the session may use it.  <br /></td></tr>
 <tr class="separator:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -232,8 +232,11 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 </table>
 </div><div class="memdoc">
 
-<p>The settings this session works with. </p>
-<p>For now that is the window's one configuration, shared by every worksheet it shows; who owns it is step 6 of GH #2883. The helpers reach it here so that this decision is made in one place. </p>
+<p>The settings this session works with: its own (GH #2883, step 6) </p>
+<p>Each session owns a <a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a>, and the window uses that of the worksheet it shows, for two reasons:</p><ul>
+<li>Much of a <a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a> belongs to one worksheet, not to the user: the canvas and cell registry the cells draw with, the render context, the zoom, the page view, the document's own page settings (DocumentPageSettings(), saved in its .wxmx), the files it saves with it, what is known about the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> it talks to. Every cell holds a pointer to the configuration it is laid out with, so sharing one between worksheets would mean taking all of that out of it first.</li>
+<li>The user's settings, the default page settings among them, are already kept in step between configurations: each reads them from the config storage and notices there when another has written them (<a class="el" href="classConfiguration.html#aea03003b3b121b181a4ec9ff97b81e7f" title="true means: The system&#39;s config storage has changed since the configuration has been read">Configuration::UpdateNeeded()</a>). That is how two windows agree today, and it is how two worksheets in one window will. </li>
+</ul>
 
 </div>
 </div>

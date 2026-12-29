@@ -437,9 +437,6 @@ Protected Attributes</h2></td></tr>
 <a class="el" href="classTableOfContents.html">TableOfContents</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>m_tableOfContents</b> = nullptr</td></tr>
 <tr class="memdesc:a22067c8ee54dca1103ed43cb5265e4a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table of contents pane. <br /></td></tr>
 <tr class="separator:a22067c8ee54dca1103ed43cb5265e4a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4e520d8380e27029f4a2af509d90a488"><td class="memItemLeft" align="right" valign="top"><a id="a4e520d8380e27029f4a2af509d90a488" name="a4e520d8380e27029f4a2af509d90a488"></a>
-<a class="el" href="classConfiguration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_configuration</b></td></tr>
-<tr class="separator:a4e520d8380e27029f4a2af509d90a488"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aee6cca3c39ab5d23614f3e8666d03a9d"><td class="memItemLeft" align="right" valign="top"><a id="aee6cca3c39ab5d23614f3e8666d03a9d" name="aee6cca3c39ab5d23614f3e8666d03a9d"></a>
 std::map&lt; wxString, wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_defaultMenuShortcuts</b></td></tr>
 <tr class="memdesc:aee6cca3c39ab5d23614f3e8666d03a9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">See <a class="el" href="classwxMaximaFrame.html#a6c25723e4ec24ae703a81252b1fac9f7" title="The shortcut each menu entry had before the user&#39;s ones were applied.">DefaultMenuShortcuts()</a> <br /></td></tr>
@@ -603,6 +600,9 @@ wxAuiManager&#160;</td><td class="memItemRight" valign="bottom"><b>m_manager</b>
 <tr class="memitem:ab0257b6c5008360e256bb21dca1f92ce"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#ab0257b6c5008360e256bb21dca1f92ce">m_session</a> = std::make_unique&lt;<a class="el" href="classWorksheetSession.html">WorksheetSession</a>&gt;()</td></tr>
 <tr class="memdesc:ab0257b6c5008360e256bb21dca1f92ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state that belongs to the worksheet, not to the window (GH #2883)  <br /></td></tr>
 <tr class="separator:ab0257b6c5008360e256bb21dca1f92ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a37c465dfa95c8cf2b66aa051e9443c81"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classConfiguration.html">Configuration</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a37c465dfa95c8cf2b66aa051e9443c81">m_configuration</a> = <a class="el" href="classwxMaximaFrame.html#ab0257b6c5008360e256bb21dca1f92ce">m_session</a>-&gt;GetConfiguration()</td></tr>
+<tr class="memdesc:a37c465dfa95c8cf2b66aa051e9443c81"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings: the session's (<a class="el" href="classWorksheetSession.html#a0f06b435ad3db1c704300d65797922d0" title="The settings this session works with: its own (GH #2883, step 6)">WorksheetSession::GetConfiguration()</a>)  <br /></td></tr>
+<tr class="separator:a37c465dfa95c8cf2b66aa051e9443c81"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af2869d450f22a0b5fd340dbbc7b67964"><td class="memItemLeft" align="right" valign="top"><a id="af2869d450f22a0b5fd340dbbc7b67964" name="af2869d450f22a0b5fd340dbbc7b67964"></a>
 <a class="el" href="classWorksheet.html">Worksheet</a> *const&#160;</td><td class="memItemRight" valign="bottom"><b>m_worksheet</b> = nullptr</td></tr>
 <tr class="memdesc:af2869d450f22a0b5fd340dbbc7b67964"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worksheet itself. <br /></td></tr>
@@ -2276,6 +2276,31 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 </div>
 </div>
 <h2 class="groupheader">Field Documentation</h2>
+<a id="a37c465dfa95c8cf2b66aa051e9443c81" name="a37c465dfa95c8cf2b66aa051e9443c81"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a37c465dfa95c8cf2b66aa051e9443c81">&#9670;&#160;</a></span>m_configuration</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classConfiguration.html">Configuration</a>&amp; wxMaximaFrame::m_configuration = <a class="el" href="classwxMaximaFrame.html#ab0257b6c5008360e256bb21dca1f92ce">m_session</a>-&gt;GetConfiguration()</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The settings: the session's (<a class="el" href="classWorksheetSession.html#a0f06b435ad3db1c704300d65797922d0" title="The settings this session works with: its own (GH #2883, step 6)">WorksheetSession::GetConfiguration()</a>) </p>
+<p>The window has no settings of its own: every worksheet keeps the configuration its cells were laid out with, see <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a>. This reference stays the name the frame's code has always used for it. </p>
+
+</div>
+</div>
 <a id="ab0257b6c5008360e256bb21dca1f92ce" name="ab0257b6c5008360e256bb21dca1f92ce"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab0257b6c5008360e256bb21dca1f92ce">&#9670;&#160;</a></span>m_session</h2>
 
