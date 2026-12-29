@@ -1099,9 +1099,12 @@ a local TCP socket.
   matching place: that is what po4a writes for that paragraph anyway, so
   the refresh leaves it as it is (done so for `wxoutputtofile`). It also
   checks the committed English `info/wxmaxima.html` (shipped to builds
-  without pandoc), which lags behind the manual: regenerating it all brings
-  in a thousand lines of unrelated drift, so copy just the new section from
-  the build's `info/wxmaxima.html`, renaming its `cbN` code-block ids. Keywords Maxima's manual already documents
+  without pandoc), which the weekly `update_translations.yml` regenerates
+  with pandoc, together with every translated `info/wxmaxima.<lang>.html`
+  (since 2026-12; before that nothing did, and it lagged the manual by
+  whole sections). Until that run, copy just the new section from the
+  build's `info/wxmaxima.html`, renaming its `cbN` code-block ids, rather
+  than regenerating the whole file in a feature branch. Keywords Maxima's manual already documents
   (including `MaximaManual::AnchorAliasses()`, e.g. `wxdraw2d`) stay out of the
   list: Maxima's description of the wrapped command explains the arguments.
   **The test also wants the anchor in every translated `info/wxmaxima.<lang>.md`**,
@@ -2008,8 +2011,8 @@ tried without rebuilding.
   Now `info/CMakeLists.txt` translates the manual into the *build* directory
   with `--no-update` (`info/po4a-build.cfg.in`), and the in-source refresh is
   only `update-locale-manual-in-source`, run by hand or by the weekly
-  `update_translations.yml`, which commits `locales/` and
-  `info/wxmaxima.*.md` together. So: **edit `info/wxmaxima.md` only, never a
+  `update_translations.yml`, which commits `locales/`,
+  `info/wxmaxima.*.md` and the pandoc-made `info/wxmaxima*.html` together. So: **edit `info/wxmaxima.md` only, never a
   translated `info/wxmaxima.<lang>.md` or a manual `.po`, in a feature
   branch.** That job runs in a `debian:trixie` container because the
   runners' Ubuntu 24.04 has po4a 0.69, which `CheckPo4aVersion.cmake` rejects

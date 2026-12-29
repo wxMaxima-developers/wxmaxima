@@ -9,7 +9,9 @@ language with plain-text-formatting syntax - not for the HTML files.
 The HTML files (wxmaxima.html and language specific files like wxmaxima.de.html)
 are technically not necessary, they can be generated during the build process.
 But if the required tools (pandoc and po4a) are not available, these files are
-installed, so that the documentation is available (maybe not the latest version).
+installed, so that the documentation is available. A weekly CI job
+(`.github/workflows/update_translations.yml`) regenerates them, so they are at
+most about a week behind wxmaxima.md and its translations.
 
 # The translation of the manual
 

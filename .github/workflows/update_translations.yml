@@ -29,6 +29,14 @@ name: update_translations
 # configure, so editing the manual on one machine and building on another
 # reliably produced merge conflicts in files nobody had edited by hand. A build
 # now translates the manual into its build directory only (info/CMakeLists.txt).
+#
+# The committed HTML manuals (info/wxmaxima.html, info/wxmaxima.<lang>.html)
+# are regenerated with pandoc here as well. They are what a build without
+# pandoc installs and compiles in, and what the website's help page links to,
+# and nothing else ever rewrote them: they lagged the manual by whole
+# sections, so a pull request documenting a new command had to splice that
+# one section into the committed HTML by hand. Doing it in the same run as
+# the translated .md files keeps each HTML manual in step with its source.
 
 on:
   schedule:
@@ -60,7 +68,7 @@ jobs:
              apt-get update
              apt-get install -y --no-install-recommends \
                  ca-certificates git cmake ninja-build g++ gettext po4a \
-                 libwxgtk3.2-dev python3 python3-polib
+                 pandoc libwxgtk3.2-dev python3 python3-polib
 
       - name: Checkout_git
         uses: actions/checkout@v7
@@ -97,6 +105,28 @@ jobs:
              cmake --build build --target update-locale-manual-in-source
              cmake --build build --target update-locale
 
+      # After the catalogues: each translated manual is built from the
+      # refreshed locales/manual/<lang>.po. po4a translates the manual at
+      # configure time (into the build directory, never the source tree), so
+      # configure again first; the configure above still saw the old .po files.
+      # Only languages above po4a's --keep threshold get a manual of their own,
+      # and only theirs are copied: a committed HTML manual for a language that
+      # dropped below it is left as it is rather than silently deleted.
+      - name: Regenerate the HTML manuals
+        run: |
+             cmake -S . -B build
+             cmake --build build --target html
+             for html in build/info/wxmaxima*.html; do
+               # wxmaxima-en.html is only a symlink to wxmaxima.html.
+               [ -L "$html" ] && continue
+               # A truncated pandoc run must not replace a working manual.
+               grep -q '</html>' "$html" || {
+                 echo "::error::$html is incomplete."
+                 exit 1
+               }
+               cp "$html" info/
+             done
+
       # The gate. Deliberately before anything is committed: if extraction
       # broke, the right outcome is a failed job and an untouched catalogue,
       # not a commit that quietly shrinks it.
@@ -116,8 +146,9 @@ jobs:
       - name: Commit and push
         run: |
              # status, not diff: a language whose manual translation just
-             # crossed po4a's threshold gets a new, untracked info/wxmaxima.<lang>.md.
-             if [ -z "$(git status --porcelain -- locales/ 'info/wxmaxima.*.md')" ]; then
+             # crossed po4a's threshold gets a new, untracked info/wxmaxima.<lang>.md
+             # (and .html).
+             if [ -z "$(git status --porcelain -- locales/ 'info/wxmaxima.*.md' 'info/wxmaxima*.html')" ]; then
                echo "Catalogues are already current -- nothing to push."
                exit 0
              fi
@@ -125,11 +156,11 @@ jobs:
              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
              # An explicit path list, never "git add -A": the build directory
              # and anything else the run produced stay out of the commit.
-             git add locales/ 'info/wxmaxima.*.md'
-             git commit -m "Refresh the translation catalogues
+             git add locales/ 'info/wxmaxima.*.md' 'info/wxmaxima*.html'
+             git commit -m "Refresh the translation catalogues and HTML manuals
 
-             Automated weekly run of the update-locale-manual-in-source and
-             update-locale targets. Checked before
+             Automated weekly run of the update-locale-manual-in-source,
+             update-locale and html targets. Checked before
              committing: no strings disappeared from wxMaxima.pot beyond the
              threshold in check_pot_not_truncated.py, and no existing
              translation went from translated to empty."
