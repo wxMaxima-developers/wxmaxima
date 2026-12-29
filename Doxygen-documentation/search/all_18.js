@@ -9,8 +9,11 @@ var searchData=
   ['xmlinspector_6',['XmlInspector',['../classXmlInspector.html',1,'']]],
   ['xmlinspector_2ecpp_7',['XmlInspector.cpp',['../XmlInspector_8cpp.html',1,'']]],
   ['xmlinspector_2eh_8',['XmlInspector.h',['../XmlInspector_8h.html',1,'']]],
-  ['xmltree_2eh_9',['XmlTree.h',['../XmlTree_8h.html',1,'']]],
-  ['xmltypeattribute_10',['XMLTypeAttribute',['../classCodeEditorCell.html#ad02361b7e9c08a3bc88a7b750367178a',1,'CodeEditorCell::XMLTypeAttribute()'],['../classEditorCell.html#a0a3539f1eb47f3bc03b1951351de6ba2',1,'EditorCell::XMLTypeAttribute()']]],
-  ['xmlworksheet_11',['XmlWorksheet',['../FileOpenKind_8h.html#a7fbcb00d0dd89b3d8fd2cb14290ad5e6ab4abb1bcfa23679d61ad0acdb47cc99a',1,'wxm']]],
-  ['xytoposition_12',['XYToPosition',['../classEditorCell.html#a1ce69a1557d3ef113a1fc107c2a5ab98',1,'EditorCell']]]
+  ['xmlinspectorclear_9',['XmlInspectorClear',['../classSessionWindow.html#a0ac6e05fa45033318e2b1603d8da5519',1,'SessionWindow::XmlInspectorClear()'],['../classwxMaximaFrame.html#ae301d3c11ee8f093c007331ba3a35aa5',1,'wxMaximaFrame::XmlInspectorClear()']]],
+  ['xmlinspectorfrommaxima_10',['XmlInspectorFromMaxima',['../classSessionWindow.html#a5b7f560b48f6aea31353c0dcc60fb888',1,'SessionWindow::XmlInspectorFromMaxima()'],['../classwxMaximaFrame.html#a6c417eb1a66b379b0155645be16d8c15',1,'wxMaximaFrame::XmlInspectorFromMaxima()']]],
+  ['xmlinspectortomaxima_11',['XmlInspectorToMaxima',['../classSessionWindow.html#ac48e601d1bec60371ef1389c21434efa',1,'SessionWindow::XmlInspectorToMaxima()'],['../classwxMaximaFrame.html#a817bd7a570a50f7a229efaa601f7b780',1,'wxMaximaFrame::XmlInspectorToMaxima()']]],
+  ['xmltree_2eh_12',['XmlTree.h',['../XmlTree_8h.html',1,'']]],
+  ['xmltypeattribute_13',['XMLTypeAttribute',['../classCodeEditorCell.html#ad02361b7e9c08a3bc88a7b750367178a',1,'CodeEditorCell::XMLTypeAttribute()'],['../classEditorCell.html#a0a3539f1eb47f3bc03b1951351de6ba2',1,'EditorCell::XMLTypeAttribute()']]],
+  ['xmlworksheet_14',['XmlWorksheet',['../FileOpenKind_8h.html#a7fbcb00d0dd89b3d8fd2cb14290ad5e6ab4abb1bcfa23679d61ad0acdb47cc99a',1,'wxm']]],
+  ['xytoposition_15',['XYToPosition',['../classEditorCell.html#a1ce69a1557d3ef113a1fc107c2a5ab98',1,'EditorCell']]]
 ];

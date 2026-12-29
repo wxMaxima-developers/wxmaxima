@@ -103,6 +103,13 @@ Public Member Functions</h2></td></tr>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWorksheet</b> (<a class="el" href="classWorksheet.html">Worksheet</a> *worksheet)</td></tr>
 <tr class="memdesc:a1de027e099f486701b9e837bbc2623e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which worksheet it runs. Called by the window. <br /></td></tr>
 <tr class="separator:a1de027e099f486701b9e837bbc2623e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0f06b435ad3db1c704300d65797922d0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classConfiguration.html">Configuration</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a0f06b435ad3db1c704300d65797922d0">GetConfiguration</a> () const</td></tr>
+<tr class="memdesc:a0f06b435ad3db1c704300d65797922d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings this session works with.  <br /></td></tr>
+<tr class="separator:a0f06b435ad3db1c704300d65797922d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="memItemLeft" align="right" valign="top"><a id="a8c4ee199be3a97d5282e254c9afaa4a1" name="a8c4ee199be3a97d5282e254c9afaa4a1"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SetConfiguration</b> (<a class="el" href="classConfiguration.html">Configuration</a> *configuration)</td></tr>
+<tr class="memdesc:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which settings it uses. Called by the window. <br /></td></tr>
+<tr class="separator:a8c4ee199be3a97d5282e254c9afaa4a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSessionWindow.html">SessionWindow</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#ae7f143a442aac4b6ec7e9e17fe1de18b">Window</a> () const</td></tr>
 <tr class="memdesc:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The window this session is shown in, as far as the session may use it.  <br /></td></tr>
 <tr class="separator:ae7f143a442aac4b6ec7e9e17fe1de18b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -192,6 +199,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 
 <p>Destroys the helpers again, in the reverse order they were made in. </p>
 <p>Called from ~wxMaxima, so that they go while the window they refer to is still whole, as they did when they were members of <a class="el" href="classwxMaxima.html">wxMaxima</a>. </p>
+
+</div>
+</div>
+<a id="a0f06b435ad3db1c704300d65797922d0" name="a0f06b435ad3db1c704300d65797922d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f06b435ad3db1c704300d65797922d0">&#9670;&#160;</a></span>GetConfiguration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classConfiguration.html">Configuration</a> &amp; WorksheetSession::GetConfiguration </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The settings this session works with. </p>
+<p>For now that is the window's one configuration, shared by every worksheet it shows; who owns it is step 6 of GH #2883. The helpers reach it here so that this decision is made in one place. </p>
 
 </div>
 </div>

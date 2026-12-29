@@ -109,13 +109,78 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab8e02cca6234b0de823eed34ab922b4c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ab8e02cca6234b0de823eed34ab922b4c">ResetMaximaCPUMeasurement</a> ()=0</td></tr>
 <tr class="memdesc:ab8e02cca6234b0de823eed34ab922b4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts measuring <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s CPU use anew.  <br /></td></tr>
 <tr class="separator:ab8e02cca6234b0de823eed34ab922b4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">The variables the user watches (the Variables sidebar)</div></td></tr>
+<tr><td colspan="2"><div class="groupText"><p>The session asks <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> for their values after each command and hands the answers over here.</p>
+<p><a class="el" href="classA.html">A</a> window without a Variables sidebar watches nothing. </p>
+</div></td></tr>
+<tr class="memitem:a47ffd6b121575a86636ba526262c6541"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a47ffd6b121575a86636ba526262c6541">WatchedVariableNames</a> ()=0</td></tr>
+<tr class="memdesc:a47ffd6b121575a86636ba526262c6541"><td class="mdescLeft">&#160;</td><td class="mdescRight">The watched variables, escaped as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> needs them, to ask for their values.  <br /></td></tr>
+<tr class="separator:a47ffd6b121575a86636ba526262c6541"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a35d1af9fadb2ff497fcdc9541d32890a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a35d1af9fadb2ff497fcdc9541d32890a">ResetWatchedVariableValues</a> ()=0</td></tr>
+<tr class="memdesc:a35d1af9fadb2ff497fcdc9541d32890a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forgets the values shown, e.g. because <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was restarted.  <br /></td></tr>
+<tr class="separator:a35d1af9fadb2ff497fcdc9541d32890a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae6b0b0acb17fd4ec29243282a27d52d1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ae6b0b0acb17fd4ec29243282a27d52d1">WatchedVariableValue</a> (const wxString &amp;name, const wxString &amp;value)=0</td></tr>
+<tr class="memdesc:ae6b0b0acb17fd4ec29243282a27d52d1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answered that a watched variable has this value.  <br /></td></tr>
+<tr class="separator:ae6b0b0acb17fd4ec29243282a27d52d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aecd739a1402c9d7fce9299cf23ba76e6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#aecd739a1402c9d7fce9299cf23ba76e6">WatchedVariableUndefined</a> (const wxString &amp;name)=0</td></tr>
+<tr class="memdesc:aecd739a1402c9d7fce9299cf23ba76e6"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answered that a watched variable has no value.  <br /></td></tr>
+<tr class="separator:aecd739a1402c9d7fce9299cf23ba76e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2da75218ab49c7a360fd9ab066657829"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a2da75218ab49c7a360fd9ab066657829">AddWatchedVariable</a> (const wxString &amp;name)=0</td></tr>
+<tr class="memdesc:a2da75218ab49c7a360fd9ab066657829"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a variable to the watched ones, e.g. on <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s request.  <br /></td></tr>
+<tr class="separator:a2da75218ab49c7a360fd9ab066657829"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a848ab41b2ddcb6177c6c622e1b77a44b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a848ab41b2ddcb6177c6c622e1b77a44b">UpdateWatchedVariablesSize</a> ()=0</td></tr>
+<tr class="memdesc:a848ab41b2ddcb6177c6c622e1b77a44b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lays out the watched variables again once new values arrived.  <br /></td></tr>
+<tr class="separator:a848ab41b2ddcb6177c6c622e1b77a44b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">What the XML inspector shows</div></td></tr>
+<tr><td colspan="2"><div class="groupText"><p>The XML inspector shows what was sent to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> and what came back.</p>
+<p>It only collects what is sent while it is displayed, but always what arrives, as before (the inspector itself decides what to keep). </p>
+</div></td></tr>
+<tr class="memitem:ac48e601d1bec60371ef1389c21434efa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ac48e601d1bec60371ef1389c21434efa">XmlInspectorToMaxima</a> (const wxString &amp;text)=0</td></tr>
+<tr class="memdesc:ac48e601d1bec60371ef1389c21434efa"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> command was sent to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>.  <br /></td></tr>
+<tr class="separator:ac48e601d1bec60371ef1389c21434efa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b7f560b48f6aea31353c0dcc60fb888"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a5b7f560b48f6aea31353c0dcc60fb888">XmlInspectorFromMaxima</a> (const wxString &amp;text)=0</td></tr>
+<tr class="memdesc:a5b7f560b48f6aea31353c0dcc60fb888"><td class="mdescLeft">&#160;</td><td class="mdescRight">Something arrived from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>.  <br /></td></tr>
+<tr class="separator:a5b7f560b48f6aea31353c0dcc60fb888"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ac6e05fa45033318e2b1603d8da5519"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#a0ac6e05fa45033318e2b1603d8da5519">XmlInspectorClear</a> ()=0</td></tr>
+<tr class="memdesc:a0ac6e05fa45033318e2b1603d8da5519"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> new evaluation started: clears what the inspector shows, if it is displayed.  <br /></td></tr>
+<tr class="separator:a0ac6e05fa45033318e2b1603d8da5519"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The window a <a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a> is shown in, as the session sees it. </p>
 <p><a class="el" href="classA.html">A</a> session (its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process, evaluation queue and the parsing of what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends) used to reach into the window it ran in for everything, as a friend. This interface is the part it actually needs, so that it is written down in one place, so that a window holding several worksheets can decide what a session in the background gets to show, and so that a test can run a session against a fake window.</p>
-<p>So far it covers what the session reports: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s state, the evaluation queue, the network activity and messages for the status bar. More is to follow (step 4 of GH #2883); until then the helpers still reach the window directly for the rest.</p>
+<p>So far it covers what the session reports: <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s state, the evaluation queue, the network activity and messages for the status bar; the variables the user watches in the Variables sidebar; and the traffic the XML inspector shows. More is to follow (step 4 of GH #2883); until then the helpers still reach the window directly for the rest.</p>
 <p><a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a> implements it. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a2da75218ab49c7a360fd9ab066657829" name="a2da75218ab49c7a360fd9ab066657829"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2da75218ab49c7a360fd9ab066657829">&#9670;&#160;</a></span>AddWatchedVariable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::AddWatchedVariable </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a variable to the watched ones, e.g. on <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s request. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#ae0a3d9953a61aa4f7872bddc05819c75">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
 <a id="a2e5dc5ff0fc1b290c626a826d2c2816d" name="a2e5dc5ff0fc1b290c626a826d2c2816d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2e5dc5ff0fc1b290c626a826d2c2816d">&#9670;&#160;</a></span>EvaluationQueueLength()</h2>
 
@@ -289,6 +354,35 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a35d1af9fadb2ff497fcdc9541d32890a" name="a35d1af9fadb2ff497fcdc9541d32890a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35d1af9fadb2ff497fcdc9541d32890a">&#9670;&#160;</a></span>ResetWatchedVariableValues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::ResetWatchedVariableValues </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Forgets the values shown, e.g. because <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was restarted. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a8fbfe4b00bde7350dae7ac09eb9a119f">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
 <a id="a220f9240a2f4fff692f8ac7487cd7f3e" name="a220f9240a2f4fff692f8ac7487cd7f3e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a220f9240a2f4fff692f8ac7487cd7f3e">&#9670;&#160;</a></span>StatusMaximaBusy()</h2>
 
@@ -363,6 +457,223 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classwxMaximaFrame.html#a7508429708dc82aa9553f22b5a5a8c94">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="a848ab41b2ddcb6177c6c622e1b77a44b" name="a848ab41b2ddcb6177c6c622e1b77a44b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a848ab41b2ddcb6177c6c622e1b77a44b">&#9670;&#160;</a></span>UpdateWatchedVariablesSize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::UpdateWatchedVariablesSize </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Lays out the watched variables again once new values arrived. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a9fbaf66e2d00f3beeb37fec434165149">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="a47ffd6b121575a86636ba526262c6541" name="a47ffd6b121575a86636ba526262c6541"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47ffd6b121575a86636ba526262c6541">&#9670;&#160;</a></span>WatchedVariableNames()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::vector&lt; wxString &gt; SessionWindow::WatchedVariableNames </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The watched variables, escaped as <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> needs them, to ask for their values. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#ad1e4a8cdc0079decdac11cd4be604cb3">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="aecd739a1402c9d7fce9299cf23ba76e6" name="aecd739a1402c9d7fce9299cf23ba76e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecd739a1402c9d7fce9299cf23ba76e6">&#9670;&#160;</a></span>WatchedVariableUndefined()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::WatchedVariableUndefined </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answered that a watched variable has no value. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#abc6e2ae6c88c3aec0f34599a783c09de">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="ae6b0b0acb17fd4ec29243282a27d52d1" name="ae6b0b0acb17fd4ec29243282a27d52d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6b0b0acb17fd4ec29243282a27d52d1">&#9670;&#160;</a></span>WatchedVariableValue()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::WatchedVariableValue </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>value</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> answered that a watched variable has this value. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#aa734c70d97d2fbf2408a8a7ef5406ee2">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="a0ac6e05fa45033318e2b1603d8da5519" name="a0ac6e05fa45033318e2b1603d8da5519"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ac6e05fa45033318e2b1603d8da5519">&#9670;&#160;</a></span>XmlInspectorClear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::XmlInspectorClear </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> new evaluation started: clears what the inspector shows, if it is displayed. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#ae301d3c11ee8f093c007331ba3a35aa5">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="a5b7f560b48f6aea31353c0dcc60fb888" name="a5b7f560b48f6aea31353c0dcc60fb888"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b7f560b48f6aea31353c0dcc60fb888">&#9670;&#160;</a></span>XmlInspectorFromMaxima()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::XmlInspectorFromMaxima </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Something arrived from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a6c417eb1a66b379b0155645be16d8c15">wxMaximaFrame</a>.</p>
+
+</div>
+</div>
+<a id="ac48e601d1bec60371ef1389c21434efa" name="ac48e601d1bec60371ef1389c21434efa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac48e601d1bec60371ef1389c21434efa">&#9670;&#160;</a></span>XmlInspectorToMaxima()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void SessionWindow::XmlInspectorToMaxima </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classA.html">A</a> command was sent to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>. </p>
+
+<p>Implemented in <a class="el" href="classwxMaximaFrame.html#a817bd7a570a50f7a229efaa601f7b780">wxMaximaFrame</a>.</p>
 
 </div>
 </div>
