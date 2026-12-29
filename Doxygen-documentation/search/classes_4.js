@@ -13,6 +13,7 @@ var searchData=
   ['dirstructure_10',['Dirstructure',['../classDirstructure.html',1,'']]],
   ['diyfp_11',['diyfp',['../structdetail_1_1dtoa__impl_1_1diyfp.html',1,'detail::dtoa_impl']]],
   ['documentcellpointers_12',['DocumentCellPointers',['../classDocumentCellPointers.html',1,'']]],
-  ['drawsidebar_13',['DrawSidebar',['../classDrawSidebar.html',1,'']]],
-  ['drawwiz_14',['DrawWiz',['../classDrawWiz.html',1,'']]]
+  ['drawlistline_13',['DrawListLine',['../structwxm_1_1DrawListLine.html',1,'wxm']]],
+  ['drawsidebar_14',['DrawSidebar',['../classDrawSidebar.html',1,'']]],
+  ['drawwiz_15',['DrawWiz',['../classDrawWiz.html',1,'']]]
 ];

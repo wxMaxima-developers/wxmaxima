@@ -14,10 +14,11 @@ var searchData=
   ['licensedialog_11',['LicenseDialog',['../classLicenseDialog.html',1,'']]],
   ['limitcell_12',['LimitCell',['../classLimitCell.html',1,'']]],
   ['limitwiz_13',['LimitWiz',['../classLimitWiz.html',1,'']]],
-  ['listcell_14',['ListCell',['../classListCell.html',1,'']]],
-  ['listsortwiz_15',['ListSortWiz',['../classListSortWiz.html',1,'']]],
-  ['llmerror_16',['LLMError',['../structllm_1_1LLMError.html',1,'llm']]],
-  ['location_17',['Location',['../structOutputNavigation_1_1Location.html',1,'OutputNavigation']]],
-  ['loggingmessagedialog_18',['LoggingMessageDialog',['../classLoggingMessageDialog.html',1,'']]],
-  ['longnumbercell_19',['LongNumberCell',['../classLongNumberCell.html',1,'']]]
+  ['lineextent_14',['LineExtent',['../structLineExtent.html',1,'']]],
+  ['listcell_15',['ListCell',['../classListCell.html',1,'']]],
+  ['listsortwiz_16',['ListSortWiz',['../classListSortWiz.html',1,'']]],
+  ['llmerror_17',['LLMError',['../structllm_1_1LLMError.html',1,'llm']]],
+  ['location_18',['Location',['../structOutputNavigation_1_1Location.html',1,'OutputNavigation']]],
+  ['loggingmessagedialog_19',['LoggingMessageDialog',['../classLoggingMessageDialog.html',1,'']]],
+  ['longnumbercell_20',['LongNumberCell',['../classLongNumberCell.html',1,'']]]
 ];

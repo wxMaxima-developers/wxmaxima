@@ -9,8 +9,10 @@ var searchData=
   ['digitgrouping_2eh_6',['DigitGrouping.h',['../DigitGrouping_8h.html',1,'']]],
   ['dirstructure_2ecpp_7',['Dirstructure.cpp',['../Dirstructure_8cpp.html',1,'']]],
   ['dirstructure_2eh_8',['Dirstructure.h',['../Dirstructure_8h.html',1,'']]],
-  ['drawsidebar_2ecpp_9',['DrawSidebar.cpp',['../DrawSidebar_8cpp.html',1,'']]],
-  ['drawsidebar_2eh_10',['DrawSidebar.h',['../DrawSidebar_8h.html',1,'']]],
-  ['drawwiz_2ecpp_11',['DrawWiz.cpp',['../DrawWiz_8cpp.html',1,'']]],
-  ['drawwiz_2eh_12',['DrawWiz.h',['../DrawWiz_8h.html',1,'']]]
+  ['drawlistlines_2ecpp_9',['DrawListLines.cpp',['../DrawListLines_8cpp.html',1,'']]],
+  ['drawlistlines_2eh_10',['DrawListLines.h',['../DrawListLines_8h.html',1,'']]],
+  ['drawsidebar_2ecpp_11',['DrawSidebar.cpp',['../DrawSidebar_8cpp.html',1,'']]],
+  ['drawsidebar_2eh_12',['DrawSidebar.h',['../DrawSidebar_8h.html',1,'']]],
+  ['drawwiz_2ecpp_13',['DrawWiz.cpp',['../DrawWiz_8cpp.html',1,'']]],
+  ['drawwiz_2eh_14',['DrawWiz.h',['../DrawWiz_8h.html',1,'']]]
 ];

@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['width_0',['width',['../structWorksheetVirtualSize.html#a74a6ea5ae4fed2161f6e57190b322058',1,'WorksheetVirtualSize']]],
+  ['width_0',['width',['../structwxm_1_1DrawListLine.html#aef177c2131323fb6fe7a1d7d33cbd886',1,'wxm::DrawListLine::width()'],['../structWorksheetVirtualSize.html#a74a6ea5ae4fed2161f6e57190b322058',1,'WorksheetVirtualSize::width()']]],
   ['widthaffecting_1',['WidthAffecting',['../TextFormat_8h.html#a49fc5b5c8057a887aae5b24bf9db2f63',1,'TextFormat']]],
   ['wizard_5fparametric_5fplot_2',['wizard_parametric_plot',['../classEventIDs.html#a95017fc059b222493b76c640a4aab03e',1,'EventIDs']]],
   ['worksheetfullrepaints_3',['worksheetFullRepaints',['../structConfiguration_1_1PerformanceStats.html#a9cee5c0a285d881267cda7d06282e9fa',1,'Configuration::PerformanceStats']]],
