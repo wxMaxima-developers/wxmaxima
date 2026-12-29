@@ -76,7 +76,7 @@ in one process.
 | `m_variablesPane` (41), `m_tableOfContents` (22), `m_history` (72), `m_xmlInspector` (18), `m_performanceSidebar`, `m_attachmentsSidebar`, `m_symbolsSidebar`, `m_drawPane`, `m_helpPane`, `m_wizard`, `m_aiChatSidebar`, `m_aiConnectionMonitor`, `m_sidebarNames`, `m_sidebarCaption`, `m_placeFloatingWizard`, `m_drawDimensions_last`, `m_scheduleUpdateToc` | sidebars; since step 5 those acting on a worksheet ask for the current one each time |
 | `m_findData`, `m_findPaneData`, `m_oldFindString`, `m_oldFindFlags`, `m_oldFindRegex` | the find dialog/pane and its incremental search |
 | `m_mcpServer` | the MCP server; with tabs it has to pick a worksheet (decision for later) |
-| `m_configuration` (1268) | step 6 |
+| `m_configuration` (1268) | since step 6 a reference to the session's own configuration, see below |
 | `m_recentDocuments`, `m_recentPackages` | really per user (stored in the config), held per window |
 | `m_printData`, `m_lastPath` | print setup, the directory file dialogs start in |
 | `m_startupIdleSeen` | start-up time stamps |
@@ -254,6 +254,29 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   refresh when the worksheet in front changes; that comes with the tabs.
   The Variables, History and XML inspector sidebars are reached the other
   way round, from the session through `SessionWindow` (step 4).
+- **Step 6, who owns the settings: each session its own.** The
+  `Configuration` moved from the frame into `WorksheetSession`
+  (`GetConfiguration()`); the frame's `m_configuration` is now a reference
+  to the session's, so its code reads as before. Sharing one configuration
+  between the worksheets of a window, which this plan first expected, does
+  not work without emptying `Configuration` first: much of it belongs to
+  one worksheet -- the canvas and cell registry its cells draw with, the
+  render context, the zoom and page view, the files saved with the
+  document, what is known about its Maxima -- and every cell holds a
+  pointer to the configuration it is laid out with.
+  The page settings show how the split works out. The **default** page
+  settings are the user's: stored in the config storage, read by every
+  configuration, and kept in step between them by the same mechanism that
+  keeps two windows' settings in step (`Configuration::UpdateNeeded()`,
+  which `wxMaxima::OnIdle()` checks). The **document's** page settings
+  (`DocumentPageSettings()`) are saved in its .wxmx and live only in its
+  own session's configuration, so one tab's paper never changes another's.
+  `test_WorksheetSessionConfig` checks both halves.
+  Open for the tabs: `OnIdle()`'s `UpdateNeeded()` check, and what the
+  configuration dialog applies, have to reach every session of the window,
+  not just the current one; and the sidebars that take the window's
+  configuration (`&GetConfiguration()`) should take the current session's,
+  as they took its worksheet in step 5.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

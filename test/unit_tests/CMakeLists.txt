@@ -783,6 +783,17 @@ if(TARGET wxmTestApp)
     add_test(NAME AsciiArtLinel
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_AsciiArtLinel>")
 
+    # Each worksheet session owns its settings (GH #2883, step 6): one
+    # document's page settings stay its own, the user's reach every session.
+    add_executable(test_WorksheetSessionConfig
+        test_WorksheetSessionConfig.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_WorksheetSessionConfig PUBLIC cxx_std_20)
+    target_link_libraries(test_WorksheetSessionConfig PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME WorksheetSessionConfig
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WorksheetSessionConfig>")
+
     # What the caret does inside bidirectional text: a position in a Hebrew word
     # has to map to a point in the word's *drawn* order, which is the reverse of
     # the order it is stored in.

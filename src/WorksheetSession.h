@@ -78,6 +78,7 @@ class wxOutputStream;
 class WorksheetSession
 {
 public:
+  //! Creates the session and its configuration (which the worksheet reads in)
   WorksheetSession();
   WorksheetSession(const WorksheetSession &) = delete;
   WorksheetSession &operator=(const WorksheetSession &) = delete;
@@ -108,11 +109,22 @@ public:
   //! Tells the session which worksheet it runs. Called by the window.
   void SetWorksheet(Worksheet *worksheet) {m_worksheet = worksheet;}
 
-  /*! The settings this session works with
+  /*! The settings this session works with: its own (GH #2883, step 6)
 
-    For now that is the window's one configuration, shared by every
-    worksheet it shows; who owns it is step 6 of GH #2883. The helpers
-    reach it here so that this decision is made in one place.
+    Each session owns a Configuration, and the window uses that of the
+    worksheet it shows, for two reasons:
+    - Much of a Configuration belongs to one worksheet, not to the user: the
+      canvas and cell registry the cells draw with, the render context, the
+      zoom, the page view, the document's own page settings
+      (DocumentPageSettings(), saved in its .wxmx), the files it saves with
+      it, what is known about the Maxima it talks to. Every cell holds a
+      pointer to the configuration it is laid out with, so sharing one
+      between worksheets would mean taking all of that out of it first.
+    - The user's settings, the default page settings among them, are
+      already kept in step between configurations: each reads them from the
+      config storage and notices there when another has written them
+      (Configuration::UpdateNeeded()). That is how two windows agree today,
+      and it is how two worksheets in one window will.
   */
   Configuration &GetConfiguration() const {return *m_configuration;}
   /*! Is this an interactive session (as opposed to a batch run that will exit)?
@@ -122,8 +134,6 @@ public:
   bool IsInteractive() const {return !m_exitAfterEval;}
   //! Tells the worksheet that the question Maxima asked has been answered
   void QuestionAnswered();
-  //! Tells the session which settings it uses. Called by the window.
-  void SetConfiguration(Configuration *configuration) {m_configuration = configuration;}
 
   /*! The window this session is shown in, as far as the session may use it
 
@@ -148,7 +158,7 @@ private:
   //! See Window()
   SessionWindow *m_window = nullptr;
   //! See GetConfiguration()
-  Configuration *m_configuration = nullptr;
+  std::unique_ptr<Configuration> m_configuration;
 
   /*! \name The Maxima process and its connection
 
