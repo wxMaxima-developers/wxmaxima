@@ -89,6 +89,10 @@
   something else. Now such a line goes on with "...". Between two lines of
   output there is no empty line any more, and a limit is copied as
   limit(f,x,0) rather than limit(f,x->0).
+- With code cells hidden ("Hide Code" in the toolbar), a code cell that was
+  opened, pasted or copied was read as text until code cells were shown
+  again: evaluating one whose code ended in a comment added a ";" after the
+  comment, and a copied one had no colours in RTF.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

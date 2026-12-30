@@ -178,10 +178,11 @@ bool InsideMaximaString(const wxString &text, size_t pos) {
 // this file needs to name them yet; they only reach the world via Create()/Copy().
 class CodeEditorCell final : public EditorCell {
 public:
+  // EditorCell's constructor styled the code as prose (see MarkStylingStale()).
   CodeEditorCell(GroupCell *group, Configuration *config, wxString text = {})
-    : EditorCell(group, config, std::move(text)) {}
+    : EditorCell(group, config, std::move(text)) { MarkStylingStale(); }
   CodeEditorCell(GroupCell *group, const CodeEditorCell &cell)
-    : EditorCell(group, cell) {}
+    : EditorCell(group, cell) { MarkStylingStale(); }
   std::unique_ptr<Cell> Copy(GroupCell *group) const override;
   bool IsCodeEditor() const override { return true; }
   //! Code cells get Maxima syntax styling instead of the prose default.
@@ -480,6 +481,7 @@ wxString CodeEditorCell::ToRTF() const {
       wxS("\\pard\\s22\\li1105\\lin1105\\fi-1105\\f0\\fs24 ") +
       RTFescape(GetValue()) + wxS("\n");
 
+  StyleTextIfStale();
   wxString retval(wxS(" "));
   for (const auto &textSnippet : m_styledText) {
     wxString escaped = RTFescape(textSnippet.GetText());
@@ -1019,6 +1021,7 @@ wxString EditorCell::ToHTML() const {
   wxString retval;
 
   for (const auto &tmp : OnList(this)) {
+    tmp.StyleTextIfStale();
     for (const auto &textSnippet : tmp.m_styledText) {
       wxString text = PrependNBSP(EscapeHTMLChars(textSnippet.GetText()));
 
@@ -1470,8 +1473,7 @@ void EditorCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
 wxString EditorCell::GetLinkAt(wxPoint point) {
   if (IsHidden())
     return {};
-  if (!m_tokens_valid)
-    StyleText();
+  StyleTextIfStale();
   if (!m_containsLinks || m_height.IsInvalid() || m_width.IsInvalid() ||
       !GetRect().Contains(point))
     return {};
@@ -5074,8 +5076,7 @@ const MaximaTokenizer::TokenList &EditorCell::GetAllTokens() const {
     }
   else
     {
-      if(!m_tokens_valid)
-        StyleText();
+      StyleTextIfStale();
       return m_tokens;
     }
 }
