@@ -637,7 +637,7 @@ SCENARIO("An image file that yields no data says why") {
 SCENARIO("An image that can't be decoded keeps its data") {
   Configuration config;
   const char garbage[] = "These bytes are no image any wxWidgets can decode.";
-  for (const wxString type : {wxString(wxS("png")), wxString(wxS("svgz"))}) {
+  for (const wxString &type : {wxString(wxS("png")), wxString(wxS("svgz"))}) {
     GIVEN((wxS("data that is no ") + type).utf8_string()) {
       wxMemoryBuffer data;
       data.AppendData(garbage, sizeof(garbage));
