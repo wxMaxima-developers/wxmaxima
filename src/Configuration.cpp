@@ -105,6 +105,7 @@ Configuration::Configuration(const Configuration &o) :
   m_allowNetworkHelp(o.m_allowNetworkHelp),
   m_exportContainsWXMX(o.m_exportContainsWXMX),
   m_htmlExportSelfContained(o.m_htmlExportSelfContained),
+  m_tabbedWorksheets(o.m_tabbedWorksheets),
   m_texPreamble(o.m_texPreamble),
   m_parenthesisDrawMode(o.m_parenthesisDrawMode),
   m_TeXExponentsAfterSubscript(o.m_TeXExponentsAfterSubscript),
@@ -282,6 +283,7 @@ void Configuration::ResetAllToDefaults() {
   m_allowNetworkHelp = false;
   m_exportContainsWXMX = true;
   m_htmlExportSelfContained = false;
+  m_tabbedWorksheets = true;
   m_bitmapScale = 3;
   m_defaultFramerate = 12;
   m_tocDepth = 255;
@@ -1721,6 +1723,7 @@ Configuration::ScalarConfigSettings() {
     {wxS("enterEvaluates"), &Configuration::m_enterEvaluates},
     {wxS("exportContainsWXMX"), &Configuration::m_exportContainsWXMX},
     {wxS("htmlExportSelfContained"), &Configuration::m_htmlExportSelfContained},
+    {wxS("tabbedWorksheets"), &Configuration::m_tabbedWorksheets},
     {wxS("fixedFontTC"), &Configuration::m_fixedFontTC},
     {wxS("fixReorderedIndices"), &Configuration::m_fixReorderedIndices},
     {wxS("greekSidebar_ShowLatinLookalikes"),

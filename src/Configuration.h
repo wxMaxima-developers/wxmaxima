@@ -1779,6 +1779,15 @@ public:
     be mailed or uploaded on its own. If false, images and the .wxmx go
     into a separate <name>_htmlimg directory next to it.
   */
+  /*! Whether New and Open put a worksheet into a tab (true) or a window (GH #2883)
+
+    With windows, wxMaxima behaves as before it had tabs: File > New opens a
+    new window (on Linux and Windows a new process), and opening a file
+    replaces an untouched empty worksheet or else opens a new window. Either
+    way a window that already holds several tabs keeps them.
+  */
+  bool TabbedWorksheets() const {return m_tabbedWorksheets;}
+  void TabbedWorksheets(bool tabs) {m_tabbedWorksheets = tabs;}
   bool HTMLExportSelfContained() const {return m_htmlExportSelfContained;}
   void HTMLExportSelfContained(bool selfContained)
     {m_htmlExportSelfContained = selfContained;}
@@ -1964,6 +1973,7 @@ private:
   bool m_allowNetworkHelp;
   bool m_exportContainsWXMX;
   bool m_htmlExportSelfContained;
+  bool m_tabbedWorksheets;
   wxString m_texPreamble;
 
   drawMode m_parenthesisDrawMode;
