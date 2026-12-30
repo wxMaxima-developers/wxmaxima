@@ -123,6 +123,11 @@
   stayed at the start of the cell it had found first.
 - Ctrl+Insert with the cursor at the start of a cell and nothing selected
   replaced what the clipboard held with the cell's first character.
+- Tab with a selection inside a line of code deleted the selected text, except
+  on a cell's last line, where it indented the line; Shift+Tab deleted it,
+  too. Now Tab replaces such a selection by a tab and Shift+Tab dedents the
+  line. Indenting a line that is wrapped to fit the window put the tab in the
+  middle of its text.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.

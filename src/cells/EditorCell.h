@@ -502,8 +502,18 @@ public:
   //! Deactivate the blinking cursor in the EditorCell it is in.
   void DeactivateCursor();
 
-  //! Return the index of the 1st char of the line containing the letter pos.
+  /*! Return the index of the 1st char of the display line containing pos.
+
+    A line that is wrapped to fit the window is several display lines.
+  */
   size_t BeginningOfLine(size_t pos) const;
+
+  /*! Return the index of the 1st char of the text line containing pos.
+
+    Unlike BeginningOfLine() this ignores where the line is wrapped to fit the
+    window: it is where the line's indentation is.
+  */
+  size_t BeginningOfTextLine(size_t pos) const;
 
   //! Return the index of the last char of the line containing the letter \#pos,
   size_t EndOfLine(size_t pos);

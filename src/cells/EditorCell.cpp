@@ -2240,6 +2240,13 @@ size_t EditorCell::BeginningOfLine(size_t pos) const {
   return lineStart;
 }
 
+size_t EditorCell::BeginningOfTextLine(size_t pos) const {
+  pos = std::min(pos, m_text.size());
+  while ((pos > 0) && (m_text[pos - 1] != wxS('\n')))
+    --pos;
+  return pos;
+}
+
 size_t EditorCell::EndOfLine(size_t pos) {
   if (pos >= m_text.size())
     return m_text.size();
@@ -2804,10 +2811,21 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
             // happens to work on a 64-bit build.
             size_t newLineIndex = std::min(m_text.find(wxS('\n'), start),
                                             m_text.find(wxS('\r'), start));
+            const bool spansLines =
+              (newLineIndex != wxString::npos) && (newLineIndex < end);
+            // Does the selection start in its line's indentation?
+            bool startsInIndentation = true;
+            for (size_t i = BeginningOfTextLine(start); i < start; i++)
+              if ((m_text.at(i) != wxS(' ')) && (m_text.at(i) != wxS('\t'))) {
+                startsInIndentation = false;
+                break;
+              }
 
-            if (((newLineIndex != wxString::npos) && (newLineIndex < end)) ||
-                (m_text.SubString(newLineIndex, start).Trim() == wxEmptyString)) {
-              start = BeginningOfLine(start);
+            // Lines are indented and dedented as a whole. Only a selection
+            // inside a line's text is replaced by the tab, as a typed
+            // character would replace it -- and Shift+Tab never deletes text.
+            if (spansLines || startsInIndentation || event.ShiftDown()) {
+              start = BeginningOfTextLine(start);
               size_t p = start;
 
               if (end < m_text.Length() && (m_text.at(end) == wxS('\n')))
@@ -2857,8 +2875,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
               // from indenting/dedenting further.
               SetSelection(start, end);
             } else {
-              m_text.erase(start, end - start);
-              CursorPosition(start);
+              m_text.replace(start, end - start, wxS("\t"));
+              CursorPosition(start + 1);
             }
             StyleText();
             break;
@@ -2874,7 +2892,7 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
               // there is one; otherwise fall back to removing up to 4
               // leading spaces, for already space-indented documents.
               SaveValue();
-              size_t start = BeginningOfLine(pos);
+              size_t start = BeginningOfTextLine(pos);
               if ((start < m_text.Length()) && (m_text.at(start) == wxS('\t'))) {
                 m_text.erase(start, 1);
                 if (pos > start)
