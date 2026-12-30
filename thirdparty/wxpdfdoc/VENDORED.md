@@ -5,8 +5,8 @@ This directory is a copy of a part of wxPdfDocument, made by
 repository below and run that script again.
 
 - Repository: https://github.com/wxMaxima-developers/wxpdfdoc.git
-- Ref: claude/wx34-fallback-families
-- Commit: fc5c8212d1273a43f8301159d7480a0caf0ad0c8 (2026-12-14)
+- Ref: main
+- Commit: 14accaa6b010e47954d6ed9d08c1280dfdb62acc (2026-12-30)
 - Version: wxPdfDocument 1.4.1
 
 Only what `thirdparty/CMakeLists.txt` compiles is copied, plus the licences:

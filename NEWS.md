@@ -103,6 +103,9 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- The PDF export's wxPdfDocument computed the checksum of every font it
+  embeds with a signed integer overflow, which C++ leaves undefined (the
+  sanitizer build reported it); it sums unsigned now.
 - wxMaxima's memory use grew a little each time the worksheet was laid out
   again, which every change of the window's size or of the zoom does: every
   piece of text kept every size it was ever measured at, in a cache nothing
