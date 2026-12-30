@@ -213,7 +213,9 @@ SCENARIO("The toolbar shows its sections in the stored order") {
 static wxImage ToolIcon(ToolBar *toolbar, int id) {
   auto *tool = toolbar->FindTool(id);
   REQUIRE(tool != nullptr);
-  wxBitmap bitmap = tool->GetBitmap();
+  // Not GetBitmap(): that asks the bundle for the size the item's control
+  // window wants, and a tool has no such window, which wxWidgets asserts on.
+  wxBitmap bitmap = tool->GetBitmapFor(toolbar);
   REQUIRE(bitmap.IsOk());
   return bitmap.ConvertToImage();
 }

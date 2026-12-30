@@ -36,6 +36,7 @@
 #include <wx/dataobj.h>
 #include <wx/dcmemory.h>
 #include <wx/frame.h>
+#include <wx/image.h>
 #include <wx/log.h>
 
 #include "CompositeDataObject.h"
@@ -915,6 +916,8 @@ int main(int argc, char **argv) {
   wxApp::SetInstance(new TestApp());
   wxEntryStart(argc, argv);
   wxTheApp->CallOnInit();
+  // As wxMaxima's own main() does: wxGTK hands a copied bitmap out as PNG.
+  wxInitAllImageHandlers();
 
   g_bmp = new wxBitmap(400, 400);
   g_dc = new wxMemoryDC();
