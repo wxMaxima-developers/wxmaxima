@@ -3868,7 +3868,8 @@ void wxMaxima::MoveTabToNewWindow(WorksheetSession &session, const wxPoint &posi
     worksheet->CloseAutoCompletePopup();
   UnbindSession(session);
   // The proxy the session has used so far lives until the new window has
-  // given the session its own, at the end of this function.
+  // given the session its own (wxMaximaFrame::AdoptSession()), which takes
+  // over what the old one remembers of the tab.
   SessionTab tab = ReleaseSession(session);
   if (!tab.session)
     return;
@@ -3877,13 +3878,12 @@ void wxMaxima::MoveTabToNewWindow(WorksheetSession &session, const wxPoint &posi
   auto *frame = new wxMaxima(nullptr, wxID_ANY, _("wxMaxima"), wxEmptyString,
                              wxEmptyString, position, GetSize(), false);
   frame->Show(true);
-  frame->AdoptMovedSession(std::move(tab.session));
+  frame->AdoptMovedSession(std::move(tab));
 }
 
-void wxMaxima::AdoptMovedSession(std::unique_ptr<WorksheetSession> session,
-                                 bool replaceBlank) {
+void wxMaxima::AdoptMovedSession(SessionTab released, bool replaceBlank) {
   WorksheetSession &blank = FrontSession();
-  WorksheetSession &moved = AdoptSession(std::move(session));
+  WorksheetSession &moved = AdoptSession(std::move(released));
   AttachSession(moved);
   SelectSession(moved);
   if (replaceBlank)
@@ -3912,7 +3912,7 @@ void wxMaxima::TakeTabFrom(wxMaxima &source, WorksheetSession &session) {
   SessionTab tab = source.ReleaseSession(session);
   if (!tab.session)
     return;
-  AdoptMovedSession(std::move(tab.session), false);
+  AdoptMovedSession(std::move(tab), false);
   Raise();
   if (lastTab)
     source.CallAfter([&source] {source.Close();});

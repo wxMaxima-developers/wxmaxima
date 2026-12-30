@@ -21,6 +21,8 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+- After Maxima > Restart Maxima the status bar kept saying "Server
+  started" instead of "Maxima is ready for input.".
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,

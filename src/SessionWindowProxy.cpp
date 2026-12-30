@@ -41,46 +41,73 @@ template <class Call> decltype(auto) SessionWindowProxy::Act(Call call) const {
 
 void SessionWindowProxy::ShowInFront() {
   wxMaximaFrame::SessionScope scope(m_frame, m_session);
-  if (m_statusKnown)
-    Window().StatusMaximaBusy(m_status);
-  Window().EvaluationQueueLength(m_queueLength, m_commandsInCell);
-  Window().EnableInterrupt(m_interruptEnabled);
-  if (m_displayModeKnown)
-    Window().DisplayModeChanged(m_displayMode);
-  for (const auto &[name, value] : m_maximaVariables)
+  if (m_shown.statusKnown)
+    Window().StatusMaximaBusy(m_shown.status);
+  if (m_shown.networkStateKnown)
+    Window().NetworkStatus(m_shown.networkState);
+  Window().EvaluationQueueLength(m_shown.queueLength, m_shown.commandsInCell);
+  Window().EnableInterrupt(m_shown.interruptEnabled);
+  if (m_shown.displayModeKnown)
+    Window().DisplayModeChanged(m_shown.displayMode);
+  for (const auto &[name, value] : m_shown.maximaVariables)
     Window().MaximaVariableChanged(name, value);
   Window().ResetWatchedVariableValues();
   Window().XmlInspectorClear();
-  if (!m_statusText.IsEmpty())
-    Window().StatusText(m_statusText, false);
+  // Even an empty one: the text of the tab that was in front before says
+  // nothing about this one.
+  Window().StatusText(m_shown.statusText, false);
+  // Had this tab been in front, the window would have worked out its status
+  // text anew ("Maxima is ready for input.") since that text was shown.
+  if (m_shown.queueDisplayRequested) {
+    m_shown.queueDisplayRequested = false;
+    Window().RequestEvaluationQueueLengthDisplay();
+  }
   Window().UpdateMenusAndToolBar();
+}
+
+void SessionWindowProxy::MarkTab() {
+  if (m_shown.statusKnown)
+    m_frame.SetTabStatus(m_session, m_shown.status);
 }
 
 void SessionWindowProxy::StatusMaximaBusy(StatusBar::MaximaStatus status) {
   // Every tab shows whether its Maxima is busy, not only the one in front
-  if (!m_statusKnown || (status != m_status))
+  if (!m_shown.statusKnown || (status != m_shown.status))
     m_frame.SetTabStatus(m_session, status);
-  m_statusKnown = true;
-  m_status = status;
+  m_shown.statusKnown = true;
+  m_shown.status = status;
   if (InFront()) {Act([&] {Window().StatusMaximaBusy(status);});}
 }
 
 void SessionWindowProxy::StatusText(const wxString &text, bool saveInLog) {
-  m_statusText = text;
+  m_shown.statusText = text;
   if (InFront()) {Act([&] {Window().StatusText(text, saveInLog);});}
 }
 
 void SessionWindowProxy::EvaluationQueueLength(int length, int numberOfCommands) {
-  m_queueLength = length;
-  m_commandsInCell = numberOfCommands;
+  // The window works out its status text anew when the queue length it
+  // stores changes -- the front tab's length, which is not ours while we
+  // are in the background.
+  if (!InFront() &&
+      ((length != m_shown.queueLength) || (numberOfCommands != m_shown.commandsInCell)))
+    m_shown.queueDisplayRequested = true;
+  m_shown.queueLength = length;
+  m_shown.commandsInCell = numberOfCommands;
   if (InFront()) {Act([&] {Window().EvaluationQueueLength(length, numberOfCommands);});}
 }
 
 void SessionWindowProxy::RequestEvaluationQueueLengthDisplay() {
   if (InFront()) {Act([&] {Window().RequestEvaluationQueueLengthDisplay();});}
+  else
+    m_shown.queueDisplayRequested = true;
 }
 
 void SessionWindowProxy::NetworkStatus(StatusBar::networkState state) {
+  // Sending and receiving only flash the icon for a moment; what lasts is
+  // whether there is a working connection at all.
+  m_shown.networkStateKnown = true;
+  m_shown.networkState =
+    ((state == StatusBar::receive) || (state == StatusBar::transmit)) ? StatusBar::idle : state;
   if (InFront()) {Act([&] {Window().NetworkStatus(state);});}
 }
 
@@ -143,7 +170,7 @@ void SessionWindowProxy::HistorySavePlace(const wxString &directory) {
 }
 
 void SessionWindowProxy::EnableInterrupt(bool enable) {
-  m_interruptEnabled = enable;
+  m_shown.interruptEnabled = enable;
   if (InFront()) {Act([&] {Window().EnableInterrupt(enable);});}
 }
 
@@ -152,13 +179,13 @@ void SessionWindowProxy::UpdateMenusAndToolBar() {
 }
 
 void SessionWindowProxy::MaximaVariableChanged(const wxString &name, const wxString &value) {
-  m_maximaVariables[name] = value;
+  m_shown.maximaVariables[name] = value;
   if (InFront()) {Act([&] {Window().MaximaVariableChanged(name, value);});}
 }
 
 void SessionWindowProxy::DisplayModeChanged(Configuration::mathDisplayMode mode) {
-  m_displayModeKnown = true;
-  m_displayMode = mode;
+  m_shown.displayModeKnown = true;
+  m_shown.displayMode = mode;
   if (InFront()) {Act([&] {Window().DisplayModeChanged(mode);});}
 }
 

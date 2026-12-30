@@ -669,8 +669,7 @@ private:
     \param replaceBlank Close the empty first tab a window made by
     MoveTabToNewWindow() starts with.
   */
-  void AdoptMovedSession(std::unique_ptr<WorksheetSession> session,
-                         bool replaceBlank = true);
+  void AdoptMovedSession(SessionTab released, bool replaceBlank = true);
   /*! Moves a session from another window of this process into this one
 
     For a tab dragged here. A source window left without a worksheet

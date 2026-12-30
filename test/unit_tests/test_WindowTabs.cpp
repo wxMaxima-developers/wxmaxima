@@ -26,10 +26,16 @@
   never comes. Everything else is the real thing -- menus, sidebars,
   notebook, sessions -- so this is where what a window does with its tabs
   can be tested.
+
+  The status bar shows the tab in front. Each tab's SessionWindowProxy
+  remembers what the window would show of it and shows that again when the
+  tab comes (back) to the front -- also in another window, if the tab is
+  moved there.
 */
 
 #include <wx/app.h>
 #include <wx/artprov.h>
+#include <wx/aui/auibook.h>
 #include <wx/config.h>
 #include <wx/fileconf.h>
 #include <wx/image.h>
@@ -72,6 +78,18 @@ void DestroyWindow(wxWindow *window) {
   if (!MyApp::m_logWindow)
     MyApp::m_logWindow = new wxLogWindow(nullptr, wxS("log"), false, false);
 }
+//! The notebook holding a window's worksheets
+wxAuiNotebook *NotebookOf(wxWindow *window) {
+  for (auto *child : window->GetChildren())
+    if (auto *notebook = dynamic_cast<wxAuiNotebook *>(child))
+      return notebook;
+  return nullptr;
+}
+
+//! The status text a window shows next
+wxString ShownText(const wxMaximaFrame &window) {
+  return window.GetLeftStatusText();
+}
 } // namespace
 
 SCENARIO("A window with several tabs closes") {
@@ -99,6 +117,153 @@ SCENARIO("A window with several tabs closes") {
         CHECK(wxMaximaFrame::CountWindows() == 0);
       }
     }
+  }
+}
+
+SCENARIO("A tab coming back to the front shows its own status text") {
+  GIVEN("a window whose first tab's Maxima is ready, and a second tab") {
+    auto *window = new TabWindow();
+    window->Show();
+    Idle();
+    WorksheetSession &first = window->FrontSession();
+    // What a session says through its SessionWindow...
+    first.Window().StatusText(wxS("Server started"));
+    // ...and what the window says about it, as wxMaxima::OnIdle() does
+    window->StatusText(wxS("Maxima is ready for input."));
+    WorksheetSession &second = window->NewTab(false);
+    REQUIRE(window->IsFrontSession(second));
+    const wxString secondText = ShownText(*window);
+    REQUIRE(secondText != wxS("Maxima is ready for input."));
+
+    WHEN("the first tab comes back to the front") {
+      window->SelectSession(first);
+      THEN("it shows the last text shown for it, not an older one") {
+        CHECK(ShownText(*window) == wxS("Maxima is ready for input."));
+      }
+      AND_WHEN("the second one comes back") {
+        window->SelectSession(second);
+        THEN("that one shows its own text again") {
+          CHECK(ShownText(*window) == secondText);
+        }
+      }
+    }
+    WHEN("the window says something about the tab in the background") {
+      {
+        wxMaximaFrame::SessionScope scope(*window, first);
+        window->StatusText(wxS("Export successful."));
+      }
+      THEN("the tab in front keeps its text") {
+        CHECK(ShownText(*window) == secondText);
+      }
+      AND_WHEN("the tab it was about comes to the front") {
+        window->SelectSession(first);
+        THEN("that tab shows it") {
+          CHECK(ShownText(*window) == wxS("Export successful."));
+        }
+      }
+    }
+    WHEN("a menu entry is highlighted") {
+      wxMenuBar *menuBar = window->GetMenuBar();
+      REQUIRE(menuBar != nullptr);
+      wxMenu *fileMenu = menuBar->GetMenu(0);
+      wxMenuEvent highlight(wxEVT_MENU_HIGHLIGHT, wxID_NEW, fileMenu);
+      highlight.SetEventObject(window);
+      window->ProcessWindowEvent(highlight);
+      const wxString helpText = ShownText(*window);
+      THEN("its help text is shown") {
+        CHECK(helpText != secondText);
+      }
+      AND_WHEN("the tab goes to the background and comes back") {
+        window->SelectSession(first);
+        window->SelectSession(second);
+        THEN("it shows its own text, not the menu's help") {
+          CHECK(ShownText(*window) == secondText);
+        }
+      }
+    }
+    DestroyWindow(window);
+  }
+}
+
+SCENARIO("A tab whose Maxima reported in the background works its status text out anew") {
+  GIVEN("a window with two tabs, the second one in front") {
+    auto *window = new TabWindow();
+    window->Show();
+    Idle();
+    WorksheetSession &first = window->FrontSession();
+    WorksheetSession &second = window->NewTab(false);
+    REQUIRE(window->IsFrontSession(second));
+    Idle();
+    // Neither tab has a Maxima, so the status text the window works out
+    // for either of them in wxMaxima::OnIdle() is this one.
+    const wxString resting = wxS("Welcome to wxMaxima");
+
+    WHEN("the second tab's Maxima gets ready while the first is in front") {
+      second.Window().StatusText(wxS("Server started"));
+      window->SelectSession(first);
+      Idle();
+      // What MaximaResponseReader::ReadFirstPrompt() tells the window
+      second.Window().RequestEvaluationQueueLengthDisplay();
+      AND_WHEN("the second tab comes back to the front") {
+        window->SelectSession(second);
+        Idle();
+        THEN("it no longer says \"Server started\"") {
+          CHECK(ShownText(*window) == resting);
+        }
+      }
+    }
+    WHEN("the second tab's evaluation ends while the first is in front") {
+      second.Window().EvaluationQueueLength(2, 1);
+      Idle();
+      REQUIRE(ShownText(*window) == wxS("2 cells in evaluation queue"));
+      window->SelectSession(first);
+      Idle();
+      second.Window().EvaluationQueueLength(0, -1);
+      AND_WHEN("the second tab comes back to the front") {
+        window->SelectSession(second);
+        Idle();
+        THEN("it no longer shows the queue it had") {
+          CHECK(ShownText(*window) == resting);
+        }
+      }
+    }
+    DestroyWindow(window);
+  }
+}
+
+SCENARIO("A tab moved to a new window keeps what its window showed of it") {
+  GIVEN("a window with two tabs, the second one's Maxima calculating") {
+    auto *window = new TabWindow();
+    window->Show();
+    Idle();
+    WorksheetSession &moved = window->NewTab(false);
+    // What the evaluation queue tells the window when it sends a cell
+    moved.Window().StatusMaximaBusy(StatusBar::MaximaStatus::calculating);
+    moved.Window().EvaluationQueueLength(1, 1);
+    Idle();
+    REQUIRE(ShownText(*window) == wxS("1 cells in evaluation queue"));
+    WHEN("it is moved to a window of its own") {
+      window->MoveTabToNewWindow(moved);
+      auto *newWindow = dynamic_cast<wxMaxima *>(moved.Window().AsWindow());
+      REQUIRE(newWindow != nullptr);
+      REQUIRE(newWindow != window);
+      Idle();
+      THEN("the new window shows that its Maxima is calculating") {
+        newWindow->UpdateStatusMaximaBusy();
+        CHECK(newWindow->StatusMaximaBusy() == StatusBar::MaximaStatus::calculating);
+      }
+      THEN("the new window shows the tab's evaluation queue") {
+        CHECK(ShownText(*newWindow) == wxS("1 cells in evaluation queue"));
+      }
+      THEN("its tab is marked as busy") {
+        wxAuiNotebook *notebook = NotebookOf(newWindow);
+        REQUIRE(notebook != nullptr);
+        REQUIRE(notebook->GetPageCount() == 1);
+        CHECK(notebook->GetPageBitmap(0).IsOk());
+      }
+      DestroyWindow(newWindow);
+    }
+    DestroyWindow(window);
   }
 }
 
