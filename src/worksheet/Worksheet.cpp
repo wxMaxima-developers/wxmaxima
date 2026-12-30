@@ -3784,10 +3784,14 @@ void Worksheet::OnCharInActive(wxKeyEvent &event) {
       previous = dynamic_cast<GroupCell *>(previous->GetPrevious());
 
     if (event.ShiftDown()) {
-      SetSelection(previous, GetActiveCell()->GetGroup());
-      GetHCaretCursor().SetPosition(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>());
-      GetHCaretCursor().SetSelectionEnd(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>());
-      GetHCaretCursor().SetSelectionStart(GetDocumentCellPointers().GetSelectionEnd().CastAs<GroupCell *>());
+      GroupCell *group = GetActiveCell()->GetGroup();
+      // Above the first cell there is nothing to extend the selection to: it
+      // selects this cell, as Shift+Down does at the end of the last one.
+      GroupCell *top = previous ? previous : group;
+      SetSelection(top, group);
+      GetHCaretCursor().SetPosition(previous);
+      GetHCaretCursor().SetSelectionEnd(top);
+      GetHCaretCursor().SetSelectionStart(group);
 
       GetActiveCell()->KeyboardSelectionStartedHere();
       GetActiveCell()->SelectNone();

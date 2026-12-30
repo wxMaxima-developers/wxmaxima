@@ -131,6 +131,9 @@
 - "Insert % before an operator at the beginning of a cell" did nothing while
   "Auto-insert closing parenthesis" was off, and put a "%" in front of an
   operator that began a text cell.
+- Shift+Up at the start of the worksheet's first cell selected nothing and
+  took the cursor away. It now selects that cell, as Shift+Down does at the
+  end of the last one.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.

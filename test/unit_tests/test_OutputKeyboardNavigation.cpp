@@ -102,6 +102,33 @@ static const DocumentCellPointers &Pointers() {
   return g_ws->GetDocumentCellPointers();
 }
 
+SCENARIO("Shift+Up at the start of the first cell selects it") {
+  // Up there looked for the cell above to extend the selection to and, as
+  // there is none, selected from nothing to this cell: no cell was selected,
+  // and the cell lost its cursor.
+  GIVEN("the cursor at the start of the first cell") {
+    GroupCell *group = ShowCell(wxS("a;"), {});
+    g_ws->SetHCaret(nullptr);
+    g_ws->SetActiveCell(group->GetEditable());
+    group->GetEditable()->CaretToStart();
+    WHEN("Shift+Up is pressed") {
+      PressShifted(WXK_UP);
+      THEN("the cell is selected") {
+        CHECK(Pointers().GetSelectionStart() == group);
+        CHECK(Pointers().GetSelectionEnd() == group);
+        CHECK(g_ws->CanCopy());
+      }
+      AND_WHEN("Shift+Down is pressed") {
+        PressShifted(WXK_DOWN);
+        THEN("the selection grows by the next cell") {
+          CHECK(Pointers().GetSelectionStart() == group);
+          CHECK(Pointers().GetSelectionEnd() == group->GetNext());
+        }
+      }
+    }
+  }
+}
+
 SCENARIO("A cell's output is split into results") {
   GIVEN("a cell with two results") {
     GroupCell *group = ShowCell(wxS("a;b;"), {Result(1, wxS("<mi>a</mi>")),
