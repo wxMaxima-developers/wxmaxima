@@ -1421,8 +1421,14 @@ wxMaxima::~wxMaxima() {
     wxTheClipboard->Flush();
     wxTheClipboard->Close();
   }
-  if (m_session->m_fileSaved)
-    RemoveTempAutosavefile();
+  // The autosave copy of a saved document isn't needed any more; that of one
+  // whose changes the user chose not to save stays, for File > Recover
+  // unsaved. Every tab has its own.
+  for (auto *session : Sessions()) {
+    SessionScope scope(*this, *session);
+    if (m_session->m_fileSaved)
+      RemoveTempAutosavefile();
+  }
 
   // If the floating Find and Replace dialog is still open, the pane in it uses
   // m_findData -- a member of this class, about to be destroyed along with the
@@ -3854,16 +3860,13 @@ bool wxMaxima::CloseTab(WorksheetSession &session) {
     SessionScope scope(*this, session);
     if (!SaveOnClose())
       return false;
-    if (Worksheet *worksheet = GetWorksheet()) {
+    if (Worksheet *worksheet = GetWorksheet())
       worksheet->CloseAutoCompletePopup();
-      if (m_session->m_tempfileName != wxEmptyString) {
-        // The autosave copy of a document that is closed now isn't needed
-        // any more, as when a window closes.
-        if (wxFileExists(m_session->m_tempfileName) &&
-            (m_session->m_tempfileName != worksheet->GetCurrentFile()))
-          wxRemoveFile(m_session->m_tempfileName);
-      }
-    }
+    // As when a window closes: the autosave copy of a saved document isn't
+    // needed any more, but that of one whose changes the user chose not to
+    // save stays, for File > Recover unsaved.
+    if (m_session->m_fileSaved)
+      RemoveTempAutosavefile();
     StopSessionProcesses();
     UnbindSession(session);
   }
