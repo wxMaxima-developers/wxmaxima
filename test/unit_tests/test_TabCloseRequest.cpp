@@ -42,13 +42,30 @@
 
 namespace {
 
+/*! A notebook whose tab bar handlers the test can call
+
+  How a click on a tab reaches the notebook depends on the wxWidgets
+  version: up to 3.3.1 the tab bar sends the notebook an event, from 3.3.2
+  on it calls one of the notebook's (protected) handlers directly. Either
+  way the notebook then sends wxEVT_AUINOTEBOOK_PAGE_CLOSE, and deletes the
+  page if nobody vetoed that -- which is what these tests are about.
+*/
+class TestNotebook : public wxAuiNotebook {
+public:
+  using wxAuiNotebook::wxAuiNotebook;
+#if wxCHECK_VERSION(3, 3, 2)
+  using wxAuiNotebook::OnTabButton;
+  using wxAuiNotebook::OnTabMiddleUp;
+#endif
+};
+
 //! A notebook styled like wxMaximaFrame's, with two pages
 struct TabsFrame {
   TabsFrame() {
     frame = new wxFrame(nullptr, wxID_ANY, wxS("test"), wxDefaultPosition,
                         wxSize(600, 400));
-    notebook = new wxAuiNotebook(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                 wxAUI_NB_DEFAULT_STYLE & ~wxAUI_NB_TAB_SPLIT);
+    notebook = new TestNotebook(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                                wxAUI_NB_DEFAULT_STYLE & ~wxAUI_NB_TAB_SPLIT);
     first = new wxPanel(notebook);
     second = new wxPanel(notebook);
     notebook->AddPage(first, wxS("first"));
@@ -75,23 +92,31 @@ struct TabsFrame {
     return tabs;
   }
 
-  //! What wxAuiTabCtrl sends when the close button of \p page's tab is clicked
+  //! What wxAuiTabCtrl does when the close button of \p page's tab is clicked
   void ClickCloseButton(wxWindow *page) {
     wxAuiTabCtrl *tabs = TabBarOf(page);
+#if wxCHECK_VERSION(3, 3, 2)
+    notebook->OnTabButton(tabs, tabs->GetIdxFromWindow(page), wxAUI_BUTTON_CLOSE);
+#else
     wxAuiNotebookEvent event(wxEVT_AUINOTEBOOK_BUTTON, tabs->GetId());
     event.SetSelection(tabs->GetIdxFromWindow(page));
     event.SetInt(wxAUI_BUTTON_CLOSE);
     event.SetEventObject(tabs);
     tabs->GetEventHandler()->ProcessEvent(event);
+#endif
   }
 
-  //! What wxAuiTabCtrl sends when the middle button is let go over \p page's tab
+  //! What wxAuiTabCtrl does when the middle button is let go over \p page's tab
   void MiddleClick(wxWindow *page) {
     wxAuiTabCtrl *tabs = TabBarOf(page);
+#if wxCHECK_VERSION(3, 3, 2)
+    notebook->OnTabMiddleUp(tabs, tabs->GetIdxFromWindow(page));
+#else
     wxAuiNotebookEvent event(wxEVT_AUINOTEBOOK_TAB_MIDDLE_UP, tabs->GetId());
     event.SetSelection(tabs->GetIdxFromWindow(page));
     event.SetEventObject(tabs);
     tabs->GetEventHandler()->ProcessEvent(event);
+#endif
   }
 
   //! Runs what was deferred with CallAfter()
@@ -106,7 +131,7 @@ struct TabsFrame {
   }
 
   wxFrame *frame = nullptr;
-  wxAuiNotebook *notebook = nullptr;
+  TestNotebook *notebook = nullptr;
   wxPanel *first = nullptr;
   wxPanel *second = nullptr;
   std::vector<wxWindow *> closeRequests;
