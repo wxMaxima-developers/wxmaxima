@@ -239,7 +239,7 @@ bool MaximaProcessManager::StartServer() {
     // Deferred: StartServer runs inside StartMaxima, which can itself run
     // under a wxProcess-termination event (restart after a crash); no modal
     // dialogs inside event handlers.
-    m_session.Window().AsWindow()->CallAfter([]{
+    m_session.CallAfter([]{
       LoggingMessageBox(_("wxMaxima could not start a server.\n\n"
                           "Please check you have network support\n"
                           "enabled, that no internet safety appliance is configured "
@@ -396,7 +396,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
         // (restart after a crash), and a modal dialog inside an event handler
         // pumps the event queue reentrantly. The stack-allocated dialog also
         // fixes a leak (the old new'd dialog was never destroyed).
-        m_session.Window().AsWindow()->CallAfter([this]{
+        m_session.CallAfter([this]{
           MaximaNotStartingDialog dlg(m_session.Window().AsWindow(), -1, &m_session.GetConfiguration(),
                                       _("Failed to start Maxima"));
           dlg.ShowModal();
@@ -428,8 +428,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       // it as Maxima having failed to connect. Arming it only once we're
       // actually back at the event loop (hence genuinely idle and able to
       // process an incoming connection) measures the 5 seconds fairly.
-      WorksheetSession *session = &m_session;
-      m_session.Window().AsWindow()->CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
+      m_session.CallAfter([this] { m_session.m_maximaConnectWatchdogTimer.StartOnce(5000); });
     } else {
       m_session.Window().NetworkStatus(StatusBar::offline);
       wxLogMessage(_("Cannot find a maxima binary and no binary chosen in the "
@@ -640,7 +639,7 @@ void MaximaProcessManager::OnMaximaClose(){
       // Deferred: we are inside a wxProcess-termination event handler; a
       // modal box here would pump the event queue reentrantly and would also
       // hold up the restart attempt below until the user dismisses it.
-      m_session.Window().AsWindow()->CallAfter([]{
+      m_session.CallAfter([]{
         LoggingMessageBox(
                           _("Can not start Maxima. The most probable cause is that Maxima "
                             "isn't installed (it can be downloaded from "

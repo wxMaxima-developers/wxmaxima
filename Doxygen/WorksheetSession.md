@@ -344,6 +344,13 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   whose tab in front wasn't its last one aborted with "pure virtual method
   called" (found 2026-12-30). `test_WindowTabs` builds real windows with
   tabs, without a Maxima, to test such things.
+- What a session defers (`CallAfter()`) waits in the session's own event
+  handler, `WorksheetSession::CallAfter()`, never in the window's: a tab can
+  close while a call it queued is pending, which then used a deleted helper,
+  and a window a tab was dragged out of closes with its pending calls. The
+  ctest `check-session-callafter` keeps `Window().AsWindow()->CallAfter()`
+  out of the sources. A window's own deferred calls that look a session up
+  (moving a tab to another window, ...) check that it still exists.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

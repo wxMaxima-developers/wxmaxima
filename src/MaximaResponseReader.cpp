@@ -472,7 +472,7 @@ void MaximaResponseReader::DistrustMaxima() {
   // appears - which also keeps a second suppressOutput chunk from stacking a
   // second box.
   m_session.m_discardAllData = true;
-  m_session.Window().AsWindow()->CallAfter([]{
+  m_session.CallAfter([]{
     LoggingMessageBox(
                       _("Could not make sure that we talk to the maxima we started => "
                         "discarding all data it sends."),
@@ -1006,7 +1006,7 @@ void MaximaResponseReader::VariableActionTempDir(const wxString &value) {
   if ((value.Find('\'') != wxNOT_FOUND || value.Find('"') != wxNOT_FOUND) &&
       value != m_tempDirQuoteWarningShownFor) {
     m_tempDirQuoteWarningShownFor = value;
-    m_session.Window().AsWindow()->CallAfter([value]{
+    m_session.CallAfter([value]{
       LoggingMessageBox(
         wxString::Format(
           _("Maxima's temp directory, %s, contains a quote character.\n\n"
@@ -1081,7 +1081,7 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
   // dialog belongs.
   if (!queried.IsEmpty() && !wxm::IsKnownGnuplotProgram(queried) &&
       !wxm::GnuplotProgramApproved(wxConfig::Get(), queried)) {
-    m_session.Window().AsWindow()->CallAfter([this, queried] {
+    m_session.CallAfter([this, queried] {
       // Maxima may have named another gnuplot in the meantime.
 #ifdef __WINDOWS__
       const wxString current = m_session.m_gnuplotcommand_commandline;

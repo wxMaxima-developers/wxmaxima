@@ -182,8 +182,10 @@ public:
 
   /*! The window as a wxWidgets window
 
-    It receives the session's socket and process events, runs what the
-    session defers with CallAfter() and parents its dialogs.
+    It parents the session's dialogs. The session's socket and process
+    events go to the session's own handler instead, and so does what the
+    session defers (WorksheetSession::CallAfter()): a session can outlive
+    the window it started in, and a window can outlive a session.
   */
   virtual wxWindow *AsWindow() = 0;
   //! The command line that starts Maxima (params: with its arguments)

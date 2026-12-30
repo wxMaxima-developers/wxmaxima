@@ -61,6 +61,15 @@ void Idle() {
   }
 }
 
+//! The main window other than this one, if there is one
+wxMaxima *OtherWindow(const wxWindow *window) {
+  for (wxWindow *topLevel : wxTopLevelWindows)
+    if (auto *other = dynamic_cast<wxMaxima *>(topLevel))
+      if ((other != window) && !wxPendingDelete.Member(other))
+        return other;
+  return nullptr;
+}
+
 /*! Destroys a main window, and lets it go
 
   The last main window to go deletes the log window, which main.cpp makes
@@ -98,6 +107,44 @@ SCENARIO("A window with several tabs closes") {
         DestroyWindow(window);
         CHECK(wxMaximaFrame::CountWindows() == 0);
       }
+    }
+  }
+}
+
+SCENARIO("What a tab's session defers ends with the session and follows the tab") {
+  GIVEN("a window with two tabs") {
+    auto *window = new TabWindow();
+    window->Show();
+    Idle();
+    WorksheetSession &second = window->NewTab(false);
+    bool ran = false;
+    WHEN("a tab closes while a call it deferred waits") {
+      second.CallAfter([&ran] {ran = true;});
+      REQUIRE(window->CloseTab(second));
+      Idle();
+      // Until 2026-12-30 such calls waited in the window, and so ran after
+      // the tab had deleted the helper they had captured.
+      THEN("the call never runs") {
+        CHECK(!ran);
+      }
+      DestroyWindow(window);
+    }
+    WHEN("the tab moves to a window of its own and the old window is gone "
+         "before the call runs") {
+      second.CallAfter([&ran] {ran = true;});
+      window->MoveTabToNewWindow(second);
+      wxMaxima *target = OtherWindow(window);
+      REQUIRE(target != nullptr);
+      // Deleted before any queued call runs (ProcessIdle() deletes the
+      // windows waiting to be, ProcessPendingEvents() runs the calls).
+      window->Destroy();
+      wxTheApp->ProcessIdle();
+      REQUIRE(OtherWindow(target) == nullptr);
+      Idle();
+      THEN("the call runs all the same") {
+        CHECK(ran);
+      }
+      DestroyWindow(target);
     }
   }
 }
