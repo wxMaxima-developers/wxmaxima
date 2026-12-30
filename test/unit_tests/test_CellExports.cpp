@@ -130,6 +130,62 @@ SCENARIO("Sums and products without upper limit are called lsum and lproduct") {
   CHECK(prodText.StartsWith(wxS("lproduct(")));
 }
 
+namespace {
+//! Lays output out for a window of this width while it exists
+class CanvasWidth {
+public:
+  explicit CanvasWidth(int width) { g_cfg->SetCanvasSize(wxSize(width, 300)); }
+  ~CanvasWidth() { g_cfg->SetCanvasSize(wxSize(400, 300)); }
+  CanvasWidth(const CanvasWidth &) = delete;
+  CanvasWidth &operator=(const CanvasWidth &) = delete;
+};
+
+//! Whether the window breaks the line right after a hidden multiplication sign
+bool BreaksAfterHiddenSign(const Cell *output) {
+  for (const Cell &cell : OnList(output))
+    if (cell.IsHiddenMultSign() && cell.GetNext() && cell.GetNext()->BreakLineHere())
+      return true;
+  return false;
+}
+
+//! a*b*c*... with n names of one letter each
+wxString SingleLetterProduct(int n) {
+  wxString xml;
+  for (int i = 0; i < n; i++) {
+    if (i > 0)
+      xml += wxS("<h>*</h>");
+    xml += wxS("<v>") + wxString(wxUniChar('a' + i % 26)) + wxS("</v>");
+  }
+  return xml;
+}
+} // namespace
+
+SCENARIO("LaTeX separates names that a hidden multiplication sign separates") {
+  // TeX sets a name of several letters as \mathrm{aa}, and puts no space
+  // between it and the next name: "aa b" became "aab", which reads as a name
+  // of its own. A thin space separates them; names of one letter each are a
+  // product as they are. Until 2026-12 the check asked the length of the
+  // multiplication sign's own text instead of the name before it, which ends
+  // with a newline where the window breaks the line after it: the export got
+  // the thin space only where the window was too narrow.
+  REQUIRE(g_cfg->HidemultiplicationSign());
+  for (const int width : {400, 10}) {
+    const CanvasWidth canvas(width);
+    INFO("window width " << width);
+    auto longName = MakeOutput(wxS("<v>aa</v><h>*</h><v>b</v>"));
+    auto shortNames = MakeOutput(SingleLetterProduct(40));
+    if (width < 400) {
+      // The case this is about: a line break after the sign
+      REQUIRE(BreaksAfterHiddenSign(longName->GetOutput()));
+      REQUIRE(BreaksAfterHiddenSign(shortNames->GetOutput()));
+    }
+    const wxString longTeX = longName->GetOutput()->ListToTeX();
+    INFO(longTeX.utf8_string());
+    CHECK(longTeX.Contains(wxS("\\mathrm{aa}\\, b")));
+    CHECK(!shortNames->GetOutput()->ListToTeX().Contains(wxS("\\,")));
+  }
+}
+
 SCENARIO("A copied cell exports the same as the original") {
   const wxString xml = GENERATE(values<wxString>({
     limitXML, sumXML, plainSumXML, diffXML, intXML, chooseXML,

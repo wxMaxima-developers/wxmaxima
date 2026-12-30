@@ -918,6 +918,20 @@ wxString TeXTextFontLetters(const wxString &text, bool italic) {
 }
 } // namespace
 
+namespace {
+/*! A cell's text as Maxima reads it, without the newline that ToString() adds
+  where the window breaks the line after the cell
+
+  What the LaTeX export decides by mustn't depend on the window's width.
+*/
+wxString NameWithoutLineBreak(const Cell *cell) {
+  wxString text = cell->ToString();
+  if (text.EndsWith(wxS("\n")))
+    text.RemoveLast();
+  return text;
+}
+} // namespace
+
 wxString TextCell::ToTeX() const {
   wxString text = TextForExport();
   // ToString() ends the text with a newline where the window wraps the line
@@ -1126,9 +1140,10 @@ wxString TextCell::ToTeX() const {
   if (IsHidden() ||
       ((m_configuration->HidemultiplicationSign()) && GetHidableMultSign())) {
     // Normally in TeX the spacing between variable names following each other
-    // directly is chosen to show that this is a multiplication. But any use of
-    // \mathit{} will change to ordinary text spacing which means we need to add
-    // a \, to show that we want to multiply the two long variable names.
+    // directly is chosen to show that this is a multiplication. But a name of
+    // several letters is set as \mathrm{}, after which TeX puts no space: "aa b"
+    // would read "aab", like a name of its own. So a \, shows that the two
+    // names are multiplied.
     if ((text == wxS("*")) || (text == wxS("\u00B7"))) {
       // We have a hidden multiplication sign
       if (
@@ -1138,9 +1153,13 @@ wxString TextCell::ToTeX() const {
           ((GetPrevious()->GetTextStyle() == TS_VARIABLE) &&
            (GetNext()->GetTextStyle() == TS_VARIABLE)) &&
           // The variable name prior to this cell has no subscript
-          (!(GetPrevious()->ToString().Contains(wxS('_')))) &&
-          // we will be using \mathit{} for the TeX output.
-          ((ToString().Length() > 1) || (GetNext()->ToString().Length() > 1)))
+          (!(NameWithoutLineBreak(GetPrevious()).Contains(wxS('_')))) &&
+          // One of them is set as \mathrm{}. Until 2026-12 this asked the
+          // length of this sign's own text instead of the name before it,
+          // which only had two characters where the window broke the line
+          // after it: the thin space depended on the window's width.
+          ((NameWithoutLineBreak(GetPrevious()).Length() > 1) ||
+           (NameWithoutLineBreak(GetNext()).Length() > 1)))
         text = wxS("\\, ");
       else
         text = wxS(" ");

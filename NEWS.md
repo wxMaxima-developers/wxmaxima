@@ -103,6 +103,11 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- The LaTeX export and Copy as LaTeX wrote a product of a name of several
+  letters, shown as "aa b", as "aab", which reads as one name: the thin
+  space meant for it only appeared where a line was broken right after the
+  hidden multiplication sign, and there also between names of one letter
+  each.
 - Opening a worksheet whose cell tags were damaged showed an assertion
   dialog ("Math Cell that claims to have no group Cell it belongs to").
 - "Restrict Maximum size" now works in centimetres, as its fields said:
