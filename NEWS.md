@@ -151,6 +151,9 @@
 - A change to a cell that held one character or none couldn't be undone once
   the cursor had left the cell: Ctrl+Z undid something older instead. Only a
   cell just made by typing its first character still skips that step.
+- A key that the worksheet handed to an open completion popup went on to the
+  cell afterwards, too, even if the popup had used it: Enter completed the word
+  and then reached the cell as a key press of its own.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.

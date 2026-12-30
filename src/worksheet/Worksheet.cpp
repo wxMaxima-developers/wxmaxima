@@ -3605,8 +3605,10 @@ void Worksheet::OnKeyDown(wxKeyEvent &event) {
   }
 
   if (m_autocompletePopup) {
+    // The popup decides whether the key goes on, as for a key it gets itself.
+    // A key it has handled mustn't reach the cell, too: Enter would put a new
+    // line after the completed word, Escape start an Esc command.
     m_autocompletePopup->OnKeyDown(event);
-    event.Skip();
     return;
   }
 

@@ -200,6 +200,34 @@ SCENARIO("PageDown in the completion popup") {
   CHECK(popup == nullptr);
 }
 
+SCENARIO("A key the worksheet hands to the popup goes on only if the popup lets it") {
+  // While the worksheet has the keyboard it hands its keys to an open popup.
+  // It passed every one of them on afterwards, so Enter completed the word
+  // and then, as a key press for the cell, put a new line after it.
+  for (int i = 1; i <= 2; i++)
+    g_ws->GetAutocomplete().AddSymbol(wxString::Format(wxS("kzq%02d"), i));
+  EditorCell *editor = CodeCellSelecting(wxS("kzq"), wxS("kzq"));
+  REQUIRE(g_ws->Autocomplete());
+  WHEN("Enter completes the word") {
+    wxKeyEvent enter(wxEVT_KEY_DOWN);
+    enter.m_keyCode = WXK_RETURN;
+    g_ws->OnKeyDown(enter);
+    THEN("the key was the popup's alone") {
+      CHECK(editor->GetValue() == wxS("kzq01"));
+      CHECK(!enter.GetSkipped());
+    }
+  }
+  WHEN("a letter is typed") {
+    wxKeyEvent letter(wxEVT_KEY_DOWN);
+    letter.m_keyCode = 'A';
+    g_ws->OnKeyDown(letter);
+    THEN("it goes on, to narrow the completion as a character") {
+      CHECK(letter.GetSkipped());
+    }
+  }
+  g_ws->CloseAutoCompletePopup();
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }
