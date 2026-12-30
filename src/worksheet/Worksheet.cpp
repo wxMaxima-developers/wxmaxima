@@ -6035,6 +6035,18 @@ void Worksheet::SetActiveCell(EditorCell *cell) {
     ScrollToCaret();
 }
 
+void Worksheet::ForgetSelectionNoLongerShown() {
+  const Cell *const start = GetDocumentCellPointers().GetSelectionStart();
+  const Cell *const end = GetDocumentCellPointers().GetSelectionEnd();
+  if (!start || !end || (start->GetType() == MC_TYPE_GROUP))
+    return;
+  const Cell *const last = end->GetLastDrawnPart();
+  for (const Cell &cell : OnDrawListFrom(start))
+    if (&cell == last)
+      return;
+  ClearSelection();
+}
+
 void Worksheet::SetSelection(Cell *start, Cell *end) {
   if (GetDocumentCellPointers().GetSelectionStart() != start ||
       GetDocumentCellPointers().GetSelectionEnd() != end)

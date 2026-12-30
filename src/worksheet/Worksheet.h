@@ -1361,7 +1361,25 @@ public:
     See WorksheetLayout::RecalculateIfNeeded(), which does the actual work.
    */
   bool RecalculateIfNeeded(bool timeout = false, long timeSliceMs = 50)
-    { return m_layout.RecalculateIfNeeded(timeout, timeSliceMs); }
+    {
+      const bool laidOut = m_layout.RecalculateIfNeeded(timeout, timeSliceMs);
+      if (laidOut)
+        ForgetSelectionNoLongerShown();
+      return laidOut;
+    }
+
+  /*! Clears a selection of output cells that the layout no longer shows
+
+    A selection made in output that is broken into lines can start in one
+    piece of a cell that is broken into lines and end after that cell. Once
+    the window is wide enough to show that cell in 2D, its pieces aren't drawn
+    in that order any more, and the walk from the selection's first cell to
+    its last one, which highlighting and copying it make, never gets there:
+    the highlight was left where the pieces had been, and copying copied part
+    of the selection. A selection of a single piece that isn't drawn any more
+    isn't recognised.
+  */
+  void ForgetSelectionNoLongerShown();
 
   /*! Schedule a recalculation of the worksheet starting with the cell start.
 

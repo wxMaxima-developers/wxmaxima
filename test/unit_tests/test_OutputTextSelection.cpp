@@ -388,6 +388,45 @@ SCENARIO("A drag over output that is broken into lines selects what it crosses")
     THEN("the selection reads as the fraction is shown") {
       CHECK(SelectionInOneLine() == wxS("(") + NumeratorTerms(1) + wxS(")/c"));
     }
+    AND_WHEN("the window gets wide enough for the fraction to be shown in 2D") {
+      g_cfg->SetCanvasSize(wxSize(4000, 1000));
+      g_ws->RequestRecalculation();
+      g_ws->RecalculateIfNeeded();
+      REQUIRE_FALSE(fraction->IsBrokenIntoLines());
+      THEN("the fraction stays selected") {
+        CHECK(Pointers().GetSelectionStart() == fraction);
+        CHECK(Pointers().GetSelectionEnd() == fraction);
+      }
+    }
+  }
+  WHEN("a selection starts in the numerator") {
+    g_ws->SelectOutputRect(group, Middle(a9), Middle(d));
+    REQUIRE(Pointers().GetSelectionEnd() == d);
+    AND_WHEN("the window gets wide enough for the fraction to be shown in 2D") {
+      g_cfg->SetCanvasSize(wxSize(4000, 1000));
+      g_ws->RequestRecalculation();
+      g_ws->RecalculateIfNeeded();
+      REQUIRE_FALSE(fraction->IsBrokenIntoLines());
+      THEN("the selection is forgotten: it is no run of cells any more") {
+        CHECK(Pointers().GetSelectionStart() == nullptr);
+        CHECK(g_ws->GetString().IsEmpty());
+      }
+    }
+  }
+  WHEN("a selection starts before the fraction") {
+    Cell *x = DrawnCell(group, wxS("x"));
+    REQUIRE(x != nullptr);
+    g_ws->SetSelection(x, d);
+    AND_WHEN("the window gets wide enough for the fraction to be shown in 2D") {
+      g_cfg->SetCanvasSize(wxSize(4000, 1000));
+      g_ws->RequestRecalculation();
+      g_ws->RecalculateIfNeeded();
+      REQUIRE_FALSE(fraction->IsBrokenIntoLines());
+      THEN("it stays as it was") {
+        CHECK(Pointers().GetSelectionStart() == x);
+        CHECK(Pointers().GetSelectionEnd() == d);
+      }
+    }
   }
   g_ws->DestroyTree();
   g_cfg->SetCanvasSize(wxSize(1000, 1000));

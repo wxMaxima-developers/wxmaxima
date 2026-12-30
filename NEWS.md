@@ -66,6 +66,9 @@
   parenthesis did; now it selects what it crosses. A fraction selected as a
   whole there was not highlighted, and copying it as .wxm code or for
   Octave/Matlab or FriCAS left it out.
+- A selection that started inside a fraction or parentheses broken into
+  lines stayed highlighted where it had been once a wider window showed them
+  in 2D, and copying it copied part of it. Such a selection is now dropped.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.
