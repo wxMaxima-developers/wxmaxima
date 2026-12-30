@@ -1142,11 +1142,26 @@ public:
   //! Unfold the cell that produced the error, if necessary and, if requested, scroll to it
   void ScrollToError();
 
-  //! The find-and-replace-dialog
-  FindReplaceDialog *m_findDialog = nullptr;
+  /*! Where the window this worksheet is shown in keeps its floating
+      find-and-replace dialog
+
+    One dialog serves all the worksheets of a window, as the dockable find
+    pane does: it acts on the one in front (GH #2883). The window owns it
+    (wxMaximaFrame::m_findDialog) and points this at its own pointer to it,
+    which the dialog clears when it goes away, so this never points to a
+    dialog that is gone. nullptr while the worksheet is in no window.
+
+    Until 2026-12 each worksheet had a dialog of its own, which was only
+    deleted after the worksheet, and then cleared its pointer in the deleted
+    worksheet.
+  */
+  FindReplaceDialog **m_windowFindDialog = nullptr;
+  //! The floating find-and-replace dialog of this worksheet's window, if open
+  FindReplaceDialog *GetFindDialog() const
+    { return m_windowFindDialog ? *m_windowFindDialog : nullptr; }
   //! The dockable find-and-replace sidebar (GH #2249), set once by
-  //! wxMaximaFrame at startup and never destroyed -- unlike m_findDialog,
-  //! which is created/destroyed on demand.
+  //! wxMaximaFrame at startup and never destroyed -- unlike the floating
+  //! dialog (GetFindDialog()), which is created/destroyed on demand.
   FindReplacePane *m_findPane = nullptr;
 
   //! Is the vertically-drawn cursor active?

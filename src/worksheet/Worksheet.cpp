@@ -4565,9 +4565,9 @@ void Worksheet::OnChar(wxKeyEvent &event) {
   // If the find dialogue is open we use the ESC key as a hotkey that closes
   // the dialogue. If it isn't it is used as part of the shortcuts for
   // entering unicode characters instead.
-  if (m_findDialog && event.GetKeyCode() == WXK_ESCAPE) {
-    m_findDialog->Destroy();
-    m_findDialog = nullptr;
+  if (FindReplaceDialog *dialog = GetFindDialog();
+      dialog && (event.GetKeyCode() == WXK_ESCAPE)) {
+    dialog->Destroy();
     return;
   }
 
@@ -6860,7 +6860,8 @@ WorksheetSearch::SearchStart Worksheet::FindStart(bool down) {
 FindReplacePane *Worksheet::GetActiveFindPane() const {
   if (m_configuration->FindDialogDockable())
     return m_findPane;
-  return m_findDialog ? m_findDialog->GetPane() : nullptr;
+  FindReplaceDialog *dialog = GetFindDialog();
+  return dialog ? dialog->GetPane() : nullptr;
 }
 
 bool Worksheet::ApplyFindResult(const WorksheetSearch::SearchTarget &target,

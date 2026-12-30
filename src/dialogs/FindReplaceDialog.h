@@ -49,6 +49,17 @@ public:
 
   ~FindReplaceDialog() override;
 
+  /*! Destroys the dialog, and makes whoever points to it forget it at once
+
+    wxWidgets only deletes a dialog after the event it was destroyed in has
+    been handled -- or, for one destroyed while its parent window closes,
+    while the window's base class is destroyed, after the window's members
+    and the worksheets are gone. Clearing the pointer to it only then wrote
+    to freed memory. So that pointer is cleared now, and the dialog no longer
+    knows about it.
+  */
+  bool Destroy() override;
+
   void SetFocus() override;
 
   //! Returns the standard wxFindReplaceData data structure
@@ -81,7 +92,14 @@ protected:
   FindReplacePane *m_contents;
 
 private:
+  /*! The pointer to this dialog its owner keeps, which is cleared when the
+      dialog goes away
+
+    Only while it still points here: by then it may point to a new dialog.
+  */
   FindReplaceDialog **m_pointerToDialogue;
+  //! Clears m_pointerToDialogue, if it still points here, and forgets it
+  void ForgetPointerToDialogue();
   /*! Allows to remember how wide the window was the last time it was used.
 
     I don't think it makes sense to keep this between sessions.
