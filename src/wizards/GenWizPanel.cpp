@@ -43,7 +43,7 @@ GenWizPanel::GenWizPanel(
                          const wxString &defaultval8, const wxString &tooltip8, const wxString &label9,
                          const wxString &defaultval9, const wxString &tooltip9, const wxString &label10,
                          const wxString &defaultval10, const wxString &tooltip10)
-: GenWizPanel(parent, cfg, manual,
+: GenWizPanel(parent, std::move(cfg), std::move(manual),
               description, description_tooltip,
               commandRule, false, label1,
               defaultval1, tooltip1, label2,
@@ -73,7 +73,7 @@ GenWizPanel::GenWizPanel(
                          const wxString &defaultval10, const wxString &tooltip10)
 : wxPanel(parent, wxID_ANY), m_commandRule(commandRule),
   m_description(description), m_descriptionToolTip(description_tooltip),
-  m_configuration(cfg), m_maximaManual(manual) {
+  m_configuration(cfg), m_maximaManual(std::move(manual)) {
   wxBoxSizer *vbox = new wxBoxSizer(wxVERTICAL);
   for (int i = 0; i < 10; i++) {
     m_label.push_back(new wxStaticText(this, -1, wxEmptyString));

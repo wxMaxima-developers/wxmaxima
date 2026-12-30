@@ -49,7 +49,7 @@ UnicodeSidebar::UnicodeSidebar(wxWindow *parent, wxm::CurrentTarget<wxWindow> wo
   //  wxWindowUpdateLocker speedUp(this);
   wxBoxSizer *box = new wxBoxSizer(wxVERTICAL);
   m_initialized = false;
-  m_regex = new RegexCtrl(this, wxID_ANY, cfg, "UnicodeSidebar");
+  m_regex = new RegexCtrl(this, wxID_ANY, std::move(cfg), "UnicodeSidebar");
   m_regex->Bind(REGEX_EVENT, &UnicodeSidebar::OnRegExEvent, this);
   m_grid = new wxGrid(this, wxID_ANY);
   m_grid->CreateGrid(0, 3);

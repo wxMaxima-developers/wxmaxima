@@ -68,8 +68,8 @@ bool HelpBrowser::AllowOnlineManualP(Configuration *configuration, wxWindow *par
 #ifdef USE_WEBVIEW
 HelpBrowser::HelpBrowser(wxWindow *parent, wxm::CurrentTarget<Configuration> configuration,
                          wxm::CurrentTarget<MaximaManual> manual, const wxString &url)
-  : wxPanel(parent, wxID_ANY), m_maximaManual(manual),
-    m_configuration(configuration), m_startUrl(url) {
+  : wxPanel(parent, wxID_ANY), m_maximaManual(std::move(manual)),
+    m_configuration(std::move(configuration)), m_startUrl(url) {
   wxBoxSizer *vbox = new wxBoxSizer(wxVERTICAL);
   m_vbox = new wxBoxSizer(wxVERTICAL);
   m_browserPanel = new wxPanel(this, wxID_ANY);

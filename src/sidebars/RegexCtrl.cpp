@@ -28,7 +28,7 @@
 
 RegexCtrl::RegexCtrl(wxWindow *parent, wxWindowID id, wxm::CurrentTarget<Configuration> cfg,
                      const wxString &configName)
-  : BTextCtrl(parent, id, cfg),
+  : BTextCtrl(parent, id, std::move(cfg)),
     m_configName(configName)
 {
   Bind(wxEVT_RIGHT_DOWN, &RegexCtrl::OnMouseRightDown, this);
