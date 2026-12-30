@@ -3488,6 +3488,12 @@ bool Worksheet::OpenQuestionCaret(const wxString &txt) {
     group->AppendOutput(std::move(answerCell));
     m_layout.RequestAdjustSize();
     RequestRecalculation(group);
+  } else if (!txt.empty()) {
+    // Typed, pasted or dropped where the answer goes: it continues the answer.
+    // Until 2026-12 it was dropped here, and the answer field exists from the
+    // moment Maxima asks.
+    GetDocumentCellPointers().GetAnswerCell()->InsertText(txt);
+    RequestRecalculation(group);
   }
 
   // If we filled in an answer and "AutoAnswer" is true we issue an evaluation
@@ -3510,13 +3516,18 @@ bool Worksheet::OpenQuestionCaret(const wxString &txt) {
 void Worksheet::OpenHCaret(const wxString &txt, GroupType type) {
   CloseAutoCompletePopup();
 
-  // if we are inside cell maxima is currently evaluating
-  // bypass normal behaviour and insert an EditorCell into
-  // the output of the working group.
-  if (GetWorkingGroup() && QuestionPending()) {
+  // While Maxima waits for an answer, what is typed here answers it: it goes
+  // into the answer field in the output of the cell Maxima works on. Only
+  // code, though: an image, a text cell or a heading is no answer.
+  if ((type == GC_TYPE_CODE) && GetWorkingGroup() && QuestionPending()) {
     if ((GetActiveCell() && GetActiveCell()->GetGroup() == GetWorkingGroup()) ||
         (GetHCaretCursor().Position() &&
          GetHCaretCursor().Position() == GetWorkingGroup()->GetNext())) {
+      // The user typed there, so the answer field gets the cursor, as on
+      // every other way of going to the question. Without this the field
+      // didn't get it once a click elsewhere had stopped the worksheet from
+      // following the evaluation, so every further key was lost, too.
+      FollowEvaluation(true);
       OpenQuestionCaret(txt);
       return;
     }
@@ -3527,11 +3538,10 @@ void Worksheet::OpenHCaret(const wxString &txt, GroupType type) {
   } else if (GetDocumentCellPointers().GetSelectionStart())
     SetHCaret(GetDocumentCellPointers().GetSelectionStart()->GetGroup());
 
-  if (!GetHCaretCursor().IsActive()) {
-    if (!GetLastCellInWorksheet())
-      return;
+  // In an empty worksheet that puts the new cell at its start: never return
+  // without a cell here, as the callers go on with the cell that has the cursor.
+  if (!GetHCaretCursor().IsActive())
     SetHCaret(GetLastCellInWorksheet());
-  }
 
   // insert a new group cell
   auto group = std::make_unique<GroupCell>(m_configuration, type, txt);
@@ -6386,7 +6396,8 @@ void Worksheet::PasteFromClipboard(const bool primary) {
   // Check if the clipboard contains an image.
   else if (!hasText && wxTheClipboard->IsSupported(wxDF_BITMAP)) {
     OpenHCaret(wxEmptyString, GC_TYPE_IMAGE);
-    GroupCell *group = GetActiveCell()->GetGroup();
+    // OpenHCaret() gives the new image cell's caption the cursor.
+    GroupCell *group = GetActiveCell() ? GetActiveCell()->GetGroup() : nullptr;
 
     if (group) {
       wxBitmapDataObject bitmap;

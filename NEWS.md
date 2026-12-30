@@ -123,6 +123,12 @@
   stayed at the start of the cell it had found first.
 - Ctrl+Insert with the cursor at the start of a cell and nothing selected
   replaced what the clipboard held with the cell's first character.
+- While Maxima asked a question, pasting an image where typing answers it
+  crashed wxMaxima if a click elsewhere had stopped the worksheet from
+  following the evaluation; otherwise the image ended up in the question's
+  output. It now gets an image cell of its own, and so does a text cell or
+  heading inserted there. Text typed, pasted or dropped there was lost
+  instead of answering the question.
 - Replace All put the cursor into every cell in turn to replace there. That
   unhid every hidden cell and showed hidden code cells, even if nothing was
   replaced, and left the cursor in the last cell of the worksheet. Undoing
