@@ -120,6 +120,21 @@ struct PageSettings
 
   //! The paper's name in the language of the user interface ("A4 sheet, 210 x 297 mm")
   static wxString PaperName(wxPaperSize paper);
+
+  /*! The paper a number read from a file or the configuration stands for
+
+    Never cast such a number to wxPaperSize directly: the enum only holds
+    the values from wxPAPER_NONE to its last paper, and putting any other
+    number into it is undefined behaviour (UBSan: "load of value 99999,
+    which is not a valid value for type 'wxPaperSize'").
+
+    eturn wxPAPER_NONE for a number no paper has, which Sanitize() then
+            makes A4. So is a paper a newer wxWidgets than the one wxMaxima
+            was compiled with might add.
+  */
+  static wxPaperSize PaperFromNumber(long number);
+  //! As PaperFromNumber(), for the orientation: anything but wxLANDSCAPE is portrait
+  static wxPrintOrientation OrientationFromNumber(long number);
 };
 
 } // namespace wxm

@@ -1192,8 +1192,11 @@ long Configuration::GetAsciiArtColumns() const {
 
 wxm::PageSettings Configuration::DefaultPageSettings() const {
   wxm::PageSettings settings;
-  settings.paper = static_cast<wxPaperSize>(m_printPaper);
-  settings.orientation = static_cast<wxPrintOrientation>(m_printOrientation);
+  // Whatever the configuration file says: not cast directly, see
+  // PaperFromNumber().
+  settings.paper = wxm::PageSettings::PaperFromNumber(m_printPaper);
+  settings.orientation =
+    wxm::PageSettings::OrientationFromNumber(m_printOrientation);
   settings.marginTop = m_printMargin_Top;
   settings.marginBottom = m_printMargin_Bot;
   settings.marginLeft = m_printMargin_Left;
