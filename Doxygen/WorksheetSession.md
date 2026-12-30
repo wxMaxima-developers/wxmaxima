@@ -321,6 +321,16 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   The proxy does not forward what only shows the front tab's state (status
   bar, Variables sidebar, XML inspector, menu check marks); it remembers
   enough to replay it in `ShowInFront()` when its tab comes to the front.
+  That includes the status texts the window shows about a tab itself
+  ("Maxima is ready for input.", from `wxMaxima::OnIdle()`):
+  `wxMaximaFrame::StatusText()` hands them to the acting tab's proxy, and
+  shows them only if that tab is in front. `OnIdle()` works out the text
+  anew when the window is asked to (`RequestEvaluationQueueLengthDisplay()`,
+  which every first prompt of a Maxima does) or the queue length it stores
+  changes -- the front tab's; a background tab's proxy remembers either and
+  asks the window in `ShowInFront()`. A tab moved to another window
+  keeps all of it: `AdoptSession()` lets the new proxy take it over from
+  the old one (`SessionWindowProxy::TakeOver()`).
   The command history stays shared by the window's tabs, and so do the
   toolbar and the find pane, which each worksheet only points to.
   A tab's worksheet is laid out only while it is in front: `OnIdle()` lays

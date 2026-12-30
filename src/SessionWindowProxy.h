@@ -58,6 +58,24 @@ public:
 
   //! Shows what the window would have shown had this tab been in front all along
   void ShowInFront();
+  /*! Remembers a status text the window showed for this tab
+
+    For what the window says about the tab itself (wxMaximaFrame::StatusText()
+    while our session acts), as opposed to what the session says through us:
+    "Maxima is ready for input." is the window's. ShowInFront() shows the
+    last of either again.
+  */
+  void RememberStatusText(const wxString &text) {m_shown.statusText = text;}
+  /*! Takes over what the proxy of the tab's previous window remembers
+
+    For a tab moved to another window: the new window would otherwise show
+    the state of the tab it had before until the moved tab's Maxima
+    reported something new -- the wrong busy status, no busy marker on the
+    tab, menus not matching Maxima's variables.
+  */
+  void TakeOver(const SessionWindowProxy &previous) {m_shown = previous.m_shown;}
+  //! Marks our tab with its Maxima's status, if we know it (wxMaximaFrame::SetTabStatus())
+  void MarkTab();
 
   void StatusMaximaBusy(StatusBar::MaximaStatus status) override;
   void StatusText(const wxString &text, bool saveInLog = true) override;
@@ -115,18 +133,30 @@ private:
   wxMaximaFrame &m_frame;
   WorksheetSession &m_session;
 
-  //! What ShowInFront() replays
-  //! \{
-  bool m_statusKnown = false;
-  StatusBar::MaximaStatus m_status = StatusBar::MaximaStatus::disconnected;
-  wxString m_statusText;
-  int m_queueLength = 0;
-  int m_commandsInCell = -1;
-  bool m_interruptEnabled = false;
-  bool m_displayModeKnown = false;
-  Configuration::mathDisplayMode m_displayMode = Configuration::display_2d;
-  std::map<wxString, wxString> m_maximaVariables;
-  //! \}
+  //! What ShowInFront() replays, and TakeOver() hands to the next window
+  struct Shown
+  {
+    bool statusKnown = false;
+    StatusBar::MaximaStatus status = StatusBar::MaximaStatus::disconnected;
+    wxString statusText;
+    //! The connection's lasting state: idle, offline or error
+    bool networkStateKnown = false;
+    StatusBar::networkState networkState = StatusBar::offline;
+    int queueLength = 0;
+    int commandsInCell = -1;
+    /*! Whether the window is to work out the status text anew
+
+      Requested while the tab was in the background, by the tab's Maxima
+      becoming ready or its queue length changing.
+    */
+    bool queueDisplayRequested = false;
+    bool interruptEnabled = false;
+    bool displayModeKnown = false;
+    Configuration::mathDisplayMode displayMode = Configuration::display_2d;
+    std::map<wxString, wxString> maximaVariables;
+  };
+  //! See Shown
+  Shown m_shown;
 };
 
 #endif // SESSIONWINDOWPROXY_H
