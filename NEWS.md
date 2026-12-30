@@ -99,6 +99,10 @@
 - Log messages showed a file name containing characters outside ASCII (a
   home directory like "Jürgen") as garbled characters on MS Windows, and as
   nothing or "(null)" where the locale is "C".
+- A plot's right-click menu offers "Restrict Maximum size", "Set image
+  resolution" and "Change Image...", but for a plot in a code cell's output
+  they did nothing: they only worked for images inserted with Cell > Insert
+  Image.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

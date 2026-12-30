@@ -26,6 +26,7 @@
 
 #include "MaximaCommandMenus.h"
 #include "worksheet/WorksheetExport.h"
+#include "worksheet/WorksheetContextMenu.h"
 #include "ClipboardText.h"
 #include "dialogs/PageSettingsPanel.h"
 #include "graphical_io/PdfExport.h"
@@ -2236,9 +2237,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::popid_maxsizechooser){
     if (m_wxMaxima.GetWorksheet()->GetSelectionStart()) {
-      // Images and animations are the only ImgCellBase cells.
-      auto *output = dynamic_cast<ImgCellBase *>(
-        m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel());
+      ImgCellBase *output = ImageForImageMenu(*m_wxMaxima.GetWorksheet());
       if (output == nullptr)
         return;
 
@@ -2261,8 +2260,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::popid_resolutionchooser){
     if (m_wxMaxima.GetWorksheet()->GetSelectionStart()) {
-      auto *output = dynamic_cast<ImgCellBase *>(
-        m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel());
+      ImgCellBase *output = ImageForImageMenu(*m_wxMaxima.GetWorksheet());
       if (output == nullptr)
         return;
 
@@ -2294,8 +2292,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       return;
 
     {
-      auto *output = dynamic_cast<ImgCell *>(
-        m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel());
+      auto *output = dynamic_cast<ImgCell *>(ImageForImageMenu(*m_wxMaxima.GetWorksheet()));
       if (output == nullptr)
         return;
 
@@ -2664,11 +2661,8 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())
         return;
 
-      Cell *cell = m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel();
-      if (cell == nullptr)
-        return;
-
-      if (cell->GetType() != MC_TYPE_IMAGE)
+      auto *ic = dynamic_cast<ImgCell *>(ImageForImageMenu(*m_wxMaxima.GetWorksheet()));
+      if (ic == nullptr)
         return;
 
       wxString newImg = wxFileSelector(
@@ -2727,10 +2721,6 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
 
         return;
       }
-
-      ImgCell *ic = dynamic_cast<ImgCell *>(cell);
-      if (ic == nullptr)
-        return;
 
       wxLogMessage(_("Changing image originally loaded from file %s to %s."),
                    ic->GetOrigImageFile(), newImg);
