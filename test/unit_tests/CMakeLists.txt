@@ -267,6 +267,14 @@ target_link_libraries(test_WheelSteps PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME WheelSteps
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WheelSteps>")
 
+# What a worksheet tab carries while dragged to another window (GH #2883)
+add_executable(test_TabDragPayload
+    test_TabDragPayload.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_TabDragPayload PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_TabDragPayload PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME TabDragPayload
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TabDragPayload>")
+
 # Which Maxima statuses put an icon on a worksheet's tab (GH #2883)
 add_executable(test_TabStatusMarker
     test_TabStatusMarker.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})

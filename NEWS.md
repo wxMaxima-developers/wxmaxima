@@ -11,6 +11,9 @@
   between them.
   Dragging a tab out of the window, or View > Move Tab to New Window,
   gives that worksheet a window of its own; its Maxima keeps running.
+  A tab dragged onto another wxMaxima window moves there, which also works
+  on Wayland. While a second window is open, even a single worksheet
+  shows its tab, so there is something to drag.
   Each tab has a Maxima of its own, but when several files are opened at
   once only the last one starts it right away: the others start theirs
   when something in them is evaluated, as each Maxima can take a lot of

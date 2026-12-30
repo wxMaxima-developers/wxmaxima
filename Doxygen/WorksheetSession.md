@@ -290,6 +290,19 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   proxy too, which must live until `AdoptSession()` in the new window has
   given the session its own; the new window is made with an empty first
   tab, which `wxMaxima::AdoptMovedSession()` then closes.
+- **Dragging a tab between windows** is a real drag and drop
+  (`wxMaxima::DragTabOut()`), started once the tab leaves its window:
+  wxAuiNotebook can't move a tab out of its window, and on Wayland no
+  window knows where it or another window is on screen. The tab travels
+  as `wxm::TabDragPayload()` (process id and the session's address); the
+  window it lands on (`MyDropTarget`, also set on the notebook) looks the
+  address up among the tabs of `wxMaximaFrame::m_frames` and never
+  dereferences it otherwise, then moves the session with
+  `wxMaxima::TakeTabFrom()`, closing a source window it left empty. A drop
+  nowhere gives the tab a window of its own; wxGTK reports that as
+  wxDragCancel like an Escape, so Escape is told apart by the key still
+  being down. While more than one window exists every window shows its
+  tab bar, even for one worksheet (`UpdateTabBarVisibility()`).
 - **Tabs, first version.** The window owns one `SessionTab` per worksheet
   (`wxMaximaFrame::m_tabs`): the session and a `SessionWindowProxy`, the
   `SessionWindow` that session talks to. The worksheets are the pages of a

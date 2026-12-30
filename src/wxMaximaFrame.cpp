@@ -96,6 +96,8 @@ wxMaximaFrame::wxMaximaFrame(wxWindow *parent, int id,
   m_notebook->Bind(wxEVT_AUINOTEBOOK_PAGE_CHANGED,
                    &wxMaximaFrame::OnNotebookPageChanged, this);
   AddWorksheetPage(*m_session);
+  m_frames.push_back(this);
+  UpdateAllTabBars();
   wxm::startup::Mark(wxS("frame, worksheet and history constructed"));
   SetupMenu();
   wxm::startup::Mark(wxS("menus built"));
@@ -821,7 +823,16 @@ void wxMaximaFrame::StatusExportFailed() {
   StatusText(_("Export failed."));
 }
 
+std::vector<wxMaximaFrame *> wxMaximaFrame::m_frames;
+
+void wxMaximaFrame::UpdateAllTabBars() {
+  for (auto *frame : m_frames)
+    frame->UpdateTabBarVisibility();
+}
+
 wxMaximaFrame::~wxMaximaFrame() {
+  std::erase(m_frames, this);
+  UpdateAllTabBars();
   wxString perspective = m_manager.SavePerspective();
   wxConfig::Get()->Write(wxS("AUI/perspective"), perspective);
   wxConfig::Get()->Flush();
@@ -1085,7 +1096,8 @@ void wxMaximaFrame::UpdateTabBarVisibility() {
     return;
   // A tab bar for one worksheet would only cost room (Gunter, GH #2883).
   const bool severalTabs = (m_notebook->GetPageCount() > 1);
-  m_notebook->SetTabCtrlHeight(severalTabs ? -1 : 0);
+  // A single tab is shown only while it could be dragged to another window.
+  m_notebook->SetTabCtrlHeight((severalTabs || (m_frames.size() > 1)) ? -1 : 0);
   // Called from the constructor before the menus exist, too.
   if (m_MenuBar) {
     m_MenuBar->Enable(EventIDs::menu_next_tab, severalTabs);
