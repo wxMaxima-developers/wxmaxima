@@ -103,6 +103,8 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- Opening a worksheet whose cell tags were damaged showed an assertion
+  dialog ("Math Cell that claims to have no group Cell it belongs to").
 - "Restrict Maximum size" now works in centimetres, as its fields said:
   it took the numbers as inches, its title said millimetres, its height field
   showed the image's height in pixels (and saved that as the limit), and a

@@ -52,6 +52,7 @@
 #include "cells/GroupCell.h"
 
 #include <cstdlib>
+#include <vector>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -241,6 +242,52 @@ SCENARIO("Control characters in a cell don't make the worksheet unsaveable") {
     const wxString replacement(wxUniChar(0xFFFD));
     CHECK(parsed->GetEditable()->GetValue() ==
           replacement + wxS("[31mred") + replacement + replacement + kept);
+  }
+}
+
+namespace {
+//! The wxWidgets assertions that failed while one of these exists
+class AssertionCounter {
+public:
+  AssertionCounter() : m_previous(wxSetAssertHandler(Count)) { m_count = 0; }
+  ~AssertionCounter() { wxSetAssertHandler(m_previous); }
+  AssertionCounter(const AssertionCounter &) = delete;
+  AssertionCounter &operator=(const AssertionCounter &) = delete;
+  static int Failed() { return m_count; }
+
+private:
+  static void Count(const wxString &, int, const wxString &, const wxString &,
+                    const wxString &) {
+    ++m_count;
+  }
+  wxAssertHandler_t m_previous;
+  static inline int m_count = 0;
+};
+} // namespace
+
+SCENARIO("A worksheet whose cell tag is damaged opens without an assertion") {
+  // Found by fuzz_mathparser: with its <cell> tag broken, an <editor> is a
+  // cell of the document of its own. Its text is styled as it is read,
+  // before it has a group, which asked GetGroup(), which asserts on a
+  // missing group: wxWidgets' assertion dialog, on opening a file.
+  GIVEN("a worksheet with an editor outside any cell") {
+    const wxString xml =
+      WrapDocument(wxS("<cell type=\"text\"><editor type=\"text\">"
+                       "<line>Before</line></editor></cell>\n"
+                       "<editor type=\"text\"><line>Text</line></editor>\n"
+                       "<cell type=\"text\"><editor type=\"text\">"
+                       "<line>After</line></editor></cell>"));
+    WHEN("it is opened") {
+      const AssertionCounter assertions;
+      const auto tree = ParseDocument(xml);
+      THEN("no assertion fails") { CHECK(AssertionCounter::Failed() == 0); }
+      THEN("the cells around it are there") {
+        std::vector<wxString> texts;
+        for (const GroupCell &group : OnList(tree.get()))
+          texts.push_back(group.GetEditable()->GetValue());
+        CHECK(texts == std::vector<wxString>{wxS("Before"), wxS("After")});
+      }
+    }
   }
 }
 

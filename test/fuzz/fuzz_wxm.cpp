@@ -28,6 +28,7 @@ Configuration *g_cfg = nullptr;
 
 extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   EnsureDisplay();
+  wxSetAssertHandler(AbortOnWxAssert);
   wxApp::SetInstance(new FuzzApp());
   wxEntryStart(*argc, *argv);     // GUI init (connects to $DISPLAY)
   wxTheApp->CallOnInit();

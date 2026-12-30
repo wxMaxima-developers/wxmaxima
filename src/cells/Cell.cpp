@@ -197,7 +197,12 @@ wxBitmap Cell::BitmapFromSVG(wxString svgData, wxSize size)
 
 bool Cell::FirstLineOnlyEditor() const
 {
-  GroupCell *group = GetGroup();
+  // Not GetGroup(), which asserts on a missing group: an editor gets its
+  // group only after MathParser has made it and set its text, which styles
+  // it. A damaged worksheet whose <cell> tag is broken even hands MathParser
+  // an <editor> of no group at all, which made opening it show wxWidgets'
+  // assertion dialog.
+  const GroupCell *group = m_group;
   if (!group)
     return false;
   wxASSERT(group->GetType() == MC_TYPE_GROUP);

@@ -29,6 +29,7 @@ GroupCell  *g_group = nullptr;
 
 extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   EnsureDisplay();
+  wxSetAssertHandler(AbortOnWxAssert);
   wxApp::SetInstance(new FuzzApp());
   wxEntryStart(*argc, *argv);
   wxTheApp->CallOnInit();

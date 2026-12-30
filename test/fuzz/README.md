@@ -124,6 +124,14 @@ them into permanent regression seeds.
 
 - Each cell construction triggers layout, so throughput is modest (~15–30
   exec/s) — this is intentional (it fuzzes parse **and** layout).
+- Both worksheet fuzzers treat a failed wxWidgets assertion as a finding, as
+  the other three do: `AbortOnWxAssert()` (`fuzz_init.h`) prints it and
+  aborts. Until 2026-12 an assertion opened wxWidgets' modal assertion dialog,
+  which nobody could click, and the input came out as a `timeout-*` artifact;
+  a stack trace through `ShowAssertDialog` in such a report is that.
+  The first one found this way: a worksheet whose `<cell>` tag is damaged
+  hands `MathParser` an `<editor>` of no group, whose styling asserted
+  (`regression-editor-outside-cell.xml`).
 - Don't run both fuzzers (or a parallel build) at once on a small machine: CPU
   contention can make a single execution exceed `-timeout` and produce a
   spurious `timeout-*` artifact for an input that is actually fast. Re-time any
