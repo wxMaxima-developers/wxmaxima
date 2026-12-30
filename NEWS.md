@@ -131,6 +131,10 @@
 - "Insert % before an operator at the beginning of a cell" did nothing while
   "Auto-insert closing parenthesis" was off, and put a "%" in front of an
   operator that began a text cell.
+- Enter with whole cells selected opened a code cell holding their text,
+  prompts and results included, after the first of them. It now opens an
+  empty cell below them. With a part of an output selected, Enter still
+  makes it the input of a new cell.
 - Ctrl+Shift+End with the horizontal cursor above the first cell selected
   nothing, instead of every cell.
 - Shift+Up at the start of the worksheet's first cell selected nothing and

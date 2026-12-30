@@ -4479,7 +4479,13 @@ void Worksheet::OnCharNoActive(wxKeyEvent &event) {
     ScrolledAwayFromEvaluation();
     if (!GetDocumentCellPointers().GetSelectionStart() || !GetDocumentCellPointers().GetSelectionEnd())
       OpenHCaret(wxEmptyString);
-    else
+    else if (GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP) {
+      // Whole cells are selected: their text, prompts and results included,
+      // is no input for a new cell. Open an empty one below them instead.
+      SetHCaret(GetDocumentCellPointers().GetSelectionEnd().CastAs<GroupCell *>());
+      OpenHCaret(wxEmptyString);
+    } else
+      // Part of an output is selected: it becomes the new cell's input
       OpenHCaret(GetString());
     break;
 

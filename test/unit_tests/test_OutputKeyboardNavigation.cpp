@@ -200,6 +200,45 @@ SCENARIO("Ctrl+Shift+Home and Ctrl+Shift+End select up to the worksheet's ends")
   }
 }
 
+SCENARIO("Enter with whole cells selected opens an empty cell below them") {
+  // It opened a new code cell after the first selected one, holding the text
+  // of all selected cells, prompts and results included.
+  GIVEN("two cells, the first one with output, both selected") {
+    GroupCell *first = ShowCell(wxS("a;"), {Result(1, wxS("<mi>a</mi>"))});
+    GroupCell *last = first->GetNext();
+    g_ws->SetHCaret(nullptr);
+    PressCtrlShifted(WXK_END);
+    REQUIRE(Pointers().GetSelectionStart() == first);
+    REQUIRE(Pointers().GetSelectionEnd() == last);
+    WHEN("Enter is pressed") {
+      Press(WXK_RETURN);
+      THEN("an empty cell below them gets the cursor") {
+        REQUIRE(first->GetNext() == last);
+        GroupCell *added = last->GetNext();
+        REQUIRE(added);
+        CHECK(added->GetEditable()->GetValue().IsEmpty());
+        CHECK(g_ws->GetActiveCell() == added->GetEditable());
+        CHECK(first->GetEditable()->GetValue() == wxS("a;"));
+        CHECK(last->GetEditable()->GetValue() == wxS("b;"));
+      }
+    }
+  }
+  GIVEN("a part of an output selected") {
+    GroupCell *group = ShowCell(wxS("a;"), {Result(1, wxS("<mi>abc</mi>"))});
+    Cell *result = group->GetOutputResults().at(0).last;
+    REQUIRE(result);
+    g_ws->SetHCaret(nullptr);
+    g_ws->SetSelection(result);
+    WHEN("Enter is pressed") {
+      Press(WXK_RETURN);
+      THEN("a new cell holds the selected part, as before") {
+        REQUIRE(g_ws->GetActiveCell());
+        CHECK(wxString(g_ws->GetActiveCell()->GetValue()).Trim() == wxS("abc"));
+      }
+    }
+  }
+}
+
 SCENARIO("A cell's output is split into results") {
   GIVEN("a cell with two results") {
     GroupCell *group = ShowCell(wxS("a;b;"), {Result(1, wxS("<mi>a</mi>")),
