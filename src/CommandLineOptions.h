@@ -95,6 +95,11 @@ inline constexpr std::array Options{
   Option{Kind::Switch, "", "pipe", "Pipe messages from Maxima to stderr."},
   Option{Kind::Switch, "", "exit-on-error",
          "Close the program with exit status 90 on any Maxima error."},
+  Option{Kind::Option, "", "jobs",
+         "With --batch and several files: evaluate at most <n> of them at a "
+         "time. Each file gets a window and a Maxima of its own. By default "
+         "as many run at a time as the computer has processor cores.",
+         "n"},
   Option{Kind::Option, "", "language",
          "Use this language for the user interface instead of the configured "
          "one, for example de or pt_BR. The setting is not saved.",

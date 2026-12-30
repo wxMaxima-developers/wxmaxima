@@ -189,6 +189,11 @@ public:
   // selection methods
   Range GetInnerCellsInRect(const wxRect &rect) const override;
 
+  /*! The output of the cell's last statement, in the order it is drawn
+
+    The cells after the output's last label, or all of the output if it has no
+    label. Empty if the last label is all there is.
+  */
   Range GetCellsInOutput() const;
 
   Range GetCellsInOutputRect(const wxRect &rect, wxPoint one, wxPoint two) const;

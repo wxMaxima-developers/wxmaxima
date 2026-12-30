@@ -119,7 +119,7 @@ bool MaximaManual::LoadManualAnchorsFromCache() {
   if (LoadManualAnchorsFromXML(xmlDocument)) {
     Configuration::g_stats.manualAnchorsFromCache++;
     wxLogMessage(_("Read the entries the maxima manual offers from %s"),
-                 Dirstructure::Get()->AnchorsCacheFile().utf8_str());
+                 Dirstructure::Get()->AnchorsCacheFile());
     return true;
   }
   const std::lock_guard<std::mutex> lock(m_helpFileAnchorsLock);
@@ -387,11 +387,11 @@ void MaximaManual::SaveManualAnchorsToCache(const wxString &maximaHtmlDir,
 
   xmlDoc.AppendToProlog(commentNode);
   wxLogMessage(_("Trying to cache the list of subjects the "
-                 "manual contains in the file %s."), saveName.utf8_str());
+                 "manual contains in the file %s."), saveName);
   if(!xmlDoc.Save(saveName))
     {
       wxLogMessage(_("Cannot save the list of subjects manual contains to the file %s."),
-                   saveName.utf8_str());
+                   saveName);
     }
 }
 
@@ -415,8 +415,8 @@ bool MaximaManual::LoadManualAnchorsFromXML(const wxXmlDocument &xmlDocument,
   // calls this without it, and must not read m_maximaVersion/m_maximaHtmlDir.
   if (checkManualVersion)
     wxLogMessage(_("Maxima version: %s, Anchors cache version: %s"),
-                 m_maximaVersion.utf8_str(),
-                 cacheMaximaVersion.utf8_str());
+                 m_maximaVersion,
+                 cacheMaximaVersion);
   if (checkManualVersion && ((cacheMaximaVersion != m_maximaVersion) ||
                              (htmlDir != m_maximaHtmlDir))) {
     if (cacheMaximaVersion != m_maximaVersion)
@@ -538,7 +538,7 @@ void MaximaManual::FindMaximaHtmlDir(const wxString &docDir) {
   if (helpfile_cleanup.IsFileReadable()) {
     m_maximaHtmlDir = helpfile_cleanup.GetPath();
     wxLogMessage(_("Found the maxima HTML manual in the folder %s."),
-                 m_maximaHtmlDir.ToUTF8().data());
+                 m_maximaHtmlDir);
   } else {
     m_maximaHtmlDir.clear();
     wxLogMessage(_("Didn't find the maxima HTML manual."));

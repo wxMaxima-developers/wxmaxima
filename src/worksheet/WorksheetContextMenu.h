@@ -35,8 +35,24 @@
 #ifndef WORKSHEETCONTEXTMENU_H
 #define WORKSHEETCONTEXTMENU_H
 
+class ImgCellBase;
 class Worksheet;
 class wxMenu;
+
+/*! The image the right-click menu's image entries act on
+
+  The image the user right-clicked -- a plot in a code cell's output, say --
+  or the image of an image cell (Cell > Insert Image...) whose bracket was
+  clicked. nullptr if the selection is neither.
+
+  The menu offers "Restrict Maximum size", "Set image resolution", "Reload
+  Image" and "Change Image..." for exactly this image, and their handlers
+  (MaximaCommandMenus) act on it. Until 2026-12 the handlers took the first
+  output cell of the image's group instead, which in an image cell is the
+  image, but in a code cell is its "(%t1)" label: for a plot all four entries
+  did nothing at all.
+*/
+ImgCellBase *ImageForImageMenu(const Worksheet &worksheet);
 
 /*! Appends the context-menu items matching the worksheet's current state.
 

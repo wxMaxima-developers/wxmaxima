@@ -197,7 +197,12 @@ wxBitmap Cell::BitmapFromSVG(wxString svgData, wxSize size)
 
 bool Cell::FirstLineOnlyEditor() const
 {
-  GroupCell *group = GetGroup();
+  // Not GetGroup(), which asserts on a missing group: an editor gets its
+  // group only after MathParser has made it and set its text, which styles
+  // it. A damaged worksheet whose <cell> tag is broken even hands MathParser
+  // an <editor> of no group at all, which made opening it show wxWidgets'
+  // assertion dialog.
+  const GroupCell *group = m_group;
   if (!group)
     return false;
   wxASSERT(group->GetType() == MC_TYPE_GROUP);
@@ -236,6 +241,14 @@ void Cell::CopyCommonData(const Cell &cell) {
   SetStyle(cell.GetTextStyle());
   Hide(cell.m_isHidden);
   m_isHidableMultSign = cell.m_isHidableMultSign;
+  // A copy is often the same cell in another place: the table of contents
+  // moves cells by copying them, cut and paste moves them through a copy,
+  // and printing and the exports work on a copy of the worksheet. So it
+  // keeps the UUID a link names the cell by, and the XML attributes of a
+  // newer wxMaxima we don't know. A paste into a worksheet that still holds
+  // the original drops the UUID again (Worksheet::ForgetUUIDsInUse()).
+  if (cell.m_rareData)
+    m_rareData = std::make_unique<RareCellData>(*cell.m_rareData);
   if (cell.IsBrokenIntoLines())
     BreakUp();
 }
@@ -306,6 +319,30 @@ GroupCell *Cell::GetGroup() const {
                group,
                _("Bug: Math Cell that claims to have no group Cell it belongs to"));
   return group;
+}
+
+const Cell *Cell::GetDrawListRoot() const {
+  if (m_type == MC_TYPE_GROUP)
+    return this;
+  // Not GetGroup(): a cell made outside of a worksheet has no group, which
+  // GetGroup() asserts on.
+  const GroupCell *const group = m_group;
+  if ((group == nullptr) || (group->GetLabel() == nullptr))
+    return this;
+  return group->GetLabel();
+}
+
+const Cell *Cell::GetLastDrawnPart() const {
+  const Cell *cell = this;
+  while (cell->IsBrokenIntoLines()) {
+    const Cell *lastPiece = nullptr;
+    for (size_t i = cell->GetBrokenCellCount(); (i > 0) && !lastPiece; --i)
+      lastPiece = cell->GetBrokenCell(i - 1);
+    if (!lastPiece)
+      break;
+    cell = lastPiece->last();
+  }
+  return cell;
 }
 
 wxCoord Cell::GetHeight() const {
@@ -750,18 +787,19 @@ void Cell::BreakLines_List() const
   //    visibly, by the first rule.
   //  - Only if that isn't possible (e.g. if a single factor fills a whole
   //    line) the sign starts the next line, and is drawn there.
+  //
+  // A line is as wide as it is drawn (GroupCell::UpdateOutputPositions()): its
+  // first cell's line indentation plus the widths of its cells. Until 2026-12
+  // the cell after a line break added its own line indentation, too, although
+  // it is drawn right after the first cell: every line, the one with the
+  // "(%o1)" label included, was broken a label column's width early.
   if (!IsHidden()) {
-    bool prevBroken = false;
     // The two cells drawn before tmp, if they are on tmp's line
     const Cell *prev = nullptr;
     const Cell *prevPrev = nullptr;
     for (const Cell &tmp : OnDrawList(this)) {
       if (m_configuration->IsLayoutCancelled())
         return;
-      if (prevBroken) {
-        currentWidth += tmp.GetLineIndent();
-        prevBroken = false;
-      }
       tmp.SoftLineBreak(false);
       tmp.SetAtLineBreak(false);
       wxCoord const cellWidth = tmp.GetWidth();
@@ -770,16 +808,13 @@ void Cell::BreakLines_List() const
       if (tmp.HasHardLineBreak()) {
         tmp.SoftLineBreak(true);
         currentWidth = tmp.GetLineIndent();
-        prevBroken = true;
         prev = prevPrev = nullptr;
       } else if (currentWidth + neededWidth >= fullWidth) {
-        // The width of the line if it were broken before prev, not before tmp.
-        // Mirrors what this loop would have done when breaking before prev,
-        // including adding the indentation of the cell following the break.
+        // The width of the line, without tmp, if it were broken before prev,
+        // not before tmp
         wxCoord widthAfterMovingBack = 0;
         if (prev)
-          widthAfterMovingBack = prev->GetLineIndent() + prev->GetWidth() +
-            tmp.GetLineIndent();
+          widthAfterMovingBack = prev->GetLineIndent() + prev->GetWidth();
         if (tmp.IsHiddenMultSign() && prev && prevPrev &&
             !prev->BreakLineHere() && prevPrev->IsHiddenMultSign() &&
             (widthAfterMovingBack + neededWidth < fullWidth)) {
@@ -793,7 +828,6 @@ void Cell::BreakLines_List() const
             tmp.SetAtLineBreak(true);
           tmp.SoftLineBreak(true);
           currentWidth = tmp.GetLineIndent();
-          prevBroken = true;
           prev = prevPrev = nullptr;
         }
       }
@@ -1039,34 +1073,25 @@ wxString Cell::ListToString() const {
 
 wxString Cell::ToMatlab() const { return {}; }
 
+wxString Cell::MatlabLineBreakBefore() const {
+  if (m_forceBreakLine)
+    return wxS("\n");
+  if (m_breakLine && !IsTextContinuation())
+    return wxS(" ...\n");
+  return {};
+}
+
 wxString Cell::ListToMatlab() const {
   wxString retval;
   bool firstline = true;
-
   for (const Cell &tmp : OnDrawList(this)) {
-    if ((!firstline) && (tmp.m_forceBreakLine)) {
-      if (!retval.EndsWith(wxS('\n')))
-        retval += wxS("\n");
-      // if(
-      //    (tmp.GetTextStyle() != TS_LABEL) &&
-      //    (tmp.GetTextStyle() != TS_USERLABEL) &&
-      //    (tmp.GetTextStyle() != TS_MAIN_PROMPT) &&
-      //    (tmp.GetTextStyle() != TS_OTHER_PROMPT))
-      //   retval += wxS("\t");
-    }
-    // if(firstline)
-    // {
-    //   if((tmp.GetTextStyle() != TS_LABEL) &&
-    //      (tmp.GetTextStyle() != TS_USERLABEL) &&
-    //      (tmp.GetTextStyle() != TS_MAIN_PROMPT) &&
-    //      (tmp.GetTextStyle() != TS_OTHER_PROMPT))
-    //     retval += wxS("\t");
-    // }
+    // A cell that is broken into lines and its first piece may both start
+    // the line: it gets one line break.
+    if (!firstline && !retval.EndsWith(wxS("\n")))
+      retval += tmp.MatlabLineBreakBefore();
     retval += tmp.ToMatlab();
-
     firstline = false;
   }
-
   return retval;
 }
 

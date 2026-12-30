@@ -64,6 +64,21 @@ void AppendHelpItem(wxMenu &popupMenu, const wxString &word) {
 }
 } // namespace
 
+ImgCellBase *ImageForImageMenu(const Worksheet &worksheet) {
+  if (ImgCellBase *image = worksheet.GetSelectedImgCellBase())
+    return image;
+  // A whole image cell, selected by its bracket: its image is its output's
+  // first cell, which GroupCell keeps in its label slot.
+  Cell *const start = worksheet.GetDocumentCellPointers().GetSelectionStart();
+  if ((start == nullptr) ||
+      (start != worksheet.GetDocumentCellPointers().GetSelectionEnd()))
+    return nullptr;
+  const auto *const group = dynamic_cast<const GroupCell *>(start);
+  if ((group == nullptr) || (group->GetGroupType() != GC_TYPE_IMAGE))
+    return nullptr;
+  return dynamic_cast<ImgCellBase *>(group->GetLabel());
+}
+
 void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
                                   int downx, int downy, bool clickInSelection) {
   Configuration *const configuration = worksheet.GetConfig();
@@ -89,7 +104,7 @@ void PopulateWorksheetContextMenu(Worksheet &worksheet, wxMenu &popupMenu,
         popupMenu.Append(EventIDs::popid_animation_start, _("Start Animation"),
                          wxEmptyString, wxITEM_NORMAL);
       } else {
-        const ImgCell * const img = worksheet.GetSelectedImgCell();
+        const auto * const img = dynamic_cast<const ImgCell *>(ImageForImageMenu(worksheet));
         if (img != nullptr) {
           popupMenu.AppendSeparator();
           popupMenu.Append(EventIDs::popid_maxsizechooser, _("Restrict Maximum size"),

@@ -207,7 +207,7 @@ void MaximaResponseReader::ReadManualTopicNames(const wxXmlDocument &xmldoc) {
               wxXmlNode *topic = entry->GetChildren();
               if (topic) {
                 wxLogMessage(_("Received manual topic request: %s"),
-                             topic->GetContent().ToUTF8().data());
+                             topic->GetContent());
                 topics.push_back(topic->GetContent());
               }
             }

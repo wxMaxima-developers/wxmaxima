@@ -54,6 +54,10 @@ public:
   void SetCurrentPoint(wxPoint point) const override;
   void Draw(wxDC *dc, wxDC *antialiassingDC) override;
   bool BreakUp() const override;
+  /*! What is drawn instead of the number while it is shortened: its first
+      digits, how many digits are left out and a bigfloat's exponent. Empty
+      while all of it is shown. */
+  wxString ShortenedText() const { return m_numStart + m_ellipsis + m_exponent; }
   //! The number, or nothing if the groups of digits are shown instead of it
   wxString ToString() const override;
   wxString ToMatlab() const override;
@@ -74,7 +78,7 @@ protected:
   wxString TextForExport() const override { return TextCell::ToString(); }
   void UpdateDisplayedText() const override;
 private:
-  //** Large objects (144 bytes)
+  //** Large objects (152 bytes)
   //**
   //! The first few digits
   mutable wxString m_numStart;
@@ -82,6 +86,8 @@ private:
   mutable std::unique_ptr<Cell> m_innerCell;
   //! The "not all digits displayed" message.
   mutable wxString m_ellipsis;
+  //! The exponent of a shortened bigfloat ("b−50"), shown after m_ellipsis
+  mutable wxString m_exponent;
 
   //** 4-byte objects (12 bytes)
   //**

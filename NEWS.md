@@ -61,6 +61,88 @@
   numerator or denominator missing its parentheses: (a+b)/c came out as
   a+b/c. The same mistake made the description of such output that a PDF
   export gives screen readers wrong.
+- In output that is broken into lines, a drag that started in a fraction's
+  numerator, or at a parenthesis, ended where the numerator or the
+  parenthesis did; now it selects what it crosses. A fraction selected as a
+  whole there was not highlighted, and copying it as .wxm code or for
+  Octave/Matlab or FriCAS left it out.
+- A selection that started inside a fraction or parentheses broken into
+  lines stayed highlighted where it had been once a wider window showed them
+  in 2D, and copying it copied part of it. Such a selection is now dropped.
+- Moving a section in the table of contents, or cutting and pasting cells,
+  gave the cells new UUIDs, so a link to one of them (file.wxmx#UUID, "Jump
+  to UUID") stopped finding it. Copied cells also lost the attributes a newer
+  wxMaxima had saved with them.
+- "Jump to UUID", opening file.wxmx#UUID and searching for a UUID didn't find
+  a cell in a folded section. Now they find it and unfold the section.
+- "Copy Previous Output" (Ctrl+U) put the output's label, (%o1), into the new
+  cell, which then didn't evaluate, and of output without a label, as disp()
+  prints it, only the last part. Now it copies the result of the cell's last
+  statement, which % names, or all of an output without a label.
+- "Copy as plain text" left out every part of an output that was broken
+  into lines: of a fraction too long for the window only what came after
+  it was copied. Between two lines of output it put an empty line. The text
+  `wxoutputtofile()` writes had both problems, too.
+- "Copy for Octave/Matlab" put a newline where the window had wrapped a
+  long output, which ends the statement there: the rest of the line was a
+  statement of its own, one starting with "+a" even a valid one, computing
+  something else. Now such a line goes on with "...". Between two lines of
+  output there is no empty line any more, and a limit is copied as
+  limit(f,x,0) rather than limit(f,x->0).
+- With code cells hidden ("Hide Code" in the toolbar), a code cell that was
+  opened, pasted or copied was read as text until code cells were shown
+  again: evaluating one whose code ended in a comment added a ";" after the
+  comment, and a copied one had no colours in RTF.
+- A worksheet in which a page break was marked as hidden crashed wxMaxima
+  as soon as it was opened, and so did a click on a page break where other
+  cells have their fold triangle.
+- Log messages showed a file name containing characters outside ASCII (a
+  home directory like "Jürgen") as garbled characters on MS Windows, and as
+  nothing or "(null)" where the locale is "C".
+- A plot's right-click menu offers "Restrict Maximum size", "Set image
+  resolution" and "Change Image...", but for a plot in a code cell's output
+  they did nothing: they only worked for images inserted with Cell > Insert
+  Image.
+- A `--batch` run over several files no longer starts them all at once: each
+  file gets a window and a Maxima of its own, and a run over a directory of
+  worksheets started a Maxima for every one of them, which then fought for
+  the processor and the memory. Now as many files are evaluated at a time as
+  the computer has processor cores, and the next one starts when one of them
+  is done. The new option `--jobs=<n>` sets how many.
+- The PDF export's wxPdfDocument computed the checksum of every font it
+  embeds with a signed integer overflow, which C++ leaves undefined (the
+  sanitizer build reported it); it sums unsigned now.
+- wxMaxima's memory use grew a little each time the worksheet was laid out
+  again, which every change of the window's size or of the zoom does: every
+  piece of text kept every size it was ever measured at, in a cache nothing
+  read any more since 2020. 2000 numbers took 6 MB more per 200 such layouts.
+- A number with more digits than are displayed showed no exponent: with
+  fpprec:200, %pi*10^-50 looked like %pi ("3.141 592 …[170 digits]"). The
+  exponent is shown after the digits left out now, and "[N digits]" counts
+  those digits; it counted 30 too few (left over from when the last digits
+  were shown, too). Broken into lines, a long bigfloat keeps its exponent
+  whole now; it was split into digit groups ("b−5 0").
+- Moving cells in the table of contents, cut and paste, printing and the
+  exports work on copies of the cells, which lost a cell's hidden tooltip
+  markers (right-click menu) and the missing frame of an image from an old
+  worksheet: the markers and the frame came back, also after saving.
+- Output lines were broken about a label's width (60 pixels at the
+  normal zoom) before the window's right edge, wasting room on every line.
+  A wide matrix therefore started on a line below its label, and on paper
+  it was shrunk or split into blocks of columns more than the page needed.
+- The LaTeX export and Copy as LaTeX wrote a product of a name of several
+  letters, shown as "aa b", as "aab", which reads as one name: the thin
+  space meant for it only appeared where a line was broken right after the
+  hidden multiplication sign, and there also between names of one letter
+  each.
+- Opening a worksheet whose cell tags were damaged showed an assertion
+  dialog ("Math Cell that claims to have no group Cell it belongs to").
+- "Restrict Maximum size" now works in centimetres, as its fields said:
+  it took the numbers as inches, its title said millimetres, its height field
+  showed the image's height in pixels (and saved that as the limit), and a
+  limit lost everything after the decimal point. A worksheet lost its limits
+  when opened in a language with another decimal separator than the one it
+  was saved in.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

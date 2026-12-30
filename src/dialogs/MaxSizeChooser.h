@@ -28,29 +28,55 @@
 #include <wx/statline.h>
 #include <wx/spinctrl.h>
 
+/*! The dialog that "Restrict Maximum size" in an image's right-click menu opens
+
+  It shows the limits in centimetres. The image, and the maxWidth/maxHeight
+  attributes a .wxmx saves them in, keep them in inches (Image::GetMaxWidth()),
+  so the dialog takes and returns inches. A field the user didn't change
+  returns exactly what it was given, rather than that rounded to the tenth of
+  a centimetre the field shows.
+
+  Until 2026-12 its title said millimetres, its fields centimetres and the
+  image took the numbers as inches -- and its height field started with the
+  image's height in pixels.
+*/
 class MaxSizeChooser : public wxDialog
 {
 public:
+  /*! \param widthInches, heightInches The image's limits so far, in inches;
+    <= 0 means: none.
+  */
   MaxSizeChooser(wxWindow *parent, int id,
-                 const int &width,
-                 const int &height,
+                 double widthInches,
+                 double heightInches,
                  const wxPoint &pos = wxDefaultPosition,
                  const wxSize &size = wxDefaultSize, long style = wxDEFAULT_DIALOG_STYLE);
 
-  double GetMaxImageWidth()
-    {
-      return m_imageWidth->GetValue();
-    }
+  //! The largest width the user chose, in inches; <= 0 means: no limit
+  double GetMaxWidthInches() const
+    { return Chosen(m_imageWidth, m_widthInches); }
+  //! The largest height the user chose, in inches; <= 0 means: no limit
+  double GetMaxHeightInches() const
+    { return Chosen(m_imageHeight, m_heightInches); }
 
-  double GetHeightList()
-    {
-      return m_imageHeight->GetValue();
-    }
+  //! A limit in inches as the dialog shows it: in centimetres, or -1 for none
+  static double ToCentimetres(double inches);
+  //! A limit the dialog shows (in centimetres; <= 0: none) in inches
+  static double ToInches(double centimetres);
 
+  //! The field for the width, in centimetres (for the tests)
+  wxSpinCtrlDouble *WidthField() const { return m_imageWidth; }
+  //! The field for the height, in centimetres (for the tests)
+  wxSpinCtrlDouble *HeightField() const { return m_imageHeight; }
 
 private:
-  wxSpinCtrl *m_imageWidth;
-  wxSpinCtrl *m_imageHeight;
+  //! What a field asks for: the limit it was given if it wasn't changed
+  static double Chosen(const wxSpinCtrlDouble *field, double givenInches);
+  wxSpinCtrlDouble *m_imageWidth;
+  wxSpinCtrlDouble *m_imageHeight;
+  //! The limits the dialog was given, in inches
+  double m_widthInches;
+  double m_heightInches;
   wxButton *button_1;
   wxButton *button_2;
 };

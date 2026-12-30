@@ -3356,7 +3356,7 @@ void ConfigDialogue::WriteSettings() {
     if (!wxDirExists(startupDir)) {
       wxLogMessage(_("The directory %s with maxima's startup file "
                      "doesn't exist. Trying to create it..."),
-                   startupDir.mb_str());
+                   startupDir);
       wxMkdir(startupDir);
     }
 

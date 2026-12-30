@@ -330,6 +330,16 @@ target_link_libraries(test_LastWindowExit PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME LastWindowExit
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_LastWindowExit>")
 
+# A --batch run over several files evaluates only a few of them at a time;
+# they used to be started all at once, each with a Maxima of its own.
+add_executable(test_BatchQueue
+    test_BatchQueue.cpp ${CMAKE_SOURCE_DIR}/src/BatchQueue.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_BatchQueue PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_BatchQueue PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME BatchQueue
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_BatchQueue>")
+
 # The "Save As" dialog has to propose a file name whose extension agrees with
 # the file type it shows: wxGTK appends the first type's extension to a name
 # that has none, and a .wxm document got saved as .wxmx (GH #2440).

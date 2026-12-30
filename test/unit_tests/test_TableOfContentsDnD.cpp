@@ -187,6 +187,33 @@ SCENARIO("TOCdnd moves a chapter to the very top of the document") {
   }
 }
 
+SCENARIO("TOCdnd keeps the UUIDs links name the moved cells by") {
+  BuildDocument();
+  GroupCell *sectionB = FindHeading(wxS("SectionB"));
+  GroupCell *sectionC = FindHeading(wxS("SectionC"));
+  REQUIRE(sectionB != nullptr);
+  REQUIRE(sectionC != nullptr);
+  // What "Copy UUID" gives the user to link to
+  sectionB->GenerateUUID();
+  sectionB->GetNext()->GenerateUUID();
+  const wxString headingUuid = sectionB->GetUUID();
+  const wxString contentUuid = sectionB->GetNext()->GetUUID();
+  REQUIRE(!headingUuid.IsEmpty());
+
+  // TOCdnd moves the cells by copying them and deleting the originals.
+  g_ws->TOCdnd(sectionB, sectionC->GetNext());
+  g_ws->RecalculateIfNeeded();
+  REQUIRE(DocumentOrder().back() == wxS("b: 2;"));
+
+  THEN("the links still find the moved cells") {
+    GroupCell *moved = FindHeading(wxS("SectionB"));
+    REQUIRE(moved != nullptr);
+    CHECK(moved->GetUUID() == headingUuid);
+    CHECK(g_ws->FindCellByUUID(headingUuid) == moved);
+    CHECK(g_ws->FindCellByUUID(contentUuid) == moved->GetNext());
+  }
+}
+
 SCENARIO("ClampDropIndex clamps an out-of-range drop to the end of the list, not the start") {
   // 5 displayed items, dragging 2 of them (a chapter heading + one nested
   // sub-heading) -- 3 "other" items are left once the dragged block is

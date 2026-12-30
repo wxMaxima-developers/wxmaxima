@@ -288,7 +288,7 @@ Image::~Image() {
     if (!m_gnuplotFilesAreOurs && (m_gnuplotFromWorksheet || !IsSafePath(file)))
       return;
     if (!wxRemoveFile(file))
-      wxLogMessage(_("Failed to delete gnuplot file %s"), file.utf8_str());
+      wxLogMessage(_("Failed to delete gnuplot file %s"), file);
   };
   removeIfOurs(m_gnuplotSource);
   if (!m_gnuplotSource.IsEmpty())
@@ -849,7 +849,7 @@ wxBitmap Image::GetBitmap(double scale) {
     else
     {
       InvalidBitmap(errorMessage);
-      wxLogMessage("GetBitmap(): %s", errorMessage.mb_str());
+      wxLogMessage("GetBitmap(): %s", errorMessage);
       Recalculate(scale);
       return InvalidImageBitmap();
     }
@@ -1200,7 +1200,7 @@ void Image::LoadImage_Backgroundtask(const stop_token& stopToken,
         bool missingCodec =
           (wxImage::FindHandler(m_extension, wxBITMAP_TYPE_ANY) == nullptr);
         RecordDecodeFailure(errorMessage, missingCodec);
-        wxLogMessage("LoadImage(): %s", errorMessage.mb_str());
+        wxLogMessage("LoadImage(): %s", errorMessage);
       }
     }
   } else {
@@ -1283,11 +1283,11 @@ void Image::Recalculate(double scale) {
 
   // Shrink to be smaller than the maximum size.
   if ((m_maxWidth > 0) &&
-      (scale * width > static_cast<double>(m_maxWidth) * m_configuration->GetPPI().x))
-    scale = static_cast<double>(m_maxWidth) * m_configuration->GetPPI().x / width;
+      (scale * width > m_maxWidth * m_configuration->GetPPI().x))
+    scale = m_maxWidth * m_configuration->GetPPI().x / width;
   if ((m_maxHeight > 0) &&
-      (scale * height > static_cast<double>(m_maxHeight) * m_configuration->GetPPI().y))
-    scale = static_cast<double>(m_maxHeight) * m_configuration->GetPPI().y / height;
+      (scale * height > m_maxHeight * m_configuration->GetPPI().y))
+    scale = m_maxHeight * m_configuration->GetPPI().y / height;
 
   // Set the width of the scaled image
   const wxSize size = LimitedSize(scale * width, scale * height,

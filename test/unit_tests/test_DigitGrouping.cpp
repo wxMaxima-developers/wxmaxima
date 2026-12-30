@@ -83,6 +83,27 @@ SCENARIO("Exponents are never grouped") {
   CHECK(Grouped(wxS("1.0e-10")) == wxS("1.0e-10"));
 }
 
+SCENARIO("A number's exponent is found where it starts") {
+  using wxm::ExponentStart;
+  // As Maxima sends bigfloats, with the minus sign MathParser makes
+  CHECK(ExponentStart(wxS("3.14159b\u221250")) == 7);
+  CHECK(ExponentStart(wxS("1.0b100")) == 3);
+  CHECK(ExponentStart(wxS("\u22121.5b+7")) == 4);
+  CHECK(ExponentStart(wxS("6.02214076e23")) == 10);
+  CHECK(ExponentStart(wxS("6.02214076E-23")) == 10);
+  // No exponent: the number's length
+  CHECK(ExponentStart(wxS("12345")) == 5);
+  CHECK(ExponentStart(wxS("3.14159")) == 7);
+  CHECK(ExponentStart(wxS("")) == 0);
+  // An integer printed with obase:16 can end in what looks like one
+  CHECK(ExponentStart(wxS("15E7")) == 4);
+  CHECK(ExponentStart(wxS("1AB3")) == 4);
+  // A marker needs digits after it, and nothing may follow them
+  CHECK(ExponentStart(wxS("1.5b")) == 4);
+  CHECK(ExponentStart(wxS("1.5b-")) == 5);
+  CHECK(ExponentStart(wxS("1.5b7x")) == 6);
+}
+
 SCENARIO("Things that only start like a number are left alone") {
   // A hexadecimal number, as Maxima prints it with obase > 10
   CHECK(Grouped(wxS("12345ABC")) == wxS("12345ABC"));

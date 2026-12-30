@@ -1159,8 +1159,6 @@ void DiffFrame::AlignCells() {
               // cell's own hidden children into their own rows above -
               // keeping the copy's would duplicate that content.
               copy->UnhideTree();
-              // A copy gets no UUID, but here it stands for the original.
-              copy->SetUUID(cellLists[i][row[i]]->GetUUID());
 
               // Check if the cell content differs from any of the matching cells
               // in other files, and collect the intra-cell ranges that differ

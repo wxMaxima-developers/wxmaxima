@@ -42,7 +42,24 @@
 #include "cells/Cell.h"
 #include "cells/TextCell.h"
 
+#include <cstddef>
 #include <iostream>
+#include <optional>
+
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define WXM_TEST_WITH_ASAN 1
+#endif
+#endif
+#if defined(__SANITIZE_ADDRESS__)
+#define WXM_TEST_WITH_ASAN 1
+#endif
+#if defined(WXM_TEST_WITH_ASAN)
+// The address sanitizer's allocator interface; GCC ships no header for it.
+extern "C" std::size_t __sanitizer_get_current_allocated_bytes();
+#elif defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
@@ -51,6 +68,19 @@ namespace {
 wxBitmap *g_bmp = nullptr;
 wxMemoryDC *g_dc = nullptr;
 Configuration *g_cfg = nullptr;
+
+/*! How many bytes the heap holds now, where that can be asked: the address
+    sanitizer's allocator or glibc's know it. */
+std::optional<std::size_t> HeapInUse() {
+#if defined(WXM_TEST_WITH_ASAN)
+  return __sanitizer_get_current_allocated_bytes();
+#elif defined(__GLIBC__) && \
+  ((__GLIBC__ > 2) || ((__GLIBC__ == 2) && (__GLIBC_MINOR__ >= 33)))
+  return mallinfo2().uordblks;
+#else
+  return std::nullopt;
+#endif
+}
 } // namespace
 
 SCENARIO("Cells stay small (GH #804)") {
@@ -98,6 +128,37 @@ SCENARIO("Clearing the UUID of a cell that has none doesn't allocate") {
   cell.GenerateUUID();
   CHECK(cell.HasRareCellData());
   CHECK_FALSE(cell.GetUUID().IsEmpty());
+}
+
+SCENARIO("Laying cells out again and again doesn't make them bigger") {
+  // TextCell used to append every size it measured to a vector it never
+  // read: 6 MB for 200 layouts of 2000 numbers and commas. Every change of
+  // the window's size or the zoom lays the whole worksheet out again.
+  if (!HeapInUse()) {
+    WARN("This platform can't tell how much heap is in use");
+    return;
+  }
+  wxString xml = wxS("<mth><r><t>[</t>");
+  for (int i = 0; i < 1000; i++)
+    xml += wxString::Format(wxS("<mn>%d</mn><t>,</t>"), i);
+  xml += wxS("<t>]</t></r></mth>");
+  MathParser parser(g_cfg);
+  auto output = parser.ParseLine(xml);
+  REQUIRE(output != nullptr);
+  const auto layOut = [&output]() {
+    g_cfg->RecalculateForce();
+    output->RecalculateList(AFontSize(10));
+  };
+  // The first layouts may fill caches that are meant to stay.
+  for (int i = 0; i < 5; i++)
+    layOut();
+  const std::size_t before = *HeapInUse();
+  for (int i = 0; i < 200; i++)
+    layOut();
+  const std::size_t after = *HeapInUse();
+  INFO("The heap grew by " << static_cast<long long>(after) -
+       static_cast<long long>(before) << " bytes");
+  CHECK(after <= before + 64 * 1024);
 }
 
 class TestApp : public wxApp {

@@ -23,22 +23,49 @@
 
 #include "MaxSizeChooser.h"
 
-MaxSizeChooser::MaxSizeChooser(wxWindow *parent, int id, const int &width,
-                               const int &height, const wxPoint &pos,
-                               const wxSize &size, long style)
-  : wxDialog(parent, id, _("Set maximum image size [in mm]"), pos, size,
-             style) {
-  wxStaticText *widthText =
-    new wxStaticText(this, -1, wxS("Max width [in cm]:"));
-  wxStaticText *heightText =
-    new wxStaticText(this, -1, wxS("Max height [in cm]:"));
+#include <cmath>
 
-  m_imageWidth = new wxSpinCtrl(this, -1, wxEmptyString, wxDefaultPosition,
-                           wxSize(100, -1), wxSP_VERTICAL, -1, 1000);
-  m_imageWidth->SetValue(width);
-  m_imageHeight = new wxSpinCtrl(this, -1, wxEmptyString, wxDefaultPosition,
-                            wxSize(100, -1), wxSP_VERTICAL, -1, 1000);
-  m_imageHeight->SetValue(height);
+double MaxSizeChooser::ToCentimetres(double inches) {
+  if (!(inches > 0))
+    return -1;
+  // To the tenth of a centimetre the fields show
+  return std::round(inches * 25.4) / 10;
+}
+
+double MaxSizeChooser::ToInches(double centimetres) {
+  if (!(centimetres > 0))
+    return -1;
+  return centimetres / 2.54;
+}
+
+double MaxSizeChooser::Chosen(const wxSpinCtrlDouble *field, double givenInches) {
+  // Half the step the field shows: what a value that wasn't changed may be
+  // off by, after the field has rounded it.
+  if (std::abs(field->GetValue() - ToCentimetres(givenInches)) < 0.05)
+    return givenInches;
+  return ToInches(field->GetValue());
+}
+
+MaxSizeChooser::MaxSizeChooser(wxWindow *parent, int id, double widthInches,
+                               double heightInches, const wxPoint &pos,
+                               const wxSize &size, long style)
+  : wxDialog(parent, id, _("Set maximum image size [in cm]"), pos, size,
+             style),
+    m_widthInches(widthInches),
+    m_heightInches(heightInches) {
+  wxStaticText *widthText =
+    new wxStaticText(this, -1, _("Max width [in cm]:"));
+  wxStaticText *heightText =
+    new wxStaticText(this, -1, _("Max height [in cm]:"));
+
+  m_imageWidth = new wxSpinCtrlDouble(this, -1, wxEmptyString, wxDefaultPosition,
+                                      wxSize(100, -1), wxSP_ARROW_KEYS, -1, 1000,
+                                      ToCentimetres(widthInches), 0.5);
+  m_imageWidth->SetDigits(1);
+  m_imageHeight = new wxSpinCtrlDouble(this, -1, wxEmptyString, wxDefaultPosition,
+                                       wxSize(100, -1), wxSP_ARROW_KEYS, -1, 1000,
+                                       ToCentimetres(heightInches), 0.5);
+  m_imageHeight->SetDigits(1);
 
 #if defined __WXMSW__
   button_1 = new wxButton(this, wxID_OK, _("OK"));

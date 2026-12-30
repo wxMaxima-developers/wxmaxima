@@ -50,6 +50,7 @@
 #include "Configuration.h"
 #include "MathParser.h"
 #include "worksheet/Worksheet.h"
+#include "cells/CellIterators.h"
 #include "cells/CellList.h"
 #include "cells/GroupCell.h"
 #include "cells/EditorCell.h"
@@ -57,6 +58,7 @@
 #include "cells/TextCell.h"
 
 #include <cstdlib>
+#include <vector>
 #ifndef _WIN32
 #endif
 
@@ -397,6 +399,37 @@ SCENARIO("A wide output line wraps onto more display lines when the canvas is na
       REQUIRE(breaksNarrow > breaksWide);  // additional soft wraps
       REQUIRE(heightNarrow > heightWide);
     }
+  }
+  g_cfg->SetCanvasSize(savedCanvas);
+}
+
+SCENARIO("An output line is broken only where its next cell doesn't fit") {
+  // A line is as wide as it is drawn: its first cell's indentation plus its
+  // cells' widths. Until 2026-12 the line breaker added the indentation of the
+  // cell after a line break as well, so every line was broken a label
+  // column's width (about 60 pixels) before the window's border.
+  const wxSize savedCanvas = g_cfg->GetCanvasSize();
+  g_cfg->SetCanvasSize(wxSize(600, 3000));
+  auto group = MakeGroupWithWideOutput();
+  group->Recalculate();
+  // The room Cell::BreakLines_List() gives a line: it leaves 5 pixels between
+  // the text and the window's border.
+  const wxCoord room = 600 - g_cfg->GetIndent() - g_cfg->Scale_Px(5);
+  std::vector<wxCoord> lineWidths;
+  std::vector<wxCoord> firstCellWidths;
+  for (const Cell &cell : OnDrawList(group->GetLabel())) {
+    if (lineWidths.empty() || cell.BreakLineHere()) {
+      lineWidths.push_back(cell.GetLineIndent());
+      firstCellWidths.push_back(cell.GetWidth());
+    }
+    lineWidths.back() += cell.GetWidth();
+  }
+  CHECK(lineWidths.size() > 2);
+  for (std::size_t i = 0; i < lineWidths.size(); i++) {
+    INFO("line " << i << ": " << lineWidths[i] << " of " << room << " pixels");
+    CHECK(lineWidths[i] < room);
+    if (i + 1 < lineWidths.size())
+      CHECK(lineWidths[i] + firstCellWidths[i + 1] >= room);
   }
   g_cfg->SetCanvasSize(savedCanvas);
 }

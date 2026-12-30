@@ -65,6 +65,21 @@ int LocaleDigitGroupSize();
 std::vector<size_t> DigitGroupGaps(const wxString &number, size_t minDigits,
                                    size_t groupSize = 3);
 
+/*! Where the exponent of a number in scientific notation starts: the index of
+  its exponent marker, or number's length if it has no exponent.
+
+  Maxima sends a bigfloat as one number, "3.14159b−50" (a float's exponent
+  comes as a power of ten of its own instead). The exponent tells the
+  number's magnitude, so whoever shortens a number or splits it into groups
+  of digits has to keep it whole: LongNumberCell does both.
+
+  An exponent is a "b" or "e" (either case), an optional sign and at least
+  one digit, ending the number, after a mantissa with a decimal point. The
+  point is what tells "1.5E7" from an integer that obase:16 printed as
+  "15E7".
+*/
+std::size_t ExponentStart(const wxString &number);
+
 /*! DigitGroupGaps() for code, where a number may span several tokens.
 
   MaximaTokenizer makes "3.14159" three tokens, "3", "." and "14159", and

@@ -168,7 +168,10 @@ public:
   void KeyboardSelectionStartedHere() const;
 
   //! A list of words that might be applicable to the autocomplete function.
-  const auto &GetWordList() const { return m_wordList; }
+  const auto &GetWordList() const {
+    StyleTextIfStale();
+    return m_wordList;
+  }
 
   /*! Normalize line endings.
 
@@ -442,6 +445,27 @@ protected:
     replaced the old `if (m_type == MC_TYPE_INPUT)` switch inside StyleText().
   */
   virtual void StyleTypedText() const;
+
+  /*! Have the text styled anew before its styling is read the next time
+
+    EditorCell's constructor styles the text, but a virtual call made from a
+    base class's constructor never reaches the derived class: there
+    StyleTypedText() styles a CodeEditorCell's code as prose, which yields no
+    tokens, no words and no syntax colours. Recalculate() styles the text
+    anew, and a GroupCell lays its input out as soon as it gets it -- but not
+    while code cells are hidden ("Hide Code" in the toolbar). A code cell
+    opened, pasted or copied then was read as prose until code cells were
+    shown again: AddEnding() found no end of its last statement and appended
+    a ";" after a final comment, and copied as RTF it had no colours. So
+    CodeEditorCell's constructors call this, and whatever reads the styling of
+    a cell that may not have been laid out calls StyleTextIfStale() first.
+  */
+  void MarkStylingStale() const { m_tokens_valid = false; }
+  //! Styles the text if MarkStylingStale() was called since it was styled last
+  void StyleTextIfStale() const {
+    if (!m_tokens_valid)
+      StyleText();
+  }
 
   /*! Transform text on its way into SetValue(); returns what to store and sets
     cursorPos. The base stores it verbatim (cursor at the end); CodeEditorCell

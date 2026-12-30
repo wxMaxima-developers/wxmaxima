@@ -165,7 +165,6 @@ void TextCell::SetCurrentPoint(wxPoint point) const {
 }
 
 void TextCell::SetStyle(TextStyle style) {
-  m_sizeCache.clear();
   Cell::SetStyle(style);
   if ((m_text == wxS("gamma")) && (GetTextStyle() == TS_FUNCTION))
     m_displayedText = wxS("\u0393");
@@ -174,11 +173,6 @@ void TextCell::SetStyle(TextStyle style) {
   if ((style == TS_LABEL) || (style == TS_USERLABEL) || (style == TS_MAIN_PROMPT))
     ForceBreakLine();
   ResetSize();
-}
-
-void TextCell::SetType(CellType type) {
-  m_sizeCache.clear();
-  Cell::SetType(type);
 }
 
 void TextCell::UpdateToolTip() {
@@ -399,36 +393,23 @@ void TextCell::UpdateToolTip() {
 }
 
 void TextCell::SetValue(const wxString &text) {
-  m_sizeCache.clear();
   m_text = text;
   ResetSize();
   UpdateDisplayedText();
   UpdateToolTip();
 }
 
-AFontSize TextCell::GetScaledTextSize() const { return m_fontSize_Scaled; }
-
-wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxString &text,
-                                   TextCell::TextIndex const index) const {
-  AFontSize const fontSize = GetScaledTextSize();
+wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxString &text) const {
   if (text.empty())
     return {};
-
-  auto const size = m_configuration->TextExtent(dc, text);
-  m_sizeCache.emplace_back(size, fontSize, index);
-  return size;
+  return m_configuration->TextExtent(dc, text);
 }
 
 wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxFont &font,
-                                   const wxString &text,
-                                   TextCell::TextIndex const index) const {
-  AFontSize const fontSize = GetScaledTextSize();
+                                   const wxString &text) const {
   if (text.empty())
     return {};
-
-  auto const size = m_configuration->TextExtent(dc, font, text);
-  m_sizeCache.emplace_back(size, fontSize, index);
-  return size;
+  return m_configuration->TextExtent(dc, font, text);
 }
 
 void TextCell::UpdateDisplayedText() const {
@@ -630,8 +611,7 @@ void TextCell::Recalculate(AFontSize fontsize) const {
     // Measured without selecting the font into the DC first: on a cache
     // hit it isn't needed (see Configuration::TextExtent()).
     wxSize sz = CalculateTextSize(m_configuration->GetRecalcDC(),
-                                  GetFont(m_fontSize_Scaled), m_displayedText,
-                                  cellText);
+                                  GetFont(m_fontSize_Scaled), m_displayedText);
     m_width = sz.GetWidth();
     UpdateDigitGroupGaps();
     if (!m_digitGroupGaps.empty()) {
@@ -832,11 +812,11 @@ wxString TextCell::ToString() const {
 wxString TextCell::ToMatlab() const {
   // ToString() has already escaped the characters a name can't contain. It also
   // ends the text with a newline if the next cell starts a new line, which
-  // would get in the way of the comparisons below.
+  // would get in the way of the comparisons below. What goes there in
+  // Octave/Matlab code is the next cell's MatlabLineBreakBefore().
   wxString text = ToString();
-  const bool lineEndsHere = GetNext() && GetNext()->BreakLineHere() &&
-    !GetNext()->IsTextContinuation();
-  if (lineEndsHere && text.EndsWith(wxS("\n")))
+  if (GetNext() && GetNext()->BreakLineHere() &&
+      !GetNext()->IsTextContinuation() && text.EndsWith(wxS("\n")))
     text.RemoveLast();
   if (text == wxS("%e"))
     text = wxS("e");
@@ -865,9 +845,6 @@ wxString TextCell::ToMatlab() const {
   default:
     break;
   }
-  if (lineEndsHere)
-    text += "\n";
-
   return text;
 }
 
@@ -918,6 +895,20 @@ wxString TeXTextFontLetters(const wxString &text, bool italic) {
   if (inRun)
     result += italic ? wxS("}}") : wxS("}");
   return result;
+}
+} // namespace
+
+namespace {
+/*! A cell's text as Maxima reads it, without the newline that ToString() adds
+  where the window breaks the line after the cell
+
+  What the LaTeX export decides by mustn't depend on the window's width.
+*/
+wxString NameWithoutLineBreak(const Cell *cell) {
+  wxString text = cell->ToString();
+  if (text.EndsWith(wxS("\n")))
+    text.RemoveLast();
+  return text;
 }
 } // namespace
 
@@ -1129,9 +1120,10 @@ wxString TextCell::ToTeX() const {
   if (IsHidden() ||
       ((m_configuration->HidemultiplicationSign()) && GetHidableMultSign())) {
     // Normally in TeX the spacing between variable names following each other
-    // directly is chosen to show that this is a multiplication. But any use of
-    // \mathit{} will change to ordinary text spacing which means we need to add
-    // a \, to show that we want to multiply the two long variable names.
+    // directly is chosen to show that this is a multiplication. But a name of
+    // several letters is set as \mathrm{}, after which TeX puts no space: "aa b"
+    // would read "aab", like a name of its own. So a \, shows that the two
+    // names are multiplied.
     if ((text == wxS("*")) || (text == wxS("\u00B7"))) {
       // We have a hidden multiplication sign
       if (
@@ -1141,9 +1133,13 @@ wxString TextCell::ToTeX() const {
           ((GetPrevious()->GetTextStyle() == TS_VARIABLE) &&
            (GetNext()->GetTextStyle() == TS_VARIABLE)) &&
           // The variable name prior to this cell has no subscript
-          (!(GetPrevious()->ToString().Contains(wxS('_')))) &&
-          // we will be using \mathit{} for the TeX output.
-          ((ToString().Length() > 1) || (GetNext()->ToString().Length() > 1)))
+          (!(NameWithoutLineBreak(GetPrevious()).Contains(wxS('_')))) &&
+          // One of them is set as \mathrm{}. Until 2026-12 this asked the
+          // length of this sign's own text instead of the name before it,
+          // which only had two characters where the window broke the line
+          // after it: the thin space depended on the window's width.
+          ((NameWithoutLineBreak(GetPrevious()).Length() > 1) ||
+           (NameWithoutLineBreak(GetNext()).Length() > 1)))
         text = wxS("\\, ");
       else
         text = wxS(" ");

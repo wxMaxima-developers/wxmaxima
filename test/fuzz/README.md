@@ -9,7 +9,7 @@ readers. The command-line fuzzer needs nothing but wxBase.
 | Target | Parses | Exercises |
 |--------|--------|-----------|
 | `fuzz_wxm`        | `.wxm` files via `Format::TreeFromWXM` | the old, paste-exposed input/text parser |
-| `fuzz_mathparser` | the MathML-like `content.xml` of `.wxmx` via `MathParser::ParseTag` | Maxima's rich 2D output: fractions, matrices, integrals, sub/superscripts, … |
+| `fuzz_mathparser` | the MathML-like `content.xml` of `.wxmx`: a whole worksheet (root `<wxMaximaDocument>`) as opening the file does, via `MathParser::CreateTreeFromXMLNode`, anything else via `MathParser::ParseTag` | cells, folded sections and attachments, and Maxima's rich 2D output: fractions, matrices, integrals, sub/superscripts, … |
 | `fuzz_mathimport` | "Paste LaTeX/MathML as Maxima code" via `wxm::MathToMaxima` (`src/MathImport.cpp`) | the LaTeX and MathML front ends and the shared `RowParser`, with text from the clipboard |
 | `fuzz_apng`       | animated PNGs via `wxm::ReadApng` (`src/ApngReader.cpp`) | the chunk parser, frame offsets and sizes, blending and disposal, with files dropped onto a worksheet |
 | `fuzz_cmdline`    | the command line via `wxm::cmdline::Parse`/`Interpret` (`src/CommandLine.cpp`) | wxCmdLineParser with our option table, the `wxmxdiff` alias, file names on their way to a window and to Maxima |
@@ -124,6 +124,14 @@ them into permanent regression seeds.
 
 - Each cell construction triggers layout, so throughput is modest (~15–30
   exec/s) — this is intentional (it fuzzes parse **and** layout).
+- Both worksheet fuzzers treat a failed wxWidgets assertion as a finding, as
+  the other three do: `AbortOnWxAssert()` (`fuzz_init.h`) prints it and
+  aborts. Until 2026-12 an assertion opened wxWidgets' modal assertion dialog,
+  which nobody could click, and the input came out as a `timeout-*` artifact;
+  a stack trace through `ShowAssertDialog` in such a report is that.
+  The first one found this way: a worksheet whose `<cell>` tag is damaged
+  hands `MathParser` an `<editor>` of no group, whose styling asserted
+  (`regression-editor-outside-cell.xml`).
 - Don't run both fuzzers (or a parallel build) at once on a small machine: CPU
   contention can make a single execution exceed `-timeout` and produce a
   spurious `timeout-*` artifact for an input that is actually fast. Re-time any

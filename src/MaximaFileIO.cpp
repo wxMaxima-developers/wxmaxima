@@ -750,6 +750,7 @@ bool MaximaFileIO::OpenFile(const wxString &file, const wxString &command) {
   if (retval && !uuid.IsEmpty()) {
     Cell *cell = m_wxMaxima.GetWorksheet()->FindCellByUUID(uuid);
     if (cell) {
+      m_wxMaxima.GetWorksheet()->RevealCell(cell);
       m_wxMaxima.GetWorksheet()->ScrolledAwayFromEvaluation(true);
       m_wxMaxima.GetWorksheet()->ScheduleScrollToCell(cell);
     }

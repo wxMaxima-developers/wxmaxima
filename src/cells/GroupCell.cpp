@@ -134,6 +134,8 @@ GroupCell::GroupCell(GroupCell const &cell)
   m_knownAnswers = cell.m_knownAnswers;
   m_numberedAnswersCount = cell.m_numberedAnswersCount;
   SetAutoAnswer(cell.m_autoAnswer);
+  // The right-click menu's "hide tooltip marker", saved with the cell
+  m_suppressTooltipMarker = cell.m_suppressTooltipMarker;
 }
 
 DEFINE_CELL(GroupCell)
@@ -2303,9 +2305,16 @@ Cell::Range GroupCell::GetCellsInOutputRect(const wxRect &rect,
   // If selection is on multiple lines, we need to correct it
   if (r.first->GetCurrentY() != r.last->GetCurrentY()) {
     const Cell *const tmp = r.last;
+    // Both walks go on after the end of the list they start in: that list may
+    // be a piece of a cell that is broken into lines, and what is drawn after
+    // the piece only the draw list of the whole output knows. A broken cell
+    // itself is drawn as nothing, so neither end of a selection is put there.
+    Cell *const output = m_output.get();
 
     // Find the first cell in selection
-    for (Cell &curr : OnDrawList(r.first)) {
+    for (Cell &curr : OnDrawList(output, r.first)) {
+      if (curr.IsBrokenIntoLines())
+        continue;
       r.first = &curr;
       if (&curr == tmp || (curr.GetCurrentX() + curr.GetWidth() >= start.x &&
                            curr.GetCurrentY() + curr.GetDrop() >= start.y))
@@ -2314,8 +2323,13 @@ Cell::Range GroupCell::GetCellsInOutputRect(const wxRect &rect,
 
     // Find the last cell in selection
     r.last = r.first;
-    for (Cell &curr : OnDrawList(r.first->GetNext())) {
-      if (curr.GetCurrentX() <= end.x &&
+    bool atFirst = true;
+    for (Cell &curr : OnDrawList(output, r.first)) {
+      if (atFirst) {
+        atFirst = false;
+        continue;
+      }
+      if (!curr.IsBrokenIntoLines() && curr.GetCurrentX() <= end.x &&
           curr.GetCurrentY() - curr.GetCenterList() <= end.y)
         r.last = &curr;
       if (&curr == tmp)
@@ -2411,17 +2425,22 @@ Cell::Range GroupCell::GetCellsInOutput() const {
   if (IsHidden())
     return {};
 
+  // What follows the last label: the result of the last statement, which
+  // Maxima's % names. A label would make the text no valid Maxima input, and
+  // output without one, as disp() and print() make it, is all there is.
   Range r = {};
-
+  bool startsHere = true;
   for (Cell &tmp : OnDrawList(m_output.get())) {
-    r.first = &tmp;
-    if (tmp.GetTextStyle() == TS_LABEL || tmp.GetTextStyle() == TS_USERLABEL)
-      break;
-  }
-
-  for (Cell &tmp : OnDrawList(r.first))
+    if (tmp.GetTextStyle() == TS_LABEL || tmp.GetTextStyle() == TS_USERLABEL) {
+      r = {};
+      startsHere = true;
+      continue;
+    }
+    if (startsHere)
+      r.first = &tmp;
+    startsHere = false;
     r.last = &tmp;
-
+  }
   return r;
 }
 
@@ -2432,14 +2451,16 @@ bool GroupCell::FirstLineOnlyEditor() const
 
 // support for hiding text, code cells
 void GroupCell::Hide(bool hide) {
-  if (IsFoldable())
+  // A section folds instead. Hiding shows less of a cell's editor, and a
+  // page break has none: a file in which a page break was marked as hidden
+  // crashed wxMaxima as soon as it was opened.
+  if (IsFoldable() || !GetEditable())
     return;
 
   if (IsHidden() == hide)
     return;
 
-  if(GetEditable())
-    GetEditable()->StyleText();
+  GetEditable()->StyleText();
 
   Cell::Hide(hide);
 

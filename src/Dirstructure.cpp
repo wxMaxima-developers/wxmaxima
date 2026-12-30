@@ -75,7 +75,7 @@ Dirstructure::Dirstructure():
                      "configuration, user packages and caches in.\n"
                      "Make sure that your system's home directory "
                      "is set up correctly"),
-                   m_userConfDir.mb_str());
+                   m_userConfDir);
   }
   m_userConfDir += "/";
 }

@@ -1342,6 +1342,11 @@ void wxMaxima::StopSessionProcesses() {
 }
 
 wxMaxima::~wxMaxima() {
+  // Normally OnClose() has done this already, and has opened the next file's
+  // window while this one still existed. A window deleted without being
+  // closed only gives its slot back: opening windows from a destructor isn't
+  // anything to rely on.
+  EndBatchJob(false);
   for (auto *session : Sessions()) {
     SessionScope scope(*this, *session);
     StopSessionProcesses();
@@ -1756,6 +1761,11 @@ void wxMaxima::ExitAfterEval(bool exitaftereval) {
       GetWorksheet()->LoadHelpFileAnchors(GetWorksheet()->GetMaximaDocDir(),
                                           GetConfiguration().GetMaximaVersion());
   }
+  // A batch run that stopped on an error waits for the user now, which costs
+  // no processor time: the next file of the run may start. Not from inside
+  // the handling of the error that brought us here.
+  if (m_session->m_exitAfterEval && !exitaftereval && m_holdsBatchSlot)
+    CallAfter([this] {EndBatchJob(true);});
   const bool wasUnattended = RunsUnattended();
   m_session->m_exitAfterEval = exitaftereval;
   // A batch run that stopped on an error now waits for the user: the window
@@ -3799,6 +3809,10 @@ void wxMaxima::OnClose(wxCloseEvent &event) {
     }
   }
   wxConfig::Get()->Write(wxS("lastPath"), m_lastPath);
+  // The next file of a batch run gets its window now, while this one still
+  // exists: once the last window is deleted, the program ends. Not if the
+  // system is ending the session: this handler gets those events, too.
+  EndBatchJob(event.GetEventType() == wxEVT_CLOSE_WINDOW);
   Destroy();
 }
 
@@ -4762,6 +4776,34 @@ void MyApp::ShowLogWindow(bool show) {
     m_logWindow->Show(show);
 }
 std::unique_ptr<wxLogChain> MyApp::m_logChain;
+std::unique_ptr<wxm::BatchQueue> MyApp::m_batchQueue;
+
+void MyApp::StartQueuedBatchFiles() {
+  if (!m_batchQueue)
+    return;
+  for (const auto &file : m_batchQueue->TakeStartable()) {
+    wxLogMessage(_("Batch run: starting %s (%zu more file(s) waiting)"), file,
+                 m_batchQueue->Waiting());
+    // In a --batch run the file is evaluated, saved and closed.
+    if (wxMaxima *frame = NewWindow(file, true, true))
+      frame->HoldBatchSlot();
+  }
+}
+
+void MyApp::BatchJobEnded(bool startNext) {
+  if (!m_batchQueue)
+    return;
+  m_batchQueue->JobEnded();
+  if (startNext)
+    StartQueuedBatchFiles();
+}
+
+void wxMaxima::EndBatchJob(bool startNext) {
+  if (!m_holdsBatchSlot)
+    return;
+  m_holdsBatchSlot = false;
+  MyApp::BatchJobEnded(startNext);
+}
 
 void wxMaxima::OnInterruptCurrentSession(wxCommandEvent &event) {
   CurrentSession().m_processManager->Interrupt(event);

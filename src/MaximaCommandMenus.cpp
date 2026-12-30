@@ -26,6 +26,7 @@
 
 #include "MaximaCommandMenus.h"
 #include "worksheet/WorksheetExport.h"
+#include "worksheet/WorksheetContextMenu.h"
 #include "ClipboardText.h"
 #include "dialogs/PageSettingsPanel.h"
 #include "graphical_io/PdfExport.h"
@@ -1199,6 +1200,7 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
     if (!uuid.IsEmpty()) {
       Cell *cell = m_wxMaxima.GetWorksheet()->FindCellByUUID(uuid);
       if (cell) {
+        m_wxMaxima.GetWorksheet()->RevealCell(cell);
         m_wxMaxima.GetWorksheet()->ScrolledAwayFromEvaluation(true);
         m_wxMaxima.GetWorksheet()->ScheduleScrollToCell(cell);
       } else {
@@ -2235,24 +2237,22 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::popid_maxsizechooser){
     if (m_wxMaxima.GetWorksheet()->GetSelectionStart()) {
-      // Images and animations are the only ImgCellBase cells.
-      auto *output = dynamic_cast<ImgCellBase *>(
-        m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel());
+      ImgCellBase *output = ImageForImageMenu(*m_wxMaxima.GetWorksheet());
       if (output == nullptr)
         return;
 
       MaxSizeChooser *chooser = new MaxSizeChooser(
                                                    &m_wxMaxima, -1, output->GetMaxWidth(),
-                                                   output->GetHeightList());
+                                                   output->GetMaxHeight());
       chooser->Centre(wxBOTH);
       if (chooser->ShowModal() == wxID_OK) {
-        if (output->GetMaxWidth() != chooser->GetMaxImageWidth())
-          m_wxMaxima.GetWorksheet()->SetSaved(false);
-        if (output->GetHeightList() != chooser->GetHeightList())
+        // Unchanged fields return exactly what they were given
+        if ((output->GetMaxWidth() != chooser->GetMaxWidthInches()) ||
+            (output->GetMaxHeight() != chooser->GetMaxHeightInches()))
           m_wxMaxima.GetWorksheet()->SetSaved(false);
 
-        output->SetMaxWidth(chooser->GetMaxImageWidth());
-        output->SetMaxHeight(chooser->GetHeightList());
+        output->SetMaxWidth(chooser->GetMaxWidthInches());
+        output->SetMaxHeight(chooser->GetMaxHeightInches());
       }
     }
     m_wxMaxima.GetWorksheet()->RequestRecalculation();
@@ -2260,8 +2260,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
   }
   else if(event.GetId() == EventIDs::popid_resolutionchooser){
     if (m_wxMaxima.GetWorksheet()->GetSelectionStart()) {
-      auto *output = dynamic_cast<ImgCellBase *>(
-        m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel());
+      ImgCellBase *output = ImageForImageMenu(*m_wxMaxima.GetWorksheet());
       if (output == nullptr)
         return;
 
@@ -2293,8 +2292,7 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       return;
 
     {
-      auto *output = dynamic_cast<ImgCell *>(
-        m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel());
+      auto *output = dynamic_cast<ImgCell *>(ImageForImageMenu(*m_wxMaxima.GetWorksheet()));
       if (output == nullptr)
         return;
 
@@ -2663,11 +2661,8 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
       if (!m_wxMaxima.GetWorksheet()->GetSelectionStart())
         return;
 
-      Cell *cell = m_wxMaxima.GetWorksheet()->GetSelectionStart()->GetGroup()->GetLabel();
-      if (cell == nullptr)
-        return;
-
-      if (cell->GetType() != MC_TYPE_IMAGE)
+      auto *ic = dynamic_cast<ImgCell *>(ImageForImageMenu(*m_wxMaxima.GetWorksheet()));
+      if (ic == nullptr)
         return;
 
       wxString newImg = wxFileSelector(
@@ -2726,10 +2721,6 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
 
         return;
       }
-
-      ImgCell *ic = dynamic_cast<ImgCell *>(cell);
-      if (ic == nullptr)
-        return;
 
       wxLogMessage(_("Changing image originally loaded from file %s to %s."),
                    ic->GetOrigImageFile(), newImg);

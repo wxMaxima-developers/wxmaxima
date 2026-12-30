@@ -242,16 +242,23 @@ void AnimationCell::SetDisplayedIndex(int ind) {
     m_displayed = 0;
 }
 
-wxCoord AnimationCell::GetMaxWidth() const {
+double AnimationCell::GetMaxWidth() const {
   if (!IsOk())
     return -1;
   else
     return m_images.at(m_displayed)->GetMaxWidth();
 }
 
-void AnimationCell::SetMaxWidth(wxCoord width) {
+double AnimationCell::GetMaxHeight() const {
+  if (!IsOk())
+    return -1;
+  else
+    return m_images.at(m_displayed)->GetMaxHeight();
+}
+
+void AnimationCell::SetMaxWidth(double inches) {
   for (const auto &i: m_images)
-    (*i).SetMaxWidth(width);
+    (*i).SetMaxWidth(inches);
 }
 
 double AnimationCell::GetUserScale() const {
@@ -282,9 +289,9 @@ void AnimationCell::SetFitToWindow(bool fit) {
   m_height.Invalidate();
 }
 
-void AnimationCell::SetMaxHeight(wxCoord height) {
+void AnimationCell::SetMaxHeight(double inches) {
   for (const auto &i: m_images)
-    (*i).SetMaxHeight(height);
+    (*i).SetMaxHeight(inches);
 }
 
 void AnimationCell::SetCurrentPoint(wxPoint point) const {

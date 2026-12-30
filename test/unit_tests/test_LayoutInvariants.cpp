@@ -871,6 +871,78 @@ SCENARIO("Output numbers get gaps between their digit groups, on screen only (GH
   g_cfg->LineBreaksInLongNums(lineBreaks);
 }
 
+SCENARIO("A shortened long number keeps a bigfloat's exponent and counts what it leaves out") {
+  const bool grouping = g_cfg->DigitGrouping();
+  const bool showAllDigits = g_cfg->ShowAllDigits();
+  const bool lineBreaks = g_cfg->LineBreaksInLongNums();
+  const long displayedDigits = g_cfg->GetDisplayedDigits();
+  g_cfg->DigitGrouping(false);
+  g_cfg->SetDisplayedDigits(100);
+  // 3 + 196 digits and an exponent, as Maxima sends %pi*10^-50 with fpprec:200
+  wxString mantissa = wxS("3.");
+  for (int i = 0; i < 196; i++)
+    mantissa += wxString::Format(wxS("%d"), i % 10);
+  // 200!: 375 digits
+  wxString integer;
+  for (int i = 0; i < 375; i++)
+    integer += wxString::Format(wxS("%d"), (i + 1) % 10);
+  const wxString bigfloat = mantissa + wxS("b-50");
+
+  GIVEN("numbers with more digits than are displayed") {
+    g_cfg->ShowAllDigits(false);
+    g_cfg->LineBreaksInLongNums(false);
+    THEN("a bigfloat shows its exponent: it tells the number's magnitude") {
+      auto group = NumberOutput(bigfloat);
+      auto *cell = dynamic_cast<LongNumberCell *>(group->GetOutput());
+      REQUIRE(cell != nullptr);
+      // The first 30 characters, then the 197 - 29 digits left out
+      CHECK(cell->ShortenedText() ==
+            mantissa.Left(30) + wxS("\u2026[168 digits]b\u221250"));
+      AND_THEN("copying it still gives the whole number") {
+        CHECK(cell->ToString() == mantissa + wxS("b-50"));
+      }
+    }
+    THEN("an integer's count is the number of digits not shown") {
+      auto group = NumberOutput(integer);
+      auto *cell = dynamic_cast<LongNumberCell *>(group->GetOutput());
+      REQUIRE(cell != nullptr);
+      CHECK(cell->ShortenedText() == integer.Left(30) + wxS("\u2026[345 digits]"));
+    }
+  }
+  GIVEN("all digits shown, broken into lines") {
+    g_cfg->ShowAllDigits(true);
+    g_cfg->LineBreaksInLongNums(true);
+    auto group = NumberOutput(bigfloat);
+    Cell *cell = group->GetOutput();
+    REQUIRE(cell != nullptr);
+    // Too wide for the canvas, the layout may have broken it up already.
+    cell->BreakUp();
+    REQUIRE(cell->IsBrokenIntoLines());
+    THEN("the exponent stays whole, at the end of the last group") {
+      const Cell *last = cell->GetBrokenCell(0);
+      REQUIRE(last != nullptr);
+      std::size_t groups = 1;
+      while (last->GetNext()) {
+        last = last->GetNext();
+        groups++;
+      }
+      // The groups of 3: "3.", 65 groups of the fraction and the last digit
+      CHECK(groups == 67);
+      CHECK(last->ToString() == wxS("5b-50"));
+      AND_THEN("no group but the last contains a part of it") {
+        for (const Cell *digits = cell->GetBrokenCell(0); digits != last;
+             digits = digits->GetNext())
+          CHECK_FALSE(digits->ToString().Contains(wxS("b")));
+      }
+    }
+  }
+
+  g_cfg->DigitGrouping(grouping);
+  g_cfg->ShowAllDigits(showAllDigits);
+  g_cfg->LineBreaksInLongNums(lineBreaks);
+  g_cfg->SetDisplayedDigits(displayedDigits);
+}
+
 // Maxima-style output for a rows x cols matrix whose entries are all
 // different, so a test can tell from ToString() whether every one survived.
 static wxString MatrixTableXml(size_t rows, size_t cols) {
@@ -1669,8 +1741,15 @@ SCENARIO("A repaint of just a scrolling matrix's vertical scrollbar still draws 
   FakeScrollHost host;
   ScrollModeWithHost scrollMode(&host);
   std::unique_ptr<GroupCell> group;
-  MatrCell *matr = LayOutMatrix(group, 60, 40);
+  // A label of the usual width leaves room beside it for a matrix as wide as
+  // the window allows; one too wide for its column moves the matrix to a line
+  // of its own.
+  wxString xml = MatrixXml(60, 40);
+  REQUIRE(xml.Replace(wxS(">(%o1) </lbl>"),
+                      wxS(">(%o123456789012345678901234567890) </lbl>")) == 1);
+  MatrCell *matr = LayOutMatrixXml(group, xml);
   REQUIRE(matr->HasVerticalScrollbar());
+  REQUIRE(matr->BreakLineHere());
   const wxRect scrollbar = matr->VerticalScrollbarRect();
   REQUIRE(matr->GetLineIndent() > 0);
 

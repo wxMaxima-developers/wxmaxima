@@ -831,6 +831,11 @@ bool MyApp::OnInit() {
   if (cmdLineError != 0)
     exit(1);
 
+  if (cmdLine.jobs && (*cmdLine.jobs < 1)) {
+    wxMessageOutput::Get()->Printf(_("--jobs needs a whole number above 0.\n"));
+    exit(1);
+  }
+
   // Reported only now that the log and the translations are set up; the
   // configured language was used meanwhile.
   if (!unknownLanguageOption.IsEmpty()) {
@@ -1092,6 +1097,14 @@ bool MyApp::OnInit() {
         cmdLine.exports.empty() &&
         wxConfig::Get()->ReadBool(wxS("tabbedWorksheets"), true))
       NewWindowWithTabs(openable);
+    else if (cmdLine.batch) {
+      // Not all at once: a Maxima for every file of a big batch run would
+      // fight for the processor and the memory (wxm::BatchQueue).
+      m_batchQueue = std::make_unique<wxm::BatchQueue>(
+        openable, cmdLine.jobs ? static_cast<std::size_t>(*cmdLine.jobs)
+                               : wxm::DefaultBatchJobs());
+      StartQueuedBatchFiles();
+    }
     else
       for (const auto &fileToOpen : openable)
         NewWindow(fileToOpen, evalOnStartup, exitAfterEval);
@@ -1127,9 +1140,9 @@ int MyApp::OnRun() {
   return 0;
 }
 
-void MyApp::NewWindow(const wxString &file, bool evalOnStartup,
-                      bool exitAfterEval, unsigned char *wxmData,
-                      std::size_t wxmLen) {
+wxMaxima *MyApp::NewWindow(const wxString &file, bool evalOnStartup,
+                           bool exitAfterEval, unsigned char *wxmData,
+                           std::size_t wxmLen) {
 
   wxString realFile = file;
   if (file.Contains(wxS("#"))) {
@@ -1178,6 +1191,7 @@ void MyApp::NewWindow(const wxString &file, bool evalOnStartup,
     frame->Show(true);
   wxm::startup::Mark(wxS("main window shown"));
   frame->ShowTip(false);
+  return frame;
 }
 
 void MyApp::NewWindowWithTabs(const std::vector<wxString> &files) {

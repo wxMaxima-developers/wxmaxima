@@ -490,6 +490,48 @@ SCENARIO("Adding to a tooltip shared with other cells keeps its text") {
   CHECK(shared == wxS("Shared"));
 }
 
+SCENARIO("A code cell made while code cells are hidden is read as code") {
+  // EditorCell's constructor styles the text, and a virtual call there
+  // styles it as prose. A group lays out its new code cell, which styles it
+  // anew -- but not while code cells are hidden ("Hide Code" in the
+  // toolbar). A cell opened, pasted or copied then had no tokens.
+  struct CodeCellsHidden {
+    CodeCellsHidden() { g_cfg->ShowCodeCells(false); }
+    ~CodeCellsHidden() { g_cfg->ShowCodeCells(true); }
+  } hidden;
+  GIVEN("a code cell that ends in a comment") {
+    GroupCell cell(g_cfg, GC_TYPE_CODE, wxS("f(x):=x^2;\n/* the square */"));
+    EditorCell *editor = cell.GetEditable();
+    REQUIRE(editor != nullptr);
+    THEN("it knows where its statement ends") {
+      bool endOfStatement = false;
+      for (const auto &token : editor->GetAllTokens())
+        endOfStatement = endOfStatement ||
+          (token.GetTextStyle() == TS_CODE_ENDOFLINE);
+      CHECK(endOfStatement);
+    }
+    WHEN("it is evaluated") {
+      THEN("it gets no ; after its comment") {
+        CHECK(!editor->AddEnding());
+        CHECK(editor->ToString(true) == wxS("f(x):=x^2;\n/* the square */"));
+      }
+    }
+  }
+  GIVEN("a copy of a code cell") {
+    const GroupCell cell(g_cfg, GC_TYPE_CODE, wxS("a:sin(b);"));
+    auto copy = cell.CopyList();
+    REQUIRE(copy != nullptr);
+    const EditorCell *editor = copy->GetEditable();
+    REQUIRE(editor != nullptr);
+    THEN("its RTF shows the function in the colour of a function") {
+      const wxString rtf = editor->ToRTF();
+      INFO(rtf);
+      CHECK(rtf.Contains(wxString::Format(wxS("\\cf%li sin"),
+                                          static_cast<long>(TS_CODE_FUNCTION))));
+    }
+  }
+}
+
 SCENARIO("Redo with nothing to redo does not crash") {
   // History::GetState() does m_history.at(m_historyPosition); after a fresh start
   // (or right after typing) m_historyPosition == m_history.size(), so an

@@ -7,8 +7,10 @@
 #ifndef WXM_FUZZ_INIT_H
 #define WXM_FUZZ_INIT_H
 
+#include <cstdio>
 #include <cstdlib>
 #include <unistd.h>
+#include <wx/string.h>
 
 static inline void EnsureDisplay() {
   // Only checks whether these are set, never uses their value.
@@ -21,6 +23,24 @@ static inline void EnsureDisplay() {
     setenv("DISPLAY", ":99", 1);
     sleep(1);   // let Xvfb come up before GTK connects
   }
+}
+
+/*! A failed wxASSERT/wxCHECK is a finding: report it and abort
+
+  libFuzzer then reports the input as a crash, with the assertion's place in
+  the stack trace. Left to wxWidgets, an assertion in a GUI harness opened a
+  modal dialog nobody could click, and libFuzzer reported the input as a
+  timeout 25 seconds later (fuzz_mathparser, 2026-12). Install it with
+  wxSetAssertHandler(AbortOnWxAssert) before wxWidgets is initialised.
+*/
+static inline void AbortOnWxAssert(const wxString &file, int line, const wxString &func,
+                                   const wxString &cond, const wxString &msg) {
+  fprintf(stderr, "wx assertion failed: %s:%d %s: %s %s\n", // flawfinder: ignore -- constant format string
+          static_cast<const char *>(file.utf8_str()), line,
+          static_cast<const char *>(func.utf8_str()),
+          static_cast<const char *>(cond.utf8_str()),
+          static_cast<const char *>(msg.utf8_str()));
+  abort();
 }
 
 #endif

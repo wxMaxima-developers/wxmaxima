@@ -45,6 +45,7 @@
 #include "cells/EditorCell.h"
 #include "cells/GroupCell.h"
 #include "cells/ImgCell.h"
+#include "cells/LabelCell.h"
 
 #include <cstdlib>
 #ifndef _WIN32
@@ -220,6 +221,85 @@ SCENARIO("The selected-image menu offers saving and image manipulation") {
     REQUIRE(HasItem(menu, wxS("Restrict Maximum size")));
     REQUIRE(HasItem(menu, wxS("Set image resolution")));
     REQUIRE_FALSE(HasItem(menu, wxS("Evaluate Cell")));
+  }
+}
+
+//! A small PNG image, as a plot or Cell > Insert Image... would give one
+static wxMemoryBuffer SmallPng() {
+  wxImage img(12, 8);
+  img.SetRGB(wxRect(0, 0, 12, 8), 128, 64, 32);
+  wxMemoryOutputStream stream;
+  img.SaveFile(stream, wxBITMAP_TYPE_PNG);
+  wxMemoryBuffer buf;
+  buf.AppendData(stream.GetOutputStreamBuffer()->GetBufferStart(),
+                 stream.GetOutputStreamBuffer()->GetBufferSize());
+  return buf;
+}
+
+SCENARIO("The image entries act on the image that was right-clicked") {
+  BuildDocument();
+  GIVEN("a plot in a code cell's output, after its (%t1) label") {
+    auto code = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE,
+                                            wxS("show_image(\"x.png\");"));
+    code->AppendOutput(std::make_unique<LabelCell>(code.get(), g_cfg, wxS("(%t1) "),
+                                                   TS_LABEL));
+    code->AppendOutput(
+      std::make_unique<ImgCell>(code.get(), g_cfg, SmallPng(), wxS("png")));
+    GroupCell *group =
+      g_ws->InsertGroupCells(std::move(code), g_ws->GetLastCellInWorksheet());
+    g_ws->RecalculateIfNeeded();
+    Cell *label = group->GetLabel();
+    REQUIRE(dynamic_cast<LabelCell *>(label) != nullptr);
+    Cell *plot = label->GetNext();
+    REQUIRE(dynamic_cast<ImgCell *>(plot) != nullptr);
+    WHEN("the plot is right-clicked") {
+      g_ws->SetSelection(plot, plot);
+      wxMenu menu;
+      PopulateWorksheetContextMenu(*g_ws, menu, 0, 0, true);
+      THEN("the menu offers the image entries, and they act on the plot") {
+        REQUIRE(HasItem(menu, wxS("Restrict Maximum size")));
+        REQUIRE(HasItem(menu, wxS("Set image resolution")));
+        REQUIRE(HasItem(menu, wxS("Change Image")));
+        // Not the group's first output cell, which is the label: the
+        // entries did nothing for a plot as long as they took that.
+        REQUIRE(ImageForImageMenu(*g_ws) == plot);
+      }
+    }
+    WHEN("its label is right-clicked") {
+      g_ws->SetSelection(label, label);
+      THEN("there is no image to act on") {
+        REQUIRE(ImageForImageMenu(*g_ws) == nullptr);
+      }
+    }
+    WHEN("the whole code cell is selected") {
+      g_ws->SetSelection(group, group);
+      THEN("there is no image to act on") {
+        REQUIRE(ImageForImageMenu(*g_ws) == nullptr);
+      }
+    }
+  }
+  GIVEN("an image cell") {
+    auto imgGroup = std::make_unique<GroupCell>(g_cfg, GC_TYPE_IMAGE);
+    imgGroup->SetOutput(
+      std::make_unique<ImgCell>(imgGroup.get(), g_cfg, SmallPng(), wxS("png")));
+    GroupCell *group =
+      g_ws->InsertGroupCells(std::move(imgGroup), g_ws->GetLastCellInWorksheet());
+    g_ws->RecalculateIfNeeded();
+    Cell *image = group->GetLabel();
+    REQUIRE(dynamic_cast<ImgCell *>(image) != nullptr);
+    WHEN("its image is right-clicked") {
+      g_ws->SetSelection(image, image);
+      THEN("the entries act on it") { REQUIRE(ImageForImageMenu(*g_ws) == image); }
+    }
+    WHEN("the cell is selected by its bracket") {
+      g_ws->SetSelection(group, group);
+      wxMenu menu;
+      PopulateWorksheetContextMenu(*g_ws, menu, 0, 0, true);
+      THEN("the menu offers the size entries, and they act on its image") {
+        REQUIRE(HasItem(menu, wxS("Restrict Maximum size")));
+        REQUIRE(ImageForImageMenu(*g_ws) == image);
+      }
+    }
   }
 }
 

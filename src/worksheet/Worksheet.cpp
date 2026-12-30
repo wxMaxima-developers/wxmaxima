@@ -75,6 +75,7 @@
 #include <cstdlib>
 #include <memory>
 #include <random>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -1015,7 +1016,7 @@ void Worksheet::DrawGroupCell(wxDC &dc, wxDC &adc, GroupCell &cell)
       auto *blockMatrix = GetDocumentCellPointers().GetSelectionStart().CastAs<MatrCell *>();
       if (const auto text = GetDocumentCellPointers().GetSelectedText()) {
         // Only some characters of a run of text cells are selected (GH #825)
-        for (Cell &c : OnDrawList(text->first)) {
+        for (Cell &c : OnDrawListFrom(text->first)) {
           if (auto *textCell = dynamic_cast<TextCell *>(&c)) {
             const std::size_t from = (&c == text->first) ? text->from : 0;
             const std::size_t to = (&c == text->last) ? text->to :
@@ -1033,11 +1034,15 @@ void Worksheet::DrawGroupCell(wxDC &dc, wxDC &adc, GroupCell &cell)
         if (!rect.IsEmpty())
           dc.DrawRectangle(rect);
       } else {
-        for (Cell &c : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
+        // A cell that is broken into lines is drawn as its pieces, which the
+        // draw list visits after it, so they are what is highlighted.
+        const Cell *const last =
+          GetDocumentCellPointers().GetSelectionEnd()->GetLastDrawnPart();
+        for (Cell &c : OnDrawListFrom(GetDocumentCellPointers().GetSelectionStart().get())) {
           if (!c.IsBrokenIntoLines() && !c.IsHidden() &&
               &c != GetActiveCell())
             c.DrawBoundingBox(dc, false);
-          if (&c == GetDocumentCellPointers().GetSelectionEnd())
+          if (&c == last)
             break;
         }
       }
@@ -1538,12 +1543,14 @@ void Worksheet::OnMouseRightDown(wxMouseEvent &event) {
     }
     // SELECTION OF OUTPUT
     else {
-      for (const Cell &cell : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
+      const Cell *const end = GetDocumentCellPointers().GetSelectionEnd();
+      const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+      for (const Cell &cell : OnDrawListFrom(GetDocumentCellPointers().GetSelectionStart().get())) {
         auto rect = cell.GetRect();
         if (rect.Contains(downx, downy))
           clickInSelection = true;
 
-        if (&cell == GetDocumentCellPointers().GetSelectionEnd())
+        if (&cell == last)
           break;
       }
     }
@@ -2641,11 +2648,16 @@ wxString Worksheet::GetString(bool lb) const {
     return block->ToString();
 
   wxString s;
-  for (const Cell &cell : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
+  // In the order the cells are shown: a cell that is broken into lines reads
+  // as its pieces, which follow it in the draw list (its own ToString() is
+  // empty then).
+  const Cell *const end = GetDocumentCellPointers().GetSelectionEnd();
+  const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+  for (const Cell &cell : OnDrawListFrom(GetDocumentCellPointers().GetSelectionStart().get())) {
     if (lb && cell.BreakLineHere() && !cell.IsTextContinuation() && !s.empty())
       s += wxS('\n');
     s += cell.ToString();
-    if (&cell == GetDocumentCellPointers().GetSelectionEnd())
+    if (&cell == last)
       break;
   }
   return s;
@@ -5652,26 +5664,77 @@ void Worksheet::FollowEvaluation(bool followEvaluation) {
     ScrolledAwayFromEvaluation(false);
 }
 
+namespace {
+/*! Calls visit(cell) for every cell of a list, the cells inside them and the
+    cells of folded sections included, until visit() returns true.
+
+    Recurses into cells, but not along the list: a long worksheet would need a
+    stack frame for every cell.
+
+    \return whether visit() returned true for a cell.
+*/
+template <typename Visit> bool VisitCellsOfTree(Cell *list, Visit &&visit) {
+  for (Cell *cell = list; cell; cell = cell->GetNext()) {
+    if (visit(*cell))
+      return true;
+    for (Cell &inner : OnInner(cell))
+      if (VisitCellsOfTree(&inner, visit))
+        return true;
+    // A folded section's cells aren't inner cells of its heading.
+    if (cell->GetType() == MC_TYPE_GROUP)
+      if (VisitCellsOfTree(static_cast<GroupCell *>(cell)->GetHiddenTree(),
+                           visit))
+        return true;
+  }
+  return false;
+}
+} // namespace
+
 Cell *Worksheet::FindCellByUUID(const wxString &uuid) {
-  if (!GetTree())
+  // Most cells have no UUID: an empty one would find the first of them.
+  if (!GetTree() || uuid.IsEmpty())
     return nullptr;
 
-  struct FindUUID {
-    // Recurses into cells, but not along the list: a long worksheet would need
-    // a stack frame for every cell.
-    Cell *operator()(Cell *list, const wxString &uuid) {
-      for (Cell *cell = list; cell; cell = cell->GetNext()) {
-        if (cell->GetUUID() == uuid)
-          return cell;
-        for (Cell &inner : OnInner(cell))
-          if (Cell *found = (*this)(&inner, uuid))
-            return found;
-      }
-      return nullptr;
-    }
-  } finder;
+  Cell *found = nullptr;
+  VisitCellsOfTree(GetTree(), [&](Cell &cell) {
+    if (cell.GetUUID() != uuid)
+      return false;
+    found = &cell;
+    return true;
+  });
+  return found;
+}
 
-  return finder(GetTree(), uuid);
+bool Worksheet::RevealCell(const Cell *cell) {
+  if (!cell)
+    return false;
+  // The cells of a folded section belong to a group of their own, too, which
+  // knows the heading it is folded into.
+  GroupCell *const group = cell->GetGroup();
+  if (!group || !group->RevealHidden())
+    return false;
+  FoldOccurred();
+  RequestRecalculation(group);
+  return true;
+}
+
+void Worksheet::ForgetUUIDsInUse(GroupCell *cells) const {
+  if (!cells)
+    return;
+  std::set<wxString> inUse;
+  VisitCellsOfTree(GetTree(), [&inUse](Cell &cell) {
+    if (!cell.GetUUID().IsEmpty())
+      inUse.insert(cell.GetUUID());
+    return false;
+  });
+  // A UUID the cells to be inserted contain twice names only the first of
+  // them, too.
+  VisitCellsOfTree(cells, [&inUse](Cell &cell) {
+    const wxString uuid = cell.GetUUID();
+    if (!uuid.IsEmpty() && !inUse.insert(uuid).second)
+      cell.SetUUID(wxEmptyString);
+    return false;
+  });
 }
 
 void Worksheet::ScrollToCellIfNeeded() {
@@ -6024,6 +6087,18 @@ void Worksheet::SetActiveCell(EditorCell *cell) {
     ScrollToCaret();
 }
 
+void Worksheet::ForgetSelectionNoLongerShown() {
+  const Cell *const start = GetDocumentCellPointers().GetSelectionStart();
+  const Cell *const end = GetDocumentCellPointers().GetSelectionEnd();
+  if (!start || !end || (start->GetType() == MC_TYPE_GROUP))
+    return;
+  const Cell *const last = end->GetLastDrawnPart();
+  for (const Cell &cell : OnDrawListFrom(start))
+    if (&cell == last)
+      return;
+  ClearSelection();
+}
+
 void Worksheet::SetSelection(Cell *start, Cell *end) {
   if (GetDocumentCellPointers().GetSelectionStart() != start ||
       GetDocumentCellPointers().GetSelectionEnd() != end)
@@ -6299,6 +6374,9 @@ void Worksheet::PasteFromClipboard(const bool primary) {
     // at the changed positions.
     GroupCell *const target =
       GetActiveCell() ? GetActiveCell()->GetGroup() : GetHCaret();
+    // After deleting the selection: cells pasted over their own originals
+    // take their place, UUID included.
+    ForgetUUIDsInUse(contents.get());
     InsertGroupCells(std::move(contents), target);
     NumberSections();
     RequestRedraw();
@@ -6502,7 +6580,7 @@ void Worksheet::CheckUnixCopy() {
     if (wxTheClipboard->Open()) {
       wxString data = GetString();
       wxLogMessage(_("Middle-click clipboard data: %s"),
-                   static_cast<const char*>(data.mb_str()));
+                   data);
       wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(data));
       wxTheClipboard->Close();
     }
@@ -6905,6 +6983,7 @@ bool Worksheet::FindNext(const wxString &str, bool down, bool ignoreCase,
   if (str.Length() >= 32) {
     Cell *uuidCell = FindCellByUUID(str);
     if (uuidCell) {
+      RevealCell(uuidCell);
       GroupCell *group = uuidCell->GetGroup();
       if (group) {
         if (auto *editor = dynamic_cast<EditorCell *>(uuidCell)) {

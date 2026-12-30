@@ -130,6 +130,88 @@ SCENARIO("Sums and products without upper limit are called lsum and lproduct") {
   CHECK(prodText.StartsWith(wxS("lproduct(")));
 }
 
+namespace {
+//! Lays output out for a window of this width while it exists
+class CanvasWidth {
+public:
+  explicit CanvasWidth(int width) { g_cfg->SetCanvasSize(wxSize(width, 300)); }
+  ~CanvasWidth() { g_cfg->SetCanvasSize(wxSize(400, 300)); }
+  CanvasWidth(const CanvasWidth &) = delete;
+  CanvasWidth &operator=(const CanvasWidth &) = delete;
+};
+
+//! Whether the window breaks the line right after a hidden multiplication sign
+bool BreaksAfterHiddenSign(const Cell *output) {
+  for (const Cell &cell : OnList(output))
+    if (cell.IsHiddenMultSign() && cell.GetNext() && cell.GetNext()->BreakLineHere())
+      return true;
+  return false;
+}
+
+/*! The narrowest window that breaks this output's line right after a hidden
+  multiplication sign, or 0 if no window does
+
+  Where a line is broken depends on how wide the font's letters are, which
+  differs between platforms: a test can't name such a width, only find it.
+*/
+int WidthBreakingAfterHiddenSign(const wxString &xml) {
+  for (int width = 10; width <= 2000; width++) {
+    const CanvasWidth canvas(width);
+    auto output = MakeOutput(xml);
+    if (BreaksAfterHiddenSign(output->GetOutput()))
+      return width;
+  }
+  return 0;
+}
+
+//! a*b*c*... with n names of one letter each
+wxString SingleLetterProduct(int n) {
+  wxString xml;
+  for (int i = 0; i < n; i++) {
+    if (i > 0)
+      xml += wxS("<h>*</h>");
+    xml += wxS("<v>") + wxString(wxUniChar('a' + i % 26)) + wxS("</v>");
+  }
+  return xml;
+}
+} // namespace
+
+SCENARIO("LaTeX separates names that a hidden multiplication sign separates") {
+  // TeX sets a name of several letters as \mathrm{aa}, and puts no space
+  // between it and the next name: "aa b" became "aab", which reads as a name
+  // of its own. A thin space separates them; names of one letter each are a
+  // product as they are. Until 2026-12 the check asked the length of the
+  // multiplication sign's own text instead of the name before it, which ends
+  // with a newline where the window breaks the line after it: the export got
+  // the thin space only where the window was too narrow.
+  REQUIRE(g_cfg->HidemultiplicationSign());
+  // A line is at least 150 pixels wide, however narrow the window: aa*b
+  // always fits, but a name this long gets broken after.
+  const wxString name(wxS('a'), 24);
+  const wxString longNameXML = wxS("<v>") + name + wxS("</v><h>*</h><v>b</v>");
+  const wxString shortNamesXML = SingleLetterProduct(40);
+  const int longNameBreaks = WidthBreakingAfterHiddenSign(longNameXML);
+  const int shortNamesBreak = WidthBreakingAfterHiddenSign(shortNamesXML);
+  // The case this is about: a line break after the sign
+  REQUIRE(longNameBreaks > 0);
+  REQUIRE(shortNamesBreak > 0);
+  for (const int width : {3000, longNameBreaks, shortNamesBreak}) {
+    const CanvasWidth canvas(width);
+    INFO("window width " << width);
+    auto longName = MakeOutput(longNameXML);
+    auto shortNames = MakeOutput(shortNamesXML);
+    if (width == 3000) {
+      // And the one the bug hid in: no line break at all
+      REQUIRE(!BreaksAfterHiddenSign(longName->GetOutput()));
+      REQUIRE(!BreaksAfterHiddenSign(shortNames->GetOutput()));
+    }
+    const wxString longTeX = longName->GetOutput()->ListToTeX();
+    INFO(longTeX.utf8_string());
+    CHECK(longTeX.Contains(wxS("\\mathrm{") + name + wxS("}\\, b")));
+    CHECK(!shortNames->GetOutput()->ListToTeX().Contains(wxS("\\,")));
+  }
+}
+
 SCENARIO("A copied cell exports the same as the original") {
   const wxString xml = GENERATE(values<wxString>({
     limitXML, sumXML, plainSumXML, diffXML, intXML, chooseXML,
@@ -147,6 +229,33 @@ SCENARIO("A copied cell exports the same as the original") {
   CHECK(copy->ListToMathML() == cell->ListToMathML());
   CHECK(copy->ListToOMML() == cell->ListToOMML());
   CHECK(copy->ListToTeX() == cell->ListToTeX());
+}
+
+SCENARIO("A copy keeps the cell's UUID and the attributes it doesn't know") {
+  // A newer wxMaxima's attribute, and a UUID a link may name the cell by: the
+  // table of contents moves cells by copying them, and cut and paste goes
+  // through a copy, too.
+  auto group = MakeOutput(wxS("<v uuid=\"0123-abcd\" fromTheFuture=\"yes\">x</v>"));
+  group->SetUUID(wxS("4567-ef01"));
+  const Cell *cell = group->GetOutput();
+  REQUIRE(cell->GetUUID() == wxS("0123-abcd"));
+  REQUIRE(cell->ToXML().Contains(wxS("fromTheFuture=\"yes\"")));
+
+  auto copy = cell->CopyList(group.get(), cell);
+  CHECK(copy->GetUUID() == wxS("0123-abcd"));
+  CHECK(copy->ToXML() == cell->ToXML());
+
+  auto groupCopy = group->CopyList();
+  CHECK(groupCopy->GetUUID() == wxS("4567-ef01"));
+  REQUIRE(groupCopy->GetOutput());
+  CHECK(groupCopy->GetOutput()->GetUUID() == wxS("0123-abcd"));
+  CHECK(groupCopy->ToXML() == group->ToXML());
+
+  // The right-click menu's choice to hide a cell's tooltip markers, which
+  // until 2026-12 a copy dropped
+  group->SetSuppressTooltipMarker(true);
+  REQUIRE(group->ToXML().Contains(wxS("hideToolTip=\"true\"")));
+  CHECK(group->CopyList()->ToXML() == group->ToXML());
 }
 
 namespace {
@@ -318,6 +427,133 @@ SCENARIO("Whole cells copied for Octave give their output and text as comments")
   // It used to be empty: GroupCell has no ToMatlab()
   CHECK(matlab.StartsWith(wxS("% The integral:\n(%o1)\t")));
   CHECK(matlab.Contains(wxS("integrate(")));
+}
+
+SCENARIO("A limit copied for Octave is the command it is broken into lines as") {
+  // It used to be limit(1/x,x->0), which neither Octave nor Maxima reads
+  auto group = MakeOutput(limitXML);
+  Cell *cell = group->GetOutput();
+  REQUIRE(cell != nullptr);
+  CHECK(cell->ListToMatlab() == wxS("limit(1/x,x,0)"));
+  auto inf = MakeOutput(wxS("<lm><fnm>lim</fnm><mrow><mi>x</mi><mo>-></mo>"
+                            "<mi>inf</mi></mrow><mrow><mi>f</mi></mrow></lm>"));
+  CHECK(inf->GetOutput()->ListToMatlab() == wxS("limit(f,x,Inf)"));
+}
+
+namespace {
+//! The XML of a sum of \p terms terms a1+a2+...
+wxString LongSum(int terms) {
+  wxString sum;
+  for (int i = 1; i <= terms; i++) {
+    if (i > 1)
+      sum += wxS("<mo>+</mo>");
+    sum += wxString::Format(wxS("<v>a%i</v>"), i);
+  }
+  return sum;
+}
+
+//! The text a sum of \p terms terms a1+a2+... is
+wxString LongSumText(int terms) {
+  wxString sum;
+  for (int i = 1; i <= terms; i++) {
+    if (i > 1)
+      sum += wxS("+");
+    sum += wxString::Format(wxS("a%i"), i);
+  }
+  return sum;
+}
+
+/*! An output of two lines: a sum too long for the window, and b
+
+  The window is 400 pixels wide, so the sum is wrapped into several lines.
+*/
+std::unique_ptr<GroupCell> TwoOutputLines() {
+  auto group = MakeOutput(LongSum(40));
+  MathParser parser(g_cfg);
+  parser.SetGroup(group.get());
+  group->AppendOutput(parser.ParseLine(wxS("<mth><lbl>(%o2) </lbl><v>b</v></mth>")));
+  group->Recalculate();
+  int softBreaks = 0;
+  for (const Cell &cell : OnDrawList(group->GetLabel()))
+    if (cell.BreakLineHere() && !cell.HasHardLineBreak())
+      softBreaks++;
+  REQUIRE(softBreaks > 1);
+  return group;
+}
+} // namespace
+
+SCENARIO("Output copied for Octave wraps a long line with ...") {
+  // A newline the window put in ended the Octave/Matlab statement there,
+  // and the next line, "+a26+...", was then computed on its own. Between
+  // two lines of output there was an empty line.
+  auto group = TwoOutputLines();
+  const wxString expected = wxS("(%o1)\t") + LongSumText(40) + wxS("\n(%o2)\tb");
+  const auto check = [&expected](wxString matlab) {
+    INFO(matlab);
+    CHECK(!matlab.Contains(wxS("\n\n")));
+    // Every newline but the one before (%o2) continues a line
+    CHECK(matlab.Replace(wxS(" ...\n"), wxEmptyString) > 1);
+    CHECK(matlab == expected);
+  };
+  WHEN("the output is copied") {
+    check(WorksheetExport::CellsToMatlab(group->GetLabel(), nullptr));
+  }
+  WHEN("the list is converted") {
+    check(group->GetLabel()->ListToMatlab());
+  }
+  WHEN("the output is written to a file, from a copy that isn't laid out") {
+    auto copy = WorksheetExport::CopyOutput(group->GetLabel(), true, true);
+    const wxString matlab = WorksheetExport::CellsToMatlab(copy.get(), nullptr);
+    INFO(matlab);
+    CHECK(matlab == expected);
+  }
+}
+
+SCENARIO("Output copied as text has all of what is broken into lines") {
+  WHEN("a fraction is broken into lines") {
+    // Copy as plain text copied "(%o1) +d": a fraction that is shown as the
+    // cells it is broken into has no text of its own.
+    auto group = MakeOutput(wxS("<f><r>") + LongSum(30) +
+                            wxS("</r><r><v>c</v></r></f><mo>+</mo><v>d</v>"));
+    bool broken = false;
+    for (const Cell &cell : OnDrawList(group->GetLabel()))
+      broken = broken || cell.IsBrokenIntoLines();
+    REQUIRE(broken);
+    const wxString expected =
+      wxS("(%o1)\t(") + LongSumText(30) + wxS(")/c+d");
+    THEN("the text is all of it") {
+      wxString text = WorksheetExport::CellsToText(group->GetLabel(), nullptr);
+      INFO(text);
+      text.Replace(wxS("\n"), wxEmptyString);
+      CHECK(text == expected);
+    }
+    THEN("the text written to a file is all of it, too") {
+      auto copy = WorksheetExport::CopyOutput(group->GetLabel(), true, true);
+      wxString text = WorksheetExport::CellsToText(copy.get(), nullptr);
+      INFO(text);
+      text.Replace(wxS("\n"), wxEmptyString);
+      CHECK(text == expected);
+    }
+    THEN("a selection that ends inside the fraction ends there") {
+      const Cell *a9 = nullptr;
+      for (const Cell &cell : OnDrawList(group->GetLabel()))
+        if (cell.ToString().Trim() == wxS("a9"))
+          a9 = &cell;
+      REQUIRE(a9 != nullptr);
+      wxString text = WorksheetExport::CellsToText(group->GetLabel(), a9);
+      text.Replace(wxS("\n"), wxEmptyString);
+      CHECK(text == wxS("(%o1)\t(") + LongSumText(9));
+    }
+  }
+  WHEN("an output has two lines") {
+    auto group = TwoOutputLines();
+    const wxString text = WorksheetExport::CellsToText(group->GetLabel(), nullptr);
+    INFO(text);
+    THEN("no empty line separates them") {
+      CHECK(!text.Contains(wxS("\n\n")));
+      CHECK(text.Contains(wxS("\n(%o2)\tb")));
+    }
+  }
 }
 
 SCENARIO("Output copied for FriCAS leaves out the label and is FriCAS code") {

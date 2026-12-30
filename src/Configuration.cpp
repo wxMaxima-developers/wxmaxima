@@ -1117,7 +1117,7 @@ void Configuration::ReportMultipleRedraws() {
     wxASSERT(counter <= 1);
     wxLogMessage(
                  "Bug: %li redraws in one screen refresh for a cell reading \"%s\"",
-                 static_cast<long>(counter), cell->ToString().mb_str());
+                 static_cast<long>(counter), cell->ToString());
   });
 }
 

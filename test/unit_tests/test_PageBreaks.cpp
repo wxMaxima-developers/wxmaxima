@@ -191,6 +191,32 @@ SCENARIO("A page break cell starts a new page") {
   CHECK(pages.at(1) == groups.at(2)->GetRect().GetTop());
 }
 
+SCENARIO("A page break marked as hidden doesn't crash wxMaxima") {
+  // A page break has no editor, and hiding a group touched its editor: a
+  // file in which a page break said hide="true" crashed wxMaxima as soon as
+  // it was opened.
+  GIVEN("a worksheet file with a page break marked as hidden") {
+    auto tree = ParseCells(TextGroup(wxS("text"), wxS("Before")) +
+                           wxS("<cell type=\"pagebreak\" hide=\"true\"></cell>\n") +
+                           TextGroup(wxS("text"), wxS("After")));
+    THEN("it is opened, with its page break shown") {
+      const auto groups = Groups(tree.get());
+      REQUIRE(groups.size() == 3);
+      CHECK(groups.at(1)->GetGroupType() == GC_TYPE_PAGEBREAK);
+      CHECK(!groups.at(1)->IsHidden());
+    }
+  }
+  GIVEN("a page break") {
+    GroupCell pageBreak(g_cfg, GC_TYPE_PAGEBREAK);
+    WHEN("it is told to hide, as a click on a cell's bracket does") {
+      pageBreak.SwitchHide();
+      THEN("it stays shown: it has nothing to hide") {
+        CHECK(!pageBreak.IsHidden());
+      }
+    }
+  }
+}
+
 SCENARIO("Pages start between groups and are no taller than the paper") {
   wxString cells;
   for (int i = 0; i < 40; i++)
@@ -327,12 +353,14 @@ SCENARIO("A matrix a bit too wide for the page is shrunk to fit it") {
     fullWidth = TheMatrix(group.get())->GetWidth();
   }
   // A page on which it needs to shrink to about 3/4 of its size.
-  // (The label column takes about 150 of the page.)
-  const wxSize page(fullWidth * 3 / 4 + 200, 600);
+  // (The indentation, the label column and the margins take about 130 of
+  // the page.)
+  const wxSize page(fullWidth * 3 / 4 + 125, 600);
   OnPaper paper(page);
   auto group = GroupWithOutput(FullMatrixXml(3, 12));
   Layout(group.get());
   MatrCell *matr = TheMatrix(group.get());
+  INFO("scale " << matr->GetPaperScale() << ", page width " << page.x);
   CHECK(matr->GetPaperScale() < 0.95);
   CHECK(matr->GetPaperScale() >= MatrCell::MinPaperScale);
   CHECK(matr->GetWidth() < fullWidth);
