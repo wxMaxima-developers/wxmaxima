@@ -24,6 +24,7 @@
 */
 
 #include "WorksheetSession.h"
+#include <wx/process.h>
 #include "worksheet/Worksheet.h"
 #include "Configuration.h"
 #include "Maxima.h"
@@ -69,9 +70,33 @@ void WorksheetSession::CreateHelpers(wxMaxima &window,
   m_processManager = std::make_unique<MaximaProcessManager>(*this);
   m_evaluator = std::make_unique<MaximaEvaluator>(*this);
   m_outputAppender = std::make_unique<MaximaOutputAppender>(*this);
+
+  MaximaProcessManager *processManager = m_processManager.get();
+  m_events.Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, processManager,
+                m_serverSocketId);
+  m_events.Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, processManager,
+                m_maximaProcessId);
+  m_events.Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals,
+                processManager, m_gnuplotQueryTerminalsId);
+  m_events.Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, processManager,
+                m_gnuplotProcessId);
+  m_events.Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose,
+                processManager, m_gnuplotPopoutCheckId);
 }
 
 void WorksheetSession::DestroyHelpers() {
+  if (MaximaProcessManager *processManager = m_processManager.get()) {
+    m_events.Unbind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, processManager,
+                    m_serverSocketId);
+    m_events.Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, processManager,
+                    m_maximaProcessId);
+    m_events.Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals,
+                    processManager, m_gnuplotQueryTerminalsId);
+    m_events.Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, processManager,
+                    m_gnuplotProcessId);
+    m_events.Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose,
+                    processManager, m_gnuplotPopoutCheckId);
+  }
   m_outputAppender.reset();
   m_evaluator.reset();
   m_processManager.reset();

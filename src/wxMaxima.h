@@ -628,6 +628,15 @@ public:
   void OpenFilesInTabs(const std::vector<wxString> &files);
   //! Closes a tab, asking whether to save it first. Closing the last one closes the window.
   bool CloseTab(WorksheetSession &session) override;
+  /*! Moves a tab, with its running Maxima, into a window of its own (GH #2883)
+
+    For View > Move Tab to New Window and for a tab dragged out of the
+    window. Nothing happens to a window's only tab.
+    \param position Where the new window goes; wxDefaultPosition lets the
+    window manager choose.
+  */
+  void MoveTabToNewWindow(WorksheetSession &session,
+                          const wxPoint &position = wxDefaultPosition);
 protected:
   //! Another tab came to the front: show its title, menus and table of contents
   void FrontSessionChanged() override;
@@ -639,6 +648,19 @@ private:
   void InitSession();
   //! Undoes the event bindings InitSession() made for a session
   void UnbindSession(WorksheetSession &session);
+  /*! Ties a session to this window: IPC, autocompletion's demo files, drops
+
+    The rest of what a session does reaches its window through
+    WorksheetSession::Window(), and its sockets and processes report to
+    WorksheetSession::Events(), so this and UnbindSession() are all there is
+    to moving a session between windows.
+  */
+  void AttachSession(WorksheetSession &session);
+  /*! Takes over a session MoveTabToNewWindow() moved here from another window
+
+    Replaces this new window's empty first tab.
+  */
+  void AdoptMovedSession(std::unique_ptr<WorksheetSession> session);
   //! Stops the acting session's Maxima and gnuplot
   void StopSessionProcesses();
   //! Is the tab in front an untouched, empty worksheet a file can be opened in?

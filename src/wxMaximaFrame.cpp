@@ -864,6 +864,17 @@ std::vector<wxMaximaFrame::SessionTab> wxMaximaFrame::MakeFirstTab() {
   return tabs;
 }
 
+void wxMaximaFrame::SetAttentionCallback([[maybe_unused]] Worksheet &worksheet) {
+#if wxUSE_TASKBARICON
+  // The tray icon only appears while a notification the user hasn't seen yet
+  // is pending, see TrayIcon's class documentation.
+  worksheet.SetAttentionCallback([this](bool needed) {
+    if (m_trayIcon)
+      m_trayIcon->SetAttentionNeeded(needed);
+  });
+#endif
+}
+
 void wxMaximaFrame::AddWorksheetPage(WorksheetSession &session) {
   auto *worksheet = new Worksheet(m_notebook, wxID_ANY, &session.GetConfiguration());
   session.SetWorksheet(worksheet);
@@ -873,14 +884,7 @@ void wxMaximaFrame::AddWorksheetPage(WorksheetSession &session) {
     worksheet->m_mainToolBar = m_frontSession->GetWorksheet()->m_mainToolBar;
     worksheet->m_findPane = m_frontSession->GetWorksheet()->m_findPane;
   }
-#if wxUSE_TASKBARICON
-  // The tray icon only appears while a notification the user hasn't seen yet
-  // is pending, see TrayIcon's class documentation.
-  worksheet->SetAttentionCallback([this](bool needed) {
-    if (m_trayIcon)
-      m_trayIcon->SetAttentionNeeded(needed);
-  });
-#endif
+  SetAttentionCallback(*worksheet);
   m_notebook->AddPage(worksheet, _("untitled"));
   UpdateTabBarVisibility();
 }
@@ -935,6 +939,55 @@ void wxMaximaFrame::RemoveSession(WorksheetSession &session) {
   }
   m_tabs.erase(tab);
   UpdateTabBarVisibility();
+}
+
+wxMaximaFrame::SessionTab wxMaximaFrame::ReleaseSession(WorksheetSession &session) {
+  auto tab = std::ranges::find_if(m_tabs, [&session](const SessionTab &t) {
+    return t.session.get() == &session;});
+  if ((tab == m_tabs.end()) || (m_tabs.size() < 2))
+    return {};
+  if (IsFrontSession(session)) {
+    const int page = PageOf(session);
+    const int next = (page > 0) ? page - 1 : 1;
+    if (WorksheetSession *other = SessionOnPage(next))
+      SelectSession(*other);
+  }
+  if (m_session == &session)
+    m_session = m_frontSession;
+  if (Worksheet *worksheet = session.GetWorksheet()) {
+    // The floating find dialog is this window's child.
+    if (worksheet->m_findDialog)
+      worksheet->m_findDialog->Destroy();
+    const int page = PageOf(session);
+    if (page != wxNOT_FOUND)
+      m_notebook->RemovePage(page);
+    worksheet->m_mainToolBar = nullptr;
+    worksheet->m_findPane = nullptr;
+    worksheet->Hide();
+  }
+  SessionTab released = std::move(*tab);
+  m_tabs.erase(tab);
+  UpdateTabBarVisibility();
+  return released;
+}
+
+WorksheetSession &wxMaximaFrame::AdoptSession(std::unique_ptr<WorksheetSession> session) {
+  m_tabs.push_back({nullptr, std::move(session)});
+  SessionTab &tab = m_tabs.back();
+  tab.window = std::make_unique<SessionWindowProxy>(*this, *tab.session);
+  tab.session->SetWindow(tab.window.get());
+  if (Worksheet *worksheet = tab.session->GetWorksheet()) {
+    worksheet->Reparent(m_notebook);
+    if (m_frontSession && m_frontSession->GetWorksheet()) {
+      worksheet->m_mainToolBar = m_frontSession->GetWorksheet()->m_mainToolBar;
+      worksheet->m_findPane = m_frontSession->GetWorksheet()->m_findPane;
+    }
+    SetAttentionCallback(*worksheet);
+    m_notebook->AddPage(worksheet, _("untitled"));
+    worksheet->Show();
+  }
+  UpdateTabBarVisibility();
+  return *tab.session;
 }
 
 void wxMaximaFrame::SelectSession(WorksheetSession &session) {
@@ -1037,6 +1090,7 @@ void wxMaximaFrame::UpdateTabBarVisibility() {
   if (m_MenuBar) {
     m_MenuBar->Enable(EventIDs::menu_next_tab, severalTabs);
     m_MenuBar->Enable(EventIDs::menu_previous_tab, severalTabs);
+    m_MenuBar->Enable(EventIDs::menu_tab_to_window, severalTabs);
   }
 }
 
@@ -1336,8 +1390,12 @@ void wxMaximaFrame::SetupViewMenu() {
                      _("Bring the worksheet in the next tab to the front"));
   m_viewMenu->Append(EventIDs::menu_previous_tab, _("Previous Tab\tCtrl+PgUp"),
                      _("Bring the worksheet in the previous tab to the front"));
+  m_viewMenu->Append(EventIDs::menu_tab_to_window, _("Move Tab to New Window"),
+                     _("Give the worksheet in front a window of its own; "
+                       "dragging its tab out of the window does the same"));
   m_viewMenu->Enable(EventIDs::menu_next_tab, SessionCount() > 1);
   m_viewMenu->Enable(EventIDs::menu_previous_tab, SessionCount() > 1);
+  m_viewMenu->Enable(EventIDs::menu_tab_to_window, SessionCount() > 1);
   m_viewMenu->AppendSeparator();
   m_viewMenu->Append(EventIDs::menu_show_logwindow, wxS("Toggle log window"), _("Show or hide the wxMaxima logging window"), wxITEM_NORMAL);
   m_viewMenu->AppendCheckItem(EventIDs::menu_pane_toolbar, _("Main Toolbar\tShift+Alt+B"));

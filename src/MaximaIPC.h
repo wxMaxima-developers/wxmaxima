@@ -41,6 +41,12 @@ class MaximaIPC
 {
 public:
   explicit MaximaIPC(wxMaxima *wxm);
+  /*! The window the session now belongs to, after a tab was moved out
+
+    The "Worksheet" target moves with the session and stays as it is;
+    events still queued for the old window go to the new one.
+  */
+  void SetWindow(wxMaxima *wxm);
 
   /*! Reads the interprocess communications tag, used in test scripts,
    * etc.
