@@ -121,6 +121,12 @@
   saved as U+FFFD, the replacement character.
 - A repeated regex search for something that can be empty, like `^`,
   stayed at the start of the cell it had found first.
+- Replace All put the cursor into every cell in turn to replace there. That
+  unhid every hidden cell and showed hidden code cells, even if nothing was
+  replaced, and left the cursor in the last cell of the worksheet. Undoing
+  it took a Ctrl+Z per cell, the first of which only undid the last cell.
+  Now one Ctrl+Z undoes it, and the cursor stays where it was, or, if
+  something was replaced, the caret is put below the cell it was in.
 - The PDF export's wxPdfDocument computed the checksum of every font it
   embeds with a signed integer overflow, which C++ leaves undefined (the
   sanitizer build reported it); it sums unsigned now.

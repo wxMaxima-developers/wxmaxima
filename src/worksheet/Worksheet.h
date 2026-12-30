@@ -2296,6 +2296,20 @@ public:
   */
   int ReplaceAll(const wxString &oldString, const wxString &newString, bool ignoreCase, bool searchInInput = true, bool searchInOutput = true);
   int ReplaceAll_RegEx(const wxString &oldString, const wxString &newString, bool searchInInput = true, bool searchInOutput = true);
+private:
+  /*! What ReplaceAll() and ReplaceAll_RegEx() share
+
+    Runs \p replace on every editor of the worksheet's visible cells, which
+    returns how many replacements it made there. No cell gets the cursor for
+    that: putting it into each cell in turn, as was done until 2026-12,
+    unhid every hidden cell, showed hidden code cells and left the cursor in
+    the last cell. All changed cells are one undo step. If anything was
+    replaced, the cursor leaves the cell it was in, as an undo inside that
+    cell would undo only what changed there; the caret is put below it.
+    \return The number of replacements
+  */
+  int ReplaceInEveryEditor(const std::function<size_t(EditorCell &)> &replace);
+public:
 
   /*! Anonymize the code cells in the current selection for a bug report (GH #1339).
 

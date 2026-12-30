@@ -150,6 +150,24 @@ public:
       return false;
     }
 
+  /*! The text of a cell the cursor isn't in has been changed.
+
+    \param group    The group cell whose editor's text has changed
+    \param oldText  The text it held before
+    \param selStart The editor's selection start (or cursor position) before
+    \param selEnd   The editor's selection end (or cursor position) before
+    \param withPrevious Undo it together with the action recorded before,
+                         for a change of many cells at once
+  */
+  void TextChanged(GroupCell *group, const wxString &oldText,
+                   long long selStart, long long selEnd, bool withPrevious)
+    {
+      if (withPrevious)
+        AppendAction();
+      m_undoActions.emplace_front(group, oldText, selStart, selEnd);
+      ClearRedoActionList();
+    }
+
   //! Forget the active-cell snapshot (e.g. the next change must not be undoable).
   void ForgetActiveCell() { m_activeCell = nullptr; }
 

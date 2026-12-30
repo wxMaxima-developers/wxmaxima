@@ -7137,64 +7137,65 @@ void Worksheet::Replace_RegEx(const wxString &oldString, const wxString &newStri
 int Worksheet::ReplaceAll(const wxString &oldString, const wxString &newString,
                           bool ignoreCase, bool searchInInput, bool WXUNUSED(searchInOutput)) {
   GetViewCellPointers().ResetSearchStart();
-
-  if (!GetTree() || !searchInInput)
+  if (!searchInInput)
     return 0;
-
-  int count = 0;
-  for (auto &tmp : OnList(GetTree())) {
-    EditorCell *editor = tmp.GetEditable();
-    if (editor) {
-      SetActiveCell(editor);
-      int replaced = editor->ReplaceAll(oldString, newString, ignoreCase);
-      if (replaced > 0) {
-        count += replaced;
-        tmp.ResetInputLabel();
-        // ResetSize() routes through GroupCell::MarkNeedsRecalculate(), which
-        // notifies the layout engine about this specific group - the scheduled
-        // range therefore covers exactly the cells that changed, no
-        // whole-document RequestRecalculation() needed here.
-        tmp.ResetSize();
-      }
-    }
-  }
-
-  if (count > 0) {
-    SetSaved(false);
-    RequestRedraw();
-  }
-
-  return count;
+  return ReplaceInEveryEditor([&](EditorCell &editor) {
+    return editor.ReplaceAll(oldString, newString, ignoreCase);
+  });
 }
 
 int Worksheet::ReplaceAll_RegEx(const wxString &oldString, const wxString &newString,
                                 bool searchInInput, bool WXUNUSED(searchInOutput)) {
   GetViewCellPointers().ResetSearchStart();
+  if (!searchInInput)
+    return 0;
+  return ReplaceInEveryEditor([&](EditorCell &editor) {
+    return editor.ReplaceAll_RegEx(oldString, newString);
+  });
+}
 
-  if (!GetTree() || !searchInInput)
+int Worksheet::ReplaceInEveryEditor(const std::function<size_t(EditorCell &)> &replace) {
+  if (!GetTree())
     return 0;
 
+  // The cursor leaves its cell first, so what was typed there is recorded as
+  // an undo step of its own, before the replacements.
+  EditorCell *const activeBefore = GetActiveCell();
+  const size_t selStartBefore = activeBefore ? activeBefore->SelectionStart() : 0;
+  const size_t selEndBefore = activeBefore ? activeBefore->SelectionEnd() : 0;
+  if (activeBefore)
+    SetActiveCell(nullptr);
+
   int count = 0;
-  for (auto &tmp : OnList(GetTree())) {
-    EditorCell *editor = tmp.GetEditable();
-    if (editor) {
-      SetActiveCell(editor);
-      int replaced = editor->ReplaceAll_RegEx(oldString, newString);
-      if (replaced > 0) {
-        count += replaced;
-        tmp.ResetInputLabel();
-        // See ReplaceAll(): ResetSize() already schedules a layout range
-        // covering exactly the changed groups.
-        tmp.ResetSize();
-      }
-    }
+  for (auto &group : OnList(GetTree())) {
+    EditorCell *editor = group.GetEditable();
+    if (!editor)
+      continue;
+    const wxString oldText = editor->GetValue();
+    const auto oldSelStart = static_cast<long long>(editor->SelectionStart());
+    const auto oldSelEnd = static_cast<long long>(editor->SelectionEnd());
+    const size_t replaced = replace(*editor);
+    if (replaced == 0)
+      continue;
+    GetTreeUndo().TextChanged(&group, oldText, oldSelStart, oldSelEnd, count > 0);
+    count += static_cast<int>(replaced);
+    group.ResetInputLabel();
+    // ResetSize() routes through GroupCell::MarkNeedsRecalculate(), which
+    // notifies the layout engine about this specific group - the scheduled
+    // range therefore covers exactly the cells that changed, no
+    // whole-document RequestRecalculation() needed here.
+    group.ResetSize();
   }
 
   if (count > 0) {
     SetSaved(false);
+    if (activeBefore && activeBefore->GetGroup())
+      SetHCaret(activeBefore->GetGroup());
     RequestRedraw();
+  } else if (activeBefore) {
+    SetActiveCell(activeBefore);
+    activeBefore->SetSelection(selStartBefore, selEndBefore);
   }
-
   return count;
 }
 
