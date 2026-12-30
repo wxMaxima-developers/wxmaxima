@@ -220,6 +220,9 @@ public:
     answers there; that holds for a plot as much as for a formula, and
     evaluating the pasted cell draws its plot anew. Other cell types are
     left alone: an image cell's image is its content, not a result.
+
+    A folded heading drops the output of the code cells it hides, too: they
+    are copied with it.
   */
   void RemoveCodeOutput();
 

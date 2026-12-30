@@ -954,6 +954,30 @@ SCENARIO("Copied code cells lose all their output, image cells keep their image"
       }
     }
   }
+
+  GIVEN("a heading that folded away a code cell with output") {
+    auto heading = std::make_unique<GroupCell>(g_cfg, GC_TYPE_SECTION,
+                                               wxS("Section"));
+    auto code = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE,
+                                            wxS("integrate(x,x);"));
+    AppendLabel(code.get(), wxS("(%o1)"));
+    code->AppendOutput(std::make_unique<TextCell>(code.get(), g_cfg,
+                                                  wxS("x^2/2"), TS_VARIABLE));
+    GroupCell *folded = code.get();
+    CellListBuilder<GroupCell> tree;
+    tree.Append(std::move(heading));
+    tree.Append(std::move(code));
+    std::unique_ptr<GroupCell> cells = tree.TakeHead();
+    REQUIRE(cells->Fold() == cells.get());
+    REQUIRE(cells->GetHiddenTree() == folded);
+    WHEN("the heading's output is removed, as copying it does") {
+      cells->RemoveCodeOutput();
+      THEN("the folded code cell loses its output, too") {
+        REQUIRE(folded->GetLabel() == nullptr);
+        REQUIRE(folded->GetEditable()->GetValue() == wxS("integrate(x,x);"));
+      }
+    }
+  }
 }
 
 SCENARIO("A copied plot is not carried along, a copied image cell's image is") {

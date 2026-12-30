@@ -123,6 +123,9 @@
   stayed at the start of the cell it had found first.
 - Ctrl+Insert with the cursor at the start of a cell and nothing selected
   replaced what the clipboard held with the cell's first character.
+- Copied cells come without their code cells' output, which describes what
+  Maxima answered where they were evaluated. The code cells a copied heading
+  had folded away kept theirs, though, and pasted back with it.
 - Help > Anonymize Code for Bug Report left the code alone that a selected
   heading had folded away, and so did anonymizing the whole document: the
   original names stayed in the file that was to be shared. Forget Known
