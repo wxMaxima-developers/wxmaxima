@@ -129,7 +129,7 @@ wxMenuBar *SymbolShortcutDialog::FindMenuBar(wxWindow *window) {
   // window: walk up until a frame has a menu bar.
   while (window) {
     wxWindow *topLevel = wxGetTopLevelParent(window);
-    if (wxFrame *frame = wxDynamicCast(topLevel, wxFrame))
+    if (auto *frame = dynamic_cast<wxFrame *>(topLevel))
       if (frame->GetMenuBar())
         return frame->GetMenuBar();
     window = topLevel ? topLevel->GetParent() : nullptr;
