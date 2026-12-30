@@ -149,9 +149,23 @@ public:
     another window (a tab dragged out, GH #2883) while its Maxima runs, and
     a wxProcess can't be told about a new parent. Bound to the process
     manager by CreateHelpers(). A process that outlives the session must be
-    Detach()ed first, as wxMaxima::StopSessionProcesses() does.
+    Detach()ed first, as wxMaxima::StopSessionProcesses() does. Also runs
+    what the session defers, see CallAfter().
   */
   wxEvtHandler &Events() {return m_events;}
+  /*! Runs a function once control is back in the event loop, unless the session is gone by then
+
+    Everything the session or its helpers defer goes through here, never
+    through the CallAfter() of Window().AsWindow() (the ctest
+    check-session-callafter fails on that): the call waits in the session's
+    own handler, Events(), whose destructor drops it. Queued on the window,
+    a call could outlive its session -- the tab closed before the call ran,
+    which then used the deleted helper it had captured -- or be dropped
+    with the window a moved tab came from.
+  */
+  template <typename Function> void CallAfter(const Function &function) {
+    m_events.CallAfter(function);
+  }
 
 private:
   friend class wxMaxima;
