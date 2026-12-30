@@ -857,6 +857,13 @@ wxMaximaFrame::~wxMaximaFrame() {
         session->GetWorksheet()->m_findPane = nullptr;
   }
   m_manager.DetachPane(m_notebook);
+  // Removing the page in front makes the notebook bring another one to the
+  // front, and tell us. Handling that would show that tab's state in this
+  // window, by calls that wxMaxima implements -- and wxMaxima's part of this
+  // object is already gone: "pure virtual method called", and wxMaxima
+  // aborted on closing a window whose tab in front wasn't the last one.
+  m_notebook->Unbind(wxEVT_AUINOTEBOOK_PAGE_CHANGED,
+                     &wxMaximaFrame::OnNotebookPageChanged, this);
   for (auto *session : Sessions()) {
     Worksheet *worksheet = session->GetWorksheet();
     if (!worksheet)

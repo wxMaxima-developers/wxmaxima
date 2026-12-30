@@ -341,6 +341,14 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   The notebook's close button and middle click would delete the worksheet
   under the session still using it (they did, until 2026-12-30), so
   `wxm::RouteTabCloseRequests()` vetoes them and calls `CloseTab()`.
+  Removing the page in front makes the notebook bring another page to the
+  front and send `wxEVT_AUINOTEBOOK_PAGE_CHANGED`. `~wxMaximaFrame()`
+  removes every page, after `~wxMaxima()` has run, so it unbinds
+  `OnNotebookPageChanged()` first: handling that event there reached
+  `SessionWindow` functions only wxMaxima implements, and closing a window
+  whose tab in front wasn't its last one aborted with "pure virtual method
+  called" (found 2026-12-30). `test_WindowTabs` builds real windows with
+  tabs, without a Maxima, to test such things.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)
