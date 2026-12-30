@@ -5412,10 +5412,11 @@ bool EditorCell::FindNext_RegEx(const wxString& str, const bool &down) {
 
   if (down) {
     match = regexSearch.FindNext(text, start);
-    // Something like "x*" matches the empty string wherever we are. Without
-    // going on from there we would never get anywhere.
+    // Something like "x*" or "^" matches the empty string where we are.
+    // Without going on from there we would never get anywhere -- at the
+    // start of the cell, too: "^" found the start of the cell again and again.
     if (atEmptyMatch && match.Found() && (match.GetLength() == 0) &&
-        (static_cast<size_t>(match.GetStart()) == start) && (start > 0))
+        (static_cast<size_t>(match.GetStart()) == start))
       match = regexSearch.FindNext(text, start + 1);
   } else
     match = regexSearch.FindNext_Reverse(text, start);

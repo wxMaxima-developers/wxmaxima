@@ -316,6 +316,32 @@ SCENARIO("Repeated regex searches visit every match once") {
   }
 }
 
+SCENARIO("A repeated regex search for an empty match moves on from a cell's start") {
+  // "^" matches the empty string at the start of a cell. Searching again
+  // from there found it there again, and so never got anywhere else.
+  g_ws->ClearDocument();
+  GroupCell *first = AppendCodeGroup(wxS("abc"), wxS("output"), nullptr);
+  GroupCell *second = AppendCodeGroup(wxS("def"), wxS("output"), first);
+  g_ws->RecalculateIfNeeded();
+  EditorCell *editor = first->GetEditable();
+  g_ws->SetActiveCell(editor);
+  editor->CursorPosition(0);
+
+  THEN("a search for the start of a cell goes on to the next one") {
+    REQUIRE(g_ws->FindNext_Regex(wxS("^"), true, true, false, false));
+    // Its prompt, "-->", has a start, too.
+    CHECK(g_ws->GetActiveCell() == nullptr);
+    CHECK(g_ws->GetSelectionStart() == second->GetPrompt());
+  }
+  THEN("an expression that matches the empty string everywhere steps along") {
+    REQUIRE(g_ws->FindNext_Regex(wxS("x*"), true, true, false, false));
+    CHECK(g_ws->GetActiveCell() == editor);
+    CHECK(editor->CursorPosition() == 1);
+    REQUIRE(g_ws->FindNext_Regex(wxS("x*"), true, true, false, false));
+    CHECK(editor->CursorPosition() == 2);
+  }
+}
+
 SCENARIO("RegexSearch copes with anchors and with matches of length 0") {
   const wxString text = wxS("ab ab");
   THEN("^ and $ mean the ends of the text, not of the part searched") {

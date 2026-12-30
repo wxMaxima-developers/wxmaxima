@@ -119,6 +119,8 @@
   and now leaves numbers that name no character alone. It also didn't mark
   the cell as changed and couldn't be undone. Such half characters are now
   saved as U+FFFD, the replacement character.
+- A repeated regex search for something that can be empty, like `^`,
+  stayed at the start of the cell it had found first.
 - The PDF export's wxPdfDocument computed the checksum of every font it
   embeds with a signed integer overflow, which C++ leaves undefined (the
   sanitizer build reported it); it sums unsigned now.
