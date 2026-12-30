@@ -148,6 +148,22 @@ bool BreaksAfterHiddenSign(const Cell *output) {
   return false;
 }
 
+/*! The narrowest window that breaks this output's line right after a hidden
+  multiplication sign, or 0 if no window does
+
+  Where a line is broken depends on how wide the font's letters are, which
+  differs between platforms: a test can't name such a width, only find it.
+*/
+int WidthBreakingAfterHiddenSign(const wxString &xml) {
+  for (int width = 10; width <= 2000; width++) {
+    const CanvasWidth canvas(width);
+    auto output = MakeOutput(xml);
+    if (BreaksAfterHiddenSign(output->GetOutput()))
+      return width;
+  }
+  return 0;
+}
+
 //! a*b*c*... with n names of one letter each
 wxString SingleLetterProduct(int n) {
   wxString xml;
@@ -169,19 +185,29 @@ SCENARIO("LaTeX separates names that a hidden multiplication sign separates") {
   // with a newline where the window breaks the line after it: the export got
   // the thin space only where the window was too narrow.
   REQUIRE(g_cfg->HidemultiplicationSign());
-  for (const int width : {400, 10}) {
+  // A line is at least 150 pixels wide, however narrow the window: aa*b
+  // always fits, but a name this long gets broken after.
+  const wxString name(wxS('a'), 24);
+  const wxString longNameXML = wxS("<v>") + name + wxS("</v><h>*</h><v>b</v>");
+  const wxString shortNamesXML = SingleLetterProduct(40);
+  const int longNameBreaks = WidthBreakingAfterHiddenSign(longNameXML);
+  const int shortNamesBreak = WidthBreakingAfterHiddenSign(shortNamesXML);
+  // The case this is about: a line break after the sign
+  REQUIRE(longNameBreaks > 0);
+  REQUIRE(shortNamesBreak > 0);
+  for (const int width : {3000, longNameBreaks, shortNamesBreak}) {
     const CanvasWidth canvas(width);
     INFO("window width " << width);
-    auto longName = MakeOutput(wxS("<v>aa</v><h>*</h><v>b</v>"));
-    auto shortNames = MakeOutput(SingleLetterProduct(40));
-    if (width < 400) {
-      // The case this is about: a line break after the sign
-      REQUIRE(BreaksAfterHiddenSign(longName->GetOutput()));
-      REQUIRE(BreaksAfterHiddenSign(shortNames->GetOutput()));
+    auto longName = MakeOutput(longNameXML);
+    auto shortNames = MakeOutput(shortNamesXML);
+    if (width == 3000) {
+      // And the one the bug hid in: no line break at all
+      REQUIRE(!BreaksAfterHiddenSign(longName->GetOutput()));
+      REQUIRE(!BreaksAfterHiddenSign(shortNames->GetOutput()));
     }
     const wxString longTeX = longName->GetOutput()->ListToTeX();
     INFO(longTeX.utf8_string());
-    CHECK(longTeX.Contains(wxS("\\mathrm{aa}\\, b")));
+    CHECK(longTeX.Contains(wxS("\\mathrm{") + name + wxS("}\\, b")));
     CHECK(!shortNames->GetOutput()->ListToTeX().Contains(wxS("\\,")));
   }
 }
