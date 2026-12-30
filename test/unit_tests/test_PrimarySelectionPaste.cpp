@@ -35,6 +35,8 @@
   GH #2474: copied cells keep their text formatting, which only the XML
   flavour carries, when they are pasted.
 
+  And copying out of a cell without a selection leaves the clipboard alone.
+
   This test uses the real clipboard, so it needs a display (CI runs it under
   xvfb). Windows and macOS have no primary selection, so there only the
   ordinary paste is checked. wxWidgets can't be asked whether there is one:
@@ -78,6 +80,18 @@ void SetClipboardText(bool primary, const wxString &text) {
   wxTheClipboard->SetData(new wxTextDataObject(text));
   wxTheClipboard->Close();
   wxTheClipboard->UsePrimarySelection(false);
+}
+
+//! The text on the ordinary clipboard
+wxString ClipboardText() {
+  wxString text;
+  if (wxTheClipboard->Open()) {
+    wxTextDataObject data;
+    if (wxTheClipboard->GetData(data))
+      text = data.GetText();
+    wxTheClipboard->Close();
+  }
+  return text;
 }
 
 //! A one-cell document whose editor is active, with the cursor after "abc"
@@ -183,6 +197,44 @@ SCENARIO("A paste into a cell scrolled out of view brings it back into view") {
       THEN("the worksheet scrolls to the cursor") {
         REQUIRE(g_ws->ScrollToCaretIfNeeded());
         REQUIRE(g_ws->GetViewStart().y > 0);
+      }
+    }
+  }
+}
+
+SCENARIO("Copying out of a cell copies its selection, and nothing without one") {
+  // Ctrl+Insert copies without asking whether there is anything to copy. With
+  // the cursor at the start of a cell and nothing selected, that replaced
+  // what the clipboard held with the cell's first character.
+  GIVEN("an active cell holding \"abc\", and text on the clipboard") {
+    EditorCell *editor = ActiveCodeCell();
+    SetClipboardText(false, clipboardText);
+    WHEN("nothing is selected and the cursor is at the cell's start") {
+      editor->CaretToStart();
+      REQUIRE_FALSE(editor->SelectionActive());
+      THEN("nothing is copied, and the clipboard keeps its text") {
+        CHECK_FALSE(g_ws->Copy());
+        CHECK(ClipboardText() == clipboardText);
+      }
+    }
+    WHEN("nothing is selected and the cursor is at the cell's end") {
+      THEN("nothing is copied, and the clipboard keeps its text") {
+        CHECK_FALSE(g_ws->Copy());
+        CHECK(ClipboardText() == clipboardText);
+      }
+    }
+    WHEN("the first two characters are selected") {
+      editor->SetSelection(0, 2);
+      THEN("exactly they are copied") {
+        CHECK(g_ws->Copy());
+        CHECK(ClipboardText() == wxS("ab"));
+      }
+    }
+    WHEN("the last character is selected backwards") {
+      editor->SetSelection(3, 2);
+      THEN("exactly it is copied") {
+        CHECK(g_ws->Copy());
+        CHECK(ClipboardText() == wxS("c"));
       }
     }
   }

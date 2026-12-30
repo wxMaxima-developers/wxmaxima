@@ -121,6 +121,8 @@
   saved as U+FFFD, the replacement character.
 - A repeated regex search for something that can be empty, like `^`,
   stayed at the start of the cell it had found first.
+- Ctrl+Insert with the cursor at the start of a cell and nothing selected
+  replaced what the clipboard held with the cell's first character.
 - Replace All put the cursor into every cell in turn to replace there. That
   unhid every hidden cell and showed hidden code cells, even if nothing was
   replaced, and left the cursor in the last cell of the worksheet. Undoing

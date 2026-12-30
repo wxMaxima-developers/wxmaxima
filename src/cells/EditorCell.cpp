@@ -3813,15 +3813,14 @@ wxString EditorCell::SelectWordUnderCaret(bool WXUNUSED(selectParens),
 bool EditorCell::CopyToClipboard() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
-  auto start = SelectionLeft();
-  size_t end;
-  if(SelectionRight() > 0)
-    end = SelectionRight() - 1;
-  else
-    end = 0;
-  if (end > m_text.Length())
-    end = m_text.Length();
-  wxString s = m_text.SubString(start, end);
+  // Without a selection there is nothing to copy, and what the clipboard holds
+  // stays. Ctrl+Insert gets here without asking CanCopy(); until 2026-12 the
+  // cursor at the start of a cell then put its first character on the
+  // clipboard instead.
+  if (!SelectionActive())
+    return false;
+  const size_t start = SelectionLeft();
+  wxString s = m_text.Mid(start, SelectionRight() - start);
   // Copying non-breakable spaces in code to external applications is likely to
   // cause problems
   if (GetType() == MC_TYPE_INPUT)
