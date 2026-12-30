@@ -51,12 +51,16 @@ FracCell::FracCell(GroupCell *group, Configuration *config,
 FracCell::FracCell(GroupCell *group, const FracCell &cell)
   : FracCell(group, cell.m_configuration, CopyList(group, cell.Num()),
              CopyList(group, cell.Denom())) {
-  CopyCommonData(cell);
   m_fracStyle = cell.m_fracStyle;
   SetupBreakUps();
   if (cell.m_inExponent)
     SetIsExponent();
   MakeDivideCell();
+  // Last: if the original is broken into lines, this breaks the copy up, too,
+  // which puts parentheses around a numerator or denominator that needs them.
+  // SetupBreakUps() would take them away again, and the copy of (a+b)/c
+  // would read a+b/c.
+  CopyCommonData(cell);
 }
 
 DEFINE_CELL(FracCell)

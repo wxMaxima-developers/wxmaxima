@@ -752,6 +752,25 @@ SCENARIO("DrawListIterator works") {
       REQUIRE(trace[3] == innerBrokenPtr->inner[1].get());
       REQUIRE(trace[4] == outerCell->inner[1].get());
     }
+    THEN("Started at a piece, the draw list of the whole goes on after it") {
+      const Cell *const root = outerCell.get();
+      std::vector<const Cell *> trace;
+      for (auto &tmp : OnDrawList(root, static_cast<const Cell *>(
+                                          innerBrokenPtr->inner[1].get())))
+        trace.push_back(&tmp);
+      REQUIRE(trace.size() == 2);
+      REQUIRE(trace[0] == innerBrokenPtr->inner[1].get());
+      REQUIRE(trace[1] == outerCell->inner[1].get());
+    }
+    THEN("Started at a cell that isn't drawn for the root, it is that cell's draw list") {
+      const FullTestCell stranger;
+      const Cell *const root = outerCell.get();
+      std::vector<const Cell *> trace;
+      for (auto &tmp : OnDrawList(root, static_cast<const Cell *>(&stranger)))
+        trace.push_back(&tmp);
+      REQUIRE(trace.size() == 1);
+      REQUIRE(trace[0] == &stranger);
+    }
   }
 }
 

@@ -56,6 +56,11 @@
   100%.
 - "Copy for Octave/Matlab" on whole cells copied nothing; it now copies
   their output, and the text of text cells and headings as comments.
+- Copying output that is broken into lines, as a result too wide for the
+  window is, put it on the clipboard several times, once with a fraction's
+  numerator or denominator missing its parentheses: (a+b)/c came out as
+  a+b/c. The same mistake made the description of such output that a PDF
+  export gives screen readers wrong.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

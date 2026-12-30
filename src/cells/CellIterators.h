@@ -185,6 +185,72 @@ public:
   static constexpr const_iterator cend() { return {}; }
 };
 
+/*! Walks the draw list of a cell list, from one of the cells drawn for it on
+
+  A CellDrawListIterator started at a piece of a cell that is broken into
+  lines ends with the end of that piece's own list: no cell knows the cell it
+  belongs to, so nothing tells the iterator which cell is drawn after the last
+  piece. One started at the first cell of the whole list knows, as it has
+  descended into the broken cell itself. So when this one runs out, it walks
+  the draw list from \p root to the last cell it has visited and goes on from
+  there. That walk costs as many steps as there are cells before that cell,
+  but it is made once at most, and only by an iteration that gets that far:
+  one that stops at a cell of the list it started in costs no more than a
+  CellDrawListIterator. If \p from isn't drawn as part of \p root's list,
+  this is the draw list of \p from alone.
+*/
+template <typename Cell> class CellDrawListFromIterator final {
+  static_assert(std::is_class<Cell>::value, "The type argument must be a class");
+  CellDrawListIterator<Cell> m_iter;
+  //! Where to look for what follows, or null once that has been looked for
+  Cell *m_root = {};
+
+public:
+  using iterator_category = std::forward_iterator_tag;
+  using value_type = Cell;
+  using difference_type = std::ptrdiff_t;
+  using pointer = Cell *;
+  using reference = Cell &;
+
+  CellDrawListFromIterator() = default;
+  CellDrawListFromIterator(Cell *root, Cell *from) : m_iter(from), m_root(root) {}
+  CellDrawListFromIterator operator++(int) {
+    auto ret = *this;
+    return operator++(), ret;
+  }
+  CellDrawListFromIterator &operator++() {
+    Cell *const prev = m_iter;
+    ++m_iter;
+    if (!m_iter && prev && m_root) {
+      for (CellDrawListIterator<Cell> i(m_root); i; ++i)
+        if (static_cast<Cell *>(i) == prev) {
+          m_iter = ++i;
+          break;
+        }
+      // Found or not, the walk from the root knows what follows
+      m_root = {};
+    }
+    return *this;
+  }
+  bool operator==(const CellDrawListFromIterator &o) const { return m_iter == o.m_iter; }
+  operator bool() const { return m_iter; }
+  operator Cell *() const { return m_iter; }
+  Cell *operator->() const { return m_iter; }
+};
+
+template <typename Cell> class CellDrawListFromAdapter final
+{
+  static_assert(std::is_class<Cell>::value, "The type argument must be a class");
+  Cell *m_root = {};
+  Cell *m_from = {};
+  using iterator = CellDrawListFromIterator<Cell>;
+
+public:
+  CellDrawListFromAdapter(Cell *root, Cell *from) : m_root(root), m_from(from) {}
+  iterator begin() const { return iterator(m_root, m_from); }
+  static constexpr iterator end() { return {}; }
+};
+
 class Cell;
 
 //! Iterates the inner cells of a cell

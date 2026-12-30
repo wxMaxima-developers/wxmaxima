@@ -834,6 +834,39 @@ wxString WorksheetExport::RTFEnd() {
   return wxS("}\n}");
 }
 
+namespace {
+/*! The list whose draw list a selection that starts at \p start is part of
+
+  That is the output of \p start's group, unless \p start is a whole cell of
+  the worksheet, or isn't part of the output: then it is \p start itself.
+*/
+const Cell *DrawListRoot(const Cell *start) {
+  if (start->GetType() == MC_TYPE_GROUP)
+    return start;
+  const GroupCell *group = start->GetGroup();
+  if ((group == nullptr) || (group->GetLabel() == nullptr))
+    return start;
+  return group->GetLabel();
+}
+
+/*! The last cell the draw list visits for \p cell
+
+  That is \p cell itself, unless it is broken into lines: its pieces are drawn
+  after it, and the last of them may be broken into lines, too.
+*/
+const Cell *LastDrawnPart(const Cell *cell) {
+  while (cell && cell->IsBrokenIntoLines()) {
+    const Cell *lastPiece = nullptr;
+    for (size_t i = cell->GetBrokenCellCount(); (i > 0) && !lastPiece; --i)
+      lastPiece = cell->GetBrokenCell(i - 1);
+    if (!lastPiece)
+      break;
+    cell = lastPiece->last();
+  }
+  return cell;
+}
+} // namespace
+
 std::unique_ptr<Cell> WorksheetExport::CopySelection(Cell *start, Cell *end,
                                                      bool asData) {
   CellListBuilder<> copy;
@@ -844,12 +877,29 @@ std::unique_ptr<Cell> WorksheetExport::CopySelection(Cell *start, Cell *end,
       if (&tmp == end)
         break;
     }
-  else
-    for (const Cell &tmp : OnDrawList(start)) {
-      copy.Append(tmp.Copy(tmp.GetGroup()));
-      if (&tmp == end)
+  else {
+    // A cell that is broken into lines is drawn as its pieces, which follow it
+    // in the draw list. They are what is copied: a copy of the cell itself
+    // would be broken into lines, too, and show the same pieces once more.
+    // If the cell starts a new line, so does its first piece. For the same
+    // reason a selection that ends with such a cell ends with its last
+    // piece. And one that starts at a piece goes on after the cell the piece
+    // belongs to, which OnDrawList(start) wouldn't know.
+    const Cell *const last = end ? LastDrawnPart(end) : nullptr;
+    bool breakPending = false;
+    for (const Cell &tmp : OnDrawList(DrawListRoot(start), start)) {
+      if (tmp.IsBrokenIntoLines())
+        breakPending = breakPending || tmp.HasHardLineBreak();
+      else if (auto cell = tmp.Copy(tmp.GetGroup())) {
+        if (breakPending)
+          cell->ForceBreakLine(true);
+        breakPending = false;
+        copy.Append(std::move(cell));
+      }
+      if (&tmp == last)
         break;
     }
+  }
 
   /* The warning from gcc is correct. But an old MacOs compiler errors out
      on correct code, here. */
@@ -1214,6 +1264,11 @@ std::unique_ptr<Cell> WorksheetExport::CopyOutput(Cell *output, bool labels,
   CellListBuilder<> copy;
   bool breakPending = false;
   ForEachOutputCell(output, asData, [&](const Cell &tmp) {
+    // Drawn as the pieces that follow it in the draw list: see CopySelection()
+    if (!asData && tmp.IsBrokenIntoLines()) {
+      breakPending = breakPending || tmp.HasHardLineBreak();
+      return;
+    }
     // Copied first and then dropped, rather than tested before copying:
     // clang's analyzer reads a failed dynamic_cast<>(&tmp) as "tmp might be
     // a null reference" and then reports the Copy() call. A label is cheap
