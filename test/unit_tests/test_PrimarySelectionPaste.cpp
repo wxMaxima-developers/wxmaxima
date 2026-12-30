@@ -324,6 +324,13 @@ SCENARIO("Typing or pasting where the answer to a question goes answers it") {
         CHECK(g_ws->GetActiveCell() == answer);
       }
     }
+    WHEN("a sidebar's symbol button is clicked") {
+      g_ws->InsertSymbol(wxS("\u03B1"));
+      THEN("the answer field holds the symbol, and has the cursor") {
+        CHECK(answer->GetValue() == wxS("\u03B1"));
+        CHECK(g_ws->GetActiveCell() == answer);
+      }
+    }
     EndQuestion();
   }
 }

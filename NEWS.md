@@ -138,8 +138,8 @@
   crashed wxMaxima if a click elsewhere had stopped the worksheet from
   following the evaluation; otherwise the image ended up in the question's
   output. It now gets an image cell of its own, and so does a text cell or
-  heading inserted there. Text typed, pasted or dropped there was lost
-  instead of answering the question.
+  heading inserted there. Text typed, pasted or dropped there, or a symbol
+  inserted from a sidebar, was lost instead of answering the question.
 - Replace All put the cursor into every cell in turn to replace there. That
   unhid every hidden cell and showed hidden code cells, even if nothing was
   replaced, and left the cursor in the last cell of the worksheet. Undoing
