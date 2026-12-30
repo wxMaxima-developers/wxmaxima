@@ -77,7 +77,7 @@ jobs:
         # Caches the downloaded .debs; see the action for why.
         uses: ./.github/actions/apt-install
         with:
-          packages: ccache appstream appstream-util cmake desktop-file-utils doxygen gettext gnuplot gnuplot-x11 graphviz libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc netcat-openbsd ninja-build pandoc xvfb at-spi2-core dbus dpkg-dev po4a rpmlint lintian weston rpm tidy
+          packages: ccache appstream appstream-util cmake desktop-file-utils doxygen gettext gnuplot gnuplot-x11 graphviz libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc netcat-openbsd ninja-build pandoc sway at-spi2-core dbus dpkg-dev po4a rpmlint lintian rpm tidy
       - name: ccache
         # Compiler cache, restored from main's last run; see the action.
         uses: ./.github/actions/ccache
@@ -157,7 +157,7 @@ jobs:
              # startup - ~90 GUI tests each stalled ~25 s (two thirds of the
              # total test time). A real bus makes registration instant (and
              # actually enables the at-spi2-core installed above).
-             GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a ctest -j 2 -E "multithreadtest"
+             dbus-run-session -- ../test/with-headless-wayland.sh ctest -j 2 -E "multithreadtest"
              ls -la test/test_envdirs  # check for issue #2110.
              cd ..
       - name: Package .deb (release only)
@@ -240,7 +240,7 @@ jobs:
         # Caches the downloaded .debs; see the action for why.
         uses: ./.github/actions/apt-install
         with:
-          packages: ccache appstream cmake desktop-file-utils gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc netcat-openbsd ninja-build pandoc po4a xvfb at-spi2-core dbus tidy
+          packages: ccache appstream cmake desktop-file-utils gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc netcat-openbsd ninja-build pandoc po4a sway at-spi2-core dbus tidy
       - name: ccache
         # Compiler cache, restored from main's last run; see the action.
         uses: ./.github/actions/ccache
@@ -274,7 +274,7 @@ jobs:
              # on ubuntu-latest for unrelated reasons).
              # dbus-run-session: see the regular test job - avoids the 25 s
              # AT-SPI D-Bus timeout every GUI process otherwise pays at startup.
-             GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a ctest -j 2 -E "tutorial_fittingEquations|multithreadtest|tutorial_toleranceCalculations|tutorial_displaying3DCurves|tutorial_solvingEquations|testbench_simple.wxmx"
+             dbus-run-session -- ../test/with-headless-wayland.sh ctest -j 2 -E "tutorial_fittingEquations|multithreadtest|tutorial_toleranceCalculations|tutorial_displaying3DCurves|tutorial_solvingEquations|testbench_simple.wxmx"
       - name: report_ubsan_findings
         if: always()
         run: |
@@ -305,7 +305,7 @@ jobs:
         # Caches the downloaded .debs; see the action for why.
         uses: ./.github/actions/apt-install
         with:
-          packages: ccache cmake clang libclang-rt-dev gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc netcat-openbsd ninja-build xvfb at-spi2-core dbus
+          packages: ccache cmake clang libclang-rt-dev gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc netcat-openbsd ninja-build sway at-spi2-core dbus
       - name: ccache
         # Compiler cache, restored from main's last run; see the action.
         uses: ./.github/actions/ccache
@@ -338,7 +338,7 @@ jobs:
              # GLib starts that thread, and keep GTK's accessibility bridge
              # from trying.
              export DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent NO_AT_BRIDGE=1
-             GDK_BACKEND=x11 xvfb-run -a ctest -j 2 -L unittest
+             ../test/with-headless-wayland.sh ctest -j 2 -L unittest
       - name: run_other_tests
         # Report-only: exitcode=0 keeps a race from failing a test, and the
         # next step greps for the reports.
@@ -348,7 +348,7 @@ jobs:
              export HOME=`pwd`
              export DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent NO_AT_BRIDGE=1
              export TSAN_OPTIONS=exitcode=0:second_deadlock_stack=1:suppressions=$GITHUB_WORKSPACE/test/tsan_suppressions.txt
-             GDK_BACKEND=x11 xvfb-run -a ctest -j 2 -LE unittest -E "tutorial_fittingEquations|multithreadtest|tutorial_toleranceCalculations|tutorial_displaying3DCurves|tutorial_solvingEquations|testbench_simple.wxmx" || true
+             ../test/with-headless-wayland.sh ctest -j 2 -LE unittest -E "tutorial_fittingEquations|multithreadtest|tutorial_toleranceCalculations|tutorial_displaying3DCurves|tutorial_solvingEquations|testbench_simple.wxmx" || true
       - name: report_tsan_findings
         if: always()
         run: |

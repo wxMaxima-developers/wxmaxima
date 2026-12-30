@@ -99,6 +99,18 @@ wxImage PaintedWorksheet() {
   ProcessEvents();
   const wxSize size = g_ws->GetClientSize();
   wxBitmap bitmap(size);
+#ifdef __WXGTK__
+  // Under Wayland a window's contents can't be read back (the Blit() below
+  // copies nothing), so there the worksheet draws into the bitmap itself.
+  // Elsewhere the test keeps reading what the real paint put on the screen,
+  // which is where the MSW bugs these scenarios pin down showed.
+  if (wxGetDisplayInfo().type == wxDisplayWayland) {
+    wxMemoryDC memory(bitmap);
+    g_ws->PaintVisiblePartInto(memory);
+    memory.SelectObject(wxNullBitmap);
+    return bitmap.ConvertToImage();
+  }
+#endif
   {
     wxClientDC source(g_ws);
     wxMemoryDC memory(bitmap);

@@ -36,7 +36,7 @@ jobs:
         uses: ./.github/actions/apt-install
         with:
           architectures: i386
-          packages: ccache g++-i686-linux-gnu cmake gettext libwxgtk3.2-dev:i386 libfontconfig-dev:i386 libwxgtk-webview3.2-dev:i386 wx3.2-headers pandoc make po4a xvfb at-spi2-core dbus
+          packages: ccache g++-i686-linux-gnu cmake gettext libwxgtk3.2-dev:i386 libfontconfig-dev:i386 libwxgtk-webview3.2-dev:i386 wx3.2-headers pandoc make po4a sway at-spi2-core dbus
       - name: ccache
         # Compiler cache, restored from main's last run; see the action.
         uses: ./.github/actions/ccache
@@ -79,11 +79,13 @@ jobs:
         # pattern on another platform that cannot run the full Maxima-driven
         # integration suite. Unlike Windows, though, most of these tests still
         # instantiate real GTK widgets, so -- like compile_ubuntu.yml's own
-        # run_tests step -- they need a real (virtual) X server: xvfb-run
-        # supplies that, and dbus-run-session avoids each GTK process
+        # run_tests step -- they need a real (virtual) display: a headless
+        # Wayland compositor (test/with-headless-wayland.sh, sway; it is an
+        # amd64 program, and an i386 GTK talks to it over the same socket
+        # protocol) supplies that, and dbus-run-session avoids each GTK process
         # otherwise stalling ~25s waiting out the AT-SPI accessibility
         # bridge's D-Bus timeout at startup.
         run: |
              cd build
-             GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a ctest -L unittest --output-on-failure
+             dbus-run-session -- ../test/with-headless-wayland.sh ctest -L unittest --output-on-failure
              cd ..

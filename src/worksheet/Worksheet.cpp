@@ -88,7 +88,9 @@
 #include <wx/utils.h>
 #include <wx/config.h>
 #include <wx/dcbuffer.h>
+#include <wx/dcclient.h>
 #include <wx/dcgraph.h>
+#include <wx/dcmemory.h>
 #include <wx/event.h>
 #include <wx/fileconf.h>
 #include <wx/ffile.h>
@@ -675,12 +677,20 @@ void Worksheet::DrawPageBreaks(wxDC &dc, const std::vector<wxCoord> &pageStarts,
 }
 
 void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
-  m_configuration->ClearAndEnableRedrawTracing();
-  m_configuration->SetBackgroundBrush(*(wxTheBrushList->FindOrCreateBrush(
-                                                                          m_configuration->DefaultBackgroundColor(), wxBRUSHSTYLE_SOLID)));
   wxAutoBufferedPaintDC dc(this);
   if (!dc.IsOk())
     return;
+  Paint(dc, GetUpdateRegion());
+}
+
+void Worksheet::PaintVisiblePartInto(wxDC &dc) {
+  Paint(dc, wxRegion(wxRect(wxPoint(0, 0), GetClientSize())));
+}
+
+void Worksheet::Paint(wxDC &dc, const wxRegion &updateRegion) {
+  m_configuration->ClearAndEnableRedrawTracing();
+  m_configuration->SetBackgroundBrush(*(wxTheBrushList->FindOrCreateBrush(
+                                                                          m_configuration->DefaultBackgroundColor(), wxBRUSHSTYLE_SOLID)));
 
   // Don't attempt to draw in a window of the size 0.
   if ((GetClientSize().x < 1) || (GetClientSize().y < 1))
@@ -699,8 +709,20 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
   PrepareDC(dc);
 
   // Create a graphics context that supports antialiasing, but on MSW
-  // only supports fonts that come in the Right Format.
-  wxGCDC antiAliassingDC(dc);
+  // only supports fonts that come in the Right Format. Made after PrepareDC(),
+  // as it takes over the DC's origin, and through the constructor for the DC's
+  // own type, as it was when dc was always the paint DC (a wxBufferedPaintDC,
+  // i.e. a wxMemoryDC, on MSW; a wxPaintDC on GTK). dynamic_cast, not
+  // wxDynamicCast(): the latter static_casts first and only then checks the
+  // class, which UBSan reports as an invalid downcast whenever it fails.
+  std::optional<wxGCDC> gcdc;
+  if (auto *memoryDC = dynamic_cast<wxMemoryDC *>(&dc))
+    gcdc.emplace(*memoryDC);
+  else if (auto *windowDC = dynamic_cast<wxWindowDC *>(&dc))
+    gcdc.emplace(*windowDC);
+  else
+    gcdc.emplace(wxGraphicsContext::CreateFromUnknownDC(dc));
+  wxGCDC &antiAliassingDC = *gcdc;
 
   // Don't fill the text background with the background color
   // No need to do the same for the antialiassing DC: We won't use that
@@ -717,7 +739,7 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
   // the whole viewport, which made every visible cell re-render its text on
   // every bracket toggle or cursor blink; the individual rectangles are tiny
   // and let the per-cell update-region test skip nearly everything.
-  wxRect totalRect = GetUpdateRegion().GetBox();
+  wxRect totalRect = updateRegion.GetBox();
   if ((totalRect.GetWidth() >= 1) && (totalRect.GetHeight() >= 1)) {
     // Feed the performance monitor: count every repaint, and separately the
     // (nearly) full-viewport ones - those re-render every visible cell, so
@@ -755,7 +777,7 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
 
     // Matrices that scroll report in as they are drawn; see MatrixScrollbars.
     m_matrixScrollbars.BeginPaint();
-    for (wxRegionIterator regionPart(GetUpdateRegion()); regionPart; ++regionPart) {
+    for (wxRegionIterator regionPart(updateRegion); regionPart; ++regionPart) {
       const wxRect partRect = regionPart.GetRect();
       if ((partRect.GetWidth() < 1) || (partRect.GetHeight() < 1))
         continue;
@@ -873,7 +895,7 @@ void Worksheet::OnPaint(wxPaintEvent &WXUNUSED(event)) {
         }
       }
     } // end of the update-region-part loop
-    m_matrixScrollbars.EndPaint(GetUpdateRegion());
+    m_matrixScrollbars.EndPaint(updateRegion);
 
     // Track the viewport for the image-cache eviction check above.
     m_lastTop = upperLeftScreenCorner.y;

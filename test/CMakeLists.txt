@@ -28,6 +28,18 @@ file(WRITE "${WXM_TEST_WRAPPER}"
 "#!/bin/sh
 # Strict headless wrapper for GUI tests
 
+# 0. A headless Wayland compositor the caller started for this run.
+#
+# test/with-headless-wayland.sh (what CI runs the tests under) starts one and
+# sets WXM_TEST_DISPLAY=wayland, with WAYLAND_DISPLAY as an absolute path to
+# its socket. Only that explicit marker is trusted: a WAYLAND_DISPLAY alone may
+# well be the developer's own desktop, which the tests must never draw on.
+if [ \"\${WXM_TEST_DISPLAY:-}\" = wayland ] && [ -S \"\${WAYLAND_DISPLAY:-}\" ]; then
+    export GDK_BACKEND=wayland
+    unset DISPLAY
+    exec \"$@\"
+fi
+
 # 1. Setup Isolated Environment
 export XDG_RUNTIME_DIR=\"/tmp/wxmaxima-runtime-$$\"
 mkdir -p \"$XDG_RUNTIME_DIR\"
@@ -46,10 +58,9 @@ unset WAYLAND_DISPLAY
 # unit tests were moved onto it, every GUI test on the Ubuntu CI - which has
 # weston - broke, while this machine, which does not, saw nothing.
 #
-# X11 under Xvfb is what wxMaxima is actually tested against, so that is what
-# this uses. Should Wayland coverage ever be wanted it needs a working
-# invocation - weston started in the background, WAYLAND_DISPLAY exported, the
-# client run separately - and a CI job that proves it.
+# Its headless backend has no input seat either, which crashes GTK (see
+# test/with-headless-wayland.sh, which uses sway for that reason). Without
+# that script's compositor, X11 under Xvfb is used.
 
 # 3. Try xvfb-run (X11)
 if command -v xvfb-run >/dev/null 2>&1; then

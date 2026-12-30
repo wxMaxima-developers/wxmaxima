@@ -37,7 +37,7 @@ jobs:
       - name: install_packages
         run: |
              sudo apt-get update
-             sudo apt-get install appstream clang cmake desktop-file-utils gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev ninja-build pandoc po4a xvfb at-spi2-core
+             sudo apt-get install appstream clang cmake desktop-file-utils gettext gnuplot gnuplot-x11 libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev ninja-build pandoc po4a sway at-spi2-core
       - name: configure
         run: |
              export LANG=en_US.UTF-8
@@ -63,7 +63,7 @@ jobs:
                mkdir -p "/tmp/$seeds"
                cp -f test/fuzz/"$seeds"/* "/tmp/$seeds"/ 2>/dev/null || true
                echo "::group::$bin"
-               GDK_BACKEND=x11 xvfb-run -a build-fuzz/src/"$bin" \
+               test/with-headless-wayland.sh build-fuzz/src/"$bin" \
                  -max_total_time=300 -timeout=25 -rss_limit_mb=4096 -max_len=400000 \
                  -artifact_prefix="$PWD/fuzz-artifacts/" -print_final_stats=1 \
                  "/tmp/$seeds" || status=1

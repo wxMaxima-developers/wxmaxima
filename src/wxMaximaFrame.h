@@ -524,6 +524,12 @@ protected:
   void RemoveSession(WorksheetSession &session);
   //! Brings a session's tab to the front
   void SelectSession(WorksheetSession &session);
+  /*! Brings the tab \p step places to the right (left, if negative) to the front
+
+    Wraps around at either end and goes by the order the tabs are shown in.
+    Does nothing while there is only one tab.
+  */
+  void SelectNeighbourTab(int step);
   //! The notebook page index of a session's worksheet, or wxNOT_FOUND
   int PageOf(const WorksheetSession &session) const;
   //! The session whose worksheet is on a notebook page
