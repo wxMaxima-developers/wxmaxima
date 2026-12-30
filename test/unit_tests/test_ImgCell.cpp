@@ -593,14 +593,25 @@ SCENARIO("An image file that yields no data says why") {
     // the decoder's message collected (see ImageLoadLog in Image.cpp).
     const bool usedThreads = Configuration::UseThreads();
     Configuration::UseThreads(true);
+    // A time stamp no message contains, to see whether one gets in
+    const wxString timestamp = wxLog::GetTimestamp();
+    wxLog::SetTimestamp(wxS("[time stamp]"));
     Image image(&config, name, AttachmentSource(), false);
     const auto failure = image.GetLoadFailureKind(); // waits for the worker
+    wxLog::SetTimestamp(timestamp);
     Configuration::UseThreads(usedThreads);
     THEN("the image is invalid, and says what the decoder reported") {
       // The reason used to be read from a wxLogBuffer that was never made a
       // log target, so it was always empty.
       CHECK(failure == Image::LoadFailureKind::DecodeFailed);
       CHECK(!wxString(image.m_invalidBitmapMessage).Trim().IsEmpty());
+    }
+    THEN("the reason is the decoder's message alone, as the placeholder shows it") {
+      // It used to be formatted for a log file: "11:16:46: Warning: ..."
+      INFO(image.m_invalidBitmapMessage.utf8_string());
+      CHECK(!image.m_invalidBitmapMessage.Contains(wxS("[time stamp]")));
+      CHECK(!image.m_invalidBitmapMessage.StartsWith(_("Warning: ")));
+      CHECK(!image.m_invalidBitmapMessage.EndsWith(wxS("\n")));
     }
   }
   GIVEN("a valid image file whose name has two extensions") {
