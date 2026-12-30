@@ -687,13 +687,12 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_contextMenuLink
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_inPopupMenu</b> = false</td></tr>
 <tr class="memdesc:a484337330b21f0736d93fa935f9e0369"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is there an active popup menu? <br /></td></tr>
 <tr class="separator:a484337330b21f0736d93fa935f9e0369"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:addddaa53ec91efeaf93ed6ebebae4c7b"><td class="memItemLeft" align="right" valign="top"><a id="addddaa53ec91efeaf93ed6ebebae4c7b" name="addddaa53ec91efeaf93ed6ebebae4c7b"></a>
-<a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>m_findDialog</b> = nullptr</td></tr>
-<tr class="memdesc:addddaa53ec91efeaf93ed6ebebae4c7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The find-and-replace-dialog. <br /></td></tr>
-<tr class="separator:addddaa53ec91efeaf93ed6ebebae4c7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac4fd218d3cb09074f3881a678156c0c0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a> **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ac4fd218d3cb09074f3881a678156c0c0">m_windowFindDialog</a> = nullptr</td></tr>
+<tr class="memdesc:ac4fd218d3cb09074f3881a678156c0c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the window this worksheet is shown in keeps its floating find-and-replace dialog.  <br /></td></tr>
+<tr class="separator:ac4fd218d3cb09074f3881a678156c0c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1e51bf0150688a29c2512dd500b68e15"><td class="memItemLeft" align="right" valign="top"><a id="a1e51bf0150688a29c2512dd500b68e15" name="a1e51bf0150688a29c2512dd500b68e15"></a>
 <a class="el" href="classFindReplacePane.html">FindReplacePane</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>m_findPane</b> = nullptr</td></tr>
-<tr class="memdesc:a1e51bf0150688a29c2512dd500b68e15"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dockable find-and-replace sidebar (GH #2249), set once by <a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a> at startup and never destroyed &ndash; unlike m_findDialog, which is created/destroyed on demand. <br /></td></tr>
+<tr class="memdesc:a1e51bf0150688a29c2512dd500b68e15"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dockable find-and-replace sidebar (GH #2249), set once by <a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a> at startup and never destroyed &ndash; unlike the floating dialog (<a class="el" href="classWorksheet.html#aa4b5d1420ab7987111e19ee6107f35da" title="The floating find-and-replace dialog of this worksheet&#39;s window, if open.">GetFindDialog()</a>), which is created/destroyed on demand. <br /></td></tr>
 <tr class="separator:a1e51bf0150688a29c2512dd500b68e15"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7e8f804aed06ee62de5e09ad7be3d6b1"><td class="memItemLeft" align="right" valign="top"><a id="a7e8f804aed06ee62de5e09ad7be3d6b1" name="a7e8f804aed06ee62de5e09ad7be3d6b1"></a>
 <a class="el" href="classToolBar.html">ToolBar</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>m_mainToolBar</b> = nullptr</td></tr>
@@ -745,6 +744,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ScrollToStart</b> ()<
 void&#160;</td><td class="memItemRight" valign="bottom"><b>ScrollToError</b> ()</td></tr>
 <tr class="memdesc:a3347f99ba7a93904b38b952d72342fa2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unfold the cell that produced the error, if necessary and, if requested, scroll to it. <br /></td></tr>
 <tr class="separator:a3347f99ba7a93904b38b952d72342fa2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa4b5d1420ab7987111e19ee6107f35da"><td class="memItemLeft" align="right" valign="top"><a id="aa4b5d1420ab7987111e19ee6107f35da" name="aa4b5d1420ab7987111e19ee6107f35da"></a>
+<a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>GetFindDialog</b> () const</td></tr>
+<tr class="memdesc:aa4b5d1420ab7987111e19ee6107f35da"><td class="mdescLeft">&#160;</td><td class="mdescRight">The floating find-and-replace dialog of this worksheet's window, if open. <br /></td></tr>
+<tr class="separator:aa4b5d1420ab7987111e19ee6107f35da"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a338c8d1a351010a4a4e8526bfff8a6d5"><td class="memItemLeft" align="right" valign="top"><a id="a338c8d1a351010a4a4e8526bfff8a6d5" name="a338c8d1a351010a4a4e8526bfff8a6d5"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>HCaretActive</b> () const</td></tr>
 <tr class="memdesc:a338c8d1a351010a4a4e8526bfff8a6d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the vertically-drawn cursor active? <br /></td></tr>
@@ -4948,6 +4951,25 @@ as HTML" exports them. <a class="el" href="classA.html">A</a> selection inside a
 <p>Execute all collected scroll events in one go. </p>
 <p>Will the question maxima just asked be answered automatically?</p>
 <p>True iff the working group has a stored answer for the current question (GetLastQuestion()) and auto-answering is enabled for it. This is the same decision <a class="el" href="classWorksheet.html#a8894491a942fff2520b9dd8c8135695c" title="Move the cursor to the question maxima currently asks and if needed add a cell for user input.">OpenQuestionCaret()</a> makes (it calls this), split out so callers can know it BEFORE opening the answer cell: the question label has to be appended to the output first, or it ends up below the answer editor. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Field Documentation</h2>
+<a id="ac4fd218d3cb09074f3881a678156c0c0" name="ac4fd218d3cb09074f3881a678156c0c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4fd218d3cb09074f3881a678156c0c0">&#9670;&#160;</a></span>m_windowFindDialog</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a>** Worksheet::m_windowFindDialog = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Where the window this worksheet is shown in keeps its floating find-and-replace dialog. </p>
+<p>One dialog serves all the worksheets of a window, as the dockable find pane does: it acts on the one in front (GH #2883). The window owns it (<a class="el" href="classwxMaximaFrame.html#a35e34d1e8d22b4ccb9aa0e9dcb729129" title="The floating Find and Replace dialog, if open.">wxMaximaFrame::m_findDialog</a>) and points this at its own pointer to it, which the dialog clears when it goes away, so this never points to a dialog that is gone. nullptr while the worksheet is in no window.</p>
+<p>Until 2026-12 each worksheet had a dialog of its own, which was only deleted after the worksheet, and then cleared its pointer in the deleted worksheet. </p>
 
 </div>
 </div>

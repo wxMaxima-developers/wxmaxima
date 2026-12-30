@@ -99,6 +99,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a45ab6221ff6dd864e6cedffda4fd35db"><td class="memItemLeft" align="right" valign="top"><a id="a45ab6221ff6dd864e6cedffda4fd35db" name="a45ab6221ff6dd864e6cedffda4fd35db"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>FindReplaceDialog</b> (wxWindow *parent, <a class="el" href="classFindReplacePane_1_1FindReplaceData.html">FindReplacePane::FindReplaceData</a> *data, const wxString &amp;title, <a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a> **pointerToDialogue=nullptr, int style=wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER, bool searchOnly=false)</td></tr>
 <tr class="separator:a45ab6221ff6dd864e6cedffda4fd35db"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4cc0a1261a305af4a122842c241b3ae0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFindReplaceDialog.html#a4cc0a1261a305af4a122842c241b3ae0">Destroy</a> () override</td></tr>
+<tr class="memdesc:a4cc0a1261a305af4a122842c241b3ae0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the dialog, and makes whoever points to it forget it at once.  <br /></td></tr>
+<tr class="separator:a4cc0a1261a305af4a122842c241b3ae0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad4e114389d74da4fa895f589f3a8c133"><td class="memItemLeft" align="right" valign="top"><a id="ad4e114389d74da4fa895f589f3a8c133" name="ad4e114389d74da4fa895f589f3a8c133"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetFocus</b> () override</td></tr>
 <tr class="separator:ad4e114389d74da4fa895f589f3a8c133"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -137,7 +140,36 @@ Protected Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The find+replace dialog. </p>
-</div><h2 class="groupheader">Field Documentation</h2>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a4cc0a1261a305af4a122842c241b3ae0" name="a4cc0a1261a305af4a122842c241b3ae0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4cc0a1261a305af4a122842c241b3ae0">&#9670;&#160;</a></span>Destroy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool FindReplaceDialog::Destroy </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">override</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Destroys the dialog, and makes whoever points to it forget it at once. </p>
+<p>wxWidgets only deletes a dialog after the event it was destroyed in has been handled &ndash; or, for one destroyed while its parent window closes, while the window's base class is destroyed, after the window's members and the worksheets are gone. Clearing the pointer to it only then wrote to freed memory. So that pointer is cleared now, and the dialog no longer knows about it. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Field Documentation</h2>
 <a id="a69ea637e828cfea632086b7f7e5b9d86" name="a69ea637e828cfea632086b7f7e5b9d86"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a69ea637e828cfea632086b7f7e5b9d86">&#9670;&#160;</a></span>m_contents</h2>
 

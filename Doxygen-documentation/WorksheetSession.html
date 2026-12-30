@@ -83,7 +83,7 @@ $(function() {
 <li><b>Decide what <code><a class="el" href="classConfiguration.html" title="The configuration storage for the current worksheet.">Configuration</a></code> belongs to</b> (most likely: one per window, shared by its sessions).</li>
 </ol>
 <p>Keep this file up to date as members move: it is the map the later steps work from.</p>
-<h1><a class="anchor" id="autotoc_md90"></a>
+<h1><a class="anchor" id="autotoc_md81"></a>
 How the members were classified</h1>
 <ul>
 <li><b>Per process</b>: the same for every window of a <code>--single_process</code> run. These are either constants (the prompt markers, the regular expressions) or command-line options, and are <code>static</code> today, which is correct and stays so. Whether they belong in <code><a class="el" href="classwxMaxima.html">wxMaxima</a></code> at all (rather than in <code><a class="el" href="classMyApp.html">MyApp</a></code> or a command-line settings object) is a separate question, not part of GH #2883.</li>
@@ -91,7 +91,7 @@ How the members were classified</h1>
 <li><b>Per worksheet</b>: everything that would have to exist once per tab: the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> process and its connection, the evaluation queue, what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> has told us about itself, the file and its autosave.</li>
 </ul>
 <p>Reference counts in brackets are <code>grep -rw</code> hits in <code>src/</code> (December 2026); they say roughly how much a move touches.</p>
-<h1><a class="anchor" id="autotoc_md91"></a>
+<h1><a class="anchor" id="autotoc_md82"></a>
 Per process (stays &lt;tt&gt;static&lt;/tt&gt;)</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -114,7 +114,7 @@ Per process (stays &lt;tt&gt;static&lt;/tt&gt;)</h1>
 <td class="markdownTableBodyNone"><code>m_gnuplotErrorRegex</code>, <code>m_xmlOpeningTag</code>, <code>m_xmlOpeningTagName</code>, <code>m_funRegEx</code>, <code>m_varRegEx</code>, <code>m_sbclCompilationRegEx</code>   </td><td class="markdownTableBodyNone">regular expressions, constants   </td></tr>
 </table>
 <p>Note: <code>--export</code> and <code>--screenshot</code> are process-wide but acted on per window (<code>m_exportsDone</code>, <code>m_screenshotStarted</code>). With one window per process that is the same thing; it only matters if a batch run ever opens several worksheets in one process.</p>
-<h1><a class="anchor" id="autotoc_md92"></a>
+<h1><a class="anchor" id="autotoc_md83"></a>
 Per window</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -152,9 +152,9 @@ Per window</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>m_worksheet</code> (149)   </td><td class="markdownTableBodyNone">the worksheet the frame creates; the sidebars use <code>CurrentWorksheet()</code> instead (step 5)   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md93"></a>
+<h1><a class="anchor" id="autotoc_md84"></a>
 Per worksheet</h1>
-<h2><a class="anchor" id="autotoc_md94"></a>
+<h2><a class="anchor" id="autotoc_md85"></a>
 Maxima process and connection (&lt;tt&gt;MaximaProcessManager&lt;/tt&gt;)</h2>
 <p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, first cluster; the timers, the event ids and <code>m_processManager</code> itself followed in step 4). <code><a class="el" href="classMaximaProcessManager.html" title="The Maxima process/socket lifecycle extracted from the wxMaxima god class.">MaximaProcessManager</a></code>, <code><a class="el" href="classMaximaEvaluator.html" title="The evaluation-queue driver / command protocol extracted from wxMaxima.">MaximaEvaluator</a></code>, <code><a class="el" href="classMaximaResponseReader.html" title="The Maxima-response handlers extracted from the wxMaxima god class.">MaximaResponseReader</a></code> and <code><a class="el" href="classMaximaCommandMenus.html" title="The menu-command handlers extracted from the wxMaxima god class.">MaximaCommandMenus</a></code> reach these members as <code>m_session.&lt;member&gt;</code>, the frame as <code>m_session-&gt;&lt;member&gt;</code>.</p>
 <table class="markdownTable">
@@ -181,7 +181,7 @@ Maxima process and connection (&lt;tt&gt;MaximaProcessManager&lt;/tt&gt;)</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>m_processManager</code> (29)   </td><td class="markdownTableBodyNone">the helper object itself (step 4, see "Helpers" below)   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md95"></a>
+<h2><a class="anchor" id="autotoc_md86"></a>
 Evaluation (&lt;tt&gt;MaximaEvaluator&lt;/tt&gt;)</h2>
 <p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, second cluster; <code>m_fastResponseTimer</code> and <code>m_evaluator</code> itself followed in step 4). <code><a class="el" href="classMaximaOutputAppender.html">MaximaOutputAppender</a></code> now gets the session as well.</p>
 <table class="markdownTable">
@@ -202,7 +202,7 @@ Evaluation (&lt;tt&gt;MaximaEvaluator&lt;/tt&gt;)</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>m_evaluator</code> (40)   </td><td class="markdownTableBodyNone">the helper object itself (step 4)   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md96"></a>
+<h2><a class="anchor" id="autotoc_md87"></a>
 What Maxima told us (&lt;tt&gt;MaximaResponseReader&lt;/tt&gt;, &lt;tt&gt;MaximaOutputAppender&lt;/tt&gt;)</h2>
 <p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, third cluster; <code>m_parser</code>, <code>m_ipc</code> and the helper objects followed in step 4).</p>
 <table class="markdownTable">
@@ -219,7 +219,7 @@ What Maxima told us (&lt;tt&gt;MaximaResponseReader&lt;/tt&gt;, &lt;tt&gt;Maxima
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>m_responseReader</code> (23), <code>m_outputAppender</code> (38)   </td><td class="markdownTableBodyNone">the helper objects themselves (step 4)   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md97"></a>
+<h2><a class="anchor" id="autotoc_md88"></a>
 Gnuplot helpers</h2>
 <p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> together with the cluster above; their event ids followed in step 4.</p>
 <table class="markdownTable">
@@ -228,7 +228,7 @@ Gnuplot helpers</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>m_gnuplotProcess</code>, <code>m_gnuplotTerminalQueryProcess</code>, <code>m_gnuplotPopoutCheckProcess</code>, <code>m_gnuplotPopoutCheckFile</code>, <code>m_gnuplotProcessId</code>, <code>m_gnuplotQueryTerminalsId</code>, <code>m_gnuplotPopoutCheckId</code>   </td><td class="markdownTableBodyNone">plots popped out of this worksheet, and the terminal probe of its gnuplot   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md98"></a>
+<h2><a class="anchor" id="autotoc_md89"></a>
 File and autosave (&lt;tt&gt;MaximaFileIO&lt;/tt&gt;)</h2>
 <p><b>Moved into <code><a class="el" href="classWorksheetSession.html" title="Everything a window holds once per worksheet.">WorksheetSession</a></code></b> (step 3, last cluster; <code>m_autoSaveTimer</code> followed in step 4), except <code>m_fileIO</code> itself, which stays with the window (see "Helpers" below). With this, step 3 is done: what was left per worksheet on the frame were the event ids and the helper objects, both moved in step 4.</p>
 <table class="markdownTable">
@@ -241,10 +241,10 @@ File and autosave (&lt;tt&gt;MaximaFileIO&lt;/tt&gt;)</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>m_fileIO</code> (23)   </td><td class="markdownTableBodyNone">the helper object itself   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md99"></a>
+<h1><a class="anchor" id="autotoc_md90"></a>
 Removed while making this list</h1>
 <p>Declared and never used: <code>m_blankStatementRegEx</code> (not even defined), <code>m_dataFromMaximaIs</code>, <code>m_uncompletedChars</code>, <code>m_demoSubs</code>, <code>m_isActive</code>.</p>
-<h1><a class="anchor" id="autotoc_md100"></a>
+<h1><a class="anchor" id="autotoc_md91"></a>
 Things to settle along the way</h1>
 <ul>
 <li><b>Settled in step 4: the timers.</b> They were <code>wxTimer</code>s owned by the frame, told apart by ids that are only unique per frame. Now the session holds them without an owner, so each sends <code>wxEVT_TIMER</code> to itself, and <a class="el" href="classwxMaxima.html">wxMaxima</a>'s constructor binds a handler to each timer object (<code>OnMaximaStdoutPoll()</code>, <code>OnMaximaConnectWatchdog()</code>, <code>OnAutoSaveTimer()</code>). The worksheet's keyboard-inactivity timer is bound the same way. The handlers still reach the session through <code>m_session</code>; once a window holds several sessions, the lambda binding a session's timers is the place that names the session.</li>
@@ -263,7 +263,7 @@ Things to settle along the way</h1>
 <li><b>Dragging a tab between windows</b> is a real drag and drop (<code>wxMaxima::DragTabOut()</code>), started once the tab leaves its window: wxAuiNotebook can't move a tab out of its window, and on Wayland no window knows where it or another window is on screen. The tab travels as <code><a class="el" href="TabDragPayload_8h.html#a35124cd5e1e8ec39ba2598dc7dbc9a5c" title="What a dragged tab carries: &quot;wxmaxima-tab &lt;process id&gt; &lt;session&gt;&quot;.">wxm::TabDragPayload()</a></code> (process id and the session's address); the window it lands on (<code>MyDropTarget</code>, also set on the notebook) looks the address up among the tabs of <code><a class="el" href="classwxMaximaFrame.html#ac571b196cf39ca4e74b1d5b5faf6c406" title="Every main window of this process, for the tab bars (GH #2883)">wxMaximaFrame::m_frames</a></code> and never dereferences it otherwise, then moves the session with <code>wxMaxima::TakeTabFrom()</code>, closing a source window it left empty. <a class="el" href="classA.html">A</a> drop nowhere gives the tab a window of its own; wxGTK reports that as wxDragCancel like an Escape, so Escape is told apart by the key still being down. While more than one window exists every window shows its tab bar, even for one worksheet (<code>UpdateTabBarVisibility()</code>).</li>
 <li><b>Tabs, first version.</b> The window owns one <code>SessionTab</code> per worksheet (<code><a class="el" href="classwxMaximaFrame.html#a52dad0259a6340d9654655c1c1064237" title="The state that belongs to each worksheet, not to the window (GH #2883)">wxMaximaFrame::m_tabs</a></code>): the session and a <code><a class="el" href="classSessionWindowProxy.html" title="What one tab&#39;s session sees of the window.">SessionWindowProxy</a></code>, the <code><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a></code> that session talks to. The worksheets are the pages of a <code>wxAuiNotebook</code>, the centre pane, whose tab bar is hidden while there is only one. Two pointers say which session is meant:<ul>
 <li><code>m_frontSession</code>, the tab the user looks at. Menus, the toolbar and the sidebars act on it (<code>CurrentWorksheet()</code>, <code>CurrentConfiguration()</code>, <code>CurrentManualTarget()</code>).</li>
-<li><code>m_session</code>, the session <em>acting now</em>, which is what <code>Session()</code>, <code>GetWorksheet()</code> and <code>GetConfiguration()</code> return. Outside a <code><a class="el" href="classwxMaximaFrame_1_1SessionScope.html" title="Makes another session act for as long as it exists (GH #2883)">wxMaximaFrame::SessionScope</a></code> it is the front one. Everything a session reaches the window through opens a scope first: its proxy forwards each call inside one, and its timer handlers (<code>wxMaxima::InitSession()</code>) do too. So when a background tab's <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> connects, <code>ConfigChanged()</code> configures that <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, not the front tab's. The proxy does not forward what only shows the front tab's state (status bar, Variables sidebar, XML inspector, menu check marks); it remembers enough to replay it in <code>ShowInFront()</code> when its tab comes to the front. The command history stays shared by the window's tabs, and so do the toolbar and the find pane, which each worksheet only points to. <a class="el" href="classA.html">A</a> tab's worksheet is laid out only while it is in front: <code>OnIdle()</code> lays out <code>GetWorksheet()</code>. The exports <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can ask for lay their copy out themselves, so they work from a background tab. Opening several files (command line, not batch) makes one window with a tab each (<code><a class="el" href="classwxMaxima.html#a9f066b645508a133308d0af8bef617e8" title="Opens several files, a tab each, the last one in front.">wxMaxima::OpenFilesInTabs()</a></code>). Only the last, the one in front, starts its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>; the others have <code>WorksheetSession::m_startMaximaOnFirstEvaluation</code> set, which makes <code>StartMaxima()</code> do nothing until <code>TriggerEvaluation()</code> finds something to evaluate. Each session remembers the directory its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was started in (<code>m_maximaInitialFolder</code>), as <code>MAXIMA_INITIAL_FOLDER</code> in the environment is rewritten by every tab's start. Worksheets used to send their events to <code>GetParent()</code>, the frame; they now use <code>wxGetTopLevelParent()</code>, as their parent is the notebook. <a class="el" href="classA.html">A</a> tab is only ever closed by <code><a class="el" href="classwxMaxima.html#aa7cb6d8286ace2060cd69fd95ccba71c" title="Closes a tab, asking whether to save it first. Closing the last one closes the window.">wxMaxima::CloseTab()</a></code>, which asks whether to save, stops the session's processes and only then removes the page. The notebook's close button and middle click would delete the worksheet under the session still using it (they did, until 2026-12-30), so <code><a class="el" href="TabCloseRequest_8h.html#aac5987707f8c9e9db7f744c4cac99b6d" title="Hands closing a tab from the tab bar to closePage.">wxm::RouteTabCloseRequests()</a></code> vetoes them and calls <code>CloseTab()</code>.</li>
+<li><code>m_session</code>, the session <em>acting now</em>, which is what <code>Session()</code>, <code>GetWorksheet()</code> and <code>GetConfiguration()</code> return. Outside a <code><a class="el" href="classwxMaximaFrame_1_1SessionScope.html" title="Makes another session act for as long as it exists (GH #2883)">wxMaximaFrame::SessionScope</a></code> it is the front one. Everything a session reaches the window through opens a scope first: its proxy forwards each call inside one, and its timer handlers (<code>wxMaxima::InitSession()</code>) do too. So when a background tab's <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> connects, <code>ConfigChanged()</code> configures that <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, not the front tab's. The proxy does not forward what only shows the front tab's state (status bar, Variables sidebar, XML inspector, menu check marks); it remembers enough to replay it in <code>ShowInFront()</code> when its tab comes to the front. The command history stays shared by the window's tabs, and so do the toolbar and the find pane, which each worksheet only points to. The floating find dialog is the window's too (<code><a class="el" href="classwxMaximaFrame.html#a35e34d1e8d22b4ccb9aa0e9dcb729129" title="The floating Find and Replace dialog, if open.">wxMaximaFrame::m_findDialog</a></code>): each worksheet points to that pointer (<code><a class="el" href="classWorksheet.html#ac4fd218d3cb09074f3881a678156c0c0" title="Where the window this worksheet is shown in keeps its floating find-and-replace dialog.">Worksheet::m_windowFindDialog</a></code>), which the dialog clears in its <code>Destroy()</code>. Until 2026-12-30 each worksheet had a dialog of its own, which outlived a closed tab's worksheet and then wrote to it, and with another tab in front "Replace" used a find pane that wasn't there. <a class="el" href="classA.html">A</a> tab's worksheet is laid out only while it is in front: <code>OnIdle()</code> lays out <code>GetWorksheet()</code>. The exports <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can ask for lay their copy out themselves, so they work from a background tab. Opening several files (command line, not batch) makes one window with a tab each (<code><a class="el" href="classwxMaxima.html#a9f066b645508a133308d0af8bef617e8" title="Opens several files, a tab each, the last one in front.">wxMaxima::OpenFilesInTabs()</a></code>). Only the last, the one in front, starts its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>; the others have <code>WorksheetSession::m_startMaximaOnFirstEvaluation</code> set, which makes <code>StartMaxima()</code> do nothing until <code>TriggerEvaluation()</code> finds something to evaluate. Each session remembers the directory its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was started in (<code>m_maximaInitialFolder</code>), as <code>MAXIMA_INITIAL_FOLDER</code> in the environment is rewritten by every tab's start. Worksheets used to send their events to <code>GetParent()</code>, the frame; they now use <code>wxGetTopLevelParent()</code>, as their parent is the notebook. <a class="el" href="classA.html">A</a> tab is only ever closed by <code><a class="el" href="classwxMaxima.html#aa7cb6d8286ace2060cd69fd95ccba71c" title="Closes a tab, asking whether to save it first. Closing the last one closes the window.">wxMaxima::CloseTab()</a></code>, which asks whether to save, stops the session's processes and only then removes the page. The notebook's close button and middle click would delete the worksheet under the session still using it (they did, until 2026-12-30), so <code><a class="el" href="TabCloseRequest_8h.html#aac5987707f8c9e9db7f744c4cac99b6d" title="Hands closing a tab from the tab bar to closePage.">wxm::RouteTabCloseRequests()</a></code> vetoes them and calls <code>CloseTab()</code>.</li>
 </ul>
 </li>
 <li><code><a class="el" href="classHistory.html" title="This class generates a pane containing the last commands that were issued.">History</a></code> collects the commands typed into the window. With tabs it could stay shared or follow the worksheet.</li>

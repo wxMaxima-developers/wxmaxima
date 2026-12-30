@@ -709,6 +709,9 @@ wxAuiManager&#160;</td><td class="memItemRight" valign="bottom"><b>m_manager</b>
 wxAuiNotebook *&#160;</td><td class="memItemRight" valign="bottom"><b>m_notebook</b> = nullptr</td></tr>
 <tr class="memdesc:a795abcd8a56f6838bde403726fbf2b1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The notebook holding the worksheets, one per tab. <br /></td></tr>
 <tr class="separator:a795abcd8a56f6838bde403726fbf2b1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a35e34d1e8d22b4ccb9aa0e9dcb729129"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a35e34d1e8d22b4ccb9aa0e9dcb729129">m_findDialog</a> = nullptr</td></tr>
+<tr class="memdesc:a35e34d1e8d22b4ccb9aa0e9dcb729129"><td class="mdescLeft">&#160;</td><td class="mdescRight">The floating Find and Replace dialog, if open.  <br /></td></tr>
+<tr class="separator:a35e34d1e8d22b4ccb9aa0e9dcb729129"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aff995c9a6bfe58ebea07be0b12b1d8d6"><td class="memItemLeft" align="right" valign="top"><a id="aff995c9a6bfe58ebea07be0b12b1d8d6" name="aff995c9a6bfe58ebea07be0b12b1d8d6"></a>
 std::map&lt; int, wxBitmap &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_tabStatusIcons</b></td></tr>
 <tr class="memdesc:aff995c9a6bfe58ebea07be0b12b1d8d6"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classwxMaximaFrame.html#a95b82a8e77f77b3a9611c715ebefa522" title="Marks a session&#39;s tab with its Maxima&#39;s status icon, or unmarks it.">SetTabStatus()</a>'s icons, shrunk to the tab's text height, by status. <br /></td></tr>
@@ -2627,6 +2630,31 @@ Static Protected Attributes</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Field Documentation</h2>
+<a id="a35e34d1e8d22b4ccb9aa0e9dcb729129" name="a35e34d1e8d22b4ccb9aa0e9dcb729129"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35e34d1e8d22b4ccb9aa0e9dcb729129">&#9670;&#160;</a></span>m_findDialog</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classFindReplaceDialog.html">FindReplaceDialog</a>* wxMaximaFrame::m_findDialog = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The floating Find and Replace dialog, if open. </p>
+<p>One for the whole window: it acts on the worksheet in front, whichever tab that is. Every worksheet of the window points to this pointer (<a class="el" href="classWorksheet.html#ac4fd218d3cb09074f3881a678156c0c0" title="Where the window this worksheet is shown in keeps its floating find-and-replace dialog.">Worksheet::m_windowFindDialog</a>), which the dialog clears when it goes away. It uses wxMaxima::m_findData, so ~wxMaxima() deletes it. </p>
+
+</div>
+</div>
 <a id="ac571b196cf39ca4e74b1d5b5faf6c406" name="ac571b196cf39ca4e74b1d5b5faf6c406"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac571b196cf39ca4e74b1d5b5faf6c406">&#9670;&#160;</a></span>m_frames</h2>
 
