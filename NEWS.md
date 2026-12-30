@@ -148,6 +148,9 @@
 - The list of Maxima's demos, which the context menu uses to offer showing one,
   could be emptied just after it had been read: the thread reading the
   built-in commands at the same time emptied every list when it started.
+- A change to a cell that held one character or none couldn't be undone once
+  the cursor had left the cell: Ctrl+Z undid something older instead. Only a
+  cell just made by typing its first character still skips that step.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.

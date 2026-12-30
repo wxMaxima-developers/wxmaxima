@@ -362,6 +362,51 @@ SCENARIO("Changing a cell's text is undoable") {
   }
 }
 
+SCENARIO("Changing a cell that held one character or none is undoable") {
+  // Changes of such cells were never recorded, so Ctrl+Z skipped them and
+  // undid something older instead. That was meant for a cell just made by
+  // typing its first character only.
+  GIVEN("a cell holding one character") {
+    BuildTree({wxS("x")});
+    GroupCell *cell = NthCell(0);
+    g_ws->SetActiveCell(cell->GetEditable());
+    g_ws->TreeUndo_CellEntered();
+    cell->GetEditable()->SetValue(wxS("x^2+1;"));
+    g_ws->TreeUndo_CellLeft();
+    g_ws->SetActiveCell(nullptr);
+    THEN("undo brings the character back") {
+      REQUIRE(g_ws->TreeUndo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("x")});
+    }
+  }
+  GIVEN("an empty cell") {
+    BuildTree({wxS("a:1$"), wxString()});
+    GroupCell *cell = NthCell(1);
+    g_ws->SetActiveCell(cell->GetEditable());
+    g_ws->TreeUndo_CellEntered();
+    cell->GetEditable()->SetValue(wxS("b:2$"));
+    g_ws->TreeUndo_CellLeft();
+    g_ws->SetActiveCell(nullptr);
+    THEN("undo empties it again") {
+      REQUIRE(g_ws->TreeUndo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("a:1$"), wxString()});
+    }
+  }
+  GIVEN("a cell just made by typing its first character") {
+    BuildTree({wxS("a:1$")});
+    GroupCell *cell = AppendCell(GC_TYPE_CODE, wxS("x"));
+    g_ws->SetActiveCell(cell->GetEditable());
+    g_ws->TreeUndo_CellEntered();
+    cell->GetEditable()->SetValue(wxS("x^2+1;"));
+    g_ws->TreeUndo_CellLeft();
+    g_ws->SetActiveCell(nullptr);
+    THEN("one undo removes it") {
+      REQUIRE(g_ws->TreeUndo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("a:1$")});
+    }
+  }
+}
+
 SCENARIO("Converting a cell's type via SetCellStyle rebuilds it and is undoable") {
   GIVEN("a one-cell worksheet holding a code cell") {
     BuildTree({wxS("f(x):=x^2$")});
