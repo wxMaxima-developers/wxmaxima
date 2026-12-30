@@ -61,6 +61,11 @@
   numerator or denominator missing its parentheses: (a+b)/c came out as
   a+b/c. The same mistake made the description of such output that a PDF
   export gives screen readers wrong.
+- In output that is broken into lines, a drag that started in a fraction's
+  numerator, or at a parenthesis, ended where the numerator or the
+  parenthesis did; now it selects what it crosses. A fraction selected as a
+  whole there was not highlighted, and copying it as .wxm code or for
+  Octave/Matlab or FriCAS left it out.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

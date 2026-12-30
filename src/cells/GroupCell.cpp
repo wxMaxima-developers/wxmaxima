@@ -2303,9 +2303,16 @@ Cell::Range GroupCell::GetCellsInOutputRect(const wxRect &rect,
   // If selection is on multiple lines, we need to correct it
   if (r.first->GetCurrentY() != r.last->GetCurrentY()) {
     const Cell *const tmp = r.last;
+    // Both walks go on after the end of the list they start in: that list may
+    // be a piece of a cell that is broken into lines, and what is drawn after
+    // the piece only the draw list of the whole output knows. A broken cell
+    // itself is drawn as nothing, so neither end of a selection is put there.
+    Cell *const output = m_output.get();
 
     // Find the first cell in selection
-    for (Cell &curr : OnDrawList(r.first)) {
+    for (Cell &curr : OnDrawList(output, r.first)) {
+      if (curr.IsBrokenIntoLines())
+        continue;
       r.first = &curr;
       if (&curr == tmp || (curr.GetCurrentX() + curr.GetWidth() >= start.x &&
                            curr.GetCurrentY() + curr.GetDrop() >= start.y))
@@ -2314,8 +2321,13 @@ Cell::Range GroupCell::GetCellsInOutputRect(const wxRect &rect,
 
     // Find the last cell in selection
     r.last = r.first;
-    for (Cell &curr : OnDrawList(r.first->GetNext())) {
-      if (curr.GetCurrentX() <= end.x &&
+    bool atFirst = true;
+    for (Cell &curr : OnDrawList(output, r.first)) {
+      if (atFirst) {
+        atFirst = false;
+        continue;
+      }
+      if (!curr.IsBrokenIntoLines() && curr.GetCurrentX() <= end.x &&
           curr.GetCurrentY() - curr.GetCenterList() <= end.y)
         r.last = &curr;
       if (&curr == tmp)

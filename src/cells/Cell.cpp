@@ -308,6 +308,30 @@ GroupCell *Cell::GetGroup() const {
   return group;
 }
 
+const Cell *Cell::GetDrawListRoot() const {
+  if (m_type == MC_TYPE_GROUP)
+    return this;
+  // Not GetGroup(): a cell made outside of a worksheet has no group, which
+  // GetGroup() asserts on.
+  const GroupCell *const group = m_group;
+  if ((group == nullptr) || (group->GetLabel() == nullptr))
+    return this;
+  return group->GetLabel();
+}
+
+const Cell *Cell::GetLastDrawnPart() const {
+  const Cell *cell = this;
+  while (cell->IsBrokenIntoLines()) {
+    const Cell *lastPiece = nullptr;
+    for (size_t i = cell->GetBrokenCellCount(); (i > 0) && !lastPiece; --i)
+      lastPiece = cell->GetBrokenCell(i - 1);
+    if (!lastPiece)
+      break;
+    cell = lastPiece->last();
+  }
+  return cell;
+}
+
 wxCoord Cell::GetHeight() const {
   if (NeedsRecalculation()) {
     // if (!m_fontSize.IsValid())

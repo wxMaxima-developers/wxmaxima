@@ -126,7 +126,9 @@ OutputTextRange(Cell *output, wxPoint down, wxPoint up) {
 
 wxString TextRangeToString(const DocumentCellPointers::TextRange &range) {
   wxString text;
-  for (const Cell &cell : OnDrawList(range.first)) {
+  // The range may start in a piece of a cell that is broken into lines (a
+  // string in a long list) and end after that cell.
+  for (const Cell &cell : OnDrawListFrom(range.first)) {
     const auto *textCell = dynamic_cast<const TextCell *>(&cell);
     if ((&cell != range.first) && cell.BreakLineHere() &&
         !cell.IsTextContinuation())

@@ -27,8 +27,9 @@
   does. Besides selecting characters, the tests pin how this gets along with
   the other kinds of selection: a drag that leaves the text selects whole
   cells, coming back selects characters again, and any other change of the
-  selection forgets the characters. The output is parsed from the XML Maxima
-  sends, so no Maxima is needed.
+  selection forgets the characters. A drag over maths that is broken into
+  lines selects the cells it crosses, in the order they are shown. The output
+  is parsed from the XML Maxima sends, so no Maxima is needed.
 */
 
 #include <wx/app.h>
@@ -39,6 +40,7 @@
 
 #include "Configuration.h"
 #include "MathParser.h"
+#include "cells/FracCell.h"
 #include "cells/GroupCell.h"
 #include "cells/TextCell.h"
 #include "worksheet/OutputTextSelection.h"
@@ -287,6 +289,108 @@ SCENARIO("Selecting characters and selecting cells don't get in each other's way
     }
   }
   g_ws->DestroyTree();
+}
+
+// x+(a1+a2+...+a16)/c+d. Narrow enough, the worksheet shows the fraction in
+// its linear form and breaks that into lines: the fraction is then drawn as
+// its pieces -- the numerator in parentheses, "/" and the denominator -- and
+// so are the parentheses. A piece knows nothing of what is drawn after it.
+static wxString OutputWithLongFraction() {
+  wxString numerator;
+  for (int i = 1; i <= 16; ++i) {
+    if (i > 1)
+      numerator += wxS("<mo>+</mo>");
+    numerator += wxString::Format(wxS("<mi>a%i</mi>"), i);
+  }
+  return wxS("<mi>x</mi><mo>+</mo><f><r>") + numerator +
+    wxS("</r><r><mi>c</mi></r></f><mo>+</mo><mi>d</mi>");
+}
+
+static wxString NumeratorTerms(int from) {
+  wxString terms;
+  for (int i = from; i <= 16; ++i) {
+    if (i > from)
+      terms += wxS("+");
+    terms += wxString::Format(wxS("a%i"), i);
+  }
+  return terms;
+}
+
+// The cell the output shows with this text
+static Cell *DrawnCell(GroupCell *group, const wxString &text) {
+  for (Cell &cell : OnDrawList(group->GetLabel()))
+    if (!cell.IsBrokenIntoLines() && (cell.ToString() == text))
+      return &cell;
+  return nullptr;
+}
+
+// The selection's text, without the line breaks the window happens to put in
+static wxString SelectionInOneLine() {
+  wxString text = g_ws->GetString();
+  text.Replace(wxS("\n"), wxEmptyString);
+  return text;
+}
+
+static wxPoint Middle(const Cell *cell) {
+  const wxRect rect = cell->GetRect();
+  return {rect.GetLeft() + rect.GetWidth() / 2,
+          rect.GetTop() + rect.GetHeight() / 2};
+}
+
+SCENARIO("A drag over output that is broken into lines selects what it crosses") {
+  g_cfg->SetCanvasSize(wxSize(250, 1000));
+  GroupCell *group = ShowOutput(OutputWithLongFraction());
+  FracCell *fraction = nullptr;
+  Cell *open = nullptr;
+  for (Cell &cell : OnDrawList(group->GetLabel())) {
+    if (!fraction)
+      fraction = dynamic_cast<FracCell *>(&cell);
+    else if (!open && !cell.IsBrokenIntoLines())
+      open = &cell;
+  }
+  REQUIRE(fraction != nullptr);
+  REQUIRE(fraction->IsBrokenIntoLines());
+  // The first cell drawn for the fraction is the "(" of its numerator
+  REQUIRE(open != nullptr);
+  REQUIRE(open->ToString() == wxS("("));
+  Cell *a9 = DrawnCell(group, wxS("a9"));
+  Cell *d = DrawnCell(group, wxS("d"));
+  REQUIRE(a9 != nullptr);
+  REQUIRE(d != nullptr);
+  REQUIRE(open->GetCurrentY() < a9->GetCurrentY());
+  REQUIRE(a9->GetCurrentY() < d->GetCurrentY());
+
+  WHEN("a drag goes from the numerator's opening parenthesis to the d") {
+    g_ws->SelectOutputRect(group, Middle(open), Middle(d));
+    THEN("it selects everything in between") {
+      CHECK(Pointers().GetSelectionStart() == open);
+      CHECK(Pointers().GetSelectionEnd() == d);
+      CHECK(SelectionInOneLine() == wxS("(") + NumeratorTerms(1) + wxS(")/c+d"));
+    }
+  }
+  WHEN("a drag goes from inside the numerator to the d") {
+    g_ws->SelectOutputRect(group, Middle(a9), Middle(d));
+    THEN("it doesn't end where the numerator ends") {
+      CHECK(Pointers().GetSelectionStart() == a9);
+      CHECK(Pointers().GetSelectionEnd() == d);
+      CHECK(SelectionInOneLine() == NumeratorTerms(9) + wxS(")/c+d"));
+    }
+  }
+  WHEN("a drag goes backwards, from the d into the numerator") {
+    g_ws->SelectOutputRect(group, Middle(d), Middle(a9));
+    THEN("it selects the same") {
+      CHECK(Pointers().GetSelectionStart() == a9);
+      CHECK(Pointers().GetSelectionEnd() == d);
+    }
+  }
+  WHEN("the fraction is selected as a whole, as the keyboard does") {
+    g_ws->SetSelection(fraction);
+    THEN("the selection reads as the fraction is shown") {
+      CHECK(SelectionInOneLine() == wxS("(") + NumeratorTerms(1) + wxS(")/c"));
+    }
+  }
+  g_ws->DestroyTree();
+  g_cfg->SetCanvasSize(wxSize(1000, 1000));
 }
 
 class TestApp : public wxApp {

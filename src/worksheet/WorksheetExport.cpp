@@ -834,38 +834,6 @@ wxString WorksheetExport::RTFEnd() {
   return wxS("}\n}");
 }
 
-namespace {
-/*! The list whose draw list a selection that starts at \p start is part of
-
-  That is the output of \p start's group, unless \p start is a whole cell of
-  the worksheet, or isn't part of the output: then it is \p start itself.
-*/
-const Cell *DrawListRoot(const Cell *start) {
-  if (start->GetType() == MC_TYPE_GROUP)
-    return start;
-  const GroupCell *group = start->GetGroup();
-  if ((group == nullptr) || (group->GetLabel() == nullptr))
-    return start;
-  return group->GetLabel();
-}
-
-/*! The last cell the draw list visits for \p cell
-
-  That is \p cell itself, unless it is broken into lines: its pieces are drawn
-  after it, and the last of them may be broken into lines, too.
-*/
-const Cell *LastDrawnPart(const Cell *cell) {
-  while (cell && cell->IsBrokenIntoLines()) {
-    const Cell *lastPiece = nullptr;
-    for (size_t i = cell->GetBrokenCellCount(); (i > 0) && !lastPiece; --i)
-      lastPiece = cell->GetBrokenCell(i - 1);
-    if (!lastPiece)
-      break;
-    cell = lastPiece->last();
-  }
-  return cell;
-}
-} // namespace
 
 std::unique_ptr<Cell> WorksheetExport::CopySelection(Cell *start, Cell *end,
                                                      bool asData) {
@@ -885,9 +853,9 @@ std::unique_ptr<Cell> WorksheetExport::CopySelection(Cell *start, Cell *end,
     // reason a selection that ends with such a cell ends with its last
     // piece. And one that starts at a piece goes on after the cell the piece
     // belongs to, which OnDrawList(start) wouldn't know.
-    const Cell *const last = end ? LastDrawnPart(end) : nullptr;
+    const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
     bool breakPending = false;
-    for (const Cell &tmp : OnDrawList(DrawListRoot(start), start)) {
+    for (const Cell &tmp : OnDrawListFrom(start)) {
       if (tmp.IsBrokenIntoLines())
         breakPending = breakPending || tmp.HasHardLineBreak();
       else if (auto cell = tmp.Copy(tmp.GetGroup())) {
@@ -1072,11 +1040,12 @@ wxString WorksheetExport::CellsToMatlab(const Cell *start, const Cell *end) {
   bool firstcell = true;
   // The draw list, as in Worksheet::GetString(): a cell that is broken into
   // lines is copied as the cells it is shown as.
-  for (const Cell &tmp : OnDrawList(start)) {
+  const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+  for (const Cell &tmp : OnDrawListFrom(start)) {
     if (tmp.HasHardLineBreak() && !firstcell)
       result += wxS("\n");
     result += tmp.ToMatlab();
-    if (&tmp == end)
+    if (&tmp == last)
       break;
     firstcell = false;
   }
@@ -1119,7 +1088,8 @@ wxString OutputToFriCAS(const Cell *start, const Cell *end) {
     message = false;
   };
   bool firstCell = true;
-  for (const Cell &tmp : OnDrawList(start)) {
+  const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+  for (const Cell &tmp : OnDrawListFrom(start)) {
     if (tmp.HasHardLineBreak() && !firstCell)
       flush();
     firstCell = false;
@@ -1136,7 +1106,7 @@ wxString OutputToFriCAS(const Cell *start, const Cell *end) {
       message = true;
     if (!isLabel && !isPicture)
       line += tmp.ToString();
-    if (&tmp == end)
+    if (&tmp == last)
       break;
   }
   flush();

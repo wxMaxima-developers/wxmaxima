@@ -1062,6 +1062,24 @@ public:
   //! Retrieve a piece of this cell's broken (linear/1D) display; see GetBrokenCellCount().
   virtual Cell *GetBrokenCell(size_t index) const { return GetInnerCell(index); }
 
+  /*! The first cell of the list whose draw list this cell is drawn in
+
+    That is the first cell of its group's output, which is where a walk that
+    reaches every cell drawn after this one has to start: a cell in a piece of
+    a cell that is broken into lines can't tell what is drawn after that
+    piece. A whole cell of the worksheet, a cell not in an output and one that
+    belongs to no group are their own root. See OnDrawListFrom().
+  */
+  const Cell *GetDrawListRoot() const;
+
+  /*! The last cell the draw list visits for this cell
+
+    That is this cell, unless it is broken into lines: then its pieces are
+    drawn after it, and the last of them may be broken into lines, too. A walk
+    that is to end with this cell ends with this one.
+  */
+  const Cell *GetLastDrawnPart() const;
+
   /*! Determine if this cell contains text that isn't code
 
     \return true, if this is a text cell, a title cell, a section, a subsection or a sub(n)section cell.
@@ -1588,6 +1606,23 @@ inline auto OnDrawList(C *cell)       { return CellDrawListAdapter<C>(cell); }
 template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, bool>::type = true>
 inline auto OnDrawList(const C *root, const C *from)
 { return CellDrawListFromAdapter<const C>(root, from); }
+template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, bool>::type = true>
+inline auto OnDrawList(C *root, C *from)
+{ return CellDrawListFromAdapter<C>(root, from); }
+
+/*! An iterable over the draw list \p from is drawn in, starting at \p from
+
+  What a walk from the first cell of a selection to its last one needs: the
+  selection may start in a piece of a cell that is broken into lines, and
+  end after it. Such a walk ends with the GetLastDrawnPart() of the last cell.
+*/
+inline auto OnDrawListFrom(const Cell *from)
+{ return OnDrawList(from ? from->GetDrawListRoot() : nullptr, from); }
+inline auto OnDrawListFrom(Cell *from)
+{
+  return OnDrawList(from ? const_cast<Cell *>(from->GetDrawListRoot()) : nullptr,
+                    from);
+}
 
 //! Returns an iterable that goes over the inner cells of this cell.
 template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, bool>::type>

@@ -1015,7 +1015,7 @@ void Worksheet::DrawGroupCell(wxDC &dc, wxDC &adc, GroupCell &cell)
       auto *blockMatrix = GetDocumentCellPointers().GetSelectionStart().CastAs<MatrCell *>();
       if (const auto text = GetDocumentCellPointers().GetSelectedText()) {
         // Only some characters of a run of text cells are selected (GH #825)
-        for (Cell &c : OnDrawList(text->first)) {
+        for (Cell &c : OnDrawListFrom(text->first)) {
           if (auto *textCell = dynamic_cast<TextCell *>(&c)) {
             const std::size_t from = (&c == text->first) ? text->from : 0;
             const std::size_t to = (&c == text->last) ? text->to :
@@ -1033,11 +1033,15 @@ void Worksheet::DrawGroupCell(wxDC &dc, wxDC &adc, GroupCell &cell)
         if (!rect.IsEmpty())
           dc.DrawRectangle(rect);
       } else {
-        for (Cell &c : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
+        // A cell that is broken into lines is drawn as its pieces, which the
+        // draw list visits after it, so they are what is highlighted.
+        const Cell *const last =
+          GetDocumentCellPointers().GetSelectionEnd()->GetLastDrawnPart();
+        for (Cell &c : OnDrawListFrom(GetDocumentCellPointers().GetSelectionStart().get())) {
           if (!c.IsBrokenIntoLines() && !c.IsHidden() &&
               &c != GetActiveCell())
             c.DrawBoundingBox(dc, false);
-          if (&c == GetDocumentCellPointers().GetSelectionEnd())
+          if (&c == last)
             break;
         }
       }
@@ -1538,12 +1542,14 @@ void Worksheet::OnMouseRightDown(wxMouseEvent &event) {
     }
     // SELECTION OF OUTPUT
     else {
-      for (const Cell &cell : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
+      const Cell *const end = GetDocumentCellPointers().GetSelectionEnd();
+      const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+      for (const Cell &cell : OnDrawListFrom(GetDocumentCellPointers().GetSelectionStart().get())) {
         auto rect = cell.GetRect();
         if (rect.Contains(downx, downy))
           clickInSelection = true;
 
-        if (&cell == GetDocumentCellPointers().GetSelectionEnd())
+        if (&cell == last)
           break;
       }
     }
@@ -2641,11 +2647,16 @@ wxString Worksheet::GetString(bool lb) const {
     return block->ToString();
 
   wxString s;
-  for (const Cell &cell : OnDrawList(GetDocumentCellPointers().GetSelectionStart().get())) {
+  // In the order the cells are shown: a cell that is broken into lines reads
+  // as its pieces, which follow it in the draw list (its own ToString() is
+  // empty then).
+  const Cell *const end = GetDocumentCellPointers().GetSelectionEnd();
+  const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+  for (const Cell &cell : OnDrawListFrom(GetDocumentCellPointers().GetSelectionStart().get())) {
     if (lb && cell.BreakLineHere() && !cell.IsTextContinuation() && !s.empty())
       s += wxS('\n');
     s += cell.ToString();
-    if (&cell == GetDocumentCellPointers().GetSelectionEnd())
+    if (&cell == last)
       break;
   }
   return s;

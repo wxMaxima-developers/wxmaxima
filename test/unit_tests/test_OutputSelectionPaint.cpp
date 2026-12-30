@@ -42,6 +42,7 @@
 #include "Configuration.h"
 #include "MathParser.h"
 #include "cells/EditorCell.h"
+#include "cells/FracCell.h"
 #include "cells/GroupCell.h"
 #include "cells/TextCell.h"
 #include "worksheet/Worksheet.h"
@@ -396,6 +397,38 @@ SCENARIO("A selected maths output cell is highlighted") {
     g_ws->SetSelection(cell);
     THEN("it is drawn on the selection colour") {
       CHECK(SelectionColouredShare(PaintedWorksheet(), cell->GetRect()) > 0.3);
+    }
+  }
+  g_ws->ClearDocument();
+}
+
+// The keyboard selects a fraction as a whole. Too wide for the window, the
+// fraction is shown in its linear form, broken into lines: it draws nothing
+// itself then, its pieces after it in the draw list do. They are what is
+// highlighted.
+SCENARIO("A selected fraction that is broken into lines is highlighted") {
+  wxString numerator;
+  for (int i = 1; i <= 60; ++i) {
+    if (i > 1)
+      numerator += wxS("<mo>+</mo>");
+    numerator += wxString::Format(wxS("<mi>a%i</mi>"), i);
+  }
+  GroupCell *group = ShowOutput(wxS("<mi>x</mi><mo>+</mo><f><r>") + numerator +
+                                wxS("</r><r><mi>xyzzy</mi></r></f>"));
+  FracCell *fraction = nullptr;
+  for (Cell &cell : OnDrawList(group->GetLabel()))
+    if (!fraction)
+      fraction = dynamic_cast<FracCell *>(&cell);
+  REQUIRE(fraction != nullptr);
+  REQUIRE(fraction->IsBrokenIntoLines());
+  // The denominator is the last piece
+  Cell *denominator = fraction->GetBrokenCell(2);
+  REQUIRE(denominator != nullptr);
+  REQUIRE(denominator->ToString() == wxS("xyzzy"));
+  WHEN("the fraction is selected") {
+    g_ws->SetSelection(fraction);
+    THEN("its pieces are drawn on the selection colour") {
+      CHECK(SelectionColouredShare(PaintedWorksheet(), denominator->GetRect()) > 0.3);
     }
   }
   g_ws->ClearDocument();
