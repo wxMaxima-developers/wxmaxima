@@ -34,8 +34,7 @@ void LimitFloatingPaneHeight(wxWindow *paneWindow, int contentHeight) {
     return;
   // wxAUI reparents a pane it floats into a frame of its own, and back into
   // the managed frame when it is docked again.
-  wxAuiFloatingFrame *frame =
-    wxDynamicCast(paneWindow->GetParent(), wxAuiFloatingFrame);
+  auto *frame = dynamic_cast<wxAuiFloatingFrame *>(paneWindow->GetParent());
   if (frame == nullptr)
     return;
   // wxGTK sets a hidden frame's minimum size from its sizer only when it is

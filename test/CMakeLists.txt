@@ -577,6 +577,16 @@ add_test(
 )
 set_property(TEST check-session-callafter APPEND PROPERTY LABELS unittest)
 
+# wxDynamicCast() is undefined behaviour exactly when the object isn't of the
+# type asked about; dynamic_cast is not.
+add_test(
+    NAME check-no-wxdynamiccast
+    COMMAND "${CMAKE_COMMAND}"
+            "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check-no-wxdynamiccast.cmake"
+)
+set_property(TEST check-no-wxdynamiccast APPEND PROPERTY LABELS unittest)
+
 # Strings marked for translation in a way xgettext can't see never reach the
 # translators.
 add_test(
