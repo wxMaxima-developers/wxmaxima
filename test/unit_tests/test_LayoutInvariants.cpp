@@ -1741,8 +1741,15 @@ SCENARIO("A repaint of just a scrolling matrix's vertical scrollbar still draws 
   FakeScrollHost host;
   ScrollModeWithHost scrollMode(&host);
   std::unique_ptr<GroupCell> group;
-  MatrCell *matr = LayOutMatrix(group, 60, 40);
+  // A label of the usual width leaves room beside it for a matrix as wide as
+  // the window allows; one too wide for its column moves the matrix to a line
+  // of its own.
+  wxString xml = MatrixXml(60, 40);
+  REQUIRE(xml.Replace(wxS(">(%o1) </lbl>"),
+                      wxS(">(%o123456789012345678901234567890) </lbl>")) == 1);
+  MatrCell *matr = LayOutMatrixXml(group, xml);
   REQUIRE(matr->HasVerticalScrollbar());
+  REQUIRE(matr->BreakLineHere());
   const wxRect scrollbar = matr->VerticalScrollbarRect();
   REQUIRE(matr->GetLineIndent() > 0);
 

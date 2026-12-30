@@ -315,22 +315,19 @@ SCENARIO("A double-click finds the matrix the worksheet shows only part of") {
 
   GIVEN("an elided matrix on a line of its own, below its label") {
     // Only then does it start right of the group's own left edge, indented,
-    // and reach further right than GroupCell::GetRect() does. Whether the
-    // label and the matrix share a line depends on how many columns the
-    // elision keeps, so on the font's metrics: at a canvas width of 600 they
-    // do with the fonts the MSW jobs have, and don't with GTK's. So look for
-    // a canvas width that puts the matrix on a line of its own; every
-    // ~60 pixels of width (one more column) that changes once.
+    // and reach further right than GroupCell::GetRect() does. A label of the
+    // usual width leaves room beside it for a matrix as wide as the window
+    // allows; one too wide for its column moves the matrix to a line of its
+    // own.
+    g_cfg->SetCanvasSize(wxSize(600, 300));
     std::unique_ptr<GroupCell> group;
-    MatrCell *matr = nullptr;
-    for (int width = 600; width < 800; width++) {
-      g_cfg->SetCanvasSize(wxSize(width, 300));
-      matr = LayOut(group, g_cfg, OutputXml(MatrixTableXml(60, 40)));
-      if (matr->GetRect().GetRight() > group->GetRect().GetRight())
-        break;
-    }
+    wxString xml = OutputXml(MatrixTableXml(60, 40));
+    REQUIRE(xml.Replace(wxS(">(%o1) </lbl>"),
+                        wxS(">(%o123456789012345678901234567890) </lbl>")) == 1);
+    MatrCell *matr = LayOut(group, g_cfg, xml);
     const wxRect rect = matr->GetRect();
     REQUIRE(matr->IsShownPartially());
+    REQUIRE(matr->BreakLineHere());
     REQUIRE(rect.GetRight() > group->GetRect().GetRight());
     THEN("a click near its right edge finds it") {
       // Only the right part of such a matrix used to ignore a double-click.

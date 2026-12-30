@@ -195,15 +195,16 @@ void MatrCell::Recalculate(AFontSize const fontsize) const {
     // (PageBreakCandidates()).
     //
     // On paper the matrix must really fit, or it would be cut off at the
-    // edge of the page. Cell::BreakLines_List() lets the line that holds the
-    // label and the matrix use the width of the page less the label column
-    // twice: once as the indentation of maths and once for the label itself.
-    // A label wider than its column moves the matrix to a line of its own,
-    // which has room for it, too.
+    // edge of the page. Cell::BreakLines_List() lets a line use the width of
+    // the page less a margin; the matrix shares it with its label, or, on a
+    // line of its own, with the indentation of maths, which is the label
+    // column. A label wider than its column moves the matrix to such a line.
+    // Until 2026-12 the line breaker counted the label column twice, and so
+    // did this.
     const wxCoord paperWidthBudget = std::max(
       static_cast<wxCoord>(canvas.x - m_configuration->GetIndent() - Scale_Px(5) -
-                           2 * (Scale_Px(m_configuration->GetLabelWidth()) +
-                                2 * MC_TEXT_PADDING) -
+                           (Scale_Px(m_configuration->GetLabelWidth()) +
+                            2 * MC_TEXT_PADDING) -
                            Scale_Px(5)),
       Scale_Px(150));
     // A matrix too wide for the room it has first tries to fit by wrapping

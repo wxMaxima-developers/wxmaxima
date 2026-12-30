@@ -126,6 +126,10 @@
   exports work on copies of the cells, which lost a cell's hidden tooltip
   markers (right-click menu) and the missing frame of an image from an old
   worksheet: the markers and the frame came back, also after saving.
+- Output lines were broken about a label's width (60 pixels at the
+  normal zoom) before the window's right edge, wasting room on every line.
+  A wide matrix therefore started on a line below its label, and on paper
+  it was shrunk or split into blocks of columns more than the page needed.
 - The LaTeX export and Copy as LaTeX wrote a product of a name of several
   letters, shown as "aa b", as "aab", which reads as one name: the thin
   space meant for it only appeared where a line was broken right after the

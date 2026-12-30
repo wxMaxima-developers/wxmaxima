@@ -353,12 +353,14 @@ SCENARIO("A matrix a bit too wide for the page is shrunk to fit it") {
     fullWidth = TheMatrix(group.get())->GetWidth();
   }
   // A page on which it needs to shrink to about 3/4 of its size.
-  // (The label column takes about 150 of the page.)
-  const wxSize page(fullWidth * 3 / 4 + 200, 600);
+  // (The indentation, the label column and the margins take about 130 of
+  // the page.)
+  const wxSize page(fullWidth * 3 / 4 + 125, 600);
   OnPaper paper(page);
   auto group = GroupWithOutput(FullMatrixXml(3, 12));
   Layout(group.get());
   MatrCell *matr = TheMatrix(group.get());
+  INFO("scale " << matr->GetPaperScale() << ", page width " << page.x);
   CHECK(matr->GetPaperScale() < 0.95);
   CHECK(matr->GetPaperScale() >= MatrCell::MinPaperScale);
   CHECK(matr->GetWidth() < fullWidth);

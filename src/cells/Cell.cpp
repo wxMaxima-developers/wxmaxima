@@ -787,18 +787,19 @@ void Cell::BreakLines_List() const
   //    visibly, by the first rule.
   //  - Only if that isn't possible (e.g. if a single factor fills a whole
   //    line) the sign starts the next line, and is drawn there.
+  //
+  // A line is as wide as it is drawn (GroupCell::UpdateOutputPositions()): its
+  // first cell's line indentation plus the widths of its cells. Until 2026-12
+  // the cell after a line break added its own line indentation, too, although
+  // it is drawn right after the first cell: every line, the one with the
+  // "(%o1)" label included, was broken a label column's width early.
   if (!IsHidden()) {
-    bool prevBroken = false;
     // The two cells drawn before tmp, if they are on tmp's line
     const Cell *prev = nullptr;
     const Cell *prevPrev = nullptr;
     for (const Cell &tmp : OnDrawList(this)) {
       if (m_configuration->IsLayoutCancelled())
         return;
-      if (prevBroken) {
-        currentWidth += tmp.GetLineIndent();
-        prevBroken = false;
-      }
       tmp.SoftLineBreak(false);
       tmp.SetAtLineBreak(false);
       wxCoord const cellWidth = tmp.GetWidth();
@@ -807,16 +808,13 @@ void Cell::BreakLines_List() const
       if (tmp.HasHardLineBreak()) {
         tmp.SoftLineBreak(true);
         currentWidth = tmp.GetLineIndent();
-        prevBroken = true;
         prev = prevPrev = nullptr;
       } else if (currentWidth + neededWidth >= fullWidth) {
-        // The width of the line if it were broken before prev, not before tmp.
-        // Mirrors what this loop would have done when breaking before prev,
-        // including adding the indentation of the cell following the break.
+        // The width of the line, without tmp, if it were broken before prev,
+        // not before tmp
         wxCoord widthAfterMovingBack = 0;
         if (prev)
-          widthAfterMovingBack = prev->GetLineIndent() + prev->GetWidth() +
-            tmp.GetLineIndent();
+          widthAfterMovingBack = prev->GetLineIndent() + prev->GetWidth();
         if (tmp.IsHiddenMultSign() && prev && prevPrev &&
             !prev->BreakLineHere() && prevPrev->IsHiddenMultSign() &&
             (widthAfterMovingBack + neededWidth < fullWidth)) {
@@ -830,7 +828,6 @@ void Cell::BreakLines_List() const
             tmp.SetAtLineBreak(true);
           tmp.SoftLineBreak(true);
           currentWidth = tmp.GetLineIndent();
-          prevBroken = true;
           prev = prevPrev = nullptr;
         }
       }
