@@ -882,6 +882,18 @@ if(TARGET wxmTestApp)
     add_test(NAME EditorCellTabs
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EditorCellTabs>")
 
+    # Characters wxString holds as two code units on MS Windows (an emoji):
+    # the cursor keys, Backspace and Delete must not split them, and Alt+X
+    # must not make half of one.
+    add_executable(test_EditorCellSurrogates
+        test_EditorCellSurrogates.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_EditorCellSurrogates PUBLIC cxx_std_20)
+    target_link_libraries(test_EditorCellSurrogates PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME EditorCellSurrogates
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_EditorCellSurrogates>")
+
     # The gaps between digit groups of numbers in code cells (GH #192): the
     # caret, clicks and the selection have to allow for gaps the text itself
     # doesn't contain.

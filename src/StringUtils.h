@@ -55,6 +55,7 @@
 
 #include <wx/string.h>
 #include <wx/translation.h>
+#include <cstddef>
 #include <string>
 
 namespace wxm {
@@ -119,8 +120,55 @@ inline wxString FromUtf8(const std::string &s) {
 */
   wxUniChar XmlCharacter(wxUniChar ch);
 
-//! Applies XmlCharacter() to each character of the string.
+/*! Applies XmlCharacter() to each character of the string.
+
+  It first applies ReplaceUnencodableCharacters(), which a character-by-character
+  check can't do: it needs to see both halves of a surrogate pair.
+*/
   void ReplaceNonXmlCharacters(wxString &str);
+
+// Characters a string holds as two code units
+
+/*! Is this code unit the first half of a surrogate pair?
+
+  Where wxString is UTF-16 (MS Windows), a character outside the Basic
+  Multilingual Plane -- an emoji, a mathematical letter like 𝑥 -- takes two of
+  the string's code units: a high surrogate followed by a low one. Where it
+  is UTF-32 every character is one code unit, and a surrogate is no character
+  at all.
+*/
+  inline bool IsHighSurrogate(wxUniChar ch) {
+    return (ch.GetValue() >= 0xD800) && (ch.GetValue() <= 0xDBFF);
+  }
+//! Is this code unit the second half of a surrogate pair? See IsHighSurrogate().
+  inline bool IsLowSurrogate(wxUniChar ch) {
+    return (ch.GetValue() >= 0xDC00) && (ch.GetValue() <= 0xDFFF);
+  }
+
+/*! Does \p pos lie between the two halves of a surrogate pair?
+
+  Such a position is no place in the text: text inserted there, or deleting
+  what lies on one side of it, leaves half a character. No encoding can
+  express that, so converting the text to UTF-8 fails, which made a worksheet
+  unsaveable (see ReplaceUnencodableCharacters()).
+*/
+  bool SplitsSurrogatePair(const wxString &text, std::size_t pos);
+
+//! The position behind the character that starts at \p pos: both halves of a surrogate pair.
+  std::size_t NextCharacter(const wxString &text, std::size_t pos);
+
+//! The position of the character that ends at \p pos: both halves of a surrogate pair.
+  std::size_t PreviousCharacter(const wxString &text, std::size_t pos);
+
+/*! Replaces with U+FFFD what can't be converted to UTF-8.
+
+  That is a surrogate that isn't half of a pair (where wxString is UTF-16), or
+  any surrogate (where it is UTF-32), and a value above U+10FFFF, which only a
+  UTF-32 string can hold. One of them makes the conversion of the whole text
+  fail: a .wxmx can then not be saved at all ("Produced invalid XML"), and a
+  .wxm loses the line that holds it.
+*/
+  void ReplaceUnencodableCharacters(wxString &str);
 
 // String normalization
 

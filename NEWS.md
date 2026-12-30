@@ -109,6 +109,16 @@
   the processor and the memory. Now as many files are evaluated at a time as
   the computer has processor cores, and the next one starts when one of them
   is done. The new option `--jobs=<n>` sets how many.
+- On MS Windows the cursor keys, Backspace and Delete treated an emoji and
+  every other character outside the Basic Multilingual Plane (like the
+  mathematical letter 𝑥) as two characters: Backspace deleted half of it,
+  and a worksheet holding half a character could no longer be saved
+  ("Produced invalid XML"); saving it as .wxm silently left out the line.
+  Alt+X, which turns the hex number in front of the cursor into its
+  character, could produce the same, made U+F600 of `1f600` on MS Windows,
+  and now leaves numbers that name no character alone. It also didn't mark
+  the cell as changed and couldn't be undone. Such half characters are now
+  saved as U+FFFD, the replacement character.
 - The PDF export's wxPdfDocument computed the checksum of every font it
   embeds with a signed integer overflow, which C++ leaves undefined (the
   sanitizer build reported it); it sums unsigned now.

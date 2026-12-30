@@ -126,7 +126,7 @@ public:
   size_t SelectionRight() const {return std::max(SelectionStart(), SelectionEnd());}
   size_t SelectionLength() const {return(SelectionEnd()-SelectionStart());}
   void  SelectionLength(size_t length) {SelectionEnd(SelectionStart() + length);  UpdateSelectionString();}
-  void CursorMove(long long increment) {m_selectionEnd = ClampToText(static_cast<long long>(m_selectionEnd) + increment);
+  void CursorMove(long long increment) {m_selectionEnd = ClampToText(static_cast<long long>(m_selectionEnd) + increment, increment > 0);
     m_selectionStart = m_selectionEnd; UpdateSelectionString();}
   size_t CursorPosition() const {return std::min(m_selectionEnd, m_text.Length());}
   void CursorPosition(size_t pos) {m_selectionStart = ClampToText(pos);
@@ -991,14 +991,16 @@ private:
   template <typename SnippetFunc>
   void WalkDrawnSnippets(wxDC *dc, SnippetFunc &&onSnippet);
 
-  //! Clamps a (possibly negative or past-the-end) position to a valid index into
-  //! the current text, i.e. to [0, m_text.Length()]. Used by the selection and
-  //! cursor setters so the stored positions are always valid.
-  size_t ClampToText(long long pos) const {
-    if (pos < 0)
-      return 0;
-    return std::min(static_cast<size_t>(pos), m_text.Length());
-  }
+  /*! Clamps a (possibly negative or past-the-end) position to a valid index into
+    the current text, i.e. to [0, m_text.Length()]. Used by the selection and
+    cursor setters so the stored positions are always valid.
+
+    A position between the two halves of a surrogate pair isn't valid either
+    (see wxm::SplitsSurrogatePair()): it becomes the start of the pair, or its
+    end with \p forward. That is where a cursor moved up or down a line, or
+    placed by a click, ends up then.
+  */
+  size_t ClampToText(long long pos, bool forward = false) const;
   size_t m_selectionStart = 0;
   size_t m_selectionEnd = 0;
   size_t m_lastSelectionStart = 0;

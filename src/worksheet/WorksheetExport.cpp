@@ -36,6 +36,7 @@
 #include "MaximaToFriCAS.h"
 #include "UrlDetection.h"
 #include "TypstMarkup.h"
+#include "StringUtils.h"
 #include "Version.h"
 #include "WXMformat.h"
 #include "WXMXformat.h"
@@ -332,7 +333,11 @@ void WorksheetExport::AddLineToFile(wxTextFile &output, const wxString &s) {
   if (s == wxS("\n") || s == wxEmptyString)
     output.AddLine(wxEmptyString);
   else {
-    wxStringTokenizer lines(s, wxS("\n"), wxTOKEN_RET_EMPTY_ALL);
+    // wxTextFile::Write() silently leaves out a line it can't convert to the
+    // file's encoding, such as one holding half a surrogate pair.
+    wxString text = s;
+    wxm::ReplaceUnencodableCharacters(text);
+    wxStringTokenizer lines(text, wxS("\n"), wxTOKEN_RET_EMPTY_ALL);
     wxString line;
 
     while (lines.HasMoreTokens()) {

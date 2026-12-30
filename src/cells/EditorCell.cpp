@@ -39,6 +39,7 @@
 #include "CellImpl.h"
 #include "CellPointers.h"
 #include "MarkDown.h"
+#include "StringUtils.h"
 #include "UnicodeNames.h"
 #include "UrlDetection.h"
 #include "TypstMarkup.h"
@@ -814,38 +815,48 @@ wxString EditorCell::XMLTypeAttribute() const {
   }
 }
 
+size_t EditorCell::ClampToText(long long pos, bool forward) const {
+  if (pos < 0)
+    return 0;
+  const size_t clamped = std::min(static_cast<size_t>(pos), m_text.Length());
+  if (wxm::SplitsSurrogatePair(m_text, clamped))
+    return forward ? clamped + 1 : clamped - 1;
+  return clamped;
+}
+
 void EditorCell::ConvertNumToUNicodeChar() {
-  if (CursorPosition() == 0)
-    return;
-  int numLen = 0;
-  wxString::const_iterator it = m_text.begin() + CursorPosition();
-  while (it != m_text.begin()) {
-    --it;
-    wxChar ch = *it;
-    if (((ch >= '0') && (ch <= '9')) ||
-        ((ch >= 'a') && (ch <= 'f')) ||
-        ((ch >= 'A') && (ch <= 'F'))) {
-      numLen++;
-      CursorMove(-1);
-    } else
-      break;
-  }
-
-  wxString numString =
-    m_text.SubString(CursorPosition(),
-                     CursorPosition() + numLen - 1);
-  long number;
-  if (!numString.ToLong(&number, 16))
+  // The hex digits in front of the cursor name the character.
+  const size_t end = CursorPosition();
+  size_t start = end;
+  auto isHexDigit = [](wxUniChar ch) {
+    return ((ch >= '0') && (ch <= '9')) || ((ch >= 'a') && (ch <= 'f')) ||
+      ((ch >= 'A') && (ch <= 'F'));
+  };
+  while ((start > 0) && isHexDigit(m_text[start - 1]))
+    start--;
+  if (start == end)
     return;
 
-  wxString newChar;
-  {
-    wxLogNull suppressConversationErrors;
-    newChar = wxChar(number);
-  }
-  m_text = m_text.Left(CursorPosition()) + newChar +
-    m_text.Right(m_text.Length() - CursorPosition() - numLen);
-  CursorMove(newChar.Length());
+  // Half a surrogate pair or a number beyond Unicode's last character can't
+  // be saved, which made the whole worksheet unsaveable, and a character XML
+  // can't hold would turn into U+FFFD on saving: leave the text alone then.
+  // Until 2026-12 the number was also cut to 16 bits on MS Windows, so that
+  // 1f600 became U+F600 there instead of the emoji.
+  const std::optional<long> codePoint = wxm::HexCodePoint(m_text.Mid(start, end - start));
+  if (!codePoint)
+    return;
+  const wxUniChar ch(static_cast<wxUniChar::value_type>(*codePoint));
+  if (wxm::XmlCharacter(ch) != ch)
+    return;
+
+  SaveValue();
+  // Two code units where wxString is UTF-16 and the character lies outside
+  // the Basic Multilingual Plane.
+  const wxString newChar(ch);
+  m_text = m_text.Left(start) + newChar + m_text.Mid(end);
+  m_isDirty = true;
+  m_containsChanges = true;
+  CursorPosition(start + newChar.Length());
 }
 
 bool EditorCell::NeedsRecalculation(AFontSize fontSize) const {
@@ -2471,8 +2482,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                (wxIsspace(m_text.at(pos - 1))))
           pos--;
 
-        if ((lastpos == pos) && (pos > 0))
-          pos--;
+        if (lastpos == pos)
+          pos = wxm::PreviousCharacter(m_text, pos);
       } else if (event.AltDown()) {
         long count = 0;
 
@@ -2485,8 +2496,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                    m_text.at(pos) == ']')
             count++;
         }
-      } else if (pos > 0)
-        pos--;
+      } else
+        pos = wxm::PreviousCharacter(m_text, pos);
 
       if (event.ShiftDown())
         SelectionEnd(pos);
@@ -2509,17 +2520,15 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                 m_text.at(pos) == wxS('\\'))) {
           if (m_text.at(pos) == wxS('\\'))
             pos++;
-          if (pos < m_text.Length())
-            pos++;
+          pos = wxm::NextCharacter(m_text, pos);
         }
 
         while ((pos < m_text.Length()) &&
                (wxIsspace(m_text.at(pos))))
           pos++;
 
-        if ((pos < m_text.Length()) &&
-            (lastpos == pos))
-          pos++;
+        if (lastpos == pos)
+          pos = wxm::NextCharacter(m_text, pos);
       } else if (event.AltDown()) {
         long long count = 0;
 
@@ -2534,8 +2543,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
         }
       }
 
-      else if (pos < m_text.Length())
-        pos++;
+      else
+        pos = wxm::NextCharacter(m_text, pos);
 
       if (event.ShiftDown())
         SelectionEnd(pos);
@@ -2684,7 +2693,7 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
           m_isDirty = true;
           m_containsChanges = true;
           m_text = m_text.Left(CursorPosition()) +
-            m_text.SubString(CursorPosition() + 1, m_text.Length());
+            m_text.Mid(wxm::NextCharacter(m_text, CursorPosition()));
         }
       } else {
         m_isDirty = true;
@@ -2756,9 +2765,10 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                      (m_text.Mid(pos, 2) == wxS("*/")) &&
                      !InsideMaximaString(m_text, pos - 2))
               right += 2;
-            m_text = m_text.Left(pos - 1) +
-              m_text.Mid(right);
-            pos--;
+            // Both halves of a surrogate pair, where it is one
+            const size_t left = wxm::PreviousCharacter(m_text, pos);
+            m_text = m_text.Left(left) + m_text.Mid(right);
+            pos = left;
           }
 
         } else {
@@ -2924,15 +2934,15 @@ void EditorCell::DeleteWord(bool forward) {
         end++;
       while ((end < m_text.Length()) && wxIsspace(m_text.at(end)))
         end++;
-      if ((end == start) && (end < m_text.Length()))
-        end++;
+      if (end == start)
+        end = wxm::NextCharacter(m_text, end);
     } else {
       while ((start > 0) && wxIsalnum(m_text.at(start - 1)))
         start--;
       while ((start > 0) && wxIsspace(m_text.at(start - 1)))
         start--;
-      if ((end == start) && (start > 0))
-        start--;
+      if (end == start)
+        start = wxm::PreviousCharacter(m_text, start);
     }
   }
   if (start == end)

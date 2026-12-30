@@ -51,6 +51,7 @@
 //
 //  SPDX-License-Identifier: wxWindows
 
+#include <algorithm>
 #include <iterator>
 #include <utility>
 #include "StringUtils.h"
@@ -68,7 +69,77 @@ namespace wxm {
     return allowed ? ch : wxUniChar(0xFFFD);
   }
 
+  namespace {
+    //! Does wxString keep a character outside the BMP as a surrogate pair?
+    constexpr bool stringIsUtf16 = (sizeof(wxStringCharType) == 2);
+
+    //! Can UTF-8 express this code unit on its own: no surrogate, nothing above U+10FFFF?
+    bool EncodableOnItsOwn(wxUniChar ch) {
+      const auto value = ch.GetValue();
+      return (value < 0xD800) || ((value > 0xDFFF) && (value <= 0x10FFFF));
+    }
+  } // namespace
+
+  bool SplitsSurrogatePair(const wxString &text, std::size_t pos) {
+    return (pos > 0) && (pos < text.length()) &&
+      IsHighSurrogate(text[pos - 1]) && IsLowSurrogate(text[pos]);
+  }
+
+  std::size_t NextCharacter(const wxString &text, std::size_t pos) {
+    if (pos >= text.length())
+      return text.length();
+    ++pos;
+    if (SplitsSurrogatePair(text, pos))
+      ++pos;
+    return pos;
+  }
+
+  std::size_t PreviousCharacter(const wxString &text, std::size_t pos) {
+    pos = std::min(pos, text.length());
+    if (pos == 0)
+      return 0;
+    --pos;
+    if (SplitsSurrogatePair(text, pos))
+      --pos;
+    return pos;
+  }
+
+  void ReplaceUnencodableCharacters(wxString &str) {
+    // Nearly every text is fine as it is: don't copy it then.
+    bool needed = false;
+    for (const wxUniChar ch : std::as_const(str))
+      if (!EncodableOnItsOwn(ch)) {
+        needed = true;
+        break;
+      }
+    if (!needed)
+      return;
+
+    wxString replaced;
+    replaced.reserve(str.length());
+    const wxString::const_iterator end = str.end();
+    for (wxString::const_iterator it = str.begin(); it != end; ++it) {
+      const wxUniChar ch = *it;
+      if (EncodableOnItsOwn(ch)) {
+        replaced += ch;
+        continue;
+      }
+      if constexpr (stringIsUtf16) {
+        const wxString::const_iterator next = it + 1;
+        if (IsHighSurrogate(ch) && (next != end) && IsLowSurrogate(*next)) {
+          replaced += ch;
+          replaced += *next;
+          it = next;
+          continue;
+        }
+      }
+      replaced += wxUniChar(0xFFFD);
+    }
+    str = std::move(replaced);
+  }
+
   void ReplaceNonXmlCharacters(wxString &str) {
+    ReplaceUnencodableCharacters(str);
     // Nearly every text is fine as it is: don't copy it then.
     bool needed = false;
     for (const wxUniChar ch : std::as_const(str))
