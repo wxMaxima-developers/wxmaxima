@@ -885,6 +885,20 @@ void wxMaximaFrame::AddWorksheetPage(WorksheetSession &session) {
   UpdateTabBarVisibility();
 }
 
+void wxMaximaFrame::SelectNeighbourTab(int step) {
+  const int pages = static_cast<int>(m_notebook->GetPageCount());
+  if (pages < 2)
+    return;
+  // Go by the order the tabs are shown in, which the user can change by
+  // dragging a tab, not by the order the worksheets were opened in.
+  int page = m_notebook->GetSelection();
+  if (page == wxNOT_FOUND)
+    page = 0;
+  page = ((page + step) % pages + pages) % pages;
+  if (WorksheetSession *session = SessionOnPage(page))
+    SelectSession(*session);
+}
+
 WorksheetSession &wxMaximaFrame::AddSession() {
   m_tabs.push_back({nullptr, std::make_unique<WorksheetSession>()});
   SessionTab &tab = m_tabs.back();
@@ -1017,7 +1031,13 @@ void wxMaximaFrame::UpdateTabBarVisibility() {
   if (!m_notebook)
     return;
   // A tab bar for one worksheet would only cost room (Gunter, GH #2883).
-  m_notebook->SetTabCtrlHeight((m_notebook->GetPageCount() > 1) ? -1 : 0);
+  const bool severalTabs = (m_notebook->GetPageCount() > 1);
+  m_notebook->SetTabCtrlHeight(severalTabs ? -1 : 0);
+  // Called from the constructor before the menus exist, too.
+  if (m_MenuBar) {
+    m_MenuBar->Enable(EventIDs::menu_next_tab, severalTabs);
+    m_MenuBar->Enable(EventIDs::menu_previous_tab, severalTabs);
+  }
 }
 
 void wxMaximaFrame::CloseWindow() {
@@ -1308,6 +1328,16 @@ void wxMaximaFrame::SetupViewMenu() {
   m_viewMenu->Append(EventIDs::menu_fullscreen, _("Full Screen\tAlt+Enter"),
                      _("Toggle full screen editing"), wxITEM_NORMAL);
 #endif
+  m_viewMenu->AppendSeparator();
+  // Ctrl+PageUp/PageDown switch tabs in browsers, terminals and editors.
+  // Both entries are greyed out while there is only one worksheet, which
+  // leaves those keys to the worksheet then (UpdateTabBarVisibility()).
+  m_viewMenu->Append(EventIDs::menu_next_tab, _("Next Tab\tCtrl+PgDn"),
+                     _("Bring the worksheet in the next tab to the front"));
+  m_viewMenu->Append(EventIDs::menu_previous_tab, _("Previous Tab\tCtrl+PgUp"),
+                     _("Bring the worksheet in the previous tab to the front"));
+  m_viewMenu->Enable(EventIDs::menu_next_tab, SessionCount() > 1);
+  m_viewMenu->Enable(EventIDs::menu_previous_tab, SessionCount() > 1);
   m_viewMenu->AppendSeparator();
   m_viewMenu->Append(EventIDs::menu_show_logwindow, wxS("Toggle log window"), _("Show or hide the wxMaxima logging window"), wxITEM_NORMAL);
   m_viewMenu->AppendCheckItem(EventIDs::menu_pane_toolbar, _("Main Toolbar\tShift+Alt+B"));

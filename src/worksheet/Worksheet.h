@@ -155,6 +155,14 @@ public:
     already set up its DC. Lets the tests check for that.
   */
   long GetStalePaintCount() const { return m_stalePaints; }
+  /*! Draws the visible part of the worksheet into dc, as a paint of the whole window would
+
+    For the tests, which need to look at what was drawn. Reading the pixels
+    back from the window works under X11 and MS Windows, but not under
+    Wayland, where a client can't read its own window's contents.
+    dc must be as large as the window's client area.
+  */
+  void PaintVisiblePartInto(wxDC &dc);
 
   // WorksheetDocumentView: how m_document tells this window that a structural
   // edit happened; each forwards to the real layout/redraw/save machinery.
@@ -602,6 +610,8 @@ public:
     for that to work.
   */
   void OnPaint(wxPaintEvent &event);
+  //! What OnPaint() does once it has a DC: draws the parts of updateRegion (window coordinates)
+  void Paint(wxDC &dc, const wxRegion &updateRegion);
   /*! In the page view: draws a dashed line where each page but the first starts
 
     \param pageStarts What wxm::BreakIntoPages() says for a page's height.

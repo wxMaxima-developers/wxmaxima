@@ -79,7 +79,7 @@ jobs:
         # so the ctests only export.
         uses: ./.github/actions/apt-install
         with:
-          packages: ccache cmake ninja-build gettext libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc gnuplot-nox xvfb dbus at-spi2-core
+          packages: ccache cmake ninja-build gettext libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev maxima maxima-share maxima-doc gnuplot-nox sway dbus at-spi2-core
 
       - name: ccache
         uses: ./.github/actions/ccache
@@ -103,7 +103,7 @@ jobs:
           cd build
           export HOME=$(pwd)
           export CTEST_OUTPUT_ON_FAILURE=1
-          GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a \
+          dbus-run-session -- ../test/with-headless-wayland.sh \
             ctest -j 2 -R '^tex_export_'
 
       - name: Upload the exported documents
