@@ -41,7 +41,7 @@ ScrollingGenWizPanel::ScrollingGenWizPanel(
                                            : wxScrolled<wxPanel>(parent, wxID_ANY) {
   wxSizer *vbox = new wxBoxSizer(wxVERTICAL);
   m_panel = new GenWizPanel(
-                            this, cfg, manual, description, description_tooltip, commandRule, true,
+                            this, std::move(cfg), std::move(manual), description, description_tooltip, commandRule, true,
                             label1, defaultval1, tooltip1, label2, defaultval2, tooltip2, label3,
                             defaultval3, tooltip3, label4, defaultval4, tooltip4, label5, defaultval5,
                             tooltip5, label6, defaultval6, tooltip6, label7, defaultval7, tooltip7,
