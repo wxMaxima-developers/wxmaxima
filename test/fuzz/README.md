@@ -9,7 +9,7 @@ readers. The command-line fuzzer needs nothing but wxBase.
 | Target | Parses | Exercises |
 |--------|--------|-----------|
 | `fuzz_wxm`        | `.wxm` files via `Format::TreeFromWXM` | the old, paste-exposed input/text parser |
-| `fuzz_mathparser` | the MathML-like `content.xml` of `.wxmx` via `MathParser::ParseTag` | Maxima's rich 2D output: fractions, matrices, integrals, sub/superscripts, … |
+| `fuzz_mathparser` | the MathML-like `content.xml` of `.wxmx`: a whole worksheet (root `<wxMaximaDocument>`) as opening the file does, via `MathParser::CreateTreeFromXMLNode`, anything else via `MathParser::ParseTag` | cells, folded sections and attachments, and Maxima's rich 2D output: fractions, matrices, integrals, sub/superscripts, … |
 | `fuzz_mathimport` | "Paste LaTeX/MathML as Maxima code" via `wxm::MathToMaxima` (`src/MathImport.cpp`) | the LaTeX and MathML front ends and the shared `RowParser`, with text from the clipboard |
 | `fuzz_apng`       | animated PNGs via `wxm::ReadApng` (`src/ApngReader.cpp`) | the chunk parser, frame offsets and sizes, blending and disposal, with files dropped onto a worksheet |
 | `fuzz_cmdline`    | the command line via `wxm::cmdline::Parse`/`Interpret` (`src/CommandLine.cpp`) | wxCmdLineParser with our option table, the `wxmxdiff` alias, file names on their way to a window and to Maxima |

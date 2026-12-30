@@ -93,6 +93,9 @@
   opened, pasted or copied was read as text until code cells were shown
   again: evaluating one whose code ended in a comment added a ";" after the
   comment, and a copied one had no colours in RTF.
+- A worksheet in which a page break was marked as hidden crashed wxMaxima
+  as soon as it was opened, and so did a click on a page break where other
+  cells have their fold triangle.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

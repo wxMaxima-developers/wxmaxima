@@ -2449,14 +2449,16 @@ bool GroupCell::FirstLineOnlyEditor() const
 
 // support for hiding text, code cells
 void GroupCell::Hide(bool hide) {
-  if (IsFoldable())
+  // A section folds instead. Hiding shows less of a cell's editor, and a
+  // page break has none: a file in which a page break was marked as hidden
+  // crashed wxMaxima as soon as it was opened.
+  if (IsFoldable() || !GetEditable())
     return;
 
   if (IsHidden() == hide)
     return;
 
-  if(GetEditable())
-    GetEditable()->StyleText();
+  GetEditable()->StyleText();
 
   Cell::Hide(hide);
 

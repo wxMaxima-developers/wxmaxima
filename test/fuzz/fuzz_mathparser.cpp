@@ -54,6 +54,21 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
       return 0;                    // not well-formed XML: nothing for MathParser
   }
   MathParser mp(g_cfg);
+  // A whole worksheet (a .wxmx's content.xml, as most seeds are): parse it
+  // the way opening the file does, into cells, folded sections and
+  // attachments. ParseTag() sees nothing but an unknown tag in it, so this
+  // code was only fuzzed if a mutation happened to make <cell> the root --
+  // and a page break marked as hidden crashed wxMaxima on opening the file.
+  if (doc.GetRoot()->GetName() == wxS("wxMaximaDocument")) {
+    wxLogNull noLog;
+    std::unique_ptr<GroupCell> tree = mp.CreateTreeFromXMLNode(doc.GetRoot());
+    for (GroupCell &group : OnList(tree.get())) {
+      group.Recalculate();
+      group.ToXML();
+      group.ToString();
+    }
+    return 0;
+  }
   mp.SetGroup(g_group);
   auto cell = mp.ParseTag(doc.GetRoot(), true, 0);   // build the 2D math cells
   if (!cell)
