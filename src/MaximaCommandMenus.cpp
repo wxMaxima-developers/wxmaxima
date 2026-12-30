@@ -1619,11 +1619,6 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     return;
   m_wxMaxima.GetWorksheet()->CloseAutoCompletePopup();
 
-  // if (m_wxMaxima.GetWorksheet()->m_findDialog != nullptr) {
-  //   event.Skip();
-  //   return;
-  // }
-
   wxString expr = m_wxMaxima.GetDefaultEntry();
   if(((event.GetId()) >= EventIDs::popid_labelwidth1) &&
      ((event.GetId()) < EventIDs::popid_labelwidth1 + LABELWIDTH_MAX - LABELWIDTH_MIN)) {
@@ -2142,10 +2137,11 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
 #endif
       return;
     }
-    bool findDialogActiveWas = ((m_wxMaxima.GetWorksheet()->m_findDialog != nullptr) &&
-                                (m_wxMaxima.GetWorksheet()->m_findDialog->IsShown()));
-    if (m_wxMaxima.GetWorksheet()->m_findDialog == nullptr)
-      new FindReplaceDialog(&m_wxMaxima, &m_wxMaxima.m_findData, _("Find and Replace"), &m_wxMaxima.GetWorksheet()->m_findDialog);
+    // One dialog for all of the window's tabs, see wxMaximaFrame::m_findDialog.
+    bool findDialogActiveWas = ((m_wxMaxima.m_findDialog != nullptr) &&
+                                (m_wxMaxima.m_findDialog->IsShown()));
+    if (m_wxMaxima.m_findDialog == nullptr)
+      new FindReplaceDialog(&m_wxMaxima, &m_wxMaxima.m_findData, _("Find and Replace"), &m_wxMaxima.m_findDialog);
     if (m_wxMaxima.GetWorksheet()->GetActiveCell() != nullptr) {
       wxString selected = m_wxMaxima.GetWorksheet()->GetActiveCell()->GetSelectionString();
 
@@ -2156,10 +2152,10 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
         m_wxMaxima.m_oldFindString = selected;
 
       if (selected.Length() > 0)
-        m_wxMaxima.GetWorksheet()->m_findDialog->SetFindString(selected);
+        m_wxMaxima.m_findDialog->SetFindString(selected);
     }
-    m_wxMaxima.GetWorksheet()->m_findDialog->Show();
-    m_wxMaxima.GetWorksheet()->m_findDialog->Raise();
+    m_wxMaxima.m_findDialog->Show();
+    m_wxMaxima.m_findDialog->Raise();
     m_wxMaxima.GetWorksheet()->FocusFindDialogue();
 #ifdef __WXMSW__
     m_wxMaxima.CallAfter([this]{m_wxMaxima.GetWorksheet()->FocusFindDialogue();});

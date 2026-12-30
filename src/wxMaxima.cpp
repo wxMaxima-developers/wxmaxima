@@ -1436,11 +1436,10 @@ wxMaxima::~wxMaxima() {
   // to the wxWindow base class, the dialog (a child window) wouldn't be
   // destroyed until far later, after m_findData is already gone (see
   // wxMaximaFrame::~wxMaximaFrame()'s identical reasoning for the dockable
-  // find pane, GH #2249). Destroy it here, while m_findData is still alive.
-  if (GetWorksheet() && GetWorksheet()->m_findDialog) {
-    GetWorksheet()->m_findDialog->Destroy();
-    GetWorksheet()->m_findDialog = nullptr;
-  }
+  // find pane, GH #2249). Delete it here, while m_findData is still alive:
+  // Destroy() would only schedule that, for a time when the worksheets are
+  // gone, too. Its destructor clears m_findDialog.
+  delete m_findDialog;
 
   // This window is still counted among the top-level windows while its close
   // event is being handled, so CountWindows() == 1 means it is the last
@@ -3475,7 +3474,12 @@ void wxMaxima::OnReplace(wxFindDialogEvent &event) {
   event.Skip();
   if(!GetWorksheet())
     return;
-  if(!GetWorksheet()->GetActiveFindPane()->GetRegexSearch())
+  // Nothing to replace with if the find dialog or pane is gone in the
+  // meantime: the event is queued.
+  FindReplacePane *findPane = GetWorksheet()->GetActiveFindPane();
+  if (!findPane)
+    return;
+  if(!findPane->GetRegexSearch())
     {
       GetWorksheet()->Replace(event.GetFindString(), event.GetReplaceString(),
                            !(event.GetFlags() & wxFR_MATCHCASE));
@@ -3508,9 +3512,12 @@ void wxMaxima::OnReplaceAll(wxFindDialogEvent &event) {
   event.Skip();
   if(!GetWorksheet())
     return;
+  FindReplacePane *findPane = GetWorksheet()->GetActiveFindPane();
+  if (!findPane)
+    return;
   long count;
 
-  if(!GetWorksheet()->GetActiveFindPane()->GetRegexSearch())
+  if(!findPane->GetRegexSearch())
     {
       count =
         GetWorksheet()->ReplaceAll(event.GetFindString(), event.GetReplaceString(),

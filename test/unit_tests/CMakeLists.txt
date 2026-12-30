@@ -1406,6 +1406,17 @@ if(TARGET wxmTestApp)
     add_test(NAME WindowTabs
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WindowTabs>")
 
+    # The floating Find and Replace dialog: one per window, and it never
+    # writes to its owner once destroyed (GH #2883).
+    add_executable(test_FindReplaceDialog
+        test_FindReplaceDialog.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_FindReplaceDialog PUBLIC cxx_std_20)
+    target_link_libraries(test_FindReplaceDialog PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME FindReplaceDialog
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_FindReplaceDialog>")
+
     # The "Attachments and Plots" sidebar, and that it idles while hidden.
     add_executable(test_AttachmentsSidebar
         test_AttachmentsSidebar.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}

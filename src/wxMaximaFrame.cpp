@@ -871,6 +871,7 @@ wxMaximaFrame::~wxMaximaFrame() {
     const int page = PageOf(*session);
     if (page != wxNOT_FOUND)
       m_notebook->RemovePage(page);
+    worksheet->m_windowFindDialog = nullptr;
     session->SetWorksheet(nullptr);
     worksheet->Destroy();
   }
@@ -896,6 +897,7 @@ void wxMaximaFrame::SetAttentionCallback([[maybe_unused]] Worksheet &worksheet) 
 void wxMaximaFrame::AddWorksheetPage(WorksheetSession &session) {
   auto *worksheet = new Worksheet(m_notebook, wxID_ANY, &session.GetConfiguration());
   session.SetWorksheet(worksheet);
+  worksheet->m_windowFindDialog = &m_findDialog;
   // The toolbar and the find pane are the window's: every worksheet uses the
   // ones the first was given.
   if (m_frontSession && (m_frontSession != &session) && m_frontSession->GetWorksheet()) {
@@ -949,9 +951,11 @@ void wxMaximaFrame::RemoveSession(WorksheetSession &session) {
     const int page = PageOf(session);
     if (page != wxNOT_FOUND)
       m_notebook->RemovePage(page);
-    // The toolbar and the find pane are the window's, not this worksheet's.
+    // The toolbar and the find pane and dialog are the window's, not this
+    // worksheet's.
     worksheet->m_mainToolBar = nullptr;
     worksheet->m_findPane = nullptr;
+    worksheet->m_windowFindDialog = nullptr;
     session.SetWorksheet(nullptr);
     worksheet->Destroy();
   }
@@ -973,14 +977,13 @@ wxMaximaFrame::SessionTab wxMaximaFrame::ReleaseSession(WorksheetSession &sessio
   if (m_session == &session)
     m_session = m_frontSession;
   if (Worksheet *worksheet = session.GetWorksheet()) {
-    // The floating find dialog is this window's child.
-    if (worksheet->m_findDialog)
-      worksheet->m_findDialog->Destroy();
     const int page = PageOf(session);
     if (page != wxNOT_FOUND)
       m_notebook->RemovePage(page);
+    // The find dialog stays with this window, for its other worksheets.
     worksheet->m_mainToolBar = nullptr;
     worksheet->m_findPane = nullptr;
+    worksheet->m_windowFindDialog = nullptr;
     worksheet->Hide();
   }
   SessionTab released = std::move(*tab);
@@ -1003,6 +1006,7 @@ WorksheetSession &wxMaximaFrame::AdoptSession(SessionTab released) {
   tab.session->SetWindow(tab.window.get());
   if (Worksheet *worksheet = tab.session->GetWorksheet()) {
     worksheet->Reparent(m_notebook);
+    worksheet->m_windowFindDialog = &m_findDialog;
     if (m_frontSession && m_frontSession->GetWorksheet()) {
       worksheet->m_mainToolBar = m_frontSession->GetWorksheet()->m_mainToolBar;
       worksheet->m_findPane = m_frontSession->GetWorksheet()->m_findPane;
