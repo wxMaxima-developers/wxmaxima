@@ -72,6 +72,7 @@ $(function() {
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a>  </div>
   <div class="headertitle"><div class="title">StatusBar Class Reference</div></div>
 </div><!--header-->
@@ -170,12 +171,18 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetMaximaCPUPercentag
 <tr class="memitem:ac86400a6f7fafecd1ccba3021c49d60a"><td class="memItemLeft" align="right" valign="top"><a id="ac86400a6f7fafecd1ccba3021c49d60a" name="ac86400a6f7fafecd1ccba3021c49d60a"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateStatusMaximaBusy</b> (<a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">MaximaStatus</a> status, std::size_t bytesFromMaxima)</td></tr>
 <tr class="separator:ac86400a6f7fafecd1ccba3021c49d60a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9e37c25dea90f8000df590c291d14a40"><td class="memItemLeft" align="right" valign="top">wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classStatusBar.html#a9e37c25dea90f8000df590c291d14a40">GetTrayIconBitmap</a> (<a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">MaximaStatus</a> status) const</td></tr>
-<tr class="memdesc:a9e37c25dea90f8000df590c291d14a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">The exact bitmap m_maximaStatus itself would show for this status &ndash; i.e.  <br /></td></tr>
+<tr class="memitem:a9e37c25dea90f8000df590c291d14a40"><td class="memItemLeft" align="right" valign="top"><a id="a9e37c25dea90f8000df590c291d14a40" name="a9e37c25dea90f8000df590c291d14a40"></a>
+wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetTrayIconBitmap</b> (<a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">MaximaStatus</a> status) const</td></tr>
 <tr class="separator:a9e37c25dea90f8000df590c291d14a40"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a444e70aae0e1071665c7a3383190a7d7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classStatusBar.html#a444e70aae0e1071665c7a3383190a7d7">SetStatusText</a> (const wxString &amp;statusText)</td></tr>
 <tr class="memdesc:a444e70aae0e1071665c7a3383190a7d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the left status text.  <br /></td></tr>
 <tr class="separator:a444e70aae0e1071665c7a3383190a7d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a61a29397650b0d0e03eb253f02ea6bcd"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classStatusBar.html#a61a29397650b0d0e03eb253f02ea6bcd">StatusMarksTab</a> (<a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">MaximaStatus</a> status)</td></tr>
+<tr class="memdesc:a61a29397650b0d0e03eb253f02ea6bcd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The exact bitmap m_maximaStatus itself would show for this status &ndash; i.e.  <br /></td></tr>
+<tr class="separator:a61a29397650b0d0e03eb253f02ea6bcd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -319,35 +326,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>HandleTimerEvent</b> 
 
 </div>
 </div>
-<a id="a9e37c25dea90f8000df590c291d14a40" name="a9e37c25dea90f8000df590c291d14a40"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e37c25dea90f8000df590c291d14a40">&#9670;&#160;</a></span>GetTrayIconBitmap()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">wxBitmap StatusBar::GetTrayIconBitmap </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">MaximaStatus</a>&#160;</td>
-          <td class="paramname"><em>status</em></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>The exact bitmap m_maximaStatus itself would show for this status &ndash; i.e. </p>
-<p>the same per-status icon UpdateStatusMaximaBusy()'s switch already assigns via m_maximaStatus-&gt;SetBitmap(...), just returned instead of applied to that particular wxStaticBitmap. Lets TrayIcon (GH #2286) reuse these bitmaps instead of re-embedding the same art a second time &ndash; the generated headers under art/statusbar (one per icon) define their byte arrays without <code>static</code>/<code>extern</code>, so include-ing one from a second .cpp file is a duplicate-symbol link error, confirmed by trying exactly that first. NOT the m_network_* bitmaps: those belong to the separate m_networkStatus icon (raw socket send/receive activity, driven by HandleTimerEvent()), a different concern from "what is Maxima doing" &ndash; using them here first, before this comment, showed as a barely-visible speck in the tray because the "idle" one in that family is a very subtle, mostly-transparent glyph. </p>
-
-</div>
-</div>
 <a id="a444e70aae0e1071665c7a3383190a7d7" name="a444e70aae0e1071665c7a3383190a7d7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a444e70aae0e1071665c7a3383190a7d7">&#9670;&#160;</a></span>SetStatusText()</h2>
 
@@ -374,6 +352,37 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>HandleTimerEvent</b> 
 
 <p>Set the left status text. </p>
 <p>Skips unchanged text: wxStaticText::SetLabel() re-sizes the label even for identical text, which on wxGTK re-layouts (and repaints) the whole frame - too expensive for a setter that is called from the idle loop. </p>
+
+</div>
+</div>
+<a id="a61a29397650b0d0e03eb253f02ea6bcd" name="a61a29397650b0d0e03eb253f02ea6bcd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61a29397650b0d0e03eb253f02ea6bcd">&#9670;&#160;</a></span>StatusMarksTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool StatusBar::StatusMarksTab </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">MaximaStatus</a>&#160;</td>
+          <td class="paramname"><em>status</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The exact bitmap m_maximaStatus itself would show for this status &ndash; i.e. </p>
+<p>the same per-status icon UpdateStatusMaximaBusy()'s switch already assigns via m_maximaStatus-&gt;SetBitmap(...), just returned instead of applied to that particular wxStaticBitmap. Lets TrayIcon (GH #2286) reuse these bitmaps instead of re-embedding the same art a second time &ndash; the generated headers under art/statusbar (one per icon) define their byte arrays without <code>static</code>/<code>extern</code>, so include-ing one from a second .cpp file is a duplicate-symbol link error, confirmed by trying exactly that first. NOT the m_network_* bitmaps: those belong to the separate m_networkStatus icon (raw socket send/receive activity, driven by HandleTimerEvent()), a different concern from "what is Maxima doing" &ndash; using them here first, before this comment, showed as a barely-visible speck in the tray because the "idle" one in that family is a very subtle, mostly-transparent glyph.</p>
+<p>Whether a worksheet's tab shows its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s status icon (GH #2883)</p>
+<p>Only while <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is busy, waits for the user, or is in a state the user should know about: an idle tab stays unmarked, so the marks stand out. Starting up and "will start once something is evaluated" don't count as busy. </p>
 
 </div>
 </div>
