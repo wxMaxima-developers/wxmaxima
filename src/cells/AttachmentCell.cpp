@@ -116,6 +116,18 @@ bool IsInvisibleFormatChar(wxUniChar c) {
     ((v >= 0x2060) && (v <= 0x206F)) || (v == 0xFEFF) ||
     ((v >= 0xFFF9) && (v <= 0xFFFB)) || ((v >= 0xE0000) && (v <= 0xE007F));
 }
+
+/*! The name without the dots and blanks at its end
+
+  What MSW makes of a file name: it drops them, so "a.exe . " names the file
+  "a.exe".
+*/
+wxString WithoutTrailingDotsAndBlanks(wxString name) {
+  while (!name.IsEmpty() &&
+         ((name.Last() == wxS('.')) || wxIsspace(name.Last())))
+    name.RemoveLast();
+  return name;
+}
 } // namespace
 
 wxString AttachmentCell::SanitizeName(const wxString &name) {
@@ -131,13 +143,15 @@ wxString AttachmentCell::SanitizeName(const wxString &name) {
     else
       clean += c;
   }
-  // No hidden files, and no "." or "..". MSW also ignores trailing dots and
-  // blanks, which would make "evil.exe." an executable there.
-  while (clean.StartsWith(wxS(".")))
-    clean = clean.Mid(1);
-  clean.Trim(true).Trim(false);
-  while (clean.EndsWith(wxS(".")))
-    clean.RemoveLast();
+  // MSW ignores a name's trailing dots and blanks, which would make
+  // "evil.exe." an executable there. In any order, too: removing first the
+  // blanks and then the dots made "evil.exe ." into "evil.exe ", whose
+  // extension "exe " no check knows, but which MSW saves, and runs, as
+  // "evil.exe".
+  clean = WithoutTrailingDotsAndBlanks(clean);
+  // No hidden files, and no "." or "..".
+  while (!clean.IsEmpty() && ((clean[0] == wxS('.')) || wxIsspace(clean[0])))
+    clean.Remove(0, 1);
   if (clean.IsEmpty())
     clean = wxS("attachment");
   return clean;
@@ -174,7 +188,11 @@ bool AttachmentCell::IsRiskyToOpen(const wxString &name) {
     wxS("flatpakref"), wxS("flatpakrepo"), wxS("scpt"),
     // Interpreted languages
     wxS("py"), wxS("pyw"), wxS("pyz"), wxS("pyc"), wxS("pl"), wxS("rb")};
-  const wxString ext = wxFileName(name).GetExt().Lower();
+  // As MSW reads the name, so that "evil.exe ." counts as the "evil.exe"
+  // it would be saved as. SanitizeName() already removes these characters;
+  // this is for any other name the check is asked about.
+  const wxString ext =
+    wxFileName(WithoutTrailingDotsAndBlanks(name)).GetExt().Lower();
   if (ext.IsEmpty())
     // A file without an extension may well be a program on Linux and macOS
     return true;

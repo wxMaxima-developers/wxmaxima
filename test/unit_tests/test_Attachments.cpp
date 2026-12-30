@@ -241,6 +241,13 @@ SCENARIO("Attachment names from a file can't escape the directory they are saved
   CHECK(AttachmentCell::SanitizeName(wxS("attachments/3/report.pdf")) == wxS("report.pdf"));
   CHECK(AttachmentCell::SanitizeName(wxS("../../.bashrc")) == wxS("bashrc"));
   CHECK(AttachmentCell::SanitizeName(wxS("..\\..\\evil.exe.")) == wxS("evil.exe"));
+  // MSW drops trailing dots and blanks in any order: "evil.exe ." is saved,
+  // and run, as "evil.exe". Removing the blanks before the dots left
+  // "evil.exe ", with the unknown extension "exe ".
+  CHECK(AttachmentCell::SanitizeName(wxS("evil.exe .")) == wxS("evil.exe"));
+  CHECK(AttachmentCell::SanitizeName(wxS("evil.exe. . ")) == wxS("evil.exe"));
+  CHECK(AttachmentCell::SanitizeName(wxS(" . .bashrc")) == wxS("bashrc"));
+  CHECK(AttachmentCell::SanitizeName(wxS(". .")) == wxS("attachment"));
   CHECK(AttachmentCell::SanitizeName(wxS("a:b*c?.txt")) == wxS("a_b_c_.txt"));
   CHECK(AttachmentCell::SanitizeName(wxS("..")) == wxS("attachment"));
   CHECK(AttachmentCell::SanitizeName(wxS("")) == wxS("attachment"));
@@ -262,6 +269,10 @@ SCENARIO("Programs and scripts are only offered for saving, not opened") {
   CHECK(AttachmentCell::IsRiskyToOpen(wxS("help.chm")));
   CHECK(AttachmentCell::IsRiskyToOpen(wxS("disk.iso")));
   CHECK(AttachmentCell::IsRiskyToOpen(wxS("x.settingcontent-ms")));
+  // What MSW would save and run as "setup.exe"
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("setup.exe ")));
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("setup.exe .")));
+  CHECK(AttachmentCell::IsRiskyToOpen(wxS("setup.exe. . ")));
   CHECK(!AttachmentCell::IsRiskyToOpen(wxS("report.pdf")));
   CHECK(!AttachmentCell::IsRiskyToOpen(wxS("data.csv")));
 }
