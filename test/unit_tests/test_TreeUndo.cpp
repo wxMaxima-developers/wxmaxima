@@ -444,6 +444,73 @@ SCENARIO("Dividing a folded heading keeps its cells below the second half") {
                                              wxS("a:1$"), wxS("Two"), wxS("b:2$")});
 }
 
+SCENARIO("Dividing a cell is undone in one step") {
+  // Until 2026-12 the first Ctrl+Z only removed the second half's cell, so
+  // that its text seemed lost until the next one.
+  GIVEN("a cell divided in the middle") {
+    BuildTree({wxS("abcd")});
+    g_ws->SetActiveCell(NthCell(0)->GetEditable());
+    NthCell(0)->GetEditable()->SetCaretPosition(2);
+    g_ws->DivideCell();
+    REQUIRE(CellTexts() == std::vector<wxString>{wxS("ab"), wxS("cd")});
+    WHEN("that is undone") {
+      g_ws->Undo();
+      THEN("the cell is whole again") {
+        CHECK(CellTexts() == std::vector<wxString>{wxS("abcd")});
+      }
+      AND_WHEN("redone") {
+        g_ws->Redo();
+        THEN("it is divided again") {
+          CHECK(CellTexts() == std::vector<wxString>{wxS("ab"), wxS("cd")});
+        }
+      }
+    }
+  }
+  GIVEN("a cell edited and then divided") {
+    BuildTree({wxS("abcd")});
+    EditorCell *editor = NthCell(0)->GetEditable();
+    g_ws->SetActiveCell(editor);
+    editor->SetValue(wxS("abcdef"));
+    editor->SetCaretPosition(2);
+    g_ws->DivideCell();
+    REQUIRE(CellTexts() == std::vector<wxString>{wxS("ab"), wxS("cdef")});
+    WHEN("that is undone twice") {
+      g_ws->Undo();
+      THEN("the first undoes the division, and the second the edit") {
+        CHECK(CellTexts() == std::vector<wxString>{wxS("abcdef")});
+        g_ws->Undo();
+        CHECK(CellTexts() == std::vector<wxString>{wxS("abcd")});
+      }
+    }
+  }
+}
+
+SCENARIO("Dividing the cell below a pending question makes a cell, not an answer") {
+  GIVEN("Maxima asking a question in the first of two cells") {
+    BuildTree({wxS("asksign(x);"), wxS("abcd")});
+    g_ws->SetWorkingGroup(NthCell(0));
+    g_ws->QuestionPending(true);
+    g_ws->OpenQuestionCaret();
+    EditorCell *answer = g_ws->GetDocumentCellPointers().GetAnswerCell();
+    REQUIRE(answer != nullptr);
+    WHEN("the second cell is divided") {
+      g_ws->SetActiveCell(NthCell(1)->GetEditable());
+      NthCell(1)->GetEditable()->SetCaretPosition(2);
+      g_ws->DivideCell();
+      THEN("its second half is a cell of its own, with the cursor") {
+        REQUIRE(CellTexts() ==
+                std::vector<wxString>{wxS("asksign(x);"), wxS("ab"), wxS("cd")});
+        CHECK(g_ws->GetActiveCell() == NthCell(2)->GetEditable());
+      }
+      THEN("the answer stays empty") {
+        CHECK(answer->GetValue().IsEmpty());
+      }
+    }
+    g_ws->QuestionPending(false);
+    g_ws->SetWorkingGroup(nullptr);
+  }
+}
+
 SCENARIO("Converting a cell Maxima is working on doesn't duplicate it") {
   BuildTree({wxS("a:1$"), wxS("b:2$")});
   const auto before = CellTexts();

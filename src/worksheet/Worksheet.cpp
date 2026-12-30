@@ -6490,14 +6490,32 @@ void Worksheet::DivideCell() {
     FoldOccurred();
   }
 
+  // What was typed into the cell before is an undo step of its own; the
+  // division is undone in one step (both halves recorded below).
+  TreeUndo_CellLeft();
+  TreeUndo_CellEntered();
+
   parent->RemoveOutput();
   wxString newcellstring = GetActiveCell()->DivideAtCaret();
   parent->InputHeightChanged();
 
+  // Leaving the cell records that it lost its second half...
+  const size_t undoSteps = GetTreeUndo().UndoStack().size();
   SetHCaret(parent);
-  OpenHCaret(newcellstring, gctype);
-  if (GetActiveCell())
-    GetActiveCell()->CaretToStart();
+  // ...which comes back when the cell holding it is removed again. Until
+  // 2026-12 that took a Ctrl+Z of its own, so that the first one seemed to
+  // have deleted the second half.
+  if (GetTreeUndo().UndoStack().size() > undoSteps)
+    TreeUndo_AppendAction();
+
+  // Not OpenHCaret(): below the cell Maxima asks a question in, that sends what
+  // is typed to the question.
+  auto secondHalf = std::make_unique<GroupCell>(m_configuration, gctype,
+                                                newcellstring);
+  EditorCell *editor = secondHalf->GetEditable();
+  InsertGroupCells(std::move(secondHalf), parent);
+  SetActiveCell(editor);
+  editor->CaretToStart();
   ScrolledAwayFromEvaluation();
   RequestRecalculation(parent);
 }

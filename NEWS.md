@@ -123,6 +123,9 @@
   stayed at the start of the cell it had found first.
 - Ctrl+Insert with the cursor at the start of a cell and nothing selected
   replaced what the clipboard held with the cell's first character.
+- Undoing Divide Cell took two Ctrl+Z, and after the first the cell's
+  second half seemed lost. In the cell below one in which Maxima asked a
+  question, the second half became the answer instead of a cell.
 - While Maxima asked a question, pasting an image where typing answers it
   crashed wxMaxima if a click elsewhere had stopped the worksheet from
   following the evaluation; otherwise the image ended up in the question's
