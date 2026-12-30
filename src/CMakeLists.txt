@@ -257,6 +257,7 @@ set(SOURCE_FILES
     PackagePrefixes.cpp
     ToolbarPane.cpp
     ProcessTree.cpp
+    ChildProcess.cpp
     InterruptChannelHandshake.cpp
     MaximaAuthLine.cpp
     MaximaInterruptChannel.cpp

@@ -321,6 +321,16 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   The proxy does not forward what only shows the front tab's state (status
   bar, Variables sidebar, XML inspector, menu check marks); it remembers
   enough to replay it in `ShowInFront()` when its tab comes to the front.
+  That includes the status texts the window shows about a tab itself
+  ("Maxima is ready for input.", from `wxMaxima::OnIdle()`):
+  `wxMaximaFrame::StatusText()` hands them to the acting tab's proxy, and
+  shows them only if that tab is in front. `OnIdle()` works out the text
+  anew when the window is asked to (`RequestEvaluationQueueLengthDisplay()`,
+  which every first prompt of a Maxima does) or the queue length it stores
+  changes -- the front tab's; a background tab's proxy remembers either and
+  asks the window in `ShowInFront()`. A tab moved to another window
+  keeps all of it: `AdoptSession()` lets the new proxy take it over from
+  the old one (`SessionWindowProxy::TakeOver()`).
   The command history stays shared by the window's tabs, and so do the
   toolbar and the find pane, which each worksheet only points to. The
   floating find dialog is the window's too (`wxMaximaFrame::m_findDialog`):
@@ -347,6 +357,21 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   The notebook's close button and middle click would delete the worksheet
   under the session still using it (they did, until 2026-12-30), so
   `wxm::RouteTabCloseRequests()` vetoes them and calls `CloseTab()`.
+  Removing the page in front makes the notebook bring another page to the
+  front and send `wxEVT_AUINOTEBOOK_PAGE_CHANGED`. `~wxMaximaFrame()`
+  removes every page, after `~wxMaxima()` has run, so it unbinds
+  `OnNotebookPageChanged()` first: handling that event there reached
+  `SessionWindow` functions only wxMaxima implements, and closing a window
+  whose tab in front wasn't its last one aborted with "pure virtual method
+  called" (found 2026-12-30). `test_WindowTabs` builds real windows with
+  tabs, without a Maxima, to test such things.
+- What a session defers (`CallAfter()`) waits in the session's own event
+  handler, `WorksheetSession::CallAfter()`, never in the window's: a tab can
+  close while a call it queued is pending, which then used a deleted helper,
+  and a window a tab was dragged out of closes with its pending calls. The
+  ctest `check-session-callafter` keeps `Window().AsWindow()->CallAfter()`
+  out of the sources. A window's own deferred calls that look a session up
+  (moving a tab to another window, ...) check that it still exists.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

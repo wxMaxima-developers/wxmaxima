@@ -567,6 +567,16 @@ add_test(
 )
 set_property(TEST check-persistent-dialogs APPEND PROPERTY LABELS unittest)
 
+# A session's deferred calls must not wait in a window that may outlive the
+# session, or close before it.
+add_test(
+    NAME check-session-callafter
+    COMMAND "${CMAKE_COMMAND}"
+            "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check-session-callafter.cmake"
+)
+set_property(TEST check-session-callafter APPEND PROPERTY LABELS unittest)
+
 # wxDynamicCast() is undefined behaviour exactly when the object isn't of the
 # type asked about; dynamic_cast is not.
 add_test(

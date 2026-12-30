@@ -101,10 +101,17 @@ public:
   const wxString &Messages() const { return m_messages; }
 
 protected:
-  void DoLogTextAtLevel(wxLogLevel level, const wxString &msg) override {
+  /* The message as it was logged. DoLogTextAtLevel() would get it formatted
+     for a log file, with a time stamp and "Warning: " in front, which is what
+     the "Cannot render" placeholder used to show ("Error: Cannot render x.png:
+     11:16:46: Warning: Unknown image data format."). */
+  void DoLogRecord(wxLogLevel level, const wxString &msg,
+                   const wxLogRecordInfo &WXUNUSED(info)) override {
     if ((level == wxLOG_Debug) || (level == wxLOG_Trace))
       return;
-    m_messages << msg << wxS("\n");
+    if (!m_messages.IsEmpty())
+      m_messages << wxS("\n");
+    m_messages << msg;
   }
 
 private:
@@ -236,6 +243,12 @@ Image::Image(Configuration *config, const Image &image) {
   m_originalWidth = image.m_originalWidth;
   m_originalHeight = image.m_originalHeight;
   m_compressedImage = image.m_compressedImage;
+  // An invalid image's copy shows the same placeholder, and keeps its data
+  m_isInvalid = image.m_isInvalid;
+  m_invalidBitmapMessage = image.m_invalidBitmapMessage;
+  m_loadFailureKind = image.m_loadFailureKind;
+  m_imageName = image.m_imageName;
+  m_fromWxFS = image.m_fromWxFS;
   m_ppi = image.m_ppi;
   m_extension = image.m_extension;
   m_svgBundle = image.m_svgBundle;
@@ -300,7 +313,7 @@ wxBitmap Image::GetUnscaledBitmap() {
     m_loadImageTask->Wait();
 
   if (m_isInvalid)
-    GenerateInvalidBitmap();
+    return InvalidImagePlaceholder(wxSize(m_originalWidth, m_originalHeight));
 
   if (IsSvg()) {
     return SvgBitmapAt(wxSize(m_originalWidth, m_originalHeight));
@@ -318,8 +331,10 @@ wxBitmap Image::GetUnscaledBitmap() {
 wxBitmap Image::BitmapAt(wxSize size) {
   if (m_loadImageTask)
     m_loadImageTask->Wait();
-  if (m_isInvalid || (size.x < 1) || (size.y < 1))
+  if ((size.x < 1) || (size.y < 1))
     return wxBitmap();
+  if (m_isInvalid)
+    return InvalidImagePlaceholder(size);
   if (IsSvg())
     return SvgBitmapAt(size);
   if (m_compressedImage.GetDataLen() == 0)
@@ -718,6 +733,15 @@ wxSize Image::ToImageFile(const wxString& filename) {
     m_loadImageTask->Wait();
   wxFileName fn(filename);
   wxString ext = fn.GetExt();
+  if (m_isInvalid) {
+    // What the worksheet shows. The image's own data is what wxMaxima
+    // couldn't read, which would stop a LaTeX run, say. A PNG whatever the
+    // extension, as browsers and viewers go by the contents.
+    const wxImage placeholder = GetUnscaledBitmap().ConvertToImage();
+    if (!placeholder.IsOk() || !placeholder.SaveFile(filename, wxBITMAP_TYPE_PNG))
+      return wxDefaultSize;
+    return placeholder.GetSize();
+  }
   if (filename.Lower().EndsWith(GetExtension().Lower())) {
     wxFile file(filename, wxFile::write);
     if (!file.IsOpened())
@@ -791,7 +815,7 @@ wxBitmap Image::GetBitmap(double scale) {
   Recalculate(scale);
 
   if (m_isInvalid)
-    GenerateInvalidBitmap();
+    return InvalidImageBitmap();
 
   // Let's see if we have cached the scaled bitmap with the right size.
   // Guard the size query: GetWidth() on an invalid bitmap asserts in wxWidgets.
@@ -806,7 +830,8 @@ wxBitmap Image::GetBitmap(double scale) {
     if (m_scaledBitmap.IsOk())
       return m_scaledBitmap;
     InvalidBitmap(_("Could not render the SVG image."));
-    Recalculate();
+    Recalculate(scale);
+    return InvalidImageBitmap();
   } else {
     wxImage img;
     wxString errorMessage;
@@ -825,7 +850,8 @@ wxBitmap Image::GetBitmap(double scale) {
     {
       InvalidBitmap(errorMessage);
       wxLogMessage("GetBitmap(): %s", errorMessage.mb_str());
-      Recalculate();
+      Recalculate(scale);
+      return InvalidImageBitmap();
     }
   }
 
@@ -870,13 +896,16 @@ void Image::InvalidBitmap(const wxString &message) {
   m_originalHeight = m_height = 900 * m_ppi / 96;
   m_isInvalid = true;
   m_invalidBitmapMessage = message;
+  // A placeholder drawn before shows the old message
+  m_placeholderSize = wxDefaultSize;
   // Do NOT discard m_compressedImage here. Those bytes are the only copy of the
   // original image; if the current wxWidgets build simply cannot decode this
   // format we still want ToXML()/GetCompressedImage() to write the untouched
   // bytes back out, so that opening and re-saving a worksheet on such a machine
   // does not silently turn the image into a zero-length file. Rendering is
-  // unaffected: while m_isInvalid is set GetBitmap() returns the placeholder
-  // produced by GenerateInvalidBitmap() and never re-attempts a decode.
+  // unaffected: while m_isInvalid is set every bitmap this class hands out is
+  // the placeholder InvalidImagePlaceholder() draws, and no decode is
+  // re-attempted. m_isInvalid is never reset: a reloaded image is a new Image.
 }
 
 void Image::RecordDataUnavailable(const wxString &message) {
@@ -890,61 +919,64 @@ void Image::RecordDecodeFailure(const wxString &message, bool missingCodec) {
   InvalidBitmap(message);
 }
 
-void Image::GenerateInvalidBitmap() {
-  if (!m_isInvalid)
-    return;
-  m_isInvalid = false;
-
-  // Create a "image not loaded" bitmap.
-  const wxSize size = LimitedSize(m_width, m_height, false);
-  m_width = size.x;
-  m_height = size.y;
-  m_scaledBitmap.Create(m_width, m_height);
+wxBitmap Image::InvalidImagePlaceholder(wxSize size) const {
+  size = LimitedSize(size.x, size.y, false);
   wxString fileSystemMessage;
   if(m_fromWxFS)
     fileSystemMessage = _("\nImage was loaded from a .wxmx file");
+  // The strings themselves, not utf8_str(): a char* argument is read in the
+  // locale's encoding, which on MS Windows isn't UTF-8.
   wxString error;
   if (m_imageName != wxEmptyString)
   {
     if(m_invalidBitmapMessage.IsEmpty())
       error =
-        wxString::Format(_("Error: Cannot render %s."), m_imageName.utf8_str())  + fileSystemMessage;
+        wxString::Format(_("Error: Cannot render %s."), m_imageName)  + fileSystemMessage;
     else
       error =
-        wxString::Format(_("Error: Cannot render %s:\n%s"), m_imageName.utf8_str(), m_invalidBitmapMessage.utf8_str()) + fileSystemMessage;
+        wxString::Format(_("Error: Cannot render %s:\n%s"), m_imageName, m_invalidBitmapMessage) + fileSystemMessage;
   }
   else
   {
     if(m_invalidBitmapMessage.IsEmpty())
       error = wxString::Format(_("Error: Cannot render the image.")) + fileSystemMessage;
     else
-      error = wxString::Format(_("Error: Cannot render the image:\n%s"), m_invalidBitmapMessage.utf8_str()) + fileSystemMessage;
+      error = wxString::Format(_("Error: Cannot render the image:\n%s"), m_invalidBitmapMessage) + fileSystemMessage;
   }
 
+  wxBitmap bitmap;
+  bitmap.Create(size.x, size.y);
   {
     wxMemoryDC dc;
-    dc.SelectObject(m_scaledBitmap);
+    dc.SelectObject(bitmap);
     dc.SetPen(*wxBLACK_PEN);
     dc.SetBrush(*wxWHITE_BRUSH);
     dc.Clear();
+
+    dc.DrawRectangle(0, 0, size.x - 1, size.y - 1);
+    dc.DrawLine(0, 0, size.x - 1, size.y - 1);
+    dc.DrawLine(0, size.y - 1, size.x - 1, 0);
+
     wxCoord width = 0, height = 0;
     dc.GetTextExtent(error, &width, &height);
-
-    dc.DrawRectangle(0, 0, m_width - 1, m_height - 1);
-    dc.DrawLine(0, 0, m_width - 1, m_height - 1);
-    dc.DrawLine(0, m_height - 1, m_width - 1, 0);
-
-    dc.GetTextExtent(error, &width, &height);
-    dc.DrawText(error, (m_width - width) / 2, (m_height - height) / 2);
+    dc.DrawText(error, (size.x - width) / 2, (size.y - height) / 2);
   }
-  wxMemoryOutputStream mstream;
-  wxASSERT(m_scaledBitmap.IsOk());
-  wxImage image = m_scaledBitmap.ConvertToImage();
-  wxASSERT(image.IsOk());
-  image.SaveFile(mstream, wxBITMAP_TYPE_PNG);
-  m_compressedImage.Clear();
-  m_compressedImage.AppendData(mstream.GetOutputStreamBuffer()->GetBufferStart(),
-                               mstream.GetOutputStreamBuffer()->GetBufferSize());
+  // Deliberately leaves m_compressedImage alone: until 2026-12 the
+  // placeholder replaced it here, so saving the worksheet after the image had
+  // been drawn once wrote the placeholder instead of the image.
+  return bitmap;
+}
+
+wxBitmap Image::InvalidImageBitmap() {
+  const wxSize size = LimitedSize(m_width, m_height, false);
+  m_width = size.x;
+  m_height = size.y;
+  if (!m_scaledBitmap.IsOk() || (m_placeholderSize != size) ||
+      (m_scaledBitmap.GetSize() != size)) {
+    m_scaledBitmap = InvalidImagePlaceholder(size);
+    m_placeholderSize = size;
+  }
+  return m_scaledBitmap;
 }
 
 void Image::LoadImage(const wxBitmap &bitmap) {

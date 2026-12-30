@@ -1421,8 +1421,14 @@ wxMaxima::~wxMaxima() {
     wxTheClipboard->Flush();
     wxTheClipboard->Close();
   }
-  if (m_session->m_fileSaved)
-    RemoveTempAutosavefile();
+  // The autosave copy of a saved document isn't needed any more; that of one
+  // whose changes the user chose not to save stays, for File > Recover
+  // unsaved. Every tab has its own.
+  for (auto *session : Sessions()) {
+    SessionScope scope(*this, *session);
+    if (m_session->m_fileSaved)
+      RemoveTempAutosavefile();
+  }
 
   // If the floating Find and Replace dialog is still open, the pane in it uses
   // m_findData -- a member of this class, about to be destroyed along with the
@@ -3861,16 +3867,13 @@ bool wxMaxima::CloseTab(WorksheetSession &session) {
     SessionScope scope(*this, session);
     if (!SaveOnClose())
       return false;
-    if (Worksheet *worksheet = GetWorksheet()) {
+    if (Worksheet *worksheet = GetWorksheet())
       worksheet->CloseAutoCompletePopup();
-      if (m_session->m_tempfileName != wxEmptyString) {
-        // The autosave copy of a document that is closed now isn't needed
-        // any more, as when a window closes.
-        if (wxFileExists(m_session->m_tempfileName) &&
-            (m_session->m_tempfileName != worksheet->GetCurrentFile()))
-          wxRemoveFile(m_session->m_tempfileName);
-      }
-    }
+    // As when a window closes: the autosave copy of a saved document isn't
+    // needed any more, but that of one whose changes the user chose not to
+    // save stays, for File > Recover unsaved.
+    if (m_session->m_fileSaved)
+      RemoveTempAutosavefile();
     StopSessionProcesses();
     UnbindSession(session);
   }
@@ -3885,7 +3888,8 @@ void wxMaxima::MoveTabToNewWindow(WorksheetSession &session, const wxPoint &posi
     worksheet->CloseAutoCompletePopup();
   UnbindSession(session);
   // The proxy the session has used so far lives until the new window has
-  // given the session its own, at the end of this function.
+  // given the session its own (wxMaximaFrame::AdoptSession()), which takes
+  // over what the old one remembers of the tab.
   SessionTab tab = ReleaseSession(session);
   if (!tab.session)
     return;
@@ -3894,13 +3898,12 @@ void wxMaxima::MoveTabToNewWindow(WorksheetSession &session, const wxPoint &posi
   auto *frame = new wxMaxima(nullptr, wxID_ANY, _("wxMaxima"), wxEmptyString,
                              wxEmptyString, position, GetSize(), false);
   frame->Show(true);
-  frame->AdoptMovedSession(std::move(tab.session));
+  frame->AdoptMovedSession(std::move(tab));
 }
 
-void wxMaxima::AdoptMovedSession(std::unique_ptr<WorksheetSession> session,
-                                 bool replaceBlank) {
+void wxMaxima::AdoptMovedSession(SessionTab released, bool replaceBlank) {
   WorksheetSession &blank = FrontSession();
-  WorksheetSession &moved = AdoptSession(std::move(session));
+  WorksheetSession &moved = AdoptSession(std::move(released));
   AttachSession(moved);
   SelectSession(moved);
   if (replaceBlank)
@@ -3929,7 +3932,7 @@ void wxMaxima::TakeTabFrom(wxMaxima &source, WorksheetSession &session) {
   SessionTab tab = source.ReleaseSession(session);
   if (!tab.session)
     return;
-  AdoptMovedSession(std::move(tab.session), false);
+  AdoptMovedSession(std::move(tab), false);
   Raise();
   if (lastTab)
     source.CallAfter([&source] {source.Close();});

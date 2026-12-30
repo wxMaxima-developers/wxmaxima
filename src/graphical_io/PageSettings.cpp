@@ -126,13 +126,34 @@ wxString PageSettings::ToXMLAttributes() const {
     wxString::Format(wxS("\" page_layout_dpi=\"%li\""), layoutDpi);
 }
 
+wxPaperSize PageSettings::PaperFromNumber(long number) {
+  // Looked up rather than range-checked where that is possible, so that a
+  // paper a newer wxWidgets adds after wxPAPER_A1 is kept as well.
+  if (wxThePrintPaperDatabase) {
+    for (size_t i = 0; i < wxThePrintPaperDatabase->GetCount(); ++i) {
+      const wxPrintPaperType *type = wxThePrintPaperDatabase->Item(i);
+      if (type && (type->GetId() == number))
+        return type->GetId();
+    }
+    return wxPAPER_NONE;
+  }
+  // wxPAPER_A1 is the last paper of wxWidgets 3.2 to 3.4.
+  if ((number < wxPAPER_NONE) || (number > wxPAPER_A1))
+    return wxPAPER_NONE;
+  return static_cast<wxPaperSize>(number);
+}
+
+wxPrintOrientation PageSettings::OrientationFromNumber(long number) {
+  return (number == wxLANDSCAPE) ? wxLANDSCAPE : wxPORTRAIT;
+}
+
 std::optional<PageSettings> PageSettings::FromXML(const wxXmlNode *root) {
   if (!root || !root->HasAttribute(wxS("page_paper")))
     return std::nullopt;
   PageSettings settings;
   long paper;
   if (root->GetAttribute(wxS("page_paper")).ToLong(&paper))
-    settings.paper = static_cast<wxPaperSize>(paper);
+    settings.paper = PaperFromNumber(paper);
   settings.orientation =
     (root->GetAttribute(wxS("page_orientation")) == wxS("landscape")) ? wxLANDSCAPE
                                                                        : wxPORTRAIT;

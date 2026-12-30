@@ -661,6 +661,16 @@ target_link_libraries(test_ProcessTree PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME ProcessTree
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ProcessTree>")
 
+# How KillMaxima() waits for Maxima to end: a child that has ended, but whose
+# exit status nobody collected yet, still "exists" for wxProcess::Exists().
+add_executable(test_ChildProcess
+    test_ChildProcess.cpp ${CMAKE_SOURCE_DIR}/src/ChildProcess.cpp
+    ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_ChildProcess PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_ChildProcess PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME ChildProcess
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ChildProcess>")
+
 # The channel wxMaxima interrupts Maxima through (GH #2289): its handshake,
 # and the channel over a real local socket with the test playing the Lisp.
 # Also the auth= line Maxima's own connection may start with, which is checked
@@ -1395,6 +1405,16 @@ if(TARGET wxmTestApp)
         ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
     add_test(NAME MatrixViewer
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MatrixViewer>")
+
+    # Real main windows with several tabs, without a Maxima (GH #2883).
+    add_executable(test_WindowTabs
+        test_WindowTabs.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_WindowTabs PUBLIC cxx_std_20)
+    target_link_libraries(test_WindowTabs PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME WindowTabs
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WindowTabs>")
 
     # The floating Find and Replace dialog: one per window, and it never
     # writes to its owner once destroyed (GH #2883).

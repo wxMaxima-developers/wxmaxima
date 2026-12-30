@@ -52,7 +52,7 @@ History::History(wxWindow *parent, int id, wxm::CurrentTarget<Configuration> cfg
   m_history =
     new wxListBox(this, history_ctrl_id, wxDefaultPosition, wxDefaultSize, 0,
                   nullptr, wxLB_EXTENDED | wxLB_HSCROLL | wxLB_NEEDED_SB);
-  m_regex = new RegexCtrl(this, wxID_ANY, cfg, "History");
+  m_regex = new RegexCtrl(this, wxID_ANY, std::move(cfg), "History");
   wxBoxSizer *box = new wxBoxSizer(wxVERTICAL);
 
   box->Add(m_history, wxSizerFlags(1).Expand());

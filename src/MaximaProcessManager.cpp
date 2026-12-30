@@ -34,6 +34,7 @@
 #include <wx/sstream.h>
 #include <wx/tokenzr.h>
 
+#include "ChildProcess.h"
 #include "ProcessTree.h"
 #include "PackagePrefixes.h"
 #include "BuildConfig.h"
@@ -239,7 +240,7 @@ bool MaximaProcessManager::StartServer() {
     // Deferred: StartServer runs inside StartMaxima, which can itself run
     // under a wxProcess-termination event (restart after a crash); no modal
     // dialogs inside event handlers.
-    m_session.Window().AsWindow()->CallAfter([]{
+    m_session.CallAfter([]{
       LoggingMessageBox(_("wxMaxima could not start a server.\n\n"
                           "Please check you have network support\n"
                           "enabled, that no internet safety appliance is configured "
@@ -386,6 +387,10 @@ bool MaximaProcessManager::StartMaxima(bool force) {
           wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
           m_session.m_maximaProcess, env.get());
       if (m_session.m_pid <= 0) {
+        // wxExecute() returns 0 for "failed", which kill() would read as
+        // "wxMaxima's own process group": an interrupt or a restart would
+        // then have signalled wxMaxima itself.
+        m_session.m_pid = -1;
         m_session.Window().StatusMaximaBusy(StatusBar::MaximaStatus::process_wont_start);
         m_session.Window().StatusText(_("Cannot start the maxima binary"));
         m_session.m_maximaProcess = nullptr;
@@ -396,7 +401,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
         // (restart after a crash), and a modal dialog inside an event handler
         // pumps the event queue reentrantly. The stack-allocated dialog also
         // fixes a leak (the old new'd dialog was never destroyed).
-        m_session.Window().AsWindow()->CallAfter([this]{
+        m_session.CallAfter([this]{
           MaximaNotStartingDialog dlg(m_session.Window().AsWindow(), -1, &m_session.GetConfiguration(),
                                       _("Failed to start Maxima"));
           dlg.ShowModal();
@@ -428,8 +433,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
       // it as Maxima having failed to connect. Arming it only once we're
       // actually back at the event loop (hence genuinely idle and able to
       // process an incoming connection) measures the 5 seconds fairly.
-      WorksheetSession *session = &m_session;
-      m_session.Window().AsWindow()->CallAfter([session] { session->m_maximaConnectWatchdogTimer.StartOnce(5000); });
+      m_session.CallAfter([this] { m_session.m_maximaConnectWatchdogTimer.StartOnce(5000); });
     } else {
       m_session.Window().NetworkStatus(StatusBar::offline);
       wxLogMessage(_("Cannot find a maxima binary and no binary chosen in the "
@@ -494,6 +498,29 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   m_session.m_client.reset();
   m_session.m_interruptChannel.reset();
 
+  // Without a Maxima process (none was started yet, as in a tab that starts
+  // Maxima on its first evaluation, or it has ended already) m_pid is -1,
+  // which names no process -- and kill() reads -1 as "every process I may
+  // signal": wxProcess::Exists(-1) is always true, and with wxKILL_CHILDREN
+  // the SIGTERM and SIGKILL below went to process 1. So everything that
+  // needs Maxima's process id happens only if there is one.
+  if (m_session.m_pid > 0)
+    StopMaximaProcess();
+
+  // Set m_session.m_pid to -1.The process really shouldn't exist any more.
+  MaximaProcessManager::UnregisterChildMaxima(m_session.m_pid);
+  m_session.m_pid = -1;
+  m_session.m_maximaPid = -1;
+
+  // We don't need to be informed any more if the maxima process we just tried to
+  // kill actually exits.
+  if(m_session.m_maximaProcess) {
+    m_session.m_maximaProcess->Detach();
+    m_session.m_maximaProcess = nullptr;
+  }
+}
+
+void MaximaProcessManager::StopMaximaProcess() {
   // Finally found a long outstanding problem with leftover Lisp processes
   // (using debugging with command line Maxima and netcat):
   //
@@ -501,7 +528,10 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   // terminate the Lisp, which is running in the background.
   // Don't know why. But do not try to do that, just kill the Maxima process (using "taskkill")!
 #ifndef __WINDOWS__
-  // If the process really exists after that, kill it with Signals.
+  // If the process really exists after that, kill it with Signals. An ended
+  // process "exists" until wxWidgets has collected its exit status, but its
+  // process group may still have members (the Lisp, if the maxima script
+  // didn't exec() it), which wxKILL_CHILDREN reaches.
   wxKillError killresult;
   if (wxProcess::Exists(m_session.m_pid)) {
     killresult = wxProcess::Kill(m_session.m_pid, wxSIGTERM, wxKILL_CHILDREN);
@@ -530,18 +560,18 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
   // enabled, aborting; in release it could wedge. We do not need the event loop
   // while killing Maxima (the wxMilliSleep wait loop just below is already a
   // blocking, event-free wait), so suppress event dispatch for the kill.
-  wxExecute(wxString::Format("taskkill /PID %d /F /T", m_session.m_pid), taskkill_out, taskkill_err, wxEXEC_SYNC | wxEXEC_NOEVENTS);
+  wxExecute(wxString::Format("taskkill /PID %ld /F /T", m_session.m_pid), taskkill_out, taskkill_err, wxEXEC_SYNC | wxEXEC_NOEVENTS);
   for (size_t i=0; i<taskkill_out.GetCount(); ++i)
     wxLogMessage("taskkill_out: %s", taskkill_out.Item(i));
   for (size_t i=0; i<taskkill_err.GetCount(); ++i)
     wxLogMessage("taskkill_err: %s", taskkill_err.Item(i));
 #endif
-  // Wait for Maxima to actually exit before we clean up its temporary files
-  int count = 40;
-  while (wxProcess::Exists(m_session.m_pid) && (count > 0)) {
-    wxMilliSleep(50);
-    count--;
-  }
+  // Wait for Maxima to actually exit before we clean up its temporary files.
+  // Not by asking wxProcess::Exists(), which kept answering yes: Maxima is our
+  // child, and it stays in the process table until wxWidgets has collected
+  // its exit status -- in the event loop, not while we wait here. So every
+  // stop of Maxima took the whole two seconds.
+  wxm::WaitForChildToEnd(m_session.m_pid, std::chrono::seconds(2));
 
   // As we might have killed maxima before it was able to clean up its
   // temp files we try to do so manually now:
@@ -580,21 +610,10 @@ void MaximaProcessManager::KillMaxima(bool logMessage) {
       cont = dir.GetNext(&file);
     }
   }
-  // Set m_session.m_pid to -1.The process really shouldn't exist any more.
-  MaximaProcessManager::UnregisterChildMaxima(m_session.m_pid);
-  m_session.m_pid = -1;
-  m_session.m_maximaPid = -1;
-
-  // We don't need to be informed any more if the maxima process we just tried to
-  // kill actually exits.
-  if(m_session.m_maximaProcess) {
-    m_session.m_maximaProcess->Detach();
-    m_session.m_maximaProcess = nullptr;
-  }
 }
 
 void MaximaProcessManager::OnMaximaClose(){
-  if (wxProcess::Exists(m_session.m_pid)) KillMaxima();
+  if ((m_session.m_pid > 0) && wxProcess::Exists(m_session.m_pid)) KillMaxima();
   m_session.m_maximaProcess = nullptr;
   MaximaProcessManager::UnregisterChildMaxima(m_session.m_pid);
   m_session.m_pid = -1;
@@ -640,7 +659,7 @@ void MaximaProcessManager::OnMaximaClose(){
       // Deferred: we are inside a wxProcess-termination event handler; a
       // modal box here would pump the event queue reentrantly and would also
       // hold up the restart attempt below until the user dismisses it.
-      m_session.Window().AsWindow()->CallAfter([]{
+      m_session.CallAfter([]{
         LoggingMessageBox(
                           _("Can not start Maxima. The most probable cause is that Maxima "
                             "isn't installed (it can be downloaded from "
@@ -1071,7 +1090,8 @@ void MaximaProcessManager::Interrupt(wxCommandEvent &WXUNUSED(event)) {
   if(m_session.GetWorksheet())
     m_session.GetWorksheet()->CloseAutoCompletePopup();
 
-  if (m_session.m_pid < 0) {
+  // 0 would be wxMaxima's own process group to kill().
+  if (m_session.m_pid <= 0) {
     m_session.Window().EnableInterrupt(false);
     return;
   }

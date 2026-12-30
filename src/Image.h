@@ -125,12 +125,23 @@ public:
       m_loadImageTask->Wait();
     m_ppi = ppi;}
 
-  //! Creates a bitmap showing an error message
+  /*! Marks the image as one that can't be shown, and why
+
+    It is then shown as a placeholder saying so, made by
+    InvalidImagePlaceholder(). Its data stays as it is: it is what a saved
+    worksheet keeps, and another wxMaxima may well be able to show it.
+  */
   void InvalidBitmap(const wxString &message = wxEmptyString);
-  void GenerateInvalidBitmap();
+  //! The placeholder an invalid image is shown as, at this size
+  wxBitmap InvalidImagePlaceholder(wxSize size) const;
+  //! The placeholder at the size GetBitmap() shows, cached in m_scaledBitmap
+  wxBitmap InvalidImageBitmap();
 
   wxString m_invalidBitmapMessage;
+  //! The image couldn't be read or decoded: it is shown as a placeholder
   bool m_isInvalid = false;
+  //! The size of the placeholder m_scaledBitmap holds; wxDefaultSize if none
+  wxSize m_placeholderSize = wxDefaultSize;
 
   //! Why the most recent load attempt left this image invalid, if it did.
   enum class LoadFailureKind {
@@ -161,6 +172,16 @@ public:
     if (m_loadImageTask)
       m_loadImageTask->Wait();
     return m_loadFailureKind;
+  }
+  /*! Whether this image couldn't be read or decoded
+
+    It is then drawn, printed and exported as a placeholder that says so.
+    GetCompressedImage() still returns its data unchanged.
+  */
+  bool IsInvalid() const {
+    if (m_loadImageTask)
+      m_loadImageTask->Wait();
+    return m_isInvalid;
   }
 
   /*! Sets the name of the gnuplot source and data file of this image
@@ -251,6 +272,7 @@ public:
       if (m_scaledBitmap.IsOk() &&
           ((m_scaledBitmap.GetWidth() > 1) || (m_scaledBitmap.GetHeight() > 1)))
         m_scaledBitmap.Create(1, 1);
+      m_placeholderSize = wxDefaultSize;
       // An SVG bundle holds the parsed document plus the last bitmap it
       // rendered, at full size. SvgBundle() makes a new one when needed.
       m_svgBundle = wxBitmapBundle();
@@ -314,7 +336,7 @@ public:
   //! Returns the bitmap being displayed with custom scale
   wxBitmap GetBitmap(double scale = 1.0);
 
-  //! Returns the image in its unscaled form
+  //! Returns the image in its unscaled form (an invalid one's placeholder)
   wxBitmap GetUnscaledBitmap();
 
   /*! The image rendered at exactly this size, in pixels
@@ -323,8 +345,9 @@ public:
     is; any other image is decoded and rescaled with high quality. Keeps an
     alpha channel. Doesn't touch the cached bitmap GetBitmap() returns, nor
     use the configuration, so an image used only for this (the plot viewer's)
-    doesn't depend on the worksheet's layout at all. An invalid bitmap if the
-    image can't be rendered or size is empty.
+    doesn't depend on the worksheet's layout at all. An invalid image gives
+    its placeholder; an invalid bitmap if the image can't be rendered or size
+    is empty.
   */
   wxBitmap BitmapAt(wxSize size);
 

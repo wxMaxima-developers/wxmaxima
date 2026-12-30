@@ -35,6 +35,7 @@
 #include <wx/hashmap.h>
 
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace wxm {
@@ -153,7 +154,7 @@ std::vector<Token> Tokenize(const wxString &code) {
       // A bigfloat (1.5b10) is a float with an exponent for FriCAS
       number.Replace(wxS("b"), wxS("e"));
       number.Replace(wxS("B"), wxS("e"));
-      tokens.push_back({Token::number, number});
+      tokens.push_back({Token::number, std::move(number)});
       continue;
     }
     if (IsNameStart(ch) || (ch == '\\')) {
@@ -173,7 +174,7 @@ std::vector<Token> Tokenize(const wxString &code) {
         name += c;
         pos++;
       }
-      tokens.push_back({Token::name, name});
+      tokens.push_back({Token::name, std::move(name)});
       continue;
     }
     if ((ch == ';') || (ch == '$')) {

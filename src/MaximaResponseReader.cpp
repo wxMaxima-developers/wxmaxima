@@ -331,14 +331,15 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
 
   m_session.m_firstPromptBuffer.Clear();
 
-  if (m_session.m_evalOnStartup)
-    // A batch run is waiting for exactly this prompt before it hands Maxima
-    // the document: wxMaxima::OnIdle() declined to do so while m_first was
-    // still set. That code only runs while the queue-length display flag is
-    // set, and the flag is not re-armed by anything else as long as the
-    // queue length stays unchanged -- so re-arm it here, or the document
-    // never gets started at all.
-    m_session.Window().RequestEvaluationQueueLengthDisplay();
+  // wxMaxima::OnIdle() shows "Maxima is ready for input." (and hands a batch
+  // run's document to Maxima) only while the queue-length display flag is
+  // set, and nothing else re-arms that flag as long as the queue length
+  // stays unchanged. So re-arm it here: else a batch run's document never
+  // gets started at all, and the status bar kept saying "Server started"
+  // after Maxima > Restart Maxima, or in every tab but a window's first --
+  // only the very first prompt of a window changed the queue length the
+  // window had stored (from 0 commands left in the cell to -1).
+  m_session.Window().RequestEvaluationQueueLengthDisplay();
 
   if (m_session.GetWorksheet() && (m_session.GetWorksheet()->GetEvaluationQueue().Empty())) {
     // Inform the user that the evaluation queue is empty.
@@ -472,7 +473,7 @@ void MaximaResponseReader::DistrustMaxima() {
   // appears - which also keeps a second suppressOutput chunk from stacking a
   // second box.
   m_session.m_discardAllData = true;
-  m_session.Window().AsWindow()->CallAfter([]{
+  m_session.CallAfter([]{
     LoggingMessageBox(
                       _("Could not make sure that we talk to the maxima we started => "
                         "discarding all data it sends."),
@@ -1006,7 +1007,7 @@ void MaximaResponseReader::VariableActionTempDir(const wxString &value) {
   if ((value.Find('\'') != wxNOT_FOUND || value.Find('"') != wxNOT_FOUND) &&
       value != m_tempDirQuoteWarningShownFor) {
     m_tempDirQuoteWarningShownFor = value;
-    m_session.Window().AsWindow()->CallAfter([value]{
+    m_session.CallAfter([value]{
       LoggingMessageBox(
         wxString::Format(
           _("Maxima's temp directory, %s, contains a quote character.\n\n"
@@ -1081,7 +1082,7 @@ void MaximaResponseReader::VariableActionGnuplotCommand(const wxString &value) {
   // dialog belongs.
   if (!queried.IsEmpty() && !wxm::IsKnownGnuplotProgram(queried) &&
       !wxm::GnuplotProgramApproved(wxConfig::Get(), queried)) {
-    m_session.Window().AsWindow()->CallAfter([this, queried] {
+    m_session.CallAfter([this, queried] {
       // Maxima may have named another gnuplot in the meantime.
 #ifdef __WINDOWS__
       const wxString current = m_session.m_gnuplotcommand_commandline;

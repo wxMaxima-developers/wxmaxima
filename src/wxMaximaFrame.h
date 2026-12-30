@@ -76,6 +76,7 @@
 #include <map>
 #include <vector>
 
+class SessionWindowProxy;
 
 /*! The frame containing the menu and the sidebars
  */
@@ -543,10 +544,12 @@ protected:
   SessionTab ReleaseSession(WorksheetSession &session);
   /*! Makes a session released from another window a tab of this one
 
-    Gives it a SessionWindow of this window and moves its worksheet into
-    this window's notebook. wxMaxima::AdoptSession() does the rest.
+    Gives it a SessionWindow of this window, which takes over what the one
+    of its old window (\p released's) remembered of the tab's state, and
+    moves its worksheet into this window's notebook.
+    wxMaxima::AdoptMovedSession() does the rest.
   */
-  WorksheetSession &AdoptSession(std::unique_ptr<WorksheetSession> session);
+  WorksheetSession &AdoptSession(SessionTab released);
   /*! Brings the tab \p step places to the right (left, if negative) to the front
 
     Wraps around at either end and goes by the order the tabs are shown in.
@@ -618,8 +621,19 @@ private:
   void SetupHelpMenu();
 
 public:
+  /*! Shows a status text about the tab acting now
+
+    The status bar shows the tab in front, so a text about a tab in the
+    background (one acting in a SessionScope) is not shown, only logged. Its
+    SessionWindowProxy remembers the last text either way, and shows it
+    again when the tab comes (back) to the front.
+  */
   void StatusText(const wxString &text, bool saveInLog = true) override;
 protected:
+  //! Shows a text in the status bar now, without remembering it for any tab
+  void ShowStatusText(const wxString &text, bool saveInLog);
+  //! The SessionWindowProxy of a session's tab in this window, or nullptr
+  SessionWindowProxy *ProxyOf(const WorksheetSession &session);
   ScrollingGenWizPanel *m_wizard = nullptr;
   //! Whether the floating wizard still needs a position: see ShowWizardPane()
   bool m_placeFloatingWizard = false;

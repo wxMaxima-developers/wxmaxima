@@ -21,13 +21,31 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+  A tab's close button and a middle click on a tab close it the way
+  File > Close does, asking whether to save it first.
   A window has one Find and Replace dialog, which searches the tab in
   front.
+- After Maxima > Restart Maxima the status bar kept saying "Server
+  started" instead of "Maxima is ready for input.".
 - Closing a window while the floating Find and Replace dialog was open
   wrote to memory that had already been freed, which could crash wxMaxima
   as the window closed.
-  A tab's close button and a middle click on a tab close it the way
-  File > Close does, asking whether to save it first.
+- Stopping Maxima no longer freezes wxMaxima for two seconds. That
+  happened on Linux and macOS every time Maxima was restarted or a window
+  was closed, at the end of every `--batch` run, and when opening a file in
+  another folder made a new Maxima necessary. Closing a worksheet whose
+  Maxima wasn't running (any more) made wxMaxima, if run as root, send a
+  kill signal to process 1, too.
+- An attached program whose name ends in a blank and a dot ("setup.exe .")
+  was opened instead of refused: the check saw the extension "exe ", while
+  MS Windows drops the trailing blank and dot, saving and running the file
+  as "setup.exe". Attachments came with 26.12.1.
+- Saving a worksheet with an image wxMaxima can't show (a damaged file, or a
+  WebP or TIFF image on a build without that decoder) replaced the image with
+  the "Cannot render" picture, once it had been on screen. The image's data is
+  now kept, so another wxMaxima can still show it. Printing, the PDF export
+  and copying it as RTF show the "Cannot render" picture as the worksheet
+  does; an SVG image like that used to be left out and trip error messages.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
@@ -38,9 +56,16 @@
   100%.
 - "Copy for Octave/Matlab" on whole cells copied nothing; it now copies
   their output, and the text of text cells and headings as comments.
+- Copying output that is broken into lines, as a result too wide for the
+  window is, put it on the clipboard several times, once with a fraction's
+  numerator or denominator missing its parentheses: (a+b)/c came out as
+  a+b/c. The same mistake made the description of such output that a PDF
+  export gives screen readers wrong.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.
+- The "Cannot render" picture of an image wxMaxima can't show no longer
+  puts a log time stamp and "Warning:" in front of the reason.
 - New: "Copy for FriCAS" in the Edit menu and the right-click menu copies
   the selection as code for the FriCAS computer algebra system, translating
   what is easy to get right (assignments, `inf`, `diff()`, the limits of

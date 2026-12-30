@@ -100,8 +100,11 @@ std::unique_ptr<Cell> SumCell::MakeStart(Cell *under) const {
     return (value == wxS("in")) || (value == wxS("="));
   });
 
+  // m_group, not GetGroup(): this runs from the constructor, and a cell
+  // built while parsing gets its group only once it is put into one
+  // (SetGroupList()), which GetGroup() would report as a bug.
   if (it != list.end() && std::next(it) != list.end())
-    return std::next(it)->CopyList(GetGroup());
+    return std::next(it)->CopyList(m_group);
 
   return std::make_unique<TextCell>(m_group, m_configuration);
 }

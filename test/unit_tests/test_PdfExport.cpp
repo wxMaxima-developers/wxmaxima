@@ -360,6 +360,23 @@ wxUint32 CharacterNeedingFallback() {
   return 0;
 }
 
+/*! text as wxPdfDocument writes it into a literal string: UTF-16BE (after
+  a byte order mark), with a backslash in front of each ( ) and \\ byte
+*/
+std::string PdfTextString(const wxString &text) {
+  std::string result;
+  for (const wxUniChar c : text) {
+    // Enough for the plain ASCII this is used with
+    REQUIRE(c.GetValue() < 0x80);
+    result += '\0';
+    const char ascii = static_cast<char>(c.GetValue());
+    if ((ascii == '(') || (ascii == ')') || (ascii == '\\'))
+      result += '\\';
+    result += ascii;
+  }
+  return result;
+}
+
 std::string Utf8(wxUint32 c) {
   // Kept alive: utf8_str() may point into the string's own buffer.
   const wxString str{wxUniChar(c)};
@@ -557,6 +574,42 @@ SCENARIO("A matrix taller than a page is continued on the next pages") {
     INFO("pages: " << pages);
     CHECK(shown(single) > 0);
     CHECK(shown(tall) == shown(single) + 59 * 2);
+  }
+}
+
+SCENARIO("A formula broken into lines is described once") {
+  // A fraction far too wide for the page, which is therefore drawn in its
+  // linear form, (a1+...+a60)/c, over several lines.
+  wxString fraction = wxS("<f><r><v>a1</v>");
+  for (int i = 2; i <= 60; i++)
+    fraction += wxString::Format(wxS("<mo>+</mo><v>a%i</v>"), i);
+  fraction += wxS("</r><r><v>c</v></r></f>");
+  GIVEN("the fraction on its own") {
+    const DecodedPdf pdf = DecodePdf(ExportPdf(
+      wxS("brokenfraction"), Document(CodeCell(wxS("f;"), wxS("(%o1)"), fraction))));
+    REQUIRE(pdf.Count("/S /Formula") == 1);
+    THEN("its alternate text has the parentheses that are drawn") {
+      CHECK(pdf.Count(PdfTextString(wxS("a60)/c"))) == 1);
+    }
+    THEN("its MathML is a fraction") {
+      CHECK(pdf.Count("<mi>a37</mi>") == 1);
+      CHECK(pdf.Count("<mfrac>") == 1);
+    }
+  }
+  GIVEN("the fraction followed by more") {
+    const DecodedPdf pdf = DecodePdf(ExportPdf(
+      wxS("brokenfractionsum"),
+      Document(CodeCell(wxS("f;"), wxS("(%o1)"),
+                        fraction + wxS("<mo>+</mo><v>d</v>")))));
+    REQUIRE(pdf.Count("/S /Formula") == 1);
+    THEN("its alternate text reads it once") {
+      CHECK(pdf.Count(PdfTextString(wxS("a37+a38"))) == 1);
+      CHECK(pdf.Count(PdfTextString(wxS("a60)/c+d"))) == 1);
+    }
+    THEN("its MathML has it once, as a fraction") {
+      CHECK(pdf.Count("<mi>a37</mi>") == 1);
+      CHECK(pdf.Count("<mfrac>") == 1);
+    }
   }
 }
 

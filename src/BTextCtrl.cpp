@@ -30,7 +30,7 @@ BTextCtrl::BTextCtrl(wxWindow *parent, wxWindowID id, wxm::CurrentTarget<Configu
 #ifdef __WXOSX__
   OSXDisableAllSmartSubstitutions();
 #endif
-  m_config = cfg;
+  m_config = std::move(cfg);
   if (m_config && m_config->FixedFontInTextControls()) {
     wxFont font;
 #if defined(__WXOSX__)

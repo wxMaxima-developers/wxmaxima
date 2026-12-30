@@ -149,6 +149,52 @@ SCENARIO("A copied cell exports the same as the original") {
   CHECK(copy->ListToTeX() == cell->ListToTeX());
 }
 
+namespace {
+//! The last cell the draw list of \p cell visits
+Cell *LastDrawn(Cell *cell) {
+  Cell *last = nullptr;
+  for (Cell &tmp : OnDrawList(cell))
+    last = &tmp;
+  return last;
+}
+} // namespace
+
+SCENARIO("Output that is broken into lines is copied once, as it is shown") {
+  // (a+b)/c, which in its linear form needs parentheses around a+b. The
+  // fraction starts a new line, as the second result of a cell would.
+  auto group = MakeOutput(wxS("<v>x</v><f breakline=\"true\"><r><v>a</v>"
+                              "<fnm>+</fnm><v>b</v></r><r><v>c</v></r></f>"));
+  Cell *label = group->GetLabel();
+  Cell *frac = group->GetOutput()->GetNext();
+  REQUIRE(frac != nullptr);
+  REQUIRE(frac->BreakUp());
+  const wxString shown = label->ListToString();
+  INFO(shown.utf8_string());
+  REQUIRE(shown.EndsWith(wxS("x\n(a+b)/c")));
+
+  THEN("a copy of the fraction keeps the parentheses") {
+    CHECK(frac->CopyList(group.get(), frac)->ListToString() == wxS("(a+b)/c"));
+  }
+  THEN("all of it, copied as it is drawn, is copied once") {
+    CHECK(WorksheetExport::CopySelection(label, LastDrawn(label), false)
+          ->ListToString() == shown);
+  }
+  THEN("a selection that ends with the fraction includes all of it") {
+    CHECK(WorksheetExport::CopySelection(label, frac, false)->ListToString() ==
+          shown);
+  }
+  THEN("a selection that starts inside the fraction goes on after it") {
+    Cell *numerator = frac->GetBrokenCell(0);
+    REQUIRE(numerator != nullptr);
+    CHECK(WorksheetExport::CopySelection(numerator, LastDrawn(label), false)
+          ->ListToString() == wxS("(a+b)/c"));
+  }
+  THEN("without its label it is copied once and still starts a line") {
+    CHECK(WorksheetExport::CopyOutput(label, false, false)->ListToString() ==
+          wxS("x\n(a+b)/c"));
+  }
+}
+
 SCENARIO("Every cell's Office maths and MathML is well-formed and complete") {
   WHEN("it is a limit") {
     auto group = MakeOutput(limitXML);
