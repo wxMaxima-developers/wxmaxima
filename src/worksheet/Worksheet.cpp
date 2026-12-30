@@ -75,6 +75,7 @@
 #include <cstdlib>
 #include <memory>
 #include <random>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -5663,26 +5664,77 @@ void Worksheet::FollowEvaluation(bool followEvaluation) {
     ScrolledAwayFromEvaluation(false);
 }
 
+namespace {
+/*! Calls visit(cell) for every cell of a list, the cells inside them and the
+    cells of folded sections included, until visit() returns true.
+
+    Recurses into cells, but not along the list: a long worksheet would need a
+    stack frame for every cell.
+
+    \return whether visit() returned true for a cell.
+*/
+template <typename Visit> bool VisitCellsOfTree(Cell *list, Visit &&visit) {
+  for (Cell *cell = list; cell; cell = cell->GetNext()) {
+    if (visit(*cell))
+      return true;
+    for (Cell &inner : OnInner(cell))
+      if (VisitCellsOfTree(&inner, visit))
+        return true;
+    // A folded section's cells aren't inner cells of its heading.
+    if (cell->GetType() == MC_TYPE_GROUP)
+      if (VisitCellsOfTree(static_cast<GroupCell *>(cell)->GetHiddenTree(),
+                           visit))
+        return true;
+  }
+  return false;
+}
+} // namespace
+
 Cell *Worksheet::FindCellByUUID(const wxString &uuid) {
-  if (!GetTree())
+  // Most cells have no UUID: an empty one would find the first of them.
+  if (!GetTree() || uuid.IsEmpty())
     return nullptr;
 
-  struct FindUUID {
-    // Recurses into cells, but not along the list: a long worksheet would need
-    // a stack frame for every cell.
-    Cell *operator()(Cell *list, const wxString &uuid) {
-      for (Cell *cell = list; cell; cell = cell->GetNext()) {
-        if (cell->GetUUID() == uuid)
-          return cell;
-        for (Cell &inner : OnInner(cell))
-          if (Cell *found = (*this)(&inner, uuid))
-            return found;
-      }
-      return nullptr;
-    }
-  } finder;
+  Cell *found = nullptr;
+  VisitCellsOfTree(GetTree(), [&](Cell &cell) {
+    if (cell.GetUUID() != uuid)
+      return false;
+    found = &cell;
+    return true;
+  });
+  return found;
+}
 
-  return finder(GetTree(), uuid);
+bool Worksheet::RevealCell(const Cell *cell) {
+  if (!cell)
+    return false;
+  // The cells of a folded section belong to a group of their own, too, which
+  // knows the heading it is folded into.
+  GroupCell *const group = cell->GetGroup();
+  if (!group || !group->RevealHidden())
+    return false;
+  FoldOccurred();
+  RequestRecalculation(group);
+  return true;
+}
+
+void Worksheet::ForgetUUIDsInUse(GroupCell *cells) const {
+  if (!cells)
+    return;
+  std::set<wxString> inUse;
+  VisitCellsOfTree(GetTree(), [&inUse](Cell &cell) {
+    if (!cell.GetUUID().IsEmpty())
+      inUse.insert(cell.GetUUID());
+    return false;
+  });
+  // A UUID the cells to be inserted contain twice names only the first of
+  // them, too.
+  VisitCellsOfTree(cells, [&inUse](Cell &cell) {
+    const wxString uuid = cell.GetUUID();
+    if (!uuid.IsEmpty() && !inUse.insert(uuid).second)
+      cell.SetUUID(wxEmptyString);
+    return false;
+  });
 }
 
 void Worksheet::ScrollToCellIfNeeded() {
@@ -6322,6 +6374,9 @@ void Worksheet::PasteFromClipboard(const bool primary) {
     // at the changed positions.
     GroupCell *const target =
       GetActiveCell() ? GetActiveCell()->GetGroup() : GetHCaret();
+    // After deleting the selection: cells pasted over their own originals
+    // take their place, UUID included.
+    ForgetUUIDsInUse(contents.get());
     InsertGroupCells(std::move(contents), target);
     NumberSections();
     RequestRedraw();
@@ -6928,6 +6983,7 @@ bool Worksheet::FindNext(const wxString &str, bool down, bool ignoreCase,
   if (str.Length() >= 32) {
     Cell *uuidCell = FindCellByUUID(str);
     if (uuidCell) {
+      RevealCell(uuidCell);
       GroupCell *group = uuidCell->GetGroup();
       if (group) {
         if (auto *editor = dynamic_cast<EditorCell *>(uuidCell)) {

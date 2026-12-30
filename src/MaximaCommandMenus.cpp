@@ -1199,6 +1199,7 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
     if (!uuid.IsEmpty()) {
       Cell *cell = m_wxMaxima.GetWorksheet()->FindCellByUUID(uuid);
       if (cell) {
+        m_wxMaxima.GetWorksheet()->RevealCell(cell);
         m_wxMaxima.GetWorksheet()->ScrolledAwayFromEvaluation(true);
         m_wxMaxima.GetWorksheet()->ScheduleScrollToCell(cell);
       } else {

@@ -149,6 +149,27 @@ SCENARIO("A copied cell exports the same as the original") {
   CHECK(copy->ListToTeX() == cell->ListToTeX());
 }
 
+SCENARIO("A copy keeps the cell's UUID and the attributes it doesn't know") {
+  // A newer wxMaxima's attribute, and a UUID a link may name the cell by: the
+  // table of contents moves cells by copying them, and cut and paste goes
+  // through a copy, too.
+  auto group = MakeOutput(wxS("<v uuid=\"0123-abcd\" fromTheFuture=\"yes\">x</v>"));
+  group->SetUUID(wxS("4567-ef01"));
+  const Cell *cell = group->GetOutput();
+  REQUIRE(cell->GetUUID() == wxS("0123-abcd"));
+  REQUIRE(cell->ToXML().Contains(wxS("fromTheFuture=\"yes\"")));
+
+  auto copy = cell->CopyList(group.get(), cell);
+  CHECK(copy->GetUUID() == wxS("0123-abcd"));
+  CHECK(copy->ToXML() == cell->ToXML());
+
+  auto groupCopy = group->CopyList();
+  CHECK(groupCopy->GetUUID() == wxS("4567-ef01"));
+  REQUIRE(groupCopy->GetOutput());
+  CHECK(groupCopy->GetOutput()->GetUUID() == wxS("0123-abcd"));
+  CHECK(groupCopy->ToXML() == group->ToXML());
+}
+
 namespace {
 //! The last cell the draw list of \p cell visits
 Cell *LastDrawn(Cell *cell) {

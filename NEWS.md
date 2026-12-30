@@ -69,6 +69,12 @@
 - A selection that started inside a fraction or parentheses broken into
   lines stayed highlighted where it had been once a wider window showed them
   in 2D, and copying it copied part of it. Such a selection is now dropped.
+- Moving a section in the table of contents, or cutting and pasting cells,
+  gave the cells new UUIDs, so a link to one of them (file.wxmx#UUID, "Jump
+  to UUID") stopped finding it. Copied cells also lost the attributes a newer
+  wxMaxima had saved with them.
+- "Jump to UUID", opening file.wxmx#UUID and searching for a UUID didn't find
+  a cell in a folded section. Now they find it and unfold the section.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

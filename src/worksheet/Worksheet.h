@@ -1884,8 +1884,29 @@ public:
   //! Select the cell range start-end
   void SetSelection(Cell *start, Cell *end);
 
-  //! Find a cell by its UUID
+  /*! Find a cell by its UUID
+
+    Looks into folded sections, too: before showing what it finds, call
+    RevealCell().
+  */
   Cell *FindCellByUUID(const wxString &uuid);
+
+  /*! Unfolds the sections a cell is folded into, so it can be shown
+
+    The unfolding can't be undone: like the cell a question comes from, the
+    cell is shown because wxMaxima was asked to show it.
+    \return whether anything was unfolded.
+  */
+  bool RevealCell(const Cell *cell);
+
+  /*! Drops the UUIDs of cells about to be inserted that this worksheet uses
+
+    A copy keeps its cell's UUID, which only a cell that moved should keep: a
+    UUID names one cell, the one a link to it means. So cells pasted while
+    the original is still in the worksheet get none (one is made when it is
+    needed). Also drops all but the first of a UUID the cells contain twice.
+  */
+  void ForgetUUIDsInUse(GroupCell *cells) const;
 
   //! Inform the configuration about the current client size.
   void UpdateConfigurationClientSize() { m_layout.UpdateConfigurationClientSize(); }

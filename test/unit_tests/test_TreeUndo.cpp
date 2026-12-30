@@ -39,6 +39,7 @@
 
 #include "Configuration.h"
 #include "worksheet/Worksheet.h"
+#include "cells/CellList.h"
 #include "cells/GroupCell.h"
 #include "cells/EditorCell.h"
 
@@ -750,6 +751,52 @@ SCENARIO("An error inside a folded section does not unfold it (GH #1952)") {
     }
   }
   g_ws->GetErrorList().Clear();
+}
+
+SCENARIO("A UUID finds a cell folded away, and showing it unfolds the section") {
+  g_ws->ClearDocument();
+  GroupCell *section = AppendCell(GC_TYPE_SECTION, wxS("A section"));
+  GroupCell *child = AppendCell(GC_TYPE_CODE, wxS("x: 1;"));
+  g_ws->TreeUndo_ClearBuffers();
+  child->GenerateUUID();
+  REQUIRE(g_ws->ToggleFold(section) == section);
+  REQUIRE(section->GetHiddenTree() == child);
+
+  // "Jump to UUID", opening file.wxmx#UUID, and a search for the UUID
+  CHECK(g_ws->FindCellByUUID(child->GetUUID()) == child);
+  // Most cells have no UUID, which must not make them match an empty one.
+  CHECK(g_ws->FindCellByUUID(wxEmptyString) == nullptr);
+
+  CHECK(g_ws->RevealCell(child));
+  CHECK(section->GetHiddenTree() == nullptr);
+  CHECK(section->GetNext() == child);
+  CHECK(!g_ws->RevealCell(child));
+}
+
+SCENARIO("Cells pasted while their originals are there get no UUIDs of theirs") {
+  BuildTree({wxS("a: 1;"), wxS("b: 2;")});
+  GroupCell *original = NthCell(0);
+  original->GenerateUUID();
+  const wxString uuid = original->GetUUID();
+
+  auto copies = NthCell(0)->CopyList();
+  REQUIRE(copies->GetUUID() == uuid);
+  // A cell that isn't in the worksheet keeps its UUID: that is a cut and
+  // paste, or cells from another worksheet.
+  copies->GetNext()->SetUUID(wxS("not-in-this-worksheet"));
+  // ...but only once.
+  auto second = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("c: 3;"));
+  second->SetUUID(wxS("not-in-this-worksheet"));
+  CellList::AppendCell(copies, std::move(second));
+
+  g_ws->ForgetUUIDsInUse(copies.get());
+  CHECK(copies->GetUUID().IsEmpty());
+  CHECK(copies->GetNext()->GetUUID() == wxS("not-in-this-worksheet"));
+  CHECK(copies->GetNext()->GetNext()->GetUUID().IsEmpty());
+  CHECK(original->GetUUID() == uuid);
+
+  g_ws->InsertGroupCells(std::move(copies), NthCell(1));
+  CHECK(g_ws->FindCellByUUID(uuid) == original);
 }
 
 SCENARIO("Undoing a text change gives the code cell the height of its "

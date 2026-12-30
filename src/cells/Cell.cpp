@@ -236,6 +236,14 @@ void Cell::CopyCommonData(const Cell &cell) {
   SetStyle(cell.GetTextStyle());
   Hide(cell.m_isHidden);
   m_isHidableMultSign = cell.m_isHidableMultSign;
+  // A copy is often the same cell in another place: the table of contents
+  // moves cells by copying them, cut and paste moves them through a copy,
+  // and printing and the exports work on a copy of the worksheet. So it
+  // keeps the UUID a link names the cell by, and the XML attributes of a
+  // newer wxMaxima we don't know. A paste into a worksheet that still holds
+  // the original drops the UUID again (Worksheet::ForgetUUIDsInUse()).
+  if (cell.m_rareData)
+    m_rareData = std::make_unique<RareCellData>(*cell.m_rareData);
   if (cell.IsBrokenIntoLines())
     BreakUp();
 }
