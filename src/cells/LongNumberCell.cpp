@@ -29,6 +29,7 @@
 */
 
 #include "LongNumberCell.h"
+#include <algorithm>
 #include "CellImpl.h"
 #include "CellList.h"
 #include "DigitCell.h"
@@ -52,20 +53,31 @@ LongNumberCell::LongNumberCell(GroupCell *group, const LongNumberCell &cell)
 DEFINE_CELL(LongNumberCell)
 
 void LongNumberCell::UpdateDisplayedText() const {
-  unsigned int displayedDigits = m_configuration->GetDisplayedDigits();
-  if ((m_displayedText.Length() > displayedDigits) &&
-      (!m_configuration->ShowAllDigits())) {
-    int left = displayedDigits / 3;
-    if (left > 30)
-      left = 30;
-    m_numStart = m_displayedText.Left(left);
-    m_ellipsis = wxString::Format(TR_("\u2026[%li digits]"),
-                                  static_cast<long>(m_displayedText.Length()) - 2 * left);
-  } else {
-    m_numStart.clear();
-    m_ellipsis.clear();
-  }
+  m_numStart.clear();
+  m_ellipsis.clear();
+  m_exponent.clear();
   m_sizeCache.clear();
+  const unsigned int displayedDigits = m_configuration->GetDisplayedDigits();
+  if ((m_displayedText.Length() <= displayedDigits) ||
+      m_configuration->ShowAllDigits())
+    return;
+
+  const size_t left = std::min<size_t>(displayedDigits / 3, 30);
+  // A bigfloat's exponent tells its magnitude, so it stays in view.
+  const size_t exponentStart = wxm::ExponentStart(m_displayedText);
+  if (exponentStart <= left)
+    return;
+  // Only the digits: not a decimal point among them. With obase > 10 some
+  // digits are letters.
+  long hiddenDigits = 0;
+  for (size_t i = left; i < exponentStart; ++i)
+    if (wxIsalnum(m_displayedText[i]))
+      hiddenDigits++;
+  if (hiddenDigits == 0)
+    return;
+  m_numStart = m_displayedText.Left(left);
+  m_ellipsis = wxString::Format(TR_("\u2026[%li digits]"), hiddenDigits);
+  m_exponent = m_displayedText.Mid(exponentStart);
 }
 
 Cell *LongNumberCell::GetInnerCell(size_t index) const
@@ -93,6 +105,7 @@ void LongNumberCell::Recalculate(AFontSize fontsize) const {
       m_center = 0;
       m_numStart.clear();
       m_ellipsis.clear();
+      m_exponent.clear();
     } else {
       if (m_numStart.IsEmpty())
         TextCell::Recalculate(fontsize);
@@ -102,13 +115,16 @@ void LongNumberCell::Recalculate(AFontSize fontsize) const {
         SetFont(dc, m_fontSize_Scaled);
         auto numStartSize = CalculateTextSize(dc, m_numStart, numberStart);
         auto ellipsisSize = CalculateTextSize(dc, m_ellipsis, ellipsis);
+        auto exponentSize = CalculateTextSize(dc, m_exponent, numberEnd);
         // The gaps are computed for the whole number, so that the groups of
         // its first digits are the ones it would have if shown in full.
         UpdateDigitGroupGaps();
         m_numStartWidth = DrawGroupedDigits(dc, m_numStart, 0, 0, false);
         m_ellipsisWidth = ellipsisSize.GetWidth();
-        m_width = m_numStartWidth + m_ellipsisWidth + 2 * MC_TEXT_PADDING;
-        m_height = std::max(numStartSize.GetHeight(), ellipsisSize.GetHeight()) +
+        m_width = m_numStartWidth + m_ellipsisWidth + exponentSize.GetWidth() +
+          2 * MC_TEXT_PADDING;
+        m_height = std::max({numStartSize.GetHeight(), ellipsisSize.GetHeight(),
+                             exponentSize.GetHeight()}) +
                    2 * MC_TEXT_PADDING;
         m_center = m_height / 2;
       }
@@ -135,14 +151,21 @@ void LongNumberCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
       SetFont(dc, m_fontSize_Scaled);
       DrawGroupedDigits(dc, m_numStart, point.x + MC_TEXT_PADDING,
                         point.y - m_center + MC_TEXT_PADDING, true);
+      // Both through Configuration::DrawText(): on paper the exponent starts
+      // where the measured width of the ellipsis ends.
+      m_configuration->DrawText(dc, m_exponent,
+                                point.x + MC_TEXT_PADDING + m_numStartWidth +
+                                m_ellipsisWidth,
+                                point.y - m_center + MC_TEXT_PADDING);
       wxColor textColor = dc->GetTextForeground();
       wxColor backgroundColor = dc->GetTextBackground();
       dc->SetTextForeground(
                             wxColor((textColor.Red() + backgroundColor.Red()) / 2,
                                     (textColor.Green() + backgroundColor.Green()) / 2,
                                     (textColor.Blue() + backgroundColor.Blue()) / 2));
-      dc->DrawText(m_ellipsis, point.x + MC_TEXT_PADDING + m_numStartWidth,
-                   point.y - m_center + MC_TEXT_PADDING);
+      m_configuration->DrawText(dc, m_ellipsis,
+                                point.x + MC_TEXT_PADDING + m_numStartWidth,
+                                point.y - m_center + MC_TEXT_PADDING);
     }
   }
 }
@@ -195,7 +218,11 @@ bool LongNumberCell::BreakUp() const {
       start++;
     }
 
-    int end = len - 1;
+    // A bigfloat's exponent ends the last group: split into groups of its
+    // own, "b−50" read as "b−5 0", or as "b−5" if a line ended after it.
+    const int exponentStart = static_cast<int>(wxm::ExponentStart(m_text));
+    suffix = m_text.Mid(exponentStart);
+    int end = exponentStart - 1;
     while (end >= start) {
       wxChar c = m_text[end];
       if (wxIsdigit(c) || c == '.') {

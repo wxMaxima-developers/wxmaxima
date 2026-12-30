@@ -103,6 +103,12 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- A number with more digits than are displayed showed no exponent: with
+  fpprec:200, %pi*10^-50 looked like %pi ("3.141 592 …[170 digits]"). The
+  exponent is shown after the digits left out now, and "[N digits]" counts
+  those digits; it counted 30 too few (left over from when the last digits
+  were shown, too). Broken into lines, a long bigfloat keeps its exponent
+  whole now; it was split into digit groups ("b−5 0").
 - Moving cells in the table of contents, cut and paste, printing and the
   exports work on copies of the cells, which lost a cell's hidden tooltip
   markers (right-click menu) and the missing frame of an image from an old

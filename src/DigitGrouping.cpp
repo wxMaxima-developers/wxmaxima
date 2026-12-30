@@ -38,6 +38,27 @@ bool IsSign(wxUniChar c) {
 }
 } // namespace
 
+std::size_t ExponentStart(const wxString &number) {
+  const std::size_t len = number.Length();
+  std::size_t pos = len;
+  while ((pos > 0) && IsAsciiDigit(number[pos - 1]))
+    pos--;
+  if (pos == len)
+    return len;
+  if ((pos > 0) && IsSign(number[pos - 1]))
+    pos--;
+  if (pos == 0)
+    return len;
+  const wxUniChar marker = number[pos - 1];
+  if ((marker != wxS('b')) && (marker != wxS('B')) && (marker != wxS('e')) &&
+      (marker != wxS('E')))
+    return len;
+  pos--;
+  if (number.find(wxS('.')) >= pos)
+    return len;
+  return pos;
+}
+
 int DigitGroupGapWidth(double fontSize) {
   // 5/24 em is halfway between 1/6 and 1/4 em. Rounded rather than truncated,
   // so that the gap doesn't fall back to the old, narrower width at sizes where
