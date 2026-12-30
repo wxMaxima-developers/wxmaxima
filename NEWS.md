@@ -23,10 +23,10 @@
   and Windows.
   A tab's close button and a middle click on a tab close it the way
   File > Close does, asking whether to save it first.
-- After Maxima > Restart Maxima the status bar kept saying "Server
-  started" instead of "Maxima is ready for input.".
   A window has one Find and Replace dialog, which searches the tab in
   front.
+- After Maxima > Restart Maxima the status bar kept saying "Server
+  started" instead of "Maxima is ready for input.".
 - Closing a window while the floating Find and Replace dialog was open
   wrote to memory that had already been freed, which could crash wxMaxima
   as the window closed.
