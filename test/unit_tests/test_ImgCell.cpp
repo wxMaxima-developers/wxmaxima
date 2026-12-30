@@ -618,6 +618,58 @@ SCENARIO("An image file that yields no data says why") {
   wxFileName::Rmdir(dir, wxPATH_RMDIR_RECURSIVE);
 }
 
+// Drawing an image wxMaxima couldn't decode replaced its data with the
+// "Cannot render" placeholder, so saving the worksheet afterwards lost the
+// image -- one another wxMaxima, with a WebP or TIFF decoder, could show.
+// And printing, the PDF and the RTF export got no bitmap at all for an SVG
+// one, which tripped wx assertions.
+SCENARIO("An image that can't be decoded keeps its data") {
+  Configuration config;
+  const char garbage[] = "These bytes are no image any wxWidgets can decode.";
+  for (const wxString type : {wxString(wxS("png")), wxString(wxS("svgz"))}) {
+    GIVEN((wxS("data that is no ") + type).utf8_string()) {
+      wxMemoryBuffer data;
+      data.AppendData(garbage, sizeof(garbage));
+      Image image(&config, data, type);
+      REQUIRE(image.IsInvalid());
+      WHEN("it is drawn") {
+        const wxBitmap shown = image.GetBitmap();
+        THEN("it shows a placeholder, and its data stays as it was") {
+          CHECK(shown.IsOk());
+          CHECK(shown.GetWidth() > 1);
+          CHECK(image.IsInvalid());
+          const wxMemoryBuffer after = image.GetCompressedImage();
+          REQUIRE(after.GetDataLen() == sizeof(garbage));
+          CHECK(memcmp(after.GetData(), garbage, sizeof(garbage)) == 0);
+        }
+        THEN("printing, the plot viewer and the RTF export get the placeholder") {
+          CHECK(image.GetUnscaledBitmap().IsOk());
+          const wxBitmap thumbnail = image.BitmapAt(wxSize(40, 30));
+          REQUIRE(thumbnail.IsOk());
+          CHECK(thumbnail.GetSize() == wxSize(40, 30));
+          CHECK(ImgCellBase::ImageToRTF(image).StartsWith(wxS("{\\pict\\pngblip")));
+        }
+        THEN("a copy is invalid, too, with the same data") {
+          Image copy(&config, image);
+          CHECK(copy.IsInvalid());
+          CHECK(copy.GetUnscaledBitmap().IsOk());
+          CHECK(copy.GetCompressedImage().GetDataLen() == sizeof(garbage));
+        }
+        THEN("exporting it writes the placeholder as a PNG") {
+          const wxString name = wxFileName::CreateTempFileName(wxS("wxm_broken")) +
+            wxS(".") + type;
+          const wxSize size = image.ToImageFile(name);
+          CHECK(size.x > 1);
+          wxImage written;
+          CHECK(written.LoadFile(name, wxBITMAP_TYPE_PNG));
+          wxRemoveFile(name);
+          wxRemoveFile(name.BeforeLast(wxS('.')));
+        }
+      }
+    }
+  }
+}
+
 class MyApp : public wxApp
 {
 public:

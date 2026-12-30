@@ -107,24 +107,39 @@ wxString ImgCellBase::ImageToRTF(Image &image) {
   wxString picture;
   wxMemoryBuffer imgdata;
   const wxString extension = image.GetExtension().Lower();
-  if (extension == wxS("png")) {
+  // The size of the picture in pixels
+  wxSize pixels(static_cast<int>(image.GetOriginalWidth()),
+                static_cast<int>(image.GetOriginalHeight()));
+  // An image wxMaxima can't read gets the placeholder the worksheet shows:
+  // a word processor couldn't read its data either.
+  const bool invalid = image.IsInvalid();
+  if (!invalid && (extension == wxS("png"))) {
     imgdata = image.GetCompressedImage();
     picture = wxS("{\\pict\\pngblip");
-  } else if ((extension == wxS("jpg")) || (extension == wxS("jpeg"))) {
+  } else if (!invalid && ((extension == wxS("jpg")) || (extension == wxS("jpeg")))) {
     imgdata = image.GetCompressedImage();
     picture = wxS("{\\pict\\jpegblip");
   } else {
     picture = wxS("{\\pict\\pngblip");
-    wxImage imagedata = image.GetUnscaledBitmap().ConvertToImage();
+    // Converting an invalid bitmap would assert, and saving the result, too.
+    const wxBitmap bitmap = image.GetUnscaledBitmap();
+    if (!bitmap.IsOk())
+      return wxEmptyString;
+    const wxImage imagedata = bitmap.ConvertToImage();
     wxMemoryOutputStream stream;
-    imagedata.SaveFile(stream, wxBITMAP_TYPE_PNG);
+    if (!imagedata.IsOk() || !imagedata.SaveFile(stream, wxBITMAP_TYPE_PNG))
+      return wxEmptyString;
     imgdata.AppendData(stream.GetOutputStreamBuffer()->GetBufferStart(),
                        stream.GetOutputStreamBuffer()->GetBufferSize());
+    pixels = imagedata.GetSize();
   }
+  // No picture rather than an empty one
+  if (imgdata.GetDataLen() == 0)
+    return wxEmptyString;
 
   picture += wxString::Format(wxS("\\picw%lu\\pich%lu\\picwgoal%lu\\pichgoal%lu "),
-                              (unsigned long)image.GetOriginalWidth(),
-                              (unsigned long)image.GetOriginalHeight(),
+                              (unsigned long)pixels.x,
+                              (unsigned long)pixels.y,
                               (unsigned long)image.GetOriginalWidth() * 1440 / image.GetPPI(),
                               (unsigned long)image.GetOriginalHeight() * 1440 / image.GetPPI());
 

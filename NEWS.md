@@ -21,6 +21,12 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+- Saving a worksheet with an image wxMaxima can't show (a damaged file, or a
+  WebP or TIFF image on a build without that decoder) replaced the image with
+  the "Cannot render" picture, once it had been on screen. The image's data is
+  now kept, so another wxMaxima can still show it. Printing, the PDF export
+  and copying it as RTF show the "Cannot render" picture as the worksheet
+  does; an SVG image like that used to be left out and trip error messages.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
