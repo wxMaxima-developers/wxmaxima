@@ -1387,6 +1387,16 @@ if(TARGET wxmTestApp)
     add_test(NAME MatrixViewer
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_MatrixViewer>")
 
+    # Real main windows with several tabs, without a Maxima (GH #2883).
+    add_executable(test_WindowTabs
+        test_WindowTabs.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_WindowTabs PUBLIC cxx_std_20)
+    target_link_libraries(test_WindowTabs PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME WindowTabs
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WindowTabs>")
+
     # The "Attachments and Plots" sidebar, and that it idles while hidden.
     add_executable(test_AttachmentsSidebar
         test_AttachmentsSidebar.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
