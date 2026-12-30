@@ -80,10 +80,18 @@ FindReplaceDialog::~FindReplaceDialog()
   // registers with the persistence manager has to do this (checked by the
   // check-persistent-dialogs test).
   SendDestroyEvent();
-  if(m_pointerToDialogue)
-    {
-      *m_pointerToDialogue = nullptr;
-    }
+  ForgetPointerToDialogue();
+}
+
+void FindReplaceDialog::ForgetPointerToDialogue() {
+  if (m_pointerToDialogue && (*m_pointerToDialogue == this))
+    *m_pointerToDialogue = nullptr;
+  m_pointerToDialogue = nullptr;
+}
+
+bool FindReplaceDialog::Destroy() {
+  ForgetPointerToDialogue();
+  return wxDialog::Destroy();
 }
 
 void FindReplaceDialog::SetFocus() {

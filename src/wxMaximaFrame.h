@@ -670,6 +670,14 @@ protected:
   WorksheetSession *m_frontSession = m_session;
   //! The notebook holding the worksheets, one per tab
   wxAuiNotebook *m_notebook = nullptr;
+  /*! The floating Find and Replace dialog, if open
+
+    One for the whole window: it acts on the worksheet in front, whichever
+    tab that is. Every worksheet of the window points to this pointer
+    (Worksheet::m_windowFindDialog), which the dialog clears when it goes
+    away. It uses wxMaxima::m_findData, so ~wxMaxima() deletes it.
+  */
+  FindReplaceDialog *m_findDialog = nullptr;
   /*! Every main window of this process, for the tab bars (GH #2883)
 
     A tab can be dragged to another window of the same process, so while

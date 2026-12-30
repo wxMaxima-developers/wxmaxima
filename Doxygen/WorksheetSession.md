@@ -322,7 +322,13 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   bar, Variables sidebar, XML inspector, menu check marks); it remembers
   enough to replay it in `ShowInFront()` when its tab comes to the front.
   The command history stays shared by the window's tabs, and so do the
-  toolbar and the find pane, which each worksheet only points to.
+  toolbar and the find pane, which each worksheet only points to. The
+  floating find dialog is the window's too (`wxMaximaFrame::m_findDialog`):
+  each worksheet points to that pointer (`Worksheet::m_windowFindDialog`),
+  which the dialog clears in its `Destroy()`. Until 2026-12-30 each
+  worksheet had a dialog of its own, which outlived a closed tab's
+  worksheet and then wrote to it, and with another tab in front "Replace"
+  used a find pane that wasn't there.
   A tab's worksheet is laid out only while it is in front: `OnIdle()` lays
   out `GetWorksheet()`. The exports Maxima can ask for lay their copy out
   themselves, so they work from a background tab.

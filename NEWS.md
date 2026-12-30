@@ -21,6 +21,11 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+  A window has one Find and Replace dialog, which searches the tab in
+  front.
+- Closing a window while the floating Find and Replace dialog was open
+  wrote to memory that had already been freed, which could crash wxMaxima
+  as the window closed.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
