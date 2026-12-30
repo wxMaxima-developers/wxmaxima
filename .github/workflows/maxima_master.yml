@@ -76,7 +76,7 @@ jobs:
         # compile_2404 builds wxMaxima with, plus what the tests need.
         uses: ./.github/actions/apt-install
         with:
-          packages: sbcl autoconf automake texinfo python3 ccache cmake gettext libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev gnuplot-nox netcat-openbsd xvfb dbus at-spi2-core
+          packages: sbcl autoconf automake texinfo python3 ccache cmake gettext libwxgtk3.2-dev libfontconfig-dev libwxgtk-webview3.2-dev libfribidi-dev gnuplot-nox netcat-openbsd sway dbus at-spi2-core
 
       - name: Clone Maxima's master
         id: clone
@@ -167,7 +167,7 @@ jobs:
           cd build
           export HOME=$(pwd)
           export CTEST_OUTPUT_ON_FAILURE=1
-          GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a \
+          dbus-run-session -- ../test/with-headless-wayland.sh \
             ctest -j 2 -LE maxima_contract -E "multithreadtest" \
             || { cp Testing/Temporary/LastTestsFailed.log ../failed-other.log; exit 1; }
 
