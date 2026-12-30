@@ -1411,8 +1411,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ExportContainsWXMX</b
 <tr class="memitem:a366c01b392e653aa1fa390877f1233ec"><td class="memItemLeft" align="right" valign="top"><a id="a366c01b392e653aa1fa390877f1233ec" name="a366c01b392e653aa1fa390877f1233ec"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>ExportContainsWXMX</b> () const</td></tr>
 <tr class="separator:a366c01b392e653aa1fa390877f1233ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a09614451291eeb82685331e594616a99"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a09614451291eeb82685331e594616a99">HTMLExportSelfContained</a> () const</td></tr>
-<tr class="memdesc:a09614451291eeb82685331e594616a99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does the HTML export produce one self-contained file?  <br /></td></tr>
+<tr class="memitem:a190acc551b3af7e4d285ab420eb0d959"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classConfiguration.html#a190acc551b3af7e4d285ab420eb0d959">TabbedWorksheets</a> () const</td></tr>
+<tr class="memdesc:a190acc551b3af7e4d285ab420eb0d959"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does the HTML export produce one self-contained file?  <br /></td></tr>
+<tr class="separator:a190acc551b3af7e4d285ab420eb0d959"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87cc1787db8ba5f88a0d5cf58bb5f550"><td class="memItemLeft" align="right" valign="top"><a id="a87cc1787db8ba5f88a0d5cf58bb5f550" name="a87cc1787db8ba5f88a0d5cf58bb5f550"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>TabbedWorksheets</b> (bool tabs)</td></tr>
+<tr class="separator:a87cc1787db8ba5f88a0d5cf58bb5f550"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a09614451291eeb82685331e594616a99"><td class="memItemLeft" align="right" valign="top"><a id="a09614451291eeb82685331e594616a99" name="a09614451291eeb82685331e594616a99"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>HTMLExportSelfContained</b> () const</td></tr>
 <tr class="separator:a09614451291eeb82685331e594616a99"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3cb59c04e5161d7adee559e95920d710"><td class="memItemLeft" align="right" valign="top"><a id="a3cb59c04e5161d7adee559e95920d710" name="a3cb59c04e5161d7adee559e95920d710"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>HTMLExportSelfContained</b> (bool selfContained)</td></tr>
@@ -2631,34 +2637,6 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 </div>
 </div>
-<a id="a09614451291eeb82685331e594616a99" name="a09614451291eeb82685331e594616a99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09614451291eeb82685331e594616a99">&#9670;&#160;</a></span>HTMLExportSelfContained()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool Configuration::HTMLExportSelfContained </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Does the HTML export produce one self-contained file? </p>
-<p>If true, the stylesheet, every image and (if ExportContainsWXMX()) the .wxmx source are embedded into the .html file as data: URIs, so it can be mailed or uploaded on its own. If false, images and the .wxmx go into a separate &lt;name&gt;_htmlimg directory next to it. </p>
-
-</div>
-</div>
 <a id="abd68586c893e5e2d640d01624e7f9065" name="abd68586c893e5e2d640d01624e7f9065"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abd68586c893e5e2d640d01624e7f9065">&#9670;&#160;</a></span>MakeTemporary()</h2>
 
@@ -3668,6 +3646,36 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Digi
 
 <p>The keyboard shortcuts that type a symbol into the worksheet (GH #2578). </p>
 <p>Stored as one string ("symbol&lt;TAB&gt;shortcut" per line, see <a class="el" href="SymbolShortcuts_8cpp.html#ab4a60c36205e1a86106c55b3c56534e0" title="The inverse of ParseSymbolShortcuts().">wxm::SerializeSymbolShortcuts()</a>), so it travels through the same settings table as every other string. </p>
+
+</div>
+</div>
+<a id="a190acc551b3af7e4d285ab420eb0d959" name="a190acc551b3af7e4d285ab420eb0d959"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a190acc551b3af7e4d285ab420eb0d959">&#9670;&#160;</a></span>TabbedWorksheets()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Configuration::TabbedWorksheets </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Does the HTML export produce one self-contained file? </p>
+<p>If true, the stylesheet, every image and (if ExportContainsWXMX()) the .wxmx source are embedded into the .html file as data: URIs, so it can be mailed or uploaded on its own. If false, images and the .wxmx go into a separate &lt;name&gt;_htmlimg directory next to it.</p>
+<p>Whether New and Open put a worksheet into a tab (true) or a window (GH #2883)</p>
+<p>With windows, <a class="el" href="classwxMaxima.html">wxMaxima</a> behaves as before it had tabs: File &gt; New opens a new window (on Linux and Windows a new process), and opening a file replaces an untouched empty worksheet or else opens a new window. Either way a window that already holds several tabs keeps them. </p>
 
 </div>
 </div>

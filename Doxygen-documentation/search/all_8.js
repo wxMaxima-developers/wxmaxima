@@ -112,8 +112,7 @@ var searchData=
   ['hostallowed_109',['HostAllowed',['../McpRequestGuard_8cpp.html#a4a78772fa5914b613bb6526503777b76',1,'wxm::mcp']]],
   ['htmlexportformat_110',['htmlExportFormat',['../classConfiguration.html#ae285be0c26dbdd7a86eac37c9cebdd7d',1,'Configuration']]],
   ['htmlexportformats_111',['htmlExportFormats',['../classConfigDialogue.html#ad25b60509b8711db5f1fb118b88b2d95',1,'ConfigDialogue']]],
-  ['htmlexportselfcontained_112',['HTMLExportSelfContained',['../classConfiguration.html#a09614451291eeb82685331e594616a99',1,'Configuration']]],
-  ['htmlhasanchor_113',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]],
-  ['huffmancode_114',['HuffmanCode',['../structHuffmanCode.html',1,'']]],
-  ['huffmantreegroup_115',['HuffmanTreeGroup',['../structHuffmanTreeGroup.html',1,'']]]
+  ['htmlhasanchor_112',['HtmlHasAnchor',['../WxMaximaManualAnchors_8cpp.html#aa9870cf5dd6e86ace9d76a2e260bf445',1,'WxMaximaManualAnchors']]],
+  ['huffmancode_113',['HuffmanCode',['../structHuffmanCode.html',1,'']]],
+  ['huffmantreegroup_114',['HuffmanTreeGroup',['../structHuffmanTreeGroup.html',1,'']]]
 ];

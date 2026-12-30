@@ -182,6 +182,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>LoadImage</b> (const 
 <tr class="memitem:a2307d49c4f3a08f124d92b56fafc8c69"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a2307d49c4f3a08f124d92b56fafc8c69">OpenInTab</a> (const wxString &amp;file, bool startMaxima=true)</td></tr>
 <tr class="memdesc:a2307d49c4f3a08f124d92b56fafc8c69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a file in a tab.  <br /></td></tr>
 <tr class="separator:a2307d49c4f3a08f124d92b56fafc8c69"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a565df50a1ff701251ac1a34b340a3772"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a565df50a1ff701251ac1a34b340a3772">OpenDocument</a> (const wxString &amp;file)</td></tr>
+<tr class="memdesc:a565df50a1ff701251ac1a34b340a3772"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a file the user asked for: File &gt; Open, the recent files, a drop.  <br /></td></tr>
+<tr class="separator:a565df50a1ff701251ac1a34b340a3772"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9f066b645508a133308d0af8bef617e8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a9f066b645508a133308d0af8bef617e8">OpenFilesInTabs</a> (const std::vector&lt; wxString &gt; &amp;files)</td></tr>
 <tr class="memdesc:a9f066b645508a133308d0af8bef617e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens several files, a tab each, the last one in front.  <br /></td></tr>
 <tr class="separator:a9f066b645508a133308d0af8bef617e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2800,6 +2803,27 @@ Idle event</h2>
 <p>Spawn the "configure" menu. </p>
 <dl class="todo"><dt><b><a class="el" href="todo.html#_todo000016">Todo:</a></b></dt><dd>Inform maxima about the new default plot window size. </dd></dl>
 <p>Trigger reading all variables from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> that are shown in the Variables sidebar Menu/toolbar "Interrupt": interrupts the <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> of <a class="el" href="classwxMaximaFrame.html#a8c8ed6b81ccb0a3d4b5b623df801e1a9" title="The session a command meant for &quot;this worksheet&quot; acts on.">CurrentSession()</a> </p>
+
+</div>
+</div>
+<a id="a565df50a1ff701251ac1a34b340a3772" name="a565df50a1ff701251ac1a34b340a3772"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a565df50a1ff701251ac1a34b340a3772">&#9670;&#160;</a></span>OpenDocument()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool wxMaxima::OpenDocument </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>file</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens a file the user asked for: File &gt; Open, the recent files, a drop. </p>
+<p>Into a tab (<a class="el" href="classwxMaxima.html#a2307d49c4f3a08f124d92b56fafc8c69" title="Opens a file in a tab.">OpenInTab()</a>) if <a class="el" href="classConfiguration.html#a190acc551b3af7e4d285ab420eb0d959" title="Does the HTML export produce one self-contained file?">Configuration::TabbedWorksheets()</a> is set or the worksheet in front is untouched and empty, else into a new window. </p><dl class="section return"><dt>Returns</dt><dd>false if the file couldn't be opened here; a new window reports its own errors. </dd></dl>
 
 </div>
 </div>
