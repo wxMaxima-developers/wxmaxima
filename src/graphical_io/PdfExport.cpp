@@ -310,14 +310,20 @@ void PdfExport::Impl::DrawOutput(GroupCell &group, Cell *output) {
       if (prose)
         BeginTag(wxPdfTag(wxS("P")));
       else {
-        auto chunk = WorksheetExport::CopySelection(chunkStart, chunkEnd);
         wxPdfTag formula(wxS("Formula"));
-        formula.SetAltText(OutCommon::AccessibleText(chunk.get()));
-        // Maxima's own ASCII art has no structure to put into MathML.
+        // The alternate text reads what is drawn, which is what a fraction
+        // too wide for the page turned into: (a+b)/c.
+        formula.SetAltText(OutCommon::AccessibleText(
+          WorksheetExport::CopySelection(chunkStart, chunkEnd).get()));
+        // The MathML is the formula's structure, which the line breaking
+        // doesn't change: that fraction is still a fraction. Maxima's own
+        // ASCII art has no structure to put into MathML.
         if (!ascii)
-          formula.SetMathML(wxS("<math xmlns=\"http://www.w3.org/1998/Math/MathML\" "
-                                "display=\"block\">") +
-                            chunk->ListToMathML() + wxS("</math>"));
+          formula.SetMathML(
+            wxS("<math xmlns=\"http://www.w3.org/1998/Math/MathML\" "
+                "display=\"block\">") +
+            WorksheetExport::CopySelection(chunkStart, chunkEnd, true)->ListToMathML() +
+            wxS("</math>"));
         BeginTag(formula);
       }
       DrawRange(chunkStart, stop);

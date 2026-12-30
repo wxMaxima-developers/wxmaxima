@@ -1202,7 +1202,14 @@ public:
   //! 0 for ordinary cells, 1 for slide shows and diagrams displayed with a 1-pixel border
   virtual int GetImageBorderWidth() const { return 0; }
 
-  //! Copy common data (used when copying a cell)
+  /*! Copy common data (used when copying a cell)
+
+    If the original is broken into lines, this breaks the copy up, too. So a
+    copy constructor calls it after everything that sets up the copy's own
+    broken-up form: called first, FracCell's copy of (a+b)/c lost the
+    parentheses BreakUp() had put around a+b, as setting up the copy reset
+    the numerator to its unbroken form.
+  */
   void CopyCommonData(const Cell & cell);
 
   //! Return a copy of the list of cells beginning with this one.
@@ -1571,6 +1578,16 @@ template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, b
 inline auto OnDrawList(const C *cell) { return CellDrawListAdapter<const C>(cell); }
 template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, bool>::type = true>
 inline auto OnDrawList(C *cell)       { return CellDrawListAdapter<C>(cell); }
+
+/*! An iterable over the draw list of root, starting at its cell from
+
+  Unlike OnDrawList(from), it doesn't end where the list ends that from is in,
+  if that list is a piece of a cell that is broken into lines: see
+  CellDrawListFromIterator.
+*/
+template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, bool>::type = true>
+inline auto OnDrawList(const C *root, const C *from)
+{ return CellDrawListFromAdapter<const C>(root, from); }
 
 //! Returns an iterable that goes over the inner cells of this cell.
 template <typename C, typename std::enable_if<std::is_base_of<Cell, C>::value, bool>::type>
