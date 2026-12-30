@@ -462,6 +462,9 @@ const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SelectSession</b> (<a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;session)</td></tr>
 <tr class="memdesc:a1497aa8e9892fe80e4d8abffc061e037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Brings a session's tab to the front. <br /></td></tr>
 <tr class="separator:a1497aa8e9892fe80e4d8abffc061e037"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a822535e0471634c15341b94a925006fd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a822535e0471634c15341b94a925006fd">SelectNeighbourTab</a> (int step)</td></tr>
+<tr class="memdesc:a822535e0471634c15341b94a925006fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Brings the tab <code>step</code> places to the right (left, if negative) to the front.  <br /></td></tr>
+<tr class="separator:a822535e0471634c15341b94a925006fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a298d5d30f18576f260bd7fac559a2fa4"><td class="memItemLeft" align="right" valign="top"><a id="a298d5d30f18576f260bd7fac559a2fa4" name="a298d5d30f18576f260bd7fac559a2fa4"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>PageOf</b> (const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;session) const</td></tr>
 <tr class="memdesc:a298d5d30f18576f260bd7fac559a2fa4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The notebook page index of a session's worksheet, or wxNOT_FOUND. <br /></td></tr>
@@ -2000,6 +2003,35 @@ wxMenu *&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundedMatrixPa
 <p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: forgets the values the Variables sidebar shows. </p>
 
 <p>Implements <a class="el" href="classSessionWindow.html#a35d1af9fadb2ff497fcdc9541d32890a">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a822535e0471634c15341b94a925006fd" name="a822535e0471634c15341b94a925006fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a822535e0471634c15341b94a925006fd">&#9670;&#160;</a></span>SelectNeighbourTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaximaFrame::SelectNeighbourTab </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>step</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Brings the tab <code>step</code> places to the right (left, if negative) to the front. </p>
+<p>Wraps around at either end and goes by the order the tabs are shown in. Does nothing while there is only one tab. </p>
 
 </div>
 </div>

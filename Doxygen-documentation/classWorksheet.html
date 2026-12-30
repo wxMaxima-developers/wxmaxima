@@ -151,6 +151,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a62a44341bc2ea8e5c796d5aa0950c35a"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a62a44341bc2ea8e5c796d5aa0950c35a">GetStalePaintCount</a> () const</td></tr>
 <tr class="memdesc:a62a44341bc2ea8e5c796d5aa0950c35a"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many paints drew for another scroll position than the one they ended with.  <br /></td></tr>
 <tr class="separator:a62a44341bc2ea8e5c796d5aa0950c35a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0d3cfa505fd8e4911bf3624e5c19017a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a0d3cfa505fd8e4911bf3624e5c19017a">PaintVisiblePartInto</a> (wxDC &amp;dc)</td></tr>
+<tr class="memdesc:a0d3cfa505fd8e4911bf3624e5c19017a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws the visible part of the worksheet into dc, as a paint of the whole window would.  <br /></td></tr>
+<tr class="separator:a0d3cfa505fd8e4911bf3624e5c19017a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acb762cdfd74fa911756a0a8308df8660"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#acb762cdfd74fa911756a0a8308df8660">NotifyRecalculation</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *start) override</td></tr>
 <tr class="memdesc:acb762cdfd74fa911756a0a8308df8660"><td class="mdescLeft">&#160;</td><td class="mdescRight">Schedule a re-layout of the document starting at <code>start</code> (null = all).  <br /></td></tr>
 <tr class="separator:acb762cdfd74fa911756a0a8308df8660"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -270,6 +273,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>OnMouseEnter</b> (wxM
 <tr class="memitem:a73394e056b0f357649503dab879f97ee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a73394e056b0f357649503dab879f97ee">OnPaint</a> (wxPaintEvent &amp;event)</td></tr>
 <tr class="memdesc:a73394e056b0f357649503dab879f97ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is called by wxWidgets when it wants to redraw the worksheet or a part of it.  <br /></td></tr>
 <tr class="separator:a73394e056b0f357649503dab879f97ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac871ebbd89c37cebdcdd96c0dcffe9a8"><td class="memItemLeft" align="right" valign="top"><a id="ac871ebbd89c37cebdcdd96c0dcffe9a8" name="ac871ebbd89c37cebdcdd96c0dcffe9a8"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>Paint</b> (wxDC &amp;dc, const wxRegion &amp;updateRegion)</td></tr>
+<tr class="memdesc:ac871ebbd89c37cebdcdd96c0dcffe9a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">What <a class="el" href="classWorksheet.html#a73394e056b0f357649503dab879f97ee" title="Is called by wxWidgets when it wants to redraw the worksheet or a part of it.">OnPaint()</a> does once it has a DC: draws the parts of updateRegion (window coordinates) <br /></td></tr>
+<tr class="separator:ac871ebbd89c37cebdcdd96c0dcffe9a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad95cb0b3119e6c26009eb88717445612"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ad95cb0b3119e6c26009eb88717445612">DrawPageBreaks</a> (wxDC &amp;dc, const std::vector&lt; wxCoord &gt; &amp;pageStarts, wxCoord top, wxCoord bottom)</td></tr>
 <tr class="memdesc:ad95cb0b3119e6c26009eb88717445612"><td class="mdescLeft">&#160;</td><td class="mdescRight">In the page view: draws a dashed line where each page but the first starts.  <br /></td></tr>
 <tr class="separator:ad95cb0b3119e6c26009eb88717445612"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -3626,6 +3633,27 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
 
 <p>Lays the worksheet out anew after the page settings have changed. </p>
 <p>Only needed in the page view: nothing else on screen depends on them. </p>
+
+</div>
+</div>
+<a id="a0d3cfa505fd8e4911bf3624e5c19017a" name="a0d3cfa505fd8e4911bf3624e5c19017a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d3cfa505fd8e4911bf3624e5c19017a">&#9670;&#160;</a></span>PaintVisiblePartInto()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::PaintVisiblePartInto </td>
+          <td>(</td>
+          <td class="paramtype">wxDC &amp;&#160;</td>
+          <td class="paramname"><em>dc</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Draws the visible part of the worksheet into dc, as a paint of the whole window would. </p>
+<p>For the tests, which need to look at what was drawn. Reading the pixels back from the window works under X11 and MS Windows, but not under Wayland, where a client can't read its own window's contents. dc must be as large as the window's client area. </p>
 
 </div>
 </div>

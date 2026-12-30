@@ -104,7 +104,14 @@ Build System</h1>
 <div class="fragment"><div class="line">ctest --test-dir build                        # everything</div>
 <div class="line">ctest --test-dir build -R &lt;name-of-the-test&gt;  # one test; names in test/CMakeLists.txt</div>
 <div class="line">xvfb-run ctest --test-dir build               # headless, no X server</div>
-</div><!-- fragment --><p>The sanitizer build (ASan + UBSan) is what CI runs on every push. Run it locally before merging changes to cell lifetime, layout or parsing:</p>
+<div class="line">test/with-headless-wayland.sh ctest --test-dir build  # headless Wayland, as CI</div>
+</div><!-- fragment --><p><b>CI runs every GUI test on a headless Wayland desktop, not on Xvfb</b> (2026-12, <code>test/with-headless-wayland.sh</code>): sway with wlroots' headless backend, no Xwayland, <code>DISPLAY</code> unset. It sets <code>WXM_TEST_DISPLAY=wayland</code>, which is the only thing that makes <code>run_headless.sh</code> (the unit tests' launcher) use it instead of starting Xvfb. Three things found getting there:</p><ul>
+<li><b>Weston's headless backend can't run these tests</b>: it offers no <code>wl_seat</code>, and GTK without a seat crashed or aborted 210 of 559 tests (&lsquo;gdk_seat_get_pointer: assertion 'GDK_IS_SEAT (seat)&rsquo; failed`). sway always has a seat, even with no input devices.</li>
+<li><b>sway tiles</b>, so a test's frame got the whole screen instead of its requested size; the script's config floats every window.</li>
+<li><b>Under Wayland a window's pixels can't be read back</b>: a <code>wxClientDC</code> blit copies nothing. <a class="el" href="classA.html">A</a> test that wants to see what was drawn calls <code><a class="el" href="classWorksheet.html#a0d3cfa505fd8e4911bf3624e5c19017a" title="Draws the visible part of the worksheet into dc, as a paint of the whole window would.">Worksheet::PaintVisiblePartInto()</a></code> there (see <code>test_OutputSelectionPaint</code>), and keeps the readback elsewhere, where MSW bugs showed.</li>
+<li><b>GSettings is pinned to its in-memory backend</b> (<code>GSETTINGS_BACKEND=memory</code>). On Wayland GTK reads settings via dconf, whose worker thread made TSan report a GLib-internal <code>g_rw_lock_reader_lock</code> "race" in GUI tests. Nothing in the suite simulates input, so nothing needed X11. Xvfb still works for running tests locally, and the screenshots workflow still uses it.</li>
+</ul>
+<p>The sanitizer build (ASan + UBSan) is what CI runs on every push. Run it locally before merging changes to cell lifetime, layout or parsing:</p>
 <div class="fragment"><div class="line">cmake -S . -B build-asan -G Ninja -DWXM_SANITIZE=address,undefined</div>
 <div class="line">ninja -C build-asan</div>
 <div class="line">ASAN_OPTIONS=detect_leaks=0:check_initialization_order=1:strict_string_checks=1:suppressions=test/asan_suppressions.txt \</div>
