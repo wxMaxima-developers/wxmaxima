@@ -98,6 +98,8 @@ $(function() {
 <code>#include &quot;<a class="el" href="SvgSize_8h_source.html">SvgSize.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="AnimationCell_8h_source.html">cells/AnimationCell.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="GroupCell_8h_source.html">cells/GroupCell.h</a>&quot;</code><br />
+<code>#include &quot;cells/ImgCell.h&quot;</code><br />
+<code>#include &quot;dialogs/MaxSizeChooser.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="Worksheet_8h_source.html">worksheet/Worksheet.h</a>&quot;</code><br />
 <code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
@@ -138,6 +140,15 @@ Functions</h2></td></tr>
 <tr class="memitem:ac2a281073625da130b7033e8d4a02df8"><td class="memItemLeft" align="right" valign="top"><a id="ac2a281073625da130b7033e8d4a02df8" name="ac2a281073625da130b7033e8d4a02df8"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Images can't get absurdly big&quot;)</td></tr>
 <tr class="separator:ac2a281073625da130b7033e8d4a02df8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeaddbe7440f74f2a6b75122a5b8a8882"><td class="memItemLeft" align="right" valign="top"><a id="aeaddbe7440f74f2a6b75122a5b8a8882" name="aeaddbe7440f74f2a6b75122a5b8a8882"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;An image's largest size is kept in inches, to the fraction&quot;)</td></tr>
+<tr class="separator:aeaddbe7440f74f2a6b75122a5b8a8882"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66952322b00bd94843b736e2b0919cee"><td class="memItemLeft" align="right" valign="top"><a id="a66952322b00bd94843b736e2b0919cee" name="a66952322b00bd94843b736e2b0919cee"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A copy of an image saved without its frame has none either&quot;)</td></tr>
+<tr class="separator:a66952322b00bd94843b736e2b0919cee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1324be34b5e5cefddd1d7f931261ff0f"><td class="memItemLeft" align="right" valign="top"><a id="a1324be34b5e5cefddd1d7f931261ff0f" name="a1324be34b5e5cefddd1d7f931261ff0f"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;The maximum size dialog shows centimetres and returns inches&quot;)</td></tr>
+<tr class="separator:a1324be34b5e5cefddd1d7f931261ff0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a963acde62904bcb32cacebe11ab12768"><td class="memItemLeft" align="right" valign="top"><a id="a963acde62904bcb32cacebe11ab12768" name="a963acde62904bcb32cacebe11ab12768"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A damaged compressed SVG can be saved uncompressed&quot;)</td></tr>
 <tr class="separator:a963acde62904bcb32cacebe11ab12768"><td class="memSeparator" colspan="2">&#160;</td></tr>

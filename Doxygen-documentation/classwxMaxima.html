@@ -153,6 +153,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>EvalOnStartup</b> (bo
 <tr class="memitem:aa4eb3558bf3a23ed5b5694200e13e876"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#aa4eb3558bf3a23ed5b5694200e13e876">ExitAfterEval</a> (bool exitaftereval) override</td></tr>
 <tr class="memdesc:aa4eb3558bf3a23ed5b5694200e13e876"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do we want to exit the program after evaluation?  <br /></td></tr>
 <tr class="separator:aa4eb3558bf3a23ed5b5694200e13e876"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a68c10d6678052c2a211f81bfb78c5ed6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a68c10d6678052c2a211f81bfb78c5ed6">HoldBatchSlot</a> ()</td></tr>
+<tr class="memdesc:a68c10d6678052c2a211f81bfb78c5ed6"><td class="mdescLeft">&#160;</td><td class="mdescRight">This window evaluates one of the files of a &ndash;batch run (<a class="el" href="classwxm_1_1BatchQueue.html" title="The files of a –batch run that haven&#39;t been started yet.">wxm::BatchQueue</a>)  <br /></td></tr>
+<tr class="separator:a68c10d6678052c2a211f81bfb78c5ed6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a25c28e00cf4015060f0f36f274bb2238"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaxima.html#a25c28e00cf4015060f0f36f274bb2238">IsInteractive</a> () const</td></tr>
 <tr class="memdesc:a25c28e00cf4015060f0f36f274bb2238"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is this an interactive session (as opposed to a batch run that will exit)?  <br /></td></tr>
 <tr class="separator:a25c28e00cf4015060f0f36f274bb2238"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2438,6 +2441,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 <p><a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a>: where the history is saved. </p>
 
 <p>Implements <a class="el" href="classSessionWindow.html#a041ff2b41499de2d9cd19477cd2842d0">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a68c10d6678052c2a211f81bfb78c5ed6" name="a68c10d6678052c2a211f81bfb78c5ed6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68c10d6678052c2a211f81bfb78c5ed6">&#9670;&#160;</a></span>HoldBatchSlot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wxMaxima::HoldBatchSlot </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>This window evaluates one of the files of a &ndash;batch run (<a class="el" href="classwxm_1_1BatchQueue.html" title="The files of a –batch run that haven&#39;t been started yet.">wxm::BatchQueue</a>) </p>
+<p>Until its job ends &ndash; the window closes, or an error turns it into one that waits for the user &ndash; the next file of the run waits. </p>
 
 </div>
 </div>

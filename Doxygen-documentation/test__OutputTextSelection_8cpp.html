@@ -90,6 +90,7 @@ $(function() {
 <code>#include &lt;wx/log.h&gt;</code><br />
 <code>#include &quot;Configuration.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="MathParser_8h_source.html">MathParser.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="FracCell_8h_source.html">cells/FracCell.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="GroupCell_8h_source.html">cells/GroupCell.h</a>&quot;</code><br />
 <code>#include &quot;cells/TextCell.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="OutputTextSelection_8h_source.html">worksheet/OutputTextSelection.h</a>&quot;</code><br />
@@ -109,6 +110,9 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a8782c7c8c956ca4258c55fa0571e8d2b"><td class="memItemLeft" align="right" valign="top"><a id="a8782c7c8c956ca4258c55fa0571e8d2b" name="a8782c7c8c956ca4258c55fa0571e8d2b"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Copy Previous Output copies the whole output, labelled or not&quot;)</td></tr>
+<tr class="separator:a8782c7c8c956ca4258c55fa0571e8d2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad57cf074c22c49c25eccb5581fbef383"><td class="memItemLeft" align="right" valign="top"><a id="ad57cf074c22c49c25eccb5581fbef383" name="ad57cf074c22c49c25eccb5581fbef383"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Positions between characters of a text cell&quot;)</td></tr>
 <tr class="separator:ad57cf074c22c49c25eccb5581fbef383"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -127,6 +131,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a8969357aec66cc2e90ae6496473b8a4d"><td class="memItemLeft" align="right" valign="top"><a id="a8969357aec66cc2e90ae6496473b8a4d" name="a8969357aec66cc2e90ae6496473b8a4d"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;Selecting characters and selecting <a class="el" href="WorksheetText_8cpp.html#a4641b0b8d477ea6acd8f4f7e79ee8fbc">cells</a> don't get in each other's way&quot;)</td></tr>
 <tr class="separator:a8969357aec66cc2e90ae6496473b8a4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4f23a02d35921127ffe2fab7f50f2c17"><td class="memItemLeft" align="right" valign="top"><a id="a4f23a02d35921127ffe2fab7f50f2c17" name="a4f23a02d35921127ffe2fab7f50f2c17"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>SCENARIO</b> (&quot;A drag over output that is broken into lines selects what it crosses&quot;)</td></tr>
+<tr class="separator:a4f23a02d35921127ffe2fab7f50f2c17"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a06df7029011fe181f338255fa9645905"><td class="memItemLeft" align="right" valign="top"><a id="a06df7029011fe181f338255fa9645905" name="a06df7029011fe181f338255fa9645905"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>wxDECLARE_APP</b> (<a class="el" href="classTestApp.html">TestApp</a>)</td></tr>
 <tr class="separator:a06df7029011fe181f338255fa9645905"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -136,7 +143,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>main</b> (int argc, ch
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Selecting some of the characters of a text output with the mouse (GH #825). </p>
-<p>The drags go through <a class="el" href="classWorksheet.html#a1869320e591b04959319004a4c8da4c3" title="Select what a rectangle dragged across a cell&#39;s output covers.">Worksheet::SelectOutputRect()</a>, which is what a mouse move during a drag in an output calls, so what is tested is what the mouse does. Besides selecting characters, the tests pin how this gets along with the other kinds of selection: a drag that leaves the text selects whole cells, coming back selects characters again, and any other change of the selection forgets the characters. The output is parsed from the XML <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends, so no <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is needed. </p>
+<p>The drags go through <a class="el" href="classWorksheet.html#a1869320e591b04959319004a4c8da4c3" title="Select what a rectangle dragged across a cell&#39;s output covers.">Worksheet::SelectOutputRect()</a>, which is what a mouse move during a drag in an output calls, so what is tested is what the mouse does. Besides selecting characters, the tests pin how this gets along with the other kinds of selection: a drag that leaves the text selects whole cells, coming back selects characters again, and any other change of the selection forgets the characters. <a class="el" href="classA.html">A</a> drag over maths that is broken into lines selects the cells it crosses, in the order they are shown. The output is parsed from the XML <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> sends, so no <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is needed. </p>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

@@ -85,23 +85,36 @@ $(function() {
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#ifndef WXM_FUZZ_INIT_H</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#define WXM_FUZZ_INIT_H</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;cstdlib&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;unistd.h&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">void</span> EnsureDisplay() {</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>  <span class="comment">// Only checks whether these are set, never uses their value.</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>  <span class="keywordflow">if</span> (getenv(<span class="stringliteral">&quot;DISPLAY&quot;</span>) || getenv(<span class="stringliteral">&quot;WAYLAND_DISPLAY&quot;</span>)) <span class="comment">// flawfinder: ignore</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <span class="comment">// Best-effort: requires Xvfb to be installed (the OSS-Fuzz Dockerfile does).</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>  <span class="comment">// Fixed literal command, no external input reaches it, and this only ever</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  <span class="comment">// runs inside the fuzzer&#39;s own sandboxed harness.</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keywordflow">if</span> (system(<span class="stringliteral">&quot;Xvfb :99 -screen 0 1280x1024x24 &gt;/dev/null 2&gt;&amp;1 &amp;&quot;</span>) == 0) { <span class="comment">// flawfinder: ignore</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    setenv(<span class="stringliteral">&quot;DISPLAY&quot;</span>, <span class="stringliteral">&quot;:99&quot;</span>, 1);</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    sleep(1);   <span class="comment">// let Xvfb come up before GTK connects</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  }</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>}</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;cstdio&gt;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;cstdlib&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;unistd.h&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;wx/string.h&gt;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">void</span> EnsureDisplay() {</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  <span class="comment">// Only checks whether these are set, never uses their value.</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <span class="keywordflow">if</span> (getenv(<span class="stringliteral">&quot;DISPLAY&quot;</span>) || getenv(<span class="stringliteral">&quot;WAYLAND_DISPLAY&quot;</span>)) <span class="comment">// flawfinder: ignore</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  <span class="comment">// Best-effort: requires Xvfb to be installed (the OSS-Fuzz Dockerfile does).</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="comment">// Fixed literal command, no external input reaches it, and this only ever</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>  <span class="comment">// runs inside the fuzzer&#39;s own sandboxed harness.</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <span class="keywordflow">if</span> (system(<span class="stringliteral">&quot;Xvfb :99 -screen 0 1280x1024x24 &gt;/dev/null 2&gt;&amp;1 &amp;&quot;</span>) == 0) { <span class="comment">// flawfinder: ignore</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    setenv(<span class="stringliteral">&quot;DISPLAY&quot;</span>, <span class="stringliteral">&quot;:99&quot;</span>, 1);</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    sleep(1);   <span class="comment">// let Xvfb come up before GTK connects</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  }</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>}</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">void</span> AbortOnWxAssert(<span class="keyword">const</span> wxString &amp;file, <span class="keywordtype">int</span> line, <span class="keyword">const</span> wxString &amp;<a class="code hl_function" href="group__group1.html#ga24f647174760cac13d2624b5ad74b00c">func</a>,</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>                                   <span class="keyword">const</span> wxString &amp;cond, <span class="keyword">const</span> wxString &amp;msg) {</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  fprintf(stderr, <span class="stringliteral">&quot;wx assertion failed: %s:%d %s: %s %s\n&quot;</span>, <span class="comment">// flawfinder: ignore -- constant format string</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>          <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">char</span> *<span class="keyword">&gt;</span>(file.utf8_str()), line,</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>          <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">char</span> *<span class="keyword">&gt;</span>(<a class="code hl_function" href="group__group1.html#ga24f647174760cac13d2624b5ad74b00c">func</a>.utf8_str()),</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>          <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">char</span> *<span class="keyword">&gt;</span>(cond.utf8_str()),</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>          <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">char</span> *<span class="keyword">&gt;</span>(msg.utf8_str()));</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  abort();</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="agroup__group1_html_ga24f647174760cac13d2624b5ad74b00c"><div class="ttname"><a href="group__group1.html#ga24f647174760cac13d2624b5ad74b00c">func</a></div><div class="ttdeci">void func()</div><div class="ttdoc">function in group 1</div><div class="ttdef"><b>Definition:</b> group.cpp:13</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

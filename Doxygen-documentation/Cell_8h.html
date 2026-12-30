@@ -191,6 +191,16 @@ template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enab
 <tr class="memitem:acd3fd6b547c398b87d6f784f432adbfc"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="Cell_8h.html#acd3fd6b547c398b87d6f784f432adbfc">OnDrawList</a> (const <a class="el" href="classC.html">C</a> *root, const <a class="el" href="classC.html">C</a> *from)</td></tr>
 <tr class="memdesc:acd3fd6b547c398b87d6f784f432adbfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">An iterable over the draw list of root, starting at its cell from.  <br /></td></tr>
 <tr class="separator:acd3fd6b547c398b87d6f784f432adbfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb6bc17ec673814b8c1460cc5431b92f"><td class="memTemplParams" colspan="2"><a id="adb6bc17ec673814b8c1460cc5431b92f" name="adb6bc17ec673814b8c1460cc5431b92f"></a>
+template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enable_if&lt; std::is_base_of&lt; <a class="el" href="classCell.html">Cell</a>, <a class="el" href="classC.html">C</a> &gt;::value, bool &gt;::type  = true&gt; </td></tr>
+<tr class="memitem:adb6bc17ec673814b8c1460cc5431b92f"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><b>OnDrawList</b> (<a class="el" href="classC.html">C</a> *root, <a class="el" href="classC.html">C</a> *from)</td></tr>
+<tr class="separator:adb6bc17ec673814b8c1460cc5431b92f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a95d5657824e9752b3715fedfe0790d62"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="Cell_8h.html#a95d5657824e9752b3715fedfe0790d62">OnDrawListFrom</a> (const <a class="el" href="classCell.html">Cell</a> *from)</td></tr>
+<tr class="memdesc:a95d5657824e9752b3715fedfe0790d62"><td class="mdescLeft">&#160;</td><td class="mdescRight">An iterable over the draw list <code>from</code> is drawn in, starting at <code>from</code>.  <br /></td></tr>
+<tr class="separator:a95d5657824e9752b3715fedfe0790d62"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0699a7b8c37f725c2ed181782c78fb1d"><td class="memItemLeft" align="right" valign="top"><a id="a0699a7b8c37f725c2ed181782c78fb1d" name="a0699a7b8c37f725c2ed181782c78fb1d"></a>
+auto&#160;</td><td class="memItemRight" valign="bottom"><b>OnDrawListFrom</b> (<a class="el" href="classCell.html">Cell</a> *from)</td></tr>
+<tr class="separator:a0699a7b8c37f725c2ed181782c78fb1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The definition of the base class of all cells the worksheet consists of. </p>
@@ -286,6 +296,35 @@ template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enab
 
 <p>An iterable over the draw list of root, starting at its cell from. </p>
 <p>Unlike OnDrawList(from), it doesn't end where the list ends that from is in, if that list is a piece of a cell that is broken into lines: see <a class="el" href="classCellDrawListFromIterator.html" title="Walks the draw list of a cell list, from one of the cells drawn for it on.">CellDrawListFromIterator</a>. </p>
+
+</div>
+</div>
+<a id="a95d5657824e9752b3715fedfe0790d62" name="a95d5657824e9752b3715fedfe0790d62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95d5657824e9752b3715fedfe0790d62">&#9670;&#160;</a></span>OnDrawListFrom()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto OnDrawListFrom </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>from</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>An iterable over the draw list <code>from</code> is drawn in, starting at <code>from</code>. </p>
+<p>What a walk from the first cell of a selection to its last one needs: the selection may start in a piece of a cell that is broken into lines, and end after it. Such a walk ends with the GetLastDrawnPart() of the last cell. </p>
 
 </div>
 </div>

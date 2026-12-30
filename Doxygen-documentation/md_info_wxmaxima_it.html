@@ -1141,22 +1141,22 @@ Domande frequenti</h1>
 Esiste una modalità scura?</h2>
 <p>Se wxWidgets è abbastanza recente, <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> passa automaticamente alla modalità scura quando lo fa il resto del sistema operativo. Il foglio di lavoro ha per impostazione predefinita uno sfondo chiaro, ma lo si può configurare diversamente. In alternativa c'è la voce di menu <code>View/Invert worksheet brightness</code>, che permette di passare rapidamente il foglio di lavoro da scuro a chiaro e viceversa.</p>
 <p>Most images are drawn for a white background, and black line art with a transparent background would be invisible on a dark worksheet. So by default, if the worksheet background is dark, the transparent parts of images are filled with a backdrop color. Its color is the style <em>Backdrop of transparent images</em> in the <em><a class="el" href="classStyle.html" title="Text Style Definition.">Style</a></em> tab of the configuration dialog, and the option <em>Behind transparent parts of images</em> in its <em><a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a></em> tab can switch the backdrop off, or draw it on a bright worksheet, too.</p>
-<h2><a class="anchor" id="autotoc_md564"></a>
+<h2><a class="anchor" id="autotoc_md563"></a>
 &lt;em&gt;WxMaxima&lt;/em&gt; a volte si blocca per qualche secondo, una volta, nel primo minuto</h2>
 <p><em>WxMaxima</em> delega alcuni compiti pesanti, come l'analisi del manuale di <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> di oltre 1000 pagine, ad attività in background, il che normalmente passa del tutto inosservato. Nel momento in cui serve il risultato di una di queste attività, però, è possibile che <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> debba attendere qualche secondo prima di poter continuare.</p>
-<h2><a class="anchor" id="autotoc_md565"></a>
+<h2><a class="anchor" id="autotoc_md564"></a>
 Soprattutto provando nuove impostazioni locali, compare una finestra di messaggio «locale ’xx_YY’ can not be set»</h2>
 <p><img src="./locale-warning.png" alt="Avviso sulla localizzazione" class="inline"/></p>
 <p>(Lo stesso problema può verificarsi anche con altre applicazioni.) Dopo aver fatto clic su «OK» le traduzioni sembrano a posto. WxMaxima non usa solo le proprie traduzioni, ma anche quelle del framework wxWidgets.</p>
 <p>Può darsi che queste impostazioni locali non siano presenti nel sistema. Sui sistemi Ubuntu/Debian si possono generare con: <code>dpkg-reconfigure locales</code></p>
-<h2><a class="anchor" id="autotoc_md566"></a>
+<h2><a class="anchor" id="autotoc_md565"></a>
 Come si usano i simboli per i numeri reali, i numeri naturali (ℝ, ℕ) ecc.?</h2>
 <p>Questi simboli si trovano nella barra laterale Unicode (cercare «double-struck capital»). Il carattere tipografico scelto deve però supportarli. Se non vengono visualizzati correttamente, scegliere un altro carattere.</p>
-<h2><a class="anchor" id="autotoc_md567"></a>
+<h2><a class="anchor" id="autotoc_md566"></a>
 Come può uno script di Maxima stabilire se è in esecuzione in wxMaxima o in Maxima a riga di comando?</h2>
 <p>Se si usa <a class="el" href="classwxMaxima.html">wxMaxima</a>, la variabile di <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend</code> vale <code>wxmaxima</code>. In tal caso la variabile di <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> <code>maxima_frontend_version</code> contiene la versione di <a class="el" href="classwxMaxima.html">wxMaxima</a>.</p>
 <p>Se non si usa alcuna interfaccia (si usa <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> a riga di comando), queste variabili valgono <code>false</code>.</p>
-<h3><a class="anchor" id="autotoc_md568"></a>
+<h3><a class="anchor" id="autotoc_md567"></a>
 Is wxMaxima new enough for this worksheet?</h3>
 <div id="wx_version_min"></div><p><code>wx_version_min("26.09.0")</code> returns <code>true</code> if the running <em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> is at least version 26.09.0, and <code>false</code> if it is older, or if the command runs in command line <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em>. The parts of the version number are compared as numbers, so 26.10.0 counts as newer than 26.9.0, and a part that is left out counts as 0: <code>wx_version_min("26.9")</code> is the same as <code>wx_version_min("26.09.0")</code>. <a class="el" href="classA.html">A</a> development version counts as the version it will be released as.</p>
 <p><em><a class="el" href="classwxMaxima.html">wxMaxima</a></em> 26.08.0 and older don't know <code>wx_version_min()</code> yet. There, as with any function <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> doesn't know, the call isn't an error: it just returns itself, unevaluated, as <code>wx_version_min("26.09.0")</code>, which is neither <code>true</code> nor <code>false</code>. So a plain <code>if wx_version_min("26.09.0") then ...</code> stays unevaluated on these versions, too. <a class="el" href="classA.html">A</a> worksheet that has to work with them as well can compare the result with <code>true</code>, which gives <code>false</code> there:</p>
@@ -1164,11 +1164,11 @@ Is wxMaxima new enough for this worksheet?</h3>
 <div class="line">    wx_matrix(M, oversized=scroll)</div>
 <div class="line">else</div>
 <div class="line">    M;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md569"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md568"></a>
 Aiuto! Non riesco a salvare il mio documento!</h2>
 <p>Se il salvataggio come file wxmx non funziona, provare a salvare il documento come file wxm (e viceversa). Si può anche provare a eliminare tutti i risultati (menu Cella-&gt;Elimina tutti i risultati) e salvare il file: forse qualche output inatteso causa problemi durante il salvataggio.</p>
 <hr  />
-<h1><a class="anchor" id="autotoc_md570"></a>
+<h1><a class="anchor" id="autotoc_md569"></a>
 Argomenti da riga di comando</h1>
 <p>Di solito i programmi con interfaccia grafica si avviano semplicemente facendo clic su un'icona o su una voce del menu del desktop. WxMaxima, se avviato da riga di comando, offre comunque alcune opzioni da riga di comando.</p>
 <ul>
@@ -1213,7 +1213,7 @@ Argomenti da riga di comando</h1>
 <li><code>97</code>: <code>--export</code> could not write a file, or doesn't know the format its name asks for.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="autotoc_md571"></a>
+<h1><a class="anchor" id="autotoc_md570"></a>
 Informazioni sul programma e come contribuire a wxMaxima</h1>
 <p><a class="el" href="classwxMaxima.html">wxMaxima</a> è sviluppato principalmente nel linguaggio di programmazione C++ con il <a href="https://www.wxwidgets.org">framework wxWidgets</a>; come sistema di compilazione usiamo <a href="https://www.cmake.org">CMake</a> e una piccola parte è scritta in Lisp. Se conoscete questi linguaggi di programmazione e volete aiutare e contribuire al progetto open source <a class="el" href="classwxMaxima.html">wxMaxima</a>, potete partecipare al progetto su <a href="https://github.com/wxMaxima-developers/wxmaxima">https://github.com/wxMaxima-developers/wxmaxima</a>.</p>
 <p>Ma non servono solo programmatori! Si può contribuire a <a class="el" href="classwxMaxima.html">wxMaxima</a> anche aiutando a migliorare la documentazione, trovando e segnalando errori (ed eventualmente le correzioni), proponendo nuove funzionalità, aiutando a tradurre <a class="el" href="classwxMaxima.html">wxMaxima</a> o il manuale nella propria lingua (il file README.md nella <a href="https://github.com/wxMaxima-developers/wxmaxima/tree/main/locales">sottocartella locale</a> spiega come si possono tradurre <a class="el" href="classwxMaxima.html">wxMaxima</a> e il manuale).</p>

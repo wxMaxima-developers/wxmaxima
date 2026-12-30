@@ -92,6 +92,9 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a8d730e97e91fdb8ad24a310e3f0e2a8e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classImgCellBase.html">ImgCellBase</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetContextMenu_8h.html#a8d730e97e91fdb8ad24a310e3f0e2a8e">ImageForImageMenu</a> (const <a class="el" href="classWorksheet.html">Worksheet</a> &amp;worksheet)</td></tr>
+<tr class="memdesc:a8d730e97e91fdb8ad24a310e3f0e2a8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image the right-click menu's image entries act on.  <br /></td></tr>
+<tr class="separator:a8d730e97e91fdb8ad24a310e3f0e2a8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d9dfcf2c8de1c896fa173c5c71c97f2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="WorksheetContextMenu_8h.html#a6d9dfcf2c8de1c896fa173c5c71c97f2">PopulateWorksheetContextMenu</a> (<a class="el" href="classWorksheet.html">Worksheet</a> &amp;worksheet, wxMenu &amp;popupMenu, int downx, int downy, bool clickInSelection)</td></tr>
 <tr class="memdesc:a6d9dfcf2c8de1c896fa173c5c71c97f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends the context-menu items matching the worksheet's current state.  <br /></td></tr>
 <tr class="separator:a6d9dfcf2c8de1c896fa173c5c71c97f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -100,6 +103,29 @@ Functions</h2></td></tr>
 <div class="textblock"><p>The worksheet's right-click context menu. </p>
 <p>Building the menu is a pure function of the worksheet's current state (what is selected, which cell is active, where the click landed): it appends items to a wxMenu and does not show it. That makes it testable headlessly and keeps the ~800 lines of menu construction out of the <a class="el" href="classWorksheet.html" title="The canvas that contains the spreadsheet the whole program is about.">Worksheet</a> class; the mouse handling around it (hit testing, mouse capture, actually popping up the menu) stays in Worksheet::OnMouseRightDown. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="a8d730e97e91fdb8ad24a310e3f0e2a8e" name="a8d730e97e91fdb8ad24a310e3f0e2a8e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d730e97e91fdb8ad24a310e3f0e2a8e">&#9670;&#160;</a></span>ImageForImageMenu()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classImgCellBase.html">ImgCellBase</a> * ImageForImageMenu </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classWorksheet.html">Worksheet</a> &amp;&#160;</td>
+          <td class="paramname"><em>worksheet</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The image the right-click menu's image entries act on. </p>
+<p>The image the user right-clicked &ndash; a plot in a code cell's output, say &ndash; or the image of an image cell (<a class="el" href="classCell.html" title="The base class all cell types the worksheet can consist of are derived from.">Cell</a> &gt; Insert <a class="el" href="classImage.html" title="Manages an auto-scaling image.">Image</a>...) whose bracket was clicked. nullptr if the selection is neither.</p>
+<p>The menu offers "Restrict Maximum size", "Set image resolution", "Reload
+Image" and "Change Image..." for exactly this image, and their handlers (<a class="el" href="classMaximaCommandMenus.html" title="The menu-command handlers extracted from the wxMaxima god class.">MaximaCommandMenus</a>) act on it. Until 2026-12 the handlers took the first output cell of the image's group instead, which in an image cell is the image, but in a code cell is its "(%t1)" label: for a plot all four entries did nothing at all. </p>
+
+</div>
+</div>
 <a id="a6d9dfcf2c8de1c896fa173c5c71c97f2" name="a6d9dfcf2c8de1c896fa173c5c71c97f2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6d9dfcf2c8de1c896fa173c5c71c97f2">&#9670;&#160;</a></span>PopulateWorksheetContextMenu()</h2>
 

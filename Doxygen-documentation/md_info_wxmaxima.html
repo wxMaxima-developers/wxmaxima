@@ -1176,6 +1176,7 @@ Command-line arguments</h1>
 <li><code>--pipe</code>: Pipe messages from <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> to stderr.</li>
 <li><code>--debug</code>: Enable costly debug checks.</li>
 <li><code>--exit-on-error</code>: Close the program with exit status 90 on any maxima error.</li>
+<li><code>--jobs=&lt;n&gt;</code>: With <code>--batch</code> and several files: evaluate at most <code>&lt;n&gt;</code> of them at a time. Each file gets a window and a <em><a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a></em> process of its own, and the next file starts when one of them is done. By default as many files are evaluated at a time as the computer has processor cores.</li>
 <li><code>--language=&lt;lang&gt;</code>: Use this language for the user interface instead of the one configured in the settings, for example <code>de</code>, <code>pt_BR</code> or <code>zh_CN</code>. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.</li>
 <li><code>-f</code> or <code>--ini=&lt;str&gt;</code>: Use the init file that was given as an argument to this command-line switch</li>
 <li><code>-u</code>, <code>--use-version=&lt;str&gt;</code>: Use maxima version <code>&lt;str&gt;</code>.</li>

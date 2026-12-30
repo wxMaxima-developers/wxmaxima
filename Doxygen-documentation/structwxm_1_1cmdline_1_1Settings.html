@@ -157,6 +157,9 @@ std::optional&lt; wxString &gt;&#160;</td><td class="memItemRight" valign="botto
 std::optional&lt; wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>screenshot</b></td></tr>
 <tr class="memdesc:a7f786f3c5585946302fb34fa8024a1b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">&ndash;screenshot: the PNG file to write, made absolute <br /></td></tr>
 <tr class="separator:a7f786f3c5585946302fb34fa8024a1b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4c964d2b1b3425cf2490adc55e30c43"><td class="memItemLeft" align="right" valign="top">std::optional&lt; long &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1cmdline_1_1Settings.html#ab4c964d2b1b3425cf2490adc55e30c43">jobs</a></td></tr>
+<tr class="memdesc:ab4c964d2b1b3425cf2490adc55e30c43"><td class="mdescLeft">&#160;</td><td class="mdescRight">&ndash;jobs: how many files of a &ndash;batch run may be evaluated at a time  <br /></td></tr>
+<tr class="separator:ab4c964d2b1b3425cf2490adc55e30c43"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b9aed2aeb052bdd5ee6cab5ca9589f6"><td class="memItemLeft" align="right" valign="top"><a id="a5b9aed2aeb052bdd5ee6cab5ca9589f6" name="a5b9aed2aeb052bdd5ee6cab5ca9589f6"></a>
 std::vector&lt; wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>exports</b></td></tr>
 <tr class="memdesc:a5b9aed2aeb052bdd5ee6cab5ca9589f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every &ndash;export file, in the order given, made absolute. <br /></td></tr>
@@ -190,6 +193,23 @@ std::vector&lt; wxString &gt;&#160;</td><td class="memItemRight" valign="bottom"
 
 <p>The files to open, each in a window of its own, made absolute. </p>
 <p>&ndash;open's file first, then the positional arguments unless &ndash;diff uses them. </p>
+
+</div>
+</div>
+<a id="ab4c964d2b1b3425cf2490adc55e30c43" name="ab4c964d2b1b3425cf2490adc55e30c43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4c964d2b1b3425cf2490adc55e30c43">&#9670;&#160;</a></span>jobs</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;long&gt; wxm::cmdline::Settings::jobs</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>&ndash;jobs: how many files of a &ndash;batch run may be evaluated at a time </p>
+<p>0 if its value isn't a whole number above 0, which <a class="el" href="main_8cpp.html" title="The file that defines the starting point of the program.">main.cpp</a> reports. </p>
 
 </div>
 </div>

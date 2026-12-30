@@ -828,6 +828,9 @@ std::unique_ptr&lt; <a class="el" href="classGroupCell.html">GroupCell</a> &gt;&
 <tr class="memitem:a6cff5a13f672902c30e77e413ea8407a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a6cff5a13f672902c30e77e413ea8407a">RecalculateIfNeeded</a> (bool timeout=false, long timeSliceMs=50)</td></tr>
 <tr class="memdesc:a6cff5a13f672902c30e77e413ea8407a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Actually recalculate the worksheet.  <br /></td></tr>
 <tr class="separator:a6cff5a13f672902c30e77e413ea8407a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab1d75cd9b8a7aa156712bf031fb42cfb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ab1d75cd9b8a7aa156712bf031fb42cfb">ForgetSelectionNoLongerShown</a> ()</td></tr>
+<tr class="memdesc:ab1d75cd9b8a7aa156712bf031fb42cfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears a selection of output cells that the layout no longer shows.  <br /></td></tr>
+<tr class="separator:ab1d75cd9b8a7aa156712bf031fb42cfb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afe461aa6d0926a930da39ab21e075ebe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#afe461aa6d0926a930da39ab21e075ebe">RequestRecalculation</a> (<a class="el" href="classCell.html">Cell</a> *start)</td></tr>
 <tr class="memdesc:afe461aa6d0926a930da39ab21e075ebe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Schedule a recalculation of the worksheet starting with the cell start.  <br /></td></tr>
 <tr class="separator:afe461aa6d0926a930da39ab21e075ebe"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1105,10 +1108,15 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetSelection</b> (<a 
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetSelection</b> (<a class="el" href="classCell.html">Cell</a> *start, <a class="el" href="classCell.html">Cell</a> *end)</td></tr>
 <tr class="memdesc:a13aa0b04f76b0869309a40e37d63cf0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select the cell range start-end. <br /></td></tr>
 <tr class="separator:a13aa0b04f76b0869309a40e37d63cf0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7b35b08a4719616d120be5add09db8bd"><td class="memItemLeft" align="right" valign="top"><a id="a7b35b08a4719616d120be5add09db8bd" name="a7b35b08a4719616d120be5add09db8bd"></a>
-<a class="el" href="classCell.html">Cell</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>FindCellByUUID</b> (const wxString &amp;uuid)</td></tr>
-<tr class="memdesc:a7b35b08a4719616d120be5add09db8bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a cell by its UUID. <br /></td></tr>
+<tr class="memitem:a7b35b08a4719616d120be5add09db8bd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classCell.html">Cell</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a7b35b08a4719616d120be5add09db8bd">FindCellByUUID</a> (const wxString &amp;uuid)</td></tr>
+<tr class="memdesc:a7b35b08a4719616d120be5add09db8bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a cell by its UUID.  <br /></td></tr>
 <tr class="separator:a7b35b08a4719616d120be5add09db8bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4e853ff005d2e137c74d3ba567505d8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#ae4e853ff005d2e137c74d3ba567505d8">RevealCell</a> (const <a class="el" href="classCell.html">Cell</a> *cell)</td></tr>
+<tr class="memdesc:ae4e853ff005d2e137c74d3ba567505d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unfolds the sections a cell is folded into, so it can be shown.  <br /></td></tr>
+<tr class="separator:ae4e853ff005d2e137c74d3ba567505d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a48a75f26dded523fc9d2136e5affae99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheet.html#a48a75f26dded523fc9d2136e5affae99">ForgetUUIDsInUse</a> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="WorksheetText_8cpp.html#a4641b0b8d477ea6acd8f4f7e79ee8fbc">cells</a>) const</td></tr>
+<tr class="memdesc:a48a75f26dded523fc9d2136e5affae99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drops the UUIDs of cells about to be inserted that this worksheet uses.  <br /></td></tr>
+<tr class="separator:a48a75f26dded523fc9d2136e5affae99"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2aec1b688e41c8199e6e014982eee55d"><td class="memItemLeft" align="right" valign="top"><a id="a2aec1b688e41c8199e6e014982eee55d" name="a2aec1b688e41c8199e6e014982eee55d"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateConfigurationClientSize</b> ()</td></tr>
 <tr class="memdesc:a2aec1b688e41c8199e6e014982eee55d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the configuration about the current client size. <br /></td></tr>
@@ -2428,6 +2436,27 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
 
 </div>
 </div>
+<a id="a7b35b08a4719616d120be5add09db8bd" name="a7b35b08a4719616d120be5add09db8bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b35b08a4719616d120be5add09db8bd">&#9670;&#160;</a></span>FindCellByUUID()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classCell.html">Cell</a> * Worksheet::FindCellByUUID </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>uuid</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Find a cell by its UUID. </p>
+<p>Looks into folded sections, too: before showing what it finds, call <a class="el" href="classWorksheet.html#ae4e853ff005d2e137c74d3ba567505d8" title="Unfolds the sections a cell is folded into, so it can be shown.">RevealCell()</a>. </p>
+
+</div>
+</div>
 <a id="aa13ca57a0d78ade0b5b6eefbd14bba79" name="aa13ca57a0d78ade0b5b6eefbd14bba79"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa13ca57a0d78ade0b5b6eefbd14bba79">&#9670;&#160;</a></span>FindGroupCellByUUID()</h2>
 
@@ -2593,6 +2622,47 @@ static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>CellsToMat
 <p>Acts on the code cells in the selection or, if no cells are selected, on the cell the cursor is in &ndash; the same cells "Automatically send known
 answers" acts on. Not undoable: the answers aren't part of the undo history, and a forgotten answer is learned again the next time the question is answered.</p>
 <dl class="section return"><dt>Returns</dt><dd>the number of cells that actually forgot an answer </dd></dl>
+
+</div>
+</div>
+<a id="ab1d75cd9b8a7aa156712bf031fb42cfb" name="ab1d75cd9b8a7aa156712bf031fb42cfb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1d75cd9b8a7aa156712bf031fb42cfb">&#9670;&#160;</a></span>ForgetSelectionNoLongerShown()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::ForgetSelectionNoLongerShown </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Clears a selection of output cells that the layout no longer shows. </p>
+<p><a class="el" href="classA.html">A</a> selection made in output that is broken into lines can start in one piece of a cell that is broken into lines and end after that cell. Once the window is wide enough to show that cell in 2<a class="el" href="classD.html">D</a>, its pieces aren't drawn in that order any more, and the walk from the selection's first cell to its last one, which highlighting and copying it make, never gets there: the highlight was left where the pieces had been, and copying copied part of the selection. <a class="el" href="classA.html">A</a> selection of a single piece that isn't drawn any more isn't recognised. </p>
+
+</div>
+</div>
+<a id="a48a75f26dded523fc9d2136e5affae99" name="a48a75f26dded523fc9d2136e5affae99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48a75f26dded523fc9d2136e5affae99">&#9670;&#160;</a></span>ForgetUUIDsInUse()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Worksheet::ForgetUUIDsInUse </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classGroupCell.html">GroupCell</a> *&#160;</td>
+          <td class="paramname"><em>cells</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Drops the UUIDs of cells about to be inserted that this worksheet uses. </p>
+<p><a class="el" href="classA.html">A</a> copy keeps its cell's UUID, which only a cell that moved should keep: a UUID names one cell, the one a link to it means. So cells pasted while the original is still in the worksheet get none (one is made when it is needed). Also drops all but the first of a UUID the cells contain twice. </p>
 
 </div>
 </div>
@@ -4101,6 +4171,27 @@ answers" acts on. Not undoable: the answers aren't part of the undo history, and
   </dd>
 </dl>
 <p>The actual redraw is done in the idle loop which means that as many redraw actions are merged as is necessary to allow <a class="el" href="classwxMaxima.html">wxMaxima</a> to process things in real time. </p>
+
+</div>
+</div>
+<a id="ae4e853ff005d2e137c74d3ba567505d8" name="ae4e853ff005d2e137c74d3ba567505d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4e853ff005d2e137c74d3ba567505d8">&#9670;&#160;</a></span>RevealCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Worksheet::RevealCell </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> *&#160;</td>
+          <td class="paramname"><em>cell</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Unfolds the sections a cell is folded into, so it can be shown. </p>
+<p>The unfolding can't be undone: like the cell a question comes from, the cell is shown because <a class="el" href="classwxMaxima.html">wxMaxima</a> was asked to show it. </p><dl class="section return"><dt>Returns</dt><dd>whether anything was unfolded. </dd></dl>
 
 </div>
 </div>

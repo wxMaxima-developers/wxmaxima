@@ -70,10 +70,16 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#pub-methods">Public Member Functions</a>  </div>
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a>  </div>
   <div class="headertitle"><div class="title">MaxSizeChooser Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>The dialog that "Restrict Maximum size" in an image's right-click menu opens.  
+ <a href="classMaxSizeChooser.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="MaxSizeChooser_8h_source.html">MaxSizeChooser.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for MaxSizeChooser:</div>
 <div class="dyncontent">
@@ -89,16 +95,105 @@ Collaboration diagram for MaxSizeChooser:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a83fdc19de8e0da18c75de948b2c7fc7a"><td class="memItemLeft" align="right" valign="top"><a id="a83fdc19de8e0da18c75de948b2c7fc7a" name="a83fdc19de8e0da18c75de948b2c7fc7a"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>MaxSizeChooser</b> (wxWindow *parent, int id, const int &amp;width, const int &amp;height, const wxPoint &amp;pos=wxDefaultPosition, const wxSize &amp;size=wxDefaultSize, long style=wxDEFAULT_DIALOG_STYLE)</td></tr>
-<tr class="separator:a83fdc19de8e0da18c75de948b2c7fc7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a12b4d512b4fb19354d6e6d25d3c7704a"><td class="memItemLeft" align="right" valign="top"><a id="a12b4d512b4fb19354d6e6d25d3c7704a" name="a12b4d512b4fb19354d6e6d25d3c7704a"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><b>GetMaxImageWidth</b> ()</td></tr>
-<tr class="separator:a12b4d512b4fb19354d6e6d25d3c7704a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a06abb098afc68bba9098e3ddca9fc5be"><td class="memItemLeft" align="right" valign="top"><a id="a06abb098afc68bba9098e3ddca9fc5be" name="a06abb098afc68bba9098e3ddca9fc5be"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><b>GetHeightList</b> ()</td></tr>
-<tr class="separator:a06abb098afc68bba9098e3ddca9fc5be"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d658b60517362dbda3a5bd8b5b069bf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaxSizeChooser.html#a7d658b60517362dbda3a5bd8b5b069bf">MaxSizeChooser</a> (wxWindow *parent, int id, double widthInches, double heightInches, const wxPoint &amp;pos=wxDefaultPosition, const wxSize &amp;size=wxDefaultSize, long style=wxDEFAULT_DIALOG_STYLE)</td></tr>
+<tr class="separator:a7d658b60517362dbda3a5bd8b5b069bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a913d40203c88eae71ce0cefc15fc7c24"><td class="memItemLeft" align="right" valign="top"><a id="a913d40203c88eae71ce0cefc15fc7c24" name="a913d40203c88eae71ce0cefc15fc7c24"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>GetMaxWidthInches</b> () const</td></tr>
+<tr class="memdesc:a913d40203c88eae71ce0cefc15fc7c24"><td class="mdescLeft">&#160;</td><td class="mdescRight">The largest width the user chose, in inches; &lt;= 0 means: no limit. <br /></td></tr>
+<tr class="separator:a913d40203c88eae71ce0cefc15fc7c24"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad4085ccd98e8b4a6b1285835e8809e42"><td class="memItemLeft" align="right" valign="top"><a id="ad4085ccd98e8b4a6b1285835e8809e42" name="ad4085ccd98e8b4a6b1285835e8809e42"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>GetMaxHeightInches</b> () const</td></tr>
+<tr class="memdesc:ad4085ccd98e8b4a6b1285835e8809e42"><td class="mdescLeft">&#160;</td><td class="mdescRight">The largest height the user chose, in inches; &lt;= 0 means: no limit. <br /></td></tr>
+<tr class="separator:ad4085ccd98e8b4a6b1285835e8809e42"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c53485a595814eb29b41bff430fa469"><td class="memItemLeft" align="right" valign="top"><a id="a1c53485a595814eb29b41bff430fa469" name="a1c53485a595814eb29b41bff430fa469"></a>
+wxSpinCtrlDouble *&#160;</td><td class="memItemRight" valign="bottom"><b>WidthField</b> () const</td></tr>
+<tr class="memdesc:a1c53485a595814eb29b41bff430fa469"><td class="mdescLeft">&#160;</td><td class="mdescRight">The field for the width, in centimetres (for the tests) <br /></td></tr>
+<tr class="separator:a1c53485a595814eb29b41bff430fa469"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ad9cf7534ece6589f55daaa3f10d9bd"><td class="memItemLeft" align="right" valign="top"><a id="a4ad9cf7534ece6589f55daaa3f10d9bd" name="a4ad9cf7534ece6589f55daaa3f10d9bd"></a>
+wxSpinCtrlDouble *&#160;</td><td class="memItemRight" valign="bottom"><b>HeightField</b> () const</td></tr>
+<tr class="memdesc:a4ad9cf7534ece6589f55daaa3f10d9bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The field for the height, in centimetres (for the tests) <br /></td></tr>
+<tr class="separator:a4ad9cf7534ece6589f55daaa3f10d9bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a28bdeb385f8bc8a7977b30d50616b4e2"><td class="memItemLeft" align="right" valign="top"><a id="a28bdeb385f8bc8a7977b30d50616b4e2" name="a28bdeb385f8bc8a7977b30d50616b4e2"></a>
+static double&#160;</td><td class="memItemRight" valign="bottom"><b>ToCentimetres</b> (double inches)</td></tr>
+<tr class="memdesc:a28bdeb385f8bc8a7977b30d50616b4e2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> limit in inches as the dialog shows it: in centimetres, or -1 for none. <br /></td></tr>
+<tr class="separator:a28bdeb385f8bc8a7977b30d50616b4e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac1aeba42f3914e4bc99f38081ad1fe11"><td class="memItemLeft" align="right" valign="top"><a id="ac1aeba42f3914e4bc99f38081ad1fe11" name="ac1aeba42f3914e4bc99f38081ad1fe11"></a>
+static double&#160;</td><td class="memItemRight" valign="bottom"><b>ToInches</b> (double centimetres)</td></tr>
+<tr class="memdesc:ac1aeba42f3914e4bc99f38081ad1fe11"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classA.html">A</a> limit the dialog shows (in centimetres; &lt;= 0: none) in inches. <br /></td></tr>
+<tr class="separator:ac1aeba42f3914e4bc99f38081ad1fe11"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The dialog that "Restrict Maximum size" in an image's right-click menu opens. </p>
+<p>It shows the limits in centimetres. The image, and the maxWidth/maxHeight attributes a .wxmx saves them in, keep them in inches (<a class="el" href="classImage.html#adf842f4b771419feda9c2dc0dd38f186" title="The largest width this image is shown with, in inches.">Image::GetMaxWidth()</a>), so the dialog takes and returns inches. <a class="el" href="classA.html">A</a> field the user didn't change returns exactly what it was given, rather than that rounded to the tenth of a centimetre the field shows.</p>
+<p>Until 2026-12 its title said millimetres, its fields centimetres and the image took the numbers as inches &ndash; and its height field started with the image's height in pixels. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a7d658b60517362dbda3a5bd8b5b069bf" name="a7d658b60517362dbda3a5bd8b5b069bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d658b60517362dbda3a5bd8b5b069bf">&#9670;&#160;</a></span>MaxSizeChooser()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">MaxSizeChooser::MaxSizeChooser </td>
+          <td>(</td>
+          <td class="paramtype">wxWindow *&#160;</td>
+          <td class="paramname"><em>parent</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>widthInches</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>heightInches</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxPoint &amp;&#160;</td>
+          <td class="paramname"><em>pos</em> = <code>wxDefaultPosition</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const wxSize &amp;&#160;</td>
+          <td class="paramname"><em>size</em> = <code>wxDefaultSize</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long&#160;</td>
+          <td class="paramname"><em>style</em> = <code>wxDEFAULT_DIALOG_STYLE</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">widthInches,heightInches</td><td>The image's limits so far, in inches; &lt;= 0 means: none. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/dialogs/<a class="el" href="MaxSizeChooser_8h_source.html">MaxSizeChooser.h</a></li>
 <li>src/dialogs/MaxSizeChooser.cpp</li>
