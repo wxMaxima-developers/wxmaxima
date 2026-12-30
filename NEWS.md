@@ -128,6 +128,9 @@
   too. Now Tab replaces such a selection by a tab and Shift+Tab dedents the
   line. Indenting a line that is wrapped to fit the window put the tab in the
   middle of its text.
+- "Insert % before an operator at the beginning of a cell" did nothing while
+  "Auto-insert closing parenthesis" was off, and put a "%" in front of an
+  operator that began a text cell.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.

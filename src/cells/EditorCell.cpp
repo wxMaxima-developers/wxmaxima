@@ -3075,8 +3075,8 @@ bool EditorCell::HandleOrdinaryKey(wxKeyEvent &event) {
     // A bracket or quote typed right after a backslash is an ordinary
     // character of a name or string (GH #528): it neither gets a partner
     // inserted nor jumps over a closing bracket that follows it.
-    if (m_configuration->GetMatchParens() &&
-        !IsEscaped(m_text, CursorPosition() - 1)) {
+    const bool escaped = IsEscaped(m_text, CursorPosition() - 1);
+    if (m_configuration->GetMatchParens() && !escaped) {
       switch (keyCode) {
       case '(':
         m_text = m_text.Left(CursorPosition()) + wxS(")") +
@@ -3117,34 +3117,45 @@ bool EditorCell::HandleOrdinaryKey(wxKeyEvent &event) {
           m_text = m_text.Left(CursorPosition() - 1) +
             m_text.Mid(CursorPosition());
         break;
+      }
+    }
+
+    // "Insert % before an operator at the beginning of a cell" is an option
+    // of its own: it doesn't depend on brackets being closed automatically,
+    // and "%" means the last result only in code.
+    if (IsCodeEditor() && m_configuration->GetInsertAns() && !escaped) {
+      switch (keyCode) {
       case '+':
         // case '-': // this could mean negative.
       case '*':
       case '/':
       case '^':
       case '=':
-      case ',':
-        size_t len = m_text.Length();
-        if (m_configuration->GetInsertAns()) {
-          // Insert an "%" before an operator that begins this cell
-          if (len == 1 && CursorPosition() == 1) {
-            m_text = m_text.Left(CursorPosition() - 1) + wxS("%") +
-              m_text.SubString(CursorPosition() - 1, m_text.Length());
-            CursorMove(1);
-          }
+      case ',': {
+        const size_t len = m_text.Length();
+        // Insert an "%" before an operator that begins this cell
+        if (len == 1 && CursorPosition() == 1) {
+          m_text = m_text.Left(CursorPosition() - 1) + wxS("%") +
+            m_text.SubString(CursorPosition() - 1, m_text.Length());
+          CursorMove(1);
+        }
 
-          // If this operator happens to be the first letter of a comment start
-          // sign we remove the "%" again as the unability to begin a code cell
-          // with a comment in the obvious way tends to surprise users.
-          if ((len == 3) && (CursorPosition() == 3) &&
-              (m_text.StartsWith(wxS("%/*")))) {
-            m_text = m_text.SubString(CursorPosition() - 2, m_text.Length());
-            CursorMove(-1);
-          }
+        // If this operator happens to be the first letter of a comment start
+        // sign we remove the "%" again as the unability to begin a code cell
+        // with a comment in the obvious way tends to surprise users.
+        if ((len == 3) && (CursorPosition() == 3) &&
+            (m_text.StartsWith(wxS("%/*")))) {
+          m_text = m_text.SubString(CursorPosition() - 2, m_text.Length());
+          CursorMove(-1);
         }
         break;
       }
+      default:
+        break;
+      }
+    }
 
+    if (m_configuration->GetMatchParens() && !escaped) {
       // Comments (GH #1641): "/*" gets its "*/" like "(" gets its ")",
       // and typing "*/" in front of that closer jumps over it instead of
       // adding a second one. Only in code, as comments mean nothing in
