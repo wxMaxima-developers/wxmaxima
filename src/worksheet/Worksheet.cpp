@@ -4289,7 +4289,8 @@ void Worksheet::OnCharNoActive(wxKeyEvent &event) {
       SetHCaret(nullptr);
       if (GetTree())
         ScheduleScrollToCell(GetTree(), true);
-      if (event.ShiftDown()) {
+      // Above the first cell there is nothing above to select.
+      if (event.ShiftDown() && oldCell) {
         SetSelection(GetTree(), oldCell);
         GetHCaretCursor().SetSelectionStart(oldCell);
         GetHCaretCursor().SetSelectionEnd(GetTree());
@@ -4308,11 +4309,14 @@ void Worksheet::OnCharNoActive(wxKeyEvent &event) {
       GroupCell *oldCell = GetHCaret();
       SetHCaret(GetLastCellInWorksheet());
       if (event.ShiftDown()) {
-        if (oldCell)
-          oldCell = oldCell->GetNext();
-        SetSelection(oldCell, GetLastCellInWorksheet());
-        GetHCaretCursor().SetSelectionStart(oldCell);
-        GetHCaretCursor().SetSelectionEnd(GetLastCellInWorksheet());
+        // The first cell below the cursor. Above the first cell that is the
+        // first one, and below the last one there is none.
+        GroupCell *first = oldCell ? oldCell->GetNext() : GetTree();
+        if (first) {
+          SetSelection(first, GetLastCellInWorksheet());
+          GetHCaretCursor().SetSelectionStart(first);
+          GetHCaretCursor().SetSelectionEnd(GetLastCellInWorksheet());
+        }
       }
       ScrolledAwayFromEvaluation();
     }

@@ -131,6 +131,8 @@
 - "Insert % before an operator at the beginning of a cell" did nothing while
   "Auto-insert closing parenthesis" was off, and put a "%" in front of an
   operator that began a text cell.
+- Ctrl+Shift+End with the horizontal cursor above the first cell selected
+  nothing, instead of every cell.
 - Shift+Up at the start of the worksheet's first cell selected nothing and
   took the cursor away. It now selects that cell, as Shift+Down does at the
   end of the last one.
