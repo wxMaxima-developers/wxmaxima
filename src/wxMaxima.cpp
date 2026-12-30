@@ -962,6 +962,10 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_squareMatrixParens);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_noMatrixParens);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_fullscreen);
+  Bind(wxEVT_MENU, [this](wxCommandEvent &) {SelectNeighbourTab(1);},
+       EventIDs::menu_next_tab);
+  Bind(wxEVT_MENU, [this](wxCommandEvent &) {SelectNeighbourTab(-1);},
+       EventIDs::menu_previous_tab);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_view);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_settings);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_show_logwindow);

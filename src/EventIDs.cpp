@@ -551,6 +551,8 @@ const wxWindowIDRef EventIDs::menu_autocomplete(NewNamedId("menu_autocomplete"))
 const wxWindowIDRef EventIDs::menu_autocomplete_templates(NewNamedId("menu_autocomplete_templates"));
 const wxWindowIDRef EventIDs::menu_paste_input(NewNamedId("menu_paste_input"));
 const wxWindowIDRef EventIDs::menu_fullscreen(NewNamedId("menu_fullscreen"));
+const wxWindowIDRef EventIDs::menu_next_tab(NewNamedId("menu_next_tab"));
+const wxWindowIDRef EventIDs::menu_previous_tab(NewNamedId("menu_previous_tab"));
 const wxWindowIDRef EventIDs::menu_page_view(NewNamedId("menu_page_view"));
 const wxWindowIDRef EventIDs::menu_page_settings(NewNamedId("menu_page_settings"));
 const wxWindowIDRef EventIDs::menu_show_logwindow(NewNamedId("menu_show_logwindow"));
