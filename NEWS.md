@@ -109,6 +109,77 @@
   the processor and the memory. Now as many files are evaluated at a time as
   the computer has processor cores, and the next one starts when one of them
   is done. The new option `--jobs=<n>` sets how many.
+- On MS Windows the cursor keys, Backspace and Delete treated an emoji and
+  every other character outside the Basic Multilingual Plane (like the
+  mathematical letter 𝑥) as two characters: Backspace deleted half of it,
+  and a worksheet holding half a character could no longer be saved
+  ("Produced invalid XML"); saving it as .wxm silently left out the line.
+  Alt+X, which turns the hex number in front of the cursor into its
+  character, could produce the same, made U+F600 of `1f600` on MS Windows,
+  and now leaves numbers that name no character alone. It also didn't mark
+  the cell as changed and couldn't be undone. Such half characters are now
+  saved as U+FFFD, the replacement character.
+- A repeated regex search for something that can be empty, like `^`,
+  stayed at the start of the cell it had found first.
+- Ctrl+Insert with the cursor at the start of a cell and nothing selected
+  replaced what the clipboard held with the cell's first character.
+- Tab with a selection inside a line of code deleted the selected text, except
+  on a cell's last line, where it indented the line; Shift+Tab deleted it,
+  too. Now Tab replaces such a selection by a tab and Shift+Tab dedents the
+  line. Indenting a line that is wrapped to fit the window put the tab in the
+  middle of its text.
+- "Insert % before an operator at the beginning of a cell" did nothing while
+  "Auto-insert closing parenthesis" was off, and put a "%" in front of an
+  operator that began a text cell.
+- Enter with whole cells selected opened a code cell holding their text,
+  prompts and results included, after the first of them. It now opens an
+  empty cell below them. With a part of an output selected, Enter still
+  makes it the input of a new cell.
+- Ctrl+Shift+End with the horizontal cursor above the first cell selected
+  nothing, instead of every cell.
+- Shift+Up at the start of the worksheet's first cell selected nothing and
+  took the cursor away. It now selects that cell, as Shift+Down does at the
+  end of the last one.
+- Cutting cells that included the one Maxima was evaluating only copied them:
+  that cell can't be deleted. Cut is now greyed out for such a selection.
+- Redoing a merge of cells while Maxima evaluated one of them put their text
+  into the first cell and left the cell, too, so its text was there twice.
+  Undo and Redo now wait until Maxima is done with every cell they'd delete.
+- The list of Maxima's demos, which the context menu uses to offer showing one,
+  could be emptied just after it had been read: the thread reading the
+  built-in commands at the same time emptied every list when it started.
+- A change to a cell that held one character or none couldn't be undone once
+  the cursor had left the cell: Ctrl+Z undid something older instead. Only a
+  cell just made by typing its first character still skips that step.
+- A key that the worksheet handed to an open completion popup went on to the
+  cell afterwards, too, even if the popup had used it: Enter completed the word
+  and then reached the cell as a key press of its own.
+- Copied cells come without their code cells' output, which describes what
+  Maxima answered where they were evaluated. The code cells a copied heading
+  had folded away kept theirs, though, and pasted back with it.
+- Help > Anonymize Code for Bug Report left the code alone that a selected
+  heading had folded away, and so did anonymizing the whole document: the
+  original names stayed in the file that was to be shared. Forget Known
+  Answers skipped such cells, too.
+- Choosing a directory in the file name completion, with Enter or a
+  click, could crash wxMaxima if that directory held a single file or
+  nothing. PageDown in the completion list moved 7 entries from the first
+  one instead of 8.
+- Undoing Divide Cell took two Ctrl+Z, and after the first the cell's
+  second half seemed lost. In the cell below one in which Maxima asked a
+  question, the second half became the answer instead of a cell.
+- While Maxima asked a question, pasting an image where typing answers it
+  crashed wxMaxima if a click elsewhere had stopped the worksheet from
+  following the evaluation; otherwise the image ended up in the question's
+  output. It now gets an image cell of its own, and so does a text cell or
+  heading inserted there. Text typed, pasted or dropped there, or a symbol
+  inserted from a sidebar, was lost instead of answering the question.
+- Replace All put the cursor into every cell in turn to replace there. That
+  unhid every hidden cell and showed hidden code cells, even if nothing was
+  replaced, and left the cursor in the last cell of the worksheet. Undoing
+  it took a Ctrl+Z per cell, the first of which only undid the last cell.
+  Now one Ctrl+Z undoes it, and the cursor stays where it was, or, if
+  something was replaced, the caret is put below the cell it was in.
 - The PDF export's wxPdfDocument computed the checksum of every font it
   embeds with a signed integer overflow, which C++ leaves undefined (the
   sanitizer build reported it); it sums unsigned now.

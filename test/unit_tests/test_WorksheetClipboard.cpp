@@ -562,6 +562,47 @@ SCENARIO("What was copied is pasted, even if the worksheet has changed since "
   }
 }
 
+SCENARIO("A cell Maxima is evaluating can't be cut") {
+  // Deleting it is refused, so cutting a selection that held it only copied
+  // the cells, and left them where they were.
+  BuildDocumentOnce();
+  g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("cutme_a: 1;")),
+    g_ws->GetLastCellInWorksheet());
+  GroupCell *const first = g_ws->GetLastCellInWorksheet();
+  g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("cutme_b: 2;")),
+    first);
+  GroupCell *const second = g_ws->GetLastCellInWorksheet();
+  g_ws->RecalculateIfNeeded();
+
+  GIVEN("a selection holding the cell Maxima is evaluating") {
+    g_ws->SetWorkingGroup(first);
+    g_ws->SetSelection(first, second);
+    THEN("Cut isn't offered") {
+      REQUIRE(!g_ws->CanCut());
+    }
+    WHEN("the selection is cut nevertheless") {
+      const bool cut = g_ws->CutToClipboard();
+      THEN("nothing happens") {
+        REQUIRE(!cut);
+        REQUIRE(first->GetNext() == second);
+        REQUIRE(g_ws->GetLastCellInWorksheet() == second);
+      }
+    }
+    g_ws->SetWorkingGroup(nullptr);
+  }
+  GIVEN("the same selection while Maxima evaluates nothing") {
+    g_ws->SetSelection(first, second);
+    THEN("Cut is offered") {
+      REQUIRE(g_ws->CanCut());
+    }
+  }
+  g_ws->ClearSelection();
+  if (g_ws->GetTree()->Contains(first))
+    g_ws->DeleteRegion(first, second, nullptr);
+}
+
 SCENARIO("The data handed over when the worksheet closes no longer needs it "
          "(GH #2030)") {
   GIVEN("contents with every format a copy can offer") {
@@ -951,6 +992,30 @@ SCENARIO("Copied code cells lose all their output, image cells keep their image"
       THEN("its image is still there") {
         REQUIRE(group->GetLabel());
         REQUIRE(group->GetLabel()->GetType() == MC_TYPE_IMAGE);
+      }
+    }
+  }
+
+  GIVEN("a heading that folded away a code cell with output") {
+    auto heading = std::make_unique<GroupCell>(g_cfg, GC_TYPE_SECTION,
+                                               wxS("Section"));
+    auto code = std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE,
+                                            wxS("integrate(x,x);"));
+    AppendLabel(code.get(), wxS("(%o1)"));
+    code->AppendOutput(std::make_unique<TextCell>(code.get(), g_cfg,
+                                                  wxS("x^2/2"), TS_VARIABLE));
+    GroupCell *folded = code.get();
+    CellListBuilder<GroupCell> tree;
+    tree.Append(std::move(heading));
+    tree.Append(std::move(code));
+    std::unique_ptr<GroupCell> cells = tree.TakeHead();
+    REQUIRE(cells->Fold() == cells.get());
+    REQUIRE(cells->GetHiddenTree() == folded);
+    WHEN("the heading's output is removed, as copying it does") {
+      cells->RemoveCodeOutput();
+      THEN("the folded code cell loses its output, too") {
+        REQUIRE(folded->GetLabel() == nullptr);
+        REQUIRE(folded->GetEditable()->GetValue() == wxS("integrate(x,x);"));
       }
     }
   }

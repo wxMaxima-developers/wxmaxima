@@ -102,6 +102,143 @@ static const DocumentCellPointers &Pointers() {
   return g_ws->GetDocumentCellPointers();
 }
 
+SCENARIO("Shift+Up at the start of the first cell selects it") {
+  // Up there looked for the cell above to extend the selection to and, as
+  // there is none, selected from nothing to this cell: no cell was selected,
+  // and the cell lost its cursor.
+  GIVEN("the cursor at the start of the first cell") {
+    GroupCell *group = ShowCell(wxS("a;"), {});
+    g_ws->SetHCaret(nullptr);
+    g_ws->SetActiveCell(group->GetEditable());
+    group->GetEditable()->CaretToStart();
+    WHEN("Shift+Up is pressed") {
+      PressShifted(WXK_UP);
+      THEN("the cell is selected") {
+        CHECK(Pointers().GetSelectionStart() == group);
+        CHECK(Pointers().GetSelectionEnd() == group);
+        CHECK(g_ws->CanCopy());
+      }
+      AND_WHEN("Shift+Down is pressed") {
+        PressShifted(WXK_DOWN);
+        THEN("the selection grows by the next cell") {
+          CHECK(Pointers().GetSelectionStart() == group);
+          CHECK(Pointers().GetSelectionEnd() == group->GetNext());
+        }
+      }
+    }
+  }
+}
+
+// Sends Ctrl+Shift and a key to the worksheet
+static void PressCtrlShifted(int keyCode) {
+  wxKeyEvent event(wxEVT_CHAR);
+  event.m_keyCode = keyCode;
+  event.m_shiftDown = true;
+  event.m_controlDown = true;
+  g_ws->OnChar(event);
+}
+
+SCENARIO("Ctrl+Shift+Home and Ctrl+Shift+End select up to the worksheet's ends") {
+  // From the horizontal cursor above the first cell, Ctrl+Shift+End selected
+  // from nothing to the last cell, and from below the last cell, Ctrl+Shift+End
+  // and Ctrl+Shift+Home did the same, so nothing counted as selected.
+  GIVEN("a worksheet with two cells") {
+    GroupCell *first = ShowCell(wxS("a;"), {});
+    GroupCell *last = first->GetNext();
+    REQUIRE(last);
+    WHEN("the horizontal cursor is above the first cell") {
+      g_ws->SetHCaret(nullptr);
+      AND_WHEN("Ctrl+Shift+End is pressed") {
+        PressCtrlShifted(WXK_END);
+        THEN("every cell is selected") {
+          CHECK(Pointers().GetSelectionStart() == first);
+          CHECK(Pointers().GetSelectionEnd() == last);
+        }
+      }
+      AND_WHEN("Ctrl+Shift+Home is pressed") {
+        PressCtrlShifted(WXK_HOME);
+        THEN("nothing is selected, not even half") {
+          CHECK(Pointers().GetSelectionStart() == nullptr);
+          CHECK(Pointers().GetSelectionEnd() == nullptr);
+        }
+      }
+    }
+    WHEN("the horizontal cursor is below the last cell") {
+      g_ws->SetHCaret(last);
+      AND_WHEN("Ctrl+Shift+Home is pressed") {
+        PressCtrlShifted(WXK_HOME);
+        THEN("every cell is selected") {
+          CHECK(Pointers().GetSelectionStart() == first);
+          CHECK(Pointers().GetSelectionEnd() == last);
+        }
+      }
+      AND_WHEN("Ctrl+Shift+End is pressed") {
+        PressCtrlShifted(WXK_END);
+        THEN("nothing is selected, not even half") {
+          CHECK(Pointers().GetSelectionStart() == nullptr);
+          CHECK(Pointers().GetSelectionEnd() == nullptr);
+        }
+      }
+    }
+    WHEN("the horizontal cursor is between the cells") {
+      g_ws->SetHCaret(first);
+      AND_WHEN("Ctrl+Shift+End is pressed") {
+        PressCtrlShifted(WXK_END);
+        THEN("the last cell is selected") {
+          CHECK(Pointers().GetSelectionStart() == last);
+          CHECK(Pointers().GetSelectionEnd() == last);
+        }
+      }
+      AND_WHEN("Ctrl+Shift+Home is pressed") {
+        PressCtrlShifted(WXK_HOME);
+        THEN("the first cell is selected") {
+          CHECK(Pointers().GetSelectionStart() == first);
+          CHECK(Pointers().GetSelectionEnd() == first);
+        }
+      }
+    }
+  }
+}
+
+SCENARIO("Enter with whole cells selected opens an empty cell below them") {
+  // It opened a new code cell after the first selected one, holding the text
+  // of all selected cells, prompts and results included.
+  GIVEN("two cells, the first one with output, both selected") {
+    GroupCell *first = ShowCell(wxS("a;"), {Result(1, wxS("<mi>a</mi>"))});
+    GroupCell *last = first->GetNext();
+    g_ws->SetHCaret(nullptr);
+    PressCtrlShifted(WXK_END);
+    REQUIRE(Pointers().GetSelectionStart() == first);
+    REQUIRE(Pointers().GetSelectionEnd() == last);
+    WHEN("Enter is pressed") {
+      Press(WXK_RETURN);
+      THEN("an empty cell below them gets the cursor") {
+        REQUIRE(first->GetNext() == last);
+        GroupCell *added = last->GetNext();
+        REQUIRE(added);
+        CHECK(added->GetEditable()->GetValue().IsEmpty());
+        CHECK(g_ws->GetActiveCell() == added->GetEditable());
+        CHECK(first->GetEditable()->GetValue() == wxS("a;"));
+        CHECK(last->GetEditable()->GetValue() == wxS("b;"));
+      }
+    }
+  }
+  GIVEN("a part of an output selected") {
+    GroupCell *group = ShowCell(wxS("a;"), {Result(1, wxS("<mi>abc</mi>"))});
+    Cell *result = group->GetOutputResults().at(0).last;
+    REQUIRE(result);
+    g_ws->SetHCaret(nullptr);
+    g_ws->SetSelection(result);
+    WHEN("Enter is pressed") {
+      Press(WXK_RETURN);
+      THEN("a new cell holds the selected part, as before") {
+        REQUIRE(g_ws->GetActiveCell());
+        CHECK(wxString(g_ws->GetActiveCell()->GetValue()).Trim() == wxS("abc"));
+      }
+    }
+  }
+}
+
 SCENARIO("A cell's output is split into results") {
   GIVEN("a cell with two results") {
     GroupCell *group = ShowCell(wxS("a;b;"), {Result(1, wxS("<mi>a</mi>")),

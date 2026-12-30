@@ -265,6 +265,52 @@ private:
 };
 } // namespace
 
+SCENARIO("Half a surrogate pair in a cell doesn't make the worksheet unsaveable") {
+  // Where wxString is UTF-16 (MS Windows), the editor used to split a
+  // character outside the Basic Multilingual Plane into its two halves, and
+  // Alt+X could make one half, or a number beyond U+10FFFF where wxString is
+  // UTF-32. Neither can be converted to UTF-8, which made saving fail with
+  // "Produced invalid XML".
+  const wxString highHalf(wxUniChar(0xD83D));
+  const wxString lowHalf(wxUniChar(0xDE00));
+  const wxString replacement(wxUniChar(0xFFFD));
+  const wxString emoji(wxUniChar(0x1F600));
+  constexpr bool stringIsUtf16 = (sizeof(wxStringCharType) == 2);
+
+  const wxString value = wxS("a") + highHalf + wxS("b") + lowHalf + wxS("c") +
+                        emoji + wxS("d") + highHalf + lowHalf;
+  // Where wxString is UTF-16 the two halves are the emoji, elsewhere they
+  // are two halves.
+  const wxString expected = wxS("a") + replacement + wxS("b") + replacement +
+                            wxS("c") + emoji + wxS("d") +
+                            (stringIsUtf16 ? emoji : replacement + replacement);
+
+  THEN("ReplaceNonXmlCharacters() keeps only whole characters") {
+    wxString replaced = value;
+    wxm::ReplaceNonXmlCharacters(replaced);
+    CHECK(replaced == expected);
+  }
+  if constexpr (sizeof(wxStringCharType) == 4) {
+    THEN("a number beyond U+10FFFF is replaced, too") {
+      // Not put into a cell: drawing it fails a wxWidgets assertion.
+      const wxString beyond = wxS("x") + wxString(wxUniChar(0x110000));
+      wxString replaced = beyond;
+      wxm::ReplaceNonXmlCharacters(replaced);
+      CHECK(replaced == wxS("x") + replacement);
+      CHECK(Cell::XMLescape(beyond) == wxS("x") + replacement);
+    }
+  }
+  for (const GroupType type : {GC_TYPE_CODE, GC_TYPE_TEXT}) {
+    DYNAMIC_SECTION("in a cell of type " << static_cast<int>(type)) {
+      const auto cell = std::make_unique<GroupCell>(g_cfg, type, wxS("x"));
+      cell->GetEditable()->SetValue(value);
+      // ParseDocument() fails if the XML can't be read.
+      const auto parsed = ParseDocument(WrapDocument(cell->ToXML()));
+      CHECK(parsed->GetEditable()->GetValue() == expected);
+    }
+  }
+}
+
 SCENARIO("A worksheet whose cell tag is damaged opens without an assertion") {
   // Found by fuzz_mathparser: with its <cell> tag broken, an <editor> is a
   // cell of the document of its own. Its text is styled as it is read,

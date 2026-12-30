@@ -35,6 +35,15 @@
   GH #2474: copied cells keep their text formatting, which only the XML
   flavour carries, when they are pasted.
 
+  And copying out of a cell without a selection leaves the clipboard alone.
+
+  While Maxima asks a question, what is typed, pasted or dropped where the
+  answer goes answers it (Worksheet::OpenHCaret() hands it to
+  Worksheet::OpenQuestionCaret()). Until 2026-12 that dropped the text once the
+  answer field existed, which it does from the moment Maxima asks; and an image
+  pasted there, which is no answer, crashed wxMaxima once a click elsewhere had
+  stopped the worksheet from following the evaluation.
+
   This test uses the real clipboard, so it needs a display (CI runs it under
   xvfb). Windows and macOS have no primary selection, so there only the
   ordinary paste is checked. wxWidgets can't be asked whether there is one:
@@ -80,6 +89,18 @@ void SetClipboardText(bool primary, const wxString &text) {
   wxTheClipboard->UsePrimarySelection(false);
 }
 
+//! The text on the ordinary clipboard
+wxString ClipboardText() {
+  wxString text;
+  if (wxTheClipboard->Open()) {
+    wxTextDataObject data;
+    if (wxTheClipboard->GetData(data))
+      text = data.GetText();
+    wxTheClipboard->Close();
+  }
+  return text;
+}
+
 //! A one-cell document whose editor is active, with the cursor after "abc"
 EditorCell *ActiveCodeCell() {
   g_ws->ClearDocument();
@@ -97,6 +118,63 @@ void FillBothClipboards() {
   if (Worksheet::HasPrimarySelection())
     SetClipboardText(true, primaryText);
   SetClipboardText(false, clipboardText);
+}
+
+//! Puts an image, and nothing else, on the ordinary clipboard, as a screenshot tool does
+void SetClipboardImage() {
+  wxImage image(8, 8);
+  image.SetRGB(wxRect(0, 0, 8, 8), 200, 30, 30);
+  REQUIRE(wxTheClipboard->Open());
+  wxTheClipboard->SetData(new wxBitmapDataObject(wxBitmap(image)));
+  wxTheClipboard->Close();
+}
+
+//! How many cells a group's output holds, its label slot included
+int OutputCellCount(const GroupCell *group) {
+  int count = 0;
+  for (const Cell *cell = group->GetLabel(); cell; cell = cell->GetNext())
+    count++;
+  return count;
+}
+
+/*! Three code cells, Maxima asking a question in the first, and the cursor where typing answers it
+
+  The answer field exists, as it does from the moment Maxima asks. Then the
+  user has clicked between the second and the third cell, which -- a click
+  elsewhere -- stops the worksheet from following the evaluation, so the
+  answer field hasn't the cursor any more. Worksheet::OpenHCaret() still sends
+  what is typed there to the question.
+
+  \return the cell that asks.
+*/
+GroupCell *QuestionAndCursorWhereTypingAnswers() {
+  g_ws->ClearDocument();
+  GroupCell *asking = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("asksign(x);")), nullptr);
+  GroupCell *second = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("b;")), asking);
+  g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, wxS("c;")), second);
+  g_ws->RecalculateIfNeeded();
+  g_ws->SetWorkingGroup(asking);
+  g_ws->QuestionPending(true);
+  // What the question's arrival does
+  g_ws->OpenQuestionCaret();
+  REQUIRE(g_ws->GetDocumentCellPointers().GetAnswerCell() != nullptr);
+  // The click
+  g_ws->SetHCaret(second);
+  g_ws->ScrolledAwayFromEvaluation(true);
+  REQUIRE_FALSE(g_ws->FollowEvaluation());
+  REQUIRE(g_ws->GetActiveCell() == nullptr);
+  return asking;
+}
+
+//! Maxima got its answer: nothing of the question may leak into the next scenario
+void EndQuestion() {
+  g_ws->QuestionPending(false);
+  g_ws->SetWorkingGroup(nullptr);
+  g_ws->FollowEvaluation(true);
+  g_ws->ClearDocument();
 }
 } // namespace
 
@@ -185,6 +263,164 @@ SCENARIO("A paste into a cell scrolled out of view brings it back into view") {
         REQUIRE(g_ws->GetViewStart().y > 0);
       }
     }
+  }
+}
+
+SCENARIO("Copying out of a cell copies its selection, and nothing without one") {
+  // Ctrl+Insert copies without asking whether there is anything to copy. With
+  // the cursor at the start of a cell and nothing selected, that replaced
+  // what the clipboard held with the cell's first character.
+  GIVEN("an active cell holding \"abc\", and text on the clipboard") {
+    EditorCell *editor = ActiveCodeCell();
+    SetClipboardText(false, clipboardText);
+    WHEN("nothing is selected and the cursor is at the cell's start") {
+      editor->CaretToStart();
+      REQUIRE_FALSE(editor->SelectionActive());
+      THEN("nothing is copied, and the clipboard keeps its text") {
+        CHECK_FALSE(g_ws->Copy());
+        CHECK(ClipboardText() == clipboardText);
+      }
+    }
+    WHEN("nothing is selected and the cursor is at the cell's end") {
+      THEN("nothing is copied, and the clipboard keeps its text") {
+        CHECK_FALSE(g_ws->Copy());
+        CHECK(ClipboardText() == clipboardText);
+      }
+    }
+    WHEN("the first two characters are selected") {
+      editor->SetSelection(0, 2);
+      THEN("exactly they are copied") {
+        CHECK(g_ws->Copy());
+        CHECK(ClipboardText() == wxS("ab"));
+      }
+    }
+    WHEN("the last character is selected backwards") {
+      editor->SetSelection(3, 2);
+      THEN("exactly it is copied") {
+        CHECK(g_ws->Copy());
+        CHECK(ClipboardText() == wxS("c"));
+      }
+    }
+  }
+}
+
+SCENARIO("Typing or pasting where the answer to a question goes answers it") {
+  GIVEN("the cursor where typing answers a pending question") {
+    QuestionAndCursorWhereTypingAnswers();
+    EditorCell *answer = g_ws->GetDocumentCellPointers().GetAnswerCell();
+    WHEN("a key is typed there") {
+      // What a key does while no cell has the cursor
+      g_ws->OpenHCaret(wxS("x"));
+      THEN("the answer field holds it, and has the cursor for the next key") {
+        CHECK(answer->GetValue() == wxS("x"));
+        CHECK(g_ws->GetActiveCell() == answer);
+      }
+    }
+    WHEN("text is pasted there") {
+      SetClipboardText(false, clipboardText);
+      g_ws->PasteFromClipboard();
+      THEN("the answer field holds it, and has the cursor") {
+        CHECK(answer->GetValue() == clipboardText);
+        CHECK(g_ws->GetActiveCell() == answer);
+      }
+    }
+    WHEN("a sidebar's symbol button is clicked") {
+      g_ws->InsertSymbol(wxS("\u03B1"));
+      THEN("the answer field holds the symbol, and has the cursor") {
+        CHECK(answer->GetValue() == wxS("\u03B1"));
+        CHECK(g_ws->GetActiveCell() == answer);
+      }
+    }
+    EndQuestion();
+  }
+}
+
+SCENARIO("A file name dropped onto the answer to a question goes into it") {
+  GIVEN("Maxima asking a question, and part of an answer typed") {
+    QuestionAndCursorWhereTypingAnswers();
+    EditorCell *answer = g_ws->GetDocumentCellPointers().GetAnswerCell();
+    g_ws->FollowEvaluation(true);
+    g_ws->OpenQuestionCaret();
+    REQUIRE(g_ws->GetActiveCell() == answer);
+    answer->InsertText(wxS("\"p"));
+    WHEN("a file name is dropped onto it") {
+      g_ws->InsertText(wxS("os.txt\""));
+      THEN("the answer holds both") {
+        CHECK(answer->GetValue() == wxS("\"pos.txt\""));
+      }
+    }
+    EndQuestion();
+  }
+}
+
+SCENARIO("An image pasted while Maxima asks a question gets a cell of its own") {
+  // An image is no answer.
+  GIVEN("the cursor where typing answers a pending question") {
+    GroupCell *asking = QuestionAndCursorWhereTypingAnswers();
+    GroupCell *second = asking->GetNext();
+    const int outputCells = OutputCellCount(asking);
+    SetClipboardImage();
+    WHEN("an image is pasted there") {
+      g_ws->PasteFromClipboard();
+      THEN("it is in a new image cell below the cursor") {
+        GroupCell *pasted = second->GetNext();
+        REQUIRE(pasted != nullptr);
+        CHECK(pasted->GetGroupType() == GC_TYPE_IMAGE);
+        // A group's first output cell is in its label slot.
+        REQUIRE(pasted->GetLabel() != nullptr);
+        CHECK(pasted->GetLabel()->GetType() == MC_TYPE_IMAGE);
+      }
+      THEN("the asking cell's output didn't grow") {
+        CHECK(OutputCellCount(asking) == outputCells);
+      }
+    }
+    EndQuestion();
+  }
+  GIVEN("a pending question whose answer field has the cursor") {
+    GroupCell *asking = QuestionAndCursorWhereTypingAnswers();
+    g_ws->FollowEvaluation(true);
+    g_ws->OpenQuestionCaret();
+    REQUIRE(g_ws->GetActiveCell() == g_ws->GetDocumentCellPointers().GetAnswerCell());
+    const int outputCells = OutputCellCount(asking);
+    SetClipboardImage();
+    WHEN("an image is pasted") {
+      g_ws->PasteFromClipboard();
+      THEN("it is in a new image cell below the asking cell") {
+        GroupCell *pasted = asking->GetNext();
+        REQUIRE(pasted != nullptr);
+        CHECK(pasted->GetGroupType() == GC_TYPE_IMAGE);
+      }
+      THEN("the asking cell's output didn't grow") {
+        CHECK(OutputCellCount(asking) == outputCells);
+      }
+    }
+    EndQuestion();
+  }
+}
+
+SCENARIO("An empty worksheet without a cursor still gets a cell for what is pasted") {
+  GIVEN("an empty worksheet whose between-cells cursor is off") {
+    g_ws->ClearDocument();
+    g_ws->DeactivateHCaret();
+    WHEN("an image is pasted") {
+      SetClipboardImage();
+      g_ws->PasteFromClipboard();
+      THEN("it is in the worksheet's only cell") {
+        GroupCell *pasted = g_ws->GetTree();
+        REQUIRE(pasted != nullptr);
+        CHECK(pasted->GetGroupType() == GC_TYPE_IMAGE);
+        CHECK(pasted->GetNext() == nullptr);
+      }
+    }
+    WHEN("a key is typed") {
+      g_ws->OpenHCaret(wxS("x"));
+      THEN("a cell holds it") {
+        GroupCell *typed = g_ws->GetTree();
+        REQUIRE(typed != nullptr);
+        CHECK(typed->GetEditable()->GetValue() == wxS("x"));
+      }
+    }
+    g_ws->ClearDocument();
   }
 }
 

@@ -139,6 +139,56 @@ SCENARIO("A comment opener at the start of a cell with insert-% on") {
   g_cfg->SetInsertAns(false);
 }
 
+SCENARIO("Insert-% doesn't need auto-closing, and only acts in code") {
+  // It used to sit inside the brackets' auto-closing: with "Auto-insert
+  // closing parenthesis" off no "%" was inserted, and in a text cell a "%"
+  // went in front of a first "+".
+  g_cfg->SetInsertAns(true);
+  GIVEN("auto-closing off and an empty code cell") {
+    g_cfg->SetMatchParens(false);
+    auto group = MakeCodeCell(wxS(""));
+    EditorCell *editor = group->GetEditable();
+    WHEN("*2 is typed") {
+      TypeAll(editor, wxS("*2"));
+      THEN("it continues the last result") {
+        REQUIRE(editor->GetValue() == wxS("%*2"));
+        REQUIRE(editor->CursorPosition() == 3);
+      }
+    }
+    WHEN("/* is typed") {
+      TypeAll(editor, wxS("/*"));
+      THEN("it opens a comment without a %, and without a closer") {
+        REQUIRE(editor->GetValue() == wxS("/*"));
+        REQUIRE(editor->CursorPosition() == 2);
+      }
+    }
+    g_cfg->SetMatchParens(true);
+  }
+  GIVEN("auto-closing on and an empty code cell") {
+    g_cfg->SetMatchParens(true);
+    auto group = MakeCodeCell(wxS(""));
+    EditorCell *editor = group->GetEditable();
+    WHEN("+1 is typed") {
+      TypeAll(editor, wxS("+1"));
+      THEN("it continues the last result, as before") {
+        REQUIRE(editor->GetValue() == wxS("%+1"));
+      }
+    }
+  }
+  GIVEN("an empty text cell") {
+    g_cfg->SetMatchParens(true);
+    auto group = MakeTextCell(wxS(""));
+    EditorCell *editor = group->GetEditable();
+    WHEN("+1 is typed") {
+      TypeAll(editor, wxS("+1"));
+      THEN("the text is just what was typed") {
+        REQUIRE(editor->GetValue() == wxS("+1"));
+      }
+    }
+  }
+  g_cfg->SetInsertAns(false);
+}
+
 SCENARIO("No closer is added where /* opens no comment") {
   g_cfg->SetMatchParens(true);
   g_cfg->SetInsertAns(false);

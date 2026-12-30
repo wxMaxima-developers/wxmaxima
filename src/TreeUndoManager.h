@@ -127,6 +127,10 @@ public:
     genuinely changed (more than just appending a ";"), an undo action with
     the old text and selection is pushed and the redo list is cleared.
 
+    Not for a cell whose addition is the last thing recorded and that held
+    one character at most when the cursor entered it: that is a cell just
+    made by typing its first character, which undoing its addition removes.
+
     \param activeCell  The group cell being left
     \param currentText The text its editor contains now
     \returns true if a text-change action was recorded
@@ -137,8 +141,17 @@ public:
         wxASSERT_MSG(m_activeCell == activeCell,
                      _("Bug: Cell left but not entered."));
 
+      // A cell made by typing its first character on the horizontal cursor:
+      // the step back to that character alone would be one nobody wants.
+      // Only that case: a cell already holding one character or none can be
+      // changed like any other.
+      const bool justAdded =
+        (m_activeCellOldText.Length() <= 1) && !m_undoActions.empty() &&
+        (m_undoActions.front().m_start.get() == activeCell) &&
+        (m_undoActions.front().m_newCellsEnd.get() == activeCell);
+
       // We only can undo a text change if the text has actually changed.
-      if ((m_activeCellOldText.Length() > 1) &&
+      if (!justAdded &&
           (m_activeCellOldText != currentText) &&
           (m_activeCellOldText + wxS(";") != currentText)) {
         m_undoActions.emplace_front(activeCell, m_activeCellOldText,
@@ -148,6 +161,24 @@ public:
         return true;
       }
       return false;
+    }
+
+  /*! The text of a cell the cursor isn't in has been changed.
+
+    \param group    The group cell whose editor's text has changed
+    \param oldText  The text it held before
+    \param selStart The editor's selection start (or cursor position) before
+    \param selEnd   The editor's selection end (or cursor position) before
+    \param withPrevious Undo it together with the action recorded before,
+                         for a change of many cells at once
+  */
+  void TextChanged(GroupCell *group, const wxString &oldText,
+                   long long selStart, long long selEnd, bool withPrevious)
+    {
+      if (withPrevious)
+        AppendAction();
+      m_undoActions.emplace_front(group, oldText, selStart, selEnd);
+      ClearRedoActionList();
     }
 
   //! Forget the active-cell snapshot (e.g. the next change must not be undoable).

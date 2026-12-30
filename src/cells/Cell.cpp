@@ -1398,6 +1398,9 @@ wxString Cell::XMLescape(wxString input) {
   input.Replace(wxS(">"), wxS("&gt;"));
   input.Replace(wxS("'"), wxS("&apos;"));
   input.Replace(wxS("\""), wxS("&quot;"));
+  // Whether a surrogate has its other half can't be told character by
+  // character, so the whole text is checked first.
+  wxm::ReplaceUnencodableCharacters(input);
   wxString output;
   output.reserve(input.Length());
   for (const wxUniChar ch : std::as_const(input))

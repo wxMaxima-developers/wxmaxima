@@ -290,6 +290,138 @@ SCENARIO("Selection stays active across repeated Tab/Shift+Tab presses") {
   }
 }
 
+SCENARIO("Tab and Shift+Tab with a selection inside one line") {
+  // The test whether a selection starts in a line's indentation looked at the
+  // text between the selection and the NEXT newline, asking wxString for it
+  // with its ends swapped. So the result depended on whether the line was the
+  // cell's last one: there the line was indented, on every other line the key
+  // deleted the selected text, Shift+Tab included.
+  GIVEN("a selection after the start of a line that isn't the last one") {
+    auto group = MakeCodeCell(wxS("x:abc;\ny:2;"));
+    EditorCell *editor = group->GetEditable();
+    REQUIRE(editor != nullptr);
+    editor->SetSelection(2, 5);
+
+    WHEN("Tab is pressed") {
+      PressKey(editor, WXK_TAB);
+      THEN("a tab replaces the selected text") {
+        REQUIRE(editor->GetValue() == wxS("x:\t;\ny:2;"));
+        REQUIRE(editor->CursorPosition() == 3);
+        REQUIRE(!editor->SelectionActive());
+      }
+    }
+
+    WHEN("Shift+Tab is pressed") {
+      PressKey(editor, WXK_TAB, /*shift=*/true);
+      THEN("no text is lost") {
+        REQUIRE(editor->GetValue() == wxS("x:abc;\ny:2;"));
+      }
+    }
+  }
+
+  GIVEN("the same selection on the last line") {
+    auto group = MakeCodeCell(wxS("y:2;\nx:abc;"));
+    EditorCell *editor = group->GetEditable();
+    REQUIRE(editor != nullptr);
+    editor->SetSelection(7, 10);
+
+    WHEN("Tab is pressed") {
+      PressKey(editor, WXK_TAB);
+      THEN("a tab replaces the selected text, as on any other line") {
+        REQUIRE(editor->GetValue() == wxS("y:2;\nx:\t;"));
+        REQUIRE(editor->CursorPosition() == 8);
+      }
+    }
+  }
+
+  GIVEN("an indented line whose text is selected from its indentation on") {
+    auto group = MakeCodeCell(wxS("\tx:abc;\ny:2;"));
+    EditorCell *editor = group->GetEditable();
+    REQUIRE(editor != nullptr);
+    editor->SetSelection(1, 4);
+
+    WHEN("Tab is pressed") {
+      PressKey(editor, WXK_TAB);
+      THEN("the line is indented and the selection kept") {
+        REQUIRE(editor->GetValue() == wxS("\t\tx:abc;\ny:2;"));
+        REQUIRE(editor->SelectionActive());
+      }
+    }
+
+    WHEN("Shift+Tab is pressed") {
+      PressKey(editor, WXK_TAB, /*shift=*/true);
+      THEN("the line is dedented") {
+        REQUIRE(editor->GetValue() == wxS("x:abc;\ny:2;"));
+      }
+    }
+  }
+
+  GIVEN("an indented line with a selection after its indentation") {
+    auto group = MakeCodeCell(wxS("\tx:abc;\ny:2;"));
+    EditorCell *editor = group->GetEditable();
+    REQUIRE(editor != nullptr);
+    editor->SetSelection(3, 6);
+
+    WHEN("Shift+Tab is pressed") {
+      PressKey(editor, WXK_TAB, /*shift=*/true);
+      THEN("the line is dedented and the selected text kept") {
+        REQUIRE(editor->GetValue() == wxS("x:abc;\ny:2;"));
+      }
+    }
+  }
+}
+
+SCENARIO("Tab indents a wrapped line where its text starts") {
+  // The indentation went to the start of the selection's display line, which
+  // for a line wrapped to fit the window is in the middle of its text.
+  GIVEN("a code cell whose first line is wrapped") {
+    const long savedAutoWrap =
+      g_cfg->GetAutoWrap() ? (g_cfg->GetAutoWrapCode() ? 2 : 1) : 0;
+    const wxSize savedCanvas = g_cfg->GetCanvasSize();
+    g_cfg->SetAutoWrap(2);
+    g_cfg->SetCanvasSize(wxSize(500, 800));
+    wxString longLine = wxS("x:");
+    for (int i = 1; i <= 40; i++)
+      longLine += wxString::Format(wxS(" a%d +"), i);
+    longLine += wxS(" b;");
+    auto group = MakeCodeCell(longLine + wxS("\ny:2;"));
+    EditorCell *editor = group->GetEditable();
+    REQUIRE(editor != nullptr);
+    REQUIRE(!editor->GetSoftBreaks().empty());
+    const size_t firstBreak = editor->GetSoftBreaks().front();
+    REQUIRE(firstBreak < longLine.Length());
+
+    WHEN("a selection from its second display line to the next line is "
+         "indented") {
+      editor->SetSelection(firstBreak + 1, editor->GetValue().Length());
+      PressKey(editor, WXK_TAB);
+      THEN("each text line starts with the tab") {
+        REQUIRE(editor->GetValue() == wxS("\t") + longLine + wxS("\n\ty:2;"));
+      }
+      AND_WHEN("it is dedented again") {
+        PressKey(editor, WXK_TAB, /*shift=*/true);
+        THEN("the text is as it was") {
+          REQUIRE(editor->GetValue() == longLine + wxS("\ny:2;"));
+        }
+      }
+    }
+
+    WHEN("Shift+Tab is pressed on its second display line without a "
+         "selection, after indenting it") {
+      editor->SetValue(wxS("\t") + longLine + wxS("\ny:2;"));
+      group->Recalculate();
+      REQUIRE(!editor->GetSoftBreaks().empty());
+      editor->CursorPosition(editor->GetSoftBreaks().front() + 1);
+      PressKey(editor, WXK_TAB, /*shift=*/true);
+      THEN("the line's own tab is removed") {
+        REQUIRE(editor->GetValue() == longLine + wxS("\ny:2;"));
+      }
+    }
+    g_cfg->SetAutoWrap(savedAutoWrap);
+    g_cfg->SetCanvasSize(savedCanvas);
+  }
+}
+
 class TestApp : public wxApp {
 public:
   bool OnInit() override { return true; }

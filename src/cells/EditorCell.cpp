@@ -39,6 +39,7 @@
 #include "CellImpl.h"
 #include "CellPointers.h"
 #include "MarkDown.h"
+#include "StringUtils.h"
 #include "UnicodeNames.h"
 #include "UrlDetection.h"
 #include "TypstMarkup.h"
@@ -814,38 +815,48 @@ wxString EditorCell::XMLTypeAttribute() const {
   }
 }
 
+size_t EditorCell::ClampToText(long long pos, bool forward) const {
+  if (pos < 0)
+    return 0;
+  const size_t clamped = std::min(static_cast<size_t>(pos), m_text.Length());
+  if (wxm::SplitsSurrogatePair(m_text, clamped))
+    return forward ? clamped + 1 : clamped - 1;
+  return clamped;
+}
+
 void EditorCell::ConvertNumToUNicodeChar() {
-  if (CursorPosition() == 0)
-    return;
-  int numLen = 0;
-  wxString::const_iterator it = m_text.begin() + CursorPosition();
-  while (it != m_text.begin()) {
-    --it;
-    wxChar ch = *it;
-    if (((ch >= '0') && (ch <= '9')) ||
-        ((ch >= 'a') && (ch <= 'f')) ||
-        ((ch >= 'A') && (ch <= 'F'))) {
-      numLen++;
-      CursorMove(-1);
-    } else
-      break;
-  }
-
-  wxString numString =
-    m_text.SubString(CursorPosition(),
-                     CursorPosition() + numLen - 1);
-  long number;
-  if (!numString.ToLong(&number, 16))
+  // The hex digits in front of the cursor name the character.
+  const size_t end = CursorPosition();
+  size_t start = end;
+  auto isHexDigit = [](wxUniChar ch) {
+    return ((ch >= '0') && (ch <= '9')) || ((ch >= 'a') && (ch <= 'f')) ||
+      ((ch >= 'A') && (ch <= 'F'));
+  };
+  while ((start > 0) && isHexDigit(m_text[start - 1]))
+    start--;
+  if (start == end)
     return;
 
-  wxString newChar;
-  {
-    wxLogNull suppressConversationErrors;
-    newChar = wxChar(number);
-  }
-  m_text = m_text.Left(CursorPosition()) + newChar +
-    m_text.Right(m_text.Length() - CursorPosition() - numLen);
-  CursorMove(newChar.Length());
+  // Half a surrogate pair or a number beyond Unicode's last character can't
+  // be saved, which made the whole worksheet unsaveable, and a character XML
+  // can't hold would turn into U+FFFD on saving: leave the text alone then.
+  // Until 2026-12 the number was also cut to 16 bits on MS Windows, so that
+  // 1f600 became U+F600 there instead of the emoji.
+  const std::optional<long> codePoint = wxm::HexCodePoint(m_text.Mid(start, end - start));
+  if (!codePoint)
+    return;
+  const wxUniChar ch(static_cast<wxUniChar::value_type>(*codePoint));
+  if (wxm::XmlCharacter(ch) != ch)
+    return;
+
+  SaveValue();
+  // Two code units where wxString is UTF-16 and the character lies outside
+  // the Basic Multilingual Plane.
+  const wxString newChar(ch);
+  m_text = m_text.Left(start) + newChar + m_text.Mid(end);
+  m_isDirty = true;
+  m_containsChanges = true;
+  CursorPosition(start + newChar.Length());
 }
 
 bool EditorCell::NeedsRecalculation(AFontSize fontSize) const {
@@ -2229,6 +2240,13 @@ size_t EditorCell::BeginningOfLine(size_t pos) const {
   return lineStart;
 }
 
+size_t EditorCell::BeginningOfTextLine(size_t pos) const {
+  pos = std::min(pos, m_text.size());
+  while ((pos > 0) && (m_text[pos - 1] != wxS('\n')))
+    --pos;
+  return pos;
+}
+
 size_t EditorCell::EndOfLine(size_t pos) {
   if (pos >= m_text.size())
     return m_text.size();
@@ -2471,8 +2489,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                (wxIsspace(m_text.at(pos - 1))))
           pos--;
 
-        if ((lastpos == pos) && (pos > 0))
-          pos--;
+        if (lastpos == pos)
+          pos = wxm::PreviousCharacter(m_text, pos);
       } else if (event.AltDown()) {
         long count = 0;
 
@@ -2485,8 +2503,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                    m_text.at(pos) == ']')
             count++;
         }
-      } else if (pos > 0)
-        pos--;
+      } else
+        pos = wxm::PreviousCharacter(m_text, pos);
 
       if (event.ShiftDown())
         SelectionEnd(pos);
@@ -2509,17 +2527,15 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                 m_text.at(pos) == wxS('\\'))) {
           if (m_text.at(pos) == wxS('\\'))
             pos++;
-          if (pos < m_text.Length())
-            pos++;
+          pos = wxm::NextCharacter(m_text, pos);
         }
 
         while ((pos < m_text.Length()) &&
                (wxIsspace(m_text.at(pos))))
           pos++;
 
-        if ((pos < m_text.Length()) &&
-            (lastpos == pos))
-          pos++;
+        if (lastpos == pos)
+          pos = wxm::NextCharacter(m_text, pos);
       } else if (event.AltDown()) {
         long long count = 0;
 
@@ -2534,8 +2550,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
         }
       }
 
-      else if (pos < m_text.Length())
-        pos++;
+      else
+        pos = wxm::NextCharacter(m_text, pos);
 
       if (event.ShiftDown())
         SelectionEnd(pos);
@@ -2684,7 +2700,7 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
           m_isDirty = true;
           m_containsChanges = true;
           m_text = m_text.Left(CursorPosition()) +
-            m_text.SubString(CursorPosition() + 1, m_text.Length());
+            m_text.Mid(wxm::NextCharacter(m_text, CursorPosition()));
         }
       } else {
         m_isDirty = true;
@@ -2756,9 +2772,10 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
                      (m_text.Mid(pos, 2) == wxS("*/")) &&
                      !InsideMaximaString(m_text, pos - 2))
               right += 2;
-            m_text = m_text.Left(pos - 1) +
-              m_text.Mid(right);
-            pos--;
+            // Both halves of a surrogate pair, where it is one
+            const size_t left = wxm::PreviousCharacter(m_text, pos);
+            m_text = m_text.Left(left) + m_text.Mid(right);
+            pos = left;
           }
 
         } else {
@@ -2794,10 +2811,21 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
             // happens to work on a 64-bit build.
             size_t newLineIndex = std::min(m_text.find(wxS('\n'), start),
                                             m_text.find(wxS('\r'), start));
+            const bool spansLines =
+              (newLineIndex != wxString::npos) && (newLineIndex < end);
+            // Does the selection start in its line's indentation?
+            bool startsInIndentation = true;
+            for (size_t i = BeginningOfTextLine(start); i < start; i++)
+              if ((m_text.at(i) != wxS(' ')) && (m_text.at(i) != wxS('\t'))) {
+                startsInIndentation = false;
+                break;
+              }
 
-            if (((newLineIndex != wxString::npos) && (newLineIndex < end)) ||
-                (m_text.SubString(newLineIndex, start).Trim() == wxEmptyString)) {
-              start = BeginningOfLine(start);
+            // Lines are indented and dedented as a whole. Only a selection
+            // inside a line's text is replaced by the tab, as a typed
+            // character would replace it -- and Shift+Tab never deletes text.
+            if (spansLines || startsInIndentation || event.ShiftDown()) {
+              start = BeginningOfTextLine(start);
               size_t p = start;
 
               if (end < m_text.Length() && (m_text.at(end) == wxS('\n')))
@@ -2847,8 +2875,8 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
               // from indenting/dedenting further.
               SetSelection(start, end);
             } else {
-              m_text.erase(start, end - start);
-              CursorPosition(start);
+              m_text.replace(start, end - start, wxS("\t"));
+              CursorPosition(start + 1);
             }
             StyleText();
             break;
@@ -2864,7 +2892,7 @@ bool EditorCell::HandleSpecialKey(wxKeyEvent &event) {
               // there is one; otherwise fall back to removing up to 4
               // leading spaces, for already space-indented documents.
               SaveValue();
-              size_t start = BeginningOfLine(pos);
+              size_t start = BeginningOfTextLine(pos);
               if ((start < m_text.Length()) && (m_text.at(start) == wxS('\t'))) {
                 m_text.erase(start, 1);
                 if (pos > start)
@@ -2924,15 +2952,15 @@ void EditorCell::DeleteWord(bool forward) {
         end++;
       while ((end < m_text.Length()) && wxIsspace(m_text.at(end)))
         end++;
-      if ((end == start) && (end < m_text.Length()))
-        end++;
+      if (end == start)
+        end = wxm::NextCharacter(m_text, end);
     } else {
       while ((start > 0) && wxIsalnum(m_text.at(start - 1)))
         start--;
       while ((start > 0) && wxIsspace(m_text.at(start - 1)))
         start--;
-      if ((end == start) && (start > 0))
-        start--;
+      if (end == start)
+        start = wxm::PreviousCharacter(m_text, start);
     }
   }
   if (start == end)
@@ -3047,8 +3075,8 @@ bool EditorCell::HandleOrdinaryKey(wxKeyEvent &event) {
     // A bracket or quote typed right after a backslash is an ordinary
     // character of a name or string (GH #528): it neither gets a partner
     // inserted nor jumps over a closing bracket that follows it.
-    if (m_configuration->GetMatchParens() &&
-        !IsEscaped(m_text, CursorPosition() - 1)) {
+    const bool escaped = IsEscaped(m_text, CursorPosition() - 1);
+    if (m_configuration->GetMatchParens() && !escaped) {
       switch (keyCode) {
       case '(':
         m_text = m_text.Left(CursorPosition()) + wxS(")") +
@@ -3089,34 +3117,45 @@ bool EditorCell::HandleOrdinaryKey(wxKeyEvent &event) {
           m_text = m_text.Left(CursorPosition() - 1) +
             m_text.Mid(CursorPosition());
         break;
+      }
+    }
+
+    // "Insert % before an operator at the beginning of a cell" is an option
+    // of its own: it doesn't depend on brackets being closed automatically,
+    // and "%" means the last result only in code.
+    if (IsCodeEditor() && m_configuration->GetInsertAns() && !escaped) {
+      switch (keyCode) {
       case '+':
         // case '-': // this could mean negative.
       case '*':
       case '/':
       case '^':
       case '=':
-      case ',':
-        size_t len = m_text.Length();
-        if (m_configuration->GetInsertAns()) {
-          // Insert an "%" before an operator that begins this cell
-          if (len == 1 && CursorPosition() == 1) {
-            m_text = m_text.Left(CursorPosition() - 1) + wxS("%") +
-              m_text.SubString(CursorPosition() - 1, m_text.Length());
-            CursorMove(1);
-          }
+      case ',': {
+        const size_t len = m_text.Length();
+        // Insert an "%" before an operator that begins this cell
+        if (len == 1 && CursorPosition() == 1) {
+          m_text = m_text.Left(CursorPosition() - 1) + wxS("%") +
+            m_text.SubString(CursorPosition() - 1, m_text.Length());
+          CursorMove(1);
+        }
 
-          // If this operator happens to be the first letter of a comment start
-          // sign we remove the "%" again as the unability to begin a code cell
-          // with a comment in the obvious way tends to surprise users.
-          if ((len == 3) && (CursorPosition() == 3) &&
-              (m_text.StartsWith(wxS("%/*")))) {
-            m_text = m_text.SubString(CursorPosition() - 2, m_text.Length());
-            CursorMove(-1);
-          }
+        // If this operator happens to be the first letter of a comment start
+        // sign we remove the "%" again as the unability to begin a code cell
+        // with a comment in the obvious way tends to surprise users.
+        if ((len == 3) && (CursorPosition() == 3) &&
+            (m_text.StartsWith(wxS("%/*")))) {
+          m_text = m_text.SubString(CursorPosition() - 2, m_text.Length());
+          CursorMove(-1);
         }
         break;
       }
+      default:
+        break;
+      }
+    }
 
+    if (m_configuration->GetMatchParens() && !escaped) {
       // Comments (GH #1641): "/*" gets its "*/" like "(" gets its ")",
       // and typing "*/" in front of that closer jumps over it instead of
       // adding a second one. Only in code, as comments mean nothing in
@@ -3803,15 +3842,14 @@ wxString EditorCell::SelectWordUnderCaret(bool WXUNUSED(selectParens),
 bool EditorCell::CopyToClipboard() const {
   wxASSERT_MSG(!wxTheClipboard->IsOpened(),
                _("Bug: The clipboard is already opened"));
-  auto start = SelectionLeft();
-  size_t end;
-  if(SelectionRight() > 0)
-    end = SelectionRight() - 1;
-  else
-    end = 0;
-  if (end > m_text.Length())
-    end = m_text.Length();
-  wxString s = m_text.SubString(start, end);
+  // Without a selection there is nothing to copy, and what the clipboard holds
+  // stays. Ctrl+Insert gets here without asking CanCopy(); until 2026-12 the
+  // cursor at the start of a cell then put its first character on the
+  // clipboard instead.
+  if (!SelectionActive())
+    return false;
+  const size_t start = SelectionLeft();
+  wxString s = m_text.Mid(start, SelectionRight() - start);
   // Copying non-breakable spaces in code to external applications is likely to
   // cause problems
   if (GetType() == MC_TYPE_INPUT)
@@ -5402,10 +5440,11 @@ bool EditorCell::FindNext_RegEx(const wxString& str, const bool &down) {
 
   if (down) {
     match = regexSearch.FindNext(text, start);
-    // Something like "x*" matches the empty string wherever we are. Without
-    // going on from there we would never get anywhere.
+    // Something like "x*" or "^" matches the empty string where we are.
+    // Without going on from there we would never get anywhere -- at the
+    // start of the cell, too: "^" found the start of the cell again and again.
     if (atEmptyMatch && match.Found() && (match.GetLength() == 0) &&
-        (static_cast<size_t>(match.GetStart()) == start) && (start > 0))
+        (static_cast<size_t>(match.GetStart()) == start))
       match = regexSearch.FindNext(text, start + 1);
   } else
     match = regexSearch.FindNext_Reverse(text, start);

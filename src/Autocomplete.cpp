@@ -276,9 +276,12 @@ void AutoComplete::LoadSymbols() {
 
 void AutoComplete::BuiltinSymbols_BackgroundTask(const stop_token& stopToken) {
   {
+    // Only the lists this task fills: LoadableFiles_BackgroundTask() runs at
+    // the same time and fills the file lists, which this mustn't empty if
+    // that one happens to be done first.
     const std::lock_guard<std::mutex> lock(m_keywordsLock);
-    for(auto &wordlist:m_wordList)
-      wordlist.clear();
+    for (const auto type : {command, tmplte, esccommand, unit})
+      m_wordList.at(type).clear();
   }
   LoadBuiltinSymbols();
   if (stopToken.stop_requested()) return;

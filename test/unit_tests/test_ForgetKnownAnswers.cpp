@@ -112,6 +112,21 @@ SCENARIO("Forget known answers acts on the selected cells only") {
   }
 }
 
+SCENARIO("Forget known answers acts on what a selected heading folded away") {
+  Reset();
+  auto heading = std::make_unique<GroupCell>(g_cfg, GC_TYPE_SECTION, wxS("S"));
+  GroupCell *section = g_ws->InsertGroupCells(std::move(heading), nullptr);
+  GroupCell *folded = AppendAnsweredGroup(wxS("q1"), wxS("a1"), section);
+  REQUIRE(section->Fold() == section);
+  REQUIRE(section->GetHiddenTree() == folded);
+  g_ws->SetSelection(section, section);
+
+  THEN("the folded cell forgets its answers, too") {
+    REQUIRE(g_ws->ForgetKnownAnswers() == 1);
+    REQUIRE_FALSE(folded->ContainsSavedAnswers());
+  }
+}
+
 SCENARIO("Forget known answers acts on the cell the cursor is in") {
   Reset();
   GroupCell *other = AppendAnsweredGroup(wxS("q1"), wxS("a1"), nullptr);

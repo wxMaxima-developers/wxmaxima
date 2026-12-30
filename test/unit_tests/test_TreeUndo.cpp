@@ -172,6 +172,26 @@ SCENARIO("An undo action that does nothing doesn't cost another one") {
   }
 }
 
+SCENARIO("A step after one that does nothing waits if it can't be undone") {
+  // After a step that changes nothing the next one is undone, too. If that
+  // deletes the cell Maxima works on, it can't be undone now, and was lost.
+  BuildTree({wxS("a:1$"), wxS("b:2$"), wxS("c:3$")});
+  UndoActions undo, redo;
+  // Oldest first: the last cell added, and a change that does nothing
+  undo.emplace_front(NthCell(2), NthCell(2));
+  undo.emplace_front(NthCell(1), wxS("b:2$"));
+  g_ws->SetWorkingGroup(NthCell(2));
+  g_ws->TreeUndo(&undo, &redo);
+  CHECK(CellCount() == 3);
+  THEN("the cell's addition is undone once Maxima is done with it") {
+    REQUIRE(undo.size() == 1);
+    g_ws->SetWorkingGroup(nullptr);
+    REQUIRE(g_ws->TreeUndo(&undo, &redo));
+    CHECK(CellCount() == 2);
+  }
+  g_ws->SetWorkingGroup(nullptr);
+}
+
 SCENARIO("A change to the worksheet ends what can be redone") {
   BuildTree({wxS("a:1$"), wxS("b:2$")});
   GroupCell *b = NthCell(1);
@@ -213,6 +233,33 @@ SCENARIO("Merging cells is one step that can be undone and redone") {
   CHECK(CellTexts() == before);
   REQUIRE(g_ws->TreeRedo());
   CHECK(CellTexts() == merged);
+}
+
+SCENARIO("A merge isn't redone while Maxima works on a cell it removes") {
+  // Redoing a merge changes the first cell's text and then deletes the other
+  // cells. Only the text change was checked, so the first cell got the merged
+  // text and the cell Maxima worked on stayed below it.
+  const std::vector<wxString> before = {wxS("a:1$"), wxS("b:2$"), wxS("c:3$")};
+  BuildTree(before);
+  g_ws->SetSelection(NthCell(0), NthCell(1));
+  g_ws->MergeCells();
+  g_ws->SetActiveCell(nullptr);
+  REQUIRE(g_ws->TreeUndo());
+  REQUIRE(CellTexts() == before);
+  g_ws->SetWorkingGroup(NthCell(1));
+  THEN("Redo isn't offered, and does nothing") {
+    CHECK(!g_ws->CanTreeRedo());
+    CHECK(!g_ws->TreeRedo());
+    g_ws->Redo();
+    CHECK(CellTexts() == before);
+  }
+  g_ws->SetWorkingGroup(nullptr);
+  THEN("it is redone once Maxima is done with the cell") {
+    REQUIRE(g_ws->CanTreeRedo());
+    REQUIRE(g_ws->TreeRedo());
+    CHECK(CellTexts() ==
+          std::vector<wxString>{wxS("a:1$\nb:2$"), wxS("c:3$")});
+  }
 }
 
 SCENARIO("Merging leaves alone what it can't merge") {
@@ -311,6 +358,51 @@ SCENARIO("Changing a cell's text is undoable") {
         REQUIRE(g_ws->TreeUndo());
         CHECK(NthCell(CellCount() - 1)->GetEditable()->GetValue() == wxS("orig$"));
       }
+    }
+  }
+}
+
+SCENARIO("Changing a cell that held one character or none is undoable") {
+  // Changes of such cells were never recorded, so Ctrl+Z skipped them and
+  // undid something older instead. That was meant for a cell just made by
+  // typing its first character only.
+  GIVEN("a cell holding one character") {
+    BuildTree({wxS("x")});
+    GroupCell *cell = NthCell(0);
+    g_ws->SetActiveCell(cell->GetEditable());
+    g_ws->TreeUndo_CellEntered();
+    cell->GetEditable()->SetValue(wxS("x^2+1;"));
+    g_ws->TreeUndo_CellLeft();
+    g_ws->SetActiveCell(nullptr);
+    THEN("undo brings the character back") {
+      REQUIRE(g_ws->TreeUndo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("x")});
+    }
+  }
+  GIVEN("an empty cell") {
+    BuildTree({wxS("a:1$"), wxString()});
+    GroupCell *cell = NthCell(1);
+    g_ws->SetActiveCell(cell->GetEditable());
+    g_ws->TreeUndo_CellEntered();
+    cell->GetEditable()->SetValue(wxS("b:2$"));
+    g_ws->TreeUndo_CellLeft();
+    g_ws->SetActiveCell(nullptr);
+    THEN("undo empties it again") {
+      REQUIRE(g_ws->TreeUndo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("a:1$"), wxString()});
+    }
+  }
+  GIVEN("a cell just made by typing its first character") {
+    BuildTree({wxS("a:1$")});
+    GroupCell *cell = AppendCell(GC_TYPE_CODE, wxS("x"));
+    g_ws->SetActiveCell(cell->GetEditable());
+    g_ws->TreeUndo_CellEntered();
+    cell->GetEditable()->SetValue(wxS("x^2+1;"));
+    g_ws->TreeUndo_CellLeft();
+    g_ws->SetActiveCell(nullptr);
+    THEN("one undo removes it") {
+      REQUIRE(g_ws->TreeUndo());
+      CHECK(CellTexts() == std::vector<wxString>{wxS("a:1$")});
     }
   }
 }
@@ -442,6 +534,73 @@ SCENARIO("Dividing a folded heading keeps its cells below the second half") {
   g_ws->DivideCell();
   CHECK(CellTexts() == std::vector<wxString>{wxS("On"), wxS("e"), wxS("Sub"),
                                              wxS("a:1$"), wxS("Two"), wxS("b:2$")});
+}
+
+SCENARIO("Dividing a cell is undone in one step") {
+  // Until 2026-12 the first Ctrl+Z only removed the second half's cell, so
+  // that its text seemed lost until the next one.
+  GIVEN("a cell divided in the middle") {
+    BuildTree({wxS("abcd")});
+    g_ws->SetActiveCell(NthCell(0)->GetEditable());
+    NthCell(0)->GetEditable()->SetCaretPosition(2);
+    g_ws->DivideCell();
+    REQUIRE(CellTexts() == std::vector<wxString>{wxS("ab"), wxS("cd")});
+    WHEN("that is undone") {
+      g_ws->Undo();
+      THEN("the cell is whole again") {
+        CHECK(CellTexts() == std::vector<wxString>{wxS("abcd")});
+      }
+      AND_WHEN("redone") {
+        g_ws->Redo();
+        THEN("it is divided again") {
+          CHECK(CellTexts() == std::vector<wxString>{wxS("ab"), wxS("cd")});
+        }
+      }
+    }
+  }
+  GIVEN("a cell edited and then divided") {
+    BuildTree({wxS("abcd")});
+    EditorCell *editor = NthCell(0)->GetEditable();
+    g_ws->SetActiveCell(editor);
+    editor->SetValue(wxS("abcdef"));
+    editor->SetCaretPosition(2);
+    g_ws->DivideCell();
+    REQUIRE(CellTexts() == std::vector<wxString>{wxS("ab"), wxS("cdef")});
+    WHEN("that is undone twice") {
+      g_ws->Undo();
+      THEN("the first undoes the division, and the second the edit") {
+        CHECK(CellTexts() == std::vector<wxString>{wxS("abcdef")});
+        g_ws->Undo();
+        CHECK(CellTexts() == std::vector<wxString>{wxS("abcd")});
+      }
+    }
+  }
+}
+
+SCENARIO("Dividing the cell below a pending question makes a cell, not an answer") {
+  GIVEN("Maxima asking a question in the first of two cells") {
+    BuildTree({wxS("asksign(x);"), wxS("abcd")});
+    g_ws->SetWorkingGroup(NthCell(0));
+    g_ws->QuestionPending(true);
+    g_ws->OpenQuestionCaret();
+    EditorCell *answer = g_ws->GetDocumentCellPointers().GetAnswerCell();
+    REQUIRE(answer != nullptr);
+    WHEN("the second cell is divided") {
+      g_ws->SetActiveCell(NthCell(1)->GetEditable());
+      NthCell(1)->GetEditable()->SetCaretPosition(2);
+      g_ws->DivideCell();
+      THEN("its second half is a cell of its own, with the cursor") {
+        REQUIRE(CellTexts() ==
+                std::vector<wxString>{wxS("asksign(x);"), wxS("ab"), wxS("cd")});
+        CHECK(g_ws->GetActiveCell() == NthCell(2)->GetEditable());
+      }
+      THEN("the answer stays empty") {
+        CHECK(answer->GetValue().IsEmpty());
+      }
+    }
+    g_ws->QuestionPending(false);
+    g_ws->SetWorkingGroup(nullptr);
+  }
 }
 
 SCENARIO("Converting a cell Maxima is working on doesn't duplicate it") {

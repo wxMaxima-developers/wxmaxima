@@ -93,21 +93,37 @@ private:
   static bool IsDirectoryCompletion(const wxString &completion) {
     return completion.EndsWith(wxS("/\""));
   }
+  //! What DescendIntoDirectory() did
+  enum class Descent {
+    //! The completion is the current partial already: nothing to descend into
+    none,
+    //! The popup now offers the directory's contents
+    descended,
+    /*! The directory held one file, or nothing, which ended the completion
+
+      The caller has to destroy the popup, as UpdateResults() returning false
+      says.
+    */
+    ended
+  };
   /*! Descend into the directory named by \p completion instead of finishing
 
     Replaces the editor text by the completion without its closing quote,
     re-scans that directory and re-filters, so the popup now offers the
     directory's contents.
-
-    \return false if the completion equals the current partial (an empty
-    directory - there is nothing to descend into), true otherwise.
   */
-  bool DescendIntoDirectory(const wxString &completion);
+  [[nodiscard]] Descent DescendIntoDirectory(const wxString &completion);
 
 public:
   //! Define where the popup will appear on Create()
   void SetPosition(wxPoint pos){m_position = pos;}
-  //! Create popup control
+  /*! Create popup control
+
+    Filters the completions again, which can already end the completion (the
+    background task that loads Maxima's symbols may have changed them since
+    the worksheet looked): the popup then destroys itself and this returns
+    false.
+  */
   bool Create(wxWindow* parent) override;
   ~AutocompletePopup() override;
   //! Gets the info which keycode the current keypress results in
@@ -136,8 +152,14 @@ public:
     directory it names). Pass false when the user is deleting: silently
     re-inserting what was just deleted would fight the user - the single
     match is then only displayed.
+
+    \return false if this ended the completion: a single completion was
+    applied, or none is left. The caller then destroys the popup, as the last
+    thing it does. This function never destroys it itself: it runs nested
+    inside the key and click handlers (and inside itself, while descending
+    into directories), which would then go on using a deleted popup.
   */
-  void UpdateResults(bool allowAutoFinish = true);
+  [[nodiscard]] bool UpdateResults(bool allowAutoFinish = true);
   //! Fill the list with m_completions and select the first one
   void ShowCompletions();
 

@@ -44,6 +44,8 @@
 #include "cells/TextCell.h"
 
 #include <cstdlib>
+#include <memory>
+#include <vector>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -316,6 +318,32 @@ SCENARIO("Repeated regex searches visit every match once") {
   }
 }
 
+SCENARIO("A repeated regex search for an empty match moves on from a cell's start") {
+  // "^" matches the empty string at the start of a cell. Searching again
+  // from there found it there again, and so never got anywhere else.
+  g_ws->ClearDocument();
+  GroupCell *first = AppendCodeGroup(wxS("abc"), wxS("output"), nullptr);
+  GroupCell *second = AppendCodeGroup(wxS("def"), wxS("output"), first);
+  g_ws->RecalculateIfNeeded();
+  EditorCell *editor = first->GetEditable();
+  g_ws->SetActiveCell(editor);
+  editor->CursorPosition(0);
+
+  THEN("a search for the start of a cell goes on to the next one") {
+    REQUIRE(g_ws->FindNext_Regex(wxS("^"), true, true, false, false));
+    // Its prompt, "-->", has a start, too.
+    CHECK(g_ws->GetActiveCell() == nullptr);
+    CHECK(g_ws->GetSelectionStart() == second->GetPrompt());
+  }
+  THEN("an expression that matches the empty string everywhere steps along") {
+    REQUIRE(g_ws->FindNext_Regex(wxS("x*"), true, true, false, false));
+    CHECK(g_ws->GetActiveCell() == editor);
+    CHECK(editor->CursorPosition() == 1);
+    REQUIRE(g_ws->FindNext_Regex(wxS("x*"), true, true, false, false));
+    CHECK(editor->CursorPosition() == 2);
+  }
+}
+
 SCENARIO("RegexSearch copes with anchors and with matches of length 0") {
   const wxString text = wxS("ab ab");
   THEN("^ and $ mean the ends of the text, not of the part searched") {
@@ -406,6 +434,76 @@ SCENARIO("ReplaceAll replaces every occurrence in all inputs") {
     REQUIRE(first->GetEditable()->GetValue().Contains(wxS("alpha_thing")));
     REQUIRE(second->GetEditable()->GetValue().Contains(wxS("beta_thing")));
     REQUIRE(third->GetEditable()->GetValue().Contains(wxS("gamma_thing")));
+  }
+}
+
+SCENARIO("Replace All only changes the text") {
+  // It used to put the cursor into every cell of the worksheet in turn to
+  // replace there, which unhid every hidden cell, showed hidden code cells,
+  // left the cursor in the last cell of the worksheet and made undoing it
+  // take one Ctrl+Z per cell, the first one inside that last cell.
+  GroupCell *first = BuildDocument();
+  GroupCell *second = first->GetNext();
+  GroupCell *third = second->GetNext();
+  const std::vector<wxString> before = {first->GetEditable()->GetValue(),
+                                        second->GetEditable()->GetValue(),
+                                        third->GetEditable()->GetValue()};
+  auto texts = [&]() {
+    return std::vector<wxString>{first->GetEditable()->GetValue(),
+                                 second->GetEditable()->GetValue(),
+                                 third->GetEditable()->GetValue()};
+  };
+
+  WHEN("the cursor is in the second cell") {
+    EditorCell *editor = second->GetEditable();
+    g_ws->SetActiveCell(editor);
+    editor->CursorPosition(2);
+    REQUIRE(g_ws->ReplaceAll(wxS("variable"), wxS("thing"), true, true, true) == 3);
+    const std::vector<wxString> after = texts();
+
+    THEN("the cursor isn't in the last cell, but where it was") {
+      CHECK(g_ws->GetActiveCell() == nullptr);
+      CHECK(g_ws->GetHCaret() == second);
+    }
+    THEN("one undo brings back the text of every cell, and one redo replaces it again") {
+      REQUIRE(g_ws->CanUndo());
+      g_ws->Undo();
+      CHECK(texts() == before);
+      REQUIRE(g_ws->CanRedo());
+      g_ws->Redo();
+      CHECK(texts() == after);
+    }
+  }
+  WHEN("nothing is replaced") {
+    EditorCell *editor = second->GetEditable();
+    g_ws->SetActiveCell(editor);
+    editor->SetSelection(1, 3);
+    REQUIRE(g_ws->ReplaceAll(wxS("nowhere"), wxS("x"), true, true, true) == 0);
+    THEN("the cursor and the selection stay where they were") {
+      CHECK(g_ws->GetActiveCell() == editor);
+      CHECK(editor->SelectionStart() == 1);
+      CHECK(editor->SelectionEnd() == 3);
+    }
+  }
+  WHEN("a cell is hidden") {
+    second->Hide(true);
+    REQUIRE(second->IsHidden());
+    g_ws->ReplaceAll(wxS("variable"), wxS("thing"), true, true, true);
+    THEN("it stays hidden") { CHECK(second->IsHidden()); }
+  }
+  WHEN("code cells are hidden") {
+    g_cfg->ShowCodeCells(false);
+    g_ws->ReplaceAll(wxS("variable"), wxS("thing"), true, true, true);
+    const bool shown = g_cfg->ShowCodeCells();
+    g_cfg->ShowCodeCells(true);
+    THEN("they stay hidden") { CHECK(!shown); }
+  }
+  WHEN("the regex variant replaces") {
+    REQUIRE(g_ws->ReplaceAll_RegEx(wxS("[a-z]+_variable"), wxS("x"), true, true) == 3);
+    THEN("one undo brings back every cell, too") {
+      g_ws->Undo();
+      CHECK(texts() == before);
+    }
   }
 }
 

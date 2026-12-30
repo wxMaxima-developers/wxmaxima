@@ -3488,6 +3488,12 @@ bool Worksheet::OpenQuestionCaret(const wxString &txt) {
     group->AppendOutput(std::move(answerCell));
     m_layout.RequestAdjustSize();
     RequestRecalculation(group);
+  } else if (!txt.empty()) {
+    // Typed, pasted or dropped where the answer goes: it continues the answer.
+    // Until 2026-12 it was dropped here, and the answer field exists from the
+    // moment Maxima asks.
+    GetDocumentCellPointers().GetAnswerCell()->InsertText(txt);
+    RequestRecalculation(group);
   }
 
   // If we filled in an answer and "AutoAnswer" is true we issue an evaluation
@@ -3510,13 +3516,18 @@ bool Worksheet::OpenQuestionCaret(const wxString &txt) {
 void Worksheet::OpenHCaret(const wxString &txt, GroupType type) {
   CloseAutoCompletePopup();
 
-  // if we are inside cell maxima is currently evaluating
-  // bypass normal behaviour and insert an EditorCell into
-  // the output of the working group.
-  if (GetWorkingGroup() && QuestionPending()) {
+  // While Maxima waits for an answer, what is typed here answers it: it goes
+  // into the answer field in the output of the cell Maxima works on. Only
+  // code, though: an image, a text cell or a heading is no answer.
+  if ((type == GC_TYPE_CODE) && GetWorkingGroup() && QuestionPending()) {
     if ((GetActiveCell() && GetActiveCell()->GetGroup() == GetWorkingGroup()) ||
         (GetHCaretCursor().Position() &&
          GetHCaretCursor().Position() == GetWorkingGroup()->GetNext())) {
+      // The user typed there, so the answer field gets the cursor, as on
+      // every other way of going to the question. Without this the field
+      // didn't get it once a click elsewhere had stopped the worksheet from
+      // following the evaluation, so every further key was lost, too.
+      FollowEvaluation(true);
       OpenQuestionCaret(txt);
       return;
     }
@@ -3527,11 +3538,10 @@ void Worksheet::OpenHCaret(const wxString &txt, GroupType type) {
   } else if (GetDocumentCellPointers().GetSelectionStart())
     SetHCaret(GetDocumentCellPointers().GetSelectionStart()->GetGroup());
 
-  if (!GetHCaretCursor().IsActive()) {
-    if (!GetLastCellInWorksheet())
-      return;
+  // In an empty worksheet that puts the new cell at its start: never return
+  // without a cell here, as the callers go on with the cell that has the cursor.
+  if (!GetHCaretCursor().IsActive())
     SetHCaret(GetLastCellInWorksheet());
-  }
 
   // insert a new group cell
   auto group = std::make_unique<GroupCell>(m_configuration, type, txt);
@@ -3595,8 +3605,10 @@ void Worksheet::OnKeyDown(wxKeyEvent &event) {
   }
 
   if (m_autocompletePopup) {
+    // The popup decides whether the key goes on, as for a key it gets itself.
+    // A key it has handled mustn't reach the cell, too: Enter would put a new
+    // line after the completed word, Escape start an Esc command.
     m_autocompletePopup->OnKeyDown(event);
-    event.Skip();
     return;
   }
 
@@ -3774,10 +3786,14 @@ void Worksheet::OnCharInActive(wxKeyEvent &event) {
       previous = dynamic_cast<GroupCell *>(previous->GetPrevious());
 
     if (event.ShiftDown()) {
-      SetSelection(previous, GetActiveCell()->GetGroup());
-      GetHCaretCursor().SetPosition(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>());
-      GetHCaretCursor().SetSelectionEnd(GetDocumentCellPointers().GetSelectionStart().CastAs<GroupCell *>());
-      GetHCaretCursor().SetSelectionStart(GetDocumentCellPointers().GetSelectionEnd().CastAs<GroupCell *>());
+      GroupCell *group = GetActiveCell()->GetGroup();
+      // Above the first cell there is nothing to extend the selection to: it
+      // selects this cell, as Shift+Down does at the end of the last one.
+      GroupCell *top = previous ? previous : group;
+      SetSelection(top, group);
+      GetHCaretCursor().SetPosition(previous);
+      GetHCaretCursor().SetSelectionEnd(top);
+      GetHCaretCursor().SetSelectionStart(group);
 
       GetActiveCell()->KeyboardSelectionStartedHere();
       GetActiveCell()->SelectNone();
@@ -4275,7 +4291,8 @@ void Worksheet::OnCharNoActive(wxKeyEvent &event) {
       SetHCaret(nullptr);
       if (GetTree())
         ScheduleScrollToCell(GetTree(), true);
-      if (event.ShiftDown()) {
+      // Above the first cell there is nothing above to select.
+      if (event.ShiftDown() && oldCell) {
         SetSelection(GetTree(), oldCell);
         GetHCaretCursor().SetSelectionStart(oldCell);
         GetHCaretCursor().SetSelectionEnd(GetTree());
@@ -4294,11 +4311,14 @@ void Worksheet::OnCharNoActive(wxKeyEvent &event) {
       GroupCell *oldCell = GetHCaret();
       SetHCaret(GetLastCellInWorksheet());
       if (event.ShiftDown()) {
-        if (oldCell)
-          oldCell = oldCell->GetNext();
-        SetSelection(oldCell, GetLastCellInWorksheet());
-        GetHCaretCursor().SetSelectionStart(oldCell);
-        GetHCaretCursor().SetSelectionEnd(GetLastCellInWorksheet());
+        // The first cell below the cursor. Above the first cell that is the
+        // first one, and below the last one there is none.
+        GroupCell *first = oldCell ? oldCell->GetNext() : GetTree();
+        if (first) {
+          SetSelection(first, GetLastCellInWorksheet());
+          GetHCaretCursor().SetSelectionStart(first);
+          GetHCaretCursor().SetSelectionEnd(GetLastCellInWorksheet());
+        }
       }
       ScrolledAwayFromEvaluation();
     }
@@ -4461,7 +4481,13 @@ void Worksheet::OnCharNoActive(wxKeyEvent &event) {
     ScrolledAwayFromEvaluation();
     if (!GetDocumentCellPointers().GetSelectionStart() || !GetDocumentCellPointers().GetSelectionEnd())
       OpenHCaret(wxEmptyString);
-    else
+    else if (GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP) {
+      // Whole cells are selected: their text, prompts and results included,
+      // is no input for a new cell. Open an empty one below them instead.
+      SetHCaret(GetDocumentCellPointers().GetSelectionEnd().CastAs<GroupCell *>());
+      OpenHCaret(wxEmptyString);
+    } else
+      // Part of an output is selected: it becomes the new cell's input
       OpenHCaret(GetString());
     break;
 
@@ -5985,6 +6011,10 @@ bool Worksheet::TreeUndo(UndoActions *sourcelist,
   if (sourcelist->empty())
     return false;
 
+  // Cells Maxima is evaluating can't be deleted.
+  if (!m_document.CanApplyTreeAction(*sourcelist))
+    return false;
+
   const TreeUndoAction &action = sourcelist->front();
 
   if (action.m_start) {
@@ -6004,6 +6034,11 @@ bool Worksheet::TreeUndo(UndoActions *sourcelist,
   bool changedSomething = false;
   do {
     const TreeUndoAction &actn = sourcelist->front();
+    // CanApplyTreeAction() has checked the steps that belong together. The one
+    // that follows a step that changed nothing may delete cells that can't be:
+    // it stays for later.
+    if (actn.m_newCellsEnd && !CanDeleteRegion(actn.m_start, actn.m_newCellsEnd))
+      break;
     if (actn.m_newCellsEnd)
       changedSomething |= TreeUndoCellAddition(sourcelist, undoForThisOperation);
     else if (actn.m_fold)
@@ -6206,6 +6241,10 @@ bool Worksheet::CutToClipboard() {
     return true;
   } else if (GetDocumentCellPointers().GetSelectionStart() &&
              GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP) {
+    // Cells that can't be deleted aren't copied either: the cut would look
+    // as if it had worked and leave them where they are.
+    if (!CanDeleteSelection())
+      return false;
     if (CopyCells()) {
       GroupCell *group = nullptr;
       if (GetActiveCell())
@@ -6386,7 +6425,8 @@ void Worksheet::PasteFromClipboard(const bool primary) {
   // Check if the clipboard contains an image.
   else if (!hasText && wxTheClipboard->IsSupported(wxDF_BITMAP)) {
     OpenHCaret(wxEmptyString, GC_TYPE_IMAGE);
-    GroupCell *group = GetActiveCell()->GetGroup();
+    // OpenHCaret() gives the new image cell's caption the cursor.
+    GroupCell *group = GetActiveCell() ? GetActiveCell()->GetGroup() : nullptr;
 
     if (group) {
       wxBitmapDataObject bitmap;
@@ -6479,14 +6519,32 @@ void Worksheet::DivideCell() {
     FoldOccurred();
   }
 
+  // What was typed into the cell before is an undo step of its own; the
+  // division is undone in one step (both halves recorded below).
+  TreeUndo_CellLeft();
+  TreeUndo_CellEntered();
+
   parent->RemoveOutput();
   wxString newcellstring = GetActiveCell()->DivideAtCaret();
   parent->InputHeightChanged();
 
+  // Leaving the cell records that it lost its second half...
+  const size_t undoSteps = GetTreeUndo().UndoStack().size();
   SetHCaret(parent);
-  OpenHCaret(newcellstring, gctype);
-  if (GetActiveCell())
-    GetActiveCell()->CaretToStart();
+  // ...which comes back when the cell holding it is removed again. Until
+  // 2026-12 that took a Ctrl+Z of its own, so that the first one seemed to
+  // have deleted the second half.
+  if (GetTreeUndo().UndoStack().size() > undoSteps)
+    TreeUndo_AppendAction();
+
+  // Not OpenHCaret(): below the cell Maxima asks a question in, that sends what
+  // is typed to the question.
+  auto secondHalf = std::make_unique<GroupCell>(m_configuration, gctype,
+                                                newcellstring);
+  EditorCell *editor = secondHalf->GetEditable();
+  InsertGroupCells(std::move(secondHalf), parent);
+  SetActiveCell(editor);
+  editor->CaretToStart();
   ScrolledAwayFromEvaluation();
   RequestRecalculation(parent);
 }
@@ -7137,64 +7195,65 @@ void Worksheet::Replace_RegEx(const wxString &oldString, const wxString &newStri
 int Worksheet::ReplaceAll(const wxString &oldString, const wxString &newString,
                           bool ignoreCase, bool searchInInput, bool WXUNUSED(searchInOutput)) {
   GetViewCellPointers().ResetSearchStart();
-
-  if (!GetTree() || !searchInInput)
+  if (!searchInInput)
     return 0;
-
-  int count = 0;
-  for (auto &tmp : OnList(GetTree())) {
-    EditorCell *editor = tmp.GetEditable();
-    if (editor) {
-      SetActiveCell(editor);
-      int replaced = editor->ReplaceAll(oldString, newString, ignoreCase);
-      if (replaced > 0) {
-        count += replaced;
-        tmp.ResetInputLabel();
-        // ResetSize() routes through GroupCell::MarkNeedsRecalculate(), which
-        // notifies the layout engine about this specific group - the scheduled
-        // range therefore covers exactly the cells that changed, no
-        // whole-document RequestRecalculation() needed here.
-        tmp.ResetSize();
-      }
-    }
-  }
-
-  if (count > 0) {
-    SetSaved(false);
-    RequestRedraw();
-  }
-
-  return count;
+  return ReplaceInEveryEditor([&](EditorCell &editor) {
+    return editor.ReplaceAll(oldString, newString, ignoreCase);
+  });
 }
 
 int Worksheet::ReplaceAll_RegEx(const wxString &oldString, const wxString &newString,
                                 bool searchInInput, bool WXUNUSED(searchInOutput)) {
   GetViewCellPointers().ResetSearchStart();
+  if (!searchInInput)
+    return 0;
+  return ReplaceInEveryEditor([&](EditorCell &editor) {
+    return editor.ReplaceAll_RegEx(oldString, newString);
+  });
+}
 
-  if (!GetTree() || !searchInInput)
+int Worksheet::ReplaceInEveryEditor(const std::function<size_t(EditorCell &)> &replace) {
+  if (!GetTree())
     return 0;
 
+  // The cursor leaves its cell first, so what was typed there is recorded as
+  // an undo step of its own, before the replacements.
+  EditorCell *const activeBefore = GetActiveCell();
+  const size_t selStartBefore = activeBefore ? activeBefore->SelectionStart() : 0;
+  const size_t selEndBefore = activeBefore ? activeBefore->SelectionEnd() : 0;
+  if (activeBefore)
+    SetActiveCell(nullptr);
+
   int count = 0;
-  for (auto &tmp : OnList(GetTree())) {
-    EditorCell *editor = tmp.GetEditable();
-    if (editor) {
-      SetActiveCell(editor);
-      int replaced = editor->ReplaceAll_RegEx(oldString, newString);
-      if (replaced > 0) {
-        count += replaced;
-        tmp.ResetInputLabel();
-        // See ReplaceAll(): ResetSize() already schedules a layout range
-        // covering exactly the changed groups.
-        tmp.ResetSize();
-      }
-    }
+  for (auto &group : OnList(GetTree())) {
+    EditorCell *editor = group.GetEditable();
+    if (!editor)
+      continue;
+    const wxString oldText = editor->GetValue();
+    const auto oldSelStart = static_cast<long long>(editor->SelectionStart());
+    const auto oldSelEnd = static_cast<long long>(editor->SelectionEnd());
+    const size_t replaced = replace(*editor);
+    if (replaced == 0)
+      continue;
+    GetTreeUndo().TextChanged(&group, oldText, oldSelStart, oldSelEnd, count > 0);
+    count += static_cast<int>(replaced);
+    group.ResetInputLabel();
+    // ResetSize() routes through GroupCell::MarkNeedsRecalculate(), which
+    // notifies the layout engine about this specific group - the scheduled
+    // range therefore covers exactly the cells that changed, no
+    // whole-document RequestRecalculation() needed here.
+    group.ResetSize();
   }
 
   if (count > 0) {
     SetSaved(false);
+    if (activeBefore && activeBefore->GetGroup())
+      SetHCaret(activeBefore->GetGroup());
     RequestRedraw();
+  } else if (activeBefore) {
+    SetActiveCell(activeBefore);
+    activeBefore->SetSelection(selStartBefore, selEndBefore);
   }
-
   return count;
 }
 
@@ -7216,6 +7275,30 @@ wxString GenerateAnonymousName(Configuration *configuration,
       return candidate;
   }
 }
+
+//! Calls visit() for \p group and every group folded away inside it
+template <typename Visit> void VisitWithFolded(GroupCell &group, Visit &visit) {
+  visit(group);
+  for (auto &folded : OnList(group.GetHiddenTree()))
+    VisitWithFolded(folded, visit);
+}
+
+/*! Calls visit() for every group from \p start to \p end, and for every group
+  folded away inside them
+
+  A folded heading's cells belong to it: they are saved with the document,
+  and they move, get copied and get deleted together with the heading. So
+  whatever is done to the selected cells is done to them, too.
+*/
+template <typename Visit>
+void ForEachGroupWithFolded(GroupCell *start, const GroupCell *end,
+                            Visit &&visit) {
+  for (auto &group : OnList(start)) {
+    VisitWithFolded(group, visit);
+    if (&group == end)
+      break;
+  }
+}
 } // namespace
 
 std::size_t Worksheet::ForgetKnownAnswers() {
@@ -7231,14 +7314,12 @@ std::size_t Worksheet::ForgetKnownAnswers() {
     return 0;
 
   std::size_t forgotten = 0;
-  for (auto &group : OnList(startGroup)) {
+  ForEachGroupWithFolded(startGroup, endGroup, [&forgotten](GroupCell &group) {
     if (group.ContainsSavedAnswers()) {
       group.ForgetAnswers();
       forgotten++;
     }
-    if (&group == endGroup)
-      break;
-  }
+  });
   return forgotten;
 }
 
@@ -7269,24 +7350,24 @@ void Worksheet::AnonymizeCodeCells() {
   // syntax (MaximaTokenizer::IsHardcodedKeyword(), e.g. "for"/"then"/"do" --
   // these are tokenized with the same style as a real function call, but
   // aren't identifiers a user could have defined).
+  // The cells folded away under a selected heading are anonymized, too: they
+  // are part of the file a bug report shares.
   std::vector<GroupCell *> codeGroups;
   std::unordered_set<wxString, wxStringHash> candidateNames;
-  for (auto &tmp : OnList(startGroup)) {
-    if (tmp.GetGroupType() == GC_TYPE_CODE) {
-      EditorCell *editor = tmp.GetEditable();
-      if (editor && editor->IsCodeEditor()) {
-        codeGroups.push_back(&tmp);
-        for (auto const &tok : editor->GetAllTokens()) {
-          TextStyle style = tok.GetTextStyle();
-          if ((style == TS_CODE_VARIABLE || style == TS_CODE_FUNCTION) &&
-              !MaximaTokenizer::IsHardcodedKeyword(tok.GetText()))
-            candidateNames.insert(tok.GetText());
-        }
-      }
+  ForEachGroupWithFolded(startGroup, endGroup, [&](GroupCell &tmp) {
+    if (tmp.GetGroupType() != GC_TYPE_CODE)
+      return;
+    EditorCell *editor = tmp.GetEditable();
+    if (!editor || !editor->IsCodeEditor())
+      return;
+    codeGroups.push_back(&tmp);
+    for (auto const &tok : editor->GetAllTokens()) {
+      TextStyle style = tok.GetTextStyle();
+      if ((style == TS_CODE_VARIABLE || style == TS_CODE_FUNCTION) &&
+          !MaximaTokenizer::IsHardcodedKeyword(tok.GetText()))
+        candidateNames.insert(tok.GetText());
     }
-    if (&tmp == endGroup)
-      break;
-  }
+  });
   if (codeGroups.empty())
     return;
 
@@ -7602,6 +7683,10 @@ bool Worksheet::Autocomplete(AutoComplete::autoCompletionType type) {
     if ((pos.x >= 0) && (pos.y >= 0))
       m_autocompletePopup->SetPosition(pos);
     m_autocompletePopup->Create(this);
+    // Create() filters the completions again, which can already end the
+    // completion and destroy the popup.
+    if (!m_autocompletePopup)
+      return true;
     m_autocompletePopup->SetFocus();
     wxRect popupRect = m_autocompletePopup->GetRect();
     wxRect screenRect = wxRect(topleft, topleft + wxPoint(width, height));

@@ -129,6 +129,24 @@ SCENARIO("--print-wxm prints exactly what saving as .wxm writes") {
   }
 }
 
+SCENARIO("Saving as .wxm keeps a line that holds half a surrogate pair") {
+  // wxTextFile::Write() leaves out a line it can't convert: half a surrogate
+  // pair (where wxString is UTF-16, MS Windows) or a number beyond U+10FFFF.
+  // Where wxString is UTF-32 half a pair was written as bytes that are no
+  // UTF-8, so the whole file could no longer be read as such.
+  const wxString half(wxUniChar(0xD800));
+  const wxString line = wxS("a: 1$ /* ") + half + wxS(" */");
+  g_ws->ClearDocument();
+  g_ws->InsertGroupCells(std::make_unique<GroupCell>(g_cfg, GC_TYPE_CODE, line));
+  const wxString base = wxFileName::CreateTempFileName(wxS("wxmtext"));
+  const wxString saved = base + wxS(".wxm");
+  REQUIRE(g_ws->ExportToMAC(saved));
+  const wxString contents = ReadFile(saved);
+  wxRemoveFile(saved);
+  wxRemoveFile(base);
+  CHECK(contents.Contains(wxS("a: 1$ /* ") + wxString(wxUniChar(0xFFFD)) + wxS(" */")));
+}
+
 SCENARIO("A text file is printed as it is") {
   const wxString file = wxFileName::CreateTempFileName(wxS("wxmtext"));
   {

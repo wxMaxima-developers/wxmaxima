@@ -368,6 +368,9 @@ void GroupCell::RemoveOutput() {
 void GroupCell::RemoveCodeOutput() {
   if (m_groupType == GC_TYPE_CODE)
     RemoveOutput();
+  // A folded heading is copied together with the cells it hides.
+  for (auto &folded : OnList(m_hiddenTree.get()))
+    folded.RemoveCodeOutput();
 }
 
 void GroupCell::AppendOutput(std::unique_ptr<Cell> &&cell) {

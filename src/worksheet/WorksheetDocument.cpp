@@ -217,9 +217,17 @@ bool WorksheetDocument::CanApplyTreeAction(const UndoActions &actions) const {
   if (actions.empty())
     return false;
 
-  // If the action will delete cells we have to look if we are allowed to.
-  if (actions.front().m_newCellsEnd)
-    return CanRemoveCells(actions.front().m_start, actions.front().m_newCellsEnd);
+  // An action can consist of several steps, which are undone together (see
+  // TreeUndoManager::AppendAction()). Each of them that deletes cells must be
+  // allowed to: undoing only the others would leave half an action applied,
+  // e.g. a redone merge's text in the first cell with the cells it came from
+  // still below it.
+  for (auto step = actions.begin(); step != actions.end(); ++step) {
+    if ((step != actions.begin()) && !step->m_partOfAtomicAction)
+      break;
+    if (step->m_newCellsEnd && !CanRemoveCells(step->m_start, step->m_newCellsEnd))
+      return false;
+  }
   return true;
 }
 
