@@ -1159,9 +1159,10 @@ void MaximaCommandMenus::FileMenu(wxCommandEvent &event) {
                      wxFD_OPEN);
 
     // Into the worksheet in front if that is still empty, else into a tab
-    // of its own (GH #2883): nothing open needs to be saved or closed first.
+    // (or window) of its own (GH #2883): nothing open needs to be saved or
+    // closed first.
     if (!file.empty())
-      m_wxMaxima.OpenInTab(file);
+      m_wxMaxima.OpenDocument(file);
   }
   else if(event.GetId() == wxID_SAVEAS) {
     forceSave = true;
