@@ -103,6 +103,10 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- wxMaxima's memory use grew a little each time the worksheet was laid out
+  again, which every change of the window's size or of the zoom does: every
+  piece of text kept every size it was ever measured at, in a cache nothing
+  read any more since 2020. 2000 numbers took 6 MB more per 200 such layouts.
 - A number with more digits than are displayed showed no exponent: with
   fpprec:200, %pi*10^-50 looked like %pi ("3.141 592 …[170 digits]"). The
   exponent is shown after the digits left out now, and "[N digits]" counts

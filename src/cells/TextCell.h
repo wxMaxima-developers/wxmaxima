@@ -45,8 +45,6 @@ public:
   const CellTypeInfo &GetInfo() override;
   std::unique_ptr<Cell> Copy(GroupCell *group) const override;
 
-  AFontSize GetScaledTextSize() const;
-
   void SetStyle(TextStyle style) override;
 
   //! Set the text contained in this cell
@@ -94,8 +92,6 @@ public:
   wxString GetSymbolUnicode(bool keepPercent) const;
 
   bool IsShortNum() const override;
-
-  void SetType(CellType type) override;
 
   void SetAltCopyText(const wxString &text) override {m_altCopyText = text;}
 
@@ -238,34 +234,10 @@ protected:
   void UpdateToolTip();
   const wxString &GetAltCopyText() const override { return m_altCopyText; }
 
-  void FontsChanged() const override
-    {
-      m_sizeCache.clear();
-    }
-
-  enum TextIndex : int8_t
-  {
-    noText,
-    cellText,
-    userLabelText,
-    numberStart,
-    ellipsis,
-    numberEnd
-  };
-
-  struct SizeEntry {
-    wxSize textSize;
-    AFontSize fontSize;
-    TextIndex index = cellText;
-    SizeEntry(wxSize textSize, AFontSize fontSize, TextIndex index) :
-      textSize(textSize), fontSize(fontSize), index(index) {}
-    SizeEntry() = default;
-  };
-
-  wxSize CalculateTextSize(wxDC *dc, const wxString &text, TextCell::TextIndex const index) const;
+  //! The size of text in the DC's font: nothing for no text
+  wxSize CalculateTextSize(wxDC *dc, const wxString &text) const;
   //! CalculateTextSize() in a font the DC may not have selected; leaves the DC's font undefined
-  wxSize CalculateTextSize(wxDC *dc, const wxFont &font, const wxString &text,
-                           TextCell::TextIndex const index) const;
+  wxSize CalculateTextSize(wxDC *dc, const wxFont &font, const wxString &text) const;
 
   static wxRegEx m_unescapeRegEx;
   static wxRegEx m_roundingErrorRegEx1;
@@ -273,13 +245,12 @@ protected:
   static wxRegEx m_roundingErrorRegEx3;
   static wxRegEx m_roundingErrorRegEx4;
 
-//** Large objects (120 bytes)
+//** Large objects (96 bytes)
 //**
   //! The text we keep inside this cell
   wxString m_text;
   //! The text we display: We might want to convert some characters or do similar things
   mutable wxString m_displayedText;
-  mutable std::vector<SizeEntry> m_sizeCache;
   //! The width this cell has if it is at a line break, see GetWidthAtLineBreak()
   mutable wxCoord m_widthAtLineBreak = 0;
 

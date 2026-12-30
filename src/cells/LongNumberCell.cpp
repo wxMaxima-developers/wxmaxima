@@ -56,7 +56,6 @@ void LongNumberCell::UpdateDisplayedText() const {
   m_numStart.clear();
   m_ellipsis.clear();
   m_exponent.clear();
-  m_sizeCache.clear();
   const unsigned int displayedDigits = m_configuration->GetDisplayedDigits();
   if ((m_displayedText.Length() <= displayedDigits) ||
       m_configuration->ShowAllDigits())
@@ -113,9 +112,9 @@ void LongNumberCell::Recalculate(AFontSize fontsize) const {
         Cell::Recalculate(fontsize); // NOLINT(bugprone-parent-virtual-call): measures the elided number itself
         wxDC *dc = m_configuration->GetRecalcDC();
         SetFont(dc, m_fontSize_Scaled);
-        auto numStartSize = CalculateTextSize(dc, m_numStart, numberStart);
-        auto ellipsisSize = CalculateTextSize(dc, m_ellipsis, ellipsis);
-        auto exponentSize = CalculateTextSize(dc, m_exponent, numberEnd);
+        auto numStartSize = CalculateTextSize(dc, m_numStart);
+        auto ellipsisSize = CalculateTextSize(dc, m_ellipsis);
+        auto exponentSize = CalculateTextSize(dc, m_exponent);
         // The gaps are computed for the whole number, so that the groups of
         // its first digits are the ones it would have if shown in full.
         UpdateDigitGroupGaps();

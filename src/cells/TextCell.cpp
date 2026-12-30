@@ -165,7 +165,6 @@ void TextCell::SetCurrentPoint(wxPoint point) const {
 }
 
 void TextCell::SetStyle(TextStyle style) {
-  m_sizeCache.clear();
   Cell::SetStyle(style);
   if ((m_text == wxS("gamma")) && (GetTextStyle() == TS_FUNCTION))
     m_displayedText = wxS("\u0393");
@@ -174,11 +173,6 @@ void TextCell::SetStyle(TextStyle style) {
   if ((style == TS_LABEL) || (style == TS_USERLABEL) || (style == TS_MAIN_PROMPT))
     ForceBreakLine();
   ResetSize();
-}
-
-void TextCell::SetType(CellType type) {
-  m_sizeCache.clear();
-  Cell::SetType(type);
 }
 
 void TextCell::UpdateToolTip() {
@@ -399,36 +393,23 @@ void TextCell::UpdateToolTip() {
 }
 
 void TextCell::SetValue(const wxString &text) {
-  m_sizeCache.clear();
   m_text = text;
   ResetSize();
   UpdateDisplayedText();
   UpdateToolTip();
 }
 
-AFontSize TextCell::GetScaledTextSize() const { return m_fontSize_Scaled; }
-
-wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxString &text,
-                                   TextCell::TextIndex const index) const {
-  AFontSize const fontSize = GetScaledTextSize();
+wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxString &text) const {
   if (text.empty())
     return {};
-
-  auto const size = m_configuration->TextExtent(dc, text);
-  m_sizeCache.emplace_back(size, fontSize, index);
-  return size;
+  return m_configuration->TextExtent(dc, text);
 }
 
 wxSize TextCell::CalculateTextSize(wxDC *const dc, const wxFont &font,
-                                   const wxString &text,
-                                   TextCell::TextIndex const index) const {
-  AFontSize const fontSize = GetScaledTextSize();
+                                   const wxString &text) const {
   if (text.empty())
     return {};
-
-  auto const size = m_configuration->TextExtent(dc, font, text);
-  m_sizeCache.emplace_back(size, fontSize, index);
-  return size;
+  return m_configuration->TextExtent(dc, font, text);
 }
 
 void TextCell::UpdateDisplayedText() const {
@@ -630,8 +611,7 @@ void TextCell::Recalculate(AFontSize fontsize) const {
     // Measured without selecting the font into the DC first: on a cache
     // hit it isn't needed (see Configuration::TextExtent()).
     wxSize sz = CalculateTextSize(m_configuration->GetRecalcDC(),
-                                  GetFont(m_fontSize_Scaled), m_displayedText,
-                                  cellText);
+                                  GetFont(m_fontSize_Scaled), m_displayedText);
     m_width = sz.GetWidth();
     UpdateDigitGroupGaps();
     if (!m_digitGroupGaps.empty()) {

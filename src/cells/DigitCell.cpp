@@ -52,7 +52,7 @@ void DigitCell::Recalculate(AFontSize fontsize) const {
     Cell::Recalculate(fontsize); // NOLINT(bugprone-parent-virtual-call): measures its text itself
     SetFont(m_configuration->GetRecalcDC(), m_fontSize_Scaled);
     wxSize sz =
-      CalculateTextSize(m_configuration->GetRecalcDC(), m_text, cellText);
+      CalculateTextSize(m_configuration->GetRecalcDC(), m_text);
     m_width = sz.GetWidth();
     if (GapFollows())
       m_width += DigitGroupGapWidth();
