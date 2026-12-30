@@ -993,13 +993,20 @@ wxString WorksheetExport::CSVDelimiter() {
 }
 
 wxString WorksheetExport::CellsToText(const Cell *start, const Cell *end) {
+  if (start == nullptr)
+    return {};
   wxString result;
   bool firstcell = true;
-  for (const Cell &tmp : OnList(start)) {
-    if (tmp.HasHardLineBreak() && !firstcell)
+  // The draw list: a cell that is broken into lines has no text of its own,
+  // the cells it is shown as have. Walking the list itself copied nothing of
+  // it at all.
+  const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
+  for (const Cell &tmp : OnDrawListFrom(start)) {
+    // A TextCell's ToString() already ends with the newline
+    if (tmp.HasHardLineBreak() && !firstcell && !result.EndsWith(wxS("\n")))
       result += wxS("\n");
     result += tmp.ToString();
-    if (&tmp == end)
+    if (&tmp == last)
       break;
     firstcell = false;
   }
@@ -1042,8 +1049,9 @@ wxString WorksheetExport::CellsToMatlab(const Cell *start, const Cell *end) {
   // lines is copied as the cells it is shown as.
   const Cell *const last = end ? end->GetLastDrawnPart() : nullptr;
   for (const Cell &tmp : OnDrawListFrom(start)) {
-    if (tmp.HasHardLineBreak() && !firstcell)
-      result += wxS("\n");
+    // As in Cell::ListToMatlab()
+    if (!firstcell && !result.EndsWith(wxS("\n")))
+      result += tmp.MatlabLineBreakBefore();
     result += tmp.ToMatlab();
     if (&tmp == last)
       break;

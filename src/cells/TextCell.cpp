@@ -832,11 +832,11 @@ wxString TextCell::ToString() const {
 wxString TextCell::ToMatlab() const {
   // ToString() has already escaped the characters a name can't contain. It also
   // ends the text with a newline if the next cell starts a new line, which
-  // would get in the way of the comparisons below.
+  // would get in the way of the comparisons below. What goes there in
+  // Octave/Matlab code is the next cell's MatlabLineBreakBefore().
   wxString text = ToString();
-  const bool lineEndsHere = GetNext() && GetNext()->BreakLineHere() &&
-    !GetNext()->IsTextContinuation();
-  if (lineEndsHere && text.EndsWith(wxS("\n")))
+  if (GetNext() && GetNext()->BreakLineHere() &&
+      !GetNext()->IsTextContinuation() && text.EndsWith(wxS("\n")))
     text.RemoveLast();
   if (text == wxS("%e"))
     text = wxS("e");
@@ -865,9 +865,6 @@ wxString TextCell::ToMatlab() const {
   default:
     break;
   }
-  if (lineEndsHere)
-    text += "\n";
-
   return text;
 }
 

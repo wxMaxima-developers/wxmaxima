@@ -1071,34 +1071,25 @@ wxString Cell::ListToString() const {
 
 wxString Cell::ToMatlab() const { return {}; }
 
+wxString Cell::MatlabLineBreakBefore() const {
+  if (m_forceBreakLine)
+    return wxS("\n");
+  if (m_breakLine && !IsTextContinuation())
+    return wxS(" ...\n");
+  return {};
+}
+
 wxString Cell::ListToMatlab() const {
   wxString retval;
   bool firstline = true;
-
   for (const Cell &tmp : OnDrawList(this)) {
-    if ((!firstline) && (tmp.m_forceBreakLine)) {
-      if (!retval.EndsWith(wxS('\n')))
-        retval += wxS("\n");
-      // if(
-      //    (tmp.GetTextStyle() != TS_LABEL) &&
-      //    (tmp.GetTextStyle() != TS_USERLABEL) &&
-      //    (tmp.GetTextStyle() != TS_MAIN_PROMPT) &&
-      //    (tmp.GetTextStyle() != TS_OTHER_PROMPT))
-      //   retval += wxS("\t");
-    }
-    // if(firstline)
-    // {
-    //   if((tmp.GetTextStyle() != TS_LABEL) &&
-    //      (tmp.GetTextStyle() != TS_USERLABEL) &&
-    //      (tmp.GetTextStyle() != TS_MAIN_PROMPT) &&
-    //      (tmp.GetTextStyle() != TS_OTHER_PROMPT))
-    //     retval += wxS("\t");
-    // }
+    // A cell that is broken into lines and its first piece may both start
+    // the line: it gets one line break.
+    if (!firstline && !retval.EndsWith(wxS("\n")))
+      retval += tmp.MatlabLineBreakBefore();
     retval += tmp.ToMatlab();
-
     firstline = false;
   }
-
   return retval;
 }
 

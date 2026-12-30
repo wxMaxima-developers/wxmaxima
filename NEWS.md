@@ -79,6 +79,16 @@
   cell, which then didn't evaluate, and of output without a label, as disp()
   prints it, only the last part. Now it copies the result of the cell's last
   statement, which % names, or all of an output without a label.
+- "Copy as plain text" left out every part of an output that was broken
+  into lines: of a fraction too long for the window only what came after
+  it was copied. Between two lines of output it put an empty line. The text
+  `wxoutputtofile()` writes had both problems, too.
+- "Copy for Octave/Matlab" put a newline where the window had wrapped a
+  long output, which ends the statement there: the rest of the line was a
+  statement of its own, one starting with "+a" even a valid one, computing
+  something else. Now such a line goes on with "...". Between two lines of
+  output there is no empty line any more, and a limit is copied as
+  limit(f,x,0) rather than limit(f,x->0).
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

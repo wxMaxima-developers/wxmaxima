@@ -341,6 +341,133 @@ SCENARIO("Whole cells copied for Octave give their output and text as comments")
   CHECK(matlab.Contains(wxS("integrate(")));
 }
 
+SCENARIO("A limit copied for Octave is the command it is broken into lines as") {
+  // It used to be limit(1/x,x->0), which neither Octave nor Maxima reads
+  auto group = MakeOutput(limitXML);
+  Cell *cell = group->GetOutput();
+  REQUIRE(cell != nullptr);
+  CHECK(cell->ListToMatlab() == wxS("limit(1/x,x,0)"));
+  auto inf = MakeOutput(wxS("<lm><fnm>lim</fnm><mrow><mi>x</mi><mo>-></mo>"
+                            "<mi>inf</mi></mrow><mrow><mi>f</mi></mrow></lm>"));
+  CHECK(inf->GetOutput()->ListToMatlab() == wxS("limit(f,x,Inf)"));
+}
+
+namespace {
+//! The XML of a sum of \p terms terms a1+a2+...
+wxString LongSum(int terms) {
+  wxString sum;
+  for (int i = 1; i <= terms; i++) {
+    if (i > 1)
+      sum += wxS("<mo>+</mo>");
+    sum += wxString::Format(wxS("<v>a%i</v>"), i);
+  }
+  return sum;
+}
+
+//! The text a sum of \p terms terms a1+a2+... is
+wxString LongSumText(int terms) {
+  wxString sum;
+  for (int i = 1; i <= terms; i++) {
+    if (i > 1)
+      sum += wxS("+");
+    sum += wxString::Format(wxS("a%i"), i);
+  }
+  return sum;
+}
+
+/*! An output of two lines: a sum too long for the window, and b
+
+  The window is 400 pixels wide, so the sum is wrapped into several lines.
+*/
+std::unique_ptr<GroupCell> TwoOutputLines() {
+  auto group = MakeOutput(LongSum(40));
+  MathParser parser(g_cfg);
+  parser.SetGroup(group.get());
+  group->AppendOutput(parser.ParseLine(wxS("<mth><lbl>(%o2) </lbl><v>b</v></mth>")));
+  group->Recalculate();
+  int softBreaks = 0;
+  for (const Cell &cell : OnDrawList(group->GetLabel()))
+    if (cell.BreakLineHere() && !cell.HasHardLineBreak())
+      softBreaks++;
+  REQUIRE(softBreaks > 1);
+  return group;
+}
+} // namespace
+
+SCENARIO("Output copied for Octave wraps a long line with ...") {
+  // A newline the window put in ended the Octave/Matlab statement there,
+  // and the next line, "+a26+...", was then computed on its own. Between
+  // two lines of output there was an empty line.
+  auto group = TwoOutputLines();
+  const wxString expected = wxS("(%o1)\t") + LongSumText(40) + wxS("\n(%o2)\tb");
+  const auto check = [&expected](wxString matlab) {
+    INFO(matlab);
+    CHECK(!matlab.Contains(wxS("\n\n")));
+    // Every newline but the one before (%o2) continues a line
+    CHECK(matlab.Replace(wxS(" ...\n"), wxEmptyString) > 1);
+    CHECK(matlab == expected);
+  };
+  WHEN("the output is copied") {
+    check(WorksheetExport::CellsToMatlab(group->GetLabel(), nullptr));
+  }
+  WHEN("the list is converted") {
+    check(group->GetLabel()->ListToMatlab());
+  }
+  WHEN("the output is written to a file, from a copy that isn't laid out") {
+    auto copy = WorksheetExport::CopyOutput(group->GetLabel(), true, true);
+    const wxString matlab = WorksheetExport::CellsToMatlab(copy.get(), nullptr);
+    INFO(matlab);
+    CHECK(matlab == expected);
+  }
+}
+
+SCENARIO("Output copied as text has all of what is broken into lines") {
+  WHEN("a fraction is broken into lines") {
+    // Copy as plain text copied "(%o1) +d": a fraction that is shown as the
+    // cells it is broken into has no text of its own.
+    auto group = MakeOutput(wxS("<f><r>") + LongSum(30) +
+                            wxS("</r><r><v>c</v></r></f><mo>+</mo><v>d</v>"));
+    bool broken = false;
+    for (const Cell &cell : OnDrawList(group->GetLabel()))
+      broken = broken || cell.IsBrokenIntoLines();
+    REQUIRE(broken);
+    const wxString expected =
+      wxS("(%o1)\t(") + LongSumText(30) + wxS(")/c+d");
+    THEN("the text is all of it") {
+      wxString text = WorksheetExport::CellsToText(group->GetLabel(), nullptr);
+      INFO(text);
+      text.Replace(wxS("\n"), wxEmptyString);
+      CHECK(text == expected);
+    }
+    THEN("the text written to a file is all of it, too") {
+      auto copy = WorksheetExport::CopyOutput(group->GetLabel(), true, true);
+      wxString text = WorksheetExport::CellsToText(copy.get(), nullptr);
+      INFO(text);
+      text.Replace(wxS("\n"), wxEmptyString);
+      CHECK(text == expected);
+    }
+    THEN("a selection that ends inside the fraction ends there") {
+      const Cell *a9 = nullptr;
+      for (const Cell &cell : OnDrawList(group->GetLabel()))
+        if (cell.ToString().Trim() == wxS("a9"))
+          a9 = &cell;
+      REQUIRE(a9 != nullptr);
+      wxString text = WorksheetExport::CellsToText(group->GetLabel(), a9);
+      text.Replace(wxS("\n"), wxEmptyString);
+      CHECK(text == wxS("(%o1)\t(") + LongSumText(9));
+    }
+  }
+  WHEN("an output has two lines") {
+    auto group = TwoOutputLines();
+    const wxString text = WorksheetExport::CellsToText(group->GetLabel(), nullptr);
+    INFO(text);
+    THEN("no empty line separates them") {
+      CHECK(!text.Contains(wxS("\n\n")));
+      CHECK(text.Contains(wxS("\n(%o2)\tb")));
+    }
+  }
+}
+
 SCENARIO("Output copied for FriCAS leaves out the label and is FriCAS code") {
   struct Sample { wxString xml; wxString fricas; };
   const Sample sample = GENERATE(

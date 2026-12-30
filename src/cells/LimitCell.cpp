@@ -140,25 +140,22 @@ void LimitCell::Draw(wxDC *dc, wxDC *antialiassingDC) {
   }
 }
 
-wxString LimitCell::ToString() const {
-  if (IsBrokenIntoLines())
-    return wxEmptyString;
-  wxString s(wxS("limit"));
-  wxString under = m_under->ListToString();
-  wxString base = m_base->ListToString();
-  auto arrowpos = under.Find(wxS("->"));
+namespace {
+/*! limit(base,var,to): the command a limit is, from the text of what it is
+    the limit of and of what is under "lim"
+
+  What is under "lim" reads var->to, or var->to+ and var->to- for a limit
+  from above and from below, which are limit()'s plus and minus.
+*/
+wxString LimitCommand(const wxString &base, const wxString &under) {
+  const auto arrowpos = under.Find(wxS("->"));
   wxString var;
   wxString to;
-  if(arrowpos >= 0)
-    {
-      var = under.Left(arrowpos);
-      to = under.Right(under.Length() - arrowpos - 2);
-    }
-  else
-    {
-      var = std::move(under);
-      to = wxEmptyString;
-    }
+  if (arrowpos >= 0) {
+    var = under.Left(arrowpos);
+    to = under.Right(under.Length() - arrowpos - 2);
+  } else
+    var = under;
   // A one-sided limit is shown as x->0+ or x->0-
   wxString direction;
   if (to.EndsWith(wxS("+")))
@@ -167,16 +164,23 @@ wxString LimitCell::ToString() const {
     direction = wxS(",minus");
   if (!direction.IsEmpty())
     to.RemoveLast();
-  s += wxS("(") + base + wxS(",") + var + wxS(",") + to + direction + wxS(")");
-  return s;
+  return wxS("limit(") + base + wxS(",") + var + wxS(",") + to + direction +
+    wxS(")");
+}
+} // namespace
+
+wxString LimitCell::ToString() const {
+  if (IsBrokenIntoLines())
+    return wxEmptyString;
+  return LimitCommand(m_base->ListToString(), m_under->ListToString());
 }
 
+// The same command as ToString(), and as the cells it is broken into lines
+// as: "x->0" under a limit isn't Octave or Matlab either.
 wxString LimitCell::ToMatlab() const {
   if (IsBrokenIntoLines())
     return wxEmptyString;
-  wxString s(wxS("limit("));
-  s += m_base->ListToMatlab() + wxS(",") + m_under->ListToMatlab() + wxS(")");
-  return s;
+  return LimitCommand(m_base->ListToMatlab(), m_under->ListToMatlab());
 }
 
 wxString LimitCell::ToTeX() const {

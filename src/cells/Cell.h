@@ -890,8 +890,22 @@ public:
     Used for detecting lookalike chars in function and variable names.
   */
   wxString VariablesAndFunctionsList() const;
-  //! Convert this list to its LaTeX representation
+  /*! Convert this list to Octave/Matlab code
+
+    Its line breaks are MatlabLineBreakBefore()'s.
+  */
   virtual wxString ListToMatlab() const;
+  /*! What goes in front of this cell in Octave/Matlab code, if it isn't the first
+
+    A new line of output starts a new line of code. A line break the window
+    put in only wraps a long line: a newline would end the statement there,
+    and the rest of the line would be a statement of its own -- one starting
+    with "+a" even a valid one, which silently computes the wrong thing. So
+    there the code goes on in the next line, with Octave's and Matlab's
+    "...". Text that continues the text of the cell before it (see
+    IsTextContinuation()) is only wrapped, and goes on in the same line.
+  */
+  wxString MatlabLineBreakBefore() const;
   //! Convert this list to its LaTeX representation
   virtual wxString ListToTeX() const;
   /*! Convert this list to Typst maths (GH #2687)
