@@ -574,6 +574,7 @@ void ConfigDialogue::SetCheckboxValues() {
   m_wrapLatexMath->SetValue(configuration->WrapLatexMath());
   m_exportContainsWXMX->SetValue(configuration->ExportContainsWXMX());
   m_htmlExportSelfContained->SetValue(configuration->HTMLExportSelfContained());
+  m_tabbedWorksheets->SetValue(configuration->TabbedWorksheets());
   m_printBrackets->SetValue(configuration->PrintBrackets());
   {
     // Map the stored format to a choice index; anything not offered anymore
@@ -1596,6 +1597,15 @@ wxWindow *ConfigDialogue::CreateOptionsPanel() {
   m_autoSave = new wxCheckBox(stdOpts_sizer->GetStaticBox(), wxID_ANY,
                               _("Save the worksheet automatically"));
   stdOpts_sizer->Add(m_autoSave,
+                     wxSizerFlags().Border(wxALL, 5 * GetContentScaleFactor()));
+
+  m_tabbedWorksheets = new wxCheckBox(stdOpts_sizer->GetStaticBox(), wxID_ANY,
+                                      _("Open new worksheets in tabs, not windows"));
+  m_tabbedWorksheets->SetToolTip(
+    _("If checked, File > New and File > Open put the worksheet into a new tab "
+      "of the current window. If not, they open a new window, as wxMaxima did "
+      "before it had tabs."));
+  stdOpts_sizer->Add(m_tabbedWorksheets,
                      wxSizerFlags().Border(wxALL, 5 * GetContentScaleFactor()));
 
   m_usesvg = new wxCheckBox(stdOpts_sizer->GetStaticBox(), wxID_ANY,
@@ -3310,6 +3320,7 @@ void ConfigDialogue::WriteSettings() {
   configuration->SetKeepPercent(m_keepPercentWithSpecials->GetValue());
   configuration->TexPreamble(m_texPreamble->GetValue());
   configuration->AutoSaveAsTempFile(!m_autoSave->GetValue());
+  configuration->TabbedWorksheets(m_tabbedWorksheets->GetValue());
   configuration->Documentclass(m_documentclass->GetValue());
   configuration->DocumentclassOptions(m_documentclassOptions->GetValue());
   configuration->MathJaXURL(m_mathJaxURL->GetValue());

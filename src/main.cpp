@@ -1087,8 +1087,10 @@ bool MyApp::OnInit() {
     // Several files the user is going to work with: one window, a tab each
     // (GH #2883). A batch or export run still processes each file in a window
     // of its own, as each has a Maxima and an exit status of its own.
+    // With tabs switched off, a window each, as before tabs.
     if ((openable.size() > 1) && !evalOnStartup && !exitAfterEval &&
-        cmdLine.exports.empty())
+        cmdLine.exports.empty() &&
+        wxConfig::Get()->ReadBool(wxS("tabbedWorksheets"), true))
       NewWindowWithTabs(openable);
     else
       for (const auto &fileToOpen : openable)

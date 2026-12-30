@@ -621,6 +621,14 @@ public:
     \return false if the file couldn't be opened.
   */
   bool OpenInTab(const wxString &file, bool startMaxima = true);
+  /*! Opens a file the user asked for: File > Open, the recent files, a drop
+
+    Into a tab (OpenInTab()) if Configuration::TabbedWorksheets() is set or
+    the worksheet in front is untouched and empty, else into a new window.
+    \return false if the file couldn't be opened here; a new window reports
+    its own errors.
+  */
+  bool OpenDocument(const wxString &file);
   /*! Opens several files, a tab each, the last one in front
 
     Only that last one gets its Maxima right away (GH #2883).
