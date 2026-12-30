@@ -123,6 +123,10 @@
   stayed at the start of the cell it had found first.
 - Ctrl+Insert with the cursor at the start of a cell and nothing selected
   replaced what the clipboard held with the cell's first character.
+- Help > Anonymize Code for Bug Report left the code alone that a selected
+  heading had folded away, and so did anonymizing the whole document: the
+  original names stayed in the file that was to be shared. Forget Known
+  Answers skipped such cells, too.
 - Choosing a directory in the file name completion, with Enter or a
   click, could crash wxMaxima if that directory held a single file or
   nothing. PageDown in the completion list moved 7 entries from the first

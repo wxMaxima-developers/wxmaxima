@@ -7246,6 +7246,30 @@ wxString GenerateAnonymousName(Configuration *configuration,
       return candidate;
   }
 }
+
+//! Calls visit() for \p group and every group folded away inside it
+template <typename Visit> void VisitWithFolded(GroupCell &group, Visit &visit) {
+  visit(group);
+  for (auto &folded : OnList(group.GetHiddenTree()))
+    VisitWithFolded(folded, visit);
+}
+
+/*! Calls visit() for every group from \p start to \p end, and for every group
+  folded away inside them
+
+  A folded heading's cells belong to it: they are saved with the document,
+  and they move, get copied and get deleted together with the heading. So
+  whatever is done to the selected cells is done to them, too.
+*/
+template <typename Visit>
+void ForEachGroupWithFolded(GroupCell *start, const GroupCell *end,
+                            Visit &&visit) {
+  for (auto &group : OnList(start)) {
+    VisitWithFolded(group, visit);
+    if (&group == end)
+      break;
+  }
+}
 } // namespace
 
 std::size_t Worksheet::ForgetKnownAnswers() {
@@ -7261,14 +7285,12 @@ std::size_t Worksheet::ForgetKnownAnswers() {
     return 0;
 
   std::size_t forgotten = 0;
-  for (auto &group : OnList(startGroup)) {
+  ForEachGroupWithFolded(startGroup, endGroup, [&forgotten](GroupCell &group) {
     if (group.ContainsSavedAnswers()) {
       group.ForgetAnswers();
       forgotten++;
     }
-    if (&group == endGroup)
-      break;
-  }
+  });
   return forgotten;
 }
 
@@ -7299,24 +7321,24 @@ void Worksheet::AnonymizeCodeCells() {
   // syntax (MaximaTokenizer::IsHardcodedKeyword(), e.g. "for"/"then"/"do" --
   // these are tokenized with the same style as a real function call, but
   // aren't identifiers a user could have defined).
+  // The cells folded away under a selected heading are anonymized, too: they
+  // are part of the file a bug report shares.
   std::vector<GroupCell *> codeGroups;
   std::unordered_set<wxString, wxStringHash> candidateNames;
-  for (auto &tmp : OnList(startGroup)) {
-    if (tmp.GetGroupType() == GC_TYPE_CODE) {
-      EditorCell *editor = tmp.GetEditable();
-      if (editor && editor->IsCodeEditor()) {
-        codeGroups.push_back(&tmp);
-        for (auto const &tok : editor->GetAllTokens()) {
-          TextStyle style = tok.GetTextStyle();
-          if ((style == TS_CODE_VARIABLE || style == TS_CODE_FUNCTION) &&
-              !MaximaTokenizer::IsHardcodedKeyword(tok.GetText()))
-            candidateNames.insert(tok.GetText());
-        }
-      }
+  ForEachGroupWithFolded(startGroup, endGroup, [&](GroupCell &tmp) {
+    if (tmp.GetGroupType() != GC_TYPE_CODE)
+      return;
+    EditorCell *editor = tmp.GetEditable();
+    if (!editor || !editor->IsCodeEditor())
+      return;
+    codeGroups.push_back(&tmp);
+    for (auto const &tok : editor->GetAllTokens()) {
+      TextStyle style = tok.GetTextStyle();
+      if ((style == TS_CODE_VARIABLE || style == TS_CODE_FUNCTION) &&
+          !MaximaTokenizer::IsHardcodedKeyword(tok.GetText()))
+        candidateNames.insert(tok.GetText());
     }
-    if (&tmp == endGroup)
-      break;
-  }
+  });
   if (codeGroups.empty())
     return;
 

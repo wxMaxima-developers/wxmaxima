@@ -221,6 +221,41 @@ SCENARIO("AnonymizeCodeCells groups all its edits into a single undo step") {
   }
 }
 
+SCENARIO("AnonymizeCodeCells renames the code a selected heading folded away") {
+  g_ws->ClearDocument();
+  GroupCell *section = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_SECTION, wxS("Folded")), nullptr);
+  GroupCell *folded = AppendCodeGroup(wxS("hidden_name: 1;"), section);
+  GroupCell *next = g_ws->InsertGroupCells(
+    std::make_unique<GroupCell>(g_cfg, GC_TYPE_SECTION, wxS("Open")), folded);
+  GroupCell *visible = AppendCodeGroup(wxS("print(hidden_name);"), next);
+  g_ws->RecalculateIfNeeded();
+  REQUIRE(section->Fold() == section);
+  REQUIRE(section->GetHiddenTree() == folded);
+  g_ws->SetSelection(section, visible);
+
+  const wxString foldedBefore = folded->GetEditable()->GetValue();
+  const wxString visibleBefore = visible->GetEditable()->GetValue();
+  g_ws->AnonymizeCodeCells();
+  const wxString foldedAfter = folded->GetEditable()->GetValue();
+  const wxString visibleAfter = visible->GetEditable()->GetValue();
+
+  THEN("the folded cell is renamed like the visible one") {
+    CHECK_FALSE(HasExactToken(foldedAfter, wxS("hidden_name")));
+    CHECK_FALSE(HasExactToken(visibleAfter, wxS("hidden_name")));
+    // "print(X);" and "X: 1;" name the same replacement.
+    CHECK(visibleAfter.AfterFirst('(').BeforeFirst(')') ==
+          foldedAfter.BeforeFirst(':'));
+  }
+  THEN("a single Undo restores both") {
+    g_ws->ClearSelection();
+    g_ws->SetActiveCell(nullptr);
+    g_ws->Undo();
+    CHECK(folded->GetEditable()->GetValue() == foldedBefore);
+    CHECK(visible->GetEditable()->GetValue() == visibleBefore);
+  }
+}
+
 SCENARIO("AnonymizeCodeCells does nothing when nothing needs renaming") {
   g_ws->ClearDocument();
   GroupCell *group = AppendCodeGroup(wxS("sin(1)+sqrt(2);"), nullptr);
