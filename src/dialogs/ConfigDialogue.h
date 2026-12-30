@@ -367,6 +367,8 @@ protected:
   wxTextCtrl *m_documentclassOptions;
   wxTextCtrl *m_texPreamble;
   wxCheckBox *m_autoSave;
+  //! New and Open put the worksheet into a tab, not a window
+  wxCheckBox *m_tabbedWorksheets;
   wxButton *m_wxMathMLBrowse;
   wxTextCtrl *m_additionalParameters;
   wxTextCtrl *m_mathJaxURL;

@@ -675,7 +675,14 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &wxMaxima::OnInterruptCurrentSession, this, EventIDs::menu_interrupt_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, wxID_OPEN);
   // A new worksheet opens in a tab of this window (GH #2883).
-  Bind(wxEVT_MENU, [this](wxCommandEvent &) {NewTab();}, wxID_NEW);
+  // A new tab, or with tabs switched off a new window: MyApp::OnFileMenu()
+  // gets the event then, as it did before wxMaxima had tabs.
+  Bind(wxEVT_MENU, [this](wxCommandEvent &event) {
+    if (GetConfiguration().TabbedWorksheets())
+      NewTab();
+    else
+      event.Skip();
+  }, wxID_NEW);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_batch_id);
   Bind(wxEVT_MENU, &MaximaCommandMenus::FileMenu, &m_menuCommands, EventIDs::menu_compare_files);
   Bind(wxEVT_MENU, &MaximaCommandMenus::SimplifyMenu, &m_menuCommands, EventIDs::menu_ratsimp);
@@ -1567,10 +1574,7 @@ bool MyDropTarget::HandleDroppedFiles(
         worksheet->InsertText(file);
         break;
       case wxm::FileDropAction::OpenWorksheet:
-        if (worksheet->IsEmpty())
-          wxmax->m_fileIO.OpenFile(file);
-        else
-          MyApp::NewWindow(file);
+        wxmax->OpenDocument(file);
         break;
       case wxm::FileDropAction::InsertImage:
         moveCursor();
@@ -3790,6 +3794,13 @@ bool wxMaxima::OpenInTab(const wxString &file, bool startMaxima) {
   return opened;
 }
 
+bool wxMaxima::OpenDocument(const wxString &file) {
+  if (GetConfiguration().TabbedWorksheets() || CurrentTabIsUnused())
+    return OpenInTab(file);
+  MyApp::NewWindow(file);
+  return true;
+}
+
 void wxMaxima::OpenFilesInTabs(const std::vector<wxString> &files) {
   for (std::size_t i = 0; i < files.size(); ++i) {
     // Only the last file opened, the tab that ends up in front, gets its
@@ -3877,9 +3888,10 @@ void wxMaxima::OnRecentDocument(wxCommandEvent &event) {
 
   wxString file = m_recentDocuments.Get(event.GetId() - EventIDs::menu_recent_document_0);
 
-  // Into a tab of its own unless the worksheet in front is still empty.
+  // Into a tab (or window) of its own unless the worksheet in front is
+  // still empty.
   if (wxFileExists(file))
-    OpenInTab(file);
+    OpenDocument(file);
   else {
     LoggingMessageBox(_("File you tried to open does not exist."),
                       _("File not found"), wxOK);
