@@ -124,6 +124,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>QuestionAnswered</b> 
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWindow</b> (<a class="el" href="classSessionWindow.html">SessionWindow</a> *window)</td></tr>
 <tr class="memdesc:a3a53b87770deddc914037e9b400a0a37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the session which window shows it. Called by the window. <br /></td></tr>
 <tr class="separator:a3a53b87770deddc914037e9b400a0a37"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af222a572b59f4bc2f65fc7cc87309719"><td class="memItemLeft" align="right" valign="top">wxEvtHandler &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#af222a572b59f4bc2f65fc7cc87309719">Events</a> ()</td></tr>
+<tr class="memdesc:af222a572b59f4bc2f65fc7cc87309719"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where this session's server socket and processes send their events.  <br /></td></tr>
+<tr class="separator:af222a572b59f4bc2f65fc7cc87309719"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -206,6 +209,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 
 <p>Destroys the helpers again, in the reverse order they were made in. </p>
 <p>Called from ~wxMaxima, so that they go while the window they refer to is still whole, as they did when they were members of <a class="el" href="classwxMaxima.html">wxMaxima</a>. </p>
+
+</div>
+</div>
+<a id="af222a572b59f4bc2f65fc7cc87309719" name="af222a572b59f4bc2f65fc7cc87309719"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af222a572b59f4bc2f65fc7cc87309719">&#9670;&#160;</a></span>Events()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxEvtHandler &amp; WorksheetSession::Events </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Where this session's server socket and processes send their events. </p>
+<p>The session's own handler, not the window's: a session can move to another window (a tab dragged out, GH #2883) while its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> runs, and a wxProcess can't be told about a new parent. Bound to the process manager by <a class="el" href="classWorksheetSession.html#a199885ffef13c3f59b08afc4e8a496f5" title="Creates the objects that run this session (see &quot;Helpers&quot; below).">CreateHelpers()</a>. <a class="el" href="classA.html">A</a> process that outlives the session must be Detach()ed first, as wxMaxima::StopSessionProcesses() does. </p>
 
 </div>
 </div>

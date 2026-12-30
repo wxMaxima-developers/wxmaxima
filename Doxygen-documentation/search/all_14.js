@@ -396,13 +396,14 @@ var searchData=
   ['tval2_393',['TVal2',['../classQTstyle__Test.html#a0525f798cda415a94fedeceb806d2c49afff89db6859123549579806212d9fd80',1,'QTstyle_Test::TVal2()'],['../classJavadoc__Test.html#ae37fd1cbf1af522674cbd33873b786a6a5954e696a652f442d7255af4e0d35d61',1,'Javadoc_Test::TVal2()']]],
   ['tval3_394',['TVal3',['../classQTstyle__Test.html#a0525f798cda415a94fedeceb806d2c49a8227cd0f0c1285d59ff14376fcd00f85',1,'QTstyle_Test::TVal3()'],['../classJavadoc__Test.html#ae37fd1cbf1af522674cbd33873b786a6ab4a4dc16e1050c9604cf5c46a51e5a8e',1,'Javadoc_Test::TVal3()']]],
   ['two_395',['two',['../structdetail_1_1is__ordered__map_1_1two.html',1,'detail::is_ordered_map']]],
-  ['type_396',['type',['../classbasic__json.html#ac5e52dbb3cb4e9fcabd1b88c37985aef',1,'basic_json::type()'],['../structFormat_1_1WXMCell.html#a220257b9fe180e01af5dba41a85312a0',1,'Format::WXMCell::type()']]],
+  ['type_396',['type',['../structFormat_1_1WXMCell.html#a220257b9fe180e01af5dba41a85312a0',1,'Format::WXMCell']]],
   ['type_397',['Type',['../structwxm_1_1AnimationStep.html#a6fe634ba2be8970f5951b22b0d62bebeaa1fa27779242b4902f7ae3bdd5c6d508',1,'wxm::AnimationStep']]],
-  ['type_5ferror_398',['type_error',['../classdetail_1_1type__error.html',1,'detail']]],
-  ['type_5fname_399',['type_name',['../classbasic__json.html#a15b177614647598e238e15ab1cc889c7',1,'basic_json']]],
-  ['types_2eh_400',['types.h',['../types_8h.html',1,'']]],
-  ['typingms_401',['typingMs',['../structwxm_1_1ScreenshotAnimation.html#abae4457226d1668f9d353da8e4e61a84',1,'wxm::ScreenshotAnimation']]],
-  ['typstmarkup_2ecpp_402',['TypstMarkup.cpp',['../TypstMarkup_8cpp.html',1,'']]],
-  ['typstmarkup_2eh_403',['TypstMarkup.h',['../TypstMarkup_8h.html',1,'']]],
-  ['typstpreamble_404',['TypstPreamble',['../classGroupCell.html#adec9bd88f74304bb455fa3cc276282f2',1,'GroupCell']]]
+  ['type_398',['type',['../classbasic__json.html#ac5e52dbb3cb4e9fcabd1b88c37985aef',1,'basic_json']]],
+  ['type_5ferror_399',['type_error',['../classdetail_1_1type__error.html',1,'detail']]],
+  ['type_5fname_400',['type_name',['../classbasic__json.html#a15b177614647598e238e15ab1cc889c7',1,'basic_json']]],
+  ['types_2eh_401',['types.h',['../types_8h.html',1,'']]],
+  ['typingms_402',['typingMs',['../structwxm_1_1ScreenshotAnimation.html#abae4457226d1668f9d353da8e4e61a84',1,'wxm::ScreenshotAnimation']]],
+  ['typstmarkup_2ecpp_403',['TypstMarkup.cpp',['../TypstMarkup_8cpp.html',1,'']]],
+  ['typstmarkup_2eh_404',['TypstMarkup.h',['../TypstMarkup_8h.html',1,'']]],
+  ['typstpreamble_405',['TypstPreamble',['../classGroupCell.html#adec9bd88f74304bb455fa3cc276282f2',1,'GroupCell']]]
 ];

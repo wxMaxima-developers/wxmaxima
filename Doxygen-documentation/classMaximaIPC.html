@@ -87,6 +87,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa26988a7c169899382883699bc97867c"><td class="memItemLeft" align="right" valign="top"><a id="aa26988a7c169899382883699bc97867c" name="aa26988a7c169899382883699bc97867c"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MaximaIPC</b> (<a class="el" href="classwxMaxima.html">wxMaxima</a> *wxm)</td></tr>
 <tr class="separator:aa26988a7c169899382883699bc97867c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a181a9969eb27a1463ac9b2a09e05cdb5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaximaIPC.html#a181a9969eb27a1463ac9b2a09e05cdb5">SetWindow</a> (<a class="el" href="classwxMaxima.html">wxMaxima</a> *wxm)</td></tr>
+<tr class="memdesc:a181a9969eb27a1463ac9b2a09e05cdb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The window the session now belongs to, after a tab was moved out.  <br /></td></tr>
+<tr class="separator:a181a9969eb27a1463ac9b2a09e05cdb5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a706131c15fcd2f12e6c530d498054d9e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMaximaIPC.html#a706131c15fcd2f12e6c530d498054d9e">ReadInputData</a> (const wxString &amp;data)</td></tr>
 <tr class="memdesc:a706131c15fcd2f12e6c530d498054d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the interprocess communications tag, used in test scripts, etc.  <br /></td></tr>
 <tr class="separator:a706131c15fcd2f12e6c530d498054d9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -146,6 +149,27 @@ static bool&#160;</td><td class="memItemRight" valign="bottom"><b>GetEnableIPC</
 
 <p>Reads the interprocess communications tag, used in test scripts, etc. </p>
 <p>Since it may be unsafe, it must be enabled via command line. </p>
+
+</div>
+</div>
+<a id="a181a9969eb27a1463ac9b2a09e05cdb5" name="a181a9969eb27a1463ac9b2a09e05cdb5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a181a9969eb27a1463ac9b2a09e05cdb5">&#9670;&#160;</a></span>SetWindow()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MaximaIPC::SetWindow </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classwxMaxima.html">wxMaxima</a> *&#160;</td>
+          <td class="paramname"><em>wxm</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The window the session now belongs to, after a tab was moved out. </p>
+<p>The "Worksheet" target moves with the session and stays as it is; events still queued for the old window go to the new one. </p>
 
 </div>
 </div>

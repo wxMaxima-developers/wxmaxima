@@ -69,7 +69,7 @@ var searchData=
   ['maximatofricas_66',['MaximaToFriCAS',['../MaximaToFriCAS_8cpp.html#af5589f37f15002ae5df4431c9e8cf101',1,'wxm']]],
   ['maximatokenizer_67',['MaximaTokenizer',['../classMaximaTokenizer.html#a86f0055757187f8b7533adde1d4a32d0',1,'MaximaTokenizer::MaximaTokenizer(const wxString &amp;commands, const Configuration *const configuration)'],['../classMaximaTokenizer.html#aece7dce3250f6c4b86dd977577f74bb5',1,'MaximaTokenizer::MaximaTokenizer(const wxString &amp;commands, const Configuration *const configuration, const TokenList &amp;initialTokens)']]],
   ['maximauserlocation_68',['MaximaUserLocation',['../classConfiguration.html#a52c3103a8a856b7ef2263c50e4ce6711',1,'Configuration::MaximaUserLocation() const'],['../classConfiguration.html#ab243f8140f4f378ddd57caa0dbb2b9b0',1,'Configuration::MaximaUserLocation(wxString maxima)']]],
-  ['maximavariablechanged_69',['MaximaVariableChanged',['../classSessionWindow.html#aa862933ad39e36c2f9ad1493361e5340',1,'SessionWindow::MaximaVariableChanged()'],['../classwxMaximaFrame.html#a7ce43dc8acf3a1f9dbee6c8ad9610656',1,'wxMaximaFrame::MaximaVariableChanged()'],['../classSessionWindowProxy.html#aaf3c20bfcb9c2189f5d3f62d80e0dbcc',1,'SessionWindowProxy::MaximaVariableChanged()']]],
+  ['maximavariablechanged_69',['MaximaVariableChanged',['../classSessionWindowProxy.html#aaf3c20bfcb9c2189f5d3f62d80e0dbcc',1,'SessionWindowProxy::MaximaVariableChanged()'],['../classwxMaximaFrame.html#a7ce43dc8acf3a1f9dbee6c8ad9610656',1,'wxMaximaFrame::MaximaVariableChanged()'],['../classSessionWindow.html#aa862933ad39e36c2f9ad1493361e5340',1,'SessionWindow::MaximaVariableChanged()']]],
   ['maximavarnametolisp_70',['MaximaVarnameToLisp',['../classMaxima.html#abb244a284d209f98cffd6b31b5f99c70',1,'Maxima']]],
   ['mayrungnuplot_71',['MayRunGnuplot',['../classMaximaProcessManager.html#acb5102543154b8b4f7856f801d805e2d',1,'MaximaProcessManager']]],
   ['mcpserverenabled_72',['McpServerEnabled',['../classConfiguration.html#a480cc8fedf36e05a56b6321d2576e001',1,'Configuration']]],
@@ -99,8 +99,9 @@ var searchData=
   ['mouseselectionstartedhere_96',['MouseSelectionStartedHere',['../classEditorCell.html#aeb91a26e7fbfb314b31bfd8625139abe',1,'EditorCell']]],
   ['moveentry_97',['MoveEntry',['../classToolBarSectionsPanel.html#ac503042572c743c499e5dea821988279',1,'ToolBarSectionsPanel']]],
   ['movehcarettodroppoint_98',['MoveHCaretToDropPoint',['../classWorksheet.html#a4a0780f4a97ec6bdcbe30fd9a9fa1342',1,'Worksheet']]],
-  ['moveto_99',['MoveTo',['../classwxPdfShape.html#aeda6e1e15390a2d2b3a4a530e74c7f07',1,'wxPdfShape::MoveTo()'],['../classwxPdfDocument.html#a352411e253a98683ce7c43eea0eb1a9d',1,'wxPdfDocument::MoveTo()']]],
-  ['msgids_100',['msgids',['../namespacecheck__pot__not__truncated.html#a7ca37e679f2775017697ba88812964af',1,'check_pot_not_truncated']]],
-  ['mul_101',['mul',['../structdetail_1_1dtoa__impl_1_1diyfp.html#a046c61f2c13411677eedfb5b9b7a8226',1,'detail::dtoa_impl::diyfp']]],
-  ['multicell_102',['MultiCell',['../classwxPdfDocument.html#af5d7be7e00c323e6319806354f3955d3',1,'wxPdfDocument']]]
+  ['movetabtonewwindow_99',['MoveTabToNewWindow',['../classwxMaxima.html#a14d3de042ded9a867d95b73e1ae19a07',1,'wxMaxima']]],
+  ['moveto_100',['MoveTo',['../classwxPdfShape.html#aeda6e1e15390a2d2b3a4a530e74c7f07',1,'wxPdfShape::MoveTo()'],['../classwxPdfDocument.html#a352411e253a98683ce7c43eea0eb1a9d',1,'wxPdfDocument::MoveTo()']]],
+  ['msgids_101',['msgids',['../namespacecheck__pot__not__truncated.html#a7ca37e679f2775017697ba88812964af',1,'check_pot_not_truncated']]],
+  ['mul_102',['mul',['../structdetail_1_1dtoa__impl_1_1diyfp.html#a046c61f2c13411677eedfb5b9b7a8226',1,'detail::dtoa_impl::diyfp']]],
+  ['multicell_103',['MultiCell',['../classwxPdfDocument.html#af5d7be7e00c323e6319806354f3955d3',1,'wxPdfDocument']]]
 ];
