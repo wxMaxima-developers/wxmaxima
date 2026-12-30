@@ -336,6 +336,11 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   environment is rewritten by every tab's start.
   Worksheets used to send their events to `GetParent()`, the frame; they
   now use `wxGetTopLevelParent()`, as their parent is the notebook.
+  A tab is only ever closed by `wxMaxima::CloseTab()`, which asks whether
+  to save, stops the session's processes and only then removes the page.
+  The notebook's close button and middle click would delete the worksheet
+  under the session still using it (they did, until 2026-12-30), so
+  `wxm::RouteTabCloseRequests()` vetoes them and calls `CloseTab()`.
 - `History` collects the commands typed into the window. With tabs it could
   stay shared or follow the worksheet.
 - The status-bar copies of the queue length (`m_EvaluationQueueLength`, ...)

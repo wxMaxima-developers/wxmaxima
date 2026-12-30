@@ -21,6 +21,8 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+  A tab's close button and a middle click on a tab close it the way
+  File > Close does, asking whether to save it first.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,

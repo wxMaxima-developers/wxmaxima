@@ -283,6 +283,15 @@ target_link_libraries(test_TabStatusMarker PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME TabStatusMarker
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TabStatusMarker>")
 
+# A tab's close button and a middle click on a tab ask wxMaxima to close the
+# tab instead of letting wxAuiNotebook delete the worksheet (GH #2883)
+add_executable(test_TabCloseRequest
+    test_TabCloseRequest.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_TabCloseRequest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(test_TabCloseRequest PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME TabCloseRequest
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TabCloseRequest>")
+
 # The CPU time of the Maxima process, from the text in /proc/<pid>/stat
 add_executable(test_ProcStat
     test_ProcStat.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
