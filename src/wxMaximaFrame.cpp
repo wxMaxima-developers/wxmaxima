@@ -989,10 +989,17 @@ wxMaximaFrame::SessionTab wxMaximaFrame::ReleaseSession(WorksheetSession &sessio
   return released;
 }
 
-WorksheetSession &wxMaximaFrame::AdoptSession(std::unique_ptr<WorksheetSession> session) {
-  m_tabs.push_back({nullptr, std::move(session)});
+WorksheetSession &wxMaximaFrame::AdoptSession(SessionTab released) {
+  m_tabs.push_back({nullptr, std::move(released.session)});
   SessionTab &tab = m_tabs.back();
-  tab.window = std::make_unique<SessionWindowProxy>(*this, *tab.session);
+  auto proxy = std::make_unique<SessionWindowProxy>(*this, *tab.session);
+  // What the old window showed of the tab is what this one has to show now.
+  // The old proxy dies at the end of this function, once the session uses
+  // the new one.
+  if (const auto *previous = dynamic_cast<const SessionWindowProxy *>(released.window.get()))
+    proxy->TakeOver(*previous);
+  SessionWindowProxy &newProxy = *proxy;
+  tab.window = std::move(proxy);
   tab.session->SetWindow(tab.window.get());
   if (Worksheet *worksheet = tab.session->GetWorksheet()) {
     worksheet->Reparent(m_notebook);
@@ -1004,6 +1011,8 @@ WorksheetSession &wxMaximaFrame::AdoptSession(std::unique_ptr<WorksheetSession> 
     m_notebook->AddPage(worksheet, _("untitled"));
     worksheet->Show();
   }
+  // A tab whose Maxima is busy says so in this window's tab bar, too.
+  newProxy.MarkTab();
   UpdateTabBarVisibility();
   return *tab.session;
 }
@@ -1093,9 +1102,8 @@ void wxMaximaFrame::OnNotebookPageChanged(wxAuiNotebookEvent &event) {
 }
 
 void wxMaximaFrame::FrontSessionChanged() {
-  for (auto &tab : m_tabs)
-    if (tab.session.get() == m_frontSession)
-      static_cast<SessionWindowProxy *>(tab.window.get())->ShowInFront();
+  if (SessionWindowProxy *proxy = m_frontSession ? ProxyOf(*m_frontSession) : nullptr)
+    proxy->ShowInFront();
 }
 
 void wxMaximaFrame::UpdateTabBarVisibility() {
@@ -2795,7 +2803,8 @@ void wxMaximaFrame::OnMenuStatusText(wxMenuEvent &event)
   // wxMenu::GetHelpString() trips when a highlighted id is not an item of the
   // menu; see MenuHelpString.h. It is a free function so it can be unit-tested
   // (test/unit_tests/test_MenuHelpString.cpp) without a whole frame.
-  StatusText(MenuHelpString(event.GetMenu(), event.GetId()), false);
+  // Only a remark about the menu, so no tab remembers it as its status.
+  ShowStatusText(MenuHelpString(event.GetMenu(), event.GetId()), false);
 }
 void wxMaximaFrame::ShowWizardPane(const wxString &title) {
   wxAuiPaneInfo &pane = m_manager.GetPane(m_sidebarNames[EventIDs::menu_pane_wizard]);
@@ -2964,7 +2973,24 @@ void wxMaximaFrame::AuiManagerUpdate() {
   }
 }
 
-void  wxMaximaFrame::StatusText(const wxString &text, bool saveInLog)
+void wxMaximaFrame::StatusText(const wxString &text, bool saveInLog)
+{
+  // "Maxima is ready for input." and the like are the window's own texts
+  // about the tab: until 2026-12-30 only what a session said through its
+  // proxy was remembered, so a tab coming back to the front showed a stale
+  // "Server started" instead.
+  if (m_session)
+    if (SessionWindowProxy *proxy = ProxyOf(*m_session))
+      proxy->RememberStatusText(text);
+  if (m_session != m_frontSession) {
+    if (saveInLog)
+      wxLogMessage("%s", text);
+    return;
+  }
+  ShowStatusText(text, saveInLog);
+}
+
+void wxMaximaFrame::ShowStatusText(const wxString &text, bool saveInLog)
 {
   m_newStatusText = true;
   m_leftStatusText = text;
@@ -2975,6 +3001,13 @@ void  wxMaximaFrame::StatusText(const wxString &text, bool saveInLog)
         m_statusTextHistory.at(i) = m_statusTextHistory.at(i-1);
       m_statusTextHistory[0] = text;
     }
+}
+
+SessionWindowProxy *wxMaximaFrame::ProxyOf(const WorksheetSession &session) {
+  for (auto &tab : m_tabs)
+    if (tab.session.get() == &session)
+      return static_cast<SessionWindowProxy *>(tab.window.get());
+  return nullptr;
 }
 
 void wxMaximaFrame::TogglePaneVisibility(int id)

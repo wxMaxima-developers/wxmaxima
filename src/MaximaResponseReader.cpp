@@ -331,14 +331,15 @@ void MaximaResponseReader::ReadFirstPrompt(const wxString &data) {
 
   m_session.m_firstPromptBuffer.Clear();
 
-  if (m_session.m_evalOnStartup)
-    // A batch run is waiting for exactly this prompt before it hands Maxima
-    // the document: wxMaxima::OnIdle() declined to do so while m_first was
-    // still set. That code only runs while the queue-length display flag is
-    // set, and the flag is not re-armed by anything else as long as the
-    // queue length stays unchanged -- so re-arm it here, or the document
-    // never gets started at all.
-    m_session.Window().RequestEvaluationQueueLengthDisplay();
+  // wxMaxima::OnIdle() shows "Maxima is ready for input." (and hands a batch
+  // run's document to Maxima) only while the queue-length display flag is
+  // set, and nothing else re-arms that flag as long as the queue length
+  // stays unchanged. So re-arm it here: else a batch run's document never
+  // gets started at all, and the status bar kept saying "Server started"
+  // after Maxima > Restart Maxima, or in every tab but a window's first --
+  // only the very first prompt of a window changed the queue length the
+  // window had stored (from 0 commands left in the cell to -1).
+  m_session.Window().RequestEvaluationQueueLengthDisplay();
 
   if (m_session.GetWorksheet() && (m_session.GetWorksheet()->GetEvaluationQueue().Empty())) {
     // Inform the user that the evaluation queue is empty.
