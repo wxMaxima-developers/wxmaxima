@@ -173,6 +173,15 @@ public:
   void OnGnuplotPopoutCheckClose(wxProcessEvent &event);
 
 private:
+  /*! The part of KillMaxima() that needs Maxima's process id
+
+    Kills the process with its children, waits a moment for it to end and
+    removes the temporary files named after its id. Only to be called while
+    the session's m_pid is positive: kill() doesn't read 0 or -1 as one
+    process, but as wxMaxima's own process group and as every process.
+  */
+  void StopMaximaProcess();
+
   //! The state of the worksheet the frame shows (GH #2883, see WorksheetSession)
   WorksheetSession &m_session;
   /*! Reentrancy tripwire for MaximaEvent().
