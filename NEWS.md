@@ -21,6 +21,12 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+- Stopping Maxima no longer freezes wxMaxima for two seconds. That
+  happened on Linux and macOS every time Maxima was restarted or a window
+  was closed, at the end of every `--batch` run, and when opening a file in
+  another folder made a new Maxima necessary. Closing a worksheet whose
+  Maxima wasn't running (any more) made wxMaxima, if run as root, send a
+  kill signal to process 1, too.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
