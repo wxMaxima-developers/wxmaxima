@@ -101,10 +101,17 @@ public:
   const wxString &Messages() const { return m_messages; }
 
 protected:
-  void DoLogTextAtLevel(wxLogLevel level, const wxString &msg) override {
+  /* The message as it was logged. DoLogTextAtLevel() would get it formatted
+     for a log file, with a time stamp and "Warning: " in front, which is what
+     the "Cannot render" placeholder used to show ("Error: Cannot render x.png:
+     11:16:46: Warning: Unknown image data format."). */
+  void DoLogRecord(wxLogLevel level, const wxString &msg,
+                   const wxLogRecordInfo &WXUNUSED(info)) override {
     if ((level == wxLOG_Debug) || (level == wxLOG_Trace))
       return;
-    m_messages << msg << wxS("\n");
+    if (!m_messages.IsEmpty())
+      m_messages << wxS("\n");
+    m_messages << msg;
   }
 
 private:
