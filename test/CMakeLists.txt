@@ -1215,6 +1215,23 @@ if(MAXIMA)
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check_maxima_spawn_count.cmake)
 endif()
 
+# A --batch run over several files evaluates at most --jobs of them at a time
+# (wxm::BatchQueue): they used to be started all at once, each with a Maxima
+# of its own. Seen through a wrapper in front of Maxima, as above, which
+# notes how many files were done when each Maxima started.
+if(MAXIMA)
+    add_test(
+        NAME batch_runs_jobs_at_a_time
+        COMMAND ${CMAKE_COMMAND}
+                -DWXMAXIMA=$<TARGET_FILE:wxmaxima>
+                -DMAXIMA=${MAXIMA}
+                -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR}
+                -DSHEETS=4
+                -DJOBS=2
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_batch_jobs.cmake)
+    set_tests_properties(batch_runs_jobs_at_a_time PROPERTIES TIMEOUT 300)
+endif()
+
 # Opens a worksheet whose watched variables, cell uuid and folder name contain
 # code, and fails if any of it is run.
 if(MAXIMA)

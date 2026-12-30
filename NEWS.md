@@ -103,6 +103,12 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- A `--batch` run over several files no longer starts them all at once: each
+  file gets a window and a Maxima of its own, and a run over a directory of
+  worksheets started a Maxima for every one of them, which then fought for
+  the processor and the memory. Now as many files are evaluated at a time as
+  the computer has processor cores, and the next one starts when one of them
+  is done. The new option `--jobs=<n>` sets how many.
 - The PDF export's wxPdfDocument computed the checksum of every font it
   embeds with a signed integer overflow, which C++ leaves undefined (the
   sanitizer build reported it); it sums unsigned now.

@@ -126,6 +126,11 @@ struct Settings {
   std::optional<wxString> maxima;
   //! --screenshot: the PNG file to write, made absolute
   std::optional<wxString> screenshot;
+  /*! --jobs: how many files of a --batch run may be evaluated at a time
+
+    0 if its value isn't a whole number above 0, which main.cpp reports.
+  */
+  std::optional<long> jobs;
   //! Every --export file, in the order given, made absolute
   std::vector<wxString> exports;
   //! What --lisp, --extra-args and --use-version add to Maxima's command line

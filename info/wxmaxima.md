@@ -1553,6 +1553,7 @@ Usually you can start programs with a graphical user interface just by clicking 
 - `--pipe`:                        Pipe messages from Maxima to stderr.
 - `--debug`: Enable costly debug checks.
 - `--exit-on-error`:               Close the program with exit status 90 on any maxima error.
+- `--jobs=<n>`: With `--batch` and several files: evaluate at most `<n>` of them at a time. Each file gets a window and a _Maxima_ process of its own, and the next file starts when one of them is done. By default as many files are evaluated at a time as the computer has processor cores.
 - `--language=<lang>`: Use this language for the user interface instead of the one configured in the settings, for example `de`, `pt_BR` or `zh_CN`. The setting is not saved. Useful for checking a translation, or for making screenshots for a translated manual.
 - `-f` or `--ini=<str>`: Use the init file that was given as an argument to this command-line switch
 - `-u`, `--use-version=<str>`:     Use maxima version `<str>`.

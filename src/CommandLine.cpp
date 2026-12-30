@@ -247,6 +247,11 @@ Settings Interpret(const wxCmdLineParser &parser) {
     settings.screenshot = screenshotFile.GetFullPath();
   }
 
+  if (parser.Found(wxS("jobs"), &value)) {
+    long jobs = 0;
+    settings.jobs = (value.ToLong(&jobs) && (jobs > 0)) ? jobs : 0;
+  }
+
   if (parser.Found(wxS("output"), &value)) {
     wxFileName outputFile(value);
     outputFile.MakeAbsolute();

@@ -48,6 +48,7 @@
 #include "MaximaInterruptChannel.h"
 #include "Dirstructure.h"
 #include "FileOpenKind.h"
+#include "BatchQueue.h"
 #include <functional>
 #include <wx/socket.h>
 #include <wx/config.h>
@@ -157,6 +158,12 @@ public:
 
   //! Do we want to exit the program after evaluation?
   void ExitAfterEval(bool exitaftereval) override;
+  /*! This window evaluates one of the files of a --batch run (wxm::BatchQueue)
+
+    Until its job ends -- the window closes, or an error turns it into one
+    that waits for the user -- the next file of the run waits.
+  */
+  void HoldBatchSlot() { m_holdsBatchSlot = true; }
   /*! Is this an interactive session (as opposed to a batch run that will exit)?
 
     Returns false while we are batch-processing a file and will exit afterwards,
@@ -291,6 +298,14 @@ private:
   static std::vector<wxString> m_exportFiles;
   //! True once this window has written its --export files
   bool m_exportsDone = false;
+  //! Does this window evaluate one of the files of a --batch run? See HoldBatchSlot().
+  bool m_holdsBatchSlot = false;
+  /*! This window is done with its file of the --batch run, if it has one
+
+    Lets the run's next file start (MyApp::BatchJobEnded()); does nothing the
+    second time.
+  */
+  void EndBatchJob(bool startNext);
   //! Writes every --export file; false if any of them failed
   bool RunCommandLineExports();
   //! Where --screenshot saves its picture; empty if none was asked for
@@ -908,14 +923,30 @@ public:
     \param exitAfterEval Do we want to close the window after the file has been evaluated?
     \param wxmData A .wxm file containing the initial worksheet contents
     \param wxmLen  The length of wxmData
+    \return The new window
   */
-  static void NewWindow(const wxString &file = {}, bool evalOnStartup = false, bool exitAfterEval = false, unsigned char *wxmData = nullptr, std::size_t wxmLen = 0);
+  static wxMaxima *NewWindow(const wxString &file = {}, bool evalOnStartup = false, bool exitAfterEval = false, unsigned char *wxmData = nullptr, std::size_t wxmLen = 0);
   /*! Creates a window with a tab for each of these files, the last in front
 
     Only the last file's Maxima starts right away; see
     wxMaxima::OpenFilesInTabs().
   */
   static void NewWindowWithTabs(const std::vector<wxString> &files);
+
+  /*! Opens a window for each file of the --batch run that may start now
+
+    A batch run's files are evaluated a few at a time (wxm::BatchQueue): when
+    a window is done with its file, it calls BatchJobEnded(), which starts
+    the next one. Does nothing outside of a batch run.
+  */
+  static void StartQueuedBatchFiles();
+  /*! A window of the --batch run is done with its file
+
+    \param startNext Start the next file right away. Not from a window's
+    destructor: the next file's window has to exist before the last running
+    one is deleted, or the program ends with files still waiting.
+  */
+  static void BatchJobEnded(bool startNext);
 
   void OnFileMenu(wxCommandEvent &ev);
 
@@ -992,6 +1023,14 @@ public:
   Dirstructure m_dirstruct;
   static bool m_allWindowsInOneProcess;
   std::unique_ptr<Configuration> m_configuration;
+
+private:
+  /*! The files of a --batch run and which of them run now
+
+    nullptr outside of a batch run. Defined in wxMaxima.cpp, like
+    m_logWindow, as the unit tests link that without main.cpp.
+  */
+  static std::unique_ptr<wxm::BatchQueue> m_batchQueue;
 };
 
 /*! What a worksheet takes when something is dropped on it

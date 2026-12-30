@@ -264,6 +264,7 @@ set(SOURCE_FILES
     MenuHelpString.cpp
     FloatingPaneHeight.cpp
     LastWindowExit.cpp
+    BatchQueue.cpp
     wxMathml.cpp
     wxMaxima.cpp
     wxMaximaFrame.cpp

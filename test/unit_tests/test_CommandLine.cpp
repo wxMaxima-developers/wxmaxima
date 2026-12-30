@@ -110,6 +110,32 @@ SCENARIO("Options become settings") {
   CHECK(parsed.settings.filesToOpen[1] == Absolute(wxS("b.mac")));
 }
 
+SCENARIO("--jobs takes a whole number above 0") {
+  GIVEN("A number") {
+    Parsed parsed({wxS("wxmaxima"), wxS("--batch"), wxS("--jobs=3"),
+                   wxS("a.wxm"), wxS("b.wxm")});
+    REQUIRE(parsed.result == 0);
+    REQUIRE(parsed.settings.jobs);
+    CHECK(*parsed.settings.jobs == 3);
+    CHECK(parsed.settings.filesToOpen.size() == 2);
+  }
+  GIVEN("No --jobs") {
+    Parsed parsed({wxS("wxmaxima"), wxS("--batch"), wxS("a.wxm")});
+    CHECK_FALSE(parsed.settings.jobs);
+  }
+  GIVEN("Something else") {
+    // 0, which main.cpp reports as an error
+    const std::vector<wxString> notCounts{wxS("0"), wxS("-2"), wxS("two"),
+                                          wxS("2x")};
+    for (const auto &bad : notCounts) {
+      INFO(bad);
+      Parsed parsed({wxS("wxmaxima"), wxS("--jobs"), bad, wxS("a.wxm")});
+      REQUIRE(parsed.settings.jobs);
+      CHECK(*parsed.settings.jobs == 0);
+    }
+  }
+}
+
 SCENARIO("--export can be given more than once") {
   Parsed parsed({wxS("wxmaxima"), wxS("--batch"), wxS("--export=a.tex"),
                  wxS("--export"), wxS("b.html"), wxS("sheet.wxm")});
