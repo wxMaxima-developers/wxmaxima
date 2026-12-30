@@ -554,6 +554,17 @@ SCENARIO("A document's page settings survive being saved in a .wxmx") {
       CHECK(loaded->layoutDpi == 72);
     }
   }
+  GIVEN("Paper numbers and orientations no wxWidgets paper has") {
+    THEN("They become no paper, which Sanitize() makes A4, and portrait") {
+      // Not cast to the enum: it can't hold these numbers.
+      CHECK(wxm::PageSettings::PaperFromNumber(99999) == wxPAPER_NONE);
+      CHECK(wxm::PageSettings::PaperFromNumber(-1) == wxPAPER_NONE);
+      CHECK(wxm::PageSettings::PaperFromNumber(wxPAPER_A5) == wxPAPER_A5);
+      CHECK(wxm::PageSettings::PaperFromNumber(wxPAPER_A1) == wxPAPER_A1);
+      CHECK(wxm::PageSettings::OrientationFromNumber(wxLANDSCAPE) == wxLANDSCAPE);
+      CHECK(wxm::PageSettings::OrientationFromNumber(7) == wxPORTRAIT);
+    }
+  }
   GIVEN("A document saved before the layout resolution was a page setting") {
     const auto doc = root(wxS(" page_paper=\"9\""));
     THEN("Its text is measured for 600 dpi") {
