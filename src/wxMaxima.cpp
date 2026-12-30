@@ -107,6 +107,7 @@
 #include "LastWindowExit.h"
 #include "ProcStat.h"
 #include "SvgBitmap.h"
+#include "TabCloseRequest.h"
 #include <wx/app.h>
 #include <wx/apptrait.h>
 #include <wx/stdpaths.h>
@@ -962,6 +963,15 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_squareMatrixParens);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_noMatrixParens);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_fullscreen);
+  // A tab's close button and a middle click on a tab close it the way
+  // File > Close does: asking whether to save it, and ending its Maxima.
+  wxm::RouteTabCloseRequests(*m_notebook, [this](wxWindow &page) {
+    for (auto *session : Sessions())
+      if (session->GetWorksheet() == &page) {
+        CloseTab(*session);
+        return;
+      }
+  });
   Bind(wxEVT_MENU, [this](wxCommandEvent &) {SelectNeighbourTab(1);},
        EventIDs::menu_next_tab);
   Bind(wxEVT_MENU, [this](wxCommandEvent &) {SelectNeighbourTab(-1);},
