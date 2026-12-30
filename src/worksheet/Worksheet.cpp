@@ -6009,6 +6009,10 @@ bool Worksheet::TreeUndo(UndoActions *sourcelist,
   if (sourcelist->empty())
     return false;
 
+  // Cells Maxima is evaluating can't be deleted.
+  if (!m_document.CanApplyTreeAction(*sourcelist))
+    return false;
+
   const TreeUndoAction &action = sourcelist->front();
 
   if (action.m_start) {
@@ -6028,6 +6032,11 @@ bool Worksheet::TreeUndo(UndoActions *sourcelist,
   bool changedSomething = false;
   do {
     const TreeUndoAction &actn = sourcelist->front();
+    // CanApplyTreeAction() has checked the steps that belong together. The one
+    // that follows a step that changed nothing may delete cells that can't be:
+    // it stays for later.
+    if (actn.m_newCellsEnd && !CanDeleteRegion(actn.m_start, actn.m_newCellsEnd))
+      break;
     if (actn.m_newCellsEnd)
       changedSomething |= TreeUndoCellAddition(sourcelist, undoForThisOperation);
     else if (actn.m_fold)

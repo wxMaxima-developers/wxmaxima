@@ -172,6 +172,26 @@ SCENARIO("An undo action that does nothing doesn't cost another one") {
   }
 }
 
+SCENARIO("A step after one that does nothing waits if it can't be undone") {
+  // After a step that changes nothing the next one is undone, too. If that
+  // deletes the cell Maxima works on, it can't be undone now, and was lost.
+  BuildTree({wxS("a:1$"), wxS("b:2$"), wxS("c:3$")});
+  UndoActions undo, redo;
+  // Oldest first: the last cell added, and a change that does nothing
+  undo.emplace_front(NthCell(2), NthCell(2));
+  undo.emplace_front(NthCell(1), wxS("b:2$"));
+  g_ws->SetWorkingGroup(NthCell(2));
+  g_ws->TreeUndo(&undo, &redo);
+  CHECK(CellCount() == 3);
+  THEN("the cell's addition is undone once Maxima is done with it") {
+    REQUIRE(undo.size() == 1);
+    g_ws->SetWorkingGroup(nullptr);
+    REQUIRE(g_ws->TreeUndo(&undo, &redo));
+    CHECK(CellCount() == 2);
+  }
+  g_ws->SetWorkingGroup(nullptr);
+}
+
 SCENARIO("A change to the worksheet ends what can be redone") {
   BuildTree({wxS("a:1$"), wxS("b:2$")});
   GroupCell *b = NthCell(1);
@@ -213,6 +233,33 @@ SCENARIO("Merging cells is one step that can be undone and redone") {
   CHECK(CellTexts() == before);
   REQUIRE(g_ws->TreeRedo());
   CHECK(CellTexts() == merged);
+}
+
+SCENARIO("A merge isn't redone while Maxima works on a cell it removes") {
+  // Redoing a merge changes the first cell's text and then deletes the other
+  // cells. Only the text change was checked, so the first cell got the merged
+  // text and the cell Maxima worked on stayed below it.
+  const std::vector<wxString> before = {wxS("a:1$"), wxS("b:2$"), wxS("c:3$")};
+  BuildTree(before);
+  g_ws->SetSelection(NthCell(0), NthCell(1));
+  g_ws->MergeCells();
+  g_ws->SetActiveCell(nullptr);
+  REQUIRE(g_ws->TreeUndo());
+  REQUIRE(CellTexts() == before);
+  g_ws->SetWorkingGroup(NthCell(1));
+  THEN("Redo isn't offered, and does nothing") {
+    CHECK(!g_ws->CanTreeRedo());
+    CHECK(!g_ws->TreeRedo());
+    g_ws->Redo();
+    CHECK(CellTexts() == before);
+  }
+  g_ws->SetWorkingGroup(nullptr);
+  THEN("it is redone once Maxima is done with the cell") {
+    REQUIRE(g_ws->CanTreeRedo());
+    REQUIRE(g_ws->TreeRedo());
+    CHECK(CellTexts() ==
+          std::vector<wxString>{wxS("a:1$\nb:2$"), wxS("c:3$")});
+  }
 }
 
 SCENARIO("Merging leaves alone what it can't merge") {

@@ -142,6 +142,9 @@
   end of the last one.
 - Cutting cells that included the one Maxima was evaluating only copied them:
   that cell can't be deleted. Cut is now greyed out for such a selection.
+- Redoing a merge of cells while Maxima evaluated one of them put their text
+  into the first cell and left the cell, too, so its text was there twice.
+  Undo and Redo now wait until Maxima is done with every cell they'd delete.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.
