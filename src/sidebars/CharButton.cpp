@@ -119,12 +119,12 @@ void CharButton::ActivateButton() {
 }
 
 CharButton *CharButton::FromEventObject(wxObject *object) {
-  wxWindow *window = wxDynamicCast(object, wxWindow);
+  auto *window = dynamic_cast<wxWindow *>(object);
   while (window) {
     if (CharButton *button = dynamic_cast<CharButton *>(window))
       return button;
     // Only the button's own text counts, not whatever panel it sits on.
-    if (!wxDynamicCast(window, wxStaticText))
+    if (!dynamic_cast<wxStaticText *>(window))
       return nullptr;
     window = window->GetParent();
   }
