@@ -2423,17 +2423,22 @@ Cell::Range GroupCell::GetCellsInOutput() const {
   if (IsHidden())
     return {};
 
+  // What follows the last label: the result of the last statement, which
+  // Maxima's % names. A label would make the text no valid Maxima input, and
+  // output without one, as disp() and print() make it, is all there is.
   Range r = {};
-
+  bool startsHere = true;
   for (Cell &tmp : OnDrawList(m_output.get())) {
-    r.first = &tmp;
-    if (tmp.GetTextStyle() == TS_LABEL || tmp.GetTextStyle() == TS_USERLABEL)
-      break;
-  }
-
-  for (Cell &tmp : OnDrawList(r.first))
+    if (tmp.GetTextStyle() == TS_LABEL || tmp.GetTextStyle() == TS_USERLABEL) {
+      r = {};
+      startsHere = true;
+      continue;
+    }
+    if (startsHere)
+      r.first = &tmp;
+    startsHere = false;
     r.last = &tmp;
-
+  }
   return r;
 }
 

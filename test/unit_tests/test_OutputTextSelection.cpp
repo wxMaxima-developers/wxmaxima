@@ -104,6 +104,40 @@ static const wxString splitError =
       "<t type=\"error\" continuation=\"true\">by </t>"
       "<t type=\"error\" continuation=\"true\">zero</t>");
 
+SCENARIO("Copy Previous Output copies the whole output, labelled or not") {
+  WHEN("the output has a label") {
+    GroupCell *group = ShowOutput(wxS("<lbl>(%o1) </lbl><v>a</v><v>+</v><v>b</v>"));
+    g_ws->SetHCaret(group);
+    THEN("it is the output, without the label") {
+      CHECK(g_ws->GetOutputAboveCaret() == wxS("a+b"));
+    }
+  }
+  WHEN("the output has none, as disp() prints it") {
+    GroupCell *group = ShowOutput(wxS("<v>a</v><v>+</v><v>b</v>"));
+    g_ws->SetHCaret(group);
+    THEN("it is the whole output") {
+      CHECK(g_ws->GetOutputAboveCaret() == wxS("a+b"));
+    }
+  }
+  WHEN("the cell has two results") {
+    GroupCell *group = ShowOutput(wxS("<lbl>(%o1) </lbl><v>a</v>"
+                                      "<lbl>(%o2) </lbl><v>c</v><v>-</v><v>d</v>"));
+    g_ws->SetHCaret(group);
+    THEN("it is the last one, which % names") {
+      CHECK(g_ws->GetOutputAboveCaret() == wxS("c-d"));
+    }
+  }
+  WHEN("the last statement printed something before its result") {
+    GroupCell *group = ShowOutput(wxS("<v>printed</v>"
+                                      "<lbl>(%o2) </lbl><v>e</v>"));
+    g_ws->SetHCaret(group);
+    THEN("it is the result") {
+      CHECK(g_ws->GetOutputAboveCaret() == wxS("e"));
+    }
+  }
+  g_ws->DestroyTree();
+}
+
 SCENARIO("Positions between characters of a text cell") {
   GroupCell *group = ShowOutput(wxS("<t type=\"error\">expression</t>"));
   TextCell *text = TextOf(OutputCell(group, 0));

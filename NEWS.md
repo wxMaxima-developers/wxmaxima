@@ -75,6 +75,10 @@
   wxMaxima had saved with them.
 - "Jump to UUID", opening file.wxmx#UUID and searching for a UUID didn't find
   a cell in a folded section. Now they find it and unfold the section.
+- "Copy Previous Output" (Ctrl+U) put the output's label, (%o1), into the new
+  cell, which then didn't evaluate, and of output without a label, as disp()
+  prints it, only the last part. Now it copies the result of the cell's last
+  statement, which % names, or all of an output without a label.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.
