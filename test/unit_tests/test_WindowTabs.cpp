@@ -36,6 +36,7 @@
 #include <wx/log.h>
 
 #include "Dirstructure.h"
+#include "cells/GroupCell.h"
 #include "wxMaxima.h"
 #include "wxMaximaArtProvider.h"
 
@@ -51,6 +52,7 @@ public:
     : wxMaxima(nullptr, wxID_ANY, wxS("tabs"), wxEmptyString, wxEmptyString,
                wxDefaultPosition, wxSize(900, 700), false) {}
   using wxMaximaFrame::SelectSession;
+  using wxMaximaFrame::GetWorksheet;
 };
 
 //! Lets queued calls and idle handlers run, as the event loop would
@@ -99,6 +101,84 @@ SCENARIO("A window with several tabs closes") {
         CHECK(wxMaximaFrame::CountWindows() == 0);
       }
     }
+  }
+}
+
+namespace {
+/*! Gives \p session's worksheet a cell and autosaves it
+
+  An untitled document is autosaved to a file of its own, which File >
+  Recover unsaved offers. \p saved: whether the document counts as saved,
+  as it does once nothing has changed since it was last saved.
+
+  \return The autosave copy's name
+*/
+wxString AutosaveUntitled(TabWindow &window, WorksheetSession &session, bool saved) {
+  wxMaximaFrame::SessionScope scope(window, session);
+  Worksheet *worksheet = window.GetWorksheet();
+  REQUIRE(worksheet != nullptr);
+  worksheet->InsertGroupCells(std::make_unique<GroupCell>(
+                                &window.GetConfiguration(), GC_TYPE_CODE, wxS("1+1;")));
+  worksheet->SetSaved(saved);
+  // Close without asking whether to save the untitled document
+  window.GetConfiguration().SaveUntitled(false);
+  window.OnAutoSaveTimer();
+  REQUIRE(window.DocumentSaved() == saved);
+  REQUIRE(!worksheet->UnsavedDocuments().Get().empty());
+  const wxString autosaved = worksheet->UnsavedDocuments().Get().front();
+  REQUIRE(wxFileExists(autosaved));
+  return autosaved;
+}
+} // namespace
+
+SCENARIO("A tab's autosave copy is removed with its tab or window if it is saved") {
+  GIVEN("a window with two tabs, the one in the background autosaved and saved") {
+    auto *window = new TabWindow();
+    window->Show();
+    Idle();
+    WorksheetSession &first = window->FrontSession();
+    WorksheetSession &second = window->NewTab(false);
+    const wxString autosaved = AutosaveUntitled(*window, second, true);
+    window->SelectSession(first);
+    WHEN("the window is closed") {
+      DestroyWindow(window);
+      THEN("the autosave copy is gone") {
+        CHECK(!wxFileExists(autosaved));
+      }
+    }
+    WHEN("the tab is closed") {
+      window->CloseTab(second);
+      THEN("the autosave copy is gone") {
+        CHECK(!wxFileExists(autosaved));
+      }
+      DestroyWindow(window);
+    }
+  }
+}
+
+SCENARIO("An autosave copy of changes that weren't saved stays for File > Recover unsaved") {
+  GIVEN("a window with two tabs, the one in the background autosaved, with unsaved changes") {
+    auto *window = new TabWindow();
+    window->Show();
+    Idle();
+    WorksheetSession &first = window->FrontSession();
+    WorksheetSession &second = window->NewTab(false);
+    const wxString autosaved = AutosaveUntitled(*window, second, false);
+    window->SelectSession(first);
+    WHEN("the tab is closed without saving it") {
+      window->CloseTab(second);
+      THEN("the autosave copy stays, as when the window is closed") {
+        CHECK(wxFileExists(autosaved));
+      }
+      DestroyWindow(window);
+    }
+    WHEN("the window is closed without saving it") {
+      DestroyWindow(window);
+      THEN("the autosave copy stays") {
+        CHECK(wxFileExists(autosaved));
+      }
+    }
+    wxRemoveFile(autosaved);
   }
 }
 
