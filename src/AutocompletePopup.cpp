@@ -38,12 +38,12 @@
 #include <wx/wupdlock.h>
 #include <algorithm>
 
-void AutocompletePopup::UpdateResults(bool allowAutoFinish) {
+bool AutocompletePopup::UpdateResults(bool allowAutoFinish) {
   // The editor we are completing into may have been destroyed while this popup
   // was open (m_editor is a CellPtr and auto-nulls). If so there is nothing to
   // complete; our callers dismiss the popup.
   if (!m_editor)
-    return;
+    return false;
   m_completions = m_autocomplete->CompleteSymbol(m_partial, m_type);
   // CompleteSymbol() sorts, too, but puts a code point typed after ESC last,
   // behind the names, which sorting again would undo.
@@ -59,14 +59,16 @@ void AutocompletePopup::UpdateResults(bool allowAutoFinish) {
           AutoComplete::IsEscHexCompletion(m_completions.at(0)))) ||
         !allowAutoFinish) {
       ShowCompletions();
-      break;
+      return true;
     }
 
     // A single directory match: descend into it and keep completing,
     // bash-style, instead of finishing the completion.
-    if (CompletesFiles() && IsDirectoryCompletion(m_completions.at(0)) &&
-        DescendIntoDirectory(m_completions.at(0)))
-      return;
+    if (CompletesFiles() && IsDirectoryCompletion(m_completions.at(0))) {
+      const Descent descent = DescendIntoDirectory(m_completions.at(0));
+      if (descent != Descent::none)
+        return descent == Descent::descended;
+    }
 
     if (m_type != AutoComplete::esccommand) {
       m_editor->ReplaceSelection(m_editor->GetSelectionString(),
@@ -78,7 +80,7 @@ void AutocompletePopup::UpdateResults(bool allowAutoFinish) {
     m_parent->GetParent()->Refresh();
     if (!m_editor->IsActive())
       m_editor->ActivateCursor();
-    return void(Destroy());
+    return false;
   case 0:
     if (m_type != AutoComplete::esccommand) {
       m_editor->ClearSelection();
@@ -86,9 +88,10 @@ void AutocompletePopup::UpdateResults(bool allowAutoFinish) {
     }
     if (!m_editor->IsActive())
       m_editor->ActivateCursor();
-    return void(Destroy());
+    return false;
   default:
     ShowCompletions();
+    return true;
   }
 }
 
@@ -151,14 +154,15 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
       // that directory's contents are on offer.
       if (CompletesFiles() && m_partial.EndsWith(wxS("/"))) {
         m_autocomplete->UpdateFiles(m_type, m_partial, m_fileBaseDir);
-        UpdateResults();
+        if (!UpdateResults())
+          return void(Destroy());
       }
     }
     break;
   case WXK_RETURN:
   case WXK_RIGHT:
   case WXK_NUMPAD_ENTER: {
-    int selection = GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    long selection = GetFirstSelected();
     if (selection < 0)
       selection = 0;
 
@@ -166,10 +170,12 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
       // Accepting a directory descends into it and continues completing
       // there, bash-style.
       if (CompletesFiles() &&
-          IsDirectoryCompletion(m_completions.at(selection)) &&
-          DescendIntoDirectory(m_completions.at(selection))) {
-        m_parent->GetParent()->Refresh();
-        break;
+          IsDirectoryCompletion(m_completions.at(selection))) {
+        const Descent descent = DescendIntoDirectory(m_completions.at(selection));
+        if (descent == Descent::ended)
+          return void(Destroy());
+        if (descent == Descent::descended)
+          break;
       }
       if (m_type != AutoComplete::esccommand)
         m_editor->ReplaceSelection(m_editor->GetSelectionString(),
@@ -186,7 +192,7 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
   case WXK_ESCAPE:
     if ((m_type == AutoComplete::esccommand) && (m_partial != wxEmptyString) &&
         !m_completions.empty()) {
-      int selection = GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+      long selection = GetFirstSelected();
       if (selection < 0)
         selection = 0;
       m_editor->InsertEscCommand(m_completions.at(selection));
@@ -202,7 +208,7 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
     return void(Destroy());
   case WXK_UP:
   case WXK_NUMPAD_UP: {
-    int selection = GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    long selection = GetFirstSelected();
     if (selection > 0) {
       Select(selection - 1);
       Focus(selection - 1);
@@ -216,7 +222,7 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
   }
   case WXK_PAGEUP:
   case WXK_NUMPAD_PAGEUP: {
-    int selection = GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    long selection = GetFirstSelected();
     selection -= 8;
     if (selection < 0)
       selection = 0;
@@ -230,21 +236,21 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
   }
   case WXK_PAGEDOWN:
   case WXK_NUMPAD_PAGEDOWN: {
-    unsigned int selection =
-      GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
-    selection += 8;
+    if (m_completions.empty())
+      break;
+    long sel = GetFirstSelected();
+    if (sel < 0)
+      sel = 0;
+    std::size_t selection = static_cast<std::size_t>(sel) + 8;
     if (selection >= m_completions.size())
       selection = m_completions.size() - 1;
-
-    if (m_completions.size() > 0) {
-      Select(selection);
-      Focus(selection);
-    }
+    Select(static_cast<long>(selection));
+    Focus(static_cast<long>(selection));
     break;
   }
   case WXK_DOWN:
   case WXK_NUMPAD_DOWN: {
-    auto sel = GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    long sel = GetFirstSelected();
     if (sel < 0)
       sel = 0;
     std::size_t selection = sel;
@@ -264,13 +270,13 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
       m_partial = m_partial.Left(m_partial.Length() - 1);
     if (m_type == AutoComplete::esccommand) {
       // Esc-command completion keeps its traditional behavior: deleting ends
-      // the completion.
-      if (oldString != wxEmptyString)
-        UpdateResults();
-      else
+      // the completion. If UpdateResults() ended it, it has refreshed the
+      // worksheet and given the editor its cursor back already.
+      if ((oldString == wxEmptyString) || UpdateResults()) {
         m_parent->GetParent()->Refresh();
-      if (!m_editor->IsActive())
-        m_editor->ActivateCursor();
+        if (!m_editor->IsActive())
+          m_editor->ActivateCursor();
+      }
       return void(Destroy());
     }
     if (oldString == wxEmptyString) {
@@ -287,7 +293,8 @@ void AutocompletePopup::OnKeyDown(wxKeyEvent &event) {
       m_autocomplete->UpdateFiles(m_type, m_partial, m_fileBaseDir);
     // Widen the filter, but keep the popup open: silently re-completing the
     // just-deleted text would fight the user.
-    UpdateResults(false);
+    if (!UpdateResults(false))
+      return void(Destroy());
     break;
   }
   default:
@@ -302,7 +309,10 @@ bool AutocompletePopup::Create(wxWindow *parent) {
                                    wxLC_NO_HEADER | wxLC_SINGLE_SEL);
   //  wxWindowUpdateLocker lock(this);
   InsertColumn(0, wxEmptyString);
-  UpdateResults();
+  if (!UpdateResults()) {
+    Destroy();
+    return false;
+  }
   SetColumnWidth(0, wxLIST_AUTOSIZE);
 
   wxSize minSize;
@@ -340,10 +350,14 @@ void AutocompletePopup::OnClick(wxMouseEvent &WXUNUSED(event)) {
     m_value = 0;
   // Clicking a directory descends into it and continues completing there,
   // bash-style.
-  if (CompletesFiles() && IsDirectoryCompletion(m_completions.at(m_value)) &&
-      DescendIntoDirectory(m_completions.at(m_value))) {
-    m_parent->GetParent()->Refresh();
-    return;
+  if (CompletesFiles() && IsDirectoryCompletion(m_completions.at(m_value))) {
+    const Descent descent = DescendIntoDirectory(m_completions.at(m_value));
+    if (descent == Descent::ended)
+      return void(Destroy());
+    if (descent == Descent::descended) {
+      m_parent->GetParent()->Refresh();
+      return;
+    }
   }
   m_partial = m_completions.at(m_value);
   if (m_type != AutoComplete::esccommand)
@@ -358,7 +372,8 @@ void AutocompletePopup::OnClick(wxMouseEvent &WXUNUSED(event)) {
 
 AutocompletePopup::~AutocompletePopup() { GetParent()->SetFocus(); }
 
-bool AutocompletePopup::DescendIntoDirectory(const wxString &completion) {
+AutocompletePopup::Descent
+AutocompletePopup::DescendIntoDirectory(const wxString &completion) {
   // Strip the closing quote: the user continues typing inside the string.
   wxString newPartial = completion;
   if (newPartial.EndsWith(wxS("\"")))
@@ -367,13 +382,12 @@ bool AutocompletePopup::DescendIntoDirectory(const wxString &completion) {
   // An empty directory offers itself as its only completion; there is
   // nothing to descend into.
   if (newPartial == m_partial)
-    return false;
+    return Descent::none;
 
   m_editor->ReplaceSelection(m_editor->GetSelectionString(), newPartial, true);
   m_partial = std::move(newPartial);
   m_autocomplete->UpdateFiles(m_type, m_partial, m_fileBaseDir);
-  UpdateResults();
-  return true;
+  return UpdateResults() ? Descent::descended : Descent::ended;
 }
 
 AutocompletePopup::AutocompletePopup(wxWindow *parent, EditorCell *editor,
@@ -414,10 +428,11 @@ void AutocompletePopup::OnChar(wxKeyEvent &event) {
     // haven't been scanned yet.
     if (CompletesFiles() && (key == wxS('/')))
       m_autocomplete->UpdateFiles(m_type, m_partial, m_fileBaseDir);
-    UpdateResults();
+    if (!UpdateResults())
+      return void(Destroy());
     return;
   } else if (wxIsprint(key)) {
-    int selection = GetNextItem(0, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    long selection = GetFirstSelected();
 
     // The current key is no more part of the current command
     //

@@ -1163,6 +1163,18 @@ if(TARGET wxmTestApp)
     add_test(NAME ImageGnuplotSource
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_ImageGnuplotSource>")
 
+    # The completion popup destroys itself only at the top of the handler
+    # that ended the completion, never nested inside it (a use after free when
+    # a chosen directory held a single file), and PageDown moves 8 entries.
+    add_executable(test_AutocompletePopup
+        test_AutocompletePopup.cpp groupcell_test_stubs.cpp ${WXM_TEST_SETUP}
+        $<TARGET_OBJECTS:wxmTestApp>)
+    target_compile_features(test_AutocompletePopup PUBLIC cxx_std_20)
+    target_link_libraries(test_AutocompletePopup PRIVATE
+        ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${WXM_TESTAPP_EXTRA_LIBS})
+    add_test(NAME AutocompletePopup
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_AutocompletePopup>")
+
     # GH #794: a middle-click pastes the primary selection, not the Ctrl+C
     # clipboard. Uses the real clipboard, so it needs a display.
     add_executable(test_PrimarySelectionPaste

@@ -123,6 +123,10 @@
   stayed at the start of the cell it had found first.
 - Ctrl+Insert with the cursor at the start of a cell and nothing selected
   replaced what the clipboard held with the cell's first character.
+- Choosing a directory in the file name completion, with Enter or a
+  click, could crash wxMaxima if that directory held a single file or
+  nothing. PageDown in the completion list moved 7 entries from the first
+  one instead of 8.
 - Undoing Divide Cell took two Ctrl+Z, and after the first the cell's
   second half seemed lost. In the cell below one in which Maxima asked a
   question, the second half became the answer instead of a cell.

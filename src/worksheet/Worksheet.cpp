@@ -7632,6 +7632,10 @@ bool Worksheet::Autocomplete(AutoComplete::autoCompletionType type) {
     if ((pos.x >= 0) && (pos.y >= 0))
       m_autocompletePopup->SetPosition(pos);
     m_autocompletePopup->Create(this);
+    // Create() filters the completions again, which can already end the
+    // completion and destroy the popup.
+    if (!m_autocompletePopup)
+      return true;
     m_autocompletePopup->SetFocus();
     wxRect popupRect = m_autocompletePopup->GetRect();
     wxRect screenRect = wxRect(topleft, topleft + wxPoint(width, height));
