@@ -187,6 +187,10 @@ template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enab
 template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enable_if&lt; std::is_base_of&lt; <a class="el" href="classCell.html">Cell</a>, <a class="el" href="classC.html">C</a> &gt;::value, bool &gt;::type  = true&gt; </td></tr>
 <tr class="memitem:a69d5c61fc20f2eea0efc44aa7437eb64"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><b>OnDrawList</b> (<a class="el" href="classC.html">C</a> *cell)</td></tr>
 <tr class="separator:a69d5c61fc20f2eea0efc44aa7437eb64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd3fd6b547c398b87d6f784f432adbfc"><td class="memTemplParams" colspan="2">template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enable_if&lt; std::is_base_of&lt; <a class="el" href="classCell.html">Cell</a>, <a class="el" href="classC.html">C</a> &gt;::value, bool &gt;::type  = true&gt; </td></tr>
+<tr class="memitem:acd3fd6b547c398b87d6f784f432adbfc"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="Cell_8h.html#acd3fd6b547c398b87d6f784f432adbfc">OnDrawList</a> (const <a class="el" href="classC.html">C</a> *root, const <a class="el" href="classC.html">C</a> *from)</td></tr>
+<tr class="memdesc:acd3fd6b547c398b87d6f784f432adbfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">An iterable over the draw list of root, starting at its cell from.  <br /></td></tr>
+<tr class="separator:acd3fd6b547c398b87d6f784f432adbfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The definition of the base class of all cells the worksheet consists of. </p>
@@ -240,6 +244,48 @@ template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enab
 <tr><td class="fieldname"><a id="accb32ccb3ff8f2c6736a6ebe544894fda30005e68c7c3c62faa26e6f1b3d3d73a" name="accb32ccb3ff8f2c6736a6ebe544894fda30005e68c7c3c62faa26e6f1b3d3d73a"></a>MC_TYPE_GROUP&#160;</td><td class="fielddoc"><p><a class="el" href="classA.html">A</a> group cells that bundles several individual cells together. </p>
 </td></tr>
 </table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="acd3fd6b547c398b87d6f784f432adbfc" name="acd3fd6b547c398b87d6f784f432adbfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd3fd6b547c398b87d6f784f432adbfc">&#9670;&#160;</a></span>OnDrawList()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classC.html">C</a> , typename std::enable_if&lt; std::is_base_of&lt; <a class="el" href="classCell.html">Cell</a>, <a class="el" href="classC.html">C</a> &gt;::value, bool &gt;::type  = true&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto OnDrawList </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classC.html">C</a> *&#160;</td>
+          <td class="paramname"><em>root</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classC.html">C</a> *&#160;</td>
+          <td class="paramname"><em>from</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>An iterable over the draw list of root, starting at its cell from. </p>
+<p>Unlike OnDrawList(from), it doesn't end where the list ends that from is in, if that list is a piece of a cell that is broken into lines: see <a class="el" href="classCellDrawListFromIterator.html" title="Walks the draw list of a cell list, from one of the cells drawn for it on.">CellDrawListFromIterator</a>. </p>
 
 </div>
 </div>

@@ -687,9 +687,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsMath</b> () const</
 virtual int&#160;</td><td class="memItemRight" valign="bottom"><b>GetImageBorderWidth</b> () const</td></tr>
 <tr class="memdesc:a1695dd1bbb180fb1646b15c19720210b"><td class="mdescLeft">&#160;</td><td class="mdescRight">0 for ordinary cells, 1 for slide shows and diagrams displayed with a 1-pixel border <br /></td></tr>
 <tr class="separator:a1695dd1bbb180fb1646b15c19720210b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1000de14046d3e71b58d412b8ceadb1b"><td class="memItemLeft" align="right" valign="top"><a id="a1000de14046d3e71b58d412b8ceadb1b" name="a1000de14046d3e71b58d412b8ceadb1b"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>CopyCommonData</b> (const <a class="el" href="classCell.html">Cell</a> &amp;cell)</td></tr>
-<tr class="memdesc:a1000de14046d3e71b58d412b8ceadb1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy common data (used when copying a cell) <br /></td></tr>
+<tr class="memitem:a1000de14046d3e71b58d412b8ceadb1b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCell.html#a1000de14046d3e71b58d412b8ceadb1b">CopyCommonData</a> (const <a class="el" href="classCell.html">Cell</a> &amp;cell)</td></tr>
+<tr class="memdesc:a1000de14046d3e71b58d412b8ceadb1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy common data (used when copying a cell)  <br /></td></tr>
 <tr class="separator:a1000de14046d3e71b58d412b8ceadb1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad755e6ec9498e5cfaa60b820cf63c44a"><td class="memItemLeft" align="right" valign="top"><a id="ad755e6ec9498e5cfaa60b820cf63c44a" name="ad755e6ec9498e5cfaa60b820cf63c44a"></a>
 std::unique_ptr&lt; <a class="el" href="classCell.html">Cell</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>CopyList</b> (<a class="el" href="classGroupCell.html">GroupCell</a> *<a class="el" href="ToolBarSections_8cpp.html#a0242027ec3331f3d5793c42d21b6f4e1">group</a>) const</td></tr>
@@ -1663,6 +1662,35 @@ static wxRegEx&#160;</td><td class="memItemRight" valign="bottom"><b>m_roundingE
 <p>Implements <a class="el" href="classCell.html#aa2db105aac0ca1c6080d83c47901c204">Cell</a>.</p>
 
 <p>Reimplemented in <a class="el" href="classVisiblyInvalidCell.html#a8b691dcff5f3b0a49bce929b06f8fe96">VisiblyInvalidCell</a>.</p>
+
+</div>
+</div>
+<a id="a1000de14046d3e71b58d412b8ceadb1b" name="a1000de14046d3e71b58d412b8ceadb1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1000de14046d3e71b58d412b8ceadb1b">&#9670;&#160;</a></span>CopyCommonData()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Cell::CopyCommonData </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classCell.html">Cell</a> &amp;&#160;</td>
+          <td class="paramname"><em>cell</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copy common data (used when copying a cell) </p>
+<p>If the original is broken into lines, this breaks the copy up, too. So a copy constructor calls it after everything that sets up the copy's own broken-up form: called first, <a class="el" href="classFracCell.html">FracCell</a>'s copy of (a+b)/c lost the parentheses <a class="el" href="classCell.html#ad3bba95038366ea5bccefa8f76e1571e" title="Try to split this command into lines to make it fit on the screen.">BreakUp()</a> had put around a+b, as setting up the copy reset the numerator to its unbroken form. </p>
 
 </div>
 </div>

@@ -70,6 +70,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
 <a href="#pub-methods">Public Member Functions</a>  </div>
   <div class="headertitle"><div class="title">SessionWindowProxy Class Reference<span class="mlabels"><span class="mlabel">final</span></span></div></div>
 </div><!--header-->
@@ -101,6 +102,16 @@ Public Member Functions</h2></td></tr>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowInFront</b> ()</td></tr>
 <tr class="memdesc:a6bc90fb884e26bdea648e5b608e2d383"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows what the window would have shown had this tab been in front all along. <br /></td></tr>
 <tr class="separator:a6bc90fb884e26bdea648e5b608e2d383"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2344742758664a2ef99d5e318ce5c906"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindowProxy.html#a2344742758664a2ef99d5e318ce5c906">RememberStatusText</a> (const wxString &amp;text)</td></tr>
+<tr class="memdesc:a2344742758664a2ef99d5e318ce5c906"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remembers a status text the window showed for this tab.  <br /></td></tr>
+<tr class="separator:a2344742758664a2ef99d5e318ce5c906"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6fdcd4da9d63201eeac53b71fd0e7054"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindowProxy.html#a6fdcd4da9d63201eeac53b71fd0e7054">TakeOver</a> (const <a class="el" href="classSessionWindowProxy.html">SessionWindowProxy</a> &amp;previous)</td></tr>
+<tr class="memdesc:a6fdcd4da9d63201eeac53b71fd0e7054"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes over what the proxy of the tab's previous window remembers.  <br /></td></tr>
+<tr class="separator:a6fdcd4da9d63201eeac53b71fd0e7054"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad75e377a2dcc17322886807ce69fb80c"><td class="memItemLeft" align="right" valign="top"><a id="ad75e377a2dcc17322886807ce69fb80c" name="ad75e377a2dcc17322886807ce69fb80c"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>MarkTab</b> ()</td></tr>
+<tr class="memdesc:ad75e377a2dcc17322886807ce69fb80c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Marks our tab with its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s status, if we know it (<a class="el" href="classwxMaximaFrame.html#a95b82a8e77f77b3a9611c715ebefa522" title="Marks a session&#39;s tab with its Maxima&#39;s status icon, or unmarks it.">wxMaximaFrame::SetTabStatus()</a>) <br /></td></tr>
+<tr class="separator:ad75e377a2dcc17322886807ce69fb80c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8be62354c2594efd3f6f8718381d48c7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindowProxy.html#a8be62354c2594efd3f6f8718381d48c7">StatusMaximaBusy</a> (<a class="el" href="classStatusBar.html#af1235c09bed081ebb46dbd8b264f5c96">StatusBar::MaximaStatus</a> status) override</td></tr>
 <tr class="memdesc:a8be62354c2594efd3f6f8718381d48c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is doing (waiting, calculating, asking, ...)  <br /></td></tr>
 <tr class="separator:a8be62354c2594efd3f6f8718381d48c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -301,7 +312,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowInFront</b> ()</t
 </div><div class="memdoc">
 
 <p>The window as a wxWidgets window. </p>
-<p>It receives the session's socket and process events, runs what the session defers with CallAfter() and parents its dialogs. </p>
+<p>It parents the session's dialogs. The session's socket and process events go to the session's own handler instead, and so does what the session defers (<a class="el" href="classWorksheetSession.html#a47a428f077f0523d3ebf38c1354c2352" title="Runs a function once control is back in the event loop, unless the session is gone by then.">WorksheetSession::CallAfter()</a>): a session can outlive the window it started in, and a window can outlive a session. </p>
 
 <p>Implements <a class="el" href="classSessionWindow.html#a4f6498deeb53636035c8d0d730679eff">SessionWindow</a>.</p>
 
@@ -1044,6 +1055,35 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowInFront</b> ()</t
 
 </div>
 </div>
+<a id="a2344742758664a2ef99d5e318ce5c906" name="a2344742758664a2ef99d5e318ce5c906"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2344742758664a2ef99d5e318ce5c906">&#9670;&#160;</a></span>RememberStatusText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SessionWindowProxy::RememberStatusText </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>text</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Remembers a status text the window showed for this tab. </p>
+<p>For what the window says about the tab itself (<a class="el" href="classwxMaximaFrame.html#a7508429708dc82aa9553f22b5a5a8c94" title="Shows a status text about the tab acting now.">wxMaximaFrame::StatusText()</a> while our session acts), as opposed to what the session says through us: "Maxima is ready for input." is the window's. <a class="el" href="classSessionWindowProxy.html#a6bc90fb884e26bdea648e5b608e2d383" title="Shows what the window would have shown had this tab been in front all along.">ShowInFront()</a> shows the last of either again. </p>
+
+</div>
+</div>
 <a id="a608b4c09fcbab83c6da91e73ff32d97d" name="a608b4c09fcbab83c6da91e73ff32d97d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a608b4c09fcbab83c6da91e73ff32d97d">&#9670;&#160;</a></span>RequestEvaluationQueueLengthDisplay()</h2>
 
@@ -1237,6 +1277,35 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowInFront</b> ()</t
 </dl>
 
 <p>Implements <a class="el" href="classSessionWindow.html#acb74ade4b43b5ac807c45a18ac2cf59e">SessionWindow</a>.</p>
+
+</div>
+</div>
+<a id="a6fdcd4da9d63201eeac53b71fd0e7054" name="a6fdcd4da9d63201eeac53b71fd0e7054"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fdcd4da9d63201eeac53b71fd0e7054">&#9670;&#160;</a></span>TakeOver()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SessionWindowProxy::TakeOver </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSessionWindowProxy.html">SessionWindowProxy</a> &amp;&#160;</td>
+          <td class="paramname"><em>previous</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Takes over what the proxy of the tab's previous window remembers. </p>
+<p>For a tab moved to another window: the new window would otherwise show the state of the tab it had before until the moved tab's <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> reported something new &ndash; the wrong busy status, no busy marker on the tab, menus not matching <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s variables. </p>
 
 </div>
 </div>

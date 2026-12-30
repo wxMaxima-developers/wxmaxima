@@ -257,7 +257,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateStatusMaximaBus
 <tr class="separator:ae3c4b0254957c4efc475f249af41213c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afaaf3d95bfda7ef92fd7384a692202c4"><td class="memItemLeft" align="right" valign="top"><a id="afaaf3d95bfda7ef92fd7384a692202c4" name="afaaf3d95bfda7ef92fd7384a692202c4"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>HasPendingStatusText</b> () const</td></tr>
-<tr class="memdesc:afaaf3d95bfda7ef92fd7384a692202c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if <a class="el" href="classwxMaximaFrame.html#a7508429708dc82aa9553f22b5a5a8c94" title="Shows a message in the status bar.">StatusText()</a> recorded a left-half status text not yet shown. <br /></td></tr>
+<tr class="memdesc:afaaf3d95bfda7ef92fd7384a692202c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if <a class="el" href="classwxMaximaFrame.html#a7508429708dc82aa9553f22b5a5a8c94" title="Shows a status text about the tab acting now.">StatusText()</a> recorded a left-half status text not yet shown. <br /></td></tr>
 <tr class="separator:afaaf3d95bfda7ef92fd7384a692202c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a49dd300d941f5cd456fca02182bc5f0f"><td class="memItemLeft" align="right" valign="top"><a id="a49dd300d941f5cd456fca02182bc5f0f" name="a49dd300d941f5cd456fca02182bc5f0f"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>ClearPendingStatusText</b> ()</td></tr>
@@ -335,7 +335,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsFrontSession</b> (c
 <tr class="memdesc:a24ceb92299c1493720e8c48fca35e77e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session of the worksheet the user is looking at. <br /></td></tr>
 <tr class="separator:a24ceb92299c1493720e8c48fca35e77e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7508429708dc82aa9553f22b5a5a8c94"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a7508429708dc82aa9553f22b5a5a8c94">StatusText</a> (const wxString &amp;text, bool saveInLog=true) override</td></tr>
-<tr class="memdesc:a7508429708dc82aa9553f22b5a5a8c94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows a message in the status bar.  <br /></td></tr>
+<tr class="memdesc:a7508429708dc82aa9553f22b5a5a8c94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows a status text about the tab acting now.  <br /></td></tr>
 <tr class="separator:a7508429708dc82aa9553f22b5a5a8c94"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab8e02cca6234b0de823eed34ab922b4c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSessionWindow.html#ab8e02cca6234b0de823eed34ab922b4c">ResetMaximaCPUMeasurement</a> ()=0</td></tr>
 <tr class="memdesc:ab8e02cca6234b0de823eed34ab922b4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts measuring <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s CPU use anew.  <br /></td></tr>
@@ -470,9 +470,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SelectSession</b> (<a
 <tr class="memitem:a9490d7d505b2a7ff9902cb458cf82592"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structwxMaximaFrame_1_1SessionTab.html">SessionTab</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a9490d7d505b2a7ff9902cb458cf82592">ReleaseSession</a> (<a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;session)</td></tr>
 <tr class="memdesc:a9490d7d505b2a7ff9902cb458cf82592"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes a session's tab out of this window without ending it, to move it.  <br /></td></tr>
 <tr class="separator:a9490d7d505b2a7ff9902cb458cf82592"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9d08fab5fa77a8bff16d2413d3f8225d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a9d08fab5fa77a8bff16d2413d3f8225d">AdoptSession</a> (std::unique_ptr&lt; <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &gt; session)</td></tr>
-<tr class="memdesc:a9d08fab5fa77a8bff16d2413d3f8225d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes a session released from another window a tab of this one.  <br /></td></tr>
-<tr class="separator:a9d08fab5fa77a8bff16d2413d3f8225d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a069553fa932376a7f959273e22683e4d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a069553fa932376a7f959273e22683e4d">AdoptSession</a> (<a class="el" href="structwxMaximaFrame_1_1SessionTab.html">SessionTab</a> released)</td></tr>
+<tr class="memdesc:a069553fa932376a7f959273e22683e4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes a session released from another window a tab of this one.  <br /></td></tr>
+<tr class="separator:a069553fa932376a7f959273e22683e4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a822535e0471634c15341b94a925006fd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a822535e0471634c15341b94a925006fd">SelectNeighbourTab</a> (int step)</td></tr>
 <tr class="memdesc:a822535e0471634c15341b94a925006fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Brings the tab <code>step</code> places to the right (left, if negative) to the front.  <br /></td></tr>
 <tr class="separator:a822535e0471634c15341b94a925006fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -502,6 +502,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>UpdateTabBarVisibilit
 <tr class="memitem:a6d0a3e0037b2131b371303f1d9b83696"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwxMaximaFrame.html#a6d0a3e0037b2131b371303f1d9b83696">CloseTab</a> (<a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;session)</td></tr>
 <tr class="memdesc:a6d0a3e0037b2131b371303f1d9b83696"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes a tab, after asking whether to save its worksheet.  <br /></td></tr>
 <tr class="separator:a6d0a3e0037b2131b371303f1d9b83696"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af32f42646d7f8322d6aca1197513aee0"><td class="memItemLeft" align="right" valign="top"><a id="af32f42646d7f8322d6aca1197513aee0" name="af32f42646d7f8322d6aca1197513aee0"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>ShowStatusText</b> (const wxString &amp;text, bool saveInLog)</td></tr>
+<tr class="memdesc:af32f42646d7f8322d6aca1197513aee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows a text in the status bar now, without remembering it for any tab. <br /></td></tr>
+<tr class="separator:af32f42646d7f8322d6aca1197513aee0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbab9582557c20be33763ff223d21c53"><td class="memItemLeft" align="right" valign="top"><a id="afbab9582557c20be33763ff223d21c53" name="afbab9582557c20be33763ff223d21c53"></a>
+<a class="el" href="classSessionWindowProxy.html">SessionWindowProxy</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>ProxyOf</b> (const <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp;session)</td></tr>
+<tr class="memdesc:afbab9582557c20be33763ff223d21c53"><td class="mdescLeft">&#160;</td><td class="mdescRight">The <a class="el" href="classSessionWindowProxy.html" title="What one tab&#39;s session sees of the window.">SessionWindowProxy</a> of a session's tab in this window, or nullptr. <br /></td></tr>
+<tr class="separator:afbab9582557c20be33763ff223d21c53"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5fa9a081a2f10df7c5914a431418f146"><td class="memItemLeft" align="right" valign="top"><a id="a5fa9a081a2f10df7c5914a431418f146" name="a5fa9a081a2f10df7c5914a431418f146"></a>
 wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>DoGetBestClientSize</b> () const override</td></tr>
 <tr class="memdesc:a5fa9a081a2f10df7c5914a431418f146"><td class="mdescLeft">&#160;</td><td class="mdescRight">The default size for the window. <br /></td></tr>
@@ -855,8 +863,8 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a9d08fab5fa77a8bff16d2413d3f8225d" name="a9d08fab5fa77a8bff16d2413d3f8225d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9d08fab5fa77a8bff16d2413d3f8225d">&#9670;&#160;</a></span>AdoptSession()</h2>
+<a id="a069553fa932376a7f959273e22683e4d" name="a069553fa932376a7f959273e22683e4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a069553fa932376a7f959273e22683e4d">&#9670;&#160;</a></span>AdoptSession()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -867,8 +875,8 @@ Static Protected Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="classWorksheetSession.html">WorksheetSession</a> &amp; wxMaximaFrame::AdoptSession </td>
           <td>(</td>
-          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classWorksheetSession.html">WorksheetSession</a> &gt;&#160;</td>
-          <td class="paramname"><em>session</em></td><td>)</td>
+          <td class="paramtype"><a class="el" href="structwxMaximaFrame_1_1SessionTab.html">SessionTab</a>&#160;</td>
+          <td class="paramname"><em>released</em></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -880,7 +888,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Makes a session released from another window a tab of this one. </p>
-<p>Gives it a <a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a> of this window and moves its worksheet into this window's notebook. <a class="el" href="classwxMaximaFrame.html#a9d08fab5fa77a8bff16d2413d3f8225d" title="Makes a session released from another window a tab of this one.">wxMaxima::AdoptSession()</a> does the rest. </p>
+<p>Gives it a <a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a> of this window, which takes over what the one of its old window (<code>released's</code>) remembered of the tab's state, and moves its worksheet into this window's notebook. wxMaxima::AdoptMovedSession() does the rest. </p>
 
 </div>
 </div>
@@ -1974,7 +1982,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Takes a session's tab out of this window without ending it, to move it. </p>
-<p>Like <a class="el" href="classwxMaximaFrame.html#a4a40304de27150b54d493dfdcbbde6d7" title="Removes a session&#39;s tab and destroys its worksheet and the session.">RemoveSession()</a>, but the worksheet survives (no longer a page of the notebook) and the session is handed back, with the <a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a> it has used so far: that has to stay alive until <a class="el" href="classwxMaximaFrame.html#a9d08fab5fa77a8bff16d2413d3f8225d" title="Makes a session released from another window a tab of this one.">AdoptSession()</a> has given the session a new one. </p>
+<p>Like <a class="el" href="classwxMaximaFrame.html#a4a40304de27150b54d493dfdcbbde6d7" title="Removes a session&#39;s tab and destroys its worksheet and the session.">RemoveSession()</a>, but the worksheet survives (no longer a page of the notebook) and the session is handed back, with the <a class="el" href="classSessionWindow.html" title="The window a WorksheetSession is shown in, as the session sees it.">SessionWindow</a> it has used so far: that has to stay alive until <a class="el" href="classwxMaximaFrame.html#a069553fa932376a7f959273e22683e4d" title="Makes a session released from another window a tab of this one.">AdoptSession()</a> has given the session a new one. </p>
 
 </div>
 </div>
@@ -2330,14 +2338,8 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Shows a message in the status bar. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">text</td><td>The message </td></tr>
-    <tr><td class="paramname">saveInLog</td><td>Also keep it in the log of status messages </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Shows a status text about the tab acting now. </p>
+<p>The status bar shows the tab in front, so a text about a tab in the background (one acting in a <a class="el" href="classwxMaximaFrame_1_1SessionScope.html" title="Makes another session act for as long as it exists (GH #2883)">SessionScope</a>) is not shown, only logged. Its <a class="el" href="classSessionWindowProxy.html" title="What one tab&#39;s session sees of the window.">SessionWindowProxy</a> remembers the last text either way, and shows it again when the tab comes (back) to the front. </p>
 
 <p>Implements <a class="el" href="classSessionWindow.html#acb74ade4b43b5ac807c45a18ac2cf59e">SessionWindow</a>.</p>
 

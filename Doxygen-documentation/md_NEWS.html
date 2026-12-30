@@ -73,13 +73,20 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><ul>
-<li>Tabs: a window can hold several worksheets. File &gt; New and File &gt; Open put the worksheet into a tab of its own (Open uses the worksheet in front if that is still empty), File &gt; Close closes the tab in front, and opening several files from the command line opens one window with a tab each. The tab bar only appears once there is more than one worksheet. View &gt; Next Tab (Ctrl+PgDn) and View &gt; Previous Tab (Ctrl+PgUp) switch between them. Dragging a tab out of the window, or View &gt; Move Tab to New Window, gives that worksheet a window of its own; its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> keeps running. <a class="el" href="classA.html">A</a> tab dragged onto another <a class="el" href="classwxMaxima.html">wxMaxima</a> window moves there, which also works on Wayland. While a second window is open, even a single worksheet shows its tab, so there is something to drag. <a class="el" href="classA.html">A</a> tab whose <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is calculating or waits for an answer shows the status bar's <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> icon. Unchecking "Open new worksheets in tabs, not windows" (Options) brings back a window per worksheet. Each tab has a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> of its own, but when several files are opened at once only the last one starts it right away: the others start theirs when something in them is evaluated, as each <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can take a lot of memory. File &gt; New used to start a separate <a class="el" href="classwxMaxima.html">wxMaxima</a> process on Linux and Windows. <a class="el" href="classA.html">A</a> window has one Find and Replace dialog, which searches the tab in front.</li>
-<li>Closing a window while the floating Find and Replace dialog was open wrote to memory that had already been freed, which could crash <a class="el" href="classwxMaxima.html">wxMaxima</a> as the window closed. <a class="el" href="classA.html">A</a> tab's close button and a middle click on a tab close it the way File &gt; Close does, asking whether to save it first.</li>
+<li>Tabs: a window can hold several worksheets. File &gt; New and File &gt; Open put the worksheet into a tab of its own (Open uses the worksheet in front if that is still empty), File &gt; Close closes the tab in front, and opening several files from the command line opens one window with a tab each. The tab bar only appears once there is more than one worksheet. View &gt; Next Tab (Ctrl+PgDn) and View &gt; Previous Tab (Ctrl+PgUp) switch between them. Dragging a tab out of the window, or View &gt; Move Tab to New Window, gives that worksheet a window of its own; its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> keeps running. <a class="el" href="classA.html">A</a> tab dragged onto another <a class="el" href="classwxMaxima.html">wxMaxima</a> window moves there, which also works on Wayland. While a second window is open, even a single worksheet shows its tab, so there is something to drag. <a class="el" href="classA.html">A</a> tab whose <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is calculating or waits for an answer shows the status bar's <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> icon. Unchecking "Open new worksheets in tabs, not windows" (Options) brings back a window per worksheet. Each tab has a <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> of its own, but when several files are opened at once only the last one starts it right away: the others start theirs when something in them is evaluated, as each <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can take a lot of memory. File &gt; New used to start a separate <a class="el" href="classwxMaxima.html">wxMaxima</a> process on Linux and Windows. <a class="el" href="classA.html">A</a> tab's close button and a middle click on a tab close it the way File &gt; Close does, asking whether to save it first. <a class="el" href="classA.html">A</a> window has one Find and Replace dialog, which searches the tab in front.</li>
+<li>After <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> &gt; Restart <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> the status bar kept saying "Server
+  started" instead of "Maxima is ready for input.".</li>
+<li>Closing a window while the floating Find and Replace dialog was open wrote to memory that had already been freed, which could crash <a class="el" href="classwxMaxima.html">wxMaxima</a> as the window closed.</li>
+<li>Stopping <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> no longer freezes <a class="el" href="classwxMaxima.html">wxMaxima</a> for two seconds. That happened on Linux and macOS every time <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> was restarted or a window was closed, at the end of every <code>--batch</code> run, and when opening a file in another folder made a new <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> necessary. Closing a worksheet whose <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> wasn't running (any more) made <a class="el" href="classwxMaxima.html">wxMaxima</a>, if run as root, send a kill signal to process 1, too.</li>
+<li>An attached program whose name ends in a blank and a dot ("setup.exe .") was opened instead of refused: the check saw the extension "exe ", while MS Windows drops the trailing blank and dot, saving and running the file as "setup.exe". Attachments came with 26.12.1.</li>
+<li>Saving a worksheet with an image <a class="el" href="classwxMaxima.html">wxMaxima</a> can't show (a damaged file, or a WebP or TIFF image on a build without that decoder) replaced the image with the "Cannot render" picture, once it had been on screen. The image's data is now kept, so another <a class="el" href="classwxMaxima.html">wxMaxima</a> can still show it. <a class="el" href="classPrinting.html" title="Sets the configuration&#39;s &quot;printing&quot; flag until this class is left.">Printing</a>, the PDF export and copying it as RTF show the "Cannot render" picture as the worksheet does; an SVG image like that used to be left out and trip error messages.</li>
 <li><a class="el" href="classA.html">A</a> change made in the configuration dialog now takes full effect in every open <a class="el" href="classwxMaxima.html">wxMaxima</a> window. The other windows used to pick up only part of it: fonts, the toolbar, menu shortcuts and what <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> is told (plot format, where help is shown, ...) stayed as they were until a restart.</li>
 <li>Closing the configuration dialog with "Cancel" stored some of what had been changed in it anyway: style changes, imported settings, or "reset
   to defaults". Closing it also reset the zoom new windows open with to 100%.</li>
 <li>"Copy for Octave/Matlab" on whole cells copied nothing; it now copies their output, and the text of text cells and headings as comments.</li>
+<li>Copying output that is broken into lines, as a result too wide for the window is, put it on the clipboard several times, once with a fraction's numerator or denominator missing its parentheses: (a+b)/c came out as a+b/c. The same mistake made the description of such output that a PDF export gives screen readers wrong.</li>
 <li><a class="el" href="classA.html">A</a> fraction too long for one line no longer draws the powers of one line over the line above it, in the worksheet and in copied or exported images alike.</li>
+<li>The "Cannot render" picture of an image <a class="el" href="classwxMaxima.html">wxMaxima</a> can't show no longer puts a log time stamp and "Warning:" in front of the reason.</li>
 <li>New: "Copy for FriCAS" in the Edit menu and the right-click menu copies the selection as code for the FriCAS computer algebra system, translating what is easy to get right (assignments, <code>inf</code>, <code>diff()</code>, the limits of <code>integrate()</code>/<code>sum()</code>/<code>limit()</code>, matrices, ...).</li>
 <li>Building again after editing the manual now regenerates its HTML, PDF and EPUB versions; they used to stay as first built.</li>
 <li>New: <code>wxoutputtofile("file.svg")</code> writes the output of the cell it runs in into a file &ndash; a formula or a plot as PNG, JPEG, BMP, XPM, SVG, EMF (on Windows) or PDF, chosen by the file's extension, with an optional <code>scale</code>. What <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> can't do on its own: making a picture of its results for a paper or a presentation from within the worksheet. <code>showlabels=false</code> leaves out the <code>(o1)</code> labels, and <code>width=800</code> makes a bitmap or SVG that many pixels wide. It also writes the other formats the "Copy as" menu offers: LaTeX (<code>.tex</code>), Typst (<code>.typ</code>), plain text (<code>.txt</code>), Octave/Matlab (<code>.m</code>), a matrix as CSV (<code>.csv</code>), MathML (<code>.mml</code>), RTF (<code>.rtf</code>), HTML (<code>.html</code>) and an animation as GIF (<code>.gif</code>).</li>
@@ -91,7 +98,7 @@ $(function() {
 <li><code>wxcolor(expr, color, once=true)</code> colours an expression for one display only: afterwards <code>%</code> and the output label hold it without that colour.</li>
 <li>The LuaLaTeX export tests no longer all fail with TeX Live 2025, whose LuaTeX refuses to let luaotfload write its font cache into the build directory unless that directory is TEXMFVAR (GH #2806).</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md1279"></a>
+<h1><a class="anchor" id="autotoc_md1282"></a>
 26.12.2</h1>
 <p>This release comes out of a search for bugs across the whole program, again done with substantial help from the AI assistant <b>Claude</b>: well over a hundred fixes, two of them for security holes. Everybody should update:</p>
 <ul>
@@ -100,7 +107,7 @@ $(function() {
 <li>On Windows <a class="el" href="classwxMaxima.html">wxMaxima</a> could stop drawing anything after a while of selecting and clicking (since 26.12.1).</li>
 </ul>
 <p>Beyond the fixes: worksheets can be put under version control as text, text can be coloured, every menu entry can get a keyboard shortcut of its own, a new sidebar lists the attachments and plots of a worksheet, animations are saved as animated PNGs, tables with long strings wrap like in a web browser, cells with many statements are evaluated about ten times faster, and plots with a lot of data no longer freeze the worksheet.</p>
-<h2><a class="anchor" id="autotoc_md1280"></a>
+<h2><a class="anchor" id="autotoc_md1283"></a>
 Security</h2>
 <ul>
 <li>Opening a prepared .wxmx file could run arbitrary code: the names of the variables the file watches went to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> without their quotes being escaped, and so did the name of the file and its folder.</li>
@@ -109,7 +116,7 @@ Security</h2>
 <li>Autosaving a worksheet as a temporary file writes it to a directory only the user can read, no longer leaves empty files behind, and keeps the previous autosave if a new one fails.</li>
 <li>MCP server: a malformed request no longer makes <a class="el" href="classwxMaxima.html">wxMaxima</a> exit, and a long answer is no longer cut off if the client reads it slowly.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1281"></a>
+<h2><a class="anchor" id="autotoc_md1284"></a>
 Windows</h2>
 <ul>
 <li>The Windows builds contain their translations again: the build machine lacked gettext, so 26.12.1 and earlier Windows releases had none at all (GH discussion #2784).</li>
@@ -117,7 +124,7 @@ Windows</h2>
 <li>Closing <a class="el" href="classwxMaxima.html">wxMaxima</a> shortly after it showed a desktop notification could leave an invisible wxmaxima.exe running until the notification timed out. <code>--batch</code> runs no longer show notifications at all.</li>
 <li>The diff viewer's scrolling by lines or pages no longer sends the other file's view back to the top, characters beyond U+FFFF work in the Unicode sidebar, and the status bar's CPU load takes the number of CPUs into account.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1282"></a>
+<h2><a class="anchor" id="autotoc_md1285"></a>
 New</h2>
 <ul>
 <li>Worksheets in version control: <code>wxmaxima --print-wxm sheet.wxmx</code> prints a worksheet as .wxm text, and <code>wxmaxima --textdiff a.wxmx b.wxmx</code> prints a unified diff of two worksheets, without a display and without <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, so git can show what changed in a .wxmx file (<code>git config diff.wxmx.textconv "wxmaxima --print-wxm"</code>). The manual's new section "Worksheets in version
@@ -135,7 +142,7 @@ New</h2>
 <li><a class="el" href="classA.html">A</a> <code>.mac</code> export writes the Unicode operators <a class="el" href="classwxMaxima.html">wxMaxima</a> accepts in code (≥, ≠, ·, ², ...) the way plain <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> reads them, so <code>batch()</code> can run it.</li>
 <li>With the appearance set to "Follow system", the worksheet switches between light and dark while <a class="el" href="classwxMaxima.html">wxMaxima</a> is running (GH #2826).</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1283"></a>
+<h2><a class="anchor" id="autotoc_md1286"></a>
 Speed</h2>
 <ul>
 <li><a class="el" href="classA.html">A</a> plot made from a lot of data could freeze the worksheet for seconds, as laying it out waited until its gnuplot data had been compressed for saving. It no longer waits, and compressing is several times faster.</li>
@@ -144,7 +151,7 @@ Speed</h2>
 <li>Very long code cells with automatic line breaks, like a pasted matrix with 100000 characters, no longer freeze <a class="el" href="classwxMaxima.html">wxMaxima</a> when opened or edited, and cells with many different names are displayed faster.</li>
 <li>32-bit builds no longer freeze as soon as something is selected while a code cell is on screen.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1284"></a>
+<h2><a class="anchor" id="autotoc_md1287"></a>
 Display</h2>
 <ul>
 <li>Limits (<code>'limit(f(x),x,0)</code>) are drawn again: since 26.06 there was only an empty space in their place. <a class="el" href="classA.html">A</a> definite integral too wide for the window shows its limits again.</li>
@@ -154,7 +161,7 @@ Display</h2>
 <li>Out of the box, output was cut off after 600 instead of 5000 parts.</li>
 <li><a class="el" href="classA.html">A</a> selection in text <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> printed is highlighted again, and the tint of the statement being evaluated no longer stays on a cell.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1285"></a>
+<h2><a class="anchor" id="autotoc_md1288"></a>
 Copy, paste and export</h2>
 <ul>
 <li>Copying output that is broken into lines as text or for Octave/Matlab gives each part once; some were missing, others there twice.</li>
@@ -167,7 +174,7 @@ Copy, paste and export</h2>
 <li>Pasting LaTeX and MathML: products and powers of matrices use "." and "^^", <code>f^{(4)}(x)</code> is a derivative, and <code>\mathrm{sin}\,x</code> is understood. <a class="el" href="classA.html">A</a> list pasted from Google Docs or Word no longer puts each bullet on a line of its own.</li>
 <li>An animation consisting of a single frame is no longer lost when its worksheet is opened again.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1288"></a>
+<h2><a class="anchor" id="autotoc_md1289"></a>
 Editing and evaluation</h2>
 <ul>
 <li>Undo: typing after an undo no longer loses text, skips a step or lets Redo overwrite the new text; undo after an action that changed nothing no longer crashes. Merging cells can be undone.</li>

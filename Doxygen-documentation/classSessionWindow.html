@@ -303,7 +303,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The window as a wxWidgets window. </p>
-<p>It receives the session's socket and process events, runs what the session defers with CallAfter() and parents its dialogs. </p>
+<p>It parents the session's dialogs. The session's socket and process events go to the session's own handler instead, and so does what the session defers (<a class="el" href="classWorksheetSession.html#a47a428f077f0523d3ebf38c1354c2352" title="Runs a function once control is back in the event loop, unless the session is gone by then.">WorksheetSession::CallAfter()</a>): a session can outlive the window it started in, and a window can outlive a session. </p>
 
 <p>Implemented in <a class="el" href="classSessionWindowProxy.html#a4d93f90242d47516ce0879e03ab26b27">SessionWindowProxy</a>, and <a class="el" href="classwxMaximaFrame.html#a8794afbbd5a8a5a02a8dcba1f397f57d">wxMaximaFrame</a>.</p>
 

@@ -82,7 +82,7 @@ var searchData=
   ['addworksheetwords_79',['AddWorksheetWords',['../classAutoComplete.html#ac7caeb6b2a96643d5b7320c011d79e77',1,'AutoComplete']]],
   ['adjustscrollbars_80',['AdjustScrollbars',['../classwxPdfPrintPreview.html#a2dbbbb5e3b8993a168e010492eba85e3',1,'wxPdfPrintPreview']]],
   ['adjustsize_81',['AdjustSize',['../classWorksheetLayout.html#a94a4b95c9a596798afe30e907badce31',1,'WorksheetLayout::AdjustSize()'],['../classWorksheet.html#aaf4ec45a1b780ac72ba159358806d376',1,'Worksheet::AdjustSize()']]],
-  ['adoptsession_82',['AdoptSession',['../classwxMaximaFrame.html#a9d08fab5fa77a8bff16d2413d3f8225d',1,'wxMaximaFrame']]],
+  ['adoptsession_82',['AdoptSession',['../classwxMaximaFrame.html#a069553fa932376a7f959273e22683e4d',1,'wxMaximaFrame']]],
   ['aesdecrypt_83',['AESDecrypt',['../classwxPdfEncrypt.html#a10f3b7eaeafa013447a346978d841211',1,'wxPdfEncrypt']]],
   ['aesencrypt_84',['AESEncrypt',['../classwxPdfEncrypt.html#ae24b8e48d4cabe20110e2b620567c5bc',1,'wxPdfEncrypt']]],
   ['aesv3decrypt_85',['AESV3Decrypt',['../classwxPdfEncrypt.html#ac70c9089f37a26f956c5994a0536b36e',1,'wxPdfEncrypt']]],

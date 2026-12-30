@@ -117,6 +117,13 @@ Static Public Member Functions</h2></td></tr>
 static wxString&#160;</td><td class="memItemRight" valign="bottom"><b>PaperName</b> (wxPaperSize <a class="el" href="structwxm_1_1PageSettings.html#a33a305f8ef82f62557c161c05009d4c6">paper</a>)</td></tr>
 <tr class="memdesc:a7f758f817c95e656bb8eefbc116c044c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The paper's name in the language of the user interface ("A4 sheet, 210 x 297 mm") <br /></td></tr>
 <tr class="separator:a7f758f817c95e656bb8eefbc116c044c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a34c17a259abd106efa7b59c9584e6ebf"><td class="memItemLeft" align="right" valign="top">static wxPaperSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwxm_1_1PageSettings.html#a34c17a259abd106efa7b59c9584e6ebf">PaperFromNumber</a> (long number)</td></tr>
+<tr class="memdesc:a34c17a259abd106efa7b59c9584e6ebf"><td class="mdescLeft">&#160;</td><td class="mdescRight">The paper a number read from a file or the configuration stands for.  <br /></td></tr>
+<tr class="separator:a34c17a259abd106efa7b59c9584e6ebf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6275df2b6ed472c7b954e54e3c18d5af"><td class="memItemLeft" align="right" valign="top"><a id="a6275df2b6ed472c7b954e54e3c18d5af" name="a6275df2b6ed472c7b954e54e3c18d5af"></a>
+static wxPrintOrientation&#160;</td><td class="memItemRight" valign="bottom"><b>OrientationFromNumber</b> (long number)</td></tr>
+<tr class="memdesc:a6275df2b6ed472c7b954e54e3c18d5af"><td class="mdescLeft">&#160;</td><td class="mdescRight">As <a class="el" href="structwxm_1_1PageSettings.html#a34c17a259abd106efa7b59c9584e6ebf" title="The paper a number read from a file or the configuration stands for.">PaperFromNumber()</a>, for the orientation: anything but wxLANDSCAPE is portrait. <br /></td></tr>
+<tr class="separator:a6275df2b6ed472c7b954e54e3c18d5af"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
@@ -187,6 +194,37 @@ static constexpr long&#160;</td><td class="memItemRight" valign="bottom"><b>Defa
 
 <p>The settings a .wxmx's root element stores, if it stores any. </p>
 <dl class="section return"><dt>Returns</dt><dd>std::nullopt if the document has no page settings of its own (no "page_paper" attribute): it uses the default ones then. </dd></dl>
+
+</div>
+</div>
+<a id="a34c17a259abd106efa7b59c9584e6ebf" name="a34c17a259abd106efa7b59c9584e6ebf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34c17a259abd106efa7b59c9584e6ebf">&#9670;&#160;</a></span>PaperFromNumber()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wxPaperSize wxm::PageSettings::PaperFromNumber </td>
+          <td>(</td>
+          <td class="paramtype">long&#160;</td>
+          <td class="paramname"><em>number</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The paper a number read from a file or the configuration stands for. </p>
+<p>Never cast such a number to wxPaperSize directly: the enum only holds the values from wxPAPER_NONE to its last paper, and putting any other number into it is undefined behaviour (UBSan: "load of value 99999,
+    which is not a valid value for type 'wxPaperSize'").</p>
+<p>eturn wxPAPER_NONE for a number no paper has, which <a class="el" href="structwxm_1_1PageSettings.html#a873aba6d0d1d8eae115c3eacd6d529be" title="Makes the values sensible: margins between 0 and 100 mm, a scale between 0.1 and 4,...">Sanitize()</a> then makes A4. So is a paper a newer wxWidgets than the one <a class="el" href="classwxMaxima.html">wxMaxima</a> was compiled with might add. </p>
 
 </div>
 </div>

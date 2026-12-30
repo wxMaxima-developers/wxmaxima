@@ -127,6 +127,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>SetWindow</b> (<a cla
 <tr class="memitem:af222a572b59f4bc2f65fc7cc87309719"><td class="memItemLeft" align="right" valign="top">wxEvtHandler &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#af222a572b59f4bc2f65fc7cc87309719">Events</a> ()</td></tr>
 <tr class="memdesc:af222a572b59f4bc2f65fc7cc87309719"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where this session's server socket and processes send their events.  <br /></td></tr>
 <tr class="separator:af222a572b59f4bc2f65fc7cc87309719"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a47a428f077f0523d3ebf38c1354c2352"><td class="memTemplParams" colspan="2">template&lt;typename Function &gt; </td></tr>
+<tr class="memitem:a47a428f077f0523d3ebf38c1354c2352"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classWorksheetSession.html#a47a428f077f0523d3ebf38c1354c2352">CallAfter</a> (const Function &amp;function)</td></tr>
+<tr class="memdesc:a47a428f077f0523d3ebf38c1354c2352"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs a function once control is back in the event loop, unless the session is gone by then.  <br /></td></tr>
+<tr class="separator:a47a428f077f0523d3ebf38c1354c2352"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -161,6 +165,37 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 <p>Doxygen/WorksheetSession.md lists every member of <a class="el" href="classwxMaxima.html">wxMaxima</a> and <a class="el" href="classwxMaximaFrame.html" title="The frame containing the menu and the sidebars.">wxMaximaFrame</a> and says which of them end up here, and which already have. The frame owns exactly one session (<a class="el" href="classwxMaximaFrame.html#a8f6bb02092c0ad359b2f0038c8102d30" title="The session acting now: the one in front, or the one a SessionScope names.">wxMaximaFrame::Session()</a>).</p>
 <p>For now the members are reached the way they were before they moved: by the frame and the classes peeled off it as friends, which is why they are listed below. That is a step on the way, not the goal: once the state is here the session gets a narrow interface back to its window (title, status bar, notifications, questions), which is what lets it run without one in a test. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a47a428f077f0523d3ebf38c1354c2352" name="a47a428f077f0523d3ebf38c1354c2352"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47a428f077f0523d3ebf38c1354c2352">&#9670;&#160;</a></span>CallAfter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Function &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void WorksheetSession::CallAfter </td>
+          <td>(</td>
+          <td class="paramtype">const Function &amp;&#160;</td>
+          <td class="paramname"><em>function</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Runs a function once control is back in the event loop, unless the session is gone by then. </p>
+<p>Everything the session or its helpers defer goes through here, never through the <a class="el" href="classWorksheetSession.html#a47a428f077f0523d3ebf38c1354c2352" title="Runs a function once control is back in the event loop, unless the session is gone by then.">CallAfter()</a> of <a class="el" href="classWorksheetSession.html#ae7f143a442aac4b6ec7e9e17fe1de18b" title="The window this session is shown in, as far as the session may use it.">Window()</a>.AsWindow() (the ctest check-session-callafter fails on that): the call waits in the session's own handler, <a class="el" href="classWorksheetSession.html#af222a572b59f4bc2f65fc7cc87309719" title="Where this session&#39;s server socket and processes send their events.">Events()</a>, whose destructor drops it. Queued on the window, a call could outlive its session &ndash; the tab closed before the call ran, which then used the deleted helper it had captured &ndash; or be dropped with the window a moved tab came from. </p>
+
+</div>
+</div>
 <a id="a199885ffef13c3f59b08afc4e8a496f5" name="a199885ffef13c3f59b08afc4e8a496f5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a199885ffef13c3f59b08afc4e8a496f5">&#9670;&#160;</a></span>CreateHelpers()</h2>
 
@@ -236,7 +271,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>MaximaFileIO</b></td
 </div><div class="memdoc">
 
 <p>Where this session's server socket and processes send their events. </p>
-<p>The session's own handler, not the window's: a session can move to another window (a tab dragged out, GH #2883) while its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> runs, and a wxProcess can't be told about a new parent. Bound to the process manager by <a class="el" href="classWorksheetSession.html#a199885ffef13c3f59b08afc4e8a496f5" title="Creates the objects that run this session (see &quot;Helpers&quot; below).">CreateHelpers()</a>. <a class="el" href="classA.html">A</a> process that outlives the session must be Detach()ed first, as wxMaxima::StopSessionProcesses() does. </p>
+<p>The session's own handler, not the window's: a session can move to another window (a tab dragged out, GH #2883) while its <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> runs, and a wxProcess can't be told about a new parent. Bound to the process manager by <a class="el" href="classWorksheetSession.html#a199885ffef13c3f59b08afc4e8a496f5" title="Creates the objects that run this session (see &quot;Helpers&quot; below).">CreateHelpers()</a>. <a class="el" href="classA.html">A</a> process that outlives the session must be Detach()ed first, as wxMaxima::StopSessionProcesses() does. Also runs what the session defers, see <a class="el" href="classWorksheetSession.html#a47a428f077f0523d3ebf38c1354c2352" title="Runs a function once control is back in the event loop, unless the session is gone by then.">CallAfter()</a>. </p>
 
 </div>
 </div>

@@ -126,17 +126,24 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>GetPPI</b> () const</t
 void&#160;</td><td class="memItemRight" valign="bottom"><b>SetPPI</b> (int ppi)</td></tr>
 <tr class="memdesc:ab67fc90da73196b7d3a8a6a8a8cd5afc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the image's resolution. <br /></td></tr>
 <tr class="separator:ab67fc90da73196b7d3a8a6a8a8cd5afc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6ccd0e3975f525d9e2ba8270bc0f1e0c"><td class="memItemLeft" align="right" valign="top"><a id="a6ccd0e3975f525d9e2ba8270bc0f1e0c" name="a6ccd0e3975f525d9e2ba8270bc0f1e0c"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>InvalidBitmap</b> (const wxString &amp;message=wxEmptyString)</td></tr>
-<tr class="memdesc:a6ccd0e3975f525d9e2ba8270bc0f1e0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a bitmap showing an error message. <br /></td></tr>
+<tr class="memitem:a6ccd0e3975f525d9e2ba8270bc0f1e0c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a6ccd0e3975f525d9e2ba8270bc0f1e0c">InvalidBitmap</a> (const wxString &amp;message=wxEmptyString)</td></tr>
+<tr class="memdesc:a6ccd0e3975f525d9e2ba8270bc0f1e0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Marks the image as one that can't be shown, and why.  <br /></td></tr>
 <tr class="separator:a6ccd0e3975f525d9e2ba8270bc0f1e0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a14253d6e1edad82709bed758d73f25e9"><td class="memItemLeft" align="right" valign="top"><a id="a14253d6e1edad82709bed758d73f25e9" name="a14253d6e1edad82709bed758d73f25e9"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>GenerateInvalidBitmap</b> ()</td></tr>
-<tr class="separator:a14253d6e1edad82709bed758d73f25e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a09d321094eab9d5e628696b80d46dd40"><td class="memItemLeft" align="right" valign="top"><a id="a09d321094eab9d5e628696b80d46dd40" name="a09d321094eab9d5e628696b80d46dd40"></a>
+wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>InvalidImagePlaceholder</b> (wxSize size) const</td></tr>
+<tr class="memdesc:a09d321094eab9d5e628696b80d46dd40"><td class="mdescLeft">&#160;</td><td class="mdescRight">The placeholder an invalid image is shown as, at this size. <br /></td></tr>
+<tr class="separator:a09d321094eab9d5e628696b80d46dd40"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae9b8e0516cb79b35b9e9f08531a17115"><td class="memItemLeft" align="right" valign="top"><a id="ae9b8e0516cb79b35b9e9f08531a17115" name="ae9b8e0516cb79b35b9e9f08531a17115"></a>
+wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>InvalidImageBitmap</b> ()</td></tr>
+<tr class="memdesc:ae9b8e0516cb79b35b9e9f08531a17115"><td class="mdescLeft">&#160;</td><td class="mdescRight">The placeholder at the size <a class="el" href="classImage.html#ae0069b9dc77158a097750c2328364ecd" title="Returns the bitmap being displayed with custom scale.">GetBitmap()</a> shows, cached in m_scaledBitmap. <br /></td></tr>
+<tr class="separator:ae9b8e0516cb79b35b9e9f08531a17115"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a777e5847d982db8cc939c89a455fe9b2"><td class="memItemLeft" align="right" valign="top"><a id="a777e5847d982db8cc939c89a455fe9b2" name="a777e5847d982db8cc939c89a455fe9b2"></a>
 <a class="el" href="classImage.html#aa66fcc260d334a93ab2186636f78fc5b">LoadFailureKind</a>&#160;</td><td class="memItemRight" valign="bottom"><b>GetLoadFailureKind</b> () const</td></tr>
 <tr class="memdesc:a777e5847d982db8cc939c89a455fe9b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Blocks until this image's background load task (if any) has finished, then reports why it ended up invalid, if it did. Reflects only the CURRENT state &ndash; an image that failed once but was then reloaded successfully (e.g. a stale embedded copy later replaced by a fresh evaluation) reports LoadFailureKind::None. <br /></td></tr>
 <tr class="separator:a777e5847d982db8cc939c89a455fe9b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7705a20f8cbe9ddf8ceeeb4e852f09a3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a7705a20f8cbe9ddf8ceeeb4e852f09a3">IsInvalid</a> () const</td></tr>
+<tr class="memdesc:a7705a20f8cbe9ddf8ceeeb4e852f09a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this image couldn't be read or decoded.  <br /></td></tr>
+<tr class="separator:a7705a20f8cbe9ddf8ceeeb4e852f09a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a28b5906cd9199697bdbdedc0b3d5872f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#a28b5906cd9199697bdbdedc0b3d5872f">GnuplotSource</a> (const wxString &amp;gnuplotFilename, const wxString &amp;dataFilename, const <a class="el" href="classAttachmentSource.html">AttachmentSource</a> &amp;attachments)</td></tr>
 <tr class="memdesc:a28b5906cd9199697bdbdedc0b3d5872f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the name of the gnuplot source and data file of this image.  <br /></td></tr>
 <tr class="separator:a28b5906cd9199697bdbdedc0b3d5872f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -230,7 +237,7 @@ wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetBitmap</b> (do
 <tr class="separator:ae0069b9dc77158a097750c2328364ecd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae449235a45e803d3968abf1758aac5d0"><td class="memItemLeft" align="right" valign="top"><a id="ae449235a45e803d3968abf1758aac5d0" name="ae449235a45e803d3968abf1758aac5d0"></a>
 wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><b>GetUnscaledBitmap</b> ()</td></tr>
-<tr class="memdesc:ae449235a45e803d3968abf1758aac5d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the image in its unscaled form. <br /></td></tr>
+<tr class="memdesc:ae449235a45e803d3968abf1758aac5d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the image in its unscaled form (an invalid one's placeholder) <br /></td></tr>
 <tr class="separator:ae449235a45e803d3968abf1758aac5d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aec89599aad0ec10696e2a25e426b44b7"><td class="memItemLeft" align="right" valign="top">wxBitmap&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classImage.html#aec89599aad0ec10696e2a25e426b44b7">BitmapAt</a> (wxSize size)</td></tr>
 <tr class="memdesc:aec89599aad0ec10696e2a25e426b44b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image rendered at exactly this size, in pixels.  <br /></td></tr>
@@ -296,7 +303,12 @@ wxString&#160;</td><td class="memItemRight" valign="bottom"><b>m_invalidBitmapMe
 <tr class="separator:ac3df624291d589648ecc55ed2e50f6cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa0d530693ebed5fa921ad7b2f6c6a020"><td class="memItemLeft" align="right" valign="top"><a id="aa0d530693ebed5fa921ad7b2f6c6a020" name="aa0d530693ebed5fa921ad7b2f6c6a020"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isInvalid</b> = false</td></tr>
+<tr class="memdesc:aa0d530693ebed5fa921ad7b2f6c6a020"><td class="mdescLeft">&#160;</td><td class="mdescRight">The image couldn't be read or decoded: it is shown as a placeholder. <br /></td></tr>
 <tr class="separator:aa0d530693ebed5fa921ad7b2f6c6a020"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a077a048d84b41c1c806148a1454284ce"><td class="memItemLeft" align="right" valign="top"><a id="a077a048d84b41c1c806148a1454284ce" name="a077a048d84b41c1c806148a1454284ce"></a>
+wxSize&#160;</td><td class="memItemRight" valign="bottom"><b>m_placeholderSize</b> = wxDefaultSize</td></tr>
+<tr class="memdesc:a077a048d84b41c1c806148a1454284ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the placeholder m_scaledBitmap holds; wxDefaultSize if none. <br /></td></tr>
+<tr class="separator:a077a048d84b41c1c806148a1454284ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5e3a2e209def1c7028815f46869d416f"><td class="memItemLeft" align="right" valign="top"><a id="a5e3a2e209def1c7028815f46869d416f" name="a5e3a2e209def1c7028815f46869d416f"></a>
 long&#160;</td><td class="memItemRight" valign="bottom"><b>m_width</b> = 1</td></tr>
 <tr class="memdesc:a5e3a2e209def1c7028815f46869d416f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The width of the scaled image. <br /></td></tr>
@@ -459,7 +471,7 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 </div><div class="memdoc">
 
 <p>The image rendered at exactly this size, in pixels. </p>
-<p>An SVG image is rendered at that size, so it stays sharp however large it is; any other image is decoded and rescaled with high quality. Keeps an alpha channel. Doesn't touch the cached bitmap <a class="el" href="classImage.html#ae0069b9dc77158a097750c2328364ecd" title="Returns the bitmap being displayed with custom scale.">GetBitmap()</a> returns, nor use the configuration, so an image used only for this (the plot viewer's) doesn't depend on the worksheet's layout at all. An invalid bitmap if the image can't be rendered or size is empty. </p>
+<p>An SVG image is rendered at that size, so it stays sharp however large it is; any other image is decoded and rescaled with high quality. Keeps an alpha channel. Doesn't touch the cached bitmap <a class="el" href="classImage.html#ae0069b9dc77158a097750c2328364ecd" title="Returns the bitmap being displayed with custom scale.">GetBitmap()</a> returns, nor use the configuration, so an image used only for this (the plot viewer's) doesn't depend on the worksheet's layout at all. An invalid image gives its placeholder; an invalid bitmap if the image can't be rendered or size is empty. </p>
 
 </div>
 </div>
@@ -838,6 +850,55 @@ wxMemoryBuffer&#160;</td><td class="memItemRight" valign="bottom"><b>m_compresse
 
 <p>Replaces the name of <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>'s data file in a gnuplot source by a placeholder. </p>
 <p>WriteGnuplotFiles() puts the name of the file it writes the data to in its place. </p>
+
+</div>
+</div>
+<a id="a6ccd0e3975f525d9e2ba8270bc0f1e0c" name="a6ccd0e3975f525d9e2ba8270bc0f1e0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ccd0e3975f525d9e2ba8270bc0f1e0c">&#9670;&#160;</a></span>InvalidBitmap()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Image::InvalidBitmap </td>
+          <td>(</td>
+          <td class="paramtype">const wxString &amp;&#160;</td>
+          <td class="paramname"><em>message</em> = <code>wxEmptyString</code></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Marks the image as one that can't be shown, and why. </p>
+<p>It is then shown as a placeholder saying so, made by <a class="el" href="classImage.html#a09d321094eab9d5e628696b80d46dd40" title="The placeholder an invalid image is shown as, at this size.">InvalidImagePlaceholder()</a>. Its data stays as it is: it is what a saved worksheet keeps, and another <a class="el" href="classwxMaxima.html">wxMaxima</a> may well be able to show it. </p>
+
+</div>
+</div>
+<a id="a7705a20f8cbe9ddf8ceeeb4e852f09a3" name="a7705a20f8cbe9ddf8ceeeb4e852f09a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7705a20f8cbe9ddf8ceeeb4e852f09a3">&#9670;&#160;</a></span>IsInvalid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Image::IsInvalid </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether this image couldn't be read or decoded. </p>
+<p>It is then drawn, printed and exported as a placeholder that says so. <a class="el" href="classImage.html#a87a485daca6a2b4e9ab1566bce8ce9d1" title="Returns the original image in its compressed form.">GetCompressedImage()</a> still returns its data unchanged. </p>
 
 </div>
 </div>
