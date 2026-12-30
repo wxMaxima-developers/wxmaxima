@@ -5,6 +5,8 @@
   if that is still empty), File > Close closes the tab in front, and
   opening several files from the command line opens one window with a tab
   each. The tab bar only appears once there is more than one worksheet.
+  A tab whose Maxima is calculating or waits for an answer shows the
+  status bar's Maxima icon.
   View > Next Tab (Ctrl+PgDn) and View > Previous Tab (Ctrl+PgUp) switch
   between them.
   Each tab has a Maxima of its own, but when several files are opened at

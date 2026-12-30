@@ -983,6 +983,32 @@ void wxMaximaFrame::SetTabLabel(const wxString &label) {
     m_notebook->SetPageText(page, label);
 }
 
+void wxMaximaFrame::SetTabStatus(const WorksheetSession &session,
+                                 StatusBar::MaximaStatus status) {
+  const int page = PageOf(session);
+  if ((page == wxNOT_FOUND) || !m_statusBar)
+    return;
+  if (!StatusBar::StatusMarksTab(status)) {
+    m_notebook->SetPageBitmap(page, wxBitmapBundle());
+    return;
+  }
+  // The status bar's icons are as tall as the status bar. Shrunk to the
+  // height of the tab's text, an icon appearing doesn't make the tab bar
+  // grow, which would shift the worksheet down by a few pixels each time.
+  const int height = m_notebook->GetCharHeight();
+  auto &icon = m_tabStatusIcons[static_cast<int>(status)];
+  if (!icon.IsOk() || (icon.GetHeight() != height)) {
+    wxImage image = m_statusBar->GetTrayIconBitmap(status).ConvertToImage();
+    if (!image.IsOk())
+      return;
+    if (image.GetHeight() != height)
+      image.Rescale(std::max(1, image.GetWidth() * height / std::max(1, image.GetHeight())),
+                    height, wxIMAGE_QUALITY_HIGH);
+    icon = wxBitmap(image);
+  }
+  m_notebook->SetPageBitmap(page, wxBitmapBundle(icon));
+}
+
 void wxMaximaFrame::OnNotebookPageChanged(wxAuiNotebookEvent &event) {
   event.Skip();
   WorksheetSession *session = SessionOnPage(event.GetSelection());

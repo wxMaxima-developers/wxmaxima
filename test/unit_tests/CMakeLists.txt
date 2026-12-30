@@ -267,6 +267,14 @@ target_link_libraries(test_WheelSteps PRIVATE ${wxWidgets_LIBRARIES})
 add_test(NAME WheelSteps
         COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_WheelSteps>")
 
+# Which Maxima statuses put an icon on a worksheet's tab (GH #2883)
+add_executable(test_TabStatusMarker
+    test_TabStatusMarker.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
+target_include_directories(test_TabStatusMarker PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
+target_link_libraries(test_TabStatusMarker PRIVATE ${wxWidgets_LIBRARIES})
+add_test(NAME TabStatusMarker
+        COMMAND ${WXM_TEST_LAUNCHER} "$<TARGET_FILE:test_TabStatusMarker>")
+
 # The CPU time of the Maxima process, from the text in /proc/<pid>/stat
 add_executable(test_ProcStat
     test_ProcStat.cpp ${WXM_TEST_SETUP} ${WXM_TEST_MANIFEST})
