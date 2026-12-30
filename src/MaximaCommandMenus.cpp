@@ -2243,16 +2243,16 @@ void MaximaCommandMenus::PopupMenu(wxCommandEvent &event) {
 
       MaxSizeChooser *chooser = new MaxSizeChooser(
                                                    &m_wxMaxima, -1, output->GetMaxWidth(),
-                                                   output->GetHeightList());
+                                                   output->GetMaxHeight());
       chooser->Centre(wxBOTH);
       if (chooser->ShowModal() == wxID_OK) {
-        if (output->GetMaxWidth() != chooser->GetMaxImageWidth())
-          m_wxMaxima.GetWorksheet()->SetSaved(false);
-        if (output->GetHeightList() != chooser->GetHeightList())
+        // Unchanged fields return exactly what they were given
+        if ((output->GetMaxWidth() != chooser->GetMaxWidthInches()) ||
+            (output->GetMaxHeight() != chooser->GetMaxHeightInches()))
           m_wxMaxima.GetWorksheet()->SetSaved(false);
 
-        output->SetMaxWidth(chooser->GetMaxImageWidth());
-        output->SetMaxHeight(chooser->GetHeightList());
+        output->SetMaxWidth(chooser->GetMaxWidthInches());
+        output->SetMaxHeight(chooser->GetMaxHeightInches());
       }
     }
     m_wxMaxima.GetWorksheet()->RequestRecalculation();

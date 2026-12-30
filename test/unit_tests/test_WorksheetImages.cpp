@@ -44,6 +44,8 @@
 #include "SvgSize.h"
 #include "cells/AnimationCell.h"
 #include "cells/GroupCell.h"
+#include "cells/ImgCell.h"
+#include "dialogs/MaxSizeChooser.h"
 #include "worksheet/Worksheet.h"
 
 #include <limits>
@@ -218,6 +220,86 @@ SCENARIO("Images can't get absurdly big") {
   GIVEN("an SVG claiming a huge size") {
     CHECK(wxm::SvgIntrinsicSize(wxS("<svg width=\"1e30\" height=\"5\">"), 96) ==
           wxSize(1000000, 5));
+  }
+}
+
+SCENARIO("An image's largest size is kept in inches, to the fraction") {
+  GIVEN("an image a worksheet limits to 2.5 x 1.5 inches") {
+    Parsed parsed(wxS("<img maxWidth=\"2.5\" maxHeight=\"1.5\">a.png</img>"),
+                  {{wxS("a.png"), Png(2000, 1000)}});
+    auto *image = dynamic_cast<ImgCell *>(parsed.cell.get());
+    REQUIRE(image != nullptr);
+    THEN("it has these limits") {
+      // They were ints until 2026-12: 2.5 inches became 2.
+      CHECK(image->GetMaxWidth() == 2.5);
+      // Not its height in pixels, which "Restrict Maximum size" offered as
+      // its largest height while the two had the same name.
+      CHECK(image->GetMaxHeight() == 1.5);
+    }
+    THEN("it is shown no wider than that") {
+      image->Recalculate(AFontSize(12.0f));
+      // The width a limit of 2 inches gives (plus a border) is well below it
+      CHECK(image->GetWidth() > 2.25 * g_cfg->GetPPI().x);
+      CHECK(image->GetWidth() <= 2.5 * g_cfg->GetPPI().x + 2 * g_cfg->Scale_Px(1));
+    }
+    THEN("saving it keeps them, with a dot as the decimal separator") {
+      const wxString xml = image->ToXML();
+      CHECK(xml.Contains(wxS("maxWidth=\"2.5\"")));
+      CHECK(xml.Contains(wxS("maxHeight=\"1.5\"")));
+      Parsed reloaded(xml, {{wxS("a.png"), Png(2000, 1000)}});
+      auto *again = dynamic_cast<ImgCell *>(reloaded.cell.get());
+      REQUIRE(again != nullptr);
+      CHECK(again->GetMaxWidth() == 2.5);
+      CHECK(again->GetMaxHeight() == 1.5);
+    }
+  }
+  GIVEN("a worksheet saved in a locale whose decimal separator is a comma") {
+    Parsed parsed(wxS("<img maxWidth=\"2,500000\" maxHeight=\"3,000000\">a.png</img>"),
+                  {{wxS("a.png"), Png(20, 10)}});
+    auto *image = dynamic_cast<ImgCell *>(parsed.cell.get());
+    REQUIRE(image != nullptr);
+    THEN("its limits are read all the same") {
+      CHECK(image->GetMaxWidth() == 2.5);
+      CHECK(image->GetMaxHeight() == 3.0);
+    }
+  }
+}
+
+SCENARIO("The maximum size dialog shows centimetres and returns inches") {
+  GIVEN("the conversions") {
+    CHECK(MaxSizeChooser::ToCentimetres(-1) == -1);
+    CHECK(MaxSizeChooser::ToCentimetres(0) == -1);
+    CHECK(MaxSizeChooser::ToCentimetres(1) == Approx(2.5));
+    CHECK(MaxSizeChooser::ToCentimetres(10 / 2.54) == Approx(10.0));
+    CHECK(MaxSizeChooser::ToInches(-1) == -1);
+    CHECK(MaxSizeChooser::ToInches(0) == -1);
+    CHECK(MaxSizeChooser::ToInches(12.7) == Approx(5.0));
+  }
+  GIVEN("an image limited to 10 cm in width and not in height") {
+    const double width = 10 / 2.54;
+    auto *dialog = new MaxSizeChooser(nullptr, wxID_ANY, width, -1);
+    THEN("the dialog shows these limits") {
+      CHECK(dialog->WidthField()->GetValue() == Approx(10.0));
+      CHECK(dialog->HeightField()->GetValue() == Approx(-1.0));
+    }
+    THEN("fields that aren't changed return exactly what they were given") {
+      // Else every OK, changing nothing, would mark the worksheet as changed
+      CHECK(dialog->GetMaxWidthInches() == width);
+      CHECK(dialog->GetMaxHeightInches() == -1);
+    }
+    WHEN("the user asks for 12.7 cm by 5 cm") {
+      dialog->WidthField()->SetValue(12.7);
+      dialog->HeightField()->SetValue(5);
+      THEN("the image gets these limits in inches") {
+        CHECK(dialog->GetMaxWidthInches() == Approx(5.0));
+        CHECK(dialog->GetMaxHeightInches() == Approx(5 / 2.54));
+      }
+    }
+    WHEN("the user sets a field to 0") {
+      dialog->WidthField()->SetValue(0);
+      THEN("that limit is gone") { CHECK(dialog->GetMaxWidthInches() == -1); }
+    }
+    dialog->Destroy();
   }
 }
 

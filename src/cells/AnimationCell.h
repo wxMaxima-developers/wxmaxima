@@ -262,14 +262,15 @@ private:
   wxString ToTypst() const override;
   wxString ToXML() const override;
 
-  wxCoord GetMaxWidth() const override;
+  double GetMaxWidth() const override;
+  double GetMaxHeight() const override;
   wxCoord GetHeightList() const override { return m_height; }
-  void SetMaxWidth(wxCoord width) override;
+  void SetMaxWidth(double inches) override;
   double GetUserScale() const override;
   void SetUserScale(double scale) override;
   bool GetFitToWindow() const override;
   void SetFitToWindow(bool fit) override;
-  void SetMaxHeight(wxCoord height) override;
+  void SetMaxHeight(double inches) override;
 
   void DrawBoundingBox(wxDC &WXUNUSED(dc), bool WXUNUSED(all) = false)  override
     { m_drawBoundingBox = true; }

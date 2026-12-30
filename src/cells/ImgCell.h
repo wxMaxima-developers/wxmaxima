@@ -145,14 +145,15 @@ public:
   //! a copy-to-clipboard (.wxm) of it into a zero-length "cannot render" image.
   wxMemoryBuffer GetCompressedImage() const { return m_image->GetCompressedImage(); }
 
-  wxCoord GetMaxWidth() const override { return m_image ? m_image->GetMaxWidth() : -1; }
+  double GetMaxWidth() const override { return m_image ? m_image->GetMaxWidth() : -1; }
+  double GetMaxHeight() const override { return m_image ? m_image->GetMaxHeight() : -1; }
   wxCoord GetHeightList() const override { return m_height; }
-  void SetMaxWidth(wxCoord width) override { if (m_image) m_image->SetMaxWidth(width); }
+  void SetMaxWidth(double inches) override { if (m_image) m_image->SetMaxWidth(inches); }
   double GetUserScale() const override { return m_image ? m_image->GetUserScale() : 1.0; }
   void SetUserScale(double scale) override { if (m_image) m_image->SetUserScale(scale); }
   bool GetFitToWindow() const override { return m_image ? m_image->GetFitToWindow() : true; }
   void SetFitToWindow(bool fit) override { if (m_image) m_image->SetFitToWindow(fit); }
-  void SetMaxHeight(wxCoord height) override { if (m_image) m_image->SetMaxHeight(height); }
+  void SetMaxHeight(double inches) override { if (m_image) m_image->SetMaxHeight(inches); }
 
   void Recalculate(const AFontSize fontsize) const override;
 

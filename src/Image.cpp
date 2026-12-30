@@ -1283,11 +1283,11 @@ void Image::Recalculate(double scale) {
 
   // Shrink to be smaller than the maximum size.
   if ((m_maxWidth > 0) &&
-      (scale * width > static_cast<double>(m_maxWidth) * m_configuration->GetPPI().x))
-    scale = static_cast<double>(m_maxWidth) * m_configuration->GetPPI().x / width;
+      (scale * width > m_maxWidth * m_configuration->GetPPI().x))
+    scale = m_maxWidth * m_configuration->GetPPI().x / width;
   if ((m_maxHeight > 0) &&
-      (scale * height > static_cast<double>(m_maxHeight) * m_configuration->GetPPI().y))
-    scale = static_cast<double>(m_maxHeight) * m_configuration->GetPPI().y / height;
+      (scale * height > m_maxHeight * m_configuration->GetPPI().y))
+    scale = m_maxHeight * m_configuration->GetPPI().y / height;
 
   // Set the width of the scaled image
   const wxSize size = LimitedSize(scale * width, scale * height,

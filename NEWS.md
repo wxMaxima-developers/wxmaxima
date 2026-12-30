@@ -103,6 +103,12 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- "Restrict Maximum size" now works in centimetres, as its fields said:
+  it took the numbers as inches, its title said millimetres, its height field
+  showed the image's height in pixels (and saved that as the limit), and a
+  limit lost everything after the decimal point. A worksheet lost its limits
+  when opened in a language with another decimal separator than the one it
+  was saved in.
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.

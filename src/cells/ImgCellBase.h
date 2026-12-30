@@ -126,10 +126,21 @@ public:
   */
   virtual wxString GetFileName() const { return {}; }
 
-  virtual wxCoord GetMaxWidth() const = 0;
   wxCoord GetHeightList() const override = 0;
-  virtual void SetMaxWidth(wxCoord width) = 0;
-  virtual void SetMaxHeight(wxCoord height) = 0;
+  //! The largest width this image is shown with, in inches; <= 0: no limit
+  virtual double GetMaxWidth() const = 0;
+  /*! The largest height this image is shown with, in inches; <= 0: no limit
+
+    Not GetHeightList(), which is the height it is shown with, in pixels: a
+    2020 renaming of Cell's functions gave the two the same name, after which
+    "Restrict Maximum size" offered the image's height in pixels as its
+    largest height.
+  */
+  virtual double GetMaxHeight() const = 0;
+  //! Sets the largest width this image is shown with, in inches; <= 0: no limit
+  virtual void SetMaxWidth(double inches) = 0;
+  //! Sets the largest height this image is shown with, in inches; <= 0: no limit
+  virtual void SetMaxHeight(double inches) = 0;
 
   /*! The factor this image is displayed larger or smaller with (wxplot_scale)
 

@@ -572,19 +572,21 @@ std::unique_ptr<Cell> MathParser::ParseImageTag(wxXmlNode *node, int WXUNUSED(de
 
   if (node->GetAttribute(wxS("rect"), wxS("true")) == wxS("false"))
     imageCell->DrawRectangle(false);
-  wxString sizeString;
-  if ((sizeString = node->GetAttribute(wxS("maxWidth"), wxS("-1"))) !=
-      wxS("-1")) {
-    double width;
-    if (sizeString.ToDouble(&width) && (width > 0) && (width < MaxImageInches))
-      imageCell->SetMaxWidth(width);
-  }
-  if ((sizeString = node->GetAttribute(wxS("maxHeight"), wxS("-1"))) !=
-      wxS("-1")) {
-    double height;
-    if (sizeString.ToDouble(&height) && (height > 0) && (height < MaxImageInches))
-      imageCell->SetMaxHeight(height);
-  }
+  // The largest size the user allows the image, in inches. With a dot as
+  // the decimal separator, as ImgCell::ToXML() writes it since 2026-12;
+  // before, it wrote whatever the locale had, a comma in German.
+  const auto readInches = [node](const wxString &attribute, double *inches) {
+    wxString text;
+    if (!node->GetAttribute(attribute, &text))
+      return false;
+    text.Replace(wxS(","), wxS("."));
+    return text.ToCDouble(inches) && (*inches > 0) && (*inches < MaxImageInches);
+  };
+  double inches = 0;
+  if (readInches(wxS("maxWidth"), &inches))
+    imageCell->SetMaxWidth(inches);
+  if (readInches(wxS("maxHeight"), &inches))
+    imageCell->SetMaxHeight(inches);
   ReadUserScale(node, imageCell.get());
 
   return imageCell;

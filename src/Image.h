@@ -282,27 +282,31 @@ public:
   bool HoldsSvgRendering() const { return m_svgBundle.IsOk(); }
   //! Returns the file name extension of the current image
   wxString GetExtension() const;
-  //! The maximum width this image shall be displayed with
+  /*! The largest width this image is shown with, in inches
+
+    Set by "Restrict Maximum size" in the image's right-click menu, and saved
+    as the maxWidth attribute of its \<img\>. A value <= 0 means: no limit.
+  */
   double GetMaxWidth() const {
     if(m_loadImageTask)
       m_loadImageTask->Wait();
     return m_maxWidth;}
-  //! The maximum height this image shall be displayed with
-  double GetHeightList() const {
+  //! The largest height this image is shown with, in inches; <= 0: no limit
+  double GetMaxHeight() const {
     if(m_loadImageTask)
       m_loadImageTask->Wait();
     return m_maxHeight;}
-  //! Set the maximum width this image shall be displayed with
-  void   SetMaxWidth(double width){
+  //! Sets the largest width this image is shown with, in inches; <= 0: no limit
+  void   SetMaxWidth(double inches){
     if(m_loadImageTask)
       m_loadImageTask->Wait();
-    m_maxWidth = width;
+    m_maxWidth = inches;
   }
-  //! Set the maximum height this image shall be displayed with
-  void   SetMaxHeight(double height){
+  //! Sets the largest height this image is shown with, in inches; <= 0: no limit
+  void   SetMaxHeight(double inches){
     if(m_loadImageTask)
       m_loadImageTask->Wait();
-    m_maxHeight = height;
+    m_maxHeight = inches;
   }
 
   /*! The factor the user wants this image displayed larger or smaller with
@@ -512,11 +516,14 @@ private:
   void RecordDecodeFailure(const wxString &message, bool missingCodec);
   LoadFailureKind m_loadFailureKind = LoadFailureKind::None;
   Configuration *m_configuration = nullptr;
-  /*! The upper width limit for displaying this image
-   */
-  wxCoord m_maxWidth = -1;
-  //! The upper height limit for displaying this image
-  wxCoord m_maxHeight = -1;
+  /*! The largest width this image is shown with, in inches (see GetMaxWidth())
+
+    A double: until 2026-12 it was an int, so a limit of 2.5 inches from a
+    file, or from the dialog's centimetres, was cut down to 2 inches.
+  */
+  double m_maxWidth = -1;
+  //! The largest height this image is shown with, in inches
+  double m_maxHeight = -1;
   //! The factor the user wants this image scaled with (see GetUserScale())
   double m_userScale = 1.0;
   //! Shrink this image to fit into the window? (see GetFitToWindow())

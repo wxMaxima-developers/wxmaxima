@@ -98,7 +98,7 @@ DEFINE_CELL(ImgCell)
 void ImgCell::ReloadImage(const wxString &image) {
   // Store old size limits
   double width = m_image->GetMaxWidth();
-  double height = m_image->GetHeightList();
+  double height = m_image->GetMaxHeight();
   double scale = m_image->GetUserScale();
   bool fitToWindow = m_image->GetFitToWindow();
 
@@ -268,11 +268,15 @@ wxString ImgCell::ToXML() const {
 
   if (m_image)
     {
+      // FromCDouble(): a dot as the decimal separator whatever the locale,
+      // as MathParser reads it. "%f" wrote a comma in a German locale, and a
+      // worksheet saved there lost its limits where the locale has a dot.
       if (m_image->GetMaxWidth() > 0)
-        flags += wxString::Format(wxS(" maxWidth=\"%f\""), m_image->GetMaxWidth());
-      if (m_image->GetHeightList() > 0)
-        flags +=
-          wxString::Format(wxS(" maxHeight=\"%f\""), m_image->GetHeightList());
+        flags += wxS(" maxWidth=\"") + wxString::FromCDouble(m_image->GetMaxWidth()) +
+          wxS("\"");
+      if (m_image->GetMaxHeight() > 0)
+        flags += wxS(" maxHeight=\"") + wxString::FromCDouble(m_image->GetMaxHeight()) +
+          wxS("\"");
       flags += UserScaleXMLFlags(m_image->GetUserScale(), m_image->GetFitToWindow());
     }
 
