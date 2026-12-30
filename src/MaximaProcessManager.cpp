@@ -252,8 +252,7 @@ bool MaximaProcessManager::StartServer() {
 
     return false;
   } else {
-    m_session.m_server->SetEventHandler(*m_session.Window().AsWindow()->GetEventHandler(),
-                                        m_session.m_serverSocketId);
+    m_session.m_server->SetEventHandler(m_session.Events(), m_session.m_serverSocketId);
     m_session.m_server->Notify(true);
     m_session.m_server->SetNotify(wxSOCKET_CONNECTION_FLAG);
     m_session.m_server->SetTimeout(30);
@@ -339,7 +338,7 @@ bool MaximaProcessManager::StartMaxima(bool force) {
     if (!command.IsEmpty()) {
       command.Append(wxString::Format(wxS(" -s %d "), (int)m_session.m_port));
 
-      m_session.m_maximaProcess = new wxProcess(m_session.Window().AsWindow(), m_session.m_maximaProcessId);
+      m_session.m_maximaProcess = new wxProcess(&m_session.Events(), m_session.m_maximaProcessId);
       m_session.m_maximaProcess->Redirect();
       //      m_session.m_maximaProcess->SetPriority(wxPRIORITY_MAX);
       m_session.m_first = true;

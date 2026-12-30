@@ -398,10 +398,15 @@ void wxMaxima::InitSession() {
   // timer ids that would have to be unique in this window, which holds a
   // session per tab. Each handler works on its own session, whether that
   // tab is in front or not (GH #2883).
-  auto onTimer = [this, &session](void (wxMaxima::*handler)()) {
-    return [this, &session, handler](wxTimerEvent &) {
-      SessionScope scope(*this, session);
-      (this->*handler)();
+  // The handler asks the session for its window each time, as the session
+  // can move to another window (a tab dragged out).
+  auto onTimer = [&session](void (wxMaxima::*handler)()) {
+    return [&session, handler](wxTimerEvent &) {
+      auto *frame = dynamic_cast<wxMaxima *>(session.Window().AsWindow());
+      if (!frame)
+        return;
+      SessionScope scope(*frame, session);
+      (frame->*handler)();
     };
   };
   if (Worksheet *worksheet = session.GetWorksheet())
@@ -410,28 +415,11 @@ void wxMaxima::InitSession() {
   session.m_maximaConnectWatchdogTimer.Bind(wxEVT_TIMER, onTimer(&wxMaxima::OnMaximaConnectWatchdog));
   session.m_autoSaveTimer.Bind(wxEVT_TIMER, onTimer(&wxMaxima::OnAutoSaveTimer));
 
-  // The session's server socket and processes report to the window under
-  // ids of the session's own. The processes keep the frame as their parent
-  // rather than being bound to directly: Detach() then cuts a process
-  // loose from the frame, so one that outlives the window can't call a
-  // handler that is gone.
-  MaximaProcessManager *processManager = session.m_processManager.get();
-  Bind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, processManager,
-       session.m_serverSocketId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, processManager,
-       session.m_maximaProcessId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, processManager,
-       session.m_gnuplotQueryTerminalsId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, processManager,
-       session.m_gnuplotProcessId);
-  Bind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, processManager,
-       session.m_gnuplotPopoutCheckId);
+  // The session's server socket and processes report to the session's own
+  // event handler (WorksheetSession::Events()), not to this window.
+  AttachSession(session);
 
   if (Worksheet *worksheet = session.GetWorksheet()) {
-    worksheet->GetAutocomplete().Bind(NEW_DEMO_FILES_EVENT, &wxMaxima::OnNewDemoFiles, this);
-#if wxUSE_DRAG_AND_DROP
-    worksheet->SetDropTarget(new MyDropTarget(this));
-#endif
     // View > Page view stays on for new windows once it has been switched on.
     bool pageView = false;
     wxConfig::Get()->Read(wxS("pageView"), &pageView);
@@ -439,20 +427,24 @@ void wxMaxima::InitSession() {
   }
 }
 
+void wxMaxima::AttachSession(WorksheetSession &session) {
+  if (session.m_ipc)
+    session.m_ipc->SetWindow(this);
+  if (Worksheet *worksheet = session.GetWorksheet()) {
+    worksheet->GetAutocomplete().Bind(NEW_DEMO_FILES_EVENT, &wxMaxima::OnNewDemoFiles, this);
+#if wxUSE_DRAG_AND_DROP
+    worksheet->SetDropTarget(new MyDropTarget(this));
+#endif
+  }
+}
+
 void wxMaxima::UnbindSession(WorksheetSession &session) {
-  MaximaProcessManager *processManager = session.m_processManager.get();
-  if (!processManager)
-    return;
-  Unbind(wxEVT_SOCKET, &MaximaProcessManager::ServerEvent, processManager,
-         session.m_serverSocketId);
-  Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnMaximaClose, processManager,
-         session.m_maximaProcessId);
-  Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotQueryTerminals, processManager,
-         session.m_gnuplotQueryTerminalsId);
-  Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotClose, processManager,
-         session.m_gnuplotProcessId);
-  Unbind(wxEVT_END_PROCESS, &MaximaProcessManager::OnGnuplotPopoutCheckClose, processManager,
-         session.m_gnuplotPopoutCheckId);
+  if (Worksheet *worksheet = session.GetWorksheet()) {
+    worksheet->GetAutocomplete().Unbind(NEW_DEMO_FILES_EVENT, &wxMaxima::OnNewDemoFiles, this);
+#if wxUSE_DRAG_AND_DROP
+    worksheet->SetDropTarget(nullptr);
+#endif
+  }
 }
 
 wxMaxima::wxMaxima(wxWindow *parent, int id,
@@ -973,6 +965,33 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
        EventIDs::menu_next_tab);
   Bind(wxEVT_MENU, [this](wxCommandEvent &) {SelectNeighbourTab(-1);},
        EventIDs::menu_previous_tab);
+  Bind(wxEVT_MENU, [this](wxCommandEvent &) {
+    WorksheetSession *session = &FrontSession();
+    // Not while the menu's own event is being handled: the new window
+    // takes the focus, and the worksheet changes its parent.
+    CallAfter([this, session] {
+      for (auto *s : Sessions())
+        if (s == session)
+          MoveTabToNewWindow(*session);
+    });
+  }, EventIDs::menu_tab_to_window);
+  // A tab dropped outside the window gets a window of its own there, as in
+  // browsers. wxAuiNotebook without wxAUI_NB_TAB_EXTERNAL_MOVE leaves such
+  // a drop alone, so this is the only thing that happens to it.
+  m_notebook->Bind(wxEVT_AUINOTEBOOK_END_DRAG, [this](wxAuiNotebookEvent &event) {
+    event.Skip();
+    const wxPoint dropped = wxGetMousePosition();
+    if (GetScreenRect().Contains(dropped))
+      return;
+    WorksheetSession *session = SessionOnPage(m_notebook->GetSelection());
+    if (!session)
+      return;
+    CallAfter([this, session, dropped] {
+      for (auto *s : Sessions())
+        if (s == session)
+          MoveTabToNewWindow(*session, dropped);
+    });
+  });
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_view);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_settings);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_show_logwindow);
@@ -3816,6 +3835,39 @@ bool wxMaxima::CloseTab(WorksheetSession &session) {
   }
   RemoveSession(session);
   return true;
+}
+
+void wxMaxima::MoveTabToNewWindow(WorksheetSession &session, const wxPoint &position) {
+  if (SessionCount() < 2)
+    return;
+  if (Worksheet *worksheet = session.GetWorksheet())
+    worksheet->CloseAutoCompletePopup();
+  UnbindSession(session);
+  // The proxy the session has used so far lives until the new window has
+  // given the session its own, at the end of this function.
+  SessionTab tab = ReleaseSession(session);
+  if (!tab.session)
+    return;
+  // Like a window for several files: its own empty first tab, no Maxima for
+  // that (the moved session keeps the one it has), replaced right away.
+  auto *frame = new wxMaxima(nullptr, wxID_ANY, _("wxMaxima"), wxEmptyString,
+                             wxEmptyString, position, GetSize(), false);
+  frame->Show(true);
+  frame->AdoptMovedSession(std::move(tab.session));
+}
+
+void wxMaxima::AdoptMovedSession(std::unique_ptr<WorksheetSession> session) {
+  WorksheetSession &blank = FrontSession();
+  WorksheetSession &moved = AdoptSession(std::move(session));
+  AttachSession(moved);
+  SelectSession(moved);
+  CloseTab(blank);
+  {
+    SessionScope scope(*this, moved);
+    if (GetWorksheet())
+      ResetTitle(GetWorksheet()->IsSaved(), true);
+  }
+  FrontSessionChanged();
 }
 
 void wxMaxima::FrontSessionChanged() {

@@ -277,6 +277,19 @@ Declared and never used: `m_blankStatementRegEx` (not even defined),
   not just the current one; and the sidebars that take the window's
   configuration (`&GetConfiguration()`) should take the current session's,
   as they took its worksheet in step 5.
+- **Moving a tab to another window** (`wxMaxima::MoveTabToNewWindow()`:
+  View > Move Tab to New Window, or a tab dropped outside the window). The
+  session keeps its running Maxima, so nothing it owns may report to a
+  particular window: its server socket and processes send to the
+  session's own `WorksheetSession::Events()` (a wxProcess can't be given a
+  new parent), and its timer handlers ask `Window()` for the frame each
+  time. What is tied to a window is set up by `wxMaxima::AttachSession()`
+  and undone by `UnbindSession()`: the IPC target, autocompletion's demo
+  files event and the drop target. `wxMaximaFrame::ReleaseSession()` takes
+  the tab out without destroying its worksheet and hands back the old
+  proxy too, which must live until `AdoptSession()` in the new window has
+  given the session its own; the new window is made with an empty first
+  tab, which `wxMaxima::AdoptMovedSession()` then closes.
 - **Tabs, first version.** The window owns one `SessionTab` per worksheet
   (`wxMaximaFrame::m_tabs`): the session and a `SessionWindowProxy`, the
   `SessionWindow` that session talks to. The worksheets are the pages of a

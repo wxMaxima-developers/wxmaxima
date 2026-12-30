@@ -143,6 +143,15 @@ public:
   SessionWindow &Window() const {return *m_window;}
   //! Tells the session which window shows it. Called by the window.
   void SetWindow(SessionWindow *window) {m_window = window;}
+  /*! Where this session's server socket and processes send their events
+
+    The session's own handler, not the window's: a session can move to
+    another window (a tab dragged out, GH #2883) while its Maxima runs, and
+    a wxProcess can't be told about a new parent. Bound to the process
+    manager by CreateHelpers(). A process that outlives the session must be
+    Detach()ed first, as wxMaxima::StopSessionProcesses() does.
+  */
+  wxEvtHandler &Events() {return m_events;}
 
 private:
   friend class wxMaxima;
@@ -158,6 +167,9 @@ private:
   Worksheet *m_worksheet = nullptr;
   //! See Window()
   SessionWindow *m_window = nullptr;
+  //! See Events(). Declared before m_server, which sends to it, so that it
+  //! is destroyed after it.
+  wxEvtHandler m_events;
   //! See GetConfiguration()
   std::unique_ptr<Configuration> m_configuration;
 
@@ -335,8 +347,8 @@ private:
 
   /*! \name Event ids
 
-    The ids of the events this session's sockets and processes send to the
-    frame. Each session reserves its own, so that the frame can tell whose
+    The ids of the events this session's sockets and processes send to
+    Events(). Each session reserves its own, so that the frame can tell whose
     event it got once it shows several worksheets; until step 4 of GH #2883
     the frame and EventIDs held one set for the whole window.
   */

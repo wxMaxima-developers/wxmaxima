@@ -524,6 +524,29 @@ protected:
   void RemoveSession(WorksheetSession &session);
   //! Brings a session's tab to the front
   void SelectSession(WorksheetSession &session);
+  /*! One tab: a worksheet's session and what it reaches the window through
+
+    The proxy is declared first, so that it outlives the session using it.
+  */
+  struct SessionTab
+  {
+    std::unique_ptr<SessionWindow> window;
+    std::unique_ptr<WorksheetSession> session;
+  };
+  /*! Takes a session's tab out of this window without ending it, to move it
+
+    Like RemoveSession(), but the worksheet survives (no longer a page of the
+    notebook) and the session is handed back, with the SessionWindow it has
+    used so far: that has to stay alive until AdoptSession() has given the
+    session a new one.
+  */
+  SessionTab ReleaseSession(WorksheetSession &session);
+  /*! Makes a session released from another window a tab of this one
+
+    Gives it a SessionWindow of this window and moves its worksheet into
+    this window's notebook. wxMaxima::AdoptSession() does the rest.
+  */
+  WorksheetSession &AdoptSession(std::unique_ptr<WorksheetSession> session);
   /*! Brings the tab \p step places to the right (left, if negative) to the front
 
     Wraps around at either end and goes by the order the tabs are shown in.
@@ -635,15 +658,6 @@ protected:
 protected:
   //! The manager for dynamic screen layouts
   wxAuiManager m_manager;
-  /*! One tab: a worksheet's session and what it reaches the window through
-
-    The proxy is declared first, so that it outlives the session using it.
-  */
-  struct SessionTab
-  {
-    std::unique_ptr<SessionWindow> window;
-    std::unique_ptr<WorksheetSession> session;
-  };
   /*! The state that belongs to each worksheet, not to the window (GH #2883)
 
     One per tab, see WorksheetSession. The first exists before anything
@@ -665,6 +679,8 @@ private:
   static std::vector<SessionTab> MakeFirstTab();
   //! Builds a worksheet for a session, on a new notebook page
   void AddWorksheetPage(WorksheetSession &session);
+  //! Lets a worksheet's notifications show the tray icon of this window
+  void SetAttentionCallback(Worksheet &worksheet);
   //! The notebook's tab came to the front
   void OnNotebookPageChanged(wxAuiNotebookEvent &event);
 protected:

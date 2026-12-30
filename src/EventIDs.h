@@ -590,6 +590,8 @@ public:
   static const wxWindowIDRef menu_next_tab;
   //! View > Previous Tab: bring the worksheet in the tab to the left to the front
   static const wxWindowIDRef menu_previous_tab;
+  //! View > Move Tab to New Window: the worksheet in front gets a window of its own
+  static const wxWindowIDRef menu_tab_to_window;
   //! View > Page view: show the worksheet as it would be printed
   static const wxWindowIDRef menu_page_view;
   //! Edit > Page settings: the paper the current document is printed on

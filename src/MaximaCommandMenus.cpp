@@ -1780,7 +1780,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
     argv.push_back(nullptr);
 
     wxLogMessage(_("Running %s on the file %s: "), commandnamebuffer, urlbuffer);
-    Session().m_gnuplotProcess = new wxProcess(&m_wxMaxima, Session().m_gnuplotProcessId);
+    Session().m_gnuplotProcess = new wxProcess(&Session().Events(), Session().m_gnuplotProcessId);
     if (wxExecute(argv.data(),
                   wxEXEC_ASYNC | wxEXEC_SHOW_CONSOLE | wxEXEC_MAKE_GROUP_LEADER,
                   Session().m_gnuplotProcess) < 0)
@@ -1822,7 +1822,7 @@ void MaximaCommandMenus::EditMenu(wxCommandEvent &event) {
         Session().m_gnuplotPopoutCheckProcess->Detach();
       Session().m_gnuplotPopoutCheckFile = gnuplot_popout_checkfilename;
       Session().m_gnuplotPopoutCheckProcess =
-        new wxProcess(&m_wxMaxima, Session().m_gnuplotPopoutCheckId);
+        new wxProcess(&Session().Events(), Session().m_gnuplotPopoutCheckId);
       Session().m_gnuplotPopoutCheckProcess->Redirect();
       std::vector<char *> checkArgv;
       wxCharBuffer checkCommandnamebuffer = Session().m_gnuplotcommand.mb_str();

@@ -7,6 +7,8 @@
   each. The tab bar only appears once there is more than one worksheet.
   View > Next Tab (Ctrl+PgDn) and View > Previous Tab (Ctrl+PgUp) switch
   between them.
+  Dragging a tab out of the window, or View > Move Tab to New Window,
+  gives that worksheet a window of its own; its Maxima keeps running.
   A tab whose Maxima is calculating or waits for an answer shows the
   status bar's Maxima icon.
   Unchecking "Open new worksheets in tabs, not windows" (Options) brings

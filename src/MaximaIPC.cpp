@@ -38,6 +38,15 @@ MaximaIPC::MaximaIPC(wxMaxima *wxm)
       {"Worksheet", m_wxMaxima->GetWorksheet()},
     } {}
 
+void MaximaIPC::SetWindow(wxMaxima *wxm) {
+  wxEvtHandler *const oldWindow = m_wxMaxima;
+  m_wxMaxima = wxm;
+  m_eventTargets["wxMaxima"] = wxm;
+  for (auto &queued : m_queue)
+    if (queued.target == oldWindow)
+      queued.target = wxm;
+}
+
 static wxString const ipcPrefix = "<ipc>";
 static wxString const ipcSuffix = "</ipc>";
 static wxString const tag_ipc = "ipc";
