@@ -6230,6 +6230,10 @@ bool Worksheet::CutToClipboard() {
     return true;
   } else if (GetDocumentCellPointers().GetSelectionStart() &&
              GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP) {
+    // Cells that can't be deleted aren't copied either: the cut would look
+    // as if it had worked and leave them where they are.
+    if (!CanDeleteSelection())
+      return false;
     if (CopyCells()) {
       GroupCell *group = nullptr;
       if (GetActiveCell())

@@ -140,6 +140,8 @@
 - Shift+Up at the start of the worksheet's first cell selected nothing and
   took the cursor away. It now selects that cell, as Shift+Down does at the
   end of the last one.
+- Cutting cells that included the one Maxima was evaluating only copied them:
+  that cell can't be deleted. Cut is now greyed out for such a selection.
 - Copied cells come without their code cells' output, which describes what
   Maxima answered where they were evaluated. The code cells a copied heading
   had folded away kept theirs, though, and pasted back with it.

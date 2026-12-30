@@ -1453,10 +1453,17 @@ public:
   bool CanPaste() const
     { return GetDocumentCellPointers().GetActiveCell() || GetHCaretCursor().IsActive(); }
 
+  /*! Can the selection be cut?
+
+    Selected cells only if they can be deleted, too: a cell Maxima is
+    evaluating can't, and cutting it would only copy it.
+  */
   bool CanCut() const
     {
       return (GetDocumentCellPointers().GetActiveCell() && GetDocumentCellPointers().GetActiveCell()->CanCopy()) ||
-        (GetDocumentCellPointers().GetSelectionStart() && GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP);
+        (GetDocumentCellPointers().GetSelectionStart() &&
+         GetDocumentCellPointers().GetSelectionStart()->GetType() == MC_TYPE_GROUP &&
+         CanDeleteSelection());
     }
 
   //! Select the whole document
