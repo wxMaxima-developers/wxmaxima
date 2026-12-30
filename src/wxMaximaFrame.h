@@ -670,6 +670,15 @@ protected:
   WorksheetSession *m_frontSession = m_session;
   //! The notebook holding the worksheets, one per tab
   wxAuiNotebook *m_notebook = nullptr;
+  /*! Every main window of this process, for the tab bars (GH #2883)
+
+    A tab can be dragged to another window of the same process, so while
+    there is one, even a single worksheet shows its tab: there has to be
+    something to grab (Gunter's call). See UpdateTabBarVisibility().
+  */
+  static std::vector<wxMaximaFrame *> m_frames;
+  //! Shows or hides every window's tab bar after a window came or went
+  static void UpdateAllTabBars();
   //! SetTabStatus()'s icons, shrunk to the tab's text height, by status
   std::map<int, wxBitmap> m_tabStatusIcons;
   //! The history pane

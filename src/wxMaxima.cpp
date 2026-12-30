@@ -102,6 +102,7 @@
 #include "WXMXformat.h"
 #include "wxMathml.h"
 #include "wxMaxima.h"
+#include "TabDragPayload.h"
 #include "StderrReport.h"
 #include "LastWindowExit.h"
 #include "ProcStat.h"
@@ -975,23 +976,25 @@ wxMaxima::wxMaxima(wxWindow *parent, int id,
           MoveTabToNewWindow(*session);
     });
   }, EventIDs::menu_tab_to_window);
-  // A tab dropped outside the window gets a window of its own there, as in
-  // browsers. wxAuiNotebook without wxAUI_NB_TAB_EXTERNAL_MOVE leaves such
-  // a drop alone, so this is the only thing that happens to it.
-  m_notebook->Bind(wxEVT_AUINOTEBOOK_END_DRAG, [this](wxAuiNotebookEvent &event) {
+  // A tab dragged out of the window continues as a real drag and drop
+  // (DragTabOut()): another window of this process takes it, and anywhere
+  // else it gets a window of its own. wxAuiNotebook without
+  // wxAUI_NB_TAB_EXTERNAL_MOVE can't move a tab out of its window itself.
+  // The mouse is compared in this window's own coordinates, which also
+  // works on Wayland, where a window doesn't know where on screen it is.
+  m_notebook->Bind(wxEVT_AUINOTEBOOK_DRAG_MOTION, [this](wxAuiNotebookEvent &event) {
     event.Skip();
-    const wxPoint dropped = wxGetMousePosition();
-    if (GetScreenRect().Contains(dropped))
+    if (GetClientRect().Contains(ScreenToClient(wxGetMousePosition())))
       return;
     WorksheetSession *session = SessionOnPage(m_notebook->GetSelection());
     if (!session)
       return;
-    CallAfter([this, session, dropped] {
-      for (auto *s : Sessions())
-        if (s == session)
-          MoveTabToNewWindow(*session, dropped);
-    });
+    event.Skip(false);
+    DragTabOut(*session, dynamic_cast<wxWindow *>(event.GetEventObject()));
   });
+#if wxUSE_DRAG_AND_DROP
+  m_notebook->SetDropTarget(new MyDropTarget(this));
+#endif
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_view);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_page_settings);
   Bind(wxEVT_MENU, &MaximaCommandMenus::EditMenu, &m_menuCommands, EventIDs::menu_show_logwindow);
@@ -1468,9 +1471,30 @@ wxMaxima::~wxMaxima() {
 
 #if wxUSE_DRAG_AND_DROP
 
+MyDropTarget::MyDropTarget(wxMaxima *wxmax)
+  : m_wxmax(wxmax), m_files(new wxFileDataObject),
+    m_tab(new wxCustomDataObject(wxDataFormat(wxm::TabDragFormatName()))) {
+  auto *data = new wxDataObjectComposite;
+  data->Add(m_files, true);
+  data->Add(m_tab);
+  SetDataObject(data);
+}
+
+wxDragResult MyDropTarget::OnData(wxCoord x, wxCoord y, wxDragResult def) {
+  if (!GetData())
+    return wxDragNone;
+  const auto *data = static_cast<wxDataObjectComposite *>(GetDataObject());
+  if (data->GetReceivedFormat() == m_tab->GetFormat()) {
+    const wxString payload =
+      wxString::FromUTF8(static_cast<const char *>(m_tab->GetData()), m_tab->GetSize());
+    return m_wxmax->TabDropped(payload) ? wxDragMove : wxDragNone;
+  }
+  return OnDropFiles(x, y, m_files->GetFilenames()) ? def : wxDragNone;
+}
+
 wxDragResult MyDropTarget::OnEnter(wxCoord x, wxCoord y, wxDragResult def) {
   m_rightButtonDrag = false;
-  return wxFileDropTarget::OnEnter(x, y, def);
+  return wxDropTarget::OnEnter(x, y, def);
 }
 
 wxDragResult MyDropTarget::OnDragOver(wxCoord x, wxCoord y, wxDragResult def) {
@@ -1480,7 +1504,7 @@ wxDragResult MyDropTarget::OnDragOver(wxCoord x, wxCoord y, wxDragResult def) {
   // this stays false, and the drop does what a left-button drop does.
   if (wxGetMouseState().RightIsDown())
     m_rightButtonDrag = true;
-  return wxFileDropTarget::OnDragOver(x, y, def);
+  return wxDropTarget::OnDragOver(x, y, def);
 }
 
 bool MyDropTarget::OnDropFiles(wxCoord x, wxCoord y,
@@ -3856,18 +3880,107 @@ void wxMaxima::MoveTabToNewWindow(WorksheetSession &session, const wxPoint &posi
   frame->AdoptMovedSession(std::move(tab.session));
 }
 
-void wxMaxima::AdoptMovedSession(std::unique_ptr<WorksheetSession> session) {
+void wxMaxima::AdoptMovedSession(std::unique_ptr<WorksheetSession> session,
+                                 bool replaceBlank) {
   WorksheetSession &blank = FrontSession();
   WorksheetSession &moved = AdoptSession(std::move(session));
   AttachSession(moved);
   SelectSession(moved);
-  CloseTab(blank);
+  if (replaceBlank)
+    CloseTab(blank);
   {
     SessionScope scope(*this, moved);
     if (GetWorksheet())
       ResetTitle(GetWorksheet()->IsSaved(), true);
   }
   FrontSessionChanged();
+}
+
+bool wxMaxima::m_tabDropHandled = false;
+
+void wxMaxima::TakeTabFrom(wxMaxima &source, WorksheetSession &session) {
+  if (&source == this)
+    return;
+  // A window always has a worksheet: the source gets an empty one first if
+  // this is its last, and then closes.
+  const bool lastTab = (source.SessionCount() < 2);
+  if (lastTab)
+    source.NewTab(false);
+  if (Worksheet *worksheet = session.GetWorksheet())
+    worksheet->CloseAutoCompletePopup();
+  source.UnbindSession(session);
+  SessionTab tab = source.ReleaseSession(session);
+  if (!tab.session)
+    return;
+  AdoptMovedSession(std::move(tab.session), false);
+  Raise();
+  if (lastTab)
+    source.CallAfter([&source] {source.Close();});
+}
+
+bool wxMaxima::TabDropped(const wxString &payload) {
+  const auto named = wxm::SessionFromTabDragPayload(payload, wxGetProcessId());
+  if (!named)
+    return false;
+  // The address is only a name: the session is looked up among the tabs.
+  for (auto *frame : m_frames) {
+    auto *window = dynamic_cast<wxMaxima *>(frame);
+    if (!window)
+      continue;
+    for (auto *session : window->Sessions())
+      if (reinterpret_cast<std::uintptr_t>(session) == *named) {
+        m_tabDropHandled = true;
+        if (window != this)
+          // After the drag has ended: the source is still in DoDragDrop().
+          CallAfter([this, window, session] {
+            for (auto *frame2 : m_frames)
+              if (frame2 == window)
+                for (auto *s : window->Sessions())
+                  if (s == session) {
+                    TakeTabFrom(*window, *session);
+                    return;
+                  }
+          });
+        return true;
+      }
+  }
+  return false;
+}
+
+void wxMaxima::DragTabOut(WorksheetSession &session, wxWindow *tabCtrl) {
+  // End wxAuiNotebook's own drag first: it holds the mouse, and it would
+  // otherwise still think the tab is being dragged once ours is over.
+  // Its tab bar cancels the drag on losing the mouse (CANCEL_DRAG).
+  if (tabCtrl) {
+    if (tabCtrl->HasCapture())
+      tabCtrl->ReleaseMouse();
+    wxMouseCaptureLostEvent lost(tabCtrl->GetId());
+    lost.SetEventObject(tabCtrl);
+    tabCtrl->GetEventHandler()->ProcessEvent(lost);
+  }
+  // The string has to outlive the buffer: utf8_str() of a temporary can
+  // point into it (it did here: the payload arrived as freed memory).
+  const wxString payloadText = wxm::TabDragPayload(wxGetProcessId(), &session);
+  const wxScopedCharBuffer payload = payloadText.utf8_str();
+  wxCustomDataObject data{wxDataFormat(wxm::TabDragFormatName())};
+  data.SetData(payload.length(), payload.data());
+  wxDropSource source(data, this);
+  m_tabDropHandled = false;
+  const wxDragResult result = source.DoDragDrop(wxDrag_DefaultMove);
+  // wxGTK reports a drop where nothing takes it as wxDragCancel, like an
+  // Escape (the "drag-failed" reason isn't passed on), so Escape is told
+  // apart by the key still being down: GTK ends the drag on its press.
+  if (m_tabDropHandled || (result == wxDragError) ||
+      ((result == wxDragCancel) && wxGetKeyState(WXK_ESCAPE)))
+    return;
+  // Dropped where nothing takes a tab: a window of its own, as in browsers.
+  WorksheetSession *dragged = &session;
+  const wxPoint dropped = wxGetMousePosition();
+  CallAfter([this, dragged, dropped] {
+    for (auto *s : Sessions())
+      if (s == dragged)
+        MoveTabToNewWindow(*dragged, dropped);
+  });
 }
 
 void wxMaxima::FrontSessionChanged() {

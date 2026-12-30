@@ -664,11 +664,37 @@ private:
     to moving a session between windows.
   */
   void AttachSession(WorksheetSession &session);
-  /*! Takes over a session MoveTabToNewWindow() moved here from another window
+  /*! Takes over a session moved here from another window
 
-    Replaces this new window's empty first tab.
+    \param replaceBlank Close the empty first tab a window made by
+    MoveTabToNewWindow() starts with.
   */
-  void AdoptMovedSession(std::unique_ptr<WorksheetSession> session);
+  void AdoptMovedSession(std::unique_ptr<WorksheetSession> session,
+                         bool replaceBlank = true);
+  /*! Moves a session from another window of this process into this one
+
+    For a tab dragged here. A source window left without a worksheet
+    closes.
+  */
+  void TakeTabFrom(wxMaxima &source, WorksheetSession &session);
+  /*! Starts a real drag and drop of a tab that left the window (GH #2883)
+
+    wxAuiNotebook can't drag a tab out of its window, and on Wayland no
+    window can tell whether it was dropped onto another one. Drag and drop
+    can: the window it is dropped on takes it (TabDropped()). A tab dropped
+    where nothing takes it gets a window of its own.
+  */
+  void DragTabOut(WorksheetSession &session, wxWindow *tabCtrl);
+public:
+  /*! A tab was dropped on this window: \p payload is a wxm::TabDragPayload()
+
+    Takes it over if it is a tab of another window of this process.
+    \return true if it is a tab of this process, even one already here.
+  */
+  bool TabDropped(const wxString &payload);
+private:
+  //! Set by TabDropped() for DragTabOut(): a window took care of the drop
+  static bool m_tabDropHandled;
   //! Stops the acting session's Maxima and gnuplot
   void StopSessionProcesses();
   //! Is the tab in front an untouched, empty worksheet a file can be opened in?
@@ -969,13 +995,22 @@ public:
   std::unique_ptr<Configuration> m_configuration;
 };
 
-class MyDropTarget : public wxFileDropTarget
+/*! What a worksheet takes when something is dropped on it
+
+  Files (inserted, opened, attached, ...: OnDropFiles()), and a worksheet tab
+  dragged here from another window of this process (GH #2883), which
+  wxMaxima::TabDropped() moves into this window. Also set on the notebook,
+  whose tab bar has no target of its own.
+*/
+class MyDropTarget : public wxDropTarget
 {
 public:
-  explicit MyDropTarget(wxMaxima *wxmax)
-    { m_wxmax = wxmax; }
+  explicit MyDropTarget(wxMaxima *wxmax);
 
-  bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString &files) override;
+  //! Hands the drop to OnDropFiles() or wxMaxima::TabDropped()
+  wxDragResult OnData(wxCoord x, wxCoord y, wxDragResult def) override;
+
+  bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString &files);
 
   //! Forgets which button the previous drag used
   wxDragResult OnEnter(wxCoord x, wxCoord y, wxDragResult def) override;
@@ -1002,6 +1037,10 @@ private:
                                           wxPoint point);
 
   wxMaxima *m_wxmax = nullptr;
+  //! The files of a drop; owned by the wxDataObjectComposite set as our data
+  wxFileDataObject *m_files = nullptr;
+  //! A dropped tab's wxm::TabDragPayload(); owned like m_files
+  wxCustomDataObject *m_tab = nullptr;
 
   /*! Was the right mouse button held while the files were dragged here?
 
