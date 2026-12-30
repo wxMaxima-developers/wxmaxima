@@ -21,6 +21,10 @@
   when something in them is evaluated, as each Maxima can take a lot of
   memory. File > New used to start a separate wxMaxima process on Linux
   and Windows.
+- An attached program whose name ends in a blank and a dot ("setup.exe .")
+  was opened instead of refused: the check saw the extension "exe ", while
+  MS Windows drops the trailing blank and dot, saving and running the file
+  as "setup.exe". Attachments came with 26.12.1.
 - A change made in the configuration dialog now takes full effect in every
   open wxMaxima window. The other windows used to pick up only part of it:
   fonts, the toolbar, menu shortcuts and what Maxima is told (plot format,
