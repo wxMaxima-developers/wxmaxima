@@ -339,8 +339,8 @@ void AutoComplete::BuiltinSymbols_BackgroundTask(const stop_token& stopToken) {
           }
         else
           wxLogMessage(_("%s: Can't interpret line: %s"),
-                       privateList.mb_str(),
-                       line.mb_str());
+                       privateList,
+                       line);
       }
     }
     priv.Close();
@@ -694,7 +694,7 @@ void AutoComplete::AddSymbol(wxString fun, autoCompletionType type) {
     fun = FixTemplate(fun);
     auto openpos = fun.Find(wxS("("));
     if(openpos < 0)
-      wxLogMessage(_("Cannot interpret template %s"), fun.mb_str());
+      wxLogMessage(_("Cannot interpret template %s"), fun);
     else
       {
         wxString funName = fun.SubString(0, openpos);

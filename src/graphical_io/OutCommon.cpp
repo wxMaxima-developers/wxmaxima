@@ -127,7 +127,7 @@ OutCommon::~OutCommon() {
     if (wxFileExists(m_tempFilename)) {
 
         if (!wxRemoveFile(m_tempFilename))
-            wxLogMessage(_("Cannot remove the file %s"), m_tempFilename.mb_str());
+            wxLogMessage(_("Cannot remove the file %s"), m_tempFilename);
     }
     //    *m_configuration = m_oldconfig;
     //    (*m_configuration)->FontChanged();

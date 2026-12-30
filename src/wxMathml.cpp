@@ -53,7 +53,7 @@ wxString wxMathML::GetCmd() {
                  _("Compiler-Bug? wxMathml.lisp is shorter than expected!"));
   } else {
     wxLogMessage(_("Reading the Lisp part of wxMaxima from the file %s"),
-                 Get_MathML_Filename().mb_str());
+                 Get_MathML_Filename());
     wxFileInputStream input(Get_MathML_Filename());
     wxTextInputStream textIn(input);
     wxString line;

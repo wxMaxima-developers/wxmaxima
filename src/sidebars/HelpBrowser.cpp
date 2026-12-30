@@ -183,7 +183,7 @@ void HelpBrowser::JumpToKeyword(const wxString &keyword) {
 
   wxBusyCursor crs;
   if (!maximaHelpURL.IsEmpty()) {
-    wxLogMessage(_("Opening help file %s"), maximaHelpURL.mb_str());
+    wxLogMessage(_("Opening help file %s"), maximaHelpURL);
     SetURL(maximaHelpURL);
   } else {
     if (AllowOnlineManualP()) {

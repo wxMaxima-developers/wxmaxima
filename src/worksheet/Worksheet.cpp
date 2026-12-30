@@ -6580,7 +6580,7 @@ void Worksheet::CheckUnixCopy() {
     if (wxTheClipboard->Open()) {
       wxString data = GetString();
       wxLogMessage(_("Middle-click clipboard data: %s"),
-                   static_cast<const char*>(data.mb_str()));
+                   data);
       wxTheClipboard->SetData(new wxm::ClipboardTextDataObject(data));
       wxTheClipboard->Close();
     }

@@ -41,7 +41,7 @@ void FontVariantCache::ClearCache() const {
     }
   }
   if(cleared)
-    wxLogMessage(_("Cleared font cache for font %s"), m_fontName.mb_str());
+    wxLogMessage(_("Cleared font cache for font %s"), m_fontName);
 }
 
 std::shared_ptr<wxFont> FontVariantCache::GetFont (double size,
@@ -80,14 +80,14 @@ std::shared_ptr<wxFont> FontVariantCache::GetFont (double size,
         m_fontName);
     if(!font->IsOk())
     {
-      wxLogMessage(_("Cannot create a font based on %s. Falling back to a default font."), m_fontName.mb_str());
+      wxLogMessage(_("Cannot create a font based on %s. Falling back to a default font."), m_fontName);
       font = std::make_shared<wxFont>(*wxNORMAL_FONT);
     }
     if(isStrikeThrough)
       font->MakeStrikethrough();
     font->SetFractionalPointSize(size);
     m_fontCaches[index][size] = font;
-    wxLogMessage(_("Caching font variant: %s"), font->GetNativeFontInfoDesc().mb_str());
+    wxLogMessage(_("Caching font variant: %s"), font->GetNativeFontInfoDesc());
     return font;
   }
   Configuration::g_stats.fontCacheHits++;

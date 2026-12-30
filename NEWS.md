@@ -96,6 +96,9 @@
 - A worksheet in which a page break was marked as hidden crashed wxMaxima
   as soon as it was opened, and so did a click on a page break where other
   cells have their fold triangle.
+- Log messages showed a file name containing characters outside ASCII (a
+  home directory like "Jürgen") as garbled characters on MS Windows, and as
+  nothing or "(null)" where the locale is "C".
 - A fraction too long for one line no longer draws the powers of one line
   over the line above it, in the worksheet and in copied or exported
   images alike.
