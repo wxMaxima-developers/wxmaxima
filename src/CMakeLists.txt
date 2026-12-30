@@ -619,8 +619,12 @@ if(WXM_FUZZ)
     set(FUZZ_APP_SOURCES ${SOURCE_FILES})
     list(REMOVE_ITEM FUZZ_APP_SOURCES main.cpp)
     add_library(wxmFuzzApp OBJECT ${FUZZ_APP_SOURCES})
+    # For the include paths; the fuzzers below link the libraries themselves,
+    # as $<TARGET_OBJECTS:> passes on no libraries.
+    if(FRIBIDI_FOUND)
+        target_link_libraries(wxmFuzzApp Fribidi::Fribidi)
+    endif()
     if(WXM_USE_WXPDFDOC)
-        # For the include path; the fuzzers below link the library itself.
         target_link_libraries(wxmFuzzApp wxm_wxpdfdoc)
     endif()
     target_compile_features(wxmFuzzApp PUBLIC cxx_std_20)
@@ -634,6 +638,12 @@ if(WXM_FUZZ)
         target_compile_options(fuzz_${FT} PRIVATE ${WXM_FUZZ_INSTRUMENT})
         target_link_options(fuzz_${FT} PRIVATE ${WXM_FUZZ_ENGINE})
         target_link_libraries(fuzz_${FT} ${wxWidgets_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+        # Bidi.cpp calls libfribidi wherever it was found: without it here a
+        # fuzz build failed to link on every machine that has libfribidi-dev
+        # (the fuzz workflow doesn't install it, so CI never saw that).
+        if(FRIBIDI_FOUND)
+            target_link_libraries(fuzz_${FT} Fribidi::Fribidi)
+        endif()
         if(WXM_USE_WXPDFDOC)
             target_link_libraries(fuzz_${FT} wxm_wxpdfdoc)
         endif()
