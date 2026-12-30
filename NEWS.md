@@ -103,6 +103,10 @@
   resolution" and "Change Image...", but for a plot in a code cell's output
   they did nothing: they only worked for images inserted with Cell > Insert
   Image.
+- Moving cells in the table of contents, cut and paste, printing and the
+  exports work on copies of the cells, which lost a cell's hidden tooltip
+  markers (right-click menu) and the missing frame of an image from an old
+  worksheet: the markers and the frame came back, also after saving.
 - The LaTeX export and Copy as LaTeX wrote a product of a name of several
   letters, shown as "aa b", as "aab", which reads as one name: the thin
   space meant for it only appeared where a line was broken right after the

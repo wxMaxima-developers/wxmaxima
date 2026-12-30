@@ -84,6 +84,9 @@ ImgCell::ImgCell(GroupCell *group, const ImgCell &cell)
   CopyCommonData(cell);
   m_image = std::make_shared<Image>(cell.m_configuration, *cell.m_image);
   m_drawBoundingBox = cell.m_drawBoundingBox;
+  // Until 2026-12 a copy drew the frame the original was saved without
+  // (rect="false"), and saved it so.
+  m_drawRectangle = cell.m_drawRectangle;
   m_origImageFile = cell.m_origImageFile;
   m_fileName = cell.m_fileName;
 }
@@ -121,16 +124,6 @@ void ImgCell::SetBitmap(const wxBitmap &bitmap) {
   m_height.Invalidate();
   m_image = std::make_shared<Image>(m_configuration, bitmap);
 }
-
-// ImgCell::ImgCell(GroupCell *group, const ImgCell &cell):
-//     ImgImgCellBase(group, cell.m_configuration
-// {
-//   InitBitFields_ImgCell();
-//   CopyCommonData(cell);
-//   m_drawRectangle = cell.m_drawRectangle;
-//   m_drawBoundingBox = false;
-//   m_image = cell.m_image;
-// }
 
 ImgCell::~ImgCell() { ImgCell::ClearCache(); }
 

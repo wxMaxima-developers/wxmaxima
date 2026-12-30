@@ -134,6 +134,8 @@ GroupCell::GroupCell(GroupCell const &cell)
   m_knownAnswers = cell.m_knownAnswers;
   m_numberedAnswersCount = cell.m_numberedAnswersCount;
   SetAutoAnswer(cell.m_autoAnswer);
+  // The right-click menu's "hide tooltip marker", saved with the cell
+  m_suppressTooltipMarker = cell.m_suppressTooltipMarker;
 }
 
 DEFINE_CELL(GroupCell)

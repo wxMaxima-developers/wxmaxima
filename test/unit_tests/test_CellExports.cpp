@@ -224,6 +224,12 @@ SCENARIO("A copy keeps the cell's UUID and the attributes it doesn't know") {
   REQUIRE(groupCopy->GetOutput());
   CHECK(groupCopy->GetOutput()->GetUUID() == wxS("0123-abcd"));
   CHECK(groupCopy->ToXML() == group->ToXML());
+
+  // The right-click menu's choice to hide a cell's tooltip markers, which
+  // until 2026-12 a copy dropped
+  group->SetSuppressTooltipMarker(true);
+  REQUIRE(group->ToXML().Contains(wxS("hideToolTip=\"true\"")));
+  CHECK(group->CopyList()->ToXML() == group->ToXML());
 }
 
 namespace {

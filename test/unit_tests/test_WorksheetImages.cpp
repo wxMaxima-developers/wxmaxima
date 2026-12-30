@@ -265,6 +265,17 @@ SCENARIO("An image's largest size is kept in inches, to the fraction") {
   }
 }
 
+SCENARIO("A copy of an image saved without its frame has none either") {
+  // rect="false": worksheets from wxMaxima versions that inserted images
+  // without a frame. A copy -- cut and paste, the clipboard -- drew the
+  // frame, and saved it so.
+  Parsed parsed(wxS("<img rect=\"false\">a.png</img>"), {{wxS("a.png"), Png(20, 10)}});
+  REQUIRE(parsed.cell != nullptr);
+  REQUIRE(parsed.cell->ToXML().Contains(wxS("rect=\"false\"")));
+  const auto copy = parsed.cell->Copy(parsed.group.get());
+  CHECK(copy->ToXML().Contains(wxS("rect=\"false\"")));
+}
+
 SCENARIO("The maximum size dialog shows centimetres and returns inches") {
   GIVEN("the conversions") {
     CHECK(MaxSizeChooser::ToCentimetres(-1) == -1);
