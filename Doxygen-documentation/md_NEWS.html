@@ -91,7 +91,7 @@ $(function() {
 <li><code>wxcolor(expr, color, once=true)</code> colours an expression for one display only: afterwards <code>%</code> and the output label hold it without that colour.</li>
 <li>The LuaLaTeX export tests no longer all fail with TeX Live 2025, whose LuaTeX refuses to let luaotfload write its font cache into the build directory unless that directory is TEXMFVAR (GH #2806).</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md1282"></a>
+<h1><a class="anchor" id="autotoc_md1279"></a>
 26.12.2</h1>
 <p>This release comes out of a search for bugs across the whole program, again done with substantial help from the AI assistant <b>Claude</b>: well over a hundred fixes, two of them for security holes. Everybody should update:</p>
 <ul>
@@ -100,7 +100,7 @@ $(function() {
 <li>On Windows <a class="el" href="classwxMaxima.html">wxMaxima</a> could stop drawing anything after a while of selecting and clicking (since 26.12.1).</li>
 </ul>
 <p>Beyond the fixes: worksheets can be put under version control as text, text can be coloured, every menu entry can get a keyboard shortcut of its own, a new sidebar lists the attachments and plots of a worksheet, animations are saved as animated PNGs, tables with long strings wrap like in a web browser, cells with many statements are evaluated about ten times faster, and plots with a lot of data no longer freeze the worksheet.</p>
-<h2><a class="anchor" id="autotoc_md1283"></a>
+<h2><a class="anchor" id="autotoc_md1280"></a>
 Security</h2>
 <ul>
 <li>Opening a prepared .wxmx file could run arbitrary code: the names of the variables the file watches went to <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> without their quotes being escaped, and so did the name of the file and its folder.</li>
@@ -109,7 +109,7 @@ Security</h2>
 <li>Autosaving a worksheet as a temporary file writes it to a directory only the user can read, no longer leaves empty files behind, and keeps the previous autosave if a new one fails.</li>
 <li>MCP server: a malformed request no longer makes <a class="el" href="classwxMaxima.html">wxMaxima</a> exit, and a long answer is no longer cut off if the client reads it slowly.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1284"></a>
+<h2><a class="anchor" id="autotoc_md1281"></a>
 Windows</h2>
 <ul>
 <li>The Windows builds contain their translations again: the build machine lacked gettext, so 26.12.1 and earlier Windows releases had none at all (GH discussion #2784).</li>
@@ -117,7 +117,7 @@ Windows</h2>
 <li>Closing <a class="el" href="classwxMaxima.html">wxMaxima</a> shortly after it showed a desktop notification could leave an invisible wxmaxima.exe running until the notification timed out. <code>--batch</code> runs no longer show notifications at all.</li>
 <li>The diff viewer's scrolling by lines or pages no longer sends the other file's view back to the top, characters beyond U+FFFF work in the Unicode sidebar, and the status bar's CPU load takes the number of CPUs into account.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1285"></a>
+<h2><a class="anchor" id="autotoc_md1282"></a>
 New</h2>
 <ul>
 <li>Worksheets in version control: <code>wxmaxima --print-wxm sheet.wxmx</code> prints a worksheet as .wxm text, and <code>wxmaxima --textdiff a.wxmx b.wxmx</code> prints a unified diff of two worksheets, without a display and without <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a>, so git can show what changed in a .wxmx file (<code>git config diff.wxmx.textconv "wxmaxima --print-wxm"</code>). The manual's new section "Worksheets in version
@@ -135,7 +135,7 @@ New</h2>
 <li><a class="el" href="classA.html">A</a> <code>.mac</code> export writes the Unicode operators <a class="el" href="classwxMaxima.html">wxMaxima</a> accepts in code (≥, ≠, ·, ², ...) the way plain <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> reads them, so <code>batch()</code> can run it.</li>
 <li>With the appearance set to "Follow system", the worksheet switches between light and dark while <a class="el" href="classwxMaxima.html">wxMaxima</a> is running (GH #2826).</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1286"></a>
+<h2><a class="anchor" id="autotoc_md1283"></a>
 Speed</h2>
 <ul>
 <li><a class="el" href="classA.html">A</a> plot made from a lot of data could freeze the worksheet for seconds, as laying it out waited until its gnuplot data had been compressed for saving. It no longer waits, and compressing is several times faster.</li>
@@ -144,7 +144,7 @@ Speed</h2>
 <li>Very long code cells with automatic line breaks, like a pasted matrix with 100000 characters, no longer freeze <a class="el" href="classwxMaxima.html">wxMaxima</a> when opened or edited, and cells with many different names are displayed faster.</li>
 <li>32-bit builds no longer freeze as soon as something is selected while a code cell is on screen.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1287"></a>
+<h2><a class="anchor" id="autotoc_md1284"></a>
 Display</h2>
 <ul>
 <li>Limits (<code>'limit(f(x),x,0)</code>) are drawn again: since 26.06 there was only an empty space in their place. <a class="el" href="classA.html">A</a> definite integral too wide for the window shows its limits again.</li>
@@ -154,7 +154,7 @@ Display</h2>
 <li>Out of the box, output was cut off after 600 instead of 5000 parts.</li>
 <li><a class="el" href="classA.html">A</a> selection in text <a class="el" href="classMaxima.html" title="Interface to the Maxima process.">Maxima</a> printed is highlighted again, and the tint of the statement being evaluated no longer stays on a cell.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1288"></a>
+<h2><a class="anchor" id="autotoc_md1285"></a>
 Copy, paste and export</h2>
 <ul>
 <li>Copying output that is broken into lines as text or for Octave/Matlab gives each part once; some were missing, others there twice.</li>
@@ -167,7 +167,7 @@ Copy, paste and export</h2>
 <li>Pasting LaTeX and MathML: products and powers of matrices use "." and "^^", <code>f^{(4)}(x)</code> is a derivative, and <code>\mathrm{sin}\,x</code> is understood. <a class="el" href="classA.html">A</a> list pasted from Google Docs or Word no longer puts each bullet on a line of its own.</li>
 <li>An animation consisting of a single frame is no longer lost when its worksheet is opened again.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md1289"></a>
+<h2><a class="anchor" id="autotoc_md1288"></a>
 Editing and evaluation</h2>
 <ul>
 <li>Undo: typing after an undo no longer loses text, skips a step or lets Redo overwrite the new text; undo after an action that changed nothing no longer crashes. Merging cells can be undone.</li>
