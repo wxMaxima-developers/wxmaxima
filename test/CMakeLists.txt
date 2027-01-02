@@ -1383,7 +1383,9 @@ add_test(
             -DEXPECTED_EXIT_CODE=90
             "-DEXPECTED_STDERR=evaluating .error.+deliberate.+--exit-on-error"
             -P ${CMAKE_CURRENT_SOURCE_DIR}/check_exit_code.cmake)
-set_tests_properties(wxmaxima_exit_code_maxima_error PROPERTIES TIMEOUT 120)
+set_tests_properties(wxmaxima_exit_code_maxima_error PROPERTIES TIMEOUT 120
+                                                                ENVIRONMENT LANG=C
+                                                                )
 
 # Without a display wxGTK can't initialize, and wxMaxima must say so and exit
 # with 1 instead of crashing on the wxTheApp that was never made. Seen in CI
